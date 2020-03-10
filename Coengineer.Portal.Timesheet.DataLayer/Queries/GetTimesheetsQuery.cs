@@ -1,7 +1,7 @@
-﻿using Coengineer.Portal.Core;
-using System.Linq;
-using Microsoft.EntityFrameworkCore;
+﻿using System.Linq;
 using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
