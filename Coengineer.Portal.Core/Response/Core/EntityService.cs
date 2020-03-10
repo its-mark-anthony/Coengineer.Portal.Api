@@ -1,0 +1,48 @@
+﻿using Coengineer.Portal.Shared;
+using System.Collections.Generic;
+
+namespace Coengineer.Portal.Core
+{
+    public abstract class EntityService : IEntityService
+    {
+        public ServiceEntityResponse<TEntity> ResponseEntity<TEntity>(TEntity data)
+        {
+            return ResponseEntity(ResponseStatusCode.Ok, data);
+        }
+
+        public ServiceEntityResponse<TEntity> ResponseEntity<TEntity>(ResponseStatusCode statusCode, TEntity data)
+        {
+            return new ServiceEntityResponse<TEntity>(statusCode, data);
+        }
+
+        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(params ErrorBase[] errors)
+        {
+            return ResponseEntityError<TEntity>(ResponseStatusCode.InternalServerError, errors);
+        }
+
+        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(ResponseStatusCode statusCode, params ErrorBase[] errors)
+        {
+            return new ServiceEntityResponse<TEntity>(statusCode, errors);
+        }
+
+        public ServiceCollectionResponse<TEntity> ResponseCollection<TEntity>(List<TEntity> data)
+        {
+            return ResponseCollection(ResponseStatusCode.Ok, data);
+        }
+
+        public ServiceCollectionResponse<TEntity> ResponseCollection<TEntity>(ResponseStatusCode statusCode, List<TEntity> data)
+        {
+            return new ServiceCollectionResponse<TEntity>(statusCode, data);
+        }
+
+        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(params ErrorBase[] errors)
+        {
+            return ResponseCollectionError<TEntity>(ResponseStatusCode.InternalServerError, errors);
+        }
+
+        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(ResponseStatusCode statusCode, params ErrorBase[] errors)
+        {
+            return new ServiceCollectionResponse<TEntity>(statusCode, errors);
+        }
+    }
+}
