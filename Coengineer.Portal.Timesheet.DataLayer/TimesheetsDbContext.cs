@@ -6,6 +6,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     public class TimesheetsDbContext : DbContext
     {
         public DbSet<Timesheet> Timesheets { get; set; }
+        public DbSet<TimesheetDaily> TimesheetDailies { get; set; }
+        public DbSet<TimesheetEntry> TimesheetEntries { get; set; }
 
         public TimesheetsDbContext(DbContextOptions<TimesheetsDbContext> options)
             : base(options)

@@ -4,6 +4,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class Timesheet : DbEntityBase
     {
-        public string Name { get; set; }
+        public int Status { get; set; }
+        public int ApprovedBy { get; set; }
     }
 }
