@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Core
 {
-    public abstract class DbMigrationBase : IDbMigration
+    public class DbMigrationBase : IDbMigration
     {
         private readonly DbContext _context;
 

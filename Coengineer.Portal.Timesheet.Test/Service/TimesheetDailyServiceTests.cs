@@ -1,0 +1,101 @@
+using System;
+using AutoMapper;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared.Implementations;
+using Coengineer.Portal.Timesheet.Service;
+using LightInject;
+using Xunit;
+
+namespace Coengineer.Portal.Timesheet.Test
+{
+    public class TimesheetDailyServiceTests
+    {
+        private readonly ITimesheetDailyService _timesheetServiceDailySvc;
+        private readonly IMapper _mapper;
+
+        //[SetUp] TODO: Setup in xUnit?
+        public TimesheetDailyServiceTests()
+        {
+            var container = new ServiceContainer();
+            container.RegisterFrom<CompositionRoot>();
+
+            _mapper = container.GetInstance<IMapper>();
+            _timesheetServiceDailySvc = container.GetInstance<ITimesheetDailyService>();
+        }
+
+        [Fact]
+        public void RetrieveFromDb_RetrieveById()
+        {
+            // Arrange
+            var oldId = Guid.NewGuid();         // TODO: Exisitng ID
+
+            // Act
+            var timesheetDaily = _timesheetServiceDailySvc.GetTimesheetDaily(oldId);
+
+            // Assert
+            Assert.True(timesheetDaily.Result.IsSuccessful);
+            Assert.True(timesheetDaily.Result.Data.Id == oldId);
+        }
+
+        [Fact]
+        public void RetrieveFromDb_RetrieveByField()
+        {
+            // TODO: Is this necessary?
+            // Arrange
+            // Act
+            // Assert
+        }
+
+        [Fact]
+        public void SaveToDb_CreateNew()
+        {
+            // Arrange
+            var timesheetEntry = new TimesheetDailyCreateDto()
+            {
+                TimesheetWeeklyId = 1,
+
+                CreatedOn = DateTime.UtcNow.GetDateTime(),
+                CreatedBy = "Admin",
+                CreatorId = new Guid(),
+            };
+
+            // Act
+            var createdTimesheetDaily = _timesheetServiceDailySvc.CreateTimesheetDaily(timesheetEntry);
+
+            // Assert
+            Assert.True(createdTimesheetDaily.Result.IsSuccessful);
+            Assert.True(createdTimesheetDaily.Result.Data.Id != Guid.Empty);
+        }
+
+        [Fact]
+        public void SaveToDb_PersistChanges()
+        {
+            // Arrange
+            var oldId = Guid.NewGuid();     // TODO: Exisitng ID;
+            var oldTimesheetDaily = _timesheetServiceDailySvc.GetTimesheetDaily(oldId).Result.Data;
+            var timesheetDaily = _mapper.Map<TimesheetDailyUpdateDto>(oldTimesheetDaily);
+            timesheetDaily.TimesheetWeeklyId = 2;
+
+            // Act
+            var updateTimesheetDaily = _timesheetServiceDailySvc.UpdateTimesheetDaily(oldId, timesheetDaily);
+
+            // Assert
+            Assert.True(updateTimesheetDaily.Result.IsSuccessful);
+            Assert.True(updateTimesheetDaily.Result.Data.TimesheetWeeklyId != oldTimesheetDaily.TimesheetWeeklyId);
+        }
+
+        [Fact]
+        public void SaveToDb_DeletedDaily()
+        {
+            // Arrange
+            var oldId = Guid.NewGuid();     // TODO: Existing ID
+
+            // Act
+            var deletedTimesheetDaily = _timesheetServiceDailySvc.DeleteTimesheetDaily(oldId);
+
+            // Assert
+            Assert.True(deletedTimesheetDaily.Result.IsSuccessful);
+            Assert.True(deletedTimesheetDaily.Result.Data.IsDeleted);
+        }
+    }
+}

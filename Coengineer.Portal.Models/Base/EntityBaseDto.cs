@@ -1,5 +1,5 @@
-﻿using NodaTime;
-using System;
+﻿using System;
+using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
@@ -18,5 +18,7 @@ namespace Coengineer.Portal.Models
         public Guid? UpdaterId { get; set; }
 
         public string UpdatedBy { get; set; }
+
+        public bool IsDeleted { get; set; }
     }
 }
