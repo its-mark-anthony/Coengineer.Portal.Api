@@ -1,0 +1,52 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+namespace Coengineer.Portal.Project.Api
+{
+    public class Startup
+    {
+        private IEnvironmentSettings _environmentSettings;
+
+        public Startup(IConfiguration configuration)
+        {
+            Configuration = configuration;
+        }
+
+        public IConfiguration Configuration { get; }
+
+        // This method gets called by the runtime. Use this method to add services to the container.
+        public void ConfigureServices(IServiceCollection services)
+        {
+            _environmentSettings = services.ConfigureEnvironment().GetEnvironmentSettings();
+
+            services.ConfigureControllers()
+                        .ConfigureLogging()
+                        .ConfigureAutoMapper()
+                        .ConfigureCorsPolicy()
+                        .ConfigureDatabase(_environmentSettings)
+                        //.ConfigureAuthentication()
+                        .ConfigureResponseCompression()
+                        .ConfigureSwagger()
+                        .ConfigureServices();
+        }
+
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        {
+            if (env.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+            }
+            app.UseHttpsRedirection();
+            app.UseRouting();
+            //app.UseAuthorization();
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllers();
+            });
+        }
+    }
+}

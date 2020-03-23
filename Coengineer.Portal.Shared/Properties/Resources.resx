@@ -120,6 +120,15 @@
   <data name="DatabaseIssue" xml:space="preserve">
     <value>Database Issue</value>
   </data>
+  <data name="ProjectCreationError" xml:space="preserve">
+    <value>Saving timesheet creation error</value>
+  </data>
+  <data name="ProjectDeletionError" xml:space="preserve">
+    <value>Saving timesheet deletion error</value>
+  </data>
+  <data name="ProjectUpdateError" xml:space="preserve">
+    <value>Saving timesheet update error</value>
+  </data>
   <data name="TimesheetCreationError" xml:space="preserve">
     <value>Saving timesheet creation error</value>
   </data>

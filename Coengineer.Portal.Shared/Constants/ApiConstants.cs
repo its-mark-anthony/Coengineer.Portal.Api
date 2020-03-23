@@ -24,5 +24,7 @@
         public const int MaximumPerSize = 100;
 
         public const string TimesheetCorsPolicyName = "CoengineerTimesheetCorsPolicy";
+
+        public const string ProjectCorsPolicyName = "CoengineerProjectCorsPolicy";
     }
 }

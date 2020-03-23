@@ -7,52 +7,52 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Timesheet.Api.Controllers
 {
+    [ApiController]
+    [Route("timesheet-dailies")]
     public class TimesheetDailyController : ControllerBase
     {
-        private readonly ITimesheetDailyService _timesheetDailySvc;
+        private readonly ITimesheetDailyService _timesheetDailyService;
 
-        public TimesheetDailyController(ITimesheetDailyService timesheetDailySvc)
+        public TimesheetDailyController(ITimesheetDailyService timesheetDailyService)
         {
-            _timesheetDailySvc = timesheetDailySvc;
+            _timesheetDailyService = timesheetDailyService;
         }
 
         [HttpGet]
-        [Route("api/timesheetdaily/get/{id}")]
+        [Route("{id}")]
         public async Task<IActionResult> Get([FromBody] Guid id)
         {
-            var entry = await _timesheetDailySvc.GetTimesheetDaily(id);
+            var entry = await _timesheetDailyService.GetTimesheetDaily(id);
             return Ok(entry);
         }
 
         [HttpGet]
-        [Route("api/timesheetdaily/get")]
-        public async Task<IActionResult> GetAll([FromBody] DbRequest request)
+        public async Task<IActionResult> Get([FromBody] DbRequest request)
         {
-            var entries = await _timesheetDailySvc.GetTimesheetDailies(request);
+            var entries = await _timesheetDailyService.GetTimesheetDailies(request);
             return Ok(entries);
         }
 
         [HttpPost]
-        [Route("api/timesheetdaily/create")]
         public async Task<IActionResult> Create([FromBody] TimesheetDailyCreateDto createEntity)
         {
-            var createdEntity = await _timesheetDailySvc.CreateTimesheetDaily(createEntity);
+            var createdEntity = await _timesheetDailyService.CreateTimesheetDaily(createEntity);
             return Ok(createdEntity);
         }
 
         [HttpPut]
-        [Route("api/timesheetdaily/update/{id}")]
+        [Route("{id}")]
         public async Task<IActionResult> Update([FromBody] Guid id, [FromBody] TimesheetDailyUpdateDto updateEntity)
         {
-            var updatedEntity = await _timesheetDailySvc.UpdateTimesheetDaily(id, updateEntity);
+            var updatedEntity = await _timesheetDailyService.UpdateTimesheetDaily(id, updateEntity);
             return Ok(updatedEntity);
         }
 
-        [HttpPatch]
-        [Route("api/timesheetdaily/delete/{id}")]
+        [HttpDelete]
+        [Route("{id}")]
         public async Task<IActionResult> Delete([FromBody] Guid id)
         {
-            var deletedEntity = await _timesheetDailySvc.DeleteTimesheetDaily(id);
+            var deletedEntity = await _timesheetDailyService.DeleteTimesheetDaily(id);
             return Ok(deletedEntity);
         }
     }
