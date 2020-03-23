@@ -24,7 +24,8 @@
                         $"User ID={this.User};" +
                         $"Password={this.Password};" +
                         $"Pooling={this.Pooling};" +
-                        "SslMode=Require";
+                        "SslMode=Require;" +
+                        "CommandTimeout=0";
             }
         }
     }
