@@ -1,0 +1,111 @@
+using System;
+using AutoMapper;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Project.Service;
+using Coengineer.Portal.Shared.Extentions;
+using LightInject;
+using NodaTime;
+using Xunit;
+
+namespace Coengineer.Portal.Project.Test
+{
+    public class ProjectServiceTests
+    {
+        private readonly IProjectService _projectService;
+        private readonly IMapper _mapper;
+
+        //[SetUp] TODO: Setup in xUnit?
+        public ProjectServiceTests()
+        {
+            var container = new ServiceContainer();
+            container.RegisterFrom<CompositionRoot>();
+
+            _mapper = container.GetInstance<IMapper>();
+            _projectService = container.GetInstance<IProjectService>();
+        }
+
+        [Fact]
+        public void RetrieveFromDb_RetrieveById()
+        {
+            // Arrange
+            var oldId = Guid.NewGuid();         // TODO (jeddsigua): Exisitng ID
+
+            // Act
+            var project = _projectService.GetProject(oldId);
+
+            // Assert
+            Assert.True(project.Result.IsSuccessful);
+            Assert.True(project.Result.Data.Id == oldId);
+        }
+
+        [Fact]
+        public void RetrieveFromDb_RetrieveByField()
+        {
+            // TODO (jeddsigua): Is this necessary?
+            // Arrange
+            // Act
+            // Assert
+        }
+
+        [Fact]
+        public void SaveToDb_CreateNew()
+        {
+            // Arrange
+            var project = new ProjectCreateDto()
+            {
+                ProjectName = "Coengineer",
+                StartDate = new LocalDateTime(2020, 1, 1, 8, 0, 0, 0),
+                EndDate = new LocalDateTime(2022, 1, 1, 8, 0, 0, 0),
+                Status = 1,
+                Client = Guid.NewGuid(),
+                Program = Guid.NewGuid(),
+                BillingType = 1,
+                BillingRate = 1,
+                TimeExpense = 1,
+                TotalContractValue = 13500,
+
+                CreatedOn = DateTime.UtcNow.GetDateTime(),
+                CreatedBy = "Admin",
+                CreatorId = new Guid(),
+            };
+
+            // Act
+            var createdProject = _projectService.CreateProject(project);
+
+            // Assert
+            Assert.True(createdProject.Result.IsSuccessful);
+            Assert.True(createdProject.Result.Data.Id != Guid.Empty);
+        }
+
+        [Fact]
+        public void SaveToDb_PersistChanges()
+        {
+            // Arrange
+            var oldId = Guid.NewGuid();     // TODO (jedds): Exisitng ID;
+            var oldProject = _projectService.GetProject(oldId).Result.Data;
+            var projectForUpdate = _mapper.Map<ProjectUpdateDto>(oldProject);
+            projectForUpdate.Status = 2;
+
+            // Act
+            var ipdatedProject = _projectService.UpdateProject(oldId, projectForUpdate);
+
+            // Assert
+            Assert.True(ipdatedProject.Result.IsSuccessful);
+            Assert.True(ipdatedProject.Result.Data.Status != oldProject.Status);
+        }
+
+        [Fact]
+        public void SaveToDb_DeletedDaily()
+        {
+            // Arrange
+            var oldId = Guid.NewGuid();     // TODO (jedds): Existing ID
+
+            // Act
+            var deletedProject = _projectService.DeleteProject(oldId);
+
+            // Assert
+            Assert.True(deletedProject.Result.IsSuccessful);
+            Assert.True(deletedProject.Result.Data.IsDeleted);
+        }
+    }
+}

@@ -72,6 +72,33 @@ namespace Coengineer.Portal.Shared.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Saving timesheet creation error.
         /// </summary>
+        public static string ProjectCreationError {
+            get {
+                return ResourceManager.GetString("ProjectCreationError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving timesheet deletion error.
+        /// </summary>
+        public static string ProjectDeletionError {
+            get {
+                return ResourceManager.GetString("ProjectDeletionError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving timesheet update error.
+        /// </summary>
+        public static string ProjectUpdateError {
+            get {
+                return ResourceManager.GetString("ProjectUpdateError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving timesheet creation error.
+        /// </summary>
         public static string TimesheetCreationError {
             get {
                 return ResourceManager.GetString("TimesheetCreationError", resourceCulture);

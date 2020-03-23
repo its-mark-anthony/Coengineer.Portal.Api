@@ -7,16 +7,16 @@ EXPOSE 443
 
 FROM mcr.microsoft.com/dotnet/core/sdk:3.1-buster AS build
 WORKDIR /src
-COPY ["Coengineer.Portal.Timesheets.Api/Coengineer.Portal.Timesheets.Api.csproj", "Coengineer.Portal.Timesheets.Api/"]
-RUN dotnet restore "Coengineer.Portal.Timesheets.Api/Coengineer.Portal.Timesheets.Api.csproj"
+COPY ["Coengineer.Portal.Timesheet.Api/Coengineer.Portal.Timesheet.Api.csproj", "Coengineer.Portal.Timesheet.Api/"]
+RUN dotnet restore "Coengineer.Portal.Timesheet.Api/Coengineer.Portal.Timesheet.Api.csproj"
 COPY . .
-WORKDIR "/src/Coengineer.Portal.Timesheets.Api"
-RUN dotnet build "Coengineer.Portal.Timesheets.Api.csproj" -c Release -o /app/build
+WORKDIR "/src/Coengineer.Portal.Timesheet.Api"
+RUN dotnet build "Coengineer.Portal.Timesheet.Api.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "Coengineer.Portal.Timesheets.Api.csproj" -c Release -o /app/publish
+RUN dotnet publish "Coengineer.Portal.Timesheet.Api.csproj" -c Release -o /app/publish
 
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "Coengineer.Portal.Timesheets.Api.dll"]
+ENTRYPOINT ["dotnet", "Coengineer.Portal.Timesheet.Api.dll"]
