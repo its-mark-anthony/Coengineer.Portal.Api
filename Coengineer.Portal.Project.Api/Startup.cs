@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Project.Api
                         .ConfigureAutoMapper()
                         .ConfigureCorsPolicy()
                         .ConfigureDatabase(_environmentSettings)
-                        //.ConfigureAuthentication()
+                        .ConfigureAuthentication()
                         .ConfigureResponseCompression()
                         .ConfigureSwagger()
                         .ConfigureServices();

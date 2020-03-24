@@ -28,6 +28,7 @@ namespace Coengineer.Portal.Project.DataLayer
                     v.ToDateTimeUnspecified(),
                     v => LocalDateTime.FromDateTime(v));
 
+            //TODO (jedds): Initialize in base, and use attribute instead of every entity
             modelBuilder.Entity<Project>()
                 .Property(e => e.EndDate)
                 .HasConversion(localDateConverter);

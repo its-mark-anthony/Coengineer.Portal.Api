@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpGet]
         [Route("{id}")]
-        public async Task<IActionResult> Get([FromBody] Guid timesheetId)
+        public async Task<IActionResult> Get(Guid timesheetId)
         {
             var timesheet = await _timesheetService.GetTimesheet(timesheetId);
             return Ok(timesheet);
@@ -42,7 +42,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPut]
         [Route("{id}")]
-        public async Task<IActionResult> Update([FromBody] Guid id, [FromBody] TimesheetUpdateDto updateEntity)
+        public async Task<IActionResult> Update(Guid id, [FromBody] TimesheetUpdateDto updateEntity)
         {
             var updatedEntity = await _timesheetService.UpdateTimesheet(id, updateEntity);
             return Ok(updatedEntity);
@@ -50,7 +50,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpDelete]
         [Route("{id}")]
-        public async Task<IActionResult> Delete([FromBody] Guid id)
+        public async Task<IActionResult> Delete(Guid id)
         {
             var deletedEntity = await _timesheetService.DeleteTimesheet(id);
             return Ok(deletedEntity);
