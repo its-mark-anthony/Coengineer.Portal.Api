@@ -1,6 +1,7 @@
 ﻿using System;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Timesheet.DataLayer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Timesheet.Api
@@ -22,11 +23,11 @@ namespace Coengineer.Portal.Timesheet.Api
 
             services.AddTransient(provider =>
             {
-                var dbConnectionService = provider.GetRequiredService<DbConfigBase>();
+                var dbConnectionService = provider.GetRequiredService<IDbConfig>();
                 return new TimesheetsDbContext(dbConnectionService);
             });
 
-            services.AddScoped<IDbMigration, DbMigrationBase>();
+            services.AddScoped<IDbMigration, TimesheetDbMigration>();
             services.BuildServiceProvider().GetService<IDbMigration>().StartDbMigration();
 
             return services;

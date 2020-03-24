@@ -1,7 +1,6 @@
 ﻿using System;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Project.DataLayer;
-using Coengineer.Portal.Project.DataLayer.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -28,7 +27,6 @@ namespace Coengineer.Portal.Project.Api
                 return new ProjectsDbContext(dbConnectionService);
             });
 
-            services.AddScoped<DbContext, ProjectsDbContext>();
             services.AddScoped<IDbMigration, ProjectDbMigration>();
             services.BuildServiceProvider().GetService<IDbMigration>().StartDbMigration();
 

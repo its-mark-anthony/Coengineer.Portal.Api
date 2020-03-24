@@ -4,7 +4,7 @@ using System.Linq;
 using Coengineer.Portal.Core;
 using Microsoft.EntityFrameworkCore;
 
-namespace Coengineer.Portal.Project.DataLayer.Services
+namespace Coengineer.Portal.Project.DataLayer
 {
     public class ProjectDbMigration : IDbMigration
     {
