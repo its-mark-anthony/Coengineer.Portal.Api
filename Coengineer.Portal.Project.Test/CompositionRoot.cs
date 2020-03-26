@@ -13,6 +13,6 @@ namespace Coengineer.Portal.Project.Test
             serviceRegistry.Register(svcFactory => mapperConfig.CreateMapper());
 
             serviceRegistry.Register<IProjectService, ProjectService>(new PerRequestLifeTime());
-        }
+        }   
     }
 }

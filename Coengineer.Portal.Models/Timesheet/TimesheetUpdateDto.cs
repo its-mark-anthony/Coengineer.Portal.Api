@@ -1,15 +1,17 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
     public class TimesheetUpdateDto : EntityBaseDto
     {
-        public int Status { get; set; }
-        public int ApprovedBy { get; set; }
+        public TimesheetStatusCode Status { get; set; }
+
+        public Guid ApprovedBy { get; set; }
+
         public LocalDateTime DateFrom { get; set; }
+
         public LocalDateTime DateTo { get; set; }
     }
 }
