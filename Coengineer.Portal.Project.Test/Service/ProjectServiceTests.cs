@@ -8,7 +8,7 @@ using Coengineer.Portal.Project.Service;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Shared.Extentions;
 using LightInject;
-using Moq;
+//using Moq;
 using NodaTime;
 using Xunit;
 
@@ -33,7 +33,7 @@ namespace Coengineer.Portal.Project.Test
         {
             // Arrange
             var oldId = Guid.NewGuid();         // TODO (jeddsigua): Exisitng IDYep
-            var projectSvc = new Mock<IProjectService>();
+            //var projectSvc = new Mock<IProjectService>();
 
             // Act
             var project = _projectService.GetProject(oldId);
