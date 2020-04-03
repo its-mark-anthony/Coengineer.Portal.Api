@@ -37,6 +37,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Project.A
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "User", "User", "{0C331825-6893-4998-87B5-8F071322ED63}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Coengineer.Portal.EventBus.RabbitMQ", "Coengineer.Portal.EventBus.RabbitMQ\Coengineer.Portal.EventBus.RabbitMQ.csproj", "{2673C1FC-E4DA-4578-BFB4-7CBC7DB94C71}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -95,6 +97,10 @@ Global
 		{389193C4-034B-436C-BCC8-FA2AFDCA2DEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{389193C4-034B-436C-BCC8-FA2AFDCA2DEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{389193C4-034B-436C-BCC8-FA2AFDCA2DEF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2673C1FC-E4DA-4578-BFB4-7CBC7DB94C71}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2673C1FC-E4DA-4578-BFB4-7CBC7DB94C71}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2673C1FC-E4DA-4578-BFB4-7CBC7DB94C71}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2673C1FC-E4DA-4578-BFB4-7CBC7DB94C71}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
