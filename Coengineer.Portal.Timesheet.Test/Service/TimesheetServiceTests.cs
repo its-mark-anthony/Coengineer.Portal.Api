@@ -52,8 +52,8 @@ namespace Coengineer.Portal.Timesheet.Test
             // Arrange
             var timesheet = new TimesheetCreateDto()
             {
-                Status = 1,
-                ApprovedBy = 1,
+                Status = Shared.TimesheetStatusCode.WaitingForApproval,
+                ApprovedBy = Guid.NewGuid(),
                 DateFrom = new DateTime(2020, 3, 16).GetDateTime(),
                 DateTo = new DateTime(2020, 3, 22).GetDateTime(),
 
@@ -77,7 +77,7 @@ namespace Coengineer.Portal.Timesheet.Test
             var oldId = Guid.NewGuid();     // TODO: Exisitng ID;
             var oldTimesheet = _timesheetServiceSvc.GetTimesheet(oldId).Result.Data;
             var timesheet = _mapper.Map<TimesheetUpdateDto>(oldTimesheet);
-            timesheet.Status = 2;
+            timesheet.Status = Shared.TimesheetStatusCode.Approved;
 
             // Act
             var updateTimesheetDaily = _timesheetServiceSvc.UpdateTimesheet(oldId, timesheet);

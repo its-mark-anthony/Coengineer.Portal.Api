@@ -52,7 +52,7 @@ namespace Coengineer.Portal.Timesheet.Test
             // Arrange
             var timesheetEntry = new TimesheetDailyCreateDto()
             {
-                TimesheetWeeklyId = 1,
+                TimesheetWeeklyId = Guid.NewGuid(),
 
                 CreatedOn = DateTime.UtcNow.GetDateTime(),
                 CreatedBy = "Admin",
@@ -74,7 +74,7 @@ namespace Coengineer.Portal.Timesheet.Test
             var oldId = Guid.NewGuid();     // TODO: Exisitng ID;
             var oldTimesheetDaily = _timesheetServiceDailySvc.GetTimesheetDaily(oldId).Result.Data;
             var timesheetDaily = _mapper.Map<TimesheetDailyUpdateDto>(oldTimesheetDaily);
-            timesheetDaily.TimesheetWeeklyId = 2;
+            timesheetDaily.TimesheetWeeklyId = Guid.NewGuid();
 
             // Act
             var updateTimesheetDaily = _timesheetServiceDailySvc.UpdateTimesheetDaily(oldId, timesheetDaily);

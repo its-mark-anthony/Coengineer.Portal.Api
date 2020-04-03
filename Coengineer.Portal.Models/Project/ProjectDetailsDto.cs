@@ -1,18 +1,17 @@
 ﻿using System;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProjectDetailsDto : EntityBaseDto
+    public class ProjectDetailsDto : ProjectDto
     {
-        public string ProjectName { get; set; }
-        public LocalDateTime StartDate { get; set; }
-        public LocalDateTime EndDate { get; set; }
-        public int Status { get; set; }
-        public Guid Client { get; set; }
-        public Guid ProjectManager { get; set; }
-        public decimal Hours { get; set; }
-        public decimal Cost { get; set; }
-        public decimal Billing { get; set; }
+        public ProjectBillingType BillingType { get; set; }
+
+        public BillingRateCode BillingRate { get; set; }
+
+        public ProjectTimeExpenseCode TimeExpense { get; set; }
+
+        public decimal TotalContractValue { get; set; }
     }
 }

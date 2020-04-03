@@ -1,4 +1,4 @@
-﻿using System;
+﻿using System.Collections.Generic;
 using Coengineer.Portal.Core;
 using NodaTime;
 
@@ -7,8 +7,11 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     public class Timesheet : DbEntityBase
     {
         public int Status { get; set; }
-        public Guid ApprovedBy { get; set; }
+
+        public int ApprovalSequenceNumber { get; set; }
+
         public LocalDateTime DateFrom { get;set; }
+
         public LocalDateTime DateTo { get; set; }
     }
 }
