@@ -13,5 +13,17 @@
         public const string DbPooling = "DB_POOLING";
 
         public const string DbPort = "DB_PORT";
+
+        public const string RabbitMqHost = "RABBITMQ_HOST";
+
+        public const string RabbitMqUser = "RABBITMQ_USER";
+
+        public const string RabbitMqPassword = "RABBITMQ_PASSWORD";
+
+        public const string RabbitMqRetryCount = "RABBITMQ_RETRY_COUNT";
+
+        public const string RabbitMqExchange = "RABBITMQ_EXCHANGE";
+
+        public const string RabbitMqQueueName = "RABBITMQ_QUEUE_NAME";
     }
 }

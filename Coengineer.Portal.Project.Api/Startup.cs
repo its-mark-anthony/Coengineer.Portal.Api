@@ -8,8 +8,6 @@ namespace Coengineer.Portal.Project.Api
 {
     public class Startup
     {
-        private IEnvironmentSettings _environmentSettings;
-
         public Startup(IConfiguration configuration)
         {
             Configuration = configuration;
@@ -20,17 +18,19 @@ namespace Coengineer.Portal.Project.Api
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            _environmentSettings = services.ConfigureEnvironment().GetEnvironmentSettings();
-
-            services.ConfigureControllers()
-                        .ConfigureLogging()
-                        .ConfigureAutoMapper()
-                        .ConfigureCorsPolicy()
-                        .ConfigureDatabase(_environmentSettings)
-                        .ConfigureAuthentication()
-                        .ConfigureResponseCompression()
-                        .ConfigureSwagger()
-                        .ConfigureServices();
+            services.ConfigureEnvironment()
+                    .ConfigureLogging()
+                    .ConfigureControllers()
+                    .ConfigureAutoMapper()
+                    .ConfigureCorsPolicy()
+                    .ConfigureDatabase()
+                    .ConfigureAuthentication()
+                    .ConfigureResponseCompression()
+                    .ConfigureSwagger()
+                    .ConfigureEventBus()
+                    .ConfigureEventHandlers()
+                    .ConfigureEventSubscribers()
+                    .ConfigureServices();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -42,7 +42,6 @@ namespace Coengineer.Portal.Project.Api
             }
             app.UseHttpsRedirection();
             app.UseRouting();
-            //app.UseAuthorization();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

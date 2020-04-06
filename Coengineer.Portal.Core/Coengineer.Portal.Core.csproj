@@ -11,11 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Events\" />
     <Folder Include="Mapper\" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Coengineer.Portal.EventBus\Coengineer.Portal.EventBus.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Shared\Coengineer.Portal.Shared.csproj" />
   </ItemGroup>
 
