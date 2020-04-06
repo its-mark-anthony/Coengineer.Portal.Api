@@ -3,7 +3,6 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Autofac;
 using Microsoft.Extensions.Logging;
 using Polly;
 using Polly.Retry;
@@ -16,11 +15,10 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
     public class EventBusRabbitMQ : IEventBus
     {
         const string BROKER_NAME = "coengineer_portal_api_event_bus";
-        const string AUTOFAC_SCOPE_NAME = BROKER_NAME;
 
         private readonly IRabbitMqConnectionManager _connectionManager;
         private readonly ILogger<EventBusRabbitMQ> _logger;
-        private readonly ILifetimeScope _autofac;
+        private readonly IServiceProvider _serviceProvider;
         private readonly IEventSubscriptionsManager _subscriptionManager;
 
         private string _queueName;
@@ -31,17 +29,17 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             IRabbitMqConnectionManager connectionManager,
             ILogger<EventBusRabbitMQ> logger,
             IEventSubscriptionsManager subscriptionManager,
-            ILifetimeScope autofac,
+            IServiceProvider serviceProvider,
             string queueName = null,
             int retryCount = 5)
         {
             _connectionManager = connectionManager ?? throw new ArgumentNullException(nameof(connectionManager));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _subscriptionManager = subscriptionManager ?? throw new ArgumentNullException(nameof(subscriptionManager));
-            _autofac = autofac;
+            _serviceProvider = serviceProvider;
             _queueName = queueName;
             _retryCount = retryCount;
-
+            _consumerChannel = CreateConsumerChannel();
             _subscriptionManager.SubscriptionRemoved += OnSubscriptionRemoved;
         }
 
@@ -124,7 +122,8 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
 
             using (var channel = _connectionManager.CreateModel())
             {
-                channel.QueueBind(queue: _queueName,
+                channel.QueueBind(
+                    queue: _queueName,
                     exchange: BROKER_NAME,
                     routingKey: eventName);
             }
@@ -132,7 +131,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
 
         private IModel CreateConsumerChannel()
         {
-            if (_connectionManager.IsConnected)
+            if (!_connectionManager.IsConnected)
             {
                 _connectionManager.TryConnect();
             }
@@ -192,12 +191,28 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
 
             try
             {
-                if (message.ToLowerInvariant().Contains("throw-fake-exception"))
+                if (!_subscriptionManager.HasEventSubscriptionFor(eventName))
                 {
-                    throw new InvalidOperationException($"Fake exception requested: \"{message}\"");
+                    _logger.LogWarning("No subscription for RabbitMQ event: {EventName}", eventName);
+                    return;
                 }
 
-                await ProcessEvent(eventName, message);
+                var subscriptions = _subscriptionManager.GetEventHandlersFor(eventName);
+                foreach (var subscription in subscriptions)
+                {
+                    var handler = subscription.HandlerType;
+                    if (Equals(handler, null)) continue;
+
+                    var eventHandlerService = _serviceProvider.GetService(subscription.HandlerType);
+                    if (Equals(eventHandlerService, null)) continue;
+
+                    var eventType = _subscriptionManager.GetEventTypeFor(eventName);
+                    var integrationEvent = JsonSerializer.Deserialize(message, eventType);
+                    var eventHandlerType = typeof(IIntegrationEventHandler<>).MakeGenericType(eventType);
+
+                    await Task.Yield();
+                    await (Task)eventHandlerType.GetMethod("Handle").Invoke(eventHandlerService, new object[] { integrationEvent });
+                }
             }
             catch (Exception ex)
             {
@@ -210,34 +225,6 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             _consumerChannel.BasicAck(eventArgs.DeliveryTag, multiple: false);
         }
 
-        private async Task ProcessEvent(string eventName, string message)
-        {
-            _logger.LogTrace("Processing RabbitMQ event: {EventName}", eventName);
-
-            if (!_subscriptionManager.HasEventSubscriptionFor(eventName))
-            {
-                _logger.LogWarning("No subscription for RabbitMQ event: {EventName}", eventName);
-                return;
-            }
-
-            using (var scope = _autofac.BeginLifetimeScope(AUTOFAC_SCOPE_NAME))
-            {
-                var subscriptions = _subscriptionManager.GetEventHandlersFor(eventName);
-                foreach (var subscription in subscriptions)
-                {
-                    var handler = scope.ResolveOptional(subscription.HandlerType);
-                    if (Equals(handler, null)) continue;
-
-                    var eventType = _subscriptionManager.GetEventTypeFor(eventName);
-                    var integrationEvent = JsonSerializer.Deserialize(message, eventType);
-                    var concreteType = typeof(IIntegrationEventHandler<>).MakeGenericType(eventType);
-
-                    await Task.Yield();
-                    await (Task)concreteType.GetMethod("Handle").Invoke(handler, new object[] { integrationEvent });
-                }
-            }
-        }
-
         private void OnSubscriptionRemoved(object sender, string eventName)
         {
             if (!_connectionManager.IsConnected)
@@ -247,7 +234,8 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
 
             using (var channel = _connectionManager.CreateModel())
             {
-                channel.QueueUnbind(queue: _queueName,
+                channel.QueueUnbind(
+                    queue: _queueName,
                     exchange: BROKER_NAME,
                     routingKey: eventName);
 

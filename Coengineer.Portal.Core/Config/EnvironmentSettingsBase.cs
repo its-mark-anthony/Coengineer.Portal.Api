@@ -1,0 +1,44 @@
+﻿using System;
+using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.Core
+{
+    public class EnvironmentSettingsBase : IEnvironmentSettingsBase
+    {
+        public string DbHost => GetEnvVariable(EnvironmentConstants.DbHost);
+
+        public string DbPort => GetEnvVariable(EnvironmentConstants.DbPort);
+
+        public string DbName => GetEnvVariable(EnvironmentConstants.DbName);
+
+        public string DbUser => GetEnvVariable(EnvironmentConstants.DbUser);
+
+        public string DbPassword => GetEnvVariable(EnvironmentConstants.DbPassword);
+
+        public string DbPooling => GetEnvVariable(EnvironmentConstants.DbPooling);
+
+        public string RabbitMqHost => GetEnvVariable(EnvironmentConstants.RabbitMqHost);
+
+        public string RabbitMqUser => GetEnvVariable(EnvironmentConstants.RabbitMqUser);
+
+        public string RabbitMqPassword => GetEnvVariable(EnvironmentConstants.RabbitMqPassword);
+
+        public string RabbitMqRetryCount => GetEnvVariable(EnvironmentConstants.RabbitMqRetryCount);
+
+        public string RabbitMqExchange => GetEnvVariable(EnvironmentConstants.RabbitMqExchange);
+
+        public string RabbitMqQueueName => GetEnvVariable(EnvironmentConstants.RabbitMqQueueName);
+
+        protected string GetEnvVariable(string environmentKey)
+        {
+            try
+            {
+                return Environment.GetEnvironmentVariable(environmentKey);
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+    }
+}

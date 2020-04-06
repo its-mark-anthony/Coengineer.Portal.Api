@@ -53,6 +53,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Approver.
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Approver.Service", "Coengineer.Portal.Approver.Service\Coengineer.Portal.Approver.Service.csproj", "{36AC1BFE-5FEC-4154-9DF0-8817D4F474A0}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Service", "Coengineer.Portal.Service\Coengineer.Portal.Service.csproj", "{5E04B812-C987-4A92-99C1-269DA7ECBCBA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -139,6 +141,10 @@ Global
 		{36AC1BFE-5FEC-4154-9DF0-8817D4F474A0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{36AC1BFE-5FEC-4154-9DF0-8817D4F474A0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{36AC1BFE-5FEC-4154-9DF0-8817D4F474A0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5E04B812-C987-4A92-99C1-269DA7ECBCBA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5E04B812-C987-4A92-99C1-269DA7ECBCBA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5E04B812-C987-4A92-99C1-269DA7ECBCBA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5E04B812-C987-4A92-99C1-269DA7ECBCBA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

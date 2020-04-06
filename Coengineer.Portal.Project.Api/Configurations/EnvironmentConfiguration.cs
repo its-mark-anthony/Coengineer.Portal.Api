@@ -6,13 +6,8 @@ namespace Coengineer.Portal.Project.Api
     {
         public static IServiceCollection ConfigureEnvironment(this IServiceCollection services)
         {
-            services.AddSingleton<IEnvironmentSettings, EnvironmentSettings>();
+            services.AddSingleton<IProjectEnvironment, ProjectEnvironment>();
             return services;
-        }
-
-        public static IEnvironmentSettings GetEnvironmentSettings(this IServiceCollection services)
-        {
-            return services.BuildServiceProvider().GetService<IEnvironmentSettings>();
         }
     }
 }
