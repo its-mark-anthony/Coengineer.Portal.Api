@@ -25,7 +25,14 @@ namespace Coengineer.Portal.Api
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            services.AddControllers();
+            services.ConfigureControllers()
+                        .ConfigureLogging()
+                        .ConfigureAutoMapper()
+                        .ConfigureCorsPolicy()
+                        .ConfigureAuthentication()
+                        .ConfigureResponseCompression()
+                        .ConfigureSwagger()
+                        .ConfigureServices();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -35,13 +42,9 @@ namespace Coengineer.Portal.Api
             {
                 app.UseDeveloperExceptionPage();
             }
-
             app.UseHttpsRedirection();
-
             app.UseRouting();
-
-            app.UseAuthorization();
-
+            //app.UseAuthorization();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
