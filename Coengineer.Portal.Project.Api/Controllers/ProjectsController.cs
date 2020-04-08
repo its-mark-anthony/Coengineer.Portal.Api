@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Project.Service;
+using Coengineer.Portal.Project.Domain;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Project.Api.Controllers
@@ -19,40 +19,48 @@ namespace Coengineer.Portal.Project.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{id}")]
-        public async Task<IActionResult> Get(Guid projectId)
+        public async Task<IActionResult> GetAllAsync()
         {
-            var project = await _projectService.GetProject(projectId);
-            return Ok(project);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetAll([FromBody] DbRequest request)
-        {
-            var projects = await _projectService.GetProjects(request);
+            var projects = await _projectService.GetProjectsAsync();
             return Ok(projects);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Create([FromBody] ProjectCreateDto createEntity)
+        [HttpGet]
+        [Route("{id}")]
+        public async Task<IActionResult> GetAsync(Guid projectId)
         {
-            var createdEntity = await _projectService.CreateProject(createEntity);
+            var project = await _projectService.GetProjectAsync(projectId);
+            return Ok(project);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto createEntity)
+        {
+            var createdEntity = await _projectService.CreateProjectAsync(createEntity);
+            return Ok(createdEntity);
+        }
+
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync([FromBody] DbRequest request)
+        {
+            var createdEntity = await _projectService.SearchProjectsAsync(request);
             return Ok(createdEntity);
         }
 
         [HttpPut]
         [Route("{id}")]
-        public async Task<IActionResult> Update(Guid id, [FromBody] ProjectUpdateDto updateEntity)
+        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto updateEntity)
         {
-            var updatedEntity = await _projectService.UpdateProject(id, updateEntity);
+            var updatedEntity = await _projectService.UpdateProjectAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
         [HttpDelete]
         [Route("{id}")]
-        public async Task<IActionResult> Delete(Guid id)
+        public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _projectService.DeleteProject(id);
+            var deletedEntity = await _projectService.DeleteProjectAsync(id);
             return Ok(deletedEntity);
         }
     }

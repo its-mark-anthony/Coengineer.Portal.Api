@@ -5,7 +5,6 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;
-using Coengineer.Portal.Service;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Api.Controllers
@@ -14,18 +13,14 @@ namespace Coengineer.Portal.Api.Controllers
     [Route("timesheets")]
     public class TimesheetController : Controller
     {
-        private readonly ITimesheetService _timesheetService;
-
-        public TimesheetController(ITimesheetService timesheetService)
+        public TimesheetController()
         {
-            _timesheetService = timesheetService;
+
         }
 
         [HttpGet]
         public async Task<IActionResult> Get()
         {
-            var xx = await _timesheetService.GetTimesheets();
-
             return View();
         }
     }

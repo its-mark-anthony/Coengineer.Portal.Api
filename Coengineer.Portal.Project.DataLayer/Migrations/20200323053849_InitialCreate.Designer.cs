@@ -9,7 +9,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 namespace Coengineer.Portal.Project.DataLayer.Migrations
 {
-    [DbContext(typeof(ProjectsDbContext))]
+    [DbContext(typeof(ProjectDbContext))]
     [Migration("20200323053849_InitialCreate")]
     partial class InitialCreate
     {

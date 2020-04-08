@@ -12,9 +12,9 @@ namespace Coengineer.Portal.Project.DataLayer
         private readonly Guid _id;
         private readonly IMapper _mapper;
         private readonly Project _payload;
-        private readonly ProjectsDbContext _context;
+        private readonly ProjectDbContext _context;
 
-        public UpdateProjectCommand(Guid id, IMapper mapper, Project payload, ProjectsDbContext context)
+        public UpdateProjectCommand(Guid id, IMapper mapper, Project payload, ProjectDbContext context)
         {
             _id = id;
             _mapper = mapper;

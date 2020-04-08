@@ -1,0 +1,78 @@
+﻿using System;
+using System.Net.Http;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Microsoft.Extensions.Logging;
+
+namespace Coengineer.Portal.ApiClient
+{
+    public class ApiProjectService : ApiClientBase, IApiProjectService
+    {
+        private readonly ILogger<ApiProjectService> _logger;
+
+        public ApiProjectService(
+            HttpClient httpClient,
+            IApiClientConfig apiConfig,
+            ILogger<ApiProjectService> logger) :
+          base(httpClient, apiConfig.ProjectUrl)
+        {
+            _logger = logger;
+        }
+
+        public async Task<ServiceCollectionResponse<ProjectDto>> GetProjectsAsync()
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.GetAsync("/projects");
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception($"Unable to retrieve all record from /projects microservice");
+                }
+                return await MapApiCollectionResponseAsync<ProjectDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ProjectDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<ProjectDto>> SearchProjectsAsync(DbRequest request)
+        {
+            try
+            {
+                // TODO(apascual): is it post? or Get? because we need to provide the body on search mode
+                var apiResponse = await ApiHttpClient.GetAsync("/projects");
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception($"Unable to retrieve all record from /projects microservice");
+                }
+                return await MapApiCollectionResponseAsync<ProjectDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ProjectDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ProjectDetailsDto>> GetProjectAsync(Guid id)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.GetAsync($"/projects/{id}");
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception($"Unable to retrieve record from /projects/{id} microservice");
+                }
+                return await MapApiEntityResponseAsync<ProjectDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectDetailsDto>(exception.Message);
+            }
+        }
+    }
+}

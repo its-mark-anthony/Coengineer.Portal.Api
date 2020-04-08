@@ -3,17 +3,17 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
-    public class ProjectsDbContextFactory : IDesignTimeDbContextFactory<ProjectsDbContext>
+    public class ProjectDbContextFactory : IDesignTimeDbContextFactory<ProjectDbContext>
     {
-        public ProjectsDbContext CreateDbContext(string[] args)
+        public ProjectDbContext CreateDbContext(string[] args)
         {
             // Dummy connection string to generate the migration
             var connectionString = "Integrated Security=true;Pooling=true;";
 
             // Return the whole db context for configuration
-            DbContextOptionsBuilder<ProjectsDbContext> _opt = new DbContextOptionsBuilder<ProjectsDbContext>();
+            DbContextOptionsBuilder<ProjectDbContext> _opt = new DbContextOptionsBuilder<ProjectDbContext>();
             _opt.UseNpgsql(connectionString);
-            return new ProjectsDbContext(_opt.Options);
+            return new ProjectDbContext(_opt.Options);
         }
     }
 }

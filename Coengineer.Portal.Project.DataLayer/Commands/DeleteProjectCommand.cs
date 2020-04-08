@@ -11,9 +11,9 @@ namespace Coengineer.Portal.Project.DataLayer
     public class DeleteProjectCommand : DbCommandBase<Project>
     {
         private readonly Guid _id;
-        private readonly ProjectsDbContext _context;
+        private readonly ProjectDbContext _context;
 
-        public DeleteProjectCommand(Guid id, ProjectsDbContext context)
+        public DeleteProjectCommand(Guid id, ProjectDbContext context)
         {
             _id = id;
             _context = context;

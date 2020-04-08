@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Project.Api
             services.AddTransient(provider =>
             {
                 var dbConnectionService = provider.GetRequiredService<IDbConfig>();
-                return new ProjectsDbContext(dbConnectionService);
+                return new ProjectDbContext(dbConnectionService);
             });
 
             services.AddScoped<IDbMigration, ProjectDbMigration>();
