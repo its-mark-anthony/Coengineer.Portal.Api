@@ -5,6 +5,10 @@ namespace Coengineer.Portal.Core
 {
     public class ServiceCollectionResponse<TEntity> : ServiceResponseBase
     {
+        public ServiceCollectionResponse()
+        {
+        }
+
         public ServiceCollectionResponse(ResponseStatusCode statusCode, List<TEntity> data)
         {
             StatusCode = statusCode;

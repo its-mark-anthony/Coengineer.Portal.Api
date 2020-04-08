@@ -16,7 +16,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Coengineer.Portal.Project.Api\Coengineer.Portal.Project.Api.csproj" />
-    <ProjectReference Include="..\Coengineer.Portal.Project.Service\Coengineer.Portal.Project.Service.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,4 @@
-﻿using Coengineer.Portal.Project.DataLayer;
-using Coengineer.Portal.Project.Service;
-using Microsoft.EntityFrameworkCore;
+﻿using Coengineer.Portal.Project.Domain;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Project.Api

@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Project.Api;
-using Coengineer.Portal.Project.Service;
+using Coengineer.Portal.Project.Domain;
 using LightInject;
 
 namespace Coengineer.Portal.Project.Test

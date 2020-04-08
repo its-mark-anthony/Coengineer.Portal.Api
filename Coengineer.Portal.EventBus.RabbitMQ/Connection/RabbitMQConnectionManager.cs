@@ -3,7 +3,6 @@ using System.IO;
 using System.Net.Sockets;
 using Microsoft.Extensions.Logging;
 using Polly;
-using Polly.Retry;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Exceptions;
 
@@ -63,7 +62,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
 
             lock (_syncRoot)
             {
-                var policy = RetryPolicy.Handle<SocketException>()
+                var policy = Policy.Handle<SocketException>()
                     .Or<BrokerUnreachableException>()
                     .WaitAndRetry(_retryCount, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)), (ex, time) =>
                     {
@@ -90,6 +89,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                     return false;
                 }
             }
+
         }
 
         private void OnConnectionBlocked(object sender, global::RabbitMQ.Client.Events.ConnectionBlockedEventArgs e)

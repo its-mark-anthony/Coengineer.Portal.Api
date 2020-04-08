@@ -8,9 +8,9 @@ namespace Coengineer.Portal.Project.DataLayer
     public class GetProjectQuery : DbQueryBase<Project>
     {
         private readonly Guid _id;
-        private readonly ProjectsDbContext _context;
+        private readonly ProjectDbContext _context;
 
-        public GetProjectQuery(Guid id, ProjectsDbContext context)
+        public GetProjectQuery(Guid id, ProjectDbContext context)
         {
             _id = id;
             _context = context;

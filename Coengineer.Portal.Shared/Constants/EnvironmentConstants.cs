@@ -25,5 +25,9 @@
         public const string RabbitMqExchange = "RABBITMQ_EXCHANGE";
 
         public const string RabbitMqQueueName = "RABBITMQ_QUEUE_NAME";
+
+        public const string ServiceTimesheetUrl = "SERVICE_TIMESHEET_URL";
+
+        public const string ServiceProjectUrl = "SERVICE_PROJECT_URL";
     }
 }

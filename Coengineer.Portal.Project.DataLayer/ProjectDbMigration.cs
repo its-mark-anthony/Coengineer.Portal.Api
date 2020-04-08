@@ -8,9 +8,9 @@ namespace Coengineer.Portal.Project.DataLayer
 {
     public class ProjectDbMigration : IDbMigration
     {
-        private readonly ProjectsDbContext _context;
+        private readonly ProjectDbContext _context;
 
-        public ProjectDbMigration(ProjectsDbContext context)
+        public ProjectDbMigration(ProjectDbContext context)
         {
             _context = context;
         }

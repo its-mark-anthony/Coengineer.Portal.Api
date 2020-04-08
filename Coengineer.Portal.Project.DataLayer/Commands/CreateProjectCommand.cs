@@ -8,9 +8,9 @@ namespace Coengineer.Portal.Project.DataLayer
     public class CreateProjectCommand : DbCommandBase<Project>
     {
         private readonly Project _payload;
-        private readonly ProjectsDbContext _context;
+        private readonly ProjectDbContext _context;
 
-        public CreateProjectCommand(Project payload, ProjectsDbContext context)
+        public CreateProjectCommand(Project payload, ProjectDbContext context)
         {
             _payload = payload;
             _context = context;

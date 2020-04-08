@@ -4,6 +4,10 @@ namespace Coengineer.Portal.Core
 {
     public class ServiceEntityResponse<TEntity> : ServiceResponseBase
     {
+        public ServiceEntityResponse()
+        {
+        }
+
         public ServiceEntityResponse(ResponseStatusCode statusCode, TEntity data)
         {
             StatusCode = statusCode;

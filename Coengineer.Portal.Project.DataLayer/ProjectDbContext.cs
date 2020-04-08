@@ -6,16 +6,16 @@ using NodaTime;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
-    public class ProjectsDbContext : DbContext
+    public class ProjectDbContext : DbContext
     {
         public DbSet<Project> Projects { get; set; }
 
-        public ProjectsDbContext(DbContextOptions<ProjectsDbContext> options)
+        public ProjectDbContext(DbContextOptions<ProjectDbContext> options)
             : base(options)
         {
         }
 
-        public ProjectsDbContext(IDbConfig dbConfig)
+        public ProjectDbContext(IDbConfig dbConfig)
             : base(new DbContextOptionsBuilder<DbContext>().UseNpgsql(dbConfig.ConnectionString).Options)
         {
         }
@@ -32,12 +32,15 @@ namespace Coengineer.Portal.Project.DataLayer
             modelBuilder.Entity<Project>()
                 .Property(e => e.EndDate)
                 .HasConversion(localDateConverter);
+
             modelBuilder.Entity<Project>()
                 .Property(e => e.StartDate)
                 .HasConversion(localDateConverter);
+
             modelBuilder.Entity<Project>()
                 .Property(e => e.CreatedOn)
                 .HasConversion(localDateConverter);
+
             modelBuilder.Entity<Project>()
                 .Property(e => e.UpdatedOn)
                 .HasConversion(localDateConverter);
