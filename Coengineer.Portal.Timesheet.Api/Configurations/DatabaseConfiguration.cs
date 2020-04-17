@@ -1,15 +1,16 @@
 ﻿using System;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Timesheet.DataLayer;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Timesheet.Api
 {
     public static class DatabaseConfiguration
     {
-        public static IServiceCollection ConfigureDatabase(this IServiceCollection services, IEnvironmentSettings environmentSettings)
+        public static IServiceCollection ConfigureDatabase(this IServiceCollection services)
         {
+            var environmentSettings = services.BuildServiceProvider().GetService<IEnvironmentSettingsBase>();
+
             services.AddSingleton<IDbConfig, DbConfigBase>(
                 config => new DbConfigBase()
                 {

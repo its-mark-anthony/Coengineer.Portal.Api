@@ -1,5 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared.Properties;
 
@@ -28,7 +27,7 @@ namespace Coengineer.Portal.User.DataLayer
 
         protected override bool ValidatePayload()
         {
-            throw new NotImplementedException();
+            return true;
         }
     }
 }

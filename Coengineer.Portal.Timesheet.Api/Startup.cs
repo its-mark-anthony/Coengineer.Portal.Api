@@ -1,3 +1,4 @@
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -8,8 +9,6 @@ namespace Coengineer.Portal.Timesheet.Api
 {
     public class Startup
     {
-        private IEnvironmentSettings _environmentSettings;
-
         public Startup(IConfiguration configuration)
         {
             Configuration = configuration;
@@ -20,16 +19,18 @@ namespace Coengineer.Portal.Timesheet.Api
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            _environmentSettings = services.ConfigureEnvironment().GetEnvironmentSettings();
-
-            services.ConfigureControllers()
+            services.ConfigureEnvironment()
                         .ConfigureLogging()
+                        .ConfigureControllers()
                         .ConfigureAutoMapper()
                         .ConfigureCorsPolicy()
-                        .ConfigureDatabase(_environmentSettings)
+                        .ConfigureDatabase()
                         .ConfigureAuthentication()
                         .ConfigureResponseCompression()
                         .ConfigureSwagger()
+                        //.ConfigureEventBus()
+                        //.ConfigureEventHandlers()
+                        //.ConfigureEventSubscribers()
                         .ConfigureServices();
         }
 
@@ -40,6 +41,7 @@ namespace Coengineer.Portal.Timesheet.Api
             {
                 app.UseDeveloperExceptionPage();
             }
+            app.UseCors(ApiConstants.TimesheetCorsPolicyName);
             app.UseHttpsRedirection();
             app.UseRouting();
             //app.UseAuthorization();

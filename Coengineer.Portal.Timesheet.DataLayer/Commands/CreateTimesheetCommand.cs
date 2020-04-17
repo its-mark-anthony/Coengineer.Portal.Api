@@ -29,7 +29,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         protected override bool ValidatePayload()
         {
             // TODO(apascual): Do the validation of payload before hand
-            throw new NotImplementedException();
+            return true;
         }
     }
 }

@@ -2,7 +2,7 @@ using System;
 using AutoMapper;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared.Extentions;
-using Coengineer.Portal.Timesheet.Service;
+using Coengineer.Portal.Timesheet.Domain;
 using LightInject;
 using Xunit;
 
@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Timesheet.Test
             var oldId = Guid.NewGuid();         // TODO: Exisitng ID
 
             // Act
-            var timesheet = _timesheetServiceSvc.GetTimesheet(oldId);
+            var timesheet = _timesheetServiceSvc.GetTimesheetAsync(oldId);
 
             // Assert
             Assert.True(timesheet.Result.IsSuccessful);
@@ -53,7 +53,7 @@ namespace Coengineer.Portal.Timesheet.Test
             var timesheet = new TimesheetCreateDto()
             {
                 Status = Shared.TimesheetStatusCode.WaitingForApproval,
-                ApprovedBy = Guid.NewGuid(),
+                ApprovalSequenceNumber = 0,
                 DateFrom = new DateTime(2020, 3, 16).GetDateTime(),
                 DateTo = new DateTime(2020, 3, 22).GetDateTime(),
 
@@ -63,7 +63,7 @@ namespace Coengineer.Portal.Timesheet.Test
             };
 
             // Act
-            var createdTimesheet = _timesheetServiceSvc.CreateTimesheet(timesheet);
+            var createdTimesheet = _timesheetServiceSvc.CreateTimesheetAsync(timesheet);
 
             // Assert
             Assert.True(createdTimesheet.Result.IsSuccessful);
@@ -75,12 +75,12 @@ namespace Coengineer.Portal.Timesheet.Test
         {
             // Arrange
             var oldId = Guid.NewGuid();     // TODO: Exisitng ID;
-            var oldTimesheet = _timesheetServiceSvc.GetTimesheet(oldId).Result.Data;
+            var oldTimesheet = _timesheetServiceSvc.GetTimesheetAsync(oldId).Result.Data;
             var timesheet = _mapper.Map<TimesheetUpdateDto>(oldTimesheet);
             timesheet.Status = Shared.TimesheetStatusCode.Approved;
 
             // Act
-            var updateTimesheetDaily = _timesheetServiceSvc.UpdateTimesheet(oldId, timesheet);
+            var updateTimesheetDaily = _timesheetServiceSvc.UpdateTimesheetAsync(oldId, timesheet);
 
             // Assert
             Assert.True(updateTimesheetDaily.Result.IsSuccessful);
@@ -94,7 +94,7 @@ namespace Coengineer.Portal.Timesheet.Test
             var oldId = Guid.NewGuid();     // TODO: Existing ID
 
             // Act
-            var deletedTimesheet = _timesheetServiceSvc.DeleteTimesheet(oldId);
+            var deletedTimesheet = _timesheetServiceSvc.DeleteTimesheetAsync(oldId);
 
             // Assert
             Assert.True(deletedTimesheet.Result.IsSuccessful);

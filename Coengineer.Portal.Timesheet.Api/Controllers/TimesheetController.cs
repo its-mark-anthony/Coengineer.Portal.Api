@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Timesheet.Service;
+using Coengineer.Portal.Timesheet.Domain;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Timesheet.Api.Controllers
@@ -20,39 +20,39 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpGet]
         [Route("{id}")]
-        public async Task<IActionResult> Get(Guid timesheetId)
+        public async Task<IActionResult> GetAsync(Guid timesheetId)
         {
-            var timesheet = await _timesheetService.GetTimesheet(timesheetId);
+            var timesheet = await _timesheetService.GetTimesheetAsync(timesheetId);
             return Ok(timesheet);
         }
 
         [HttpGet]
-        public async Task<IActionResult> Get([FromBody] DbRequest request)
+        public async Task<IActionResult> GetAllAsync([FromBody] DbRequest request)
         {
-            var timesheets = await _timesheetService.GetTimesheets(request);
+            var timesheets = await _timesheetService.GetTimesheetsAsync(request);
             return Ok(timesheets);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] TimesheetCreateDto createEntity)
+        public async Task<IActionResult> CreateAsync([FromBody] TimesheetCreateDto createEntity)
         {
-            var createdEntity = await _timesheetService.CreateTimesheet(createEntity);
+            var createdEntity = await _timesheetService.CreateTimesheetAsync(createEntity);
             return Ok(createdEntity);
         }
 
         [HttpPut]
         [Route("{id}")]
-        public async Task<IActionResult> Update(Guid id, [FromBody] TimesheetUpdateDto updateEntity)
+        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] TimesheetUpdateDto updateEntity)
         {
-            var updatedEntity = await _timesheetService.UpdateTimesheet(id, updateEntity);
+            var updatedEntity = await _timesheetService.UpdateTimesheetAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
         [HttpDelete]
         [Route("{id}")]
-        public async Task<IActionResult> Delete(Guid id)
+        public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _timesheetService.DeleteTimesheet(id);
+            var deletedEntity = await _timesheetService.DeleteTimesheetAsync(id);
             return Ok(deletedEntity);
         }
     }

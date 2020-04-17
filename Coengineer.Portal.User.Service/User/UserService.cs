@@ -21,7 +21,7 @@ namespace Coengineer.Portal.User.Service
             _mapper = mapper;
         }
 
-        public async Task<ServiceEntityResponse<UserDetailsDto>> GetUser(Guid id)
+        public async Task<ServiceEntityResponse<UserDetailsDto>> GetUserAsync(Guid id)
         {
             try
             {
@@ -43,11 +43,11 @@ namespace Coengineer.Portal.User.Service
             }
         }
 
-        public async Task<ServiceCollectionResponse<UserDto>> GetUsers(DbRequest request)
+        public async Task<ServiceCollectionResponse<UserDto>> GetAllUsersAsync()
         {
             try
             {
-                var queryRequest = new GetUsersQuery(request, _context);
+                var queryRequest = new GetUsersQuery(_context);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -65,7 +65,30 @@ namespace Coengineer.Portal.User.Service
             }
         }
 
-        public async Task<ServiceEntityResponse<UserDto>> CreateUser(UserCreateDto createEntity)
+        public async Task<ServiceCollectionResponse<UserDto>> SearchUsersAsync(DbRequest request)
+        {
+            // TODO: Replace this with an actual SearchQuery
+            try
+            {
+                var queryRequest = new GetUsersQuery(_context);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseCollectionError<UserDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<UserDto>>(queryResult.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<UserDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<UserDto>> CreateUserAsync(UserCreateDto createEntity)
         {
             try
             {
@@ -88,12 +111,20 @@ namespace Coengineer.Portal.User.Service
             }
         }
 
-        public async Task<ServiceEntityResponse<UserDto>> UpdateUser(Guid id, UserUpdateDto updateEntity)
+        public async Task<ServiceEntityResponse<UserDto>> UpdateUserAsync(Guid id, UserUpdateDto updateEntity)
         {
             try
             {
-                var payload = _mapper.Map<DataLayer.User>(updateEntity);
-                var updateRequest = new UpdateUserCommand(id, payload, _mapper, _context);
+                var queryRequest = new GetUserQuery(id, _context);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseEntityError<UserDto>(error);
+                }
+
+                _mapper.Map(updateEntity, queryResult.Result);
+                var updateRequest = new UpdateUserCommand(queryResult.Result, _mapper, _context);
                 var updateResult = await updateRequest.ExecuteAsync();
 
                 if (updateResult.Failed)
@@ -111,11 +142,12 @@ namespace Coengineer.Portal.User.Service
             }
         }
 
-        public async Task<ServiceEntityResponse<UserDto>> DeleteUser(Guid id)
+        public async Task<ServiceEntityResponse<UserDto>> DeleteUserAsync(Guid id)
         {
             try
             {
-                var deleteRequest = new DeleteUserCommand(id, _context);
+                var payload = new DataLayer.User() { Id = id, IsDeleted = true };
+                var deleteRequest = new DeleteUserCommand(payload, _context);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)

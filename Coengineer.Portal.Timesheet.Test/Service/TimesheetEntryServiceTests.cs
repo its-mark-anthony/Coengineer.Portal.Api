@@ -2,7 +2,7 @@ using System;
 using AutoMapper;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared.Extentions;
-using Coengineer.Portal.Timesheet.Service;
+using Coengineer.Portal.Timesheet.Domain;
 using LightInject;
 using Xunit;
 
@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Timesheet.Test
             var oldId = Guid.NewGuid();         // TODO: Exisitng ID
 
             // Act
-            var timesheetEntry = _timesheetServiceEntrySvc.GetTimesheetEntry(oldId);
+            var timesheetEntry = _timesheetServiceEntrySvc.GetTimesheetEntryAsync(oldId);
 
             // Assert
             Assert.True(timesheetEntry.Result.IsSuccessful);
@@ -65,7 +65,7 @@ namespace Coengineer.Portal.Timesheet.Test
             };
 
             // Act
-            var createdTimesheetEntry = _timesheetServiceEntrySvc.CreateTimesheetEntry(timesheetEntry);
+            var createdTimesheetEntry = _timesheetServiceEntrySvc.CreateTimesheetEntryAsync(timesheetEntry);
 
             // Assert
             Assert.True(createdTimesheetEntry.Result.IsSuccessful);
@@ -77,12 +77,12 @@ namespace Coengineer.Portal.Timesheet.Test
         {
             // Arrange
             var oldId = Guid.NewGuid();     // TODO: Exisitng ID;
-            var oldTimesheetEntry = _timesheetServiceEntrySvc.GetTimesheetEntry(oldId).Result.Data;
+            var oldTimesheetEntry = _timesheetServiceEntrySvc.GetTimesheetEntryAsync(oldId).Result.Data;
             var timesheetEntry = _mapper.Map<TimesheetEntryUpdateDto>(oldTimesheetEntry);
             timesheetEntry.TimeIn = "08:00";
 
             // Act
-            var updatedTimesheetEntry = _timesheetServiceEntrySvc.UpdateTimesheetEntry(oldId, timesheetEntry);
+            var updatedTimesheetEntry = _timesheetServiceEntrySvc.UpdateTimesheetEntryAsync(oldId, timesheetEntry);
 
             // Assert
             Assert.True(updatedTimesheetEntry.Result.IsSuccessful);
@@ -96,7 +96,7 @@ namespace Coengineer.Portal.Timesheet.Test
             var oldId = Guid.NewGuid();     // TODO: Existing ID
 
             // Act
-            var deletedTimesheetEntry = _timesheetServiceEntrySvc.DeleteTimesheetEntry(oldId);
+            var deletedTimesheetEntry = _timesheetServiceEntrySvc.DeleteTimesheetEntryAsync(oldId);
 
             // Assert
             Assert.True(deletedTimesheetEntry.Result.IsSuccessful);

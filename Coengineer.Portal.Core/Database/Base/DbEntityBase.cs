@@ -1,10 +1,14 @@
 ﻿using NodaTime;
 using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Coengineer.Portal.Core
 {
     public class DbEntityBase : IDbEntity
     {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public Guid Id { get; set; }
 
         public LocalDateTime CreatedOn { get; set; }

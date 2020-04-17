@@ -7,6 +7,8 @@ namespace Coengineer.Portal.User.Api
     {
         public ApiMappingProfile()
         {
+            CreateMap<DataLayer.User, UserDto>(MemberList.Destination).ReverseMap();
+
             CreateMap<DataLayer.User, UserCreateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<DataLayer.User, UserUpdateDto>(MemberList.Destination).ReverseMap();
