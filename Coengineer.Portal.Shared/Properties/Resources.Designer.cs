@@ -61,6 +61,33 @@ namespace Coengineer.Portal.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Saving approval mapping creation error.
+        /// </summary>
+        public static string ApprovalMappingCreationError {
+            get {
+                return ResourceManager.GetString("ApprovalMappingCreationError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving approval mapping deletion error.
+        /// </summary>
+        public static string ApprovalMappingDeletionError {
+            get {
+                return ResourceManager.GetString("ApprovalMappingDeletionError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving approval mapping update error.
+        /// </summary>
+        public static string ApprovalMappingUpdateError {
+            get {
+                return ResourceManager.GetString("ApprovalMappingUpdateError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving approval path creation error.
         /// </summary>
         public static string ApprovalPathCreationError {

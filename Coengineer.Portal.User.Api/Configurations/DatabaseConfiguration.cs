@@ -7,8 +7,10 @@ namespace Coengineer.Portal.User.Api
 {
     public static class DatabaseConfiguration
     {
-        public static IServiceCollection ConfigureDatabase(this IServiceCollection services, IEnvironmentSettings environmentSettings)
+        public static IServiceCollection ConfigureDatabase(this IServiceCollection services)
         {
+            var environmentSettings = services.BuildServiceProvider().GetService<IEnvironmentSettingsBase>();
+
             services.AddSingleton<IDbConfig, DbConfigBase>(
                 config => new DbConfigBase()
                 {

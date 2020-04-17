@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Coengineer.Portal.Models.TimesheetEntry
+﻿namespace Coengineer.Portal.Models
 {
     public class TimesheetEntryDetailsDto : TimesheetEntryDto
     {

@@ -7,14 +7,16 @@ namespace Coengineer.Portal.User.Service
 {
     public interface IUserService : IEntityService
     {
-        Task<ServiceCollectionResponse<UserDto>> GetUsers(DbRequest request);
+        Task<ServiceCollectionResponse<UserDto>> GetAllUsersAsync();
 
-        Task<ServiceEntityResponse<UserDetailsDto>> GetUser(Guid id);
+        Task<ServiceCollectionResponse<UserDto>> SearchUsersAsync(DbRequest request);
 
-        Task<ServiceEntityResponse<UserDto>> CreateUser(UserCreateDto createEntity);
+        Task<ServiceEntityResponse<UserDetailsDto>> GetUserAsync(Guid id);
 
-        Task<ServiceEntityResponse<UserDto>> UpdateUser(Guid id, UserUpdateDto updateEntity);
+        Task<ServiceEntityResponse<UserDto>> CreateUserAsync(UserCreateDto createEntity);
 
-        Task<ServiceEntityResponse<UserDto>> DeleteUser(Guid id);
+        Task<ServiceEntityResponse<UserDto>> UpdateUserAsync(Guid id, UserUpdateDto updateEntity);
+
+        Task<ServiceEntityResponse<UserDto>> DeleteUserAsync(Guid id);
     }
 }

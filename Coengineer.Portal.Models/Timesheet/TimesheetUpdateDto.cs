@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Models
     {
         public TimesheetStatusCode Status { get; set; }
 
-        public Guid ApprovedBy { get; set; }
+        public int ApprovalSequenceNumber { get; set; }
 
         public LocalDateTime DateFrom { get; set; }
 

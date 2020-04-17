@@ -1,5 +1,4 @@
-﻿using Coengineer.Portal.Core;
-using Coengineer.Portal.Timesheet.Service;
+﻿using Coengineer.Portal.Timesheet.Domain;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Timesheet.Api

@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         protected override bool ValidatePayload()
         {
-            throw new NotImplementedException();
+            return true;
         }
     }
 }

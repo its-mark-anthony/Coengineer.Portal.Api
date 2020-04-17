@@ -11,8 +11,8 @@ namespace Coengineer.Portal.User.DataLayer
 
         public string Email { get; set; }
 
-        public Guid Company { get; set; }
+        public Guid CompanyId { get; set; }
 
-        public Guid Department { get; set; }
+        public Guid DepartmentId { get; set; }
     }
 }

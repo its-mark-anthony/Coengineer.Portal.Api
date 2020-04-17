@@ -7,20 +7,18 @@ namespace Coengineer.Portal.User.DataLayer
 {
     public class GetUsersQuery : DbQueryCollectionBase<User>
     {
-        private readonly DbRequest _request;
         private readonly UsersDbContext _context;
 
-        public GetUsersQuery(DbRequest request, UsersDbContext context)
+        public GetUsersQuery(UsersDbContext context)
         {
-            _request = request;
             _context = context;
         }
 
         protected async override Task<IQueryable<User>> PerformQueryAsync()
         {
             return await Task.Run(() =>
-                _context.Users.AsQueryable()
-                    .SelectPage(_request.Paging)
+                _context.Users
+                    .Where(user => !user.IsDeleted)
                     .AsNoTracking()
             );
         }

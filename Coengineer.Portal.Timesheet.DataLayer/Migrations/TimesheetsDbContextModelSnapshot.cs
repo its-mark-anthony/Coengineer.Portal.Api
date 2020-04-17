@@ -23,136 +23,177 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("ApprovedBy")
-                        .HasColumnType("uuid");
+                    b.Property<int>("ApprovalSequenceNumber")
+                        .HasColumnName("approval_sequence_number")
+                        .HasColumnType("integer");
 
                     b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedOn")
+                        .HasColumnName("created_on")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("DateFrom")
+                        .HasColumnName("date_from")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<DateTime>("DateTo")
+                        .HasColumnName("date_to")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnName("is_deleted")
                         .HasColumnType("boolean");
 
                     b.Property<int>("Status")
+                        .HasColumnName("status")
                         .HasColumnType("integer");
 
                     b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnName("updated_on")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
                         .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_timesheets");
 
-                    b.ToTable("Timesheets");
+                    b.ToTable("timesheets");
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Timesheet.DataLayer.TimesheetDaily", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
                         .HasColumnType("uuid");
 
                     b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedOn")
+                        .HasColumnName("created_on")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("DateEntry")
+                        .HasColumnName("date_entry")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnName("is_deleted")
                         .HasColumnType("boolean");
 
                     b.Property<Guid?>("TimesheetId")
+                        .HasColumnName("timesheet_id")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("TimesheetWeeklyId")
+                        .HasColumnName("timesheet_weekly_id")
                         .HasColumnType("uuid");
 
                     b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnName("updated_on")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
                         .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_timesheet_dailies");
 
-                    b.HasIndex("TimesheetId");
+                    b.HasIndex("TimesheetId")
+                        .HasName("ix_timesheet_dailies_timesheet_id");
 
-                    b.ToTable("TimesheetDailies");
+                    b.ToTable("timesheet_dailies");
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Timesheet.DataLayer.TimesheetEntry", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Comment")
+                        .HasColumnName("comment")
                         .HasColumnType("text");
 
                     b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedOn")
+                        .HasColumnName("created_on")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnName("is_deleted")
                         .HasColumnType("boolean");
 
                     b.Property<Guid>("ProjectId")
+                        .HasColumnName("project_id")
                         .HasColumnType("uuid");
 
                     b.Property<string>("TimeIn")
+                        .HasColumnName("time_in")
                         .HasColumnType("text");
 
                     b.Property<string>("TimeOut")
+                        .HasColumnName("time_out")
                         .HasColumnType("text");
 
                     b.Property<Guid>("TimesheetDailyId")
+                        .HasColumnName("timesheet_daily_id")
                         .HasColumnType("uuid");
 
                     b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnName("updated_on")
                         .HasColumnType("timestamp without time zone");
 
                     b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
                         .HasColumnType("uuid");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_timesheet_entries");
 
-                    b.HasIndex("TimesheetDailyId");
+                    b.HasIndex("TimesheetDailyId")
+                        .HasName("ix_timesheet_entries_timesheet_daily_id");
 
-                    b.ToTable("TimesheetEntries");
+                    b.ToTable("timesheet_entries");
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Timesheet.DataLayer.TimesheetDaily", b =>

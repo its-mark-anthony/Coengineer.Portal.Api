@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Timesheet.Api;
-using Coengineer.Portal.Timesheet.Service;
+using Coengineer.Portal.Timesheet.Domain;
 using LightInject;
 
 namespace Coengineer.Portal.Timesheet.Test

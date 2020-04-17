@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Timesheet.Service;
+using Coengineer.Portal.Timesheet.Domain;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Timesheet.Api.Controllers
@@ -20,39 +20,39 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpGet]
         [Route("{id}")]
-        public async Task<IActionResult> Get(Guid id)
+        public async Task<IActionResult> GetAsync(Guid id)
         {
-            var entry = await _timesheetDailyService.GetTimesheetDaily(id);
+            var entry = await _timesheetDailyService.GetTimesheetDailyAsync(id);
             return Ok(entry);
         }
 
         [HttpGet]
-        public async Task<IActionResult> Get([FromBody] DbRequest request)
+        public async Task<IActionResult> GetAllAsync([FromBody] DbRequest request)
         {
-            var entries = await _timesheetDailyService.GetTimesheetDailies(request);
+            var entries = await _timesheetDailyService.GetTimesheetDailiesAsync(request);
             return Ok(entries);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] TimesheetDailyCreateDto createEntity)
+        public async Task<IActionResult> CreateAsync([FromBody] TimesheetDailyCreateDto createEntity)
         {
-            var createdEntity = await _timesheetDailyService.CreateTimesheetDaily(createEntity);
+            var createdEntity = await _timesheetDailyService.CreateTimesheetDailyAsync(createEntity);
             return Ok(createdEntity);
         }
 
         [HttpPut]
         [Route("{id}")]
-        public async Task<IActionResult> Update(Guid id, [FromBody] TimesheetDailyUpdateDto updateEntity)
+        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] TimesheetDailyUpdateDto updateEntity)
         {
-            var updatedEntity = await _timesheetDailyService.UpdateTimesheetDaily(id, updateEntity);
+            var updatedEntity = await _timesheetDailyService.UpdateTimesheetDailyAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
         [HttpDelete]
         [Route("{id}")]
-        public async Task<IActionResult> Delete(Guid id)
+        public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _timesheetDailyService.DeleteTimesheetDaily(id);
+            var deletedEntity = await _timesheetDailyService.DeleteTimesheetDailyAsync(id);
             return Ok(deletedEntity);
         }
     }

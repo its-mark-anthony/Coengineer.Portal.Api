@@ -18,6 +18,7 @@
     <ProjectReference Include="..\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Project.DataLayer\Coengineer.Portal.Project.DataLayer.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Project.Domain\Coengineer.Portal.Project.Domain.csproj" />
+    <ProjectReference Include="..\Coengineer.Portal.Timesheet.Domain\Coengineer.Portal.Timesheet.Domain.csproj" />
   </ItemGroup>
 
 

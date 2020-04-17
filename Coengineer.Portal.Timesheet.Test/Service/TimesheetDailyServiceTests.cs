@@ -2,7 +2,7 @@ using System;
 using AutoMapper;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared.Extentions;
-using Coengineer.Portal.Timesheet.Service;
+using Coengineer.Portal.Timesheet.Domain;
 using LightInject;
 using Xunit;
 
@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Timesheet.Test
             var oldId = Guid.NewGuid();         // TODO: Exisitng ID
 
             // Act
-            var timesheetDaily = _timesheetServiceDailySvc.GetTimesheetDaily(oldId);
+            var timesheetDaily = _timesheetServiceDailySvc.GetTimesheetDailyAsync(oldId);
 
             // Assert
             Assert.True(timesheetDaily.Result.IsSuccessful);
@@ -60,7 +60,7 @@ namespace Coengineer.Portal.Timesheet.Test
             };
 
             // Act
-            var createdTimesheetDaily = _timesheetServiceDailySvc.CreateTimesheetDaily(timesheetEntry);
+            var createdTimesheetDaily = _timesheetServiceDailySvc.CreateTimesheetDailyAsync(timesheetEntry);
 
             // Assert
             Assert.True(createdTimesheetDaily.Result.IsSuccessful);
@@ -72,12 +72,12 @@ namespace Coengineer.Portal.Timesheet.Test
         {
             // Arrange
             var oldId = Guid.NewGuid();     // TODO: Exisitng ID;
-            var oldTimesheetDaily = _timesheetServiceDailySvc.GetTimesheetDaily(oldId).Result.Data;
+            var oldTimesheetDaily = _timesheetServiceDailySvc.GetTimesheetDailyAsync(oldId).Result.Data;
             var timesheetDaily = _mapper.Map<TimesheetDailyUpdateDto>(oldTimesheetDaily);
             timesheetDaily.TimesheetWeeklyId = Guid.NewGuid();
 
             // Act
-            var updateTimesheetDaily = _timesheetServiceDailySvc.UpdateTimesheetDaily(oldId, timesheetDaily);
+            var updateTimesheetDaily = _timesheetServiceDailySvc.UpdateTimesheetDailyAsync(oldId, timesheetDaily);
 
             // Assert
             Assert.True(updateTimesheetDaily.Result.IsSuccessful);
@@ -91,7 +91,7 @@ namespace Coengineer.Portal.Timesheet.Test
             var oldId = Guid.NewGuid();     // TODO: Existing ID
 
             // Act
-            var deletedTimesheetDaily = _timesheetServiceDailySvc.DeleteTimesheetDaily(oldId);
+            var deletedTimesheetDaily = _timesheetServiceDailySvc.DeleteTimesheetDailyAsync(oldId);
 
             // Assert
             Assert.True(deletedTimesheetDaily.Result.IsSuccessful);
