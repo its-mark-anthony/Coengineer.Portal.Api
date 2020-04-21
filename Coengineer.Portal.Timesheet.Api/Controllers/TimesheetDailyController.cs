@@ -27,9 +27,17 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync([FromBody] DbRequest request)
+        public async Task<IActionResult> GetAllAsync()
         {
-            var entries = await _timesheetDailyService.GetTimesheetDailiesAsync(request);
+            var entries = await _timesheetDailyService.GetTimesheetDailiesAsync();
+            return Ok(entries);
+        }
+
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync([FromBody] DbRequest request)
+        {
+            var entries = await _timesheetDailyService.SearchTimesheetDailiesAsync(request);
             return Ok(entries);
         }
 

@@ -9,25 +9,18 @@ namespace Coengineer.Portal.Project.DataLayer
 {
     public class UpdateProjectCommand : DbCommandBase<Project>
     {
-        private readonly Guid _id;
-        private readonly IMapper _mapper;
         private readonly Project _payload;
         private readonly ProjectDbContext _context;
 
-        public UpdateProjectCommand(Guid id, IMapper mapper, Project payload, ProjectDbContext context)
+        public UpdateProjectCommand(Project payload, ProjectDbContext context)
         {
-            _id = id;
-            _mapper = mapper;
             _payload = payload;
             _context = context;
         }
 
         protected override async Task<DbResult<Project>> PerformCommandAsync()
         {
-            var projectForUpdate = _context.Projects.FirstOrDefault(project => project.Id == _id);
-            projectForUpdate = _mapper.Map<Project>(_payload);
-
-            var updatedProject = _context.Projects.Update(projectForUpdate);
+            var updatedProject = _context.Projects.Update(_payload);
             var resultStatus = await _context.SaveChangesAsync();
             if (resultStatus < 0)
                 return DbResult<Project>.Error(Resources.ProjectUpdateError);
@@ -38,7 +31,7 @@ namespace Coengineer.Portal.Project.DataLayer
         protected override bool ValidatePayload()
         {
             // TODO (jedds): Add validation of data once confirmed
-            throw new NotImplementedException();
+            return true;
         }
     }
 }

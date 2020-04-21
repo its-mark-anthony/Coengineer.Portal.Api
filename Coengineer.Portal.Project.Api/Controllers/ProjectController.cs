@@ -27,9 +27,9 @@ namespace Coengineer.Portal.Project.Api.Controllers
 
         [HttpGet]
         [Route("{id}")]
-        public async Task<IActionResult> GetAsync(Guid projectId)
+        public async Task<IActionResult> GetAsync(Guid id)
         {
-            var project = await _projectService.GetProjectAsync(projectId);
+            var project = await _projectService.GetProjectAsync(id);
             return Ok(project);
         }
 

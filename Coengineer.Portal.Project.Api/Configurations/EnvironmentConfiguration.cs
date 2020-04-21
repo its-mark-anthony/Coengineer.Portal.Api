@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Coengineer.Portal.Core;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Project.Api
 {
@@ -6,7 +7,7 @@ namespace Coengineer.Portal.Project.Api
     {
         public static IServiceCollection ConfigureEnvironment(this IServiceCollection services)
         {
-            services.AddSingleton<IProjectEnvironment, ProjectEnvironment>();
+            services.AddSingleton<IEnvironmentSettingsBase, EnvironmentSettingsBase>();
             return services;
         }
     }

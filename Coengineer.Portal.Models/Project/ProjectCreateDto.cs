@@ -4,7 +4,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProjectCreateDto : EntityBaseDto
+    public class ProjectCreateDto
     {
         public string ProjectName { get; set; }
 
@@ -14,9 +14,9 @@ namespace Coengineer.Portal.Models
 
         public ProjectStatusCode Status { get; set; }
 
-        public Guid Client { get; set; }
+        public Guid CompanyId { get; set; }
 
-        public Guid Program { get; set; }
+        public Guid ProgramId { get; set; }
 
         public ProjectBillingType BillingType { get; set; }
 
@@ -25,5 +25,14 @@ namespace Coengineer.Portal.Models
         public ProjectTimeExpenseCode TimeExpense { get; set; }
 
         public decimal TotalContractValue { get; set; }
+
+
+        public Guid ProjectManagerId { get; set; }
+
+        public decimal Hours { get; set; }
+
+        public decimal Cost { get; set; }
+
+        public decimal Billing { get; set; }
     }
 }

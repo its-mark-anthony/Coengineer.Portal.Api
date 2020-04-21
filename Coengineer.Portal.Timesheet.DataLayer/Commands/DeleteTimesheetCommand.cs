@@ -8,25 +8,23 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class DeleteTimesheetCommand : DbCommandBase<Timesheet>
     {
-        private readonly Guid _id;
+        private readonly Timesheet _payload;
         private readonly TimesheetsDbContext _context;
 
-        public DeleteTimesheetCommand(Guid id, TimesheetsDbContext context)
+        public DeleteTimesheetCommand(Timesheet payload, TimesheetsDbContext context)
         {
-            _id = id;
+            _payload = payload;
             _context = context;
         }
 
         protected override async Task<DbResult<Timesheet>> PerformCommandAsync()
         {
-            var entityForDeletion = _context.Timesheets.FirstOrDefaultAsync(timesheet => timesheet.Id == _id);
-            entityForDeletion.Result.IsDeleted = true;
-            var resultEntity = _context.Timesheets.Update(entityForDeletion.Result);
+            _context.Entry(_payload).Property(timesheet => timesheet.IsDeleted).IsModified = true;
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
                 return DbResult<Timesheet>.Error(Resources.TimesheetDeletionError);
 
-            return DbResult<Timesheet>.Success(resultEntity.Entity, 1);
+            return DbResult<Timesheet>.Success(_payload, 1);
         }
 
         protected override bool ValidatePayload()

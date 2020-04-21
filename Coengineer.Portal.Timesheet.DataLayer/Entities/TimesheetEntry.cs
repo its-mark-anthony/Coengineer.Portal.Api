@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public string TimeOut { get; set; }
 
-        public Guid ProjectId { get; set; }
+        public Guid TaskId { get; set; }
 
         public string Comment { get; set; }
 

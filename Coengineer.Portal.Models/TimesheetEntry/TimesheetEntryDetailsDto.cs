@@ -2,6 +2,6 @@
 {
     public class TimesheetEntryDetailsDto : TimesheetEntryDto
     {
-        public string ProjectName { get; set; }
+
     }
 }

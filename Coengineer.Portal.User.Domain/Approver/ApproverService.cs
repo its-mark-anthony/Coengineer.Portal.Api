@@ -147,7 +147,16 @@ namespace Coengineer.Portal.User.Domain
         {
             try
             {
-                var payload = new Approver() { Id = id, IsDeleted = true };
+                var queryRequest = new GetApproverQuery(id, _context);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseEntityError<ApproverDto>(error);
+                }
+
+                var payload = new Approver() { Id = queryResult.Result.Id, IsDeleted = true };
                 var deleteRequest = new DeleteApproverCommand(payload, _context);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 

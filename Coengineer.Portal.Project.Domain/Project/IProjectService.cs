@@ -13,10 +13,10 @@ namespace Coengineer.Portal.Project.Domain
 
         Task<ServiceEntityResponse<ProjectDetailsDto>> GetProjectAsync(Guid id);
 
-        Task<ServiceEntityResponse<ProjectDetailsDto>> CreateProjectAsync(ProjectCreateDto createEntity);
+        Task<ServiceEntityResponse<ProjectDto>> CreateProjectAsync(ProjectCreateDto createEntity);
 
-        Task<ServiceEntityResponse<ProjectDetailsDto>> UpdateProjectAsync(Guid id, ProjectUpdateDto updateEntity);
+        Task<ServiceEntityResponse<ProjectDto>> UpdateProjectAsync(Guid id, ProjectUpdateDto updateEntity);
 
-        Task<ServiceEntityResponse<ProjectDetailsDto>> DeleteProjectAsync(Guid id);
+        Task<ServiceEntityResponse<ProjectDto>> DeleteProjectAsync(Guid id);
     }
 }

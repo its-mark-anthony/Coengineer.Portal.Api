@@ -1,10 +1,9 @@
-﻿using System;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetCreateDto : EntityBaseDto
+    public class TimesheetCreateDto
     {
         public TimesheetStatusCode Status { get; set; }
 

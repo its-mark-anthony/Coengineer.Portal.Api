@@ -20,9 +20,9 @@ namespace Coengineer.Portal.User.Api.Controllers
 
         [HttpGet]
         [Route("{id}")]
-        public async Task<IActionResult> GetAsync(Guid entityId)
+        public async Task<IActionResult> GetAsync(Guid id)
         {
-            var entity = await _approvalPathService.GetApprovalPathAsync(entityId);
+            var entity = await _approvalPathService.GetApprovalPathAsync(id);
             return Ok(entity);
         }
 
@@ -58,9 +58,9 @@ namespace Coengineer.Portal.User.Api.Controllers
 
         [HttpDelete]
         [Route("{id}")]
-        public async Task<IActionResult> DeleteAsync(Guid entityId)
+        public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _approvalPathService.DeleteApprovalPathAsync(entityId);
+            var deletedEntity = await _approvalPathService.DeleteApprovalPathAsync(id);
             return Ok(deletedEntity);
         }
     }

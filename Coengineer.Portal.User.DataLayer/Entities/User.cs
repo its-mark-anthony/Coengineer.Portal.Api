@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Core;
 
 namespace Coengineer.Portal.User.DataLayer
@@ -14,5 +15,7 @@ namespace Coengineer.Portal.User.DataLayer
         public Guid CompanyId { get; set; }
 
         public Guid DepartmentId { get; set; }
+
+        public virtual IEnumerable<Approver> Approvers { get; set; }
     }
 }

@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Project.DataLayer
         {
             return await _context.Projects
                 .AsNoTracking()
-                .FirstOrDefaultAsync(project => project.Id.Equals(_id));
+                .FirstOrDefaultAsync(project => !project.IsDeleted && project.Id.Equals(_id));
         }
     }
 }

@@ -3,9 +3,9 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetDailyUpdateDto : EntityBaseDto
+    public class TimesheetDailyUpdateDto
     {
-        public Guid TimesheetWeeklyId { get; set; }
+        public Guid TimesheetId { get; set; }
 
         public LocalDateTime DateEntry { get; set; }
     }

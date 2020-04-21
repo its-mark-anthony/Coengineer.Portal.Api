@@ -29,7 +29,7 @@ namespace Coengineer.Portal.Project.DataLayer
         protected override bool ValidatePayload()
         {
             // TODO (jedds): Add the proper validations here
-            throw new NotImplementedException();
+            return true;
         }
     }
 }

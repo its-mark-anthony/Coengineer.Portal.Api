@@ -56,12 +56,8 @@ namespace Coengineer.Portal.Timesheet.Test
                 TimesheetDailyId = Guid.NewGuid(),
                 TimeIn = "07:00",
                 TimeOut = "12:00",
-                ProjectId = Guid.NewGuid(),
+                TaskId = Guid.NewGuid(),
                 Comment = "Created xUnit Test Functions",
-
-                CreatedOn = DateTime.UtcNow.GetDateTime(),
-                CreatedBy = "Admin",
-                CreatorId = new Guid(),
             };
 
             // Act

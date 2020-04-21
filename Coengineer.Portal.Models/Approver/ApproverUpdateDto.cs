@@ -1,6 +1,9 @@
-﻿namespace Coengineer.Portal.Models
+﻿using System;
+
+namespace Coengineer.Portal.Models
 {
-    public class ApproverUpdateDto : EntityBaseDto
+    public class ApproverUpdateDto
     {
+        public Guid UserId { get; set; }
     }
 }

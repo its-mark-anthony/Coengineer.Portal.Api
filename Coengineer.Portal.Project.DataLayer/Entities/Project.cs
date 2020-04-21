@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Core;
 using NodaTime;
 
@@ -14,9 +15,9 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public int Status { get; set; }
 
-        public Guid Client { get; set; }
+        public Guid CompanyId { get; set; }
 
-        public Guid Program { get; set; }
+        public Guid ProgramId { get; set; }
 
         public int BillingType { get; set; }
 
@@ -26,12 +27,14 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public decimal TotalContractValue { get; set; }
 
-        public Guid ProjectManager { get; set; }
+        public Guid ProjectManagerId { get; set; }
 
         public decimal Hours { get; set; }
 
         public decimal Cost { get; set; }
 
         public decimal Billing { get; set; }
+
+        public virtual IEnumerable<Task> Tasks { get; set; }
     }
 }

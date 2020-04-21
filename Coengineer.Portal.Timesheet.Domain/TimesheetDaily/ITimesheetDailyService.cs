@@ -7,9 +7,11 @@ namespace Coengineer.Portal.Timesheet.Domain
 {
     public interface ITimesheetDailyService : IEntityService
     {
-        Task<ServiceCollectionResponse<TimesheetDailyDto>> GetTimesheetDailiesAsync(DbRequest request);
+        Task<ServiceCollectionResponse<TimesheetDailyDto>> GetTimesheetDailiesAsync();
 
         Task<ServiceEntityResponse<TimesheetDailyDetailsDto>> GetTimesheetDailyAsync(Guid id);
+
+        Task<ServiceCollectionResponse<TimesheetDailyDto>> SearchTimesheetDailiesAsync(DbRequest request);
 
         Task<ServiceEntityResponse<TimesheetDailyDto>> CreateTimesheetDailyAsync(TimesheetDailyCreateDto timesheetDaily);
 

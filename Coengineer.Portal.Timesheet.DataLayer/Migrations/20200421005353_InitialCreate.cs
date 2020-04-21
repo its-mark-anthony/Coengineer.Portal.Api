@@ -41,9 +41,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
                     is_deleted = table.Column<bool>(nullable: false),
-                    timesheet_weekly_id = table.Column<Guid>(nullable: false),
-                    date_entry = table.Column<DateTime>(nullable: false),
-                    timesheet_id = table.Column<Guid>(nullable: true)
+                    timesheet_id = table.Column<Guid>(nullable: false),
+                    date_entry = table.Column<DateTime>(nullable: false)
                 },
                 constraints: table =>
                 {
@@ -53,7 +52,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                         column: x => x.timesheet_id,
                         principalTable: "timesheets",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -71,7 +70,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     timesheet_daily_id = table.Column<Guid>(nullable: false),
                     time_in = table.Column<string>(nullable: true),
                     time_out = table.Column<string>(nullable: true),
-                    project_id = table.Column<Guid>(nullable: false),
+                    task_id = table.Column<Guid>(nullable: false),
                     comment = table.Column<string>(nullable: true)
                 },
                 constraints: table =>

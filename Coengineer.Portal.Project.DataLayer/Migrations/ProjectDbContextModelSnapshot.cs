@@ -38,8 +38,8 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("billing_type")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("Client")
-                        .HasColumnName("client")
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnName("company_id")
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Cost")
@@ -70,12 +70,12 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("is_deleted")
                         .HasColumnType("boolean");
 
-                    b.Property<Guid>("Program")
-                        .HasColumnName("program")
+                    b.Property<Guid>("ProgramId")
+                        .HasColumnName("program_id")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("ProjectManager")
-                        .HasColumnName("project_manager")
+                    b.Property<Guid>("ProjectManagerId")
+                        .HasColumnName("project_manager_id")
                         .HasColumnType("uuid");
 
                     b.Property<string>("ProjectName")
@@ -114,6 +114,82 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasName("pk_projects");
 
                     b.ToTable("projects");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Project.DataLayer.Task", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnName("is_deleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLabel")
+                        .HasColumnName("is_label")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("ParentTaskId")
+                        .HasColumnName("parent_task_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnName("project_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TaskName")
+                        .HasColumnName("task_name")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tasks");
+
+                    b.HasIndex("ParentTaskId")
+                        .HasName("ix_tasks_parent_task_id");
+
+                    b.HasIndex("ProjectId")
+                        .HasName("ix_tasks_project_id");
+
+                    b.ToTable("tasks");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Project.DataLayer.Task", b =>
+                {
+                    b.HasOne("Coengineer.Portal.Project.DataLayer.Task", "ParentTask")
+                        .WithMany()
+                        .HasForeignKey("ParentTaskId");
+
+                    b.HasOne("Coengineer.Portal.Project.DataLayer.Project", "Project")
+                        .WithMany("Tasks")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Project.Api
     {
         public static IServiceCollection ConfigureDatabase(this IServiceCollection services)
         {
-            var environmentSettings = services.BuildServiceProvider().GetService<IProjectEnvironment>();
+            var environmentSettings = services.BuildServiceProvider().GetService<IEnvironmentSettingsBase>();
 
             services.AddSingleton<IDbConfig, DbConfigBase>(
                 config => new DbConfigBase()

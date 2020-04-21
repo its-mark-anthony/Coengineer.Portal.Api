@@ -52,11 +52,7 @@ namespace Coengineer.Portal.Timesheet.Test
             // Arrange
             var timesheetEntry = new TimesheetDailyCreateDto()
             {
-                TimesheetWeeklyId = Guid.NewGuid(),
-
-                CreatedOn = DateTime.UtcNow.GetDateTime(),
-                CreatedBy = "Admin",
-                CreatorId = new Guid(),
+                TimesheetId = Guid.NewGuid(),
             };
 
             // Act
@@ -74,14 +70,14 @@ namespace Coengineer.Portal.Timesheet.Test
             var oldId = Guid.NewGuid();     // TODO: Exisitng ID;
             var oldTimesheetDaily = _timesheetServiceDailySvc.GetTimesheetDailyAsync(oldId).Result.Data;
             var timesheetDaily = _mapper.Map<TimesheetDailyUpdateDto>(oldTimesheetDaily);
-            timesheetDaily.TimesheetWeeklyId = Guid.NewGuid();
+            timesheetDaily.TimesheetId = Guid.NewGuid();
 
             // Act
             var updateTimesheetDaily = _timesheetServiceDailySvc.UpdateTimesheetDailyAsync(oldId, timesheetDaily);
 
             // Assert
             Assert.True(updateTimesheetDaily.Result.IsSuccessful);
-            Assert.True(updateTimesheetDaily.Result.Data.TimesheetWeeklyId != oldTimesheetDaily.TimesheetWeeklyId);
+            Assert.True(updateTimesheetDaily.Result.Data.TimesheetId != oldTimesheetDaily.TimesheetId);
         }
 
         [Fact]

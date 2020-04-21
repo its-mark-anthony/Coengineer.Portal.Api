@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Project.DataLayer
 
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
-            return await Task.Run(() =>
+            return await System.Threading.Tasks.Task.Run(() =>
                 _context.Projects.AsQueryable()
                     .SelectPage(_request.Paging)
                     .AsNoTracking()

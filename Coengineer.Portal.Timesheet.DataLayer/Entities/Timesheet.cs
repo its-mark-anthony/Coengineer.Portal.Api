@@ -13,5 +13,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public LocalDateTime DateFrom { get;set; }
 
         public LocalDateTime DateTo { get; set; }
+
+        public virtual IEnumerable<TimesheetDaily> TimesheetDailies { get; set; }
     }
 }

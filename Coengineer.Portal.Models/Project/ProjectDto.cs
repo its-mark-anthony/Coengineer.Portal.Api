@@ -14,9 +14,9 @@ namespace Coengineer.Portal.Models
 
         public ProjectStatusCode Status { get; set; }
 
-        public Guid Client { get; set; }
+        public Guid CompanyId { get; set; }
 
-        public Guid ProjectManager { get; set; }
+        public Guid ProjectManagerId { get; set; }
 
         public decimal Hours { get; set; }
 

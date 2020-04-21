@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.User.DataLayer.Migrations
 {
     [DbContext(typeof(UsersDbContext))]
-    [Migration("20200417011918_InitialCreate")]
+    [Migration("20200421005506_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -75,6 +75,9 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                     b.HasKey("Id")
                         .HasName("pk_approval_mappings");
 
+                    b.HasIndex("ApproverId")
+                        .HasName("ix_approval_mappings_approver_id");
+
                     b.ToTable("approval_mappings");
                 });
 
@@ -132,6 +135,9 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                     b.HasKey("Id")
                         .HasName("pk_approval_paths");
 
+                    b.HasIndex("ApproverId")
+                        .HasName("ix_approval_paths_approver_id");
+
                     b.ToTable("approval_paths");
                 });
 
@@ -176,6 +182,9 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_approvers");
+
+                    b.HasIndex("UserId")
+                        .HasName("ix_approvers_user_id");
 
                     b.ToTable("approvers");
                 });
@@ -239,6 +248,33 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                         .HasName("pk_users");
 
                     b.ToTable("users");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.User.DataLayer.ApprovalMapping", b =>
+                {
+                    b.HasOne("Coengineer.Portal.User.DataLayer.Approver", "Approver")
+                        .WithMany("ApprovalMappings")
+                        .HasForeignKey("ApproverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.User.DataLayer.ApprovalPath", b =>
+                {
+                    b.HasOne("Coengineer.Portal.User.DataLayer.Approver", null)
+                        .WithMany("ApprovalPaths")
+                        .HasForeignKey("ApproverId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.User.DataLayer.Approver", b =>
+                {
+                    b.HasOne("Coengineer.Portal.User.DataLayer.User", "User")
+                        .WithMany("Approvers")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }
