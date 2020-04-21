@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetEntryUpdateDto : EntityBaseDto
+    public class TimesheetEntryUpdateDto
     {
         public Guid TimesheetDailyId { get; set; }
 
@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Models
 
         public string TimeOut { get; set; }
 
-        public Guid ProjectId { get; set; }
+        public Guid TaskId { get; set; }
 
         public string Comment { get; set; }
     }

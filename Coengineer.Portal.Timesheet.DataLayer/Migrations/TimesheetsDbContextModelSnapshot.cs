@@ -103,12 +103,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                         .HasColumnName("is_deleted")
                         .HasColumnType("boolean");
 
-                    b.Property<Guid?>("TimesheetId")
+                    b.Property<Guid>("TimesheetId")
                         .HasColumnName("timesheet_id")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("TimesheetWeeklyId")
-                        .HasColumnName("timesheet_weekly_id")
                         .HasColumnType("uuid");
 
                     b.Property<string>("UpdatedBy")
@@ -159,8 +155,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                         .HasColumnName("is_deleted")
                         .HasColumnType("boolean");
 
-                    b.Property<Guid>("ProjectId")
-                        .HasColumnName("project_id")
+                    b.Property<Guid>("TaskId")
+                        .HasColumnName("task_id")
                         .HasColumnType("uuid");
 
                     b.Property<string>("TimeIn")
@@ -199,14 +195,16 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
             modelBuilder.Entity("Coengineer.Portal.Timesheet.DataLayer.TimesheetDaily", b =>
                 {
                     b.HasOne("Coengineer.Portal.Timesheet.DataLayer.Timesheet", "Timesheet")
-                        .WithMany()
-                        .HasForeignKey("TimesheetId");
+                        .WithMany("TimesheetDailies")
+                        .HasForeignKey("TimesheetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Timesheet.DataLayer.TimesheetEntry", b =>
                 {
                     b.HasOne("Coengineer.Portal.Timesheet.DataLayer.TimesheetDaily", "TimesheetDaily")
-                        .WithMany()
+                        .WithMany("TimesheetEntries")
                         .HasForeignKey("TimesheetDailyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

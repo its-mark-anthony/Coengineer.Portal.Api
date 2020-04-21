@@ -56,10 +56,6 @@ namespace Coengineer.Portal.Timesheet.Test
                 ApprovalSequenceNumber = 0,
                 DateFrom = new DateTime(2020, 3, 16).GetDateTime(),
                 DateTo = new DateTime(2020, 3, 22).GetDateTime(),
-
-                CreatedOn = DateTime.UtcNow.GetDateTime(),
-                CreatedBy = "Admin",
-                CreatorId = new Guid(),
             };
 
             // Act

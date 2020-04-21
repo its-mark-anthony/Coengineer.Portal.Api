@@ -45,11 +45,33 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync()
         {
             try
             {
-                var queryRequest = new GetTimesheetsQuery(_context, request);
+                var queryRequest = new GetTimesheetsQuery(_context);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseCollectionError<TimesheetDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<TimesheetDto>>(queryResult.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<TimesheetDto>(error);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<TimesheetDto>> SearchTimesheetsAsync(DbRequest request)
+        {
+            try
+            {
+                var queryRequest = new GetTimesheetsQuery(_context);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -94,8 +116,17 @@ namespace Coengineer.Portal.Timesheet.Domain
         {
             try
             {
-                var payload = _mapper.Map<DataLayer.Timesheet>(updateEntity);
-                var updateRequest = new UpdateTimesheetCommand(id, _context, payload, _mapper);
+                var queryRequest = new GetTimesheetQuery(_context, id);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseEntityError<TimesheetDto>(error);
+                }
+
+                _mapper.Map(updateEntity, queryResult.Result);
+                var updateRequest = new UpdateTimesheetCommand(queryResult.Result, _context);
                 var updateResult = await updateRequest.ExecuteAsync();
 
                 if (updateResult.Failed)
@@ -117,7 +148,17 @@ namespace Coengineer.Portal.Timesheet.Domain
         {
             try
             {
-                var deleteRequest = new DeleteTimesheetCommand(id, _context);
+                var queryRequest = new GetTimesheetQuery(_context, id);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseEntityError<TimesheetDto>(error);
+                }
+
+                var payload = new DataLayer.Timesheet() { Id = queryResult.Result.Id, IsDeleted = true };
+                var deleteRequest = new DeleteTimesheetCommand(payload, _context);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)

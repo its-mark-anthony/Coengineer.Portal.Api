@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Project.Api
     {
         public static IServiceCollection ConfigureEventBus(this IServiceCollection services)
         {
-            var environmentSettings = services.BuildServiceProvider().GetRequiredService<IProjectEnvironment>();
+            var environmentSettings = services.BuildServiceProvider().GetRequiredService<IEnvironmentSettingsBase>();
 
             services.AddSingleton<IRabbitMqConnectionManager, RabbitMQConnectionManager>(service =>
             {

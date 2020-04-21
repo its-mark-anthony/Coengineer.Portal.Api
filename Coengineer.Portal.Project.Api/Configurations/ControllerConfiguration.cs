@@ -1,4 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using NodaTime;
+using NodaTime.Serialization.SystemTextJson;
 
 namespace Coengineer.Portal.Project.Api
 {
@@ -9,7 +11,13 @@ namespace Coengineer.Portal.Project.Api
             services.AddControllers()
                     .AddJsonOptions(options =>
                     {
-                        options.JsonSerializerOptions.AllowTrailingCommas = false;
+                        var settings = options.JsonSerializerOptions;
+
+                        settings.AllowTrailingCommas = false;
+
+                        settings.ConfigureForNodaTime(DateTimeZoneProviders.Tzdb);
+                        settings.WithIsoDateIntervalConverter();
+                        settings.WithIsoIntervalConverter();
                     });
 
             return services;

@@ -147,7 +147,16 @@ namespace Coengineer.Portal.User.Domain
         {
             try
             {
-                var payload = new ApprovalMapping() { Id = id, IsDeleted = true };
+                var queryRequest = new GetApprovalMappingQuery(id, _context);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseEntityError<ApprovalMappingDto>(error);
+                }
+
+                var payload = new ApprovalMapping() { Id = queryResult.Result.Id, IsDeleted = true };
                 var deleteRequest = new DeleteApprovalMappingCommand(payload, _context);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 

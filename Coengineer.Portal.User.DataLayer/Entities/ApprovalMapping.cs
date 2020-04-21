@@ -13,5 +13,7 @@ namespace Coengineer.Portal.User.DataLayer
         public LocalDateTime ApprovedOn { get; set; }
 
         public string Comment { get; set; }
+
+        public virtual Approver Approver { get; set; }
     }
 }

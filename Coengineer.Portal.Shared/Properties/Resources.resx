@@ -156,6 +156,15 @@
   <data name="ProjectUpdateError" xml:space="preserve">
     <value>Saving timesheet update error</value>
   </data>
+  <data name="TaskCreationError" xml:space="preserve">
+    <value>Saving task creation error</value>
+  </data>
+  <data name="TaskDeletionError" xml:space="preserve">
+    <value>Saving task deletion error</value>
+  </data>
+  <data name="TaskUpdateError" xml:space="preserve">
+    <value>Saving task update error</value>
+  </data>
   <data name="TimesheetCreationError" xml:space="preserve">
     <value>Saving timesheet creation error</value>
   </data>

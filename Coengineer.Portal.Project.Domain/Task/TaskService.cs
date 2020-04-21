@@ -1,0 +1,178 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using AutoMapper;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Project.DataLayer;
+using Coengineer.Portal.Shared;
+using Coengineer.Portal.Shared.Properties;
+
+namespace Coengineer.Portal.Project.Domain
+{
+    public class TaskService : EntityService, ITaskService
+    {
+        private readonly ProjectDbContext _context;
+        private readonly IMapper _mapper;
+
+        public TaskService(ProjectDbContext context,
+                              IMapper mapper)
+        {
+            _context = context;
+            _mapper = mapper;
+        }
+
+        public async Task<ServiceEntityResponse<TaskDetailsDto>> GetTaskAsync(Guid id)
+        {
+            try
+            {
+                var queryRequest = new GetTaskQuery(id, _context);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseEntityError<TaskDetailsDto>(error);
+                }
+
+                return ResponseEntity(_mapper.Map<TaskDetailsDto>(queryResult.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TaskDetailsDto>(error);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<TaskDto>> GetTasksAsync()
+        {
+            try
+            {
+                var queryRequest = new GetTasksQuery(_context);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseCollectionError<TaskDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<TaskDto>>(queryResult.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<TaskDto>(error);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<TaskDto>> SearchTasksAsync(DbRequest request)
+        {
+            try
+            {
+                var queryRequest = new SearchTasksQuery(_context, request);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseCollectionError<TaskDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<TaskDto>>(queryResult.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<TaskDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TaskDto>> CreateTaskAsync(TaskCreateDto createEntity)
+        {
+            try
+            {
+                var payload = _mapper.Map<DataLayer.Task>(createEntity);
+                var createRequest = new CreateTaskCommand(payload, _context);
+                var createResult = await createRequest.ExecuteAsync();
+
+                if (createResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.TaskCreationError };
+                    return ResponseEntityError<TaskDto>(error);
+                }
+
+                return ResponseEntity(_mapper.Map<TaskDto>(createResult.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TaskDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TaskDto>> UpdateTaskAsync(Guid id, TaskUpdateDto updateEntity)
+        {
+            try
+            {
+                var queryRequest = new GetTaskQuery(id, _context);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseEntityError<TaskDto>(error);
+                }
+
+                _mapper.Map(updateEntity, queryResult.Result);
+                var updateRequest = new UpdateTaskCommand(queryResult.Result, _context);
+                var updateResult = await updateRequest.ExecuteAsync();
+
+                if (updateResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.TaskUpdateError };
+                    return ResponseEntityError<TaskDto>(error);
+                }
+
+                return ResponseEntity(_mapper.Map<TaskDto>(updateResult.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TaskDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TaskDto>> DeleteTaskAsync(Guid id)
+        {
+            try
+            {
+                var queryRequest = new GetTaskQuery(id, _context);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseEntityError<TaskDto>(error);
+                }
+
+                var payload = new DataLayer.Task() { Id = queryResult.Result.Id, IsDeleted = true };
+                var deleteRequest = new DeleteTaskCommand(payload, _context);
+                var deleteResult = await deleteRequest.ExecuteAsync();
+
+                if (deleteResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.TaskDeletionError };
+                    return ResponseEntityError<TaskDto>(error);
+                }
+
+                return ResponseEntity(_mapper.Map<TaskDto>(deleteResult.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TaskDto>(error);
+            }
+        }
+    }
+}

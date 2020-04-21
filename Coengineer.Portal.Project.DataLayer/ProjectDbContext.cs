@@ -7,6 +7,7 @@ namespace Coengineer.Portal.Project.DataLayer
     public class ProjectDbContext : DbContext
     {
         public DbSet<Project> Projects { get; set; }
+        public DbSet<Task> Tasks { get; set; }
 
         public ProjectDbContext(DbContextOptions<ProjectDbContext> options)
             : base(options)

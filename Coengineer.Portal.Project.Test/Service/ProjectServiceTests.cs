@@ -67,16 +67,12 @@ namespace Coengineer.Portal.Project.Test
                 StartDate = new LocalDateTime(2020, 1, 1, 8, 0, 0, 0),
                 EndDate = new LocalDateTime(2022, 1, 1, 8, 0, 0, 0),
                 Status = ProjectStatusCode.InProgress,
-                Client = Guid.NewGuid(),
-                Program = Guid.NewGuid(),
+                CompanyId = Guid.NewGuid(),
+                ProgramId = Guid.NewGuid(),
                 BillingType = ProjectBillingType.NonBillable,
                 BillingRate = BillingRateCode.Hourly,
                 TimeExpense = ProjectTimeExpenseCode.BillableAndNonBillable,
                 TotalContractValue = 13500,
-
-                CreatedOn = DateTime.UtcNow.GetDateTime(),
-                CreatedBy = "Admin",
-                CreatorId = new Guid(),
             };
 
             //// Act

@@ -178,6 +178,33 @@ namespace Coengineer.Portal.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Saving task creation error.
+        /// </summary>
+        public static string TaskCreationError {
+            get {
+                return ResourceManager.GetString("TaskCreationError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving task deletion error.
+        /// </summary>
+        public static string TaskDeletionError {
+            get {
+                return ResourceManager.GetString("TaskDeletionError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving task update error.
+        /// </summary>
+        public static string TaskUpdateError {
+            get {
+                return ResourceManager.GetString("TaskUpdateError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving timesheet creation error.
         /// </summary>
         public static string TimesheetCreationError {

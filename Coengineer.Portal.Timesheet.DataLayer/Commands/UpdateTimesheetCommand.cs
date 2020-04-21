@@ -1,7 +1,4 @@
-﻿using System;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared.Properties;
 
@@ -9,25 +6,18 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class UpdateTimesheetCommand : DbCommandBase<Timesheet>
     {
-        private readonly Guid _id;
-        private readonly IMapper _mapper;
         private readonly Timesheet _payload;
         private readonly TimesheetsDbContext _context;
 
-        public UpdateTimesheetCommand(Guid id, TimesheetsDbContext context, Timesheet payload, IMapper mapper)
+        public UpdateTimesheetCommand(Timesheet payload, TimesheetsDbContext context)
         {
-            _id = id;
-            _mapper = mapper;
             _context = context;
             _payload = payload;
         }
 
         protected override async Task<DbResult<Timesheet>> PerformCommandAsync()
         {
-            var timesheetForUpdate = _context.Timesheets.FirstOrDefault(timesheet => timesheet.Id == _id);
-            timesheetForUpdate = _mapper.Map<Timesheet>(_payload);
-
-            var updatedResult = _context.Timesheets.Update(timesheetForUpdate);
+            var updatedResult = _context.Timesheets.Update(_payload);
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
                 return DbResult<Timesheet>.Error(Resources.TimesheetUpdateError);

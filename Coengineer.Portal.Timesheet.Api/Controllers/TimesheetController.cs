@@ -20,16 +20,24 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpGet]
         [Route("{id}")]
-        public async Task<IActionResult> GetAsync(Guid timesheetId)
+        public async Task<IActionResult> GetAsync(Guid id)
         {
-            var timesheet = await _timesheetService.GetTimesheetAsync(timesheetId);
+            var timesheet = await _timesheetService.GetTimesheetAsync(id);
             return Ok(timesheet);
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync([FromBody] DbRequest request)
+        public async Task<IActionResult> GetAllAsync()
         {
-            var timesheets = await _timesheetService.GetTimesheetsAsync(request);
+            var timesheets = await _timesheetService.GetTimesheetsAsync();
+            return Ok(timesheets);
+        }
+
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync([FromBody] DbRequest request)
+        {
+            var timesheets = await _timesheetService.SearchTimesheetsAsync(request);
             return Ok(timesheets);
         }
 
