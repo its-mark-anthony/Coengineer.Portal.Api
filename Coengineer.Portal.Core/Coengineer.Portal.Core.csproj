@@ -13,11 +13,14 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="3.1.2" />
     <PackageReference Include="NodaTime" Version="2.4.7" />
+    <PackageReference Include="NodaTime.Serialization.JsonNet" Version="2.2.0" />
+    <PackageReference Include="NodaTime.Serialization.SystemTextJson" Version="1.0.0-beta01" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="3.1.2" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Coengineer.Portal.EventBus\Coengineer.Portal.EventBus.csproj" />
+    <ProjectReference Include="..\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Shared\Coengineer.Portal.Shared.csproj" />
   </ItemGroup>
 

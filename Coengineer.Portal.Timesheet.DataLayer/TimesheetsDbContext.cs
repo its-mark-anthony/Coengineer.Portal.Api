@@ -1,6 +1,5 @@
 ﻿using System;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using NodaTime;

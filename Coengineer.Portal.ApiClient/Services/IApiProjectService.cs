@@ -12,5 +12,11 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceCollectionResponse<ProjectDto>> SearchProjectsAsync(DbRequest request);
 
         Task<ServiceEntityResponse<ProjectDetailsDto>> GetProjectAsync(Guid id);
+
+        Task<ServiceEntityResponse<ProjectDto>> CreateProjectAsync(ProjectCreateDto dto);
+
+        Task<ServiceEntityResponse<ProjectDto>> UpdateProjectAsync(Guid id, ProjectUpdateDto dto);
+
+        Task<ServiceEntityResponse<ProjectDto>> DeleteProjectAsync(Guid id);
     }
 }

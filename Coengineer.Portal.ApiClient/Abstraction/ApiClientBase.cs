@@ -25,13 +25,15 @@ namespace Coengineer.Portal.ApiClient
         protected async Task<ServiceCollectionResponse<TEntity>> MapApiCollectionResponseAsync<TEntity>(HttpContent content)
         {
             if (Equals(content, null)) return null;
-            return await content.ReadAsAsync<ServiceCollectionResponse<TEntity>>();
+            var contentJson = await content.ReadAsStringAsync();
+            return contentJson.DeserializeEntity<ServiceCollectionResponse<TEntity>>();
         }
 
         protected async Task<ServiceEntityResponse<TEntity>> MapApiEntityResponseAsync<TEntity>(HttpContent content)
         {
             if (Equals(content, null)) return null;
-            return await content.ReadAsAsync<ServiceEntityResponse<TEntity>>();
+            var contentJson = await content.ReadAsStringAsync();
+            return contentJson.DeserializeEntity<ServiceEntityResponse<TEntity>>();
         }
 
         protected ServiceCollectionResponse<TEntity> MapApiErrorCollectionResponse<TEntity>(string error)
@@ -52,6 +54,18 @@ namespace Coengineer.Portal.ApiClient
                     Message = error,
                     Code = ErrorCode.InternalServerError
                 });
+        }
+
+        protected HttpContent MapHttpContent<TEntity>(TEntity entity)
+        {
+            if (Equals(entity, null)) return null;
+
+            var myContent = entity.SerializeEntity();
+            var buffer = System.Text.Encoding.UTF8.GetBytes(myContent);
+            var byteContent = new ByteArrayContent(buffer);
+            byteContent.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+
+            return byteContent;
         }
     }
 }

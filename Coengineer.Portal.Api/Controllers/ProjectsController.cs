@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Api.Controllers
@@ -37,6 +38,29 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> SearchAsync([FromBody] DbRequest request)
         {
             var response = await _apiProjectService.SearchProjectsAsync(request);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto dto)
+        {
+            var response = await _apiProjectService.CreateProjectAsync(dto);
+            return Ok(response);
+        }
+
+        [HttpPut]
+        [Route("{id}")]
+        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto dto)
+        {
+            var response = await _apiProjectService.UpdateProjectAsync(id, dto);
+            return Ok(response);
+        }
+
+        [HttpDelete]
+        [Route("{id}")]
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            var response = await _apiProjectService.DeleteProjectAsync(id);
             return Ok(response);
         }
     }

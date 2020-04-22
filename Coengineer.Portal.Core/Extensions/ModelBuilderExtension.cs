@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using NodaTime;
 
-namespace Coengineer.Portal.Shared
+namespace Coengineer.Portal.Core
 {
-    public static class ModelBuilderExtention
+    public static class ModelBuilderExtension
     {
         public static void UseSnakeCase(this ModelBuilder modelBuilder)
         {
