@@ -63,15 +63,65 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient.GetAsync($"/projects/{id}");
                 if (!apiResponse.IsSuccessStatusCode)
-                {
                     throw new Exception($"Unable to retrieve record from /projects/{id} microservice");
-                }
+
                 return await MapApiEntityResponseAsync<ProjectDetailsDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 _logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<ProjectDetailsDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ProjectDto>> CreateProjectAsync(ProjectCreateDto dto)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.PostAsync($"/projects", MapHttpContent(dto));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception($"Unable to create new record from /projects microservice");
+
+                return await MapApiEntityResponseAsync<ProjectDto>(apiResponse.Content);
+            }
+            catch(Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ProjectDto>> UpdateProjectAsync(Guid id, ProjectUpdateDto dto)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.PutAsync($"/projects/{ id }", MapHttpContent(dto));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception($"Unable to update existing record from /projects/{ id } microservice");
+
+                return await MapApiEntityResponseAsync<ProjectDto>(apiResponse.Content);
+            }
+            catch(Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ProjectDto>> DeleteProjectAsync(Guid id)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.DeleteAsync($"/projects/{ id }");
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception($"Unable to delete existing record from /projects/{ id } microservice");
+
+                return await MapApiEntityResponseAsync<ProjectDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectDto>(exception.Message);
             }
         }
     }

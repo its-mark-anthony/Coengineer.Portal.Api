@@ -1,7 +1,7 @@
 using System;
 using AutoMapper;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared.Extentions;
 using Coengineer.Portal.Timesheet.Domain;
 using LightInject;
 using Xunit;

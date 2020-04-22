@@ -1,9 +1,9 @@
 ﻿using System;
 using NodaTime;
 
-namespace Coengineer.Portal.Shared.Extentions
+namespace Coengineer.Portal.Core
 {
-    public static class DateTimeExtention
+    public static class DateTimeExtension
     {
         public static LocalDateTime GetDateTime(this DateTime date)
         {

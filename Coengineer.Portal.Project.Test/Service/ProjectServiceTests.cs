@@ -1,12 +1,7 @@
 using System;
-using System.Threading.Tasks;
 using AutoMapper;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Project.DataLayer;
-using Coengineer.Portal.Project.Service;
 using Coengineer.Portal.Shared;
-using Coengineer.Portal.Shared.Extentions;
 using LightInject;
 //using Moq;
 using NodaTime;
