@@ -1,19 +1,19 @@
 ﻿using System;
-using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
-namespace Coengineer.Portal.User.DataLayer
+namespace Coengineer.Portal.Models
 {
-    public class ApprovalMapping : DbEntityBase
+    public class TimesheetApprovalHistoryDto : EntityBaseDto
     {
         public Guid ApproverId { get; set; }
 
         public Guid TimesheetId { get; set; }
 
+        public TimesheetStatusCode Status { get; set; }
+
         public LocalDateTime ApprovedOn { get; set; }
 
         public string Comment { get; set; }
-
-        public virtual Approver Approver { get; set; }
     }
 }

@@ -12,9 +12,5 @@ namespace Coengineer.Portal.Project.DataLayer
         public Guid? ParentTaskId { get; set; }
 
         public bool IsLabel { get; set; }
-
-        public virtual Project Project { get; set; }
-
-        public virtual Task ParentTask { get; set; }
     }
 }

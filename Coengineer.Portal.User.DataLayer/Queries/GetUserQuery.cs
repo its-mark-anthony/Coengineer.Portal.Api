@@ -20,7 +20,7 @@ namespace Coengineer.Portal.User.DataLayer
         {
             return await _context.Users
                     .AsNoTracking()
-                    .FirstOrDefaultAsync(user => !user.IsDeleted && user.Id == _payloadId);
+                    .FirstOrDefaultAsync(user => user.Id == _payloadId);
         }
     }
 }

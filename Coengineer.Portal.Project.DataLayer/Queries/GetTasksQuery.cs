@@ -18,7 +18,6 @@ namespace Coengineer.Portal.Project.DataLayer
         {
             return await System.Threading.Tasks.Task.Run(() =>
                 _context.Tasks
-                    .Where(task => !task.IsDeleted)
                     .AsNoTracking()
             );
         }

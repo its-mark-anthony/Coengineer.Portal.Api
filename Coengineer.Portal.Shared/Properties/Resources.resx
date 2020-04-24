@@ -117,15 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ApprovalMappingCreationError" xml:space="preserve">
-    <value>Saving approval mapping creation error</value>
-  </data>
-  <data name="ApprovalMappingDeletionError" xml:space="preserve">
-    <value>Saving approval mapping deletion error</value>
-  </data>
-  <data name="ApprovalMappingUpdateError" xml:space="preserve">
-    <value>Saving approval mapping update error</value>
-  </data>
   <data name="ApprovalPathCreationError" xml:space="preserve">
     <value>Saving approval path creation error</value>
   </data>
@@ -164,6 +155,15 @@
   </data>
   <data name="TaskUpdateError" xml:space="preserve">
     <value>Saving task update error</value>
+  </data>
+  <data name="TimesheetApprovalHistoryCreationError" xml:space="preserve">
+    <value>Saving timesheet history creation error</value>
+  </data>
+  <data name="TimesheetApprovalHistoryDeletionError" xml:space="preserve">
+    <value>Saving timesheet history deletion error</value>
+  </data>
+  <data name="TimesheetApprovalHistoryUpdateError" xml:space="preserve">
+    <value>Saving timesheet history update error</value>
   </data>
   <data name="TimesheetCreationError" xml:space="preserve">
     <value>Saving timesheet creation error</value>

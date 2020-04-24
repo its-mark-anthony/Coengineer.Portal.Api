@@ -90,7 +90,6 @@ namespace Coengineer.Portal.Timesheet.Test
 
             // Assert
             Assert.True(deletedTimesheetDaily.Result.IsSuccessful);
-            Assert.True(deletedTimesheetDaily.Result.Data.IsDeleted);
         }
     }
 }

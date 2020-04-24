@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
 {
     [DbContext(typeof(TimesheetsDbContext))]
-    [Migration("20200421005353_InitialCreate")]
+    [Migration("20200424032105_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -52,10 +52,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                         .HasColumnName("date_to")
                         .HasColumnType("timestamp without time zone");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnName("is_deleted")
-                        .HasColumnType("boolean");
-
                     b.Property<int>("Status")
                         .HasColumnName("status")
                         .HasColumnType("integer");
@@ -72,10 +68,74 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                         .HasColumnName("updater_id")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnName("user_id")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id")
                         .HasName("pk_timesheets");
 
                     b.ToTable("timesheets");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Timesheet.DataLayer.TimesheetApprovalHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ApprovedOn")
+                        .HasColumnName("approved_on")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid>("ApproverId")
+                        .HasColumnName("approver_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .HasColumnName("comment")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnName("status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TimesheetId")
+                        .HasColumnName("timesheet_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_timesheet_approval_histories");
+
+                    b.HasIndex("TimesheetId")
+                        .HasName("ix_timesheet_approval_histories_timesheet_id");
+
+                    b.ToTable("timesheet_approval_histories");
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Timesheet.DataLayer.TimesheetDaily", b =>
@@ -100,10 +160,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     b.Property<DateTime>("DateEntry")
                         .HasColumnName("date_entry")
                         .HasColumnType("timestamp without time zone");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnName("is_deleted")
-                        .HasColumnType("boolean");
 
                     b.Property<Guid>("TimesheetId")
                         .HasColumnName("timesheet_id")
@@ -153,10 +209,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                         .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnName("is_deleted")
-                        .HasColumnType("boolean");
-
                     b.Property<Guid>("TaskId")
                         .HasColumnName("task_id")
                         .HasColumnType("uuid");
@@ -194,9 +246,18 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     b.ToTable("timesheet_entries");
                 });
 
+            modelBuilder.Entity("Coengineer.Portal.Timesheet.DataLayer.TimesheetApprovalHistory", b =>
+                {
+                    b.HasOne("Coengineer.Portal.Timesheet.DataLayer.Timesheet", null)
+                        .WithMany("TimesheetApprovalHistories")
+                        .HasForeignKey("TimesheetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Coengineer.Portal.Timesheet.DataLayer.TimesheetDaily", b =>
                 {
-                    b.HasOne("Coengineer.Portal.Timesheet.DataLayer.Timesheet", "Timesheet")
+                    b.HasOne("Coengineer.Portal.Timesheet.DataLayer.Timesheet", null)
                         .WithMany("TimesheetDailies")
                         .HasForeignKey("TimesheetId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -205,7 +266,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
 
             modelBuilder.Entity("Coengineer.Portal.Timesheet.DataLayer.TimesheetEntry", b =>
                 {
-                    b.HasOne("Coengineer.Portal.Timesheet.DataLayer.TimesheetDaily", "TimesheetDaily")
+                    b.HasOne("Coengineer.Portal.Timesheet.DataLayer.TimesheetDaily", null)
                         .WithMany("TimesheetEntries")
                         .HasForeignKey("TimesheetDailyId")
                         .OnDelete(DeleteBehavior.Cascade)

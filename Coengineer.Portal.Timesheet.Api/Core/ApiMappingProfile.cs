@@ -25,6 +25,12 @@ namespace Coengineer.Portal.Timesheet.Api
             CreateMap<TimesheetEntry, TimesheetEntryDto>(MemberList.Destination).ReverseMap();
             CreateMap<TimesheetEntry, TimesheetEntryCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<TimesheetEntry, TimesheetEntryUpdateDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<TimesheetApprovalHistory, TimesheetApprovalHistory>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetApprovalHistory, TimesheetApprovalHistoryDetailsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetApprovalHistory, TimesheetApprovalHistoryDto>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetApprovalHistory, TimesheetApprovalHistoryCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetApprovalHistory, TimesheetApprovalHistoryUpdateDto>(MemberList.Destination).ReverseMap();
         }
     }
 }

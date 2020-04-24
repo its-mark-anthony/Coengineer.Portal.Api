@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.Project.DataLayer.Migrations
 {
     [DbContext(typeof(ProjectDbContext))]
-    [Migration("20200421003231_InitialCreate")]
+    [Migration("20200424063812_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -67,10 +67,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     b.Property<decimal>("Hours")
                         .HasColumnName("hours")
                         .HasColumnType("numeric");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnName("is_deleted")
-                        .HasColumnType("boolean");
 
                     b.Property<Guid>("ProgramId")
                         .HasColumnName("program_id")
@@ -137,10 +133,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnName("is_deleted")
-                        .HasColumnType("boolean");
-
                     b.Property<bool>("IsLabel")
                         .HasColumnName("is_label")
                         .HasColumnType("boolean");
@@ -172,9 +164,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     b.HasKey("Id")
                         .HasName("pk_tasks");
 
-                    b.HasIndex("ParentTaskId")
-                        .HasName("ix_tasks_parent_task_id");
-
                     b.HasIndex("ProjectId")
                         .HasName("ix_tasks_project_id");
 
@@ -183,11 +172,7 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
 
             modelBuilder.Entity("Coengineer.Portal.Project.DataLayer.Task", b =>
                 {
-                    b.HasOne("Coengineer.Portal.Project.DataLayer.Task", "ParentTask")
-                        .WithMany()
-                        .HasForeignKey("ParentTaskId");
-
-                    b.HasOne("Coengineer.Portal.Project.DataLayer.Project", "Project")
+                    b.HasOne("Coengineer.Portal.Project.DataLayer.Project", null)
                         .WithMany("Tasks")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)

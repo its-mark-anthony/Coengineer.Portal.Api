@@ -20,7 +20,7 @@ namespace Coengineer.Portal.User.DataLayer
         {
             return await _context.ApprovalPaths
                     .AsNoTracking()
-                    .FirstOrDefaultAsync(approvalPath => !approvalPath.IsDeleted && approvalPath.Id == _payloadId);
+                    .FirstOrDefaultAsync(approvalPath => approvalPath.Id == _payloadId);
         }
     }
 }

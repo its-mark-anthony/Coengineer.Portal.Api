@@ -11,6 +11,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public DbSet<Timesheet> Timesheets { get; set; }
         public DbSet<TimesheetDaily> TimesheetDailies { get; set; }
         public DbSet<TimesheetEntry> TimesheetEntries { get; set; }
+        public DbSet<TimesheetApprovalHistory> TimesheetApprovalHistories { get; set; }
 
         public TimesheetsDbContext(DbContextOptions<TimesheetsDbContext> options)
             : base(options)
@@ -26,10 +27,23 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         {
             base.OnModelCreating(modelBuilder);
 
-            var localDateConverter =
-                new ValueConverter<LocalDateTime, DateTime>(v =>
-                    v.ToDateTimeUnspecified(),
-                    v => LocalDateTime.FromDateTime(v));
+            modelBuilder.Entity<Timesheet>()
+                .HasMany(timesheet => timesheet.TimesheetDailies)
+                .WithOne()
+                .HasForeignKey(timesheetDaily => timesheetDaily.TimesheetId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Timesheet>()
+                .HasMany(timesheet => timesheet.TimesheetApprovalHistories)
+                .WithOne()
+                .HasForeignKey(history => history.TimesheetId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<TimesheetDaily>()
+                .HasMany(timesheetDaily => timesheetDaily.TimesheetEntries)
+                .WithOne()
+                .HasForeignKey(timesheetEntry => timesheetEntry.TimesheetDailyId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.ConfigureNodaTime();
             modelBuilder.UseSnakeCase();

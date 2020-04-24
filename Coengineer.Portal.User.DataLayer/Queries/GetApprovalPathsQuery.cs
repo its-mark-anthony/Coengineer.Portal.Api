@@ -18,7 +18,6 @@ namespace Coengineer.Portal.User.DataLayer
         {
             return await Task.Run(() =>
                 _context.ApprovalPaths
-                    .Where(approvalPath => !approvalPath.IsDeleted)
                     .AsNoTracking()
             );
         }

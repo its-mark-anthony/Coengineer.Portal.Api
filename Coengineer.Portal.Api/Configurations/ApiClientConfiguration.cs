@@ -18,6 +18,7 @@ namespace Coengineer.Portal.Api
             });
 
             services.AddHttpClient<IApiProjectService, ApiProjectService>();
+            services.AddHttpClient<IApiTimesheetService, ApiTimesheetService>();
             return services;
         }
     }

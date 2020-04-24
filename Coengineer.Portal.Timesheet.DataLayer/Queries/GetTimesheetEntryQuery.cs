@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         {
             return await _context.TimesheetEntries
                 .AsNoTracking()
-                .FirstOrDefaultAsync(timesheetEntry => !timesheetEntry.IsDeleted && timesheetEntry.Id.Equals(_id));
+                .FirstOrDefaultAsync(timesheetEntry => timesheetEntry.Id.Equals(_id));
         }
     }
 }

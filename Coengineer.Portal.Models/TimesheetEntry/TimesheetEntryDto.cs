@@ -13,7 +13,5 @@ namespace Coengineer.Portal.Models
         public Guid TaskId { get; set; }
 
         public string Comment { get; set; }
-
-        public TimesheetDailyDto TimesheetDaily { get; set; }
     }
 }

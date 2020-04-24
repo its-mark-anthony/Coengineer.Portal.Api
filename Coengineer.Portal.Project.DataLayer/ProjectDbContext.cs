@@ -23,6 +23,12 @@ namespace Coengineer.Portal.Project.DataLayer
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<Project>()
+                .HasMany(project => project.Tasks)
+                .WithOne()
+                .HasForeignKey(task => task.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             modelBuilder.ConfigureNodaTime();
             modelBuilder.UseSnakeCase();
         }

@@ -156,8 +156,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetEntryDto>(error);
                 }
 
-                var payload = new TimesheetEntry() { Id = queryResult.Result.Id, IsDeleted = true };
-                var deleteRequest = new DeleteTimesheetEntryCommand(payload, _context);
+                var deleteRequest = new DeleteTimesheetEntryCommand(queryResult.Result, _context);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)

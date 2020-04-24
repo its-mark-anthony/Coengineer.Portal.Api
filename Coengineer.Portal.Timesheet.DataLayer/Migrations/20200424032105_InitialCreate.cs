@@ -18,8 +18,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     updated_on = table.Column<DateTime>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
-                    is_deleted = table.Column<bool>(nullable: false),
                     status = table.Column<int>(nullable: false),
+                    user_id = table.Column<Guid>(nullable: false),
                     approval_sequence_number = table.Column<int>(nullable: false),
                     date_from = table.Column<DateTime>(nullable: false),
                     date_to = table.Column<DateTime>(nullable: false)
@@ -27,6 +27,34 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("pk_timesheets", x => x.id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "timesheet_approval_histories",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(nullable: false),
+                    created_on = table.Column<DateTime>(nullable: false),
+                    creator_id = table.Column<Guid>(nullable: true),
+                    created_by = table.Column<string>(nullable: true),
+                    updated_on = table.Column<DateTime>(nullable: true),
+                    updater_id = table.Column<Guid>(nullable: true),
+                    updated_by = table.Column<string>(nullable: true),
+                    approver_id = table.Column<Guid>(nullable: false),
+                    timesheet_id = table.Column<Guid>(nullable: false),
+                    status = table.Column<int>(nullable: false),
+                    approved_on = table.Column<DateTime>(nullable: false),
+                    comment = table.Column<string>(nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_timesheet_approval_histories", x => x.id);
+                    table.ForeignKey(
+                        name: "FK_timesheet_approval_histories_timesheets_timesheet_id",
+                        column: x => x.timesheet_id,
+                        principalTable: "timesheets",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -40,7 +68,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     updated_on = table.Column<DateTime>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
-                    is_deleted = table.Column<bool>(nullable: false),
                     timesheet_id = table.Column<Guid>(nullable: false),
                     date_entry = table.Column<DateTime>(nullable: false)
                 },
@@ -66,7 +93,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     updated_on = table.Column<DateTime>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
-                    is_deleted = table.Column<bool>(nullable: false),
                     timesheet_daily_id = table.Column<Guid>(nullable: false),
                     time_in = table.Column<string>(nullable: true),
                     time_out = table.Column<string>(nullable: true),
@@ -85,6 +111,11 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "ix_timesheet_approval_histories_timesheet_id",
+                table: "timesheet_approval_histories",
+                column: "timesheet_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_timesheet_dailies_timesheet_id",
                 table: "timesheet_dailies",
                 column: "timesheet_id");
@@ -97,6 +128,9 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "timesheet_approval_histories");
+
             migrationBuilder.DropTable(
                 name: "timesheet_entries");
 

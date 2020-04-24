@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Project.DataLayer
         {
             return await System.Threading.Tasks.Task.Run(() =>
                 _context.Projects
-                    .Where(project => !project.IsDeleted)
+                    .Include(project => project.Tasks)
                     .AsNoTracking()
             );
         }

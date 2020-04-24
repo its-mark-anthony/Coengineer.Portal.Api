@@ -154,8 +154,7 @@ namespace Coengineer.Portal.User.Domain
                     return ResponseEntityError<ApprovalPathDto>(error);
                 }
 
-                var payload = new ApprovalPath() { Id = queryResult.Result.Id, IsDeleted = true };
-                var deleteRequest = new DeleteApprovalPathCommand(payload, _context);
+                var deleteRequest = new DeleteApprovalPathCommand(queryResult.Result, _context);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)

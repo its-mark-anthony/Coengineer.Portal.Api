@@ -18,7 +18,5 @@ namespace Coengineer.Portal.Models
         public Guid? UpdaterId { get; set; }
 
         public string UpdatedBy { get; set; }
-
-        public bool IsDeleted { get; set; }
     }
 }

@@ -19,66 +19,6 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                 .HasAnnotation("ProductVersion", "3.1.2")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            modelBuilder.Entity("Coengineer.Portal.User.DataLayer.ApprovalMapping", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnName("id")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("ApprovedOn")
-                        .HasColumnName("approved_on")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<Guid>("ApproverId")
-                        .HasColumnName("approver_id")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Comment")
-                        .HasColumnName("comment")
-                        .HasColumnType("text");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnName("created_by")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("CreatedOn")
-                        .HasColumnName("created_on")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<Guid?>("CreatorId")
-                        .HasColumnName("creator_id")
-                        .HasColumnType("uuid");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnName("is_deleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<Guid>("TimesheetId")
-                        .HasColumnName("timesheet_id")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("UpdatedBy")
-                        .HasColumnName("updated_by")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("UpdatedOn")
-                        .HasColumnName("updated_on")
-                        .HasColumnType("timestamp without time zone");
-
-                    b.Property<Guid?>("UpdaterId")
-                        .HasColumnName("updater_id")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id")
-                        .HasName("pk_approval_mappings");
-
-                    b.HasIndex("ApproverId")
-                        .HasName("ix_approval_mappings_approver_id");
-
-                    b.ToTable("approval_mappings");
-                });
-
             modelBuilder.Entity("Coengineer.Portal.User.DataLayer.ApprovalPath", b =>
                 {
                     b.Property<Guid>("Id")
@@ -110,10 +50,6 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                         .HasColumnName("department_id")
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnName("is_deleted")
-                        .HasColumnType("boolean");
-
                     b.Property<int>("SequenceNumber")
                         .HasColumnName("sequence_number")
                         .HasColumnType("integer");
@@ -134,6 +70,7 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                         .HasName("pk_approval_paths");
 
                     b.HasIndex("ApproverId")
+                        .IsUnique()
                         .HasName("ix_approval_paths_approver_id");
 
                     b.ToTable("approval_paths");
@@ -158,10 +95,6 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                         .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnName("is_deleted")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("UpdatedBy")
                         .HasColumnName("updated_by")
                         .HasColumnType("text");
@@ -182,6 +115,7 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                         .HasName("pk_approvers");
 
                     b.HasIndex("UserId")
+                        .IsUnique()
                         .HasName("ix_approvers_user_id");
 
                     b.ToTable("approvers");
@@ -222,10 +156,6 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                         .HasColumnName("first_name")
                         .HasColumnType("text");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnName("is_deleted")
-                        .HasColumnType("boolean");
-
                     b.Property<string>("LastName")
                         .HasColumnName("last_name")
                         .HasColumnType("text");
@@ -248,20 +178,11 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                     b.ToTable("users");
                 });
 
-            modelBuilder.Entity("Coengineer.Portal.User.DataLayer.ApprovalMapping", b =>
-                {
-                    b.HasOne("Coengineer.Portal.User.DataLayer.Approver", "Approver")
-                        .WithMany("ApprovalMappings")
-                        .HasForeignKey("ApproverId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("Coengineer.Portal.User.DataLayer.ApprovalPath", b =>
                 {
                     b.HasOne("Coengineer.Portal.User.DataLayer.Approver", null)
-                        .WithMany("ApprovalPaths")
-                        .HasForeignKey("ApproverId")
+                        .WithOne("ApprovalPath")
+                        .HasForeignKey("Coengineer.Portal.User.DataLayer.ApprovalPath", "ApproverId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -269,8 +190,8 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
             modelBuilder.Entity("Coengineer.Portal.User.DataLayer.Approver", b =>
                 {
                     b.HasOne("Coengineer.Portal.User.DataLayer.User", "User")
-                        .WithMany("Approvers")
-                        .HasForeignKey("UserId")
+                        .WithOne()
+                        .HasForeignKey("Coengineer.Portal.User.DataLayer.Approver", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

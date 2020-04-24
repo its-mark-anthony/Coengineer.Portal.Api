@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Core;
 using NodaTime;
 
@@ -8,6 +9,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     {
         public int Status { get; set; }
 
+        public Guid UserId { get; set; }
+
         public int ApprovalSequenceNumber { get; set; }
 
         public LocalDateTime DateFrom { get;set; }
@@ -15,5 +18,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public LocalDateTime DateTo { get; set; }
 
         public virtual IEnumerable<TimesheetDaily> TimesheetDailies { get; set; }
+
+        public virtual IEnumerable<TimesheetApprovalHistory> TimesheetApprovalHistories { get; set; }
     }
 }

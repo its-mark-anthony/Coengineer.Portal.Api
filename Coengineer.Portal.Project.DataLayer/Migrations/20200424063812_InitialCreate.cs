@@ -18,7 +18,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     updated_on = table.Column<DateTime>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
-                    is_deleted = table.Column<bool>(nullable: false),
                     project_name = table.Column<string>(nullable: true),
                     start_date = table.Column<DateTime>(nullable: false),
                     end_date = table.Column<DateTime>(nullable: false),
@@ -50,7 +49,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     updated_on = table.Column<DateTime>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
-                    is_deleted = table.Column<bool>(nullable: false),
                     task_name = table.Column<string>(nullable: true),
                     project_id = table.Column<Guid>(nullable: false),
                     parent_task_id = table.Column<Guid>(nullable: true),
@@ -60,23 +58,12 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                 {
                     table.PrimaryKey("pk_tasks", x => x.id);
                     table.ForeignKey(
-                        name: "FK_tasks_tasks_parent_task_id",
-                        column: x => x.parent_task_id,
-                        principalTable: "tasks",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
                         name: "FK_tasks_projects_project_id",
                         column: x => x.project_id,
                         principalTable: "projects",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
-
-            migrationBuilder.CreateIndex(
-                name: "ix_tasks_parent_task_id",
-                table: "tasks",
-                column: "parent_task_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_tasks_project_id",

@@ -18,7 +18,8 @@ namespace Coengineer.Portal.User.DataLayer
         {
             return await Task.Run(() =>
                 _context.Approvers
-                    .Where(approvers => !approvers.IsDeleted)
+                    .Include(approver => approver.User)
+                    .Include(approver => approver.ApprovalPath)
                     .AsNoTracking()
             );
         }

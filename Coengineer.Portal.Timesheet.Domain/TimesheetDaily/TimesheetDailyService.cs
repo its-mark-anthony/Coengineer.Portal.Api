@@ -157,8 +157,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetDailyDto>(error);
                 }
 
-                var payload = new TimesheetDaily() { Id = queryResult.Result.Id, IsDeleted = true };
-                var deleteRequest = new DeleteTimesheetDailyCommand(payload, _context);
+                var deleteRequest = new DeleteTimesheetDailyCommand(queryResult.Result, _context);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)

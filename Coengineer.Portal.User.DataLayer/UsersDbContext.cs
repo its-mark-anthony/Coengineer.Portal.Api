@@ -8,7 +8,6 @@ namespace Coengineer.Portal.User.DataLayer
         public DbSet<User> Users { get; set; }
         public DbSet<Approver> Approvers { get; set; }
         public DbSet<ApprovalPath> ApprovalPaths { get; set; }
-        public DbSet<ApprovalMapping> ApprovalMappings { get; set; }
 
         public UsersDbContext(DbContextOptions<UsersDbContext> options)
             : base(options)
@@ -23,6 +22,18 @@ namespace Coengineer.Portal.User.DataLayer
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Approver>()
+                .HasOne(approver => approver.User)
+                .WithOne()
+                .HasForeignKey<Approver>(approver => approver.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Approver>()
+                .HasOne(approver => approver.ApprovalPath)
+                .WithOne()
+                .HasForeignKey<ApprovalPath>(path => path.ApproverId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.ConfigureNodaTime();
             modelBuilder.UseSnakeCase();

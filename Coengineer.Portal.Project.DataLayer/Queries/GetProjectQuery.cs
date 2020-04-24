@@ -19,8 +19,9 @@ namespace Coengineer.Portal.Project.DataLayer
         protected override async Task<Project> PerformQueryAsync()
         {
             return await _context.Projects
+                .Include(project => project.Tasks)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(project => !project.IsDeleted && project.Id.Equals(_id));
+                .FirstOrDefaultAsync(project => project.Id.Equals(_id));
         }
     }
 }

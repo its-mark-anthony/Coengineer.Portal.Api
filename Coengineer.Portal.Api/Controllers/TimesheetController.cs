@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
+using Coengineer.Portal.ApiClient;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Api.Controllers
@@ -13,15 +8,19 @@ namespace Coengineer.Portal.Api.Controllers
     [Route("timesheets")]
     public class TimesheetController : Controller
     {
-        public TimesheetController()
-        {
+        private readonly IApiTimesheetService _timesheetService;
 
+        public TimesheetController(IApiTimesheetService timesheetService)
+        {
+            _timesheetService = timesheetService;
         }
 
         [HttpGet]
-        public async Task<IActionResult> Get()
+        [Route("getalltimesheetrecords")]
+        public async Task<IActionResult> GetAllTimesheetRecordsAsync()
         {
-            return View();
+            var response = await _timesheetService.GetTimesheetRecordsAsync();
+            return Ok(response);
         }
     }
 }
