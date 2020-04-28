@@ -14,7 +14,5 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public Guid TaskId { get; set; }
 
         public string Comment { get; set; }
-
-        public virtual TimesheetDaily TimesheetDaily { get; set; }
     }
 }

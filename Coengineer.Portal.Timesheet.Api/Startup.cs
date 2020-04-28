@@ -41,14 +41,14 @@ namespace Coengineer.Portal.Timesheet.Api
             {
                 app.UseDeveloperExceptionPage();
             }
-            app.UseCors(ApiConstants.TimesheetCorsPolicyName);
-            app.UseHttpsRedirection();
-            app.UseRouting();
-            //app.UseAuthorization();
-            app.UseEndpoints(endpoints =>
-            {
-                endpoints.MapControllers();
-            });
+            app.UseCors(ApiConstants.TimesheetCorsPolicyName)
+                .UseHttpsRedirection()
+                .UseRouting()
+                //.UseAuthorization();
+                .UseEndpoints(endpoints =>
+                {
+                    endpoints.MapControllers();
+                });
         }
     }
 }

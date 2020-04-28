@@ -61,33 +61,6 @@ namespace Coengineer.Portal.Shared.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Saving approval mapping creation error.
-        /// </summary>
-        public static string ApprovalMappingCreationError {
-            get {
-                return ResourceManager.GetString("ApprovalMappingCreationError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving approval mapping deletion error.
-        /// </summary>
-        public static string ApprovalMappingDeletionError {
-            get {
-                return ResourceManager.GetString("ApprovalMappingDeletionError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving approval mapping update error.
-        /// </summary>
-        public static string ApprovalMappingUpdateError {
-            get {
-                return ResourceManager.GetString("ApprovalMappingUpdateError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Saving approval path creation error.
         /// </summary>
         public static string ApprovalPathCreationError {
@@ -201,6 +174,33 @@ namespace Coengineer.Portal.Shared.Properties {
         public static string TaskUpdateError {
             get {
                 return ResourceManager.GetString("TaskUpdateError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving timesheet history creation error.
+        /// </summary>
+        public static string TimesheetApprovalHistoryCreationError {
+            get {
+                return ResourceManager.GetString("TimesheetApprovalHistoryCreationError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving timesheet history deletion error.
+        /// </summary>
+        public static string TimesheetApprovalHistoryDeletionError {
+            get {
+                return ResourceManager.GetString("TimesheetApprovalHistoryDeletionError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving timesheet history update error.
+        /// </summary>
+        public static string TimesheetApprovalHistoryUpdateError {
+            get {
+                return ResourceManager.GetString("TimesheetApprovalHistoryUpdateError", resourceCulture);
             }
         }
         

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
@@ -9,6 +10,6 @@ namespace Coengineer.Portal.Models
 
         public LocalDateTime DateEntry { get; set; }
 
-        public TimesheetDto Timesheet { get; set; }
+        public IEnumerable<TimesheetEntryDto> TimesheetEntries { get; set; }
     }
 }

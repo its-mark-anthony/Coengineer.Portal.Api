@@ -156,8 +156,7 @@ namespace Coengineer.Portal.Project.Domain
                     return ResponseEntityError<ProjectDto>(error);
                 }
 
-                var payload = new DataLayer.Project() { Id = queryResult.Result.Id, IsDeleted = true };
-                var deleteRequest = new DeleteProjectCommand(payload, _context);
+                var deleteRequest = new DeleteProjectCommand(queryResult.Result, _context);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)

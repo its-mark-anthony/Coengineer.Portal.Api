@@ -17,12 +17,12 @@ namespace Coengineer.Portal.User.DataLayer
 
         protected async override Task<DbResult<ApprovalPath>> PerformCommandAsync()
         {
-            _context.Entry(_payload).Property(property => property.IsDeleted).IsModified = true;
+            var deletedEntity = _context.ApprovalPaths.Remove(_payload);
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
                 return DbResult<ApprovalPath>.Error(Resources.ApprovalPathDeletionError);
 
-            return DbResult<ApprovalPath>.Success(_payload, 1);
+            return DbResult<ApprovalPath>.Success(deletedEntity.Entity, 1);
         }
 
         protected override bool ValidatePayload()

@@ -66,10 +66,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("hours")
                         .HasColumnType("numeric");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnName("is_deleted")
-                        .HasColumnType("boolean");
-
                     b.Property<Guid>("ProgramId")
                         .HasColumnName("program_id")
                         .HasColumnType("uuid");
@@ -135,10 +131,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnName("is_deleted")
-                        .HasColumnType("boolean");
-
                     b.Property<bool>("IsLabel")
                         .HasColumnName("is_label")
                         .HasColumnType("boolean");
@@ -170,9 +162,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     b.HasKey("Id")
                         .HasName("pk_tasks");
 
-                    b.HasIndex("ParentTaskId")
-                        .HasName("ix_tasks_parent_task_id");
-
                     b.HasIndex("ProjectId")
                         .HasName("ix_tasks_project_id");
 
@@ -181,11 +170,7 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
 
             modelBuilder.Entity("Coengineer.Portal.Project.DataLayer.Task", b =>
                 {
-                    b.HasOne("Coengineer.Portal.Project.DataLayer.Task", "ParentTask")
-                        .WithMany()
-                        .HasForeignKey("ParentTaskId");
-
-                    b.HasOne("Coengineer.Portal.Project.DataLayer.Project", "Project")
+                    b.HasOne("Coengineer.Portal.Project.DataLayer.Project", null)
                         .WithMany("Tasks")
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)

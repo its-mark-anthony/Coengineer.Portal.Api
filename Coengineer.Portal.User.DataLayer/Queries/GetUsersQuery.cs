@@ -18,7 +18,6 @@ namespace Coengineer.Portal.User.DataLayer
         {
             return await Task.Run(() =>
                 _context.Users
-                    .Where(user => !user.IsDeleted)
                     .AsNoTracking()
             );
         }

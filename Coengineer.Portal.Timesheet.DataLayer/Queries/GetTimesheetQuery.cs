@@ -19,8 +19,11 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         protected override async Task<Timesheet> PerformQueryAsync()
         {
             return await _context.Timesheets
+                .Include(timesheet => timesheet.TimesheetDailies)
+                    .ThenInclude(daily => daily.TimesheetEntries)
+                .Include(timesheet => timesheet.TimesheetApprovalHistories)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(timesheet => !timesheet.IsDeleted && timesheet.Id.Equals(_id));
+                .FirstOrDefaultAsync(timesheet => timesheet.Id.Equals(_id));
         }
     }
 }

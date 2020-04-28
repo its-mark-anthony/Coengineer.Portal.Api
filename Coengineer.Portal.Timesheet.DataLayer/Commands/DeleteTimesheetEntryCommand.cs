@@ -17,12 +17,12 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         protected override async Task<DbResult<TimesheetEntry>> PerformCommandAsync()
         {
-            _context.Entry(_payload).Property(property => property.IsDeleted).IsModified = true;
+            var deletedEntity = _context.TimesheetEntries.Remove(_payload);
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
                 return DbResult<TimesheetEntry>.Error(Resources.TimesheetEntryDeletionError);
 
-            return DbResult<TimesheetEntry>.Success(_payload, 1);
+            return DbResult<TimesheetEntry>.Success(deletedEntity.Entity, 1);
         }
 
         protected override bool ValidatePayload()

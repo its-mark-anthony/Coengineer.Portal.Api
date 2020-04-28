@@ -154,8 +154,7 @@ namespace Coengineer.Portal.User.Domain
                     return ResponseEntityError<UserDto>(error);
                 }
 
-                var payload = new DataLayer.User() { Id = queryResult.Result.Id, IsDeleted = true };
-                var deleteRequest = new DeleteUserCommand(payload, _context);
+                var deleteRequest = new DeleteUserCommand(queryResult.Result, _context);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)

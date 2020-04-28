@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         {
             return await Task.Run(() =>
                 _context.TimesheetDailies
-                    .Where(timesheetDaily => !timesheetDaily.IsDeleted)
+                    .Include(dailies => dailies.TimesheetEntries)
                     .AsNoTracking()
             );
         }

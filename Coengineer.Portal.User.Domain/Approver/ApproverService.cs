@@ -115,7 +115,7 @@ namespace Coengineer.Portal.User.Domain
         {
             try
             {
-                var queryRequest = new GetApproverQuery(id, _context);
+                var queryRequest = new GetApproverQuery(id, _context, false);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -147,7 +147,7 @@ namespace Coengineer.Portal.User.Domain
         {
             try
             {
-                var queryRequest = new GetApproverQuery(id, _context);
+                var queryRequest = new GetApproverQuery(id, _context, false);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -156,8 +156,7 @@ namespace Coengineer.Portal.User.Domain
                     return ResponseEntityError<ApproverDto>(error);
                 }
 
-                var payload = new Approver() { Id = queryResult.Result.Id, IsDeleted = true };
-                var deleteRequest = new DeleteApproverCommand(payload, _context);
+                var deleteRequest = new DeleteApproverCommand(queryResult.Result, _context);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)

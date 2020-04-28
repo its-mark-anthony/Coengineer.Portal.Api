@@ -11,8 +11,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public LocalDateTime DateEntry { get; set; }
 
-        public virtual Timesheet Timesheet { get; set; }
-
         public virtual IEnumerable<TimesheetEntry> TimesheetEntries { get; set; }
     }
 }
