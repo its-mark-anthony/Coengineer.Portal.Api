@@ -138,8 +138,8 @@ podTemplate(
                             docker_already_logged_in = true;
                         }
 
-                        sh("docker build -t ${image_path} ${docker_hub_registry}/${image_namespace}/${image_name}:${image_version} .")
-                        sh("docker build -t ${image_path} ${docker_hub_registry}/${image_namespace}/${image_name}:latest .")
+                        sh("docker build -t ${docker_hub_registry}/${image_namespace}/${image_name}:${image_version} ${image_path}")
+                        sh("docker build -t ${docker_hub_registry}/${image_namespace}/${image_name}:latest ${image_path}")
                         sh("docker push ${docker_hub_registry}/${image_namespace}/${image_name}:${image_version}")
                         sh("docker push ${docker_hub_registry}/${image_namespace}/${image_name}:latest")
                     }
