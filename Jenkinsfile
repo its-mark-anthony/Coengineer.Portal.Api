@@ -32,6 +32,8 @@ def build_target = "";
 def image_namespace = "coengineer";
 def image_version = "latest";   // By default it is set to latest
 def pod_template_label = "jenkins-slave-api";
+def docker_already_logged_in = false;
+def helm_already_logged_in = false;
 
 // Microservices Definitions with Path
 def getImageDefinitions() {
@@ -131,10 +133,13 @@ podTemplate(
                             passwordVariable: 'PASSWORD'
                         )
                     ]) {
+                        if (!docker_already_logged_in) {
+                            sh("docker login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
+                            docker_already_logged_in = true;
+                        }
 
-                        sh("docker login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
-                        sh("docker build ${image_path} -t ${docker_hub_registry}/${image_namespace}/${image_name}:${image_version} .")
-                        sh("docker build ${image_path} -t ${docker_hub_registry}/${image_namespace}/${image_name}:latest .")
+                        sh("docker build -t ${image_path} ${docker_hub_registry}/${image_namespace}/${image_name}:${image_version} .")
+                        sh("docker build -t ${image_path} ${docker_hub_registry}/${image_namespace}/${image_name}:latest .")
                         sh("docker push ${docker_hub_registry}/${image_namespace}/${image_name}:${image_version}")
                         sh("docker push ${docker_hub_registry}/${image_namespace}/${image_name}:latest")
                     }
@@ -166,7 +171,11 @@ podTemplate(
                     ]) {
 
                         withEnv(["HELM_EXPERIMENTAL_OCI=1"]) {
-                            sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
+                            if (!helm_already_logged_in) {
+                                sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
+                                helm_already_logged_in = true
+                            }
+
                             sh("helm chart pull ${docker_hub_registry}/${helm_chart_namespace}/${image_name}:${helm_chart_version}")
                             sh("helm chart export ${docker_hub_registry}/${helm_chart_namespace}/${image_name}:${helm_chart_version} --destination ./${helm_chart_local_path}")
                             sh("helm upgrade ${image_name} ./${helm_chart_local_path}/${image_name} --install --force --wait \
