@@ -41,13 +41,15 @@ namespace Coengineer.Portal.Project.Api
             {
                 app.UseDeveloperExceptionPage();
             }
-            app.UseCors(ApiConstants.ProjectCorsPolicyName)
-                .UseHttpsRedirection()
-                .UseRouting()
-                .UseEndpoints(endpoints =>
-                {
-                    endpoints.MapControllers();
-                });
+            app.UseCors(ApiConstants.ProjectCorsPolicyName);
+            app.UseRouting();
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllerRoute(
+                    name: "default",
+                    pattern: "{controller}/{action}/{id?}",
+                    defaults: new { controller = "Home", action = "Index" });
+            });
         }
     }
 }

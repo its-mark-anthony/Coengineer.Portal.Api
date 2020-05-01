@@ -1,0 +1,55 @@
+# Make sure you are login to your container registry and the image name shoul be:
+# {container registry server}/{namespace}/{image-name}:{tag-version}
+
+version: "3"
+services:
+  # Microservices API
+  coengineer.portal.timesheet.api:
+    image: coengineercontainerregistry.azurecr.io/coengineer/portal-timesheet-api:latest
+    container_name: portal-timesheet-api
+    build:
+      context: ./Coengineer.Portal.Timesheet.Api
+      dockerfile: Dockerfile
+    ports:
+      - "6000:80"
+
+  coengineer.portal.project.api:
+    image: coengineercontainerregistry.azurecr.io/coengineer/portal-project-api:latest
+    container_name: portal-project-api
+    build:
+      context: ./Coengineer.Portal.Project.Api
+      dockerfile: Dockerfile
+    ports:
+      - "7000:80"
+
+  coengineer.portal.user.api:
+    image: coengineercontainerregistry.azurecr.io/coengineer/portal-user-api:latest
+    container_name: portal-user-api
+    build:
+      context: ./Coengineer.Portal.User.Api
+      dockerfile: Dockerfile
+    ports:
+      - "8000:80"
+
+  # coengineer.portal.approver.api:
+  #   image: coengineercontainerregistry.azurecr.io/coengineer/portal-approver-api:latest
+  #   container_name: portal-approver-api
+  #   build:
+  #     context: ./Coengineer.Portal.Approver.Api
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "9000:80"
+
+  # This is the API Gateway
+  coengineer.portal.api:
+    image: coengineercontainerregistry.azurecr.io/coengineer/portal-api:latest
+    container_name: portal-api
+    build:
+      context: ./Coengineer.Portal.Api
+      dockerfile: Dockerfile
+    depends_on:
+      - coengineer.portal.timesheet.api
+      - coengineer.portal.project.api
+      - coengineer.portal.user.api
+    ports:
+      - "5000:80"

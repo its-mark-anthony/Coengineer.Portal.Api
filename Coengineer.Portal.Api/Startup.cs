@@ -37,14 +37,16 @@ namespace Coengineer.Portal.Api
             {
                 app.UseDeveloperExceptionPage();
             }
-            app.UseHttpsRedirection()
-                .UseRouting()
-                .UseCors(ApiConstants.CoengineerPolicyName)
-                //.UseAuthorization()
-                .UseEndpoints(endpoints =>
-                {
-                    endpoints.MapControllers();
-                });
+            app.UseCors(ApiConstants.CoengineerPolicyName);
+            app.UseRouting();
+            //app.UseAuthorization();
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllerRoute(
+                    name: "default",
+                    pattern: "{controller}/{action}/{id?}",
+                    defaults: new { controller = "Home", action = "Index" });
+            });
         }
     }
 }

@@ -1,0 +1,189 @@
+// Validate the required environment variables
+if (!env.DOCKER_HUB_REGISTRY ||
+    !env.DOCKER_HUB_CREDENTIALS_ID ||
+    !env.DOCKER_SOCK ||
+    !env.DOCKER_BIN ||
+    !env.HELM_CHARTS_PATH ||
+    !params.TARGET_BRANCH) {
+  error("You must provide all build parameters to run this job.")
+}
+
+// Environment Variables
+def docker_hub_registry = env.DOCKER_HUB_REGISTRY;
+def docker_hub_credentials_id = env.DOCKER_HUB_CREDENTIALS_ID;
+def docker_sock = env.DOCKER_SOCK;
+def docker_bin = env.DOCKER_BIN;
+def database_credentials_id = env.DATABASE_CREDENTIALS_ID;
+def public_token_credentials_id = env.PUBLIC_TOKEN_CREDENTIALS_ID;
+def private_token_credentials_id = env.PRIVATE_TOKEN_CREDENTIALS_ID;
+def git_credentials_id = env.GIT_CREDENTIALS_ID;
+def rabbitmq_credentials_id = env.RABBITMQ_CREDENTIALS_ID;
+
+// Parameters
+def target_branch = params.TARGET_BRANCH;
+def helm_chart_namespace = params.HELM_CHART_NAMESPACE;
+def helm_chart_version = params.HELM_CHART_VERSION;
+def helm_chart_local_path = params.HELM_CHART_LOCAL_PATH;
+
+// Assign local variables
+def build_slave_image_name = "coengineer/jnlp-slave-api";
+def jenkins_slave_image_name = "${docker_hub_registry}/${build_slave_image_name}:latest"; // NB: Image must be built manually before first jenkins run
+def build_target = "";
+def image_namespace = "coengineer";
+def image_version = "latest";   // By default it is set to latest
+def pod_template_label = "jenkins-slave-api";
+
+// Microservices Definitions with Path
+def getImageDefinitions() {
+    return [
+        "portal-timesheet-api: ./Coengineer.Portal.Timesheet.Api",
+        "portal-project-api: ./Coengineer.Portal.Project.Api",
+        "portal-user-api: ./Coengineer.Portal.User.Api",
+        "portal-api: ./Coengineer.Portal.Api"
+    ];
+}
+def image_definitions = getImageDefinitions()
+
+echo "Building with the following configuration:"
+echo "Using JNLP slave container:"
+echo "\t${jenkins_slave_image_name}"
+
+// Create a Kubernetes Pod Template and run the job steps within the pod
+podTemplate(
+    label: pod_template_label,
+    serviceAccount: 'default',
+    containers: [
+        containerTemplate(
+            name: 'jnlp',
+            image: jenkins_slave_image_name,
+            args: '${computer.jnlpmac} ${computer.name}',
+            ttyEnabled: true,
+            resourceRequestMemory: '200Mi',
+            resourceLimitMemory: '2.0Gi',
+            alwaysPullImage: true
+        )
+    ],
+    volumes: [
+        hostPathVolume(
+            mountPath: docker_sock,
+            hostPath: '/var/run/docker.sock'
+        ),
+        hostPathVolume(
+            mountPath: docker_bin,
+            hostPath: '/usr/bin/docker'
+        )
+    ]
+){
+
+    node (pod_template_label) {
+        try {
+            // Retrieve git properties for use in notifications
+            stage('Checkout code') {
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: "${target_branch}"]],
+                    doGenerateSubmoduleConfigurations: false,
+                    extensions: [],
+                    submoduleCfg: [],
+                    userRemoteConfigs: [[
+                        credentialsId: git_credentials_id,
+                        url: 'https://github.com/Coengineeer-Pty-Ltd/Coengineer.Portal.Api.git']
+                    ]])
+
+                commitSHA = sh(
+                        returnStdout: true,
+                        script: 'git rev-parse HEAD'
+                    ).trim()
+                commitSHAShort = commitSHA.take(6)
+                commitMsg = sh(
+                        returnStdout: true,
+                        script: "git --no-pager show HEAD --pretty=%B -q"
+                    ).trim()
+                commitAuthor = sh(
+                        returnStdout: true,
+                        script: "git --no-pager show -s --format='%an <%ae>' HEAD"
+                    ).trim()
+
+                build_target = target_branch.replaceAll( 'origin/', '' )
+                image_version = build_target + "-" + commitSHAShort + "-" + System.currentTimeMillis()
+            }
+
+            for (image_definition in image_definitions) {
+                image_def_array = image_definition.split(": ")
+                image_name = image_def_array[0]
+                image_path = image_def_array[1]
+
+                // Run the unit test and build all the packages to it
+                stage("Building ${image_name} packages.") {
+                    echo "Running unit and building packages for ${image_namespace}/${image_name}."
+                    sh("dotnet restore ${image_path}")
+                    sh("dotnet publish ${image_path} -c Release -o ${image_path}/out")
+                }
+
+                // Create the docker image and tag for the latest environment
+                stage("Deploying ${image_name} to k8s cluster.") {
+                    echo "Creating docker image ${image_namespace}/${image_name}."
+
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: docker_hub_credentials_id,
+                            usernameVariable: 'USERNAME',
+                            passwordVariable: 'PASSWORD'
+                        )
+                    ]) {
+
+                        sh("docker login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
+                        sh("docker build ${image_path} -t ${docker_hub_registry}/${image_namespace}/${image_name}:${image_version} .")
+                        sh("docker build ${image_path} -t ${docker_hub_registry}/${image_namespace}/${image_name}:latest .")
+                        sh("docker push ${docker_hub_registry}/${image_namespace}/${image_name}:${image_version}")
+                        sh("docker push ${docker_hub_registry}/${image_namespace}/${image_name}:latest")
+                    }
+
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: docker_hub_credentials_id,
+                            usernameVariable: 'USERNAME',
+                            passwordVariable: 'PASSWORD'
+                        ),
+                        usernamePassword(
+                            credentialsId: database_credentials_id,
+                            usernameVariable: 'DB_USERNAME',
+                            passwordVariable: 'DB_PASSWORD'
+                        ),
+                        usernamePassword(
+                            credentialsId: rabbitmq_credentials_id,
+                            usernameVariable: 'RABBITMQ_USERNAME',
+                            passwordVariable: 'RABBITMQ_PASSWORD'
+                        ),
+                        string(
+                            credentialsId: public_token_credentials_id,
+                            variable: 'PUBLIC_TOKEN'
+                        ),
+                        string(
+                            credentialsId: private_token_credentials_id,
+                            variable: 'PRIVATE_TOKEN'
+                        )
+                    ]) {
+
+                        withEnv(["HELM_EXPERIMENTAL_OCI=1"]) {
+                            sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
+                            sh("helm chart pull ${docker_hub_registry}/${helm_chart_namespace}/${image_name}:${helm_chart_version}")
+                            sh("helm chart export ${docker_hub_registry}/${helm_chart_namespace}/${image_name}:${helm_chart_version} --destination ./${helm_chart_local_path}")
+                            sh("helm upgrade ${image_name} ./${helm_chart_local_path}/${image_name} --install --force --wait \
+                                --set image.tag=${image_version} \
+                                --set secret.rabbitMqUser='$RABBITMQ_USERNAME' \
+                                --set secret.rabbitMqPassword='$RABBITMQ_PASSWORD' \
+                                --set secret.dbUser='$DB_USERNAME' \
+                                --set secret.dbPassword='$DB_PASSWORD' \
+                                --set secret.jwtPublicKey='$PUBLIC_TOKEN' \
+                                --set secret.jwtPrivateKey='$PRIVATE_TOKEN'")
+                        }
+                    }
+                }
+            }
+        }
+        catch (e) {
+            echo "Unexpected error occured deploying ${image_definitions}."
+        }
+    }
+}
