@@ -27,6 +27,14 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpGet]
+        [Route("range")]
+        public async Task<IActionResult> GetByRange(string dateFrom, string dateTo)
+        {
+            var timesheet = await _timesheetService.GetTimesheetByRangeAsync(dateFrom, dateTo);
+            return Ok(timesheet);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> GetAllAsync()
         {
             var timesheets = await _timesheetService.GetTimesheetsAsync();

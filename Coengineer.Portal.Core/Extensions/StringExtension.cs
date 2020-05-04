@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Globalization;
+using System.Text;
 using System.Text.RegularExpressions;
+using NodaTime;
+using NodaTime.Text;
 
 namespace Coengineer.Portal.Core
 {
@@ -26,12 +29,28 @@ namespace Coengineer.Portal.Core
         {
             if (string.IsNullOrWhiteSpace(input)) return input;
 
-            var textInfo = new CultureInfo("en-US", false).TextInfo;
-            var pascalCase = textInfo
-                .ToTitleCase(input.Replace("_", " ").Replace("-", " "))
-                .Replace(" ", string.Empty);
+            StringBuilder builder = new StringBuilder();
+            foreach (var word in input.Split(" "))
+            {
+                foreach (var dashWord in word.Split("-"))
+                {
+                    var pascalDashWord = $"{ dashWord[0].ToString().ToUpper() }{ dashWord.Substring(1) }";
+                    builder.Append(pascalDashWord);
+                }
+            }
 
-            return pascalCase;
+            return builder.ToString();
+        }
+
+        public static LocalDateTime ToLocalDateTime(this string input)
+        {
+            if (string.IsNullOrWhiteSpace(input)) new LocalDateTime();
+
+            var pattern = LocalDateTimePattern.CreateWithInvariantCulture("yyyy-MM-ddTHH:mm:ss.fff");
+            var parseResult = pattern.Parse(input);
+            var localDateTime = parseResult.GetValueOrThrow();
+
+            return localDateTime;
         }
     }
 }
