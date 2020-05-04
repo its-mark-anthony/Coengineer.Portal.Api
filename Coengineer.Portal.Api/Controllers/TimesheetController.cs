@@ -1,5 +1,7 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Api.Controllers
@@ -16,11 +18,36 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         [HttpGet]
-        [Route("getalltimesheetrecords")]
-        public async Task<IActionResult> GetAllTimesheetRecordsAsync()
+        public async Task<IActionResult> GetAllAsync()
         {
-            var response = await _timesheetService.GetTimesheetRecordsAsync();
+            var response = await _timesheetService.GetTimesheetsAsync();
             return Ok(response);
         }
+
+        [HttpGet]
+        [Route("range")]
+        public async Task<IActionResult> GetByRange(string dateFrom, string dateTo)
+        {
+            var response = await _timesheetService.GetTimesheetByRangeAsync(dateFrom, dateTo);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("{id}")]
+        public async Task<IActionResult> GetByIdAsync(Guid id)
+        {
+            var response = await _timesheetService.GetTimesheetAsync(id);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync([FromBody] DbRequest request)
+        {
+            var response = await _timesheetService.SearchTimesheetsAsync(request);
+            return Ok(response);
+        }
+
+        
     }
 }

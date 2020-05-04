@@ -20,7 +20,41 @@ namespace Coengineer.Portal.ApiClient
             _logger = logger;
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetRecordsAsync()
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAsync(Guid id)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.GetAsync($"/timesheets/{id}");
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception($"Unable to retrieve record from /timesheets/{id} microservice");
+
+                return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<TimesheetDetailsDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByRangeAsync(string dateFrom, string dateTo)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.GetAsync($"/timesheets/range?dateFrom={ dateFrom }&dateTo={ dateTo }");
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception($"Unable to retrieve record from /timesheets/dateFrom={ dateFrom }&dateTo={ dateTo } microservice");
+
+                return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<TimesheetDetailsDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync()
         {
             try
             {
@@ -32,6 +66,26 @@ namespace Coengineer.Portal.ApiClient
                 return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
             }
             catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<TimesheetDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<TimesheetDto>> SearchTimesheetsAsync(DbRequest request)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.PostAsync($"/timesheets/search", MapHttpContent(request));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception($"Unable to retrieve timesheet record from /timesheets microservice");
+
+                var searchRecord = await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
+                
+
+                return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
+            }
+            catch(Exception exception)
             {
                 _logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<TimesheetDto>(exception.Message);
