@@ -45,6 +45,30 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByRangeAsync(string dateFrom, string dateTo)
+        {
+            try
+            {
+                var nodaDateFrom = dateFrom.ToLocalDateTime();
+                var nodaDateTo = dateTo.ToLocalDateTime();
+                var queryRequest = new GetTimesheetByRangeQuery(nodaDateFrom, nodaDateTo, _context);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
+
+                return ResponseEntity(_mapper.Map<TimesheetDetailsDto>(queryResult.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TimesheetDetailsDto>(error);
+            }
+        }
+
         public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync()
         {
             try
@@ -71,7 +95,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         {
             try
             {
-                var queryRequest = new GetTimesheetsQuery(_context);
+                var queryRequest = new SearchTimesheetsQuery(request, _context);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)

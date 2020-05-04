@@ -11,6 +11,8 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAsync(Guid id);
 
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByRangeAsync(string dateFrom, string dateTo);
+
         Task<ServiceCollectionResponse<TimesheetDto>> SearchTimesheetsAsync(DbRequest request);
 
         Task<ServiceEntityResponse<TimesheetDto>> CreateTimesheetAsync(TimesheetCreateDto createEntity);
