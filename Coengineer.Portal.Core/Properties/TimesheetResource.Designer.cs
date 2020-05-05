@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace Coengineer.Portal.Shared.Properties {
+namespace Coengineer.Portal.Core.Properties {
     using System;
     
     
@@ -22,14 +22,14 @@ namespace Coengineer.Portal.Shared.Properties {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "16.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public class Resources {
+    public class TimesheetResource {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal Resources() {
+        internal TimesheetResource() {
         }
         
         /// <summary>
@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Shared.Properties {
         public static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
-                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Coengineer.Portal.Shared.Properties.Resources", typeof(Resources).Assembly);
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Coengineer.Portal.Core.Properties.TimesheetResource", typeof(TimesheetResource).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;
@@ -57,123 +57,6 @@ namespace Coengineer.Portal.Shared.Properties {
             }
             set {
                 resourceCulture = value;
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving approval path creation error.
-        /// </summary>
-        public static string ApprovalPathCreationError {
-            get {
-                return ResourceManager.GetString("ApprovalPathCreationError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving approval path deletion error.
-        /// </summary>
-        public static string ApprovalPathDeletionError {
-            get {
-                return ResourceManager.GetString("ApprovalPathDeletionError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving approval path update error.
-        /// </summary>
-        public static string ApprovalPathUpdateError {
-            get {
-                return ResourceManager.GetString("ApprovalPathUpdateError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving approver creation error.
-        /// </summary>
-        public static string ApproverCreationError {
-            get {
-                return ResourceManager.GetString("ApproverCreationError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving approver deletion error.
-        /// </summary>
-        public static string ApproverDeletionError {
-            get {
-                return ResourceManager.GetString("ApproverDeletionError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving approver update error.
-        /// </summary>
-        public static string ApproverUpdateError {
-            get {
-                return ResourceManager.GetString("ApproverUpdateError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Database Issue.
-        /// </summary>
-        public static string DatabaseIssue {
-            get {
-                return ResourceManager.GetString("DatabaseIssue", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving timesheet creation error.
-        /// </summary>
-        public static string ProjectCreationError {
-            get {
-                return ResourceManager.GetString("ProjectCreationError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving timesheet deletion error.
-        /// </summary>
-        public static string ProjectDeletionError {
-            get {
-                return ResourceManager.GetString("ProjectDeletionError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving timesheet update error.
-        /// </summary>
-        public static string ProjectUpdateError {
-            get {
-                return ResourceManager.GetString("ProjectUpdateError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving task creation error.
-        /// </summary>
-        public static string TaskCreationError {
-            get {
-                return ResourceManager.GetString("TaskCreationError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving task deletion error.
-        /// </summary>
-        public static string TaskDeletionError {
-            get {
-                return ResourceManager.GetString("TaskDeletionError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving task update error.
-        /// </summary>
-        public static string TaskUpdateError {
-            get {
-                return ResourceManager.GetString("TaskUpdateError", resourceCulture);
             }
         }
         
@@ -282,33 +165,6 @@ namespace Coengineer.Portal.Shared.Properties {
         public static string TimesheetUpdateError {
             get {
                 return ResourceManager.GetString("TimesheetUpdateError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving user creation error.
-        /// </summary>
-        public static string UserCreationError {
-            get {
-                return ResourceManager.GetString("UserCreationError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving user deletion error.
-        /// </summary>
-        public static string UserDeletionError {
-            get {
-                return ResourceManager.GetString("UserDeletionError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving user update error.
-        /// </summary>
-        public static string UserUpdateError {
-            get {
-                return ResourceManager.GetString("UserUpdateError", resourceCulture);
             }
         }
     }

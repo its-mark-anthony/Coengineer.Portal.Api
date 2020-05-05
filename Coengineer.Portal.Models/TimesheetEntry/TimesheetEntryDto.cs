@@ -1,4 +1,5 @@
 ﻿using System;
+using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
@@ -6,9 +7,9 @@ namespace Coengineer.Portal.Models
     {
         public Guid TimesheetDailyId { get; set; }
 
-        public string TimeIn { get; set; }
+        public LocalTime TimeIn { get; set; }
 
-        public string TimeOut { get; set; }
+        public LocalTime TimeOut { get; set; }
 
         public Guid TaskId { get; set; }
 

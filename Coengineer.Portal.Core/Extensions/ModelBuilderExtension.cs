@@ -31,9 +31,14 @@ namespace Coengineer.Portal.Core
         public static void ConfigureNodaTime(this ModelBuilder modelBuilder)
         {
             var localDateConverter =
-                new ValueConverter<LocalDateTime, DateTime>(v =>
-                    v.ToDateTimeUnspecified(),
-                    v => LocalDateTime.FromDateTime(v));
+                new ValueConverter<LocalDateTime, DateTime>(
+                    localDateTime => localDateTime.ToDateTimeUnspecified(),
+                    dateTime => LocalDateTime.FromDateTime(dateTime));
+
+            var localTimeConverter =
+                new ValueConverter<LocalTime, string>(
+                    localTime => localTime.ToStringTime(),
+                    stringTime => stringTime.ToLocalTime());
 
             foreach (var entity in modelBuilder.Model.GetEntityTypes())
             {
@@ -43,6 +48,14 @@ namespace Coengineer.Portal.Core
                     entityTypeBuilder
                         .Property(property.Name)
                         .HasConversion(localDateConverter);
+                }
+
+                foreach (var property in entity.ClrType.GetProperties().Where(clrProperty => clrProperty.PropertyType == typeof(LocalTime) || clrProperty.PropertyType == typeof(LocalTime?)))
+                {
+                    var entityTypeBuilder = modelBuilder.Entity(entity.ClrType);
+                    entityTypeBuilder
+                        .Property(property.Name)
+                        .HasConversion(localTimeConverter);
                 }
             }
         }

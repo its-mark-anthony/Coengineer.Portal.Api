@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using Coengineer.Portal.Shared.Properties;
 using Coengineer.Portal.Timesheet.DataLayer;
 
 namespace Coengineer.Portal.Timesheet.Domain
@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<TimesheetEntryDetailsDto>(error);
                 }
 
@@ -53,7 +53,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseCollectionError<TimesheetEntryDto>(error);
                 }
 
@@ -75,7 +75,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseCollectionError<TimesheetEntryDto>(error);
                 }
 
@@ -98,7 +98,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (createResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.TimesheetEntryCreationError };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetEntryCreationError) };
                     return ResponseEntityError<TimesheetEntryDto>(error);
                 }
 
@@ -120,7 +120,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<TimesheetEntryDto>(error);
                 }
 
@@ -130,7 +130,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.TimesheetEntryUpdateError };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetEntryUpdateError) };
                     return ResponseEntityError<TimesheetEntryDto>(error);
                 }
 
@@ -152,7 +152,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<TimesheetEntryDto>(error);
                 }
 
@@ -161,7 +161,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (deleteResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.TimesheetEntryDeletionError };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetEntryDeletionError) };
                     return ResponseEntityError<TimesheetEntryDto>(error);
                 }
 

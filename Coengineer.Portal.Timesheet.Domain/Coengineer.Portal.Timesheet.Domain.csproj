@@ -13,9 +13,4 @@
     <ProjectReference Include="..\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Timesheet.DataLayer\Coengineer.Portal.Timesheet.DataLayer.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Events\" />
-  </ItemGroup>
-
 </Project>

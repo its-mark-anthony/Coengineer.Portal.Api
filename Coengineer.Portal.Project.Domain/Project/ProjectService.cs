@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Project.DataLayer;
 using Coengineer.Portal.Shared;
-using Coengineer.Portal.Shared.Properties;
 
 namespace Coengineer.Portal.Project.Domain
 {
@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Project.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<ProjectDetailsDto>(error);
                 }
 
@@ -53,7 +53,7 @@ namespace Coengineer.Portal.Project.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseCollectionError<ProjectDto>(error);
                 }
 
@@ -75,7 +75,7 @@ namespace Coengineer.Portal.Project.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseCollectionError<ProjectDto>(error);
                 }
 
@@ -98,7 +98,7 @@ namespace Coengineer.Portal.Project.Domain
 
                 if (createResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.ProjectCreationError };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(ProjectResource.ProjectCreationError) };
                     return ResponseEntityError<ProjectDto>(error);
                 }
 
@@ -120,7 +120,7 @@ namespace Coengineer.Portal.Project.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<ProjectDto>(error);
                 }
 
@@ -130,7 +130,7 @@ namespace Coengineer.Portal.Project.Domain
 
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.ProjectUpdateError };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(ProjectResource.ProjectUpdateError) };
                     return ResponseEntityError<ProjectDto>(error);
                 }
 
@@ -152,7 +152,7 @@ namespace Coengineer.Portal.Project.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<ProjectDto>(error);
                 }
 
@@ -161,7 +161,7 @@ namespace Coengineer.Portal.Project.Domain
 
                 if (deleteResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.ProjectDeletionError };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(ProjectResource.ProjectDeletionError) };
                     return ResponseEntityError<ProjectDto>(error);
                 }
 

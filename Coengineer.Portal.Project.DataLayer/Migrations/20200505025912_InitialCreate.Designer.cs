@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.Project.DataLayer.Migrations
 {
     [DbContext(typeof(ProjectDbContext))]
-    [Migration("20200424063812_InitialCreate")]
+    [Migration("20200505025912_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -68,6 +68,10 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("hours")
                         .HasColumnType("numeric");
 
+                    b.Property<string>("Name")
+                        .HasColumnName("name")
+                        .HasColumnType("text");
+
                     b.Property<Guid>("ProgramId")
                         .HasColumnName("program_id")
                         .HasColumnType("uuid");
@@ -75,10 +79,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     b.Property<Guid>("ProjectManagerId")
                         .HasColumnName("project_manager_id")
                         .HasColumnType("uuid");
-
-                    b.Property<string>("ProjectName")
-                        .HasColumnName("project_name")
-                        .HasColumnType("text");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnName("start_date")
@@ -133,9 +133,13 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
-                    b.Property<bool>("IsLabel")
-                        .HasColumnName("is_label")
-                        .HasColumnType("boolean");
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnName("department_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .HasColumnName("name")
+                        .HasColumnType("text");
 
                     b.Property<Guid?>("ParentTaskId")
                         .HasColumnName("parent_task_id")
@@ -144,10 +148,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     b.Property<Guid>("ProjectId")
                         .HasColumnName("project_id")
                         .HasColumnType("uuid");
-
-                    b.Property<string>("TaskName")
-                        .HasColumnName("task_name")
-                        .HasColumnType("text");
 
                     b.Property<string>("UpdatedBy")
                         .HasColumnName("updated_by")

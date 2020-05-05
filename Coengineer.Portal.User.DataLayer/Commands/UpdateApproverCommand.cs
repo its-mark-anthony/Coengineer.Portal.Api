@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared.Properties;
+using Coengineer.Portal.Core.Properties;
 
 namespace Coengineer.Portal.User.DataLayer
 {
@@ -20,7 +20,7 @@ namespace Coengineer.Portal.User.DataLayer
             var updateResult = _context.Approvers.Update(_payload);
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
-                return DbResult<Approver>.Error(Resources.ApproverUpdateError);
+                return DbResult<Approver>.Error(Resource.GetString(UserResource.ApproverUpdateError));
 
             return DbResult<Approver>.Success(updateResult.Entity, 1);
         }

@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared.Properties;
+using Coengineer.Portal.Core.Properties;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Project.DataLayer
                 var createResult = await _context.Tasks.AddAsync(_payload);
                 var resultStatus = await _context.SaveChangesAsync();
                 if (resultStatus < 0)
-                    return DbResult<Task>.Error(Resources.TaskCreationError);
+                    return DbResult<Task>.Error(Resource.GetString(ProjectResource.TaskCreationError));
 
                 return DbResult<Task>.Success(createResult.Entity, 1);
             }

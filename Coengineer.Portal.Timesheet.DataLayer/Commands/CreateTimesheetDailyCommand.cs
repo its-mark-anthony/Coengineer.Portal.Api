@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared.Properties;
+using Coengineer.Portal.Core.Properties;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             var addResult = await _context.TimesheetDailies.AddAsync(_payload);
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
-                return DbResult<TimesheetDaily>.Error(Resources.TimesheetDailyCreationError);
+                return DbResult<TimesheetDaily>.Error(Resource.GetString(TimesheetResource.TimesheetDailyCreationError));
 
             return DbResult<TimesheetDaily>.Success(addResult.Entity, 1);
         }

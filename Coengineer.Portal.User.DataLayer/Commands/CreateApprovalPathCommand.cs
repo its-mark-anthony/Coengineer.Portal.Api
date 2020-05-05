@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared.Properties;
+using Coengineer.Portal.Core.Properties;
 
 namespace Coengineer.Portal.User.DataLayer
 {
@@ -20,7 +20,7 @@ namespace Coengineer.Portal.User.DataLayer
             var addResult = await _context.ApprovalPaths.AddAsync(_payload);
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
-                return DbResult<ApprovalPath>.Error(Resources.ApprovalPathCreationError);
+                return DbResult<ApprovalPath>.Error(Resource.GetString(UserResource.ApprovalPathCreationError));
 
             return DbResult<ApprovalPath>.Success(addResult.Entity, 1);
         }

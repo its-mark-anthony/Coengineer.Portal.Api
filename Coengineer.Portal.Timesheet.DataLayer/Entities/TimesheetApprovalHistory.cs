@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class TimesheetApprovalHistory : DbEntityBase
     {
-        public Guid ApproverId { get; set; }
+        public Guid? ApproverId { get; set; }
 
         public Guid TimesheetId { get; set; }
 

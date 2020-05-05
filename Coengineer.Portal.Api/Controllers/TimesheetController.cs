@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Api.Controllers
@@ -48,6 +49,10 @@ namespace Coengineer.Portal.Api.Controllers
             return Ok(response);
         }
 
-        
+        [HttpPost]
+        public async Task<IActionResult> CreateOrUpdateAsync([FromBody] TimesheetDetailsDto dto)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
