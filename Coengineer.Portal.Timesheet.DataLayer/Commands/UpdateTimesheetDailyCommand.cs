@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared.Properties;
+using Coengineer.Portal.Core.Properties;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             var updatedResult = _context.TimesheetDailies.Update(_payload);
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
-                return DbResult<TimesheetDaily>.Error(Resources.TimesheetDailyUpdateError);
+                return DbResult<TimesheetDaily>.Error(Resource.GetString(TimesheetResource.TimesheetDailyUpdateError));
 
             return DbResult<TimesheetDaily>.Success(updatedResult.Entity, 1);
         }

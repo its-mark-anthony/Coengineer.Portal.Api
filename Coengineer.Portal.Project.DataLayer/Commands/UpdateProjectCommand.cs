@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared.Properties;
+using Coengineer.Portal.Core.Properties;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Project.DataLayer
             var updatedProject = _context.Projects.Update(_payload);
             var resultStatus = await _context.SaveChangesAsync();
             if (resultStatus < 0)
-                return DbResult<Project>.Error(Resources.ProjectUpdateError);
+                return DbResult<Project>.Error(Resource.GetString(ProjectResource.ProjectUpdateError));
 
             return DbResult<Project>.Success(updatedProject.Entity, 1);
         }

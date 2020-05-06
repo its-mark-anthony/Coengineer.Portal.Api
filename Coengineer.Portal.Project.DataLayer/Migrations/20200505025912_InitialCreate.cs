@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     updated_on = table.Column<DateTime>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
-                    project_name = table.Column<string>(nullable: true),
+                    name = table.Column<string>(nullable: true),
                     start_date = table.Column<DateTime>(nullable: false),
                     end_date = table.Column<DateTime>(nullable: false),
                     status = table.Column<int>(nullable: false),
@@ -49,10 +49,10 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     updated_on = table.Column<DateTime>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
-                    task_name = table.Column<string>(nullable: true),
+                    name = table.Column<string>(nullable: true),
                     project_id = table.Column<Guid>(nullable: false),
-                    parent_task_id = table.Column<Guid>(nullable: true),
-                    is_label = table.Column<bool>(nullable: false)
+                    department_id = table.Column<Guid>(nullable: false),
+                    parent_task_id = table.Column<Guid>(nullable: true)
                 },
                 constraints: table =>
                 {

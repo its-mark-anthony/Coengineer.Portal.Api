@@ -1,5 +1,6 @@
 using System;
 using AutoMapper;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Timesheet.Domain;
 using LightInject;
@@ -53,8 +54,8 @@ namespace Coengineer.Portal.Timesheet.Test
             var timesheetEntry = new TimesheetEntryCreateDto()
             {
                 TimesheetDailyId = Guid.NewGuid(),
-                TimeIn = "07:00",
-                TimeOut = "12:00",
+                TimeIn = "07:00:00".ToLocalTime(),
+                TimeOut = "12:00:00".ToLocalTime(),
                 TaskId = Guid.NewGuid(),
                 Comment = "Created xUnit Test Functions",
             };
@@ -74,7 +75,7 @@ namespace Coengineer.Portal.Timesheet.Test
             var oldId = Guid.NewGuid();     // TODO: Exisitng ID;
             var oldTimesheetEntry = _timesheetServiceEntrySvc.GetTimesheetEntryAsync(oldId).Result.Data;
             var timesheetEntry = _mapper.Map<TimesheetEntryUpdateDto>(oldTimesheetEntry);
-            timesheetEntry.TimeIn = "08:00";
+            timesheetEntry.TimeIn = "08:00:00".ToLocalTime();
 
             // Act
             var updatedTimesheetEntry = _timesheetServiceEntrySvc.UpdateTimesheetEntryAsync(oldId, timesheetEntry);

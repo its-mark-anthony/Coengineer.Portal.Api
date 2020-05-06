@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared.Properties;
+using Coengineer.Portal.Core.Properties;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             var updateResult = _context.TimesheetApprovalHistories.Update(_payload);
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
-                return DbResult<TimesheetApprovalHistory>.Error(Resources.TimesheetApprovalHistoryUpdateError);
+                return DbResult<TimesheetApprovalHistory>.Error(Resource.GetString(TimesheetResource.TimesheetApprovalHistoryUpdateError));
 
             return DbResult<TimesheetApprovalHistory>.Success(updateResult.Entity, 1);
         }

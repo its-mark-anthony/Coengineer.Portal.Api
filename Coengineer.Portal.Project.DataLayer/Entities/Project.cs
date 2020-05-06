@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Project.DataLayer
 {
     public class Project : DbEntityBase
     {
-        public string ProjectName { get; set; }
+        public string Name { get; set; }
 
         public LocalDateTime StartDate { get; set; }
 
