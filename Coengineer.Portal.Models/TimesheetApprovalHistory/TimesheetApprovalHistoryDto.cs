@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetApprovalHistoryDto : EntityBaseDto
     {
-        public Guid ApproverId { get; set; }
+        public Guid? ApproverId { get; set; }
 
         public Guid TimesheetId { get; set; }
 

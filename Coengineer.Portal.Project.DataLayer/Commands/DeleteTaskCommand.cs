@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared.Properties;
+using Coengineer.Portal.Core.Properties;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Project.DataLayer
             var deletedEntity = _context.Tasks.Remove(_payload);
             var resultStatus = await _context.SaveChangesAsync();
             if (resultStatus < 0)
-                return DbResult<Task>.Error(Resources.TaskDeletionError);
+                return DbResult<Task>.Error(Resource.GetString(ProjectResource.TaskDeletionError));
 
             return DbResult<Task>.Success(deletedEntity.Entity, 1);
         }

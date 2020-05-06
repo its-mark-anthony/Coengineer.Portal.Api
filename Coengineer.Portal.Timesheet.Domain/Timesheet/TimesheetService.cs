@@ -1,12 +1,12 @@
-﻿using AutoMapper;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
-using Coengineer.Portal.Shared.Properties;
-using Coengineer.Portal.Timesheet.DataLayer;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using AutoMapper;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Coengineer.Portal.Timesheet.DataLayer;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -78,7 +78,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseCollectionError<TimesheetDto>(error);
                 }
 
@@ -100,7 +100,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseCollectionError<TimesheetDto>(error);
                 }
 
@@ -123,7 +123,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (createResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.TimesheetCreationError };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetCreationError) };
                     return ResponseEntityError<TimesheetDto>(error);
                 }
 
@@ -145,7 +145,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<TimesheetDto>(error);
                 }
 
@@ -155,7 +155,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.TimesheetUpdateError };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetUpdateError) };
                     return ResponseEntityError<TimesheetDto>(error);
                 }
 
@@ -177,7 +177,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<TimesheetDto>(error);
                 }
 
@@ -186,7 +186,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (deleteResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.TimesheetDeletionError };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetDeletionError) };
                     return ResponseEntityError<TimesheetDto>(error);
                 }
 

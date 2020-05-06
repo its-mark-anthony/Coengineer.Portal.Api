@@ -60,9 +60,8 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient.GetAsync("/timesheets");
                 if (!apiResponse.IsSuccessStatusCode)
-                {
                     throw new Exception($"Unable to retrieve all record from /timesheets microservice");
-                }
+
                 return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
             }
             catch (Exception exception)
@@ -79,9 +78,6 @@ namespace Coengineer.Portal.ApiClient
                 var apiResponse = await ApiHttpClient.PostAsync($"/timesheets/search", MapHttpContent(request));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception($"Unable to retrieve timesheet record from /timesheets microservice");
-
-                var searchRecord = await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
-                
 
                 return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
             }

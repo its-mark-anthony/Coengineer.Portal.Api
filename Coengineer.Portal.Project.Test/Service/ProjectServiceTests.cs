@@ -58,7 +58,7 @@ namespace Coengineer.Portal.Project.Test
             // Arrange
             var project = new ProjectCreateDto()
             {
-                ProjectName = "Coengineer",
+                Name = "Coengineer",
                 StartDate = new LocalDateTime(2020, 1, 1, 8, 0, 0, 0),
                 EndDate = new LocalDateTime(2022, 1, 1, 8, 0, 0, 0),
                 Status = ProjectStatusCode.InProgress,

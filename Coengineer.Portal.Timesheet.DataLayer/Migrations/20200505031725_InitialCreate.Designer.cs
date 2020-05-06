@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
 {
     [DbContext(typeof(TimesheetsDbContext))]
-    [Migration("20200424032105_InitialCreate")]
+    [Migration("20200505031725_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -89,7 +89,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                         .HasColumnName("approved_on")
                         .HasColumnType("timestamp without time zone");
 
-                    b.Property<Guid>("ApproverId")
+                    b.Property<Guid?>("ApproverId")
                         .HasColumnName("approver_id")
                         .HasColumnType("uuid");
 
@@ -214,10 +214,12 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("TimeIn")
+                        .IsRequired()
                         .HasColumnName("time_in")
                         .HasColumnType("text");
 
                     b.Property<string>("TimeOut")
+                        .IsRequired()
                         .HasColumnName("time_out")
                         .HasColumnType("text");
 

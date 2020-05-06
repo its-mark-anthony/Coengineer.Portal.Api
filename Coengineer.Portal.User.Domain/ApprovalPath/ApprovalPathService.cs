@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using Coengineer.Portal.Shared.Properties;
 using Coengineer.Portal.User.DataLayer;
 
 namespace Coengineer.Portal.User.Domain
@@ -30,7 +30,7 @@ namespace Coengineer.Portal.User.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<ApprovalPathDetailsDto>(error);
                 }
 
@@ -52,7 +52,7 @@ namespace Coengineer.Portal.User.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseCollectionError<ApprovalPathDto>(error);
                 }
 
@@ -75,7 +75,7 @@ namespace Coengineer.Portal.User.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseCollectionError<ApprovalPathDto>(error);
                 }
 
@@ -98,7 +98,7 @@ namespace Coengineer.Portal.User.Domain
 
                 if (createResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.ApprovalPathCreationError };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(UserResource.ApprovalPathCreationError) };
                     return ResponseEntityError<ApprovalPathDto>(error);
                 }
 
@@ -119,7 +119,7 @@ namespace Coengineer.Portal.User.Domain
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<ApprovalPathDto>(error);
                 }
 
@@ -129,7 +129,7 @@ namespace Coengineer.Portal.User.Domain
 
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.ApprovalPathUpdateError };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(UserResource.ApprovalPathUpdateError) };
                     return ResponseEntityError<ApprovalPathDto>(error);
                 }
 
@@ -150,7 +150,7 @@ namespace Coengineer.Portal.User.Domain
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.DatabaseIssue };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<ApprovalPathDto>(error);
                 }
 
@@ -159,7 +159,7 @@ namespace Coengineer.Portal.User.Domain
 
                 if (deleteResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resources.ApprovalPathDeletionError };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(UserResource.ApprovalPathDeletionError) };
                     return ResponseEntityError<ApprovalPathDto>(error);
                 }
 

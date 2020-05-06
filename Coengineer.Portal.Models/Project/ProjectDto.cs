@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Models
 {
     public class ProjectDto : EntityBaseDto
     {
-        public string ProjectName { get; set; }
+        public string Name { get; set; }
 
         public LocalDateTime StartDate { get; set; }
 
