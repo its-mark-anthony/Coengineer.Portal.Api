@@ -50,9 +50,10 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateOrUpdateAsync([FromBody] TimesheetDetailsDto dto)
+        public async Task<IActionResult> SaveAsync([FromBody] TimesheetProcessEntryDto dto)
         {
-            throw new NotImplementedException();
+            var response = await _timesheetService.SaveTimesheetAsync(dto);
+            return Ok(response);
         }
     }
 }

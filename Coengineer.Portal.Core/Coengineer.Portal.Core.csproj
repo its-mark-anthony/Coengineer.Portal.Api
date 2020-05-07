@@ -39,20 +39,20 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>CoreResource.resx</DependentUpon>
     </Compile>
-    <Compile Update="Properties\ProjectResources.Designer.cs">
+    <Compile Update="Properties\ProjectResource.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
-      <DependentUpon>ProjectResources.resx</DependentUpon>
+      <DependentUpon>ProjectResource.resx</DependentUpon>
     </Compile>
-    <Compile Update="Properties\TimesheetResources.Designer.cs">
+    <Compile Update="Properties\TimesheetResource.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
-      <DependentUpon>TimesheetResources.resx</DependentUpon>
+      <DependentUpon>TimesheetResource.resx</DependentUpon>
     </Compile>
-    <Compile Update="Properties\UserResources.Designer.cs">
+    <Compile Update="Properties\UserResource.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
-      <DependentUpon>UserResources.resx</DependentUpon>
+      <DependentUpon>UserResource.resx</DependentUpon>
     </Compile>
   </ItemGroup>
 
@@ -61,17 +61,17 @@
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>CoreResource.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <EmbeddedResource Update="Properties\ProjectResources.resx">
+    <EmbeddedResource Update="Properties\ProjectResource.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>ProjectResources.Designer.cs</LastGenOutput>
+      <LastGenOutput>ProjectResource.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <EmbeddedResource Update="Properties\TimesheetResources.resx">
+    <EmbeddedResource Update="Properties\TimesheetResource.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>TimesheetResources.Designer.cs</LastGenOutput>
+      <LastGenOutput>TimesheetResource.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <EmbeddedResource Update="Properties\UserResources.resx">
+    <EmbeddedResource Update="Properties\UserResource.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>UserResources.Designer.cs</LastGenOutput>
+      <LastGenOutput>UserResource.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
 

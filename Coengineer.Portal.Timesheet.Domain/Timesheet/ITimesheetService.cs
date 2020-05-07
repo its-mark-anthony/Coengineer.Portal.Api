@@ -20,5 +20,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         Task<ServiceEntityResponse<TimesheetDto>> UpdateTimesheetAsync(Guid id, TimesheetUpdateDto updateEntity);
 
         Task<ServiceEntityResponse<TimesheetDto>> DeleteTimesheetAsync(Guid id);
+
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesshetAsync(TimesheetProcessEntryDto dto);
     }
 }

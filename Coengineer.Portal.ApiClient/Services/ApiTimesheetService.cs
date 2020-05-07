@@ -2,6 +2,7 @@
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Microsoft.Extensions.Logging;
 
@@ -26,7 +27,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient.GetAsync($"/timesheets/{id}");
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception($"Unable to retrieve record from /timesheets/{id} microservice");
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
 
                 return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
             }
@@ -43,7 +44,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient.GetAsync($"/timesheets/range?dateFrom={ dateFrom }&dateTo={ dateTo }");
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception($"Unable to retrieve record from /timesheets/dateFrom={ dateFrom }&dateTo={ dateTo } microservice");
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, "timesheets", dateFrom, dateTo));
 
                 return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
             }
@@ -60,7 +61,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient.GetAsync("/timesheets");
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception($"Unable to retrieve all record from /timesheets microservice");
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
 
                 return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
             }
@@ -77,7 +78,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient.PostAsync($"/timesheets/search", MapHttpContent(request));
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception($"Unable to retrieve timesheet record from /timesheets microservice");
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "timesheets"));
 
                 return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
             }
@@ -85,6 +86,24 @@ namespace Coengineer.Portal.ApiClient
             {
                 _logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<TimesheetDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetProcessEntryDto dto)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.PostAsync($"/timesheets/save", MapHttpContent(dto));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.SaveEntityError, "timesheets"));
+
+                return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                var errorMessage = exception.InnerException == null ? exception.Message : exception.InnerException.Message;
+                _logger.LogError(errorMessage);
+                return MapApiErrorEntityResponse<TimesheetDetailsDto>(errorMessage);
             }
         }
     }

@@ -71,5 +71,13 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             var deletedEntity = await _timesheetService.DeleteTimesheetAsync(id);
             return Ok(deletedEntity);
         }
+
+        [HttpPost]
+        [Route("save")]
+        public async Task<IActionResult> SaveAsync([FromBody] TimesheetProcessEntryDto dto)
+        {
+            var entity = await _timesheetService.SaveTimesshetAsync(dto);
+            return Ok(entity);
+        }
     }
 }

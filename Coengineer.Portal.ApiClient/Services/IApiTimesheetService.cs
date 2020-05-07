@@ -14,5 +14,7 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync();
 
         Task<ServiceCollectionResponse<TimesheetDto>> SearchTimesheetsAsync(DbRequest request);
+
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetProcessEntryDto dto);
     }
 }
