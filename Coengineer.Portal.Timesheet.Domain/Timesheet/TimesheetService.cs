@@ -198,5 +198,55 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimesheetDto>(error);
             }
         }
+
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesshetAsync(TimesheetProcessEntryDto dto)
+        {
+            try
+            {
+                var responseId = Guid.Empty;
+
+                if (dto.Id != Guid.Empty)
+                {
+                    var queryRequest = new GetTimesheetQuery(_context, dto.Id);
+                    var queryResult = await queryRequest.ExecuteQueryAsync();
+                    if (queryResult.Failed)
+                    {
+                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                        return ResponseEntityError<TimesheetDetailsDto>(error);
+                    }
+
+                    var payload = _mapper.Map<DataLayer.Timesheet>(dto);
+                    var updateRequest = new UpdateTimesheetCommand(payload, _context);
+                    var updateResult = await updateRequest.ExecuteAsync();
+                    if (updateResult.Failed)
+                    {
+                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetUpdateError) };
+                        return ResponseEntityError<TimesheetDetailsDto>(error);
+                    }
+                    responseId = updateResult.Result.Id;
+                }
+                else
+                {
+                    var payload = _mapper.Map<DataLayer.Timesheet>(dto);
+                    var createRequest = new CreateTimesheetCommand(_context, payload);
+                    var createResult = await createRequest.ExecuteAsync();
+
+                    if (createResult.Failed)
+                    {
+                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetCreationError) };
+                        return ResponseEntityError<TimesheetDetailsDto>(error);
+                    }
+
+                    responseId = createResult.Result.Id;
+                }
+
+                return await GetTimesheetAsync(responseId);
+            }
+            catch(Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TimesheetDetailsDto>(error);
+            }
+        }
     }
 }

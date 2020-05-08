@@ -2,6 +2,7 @@
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Microsoft.Extensions.Logging;
 
@@ -27,7 +28,7 @@ namespace Coengineer.Portal.ApiClient
                 var apiResponse = await ApiHttpClient.GetAsync("/projects");
                 if (!apiResponse.IsSuccessStatusCode)
                 {
-                    throw new Exception($"Unable to retrieve all record from /projects microservice");
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "projects"));
                 }
                 return await MapApiCollectionResponseAsync<ProjectDto>(apiResponse.Content);
             }
@@ -46,7 +47,7 @@ namespace Coengineer.Portal.ApiClient
                 var apiResponse = await ApiHttpClient.GetAsync("/projects");
                 if (!apiResponse.IsSuccessStatusCode)
                 {
-                    throw new Exception($"Unable to retrieve all record from /projects microservice");
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "projects"));
                 }
                 return await MapApiCollectionResponseAsync<ProjectDto>(apiResponse.Content);
             }
@@ -63,7 +64,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient.GetAsync($"/projects/{id}");
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception($"Unable to retrieve record from /projects/{id} microservice");
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "project", id));
 
                 return await MapApiEntityResponseAsync<ProjectDetailsDto>(apiResponse.Content);
             }
@@ -80,7 +81,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient.PostAsync($"/projects", MapHttpContent(dto));
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception($"Unable to create new record from /projects microservice");
+                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, "projects"));
 
                 return await MapApiEntityResponseAsync<ProjectDto>(apiResponse.Content);
             }
@@ -97,7 +98,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient.PutAsync($"/projects/{ id }", MapHttpContent(dto));
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception($"Unable to update existing record from /projects/{ id } microservice");
+                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, "projects", id));
 
                 return await MapApiEntityResponseAsync<ProjectDto>(apiResponse.Content);
             }
@@ -114,7 +115,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient.DeleteAsync($"/projects/{ id }");
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception($"Unable to delete existing record from /projects/{ id } microservice");
+                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, "projects", id));
 
                 return await MapApiEntityResponseAsync<ProjectDto>(apiResponse.Content);
             }

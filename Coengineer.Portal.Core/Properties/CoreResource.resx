@@ -117,7 +117,31 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="CreateEntityError" xml:space="preserve">
+    <value>Unable to create new record from /{0} microservice</value>
+  </data>
   <data name="DatabaseIssue" xml:space="preserve">
     <value>Database Issue</value>
+  </data>
+  <data name="DeleteEntityError" xml:space="preserve">
+    <value>Unable to delete existing record from /{0}/{1} microservice</value>
+  </data>
+  <data name="RetrieveAllError" xml:space="preserve">
+    <value>Unable to retrieve all record from /{0} microservice</value>
+  </data>
+  <data name="RetrieveAnyError" xml:space="preserve">
+    <value>Unable to retrieve any record from /{0} microservice</value>
+  </data>
+  <data name="RetrieveByIdError" xml:space="preserve">
+    <value>Unable to retrieve record from /{0}/{1} microservice</value>
+  </data>
+  <data name="RetrieveByRangeError" xml:space="preserve">
+    <value>Unable to retrieve record from /{0}/dateFrom={1}&amp;dateTo={2} microservice</value>
+  </data>
+  <data name="SaveEntityError" xml:space="preserve">
+    <value>Unable to save record from /{0}/save microservice</value>
+  </data>
+  <data name="UpdateEntityError" xml:space="preserve">
+    <value>Unable to update existing record from /{0}/{1} microservice</value>
   </data>
 </root>
