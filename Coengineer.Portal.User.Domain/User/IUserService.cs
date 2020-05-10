@@ -3,15 +3,15 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 
-namespace Coengineer.Portal.User.Domain
+namespace Coengineer.Portal.User
 {
     public interface IUserService : IEntityService
     {
-        Task<ServiceCollectionResponse<UserDto>> GetAllUsersAsync();
-
-        Task<ServiceCollectionResponse<UserDto>> SearchUsersAsync(DbRequest request);
+        Task<ServiceCollectionResponse<UserDto>> GetAllUsersAsync(DbRequest request);
 
         Task<ServiceEntityResponse<UserDetailsDto>> GetUserAsync(Guid id);
+
+        Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync();
 
         Task<ServiceEntityResponse<UserDto>> CreateUserAsync(UserCreateDto createEntity);
 

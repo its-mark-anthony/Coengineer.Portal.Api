@@ -7,9 +7,7 @@ namespace Coengineer.Portal.User.Domain
 {
     public interface IApprovalPathService : IEntityService
     {
-        Task<ServiceCollectionResponse<ApprovalPathDto>> GetAllApprovalPathsAsync();
-
-        Task<ServiceCollectionResponse<ApprovalPathDto>> SearchApprovalPathsAsync(DbRequest request);
+        Task<ServiceCollectionResponse<ApprovalPathDto>> GetAllApprovalPathsAsync(DbRequest request);
 
         Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetApprovalPathAsync(Guid id);
 

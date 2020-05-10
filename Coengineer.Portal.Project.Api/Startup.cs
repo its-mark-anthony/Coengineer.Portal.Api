@@ -27,10 +27,9 @@ namespace Coengineer.Portal.Project.Api
                     .ConfigureDatabase()
                     .ConfigureAuthentication()
                     .ConfigureResponseCompression()
-                    .ConfigureSwagger()
-                    //.ConfigureEventBus()
-                    //.ConfigureEventHandlers()
-                    //.ConfigureEventSubscribers()
+                    .ConfigureEventBus()
+                    .ConfigureEventHandlers()
+                    .ConfigureEventSubscribers()
                     .ConfigureServices();
         }
 
@@ -43,6 +42,8 @@ namespace Coengineer.Portal.Project.Api
             }
             app.UseCors(ApiConstants.ProjectCorsPolicyName);
             app.UseRouting();
+            app.UseAuthentication();
+            app.UseAuthorization();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllerRoute(

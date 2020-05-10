@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Project.Domain;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Project.Api.Controllers
@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
     [ApiController]
     [Route("projects")]
     public class ProjectController : ControllerBase
-    { 
+    {
         private readonly IProjectService _projectService;
 
         public ProjectController(IProjectService projectService)
@@ -19,9 +19,13 @@ namespace Coengineer.Portal.Project.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync()
+        public async Task<IActionResult> GetAllAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex, 
+            int pageSize = ApiConstants.DefaultPageSize)
         {
-            var projects = await _projectService.GetProjectsAsync();
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var projects = await _projectService.GetProjectsAsync(dbRequest);
             return Ok(projects);
         }
 
@@ -37,14 +41,6 @@ namespace Coengineer.Portal.Project.Api.Controllers
         public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto createEntity)
         {
             var createdEntity = await _projectService.CreateProjectAsync(createEntity);
-            return Ok(createdEntity);
-        }
-
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync([FromBody] DbRequest request)
-        {
-            var createdEntity = await _projectService.SearchProjectsAsync(request);
             return Ok(createdEntity);
         }
 

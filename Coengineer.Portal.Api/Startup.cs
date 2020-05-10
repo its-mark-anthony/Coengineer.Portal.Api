@@ -24,10 +24,10 @@ namespace Coengineer.Portal.Api
                     .ConfigureLogging()
                     .ConfigureAutoMapper()
                     .ConfigureCorsPolicy()
-                    .ConfigureAuthentication()
                     .ConfigureResponseCompression()
-                    .ConfigureSwagger()
-                    .ConfigureApiClient();
+                    .ConfigureAuthentication()
+                    .ConfigureApiClient()
+                    .ConfigureSwagger();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -37,9 +37,13 @@ namespace Coengineer.Portal.Api
             {
                 app.UseDeveloperExceptionPage();
             }
-            app.UseCors(ApiConstants.CoengineerPolicyName);
+            
             app.UseRouting();
-            //app.UseAuthorization();
+            app.UseCors(ApiConstants.CoengineerPolicyName);
+
+            app.UseAuthentication();
+            app.UseAuthorization();
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllerRoute(

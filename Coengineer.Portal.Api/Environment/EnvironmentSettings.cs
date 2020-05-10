@@ -9,6 +9,18 @@ namespace Coengineer.Portal.Api
 
         public string ProjectUrl => GetEnvVariable(EnvironmentConstants.ServiceProjectUrl);
 
+        public string UserUrl => GetEnvVariable(EnvironmentConstants.ServiceUserUrl);
+
+        public string JwtValidIssuer => GetEnvVariable(EnvironmentConstants.JwtValidIssuer);
+
+        public string JwtValidAudience => GetEnvVariable(EnvironmentConstants.JwtValidAudience);
+
+        public string JwtPublicKey => GetEnvVariable(EnvironmentConstants.JwtPublicKey);
+
+        public string JwtPrivateKey => GetEnvVariable(EnvironmentConstants.JwtPrivateKey);
+
+        public string JwtExpiryDays => GetEnvVariable(EnvironmentConstants.JwtExpiryDays);
+
         protected string GetEnvVariable(string environmentKey)
         {
             try
