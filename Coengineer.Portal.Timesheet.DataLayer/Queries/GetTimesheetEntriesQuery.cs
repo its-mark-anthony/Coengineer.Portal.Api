@@ -7,11 +7,13 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class GetTimesheetEntriesQuery : DbQueryCollectionBase<TimesheetEntry>
     {
+        private readonly DbRequest _request;
         private readonly TimesheetsDbContext _context;
 
-        public GetTimesheetEntriesQuery(TimesheetsDbContext context)
+        public GetTimesheetEntriesQuery(DbRequest request, TimesheetsDbContext context)
         {
             _context = context;
+            _request = request ?? new DbRequest();
         }
 
         protected override async Task<IQueryable<TimesheetEntry>> PerformQueryAsync()
@@ -19,6 +21,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             return await Task.Run(() =>
                 _context.TimesheetEntries
                     .AsNoTracking()
+                    .ApplyFiltering(_request.FilterQuery)
+                    .ApplyPaging(_request.Paging)
             );
         }
     }

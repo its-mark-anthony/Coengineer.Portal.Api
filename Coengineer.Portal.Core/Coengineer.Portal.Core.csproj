@@ -47,6 +47,11 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>ProjectResource.resx</DependentUpon>
     </Compile>
+    <Compile Update="Properties\TimeoffResource.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>TimeoffResource.resx</DependentUpon>
+    </Compile>
     <Compile Update="Properties\TimesheetResource.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
@@ -67,6 +72,10 @@
     <EmbeddedResource Update="Properties\ProjectResource.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>ProjectResource.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Properties\TimeoffResource.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>TimeoffResource.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Update="Properties\TimesheetResource.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>

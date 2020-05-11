@@ -31,6 +31,8 @@
 
         public const string ApproverCorsPolicyName = "CoengineerApproverCorsPolicy";
 
+        public const string TimeoffCorsPolicyName = "CoengineerTimeoffCorsPolicy";
+
         public const string DefaultDateFormat = "yyyy-MM-ddTHH:mm:ssZ";
 
         #region DB Search Setup

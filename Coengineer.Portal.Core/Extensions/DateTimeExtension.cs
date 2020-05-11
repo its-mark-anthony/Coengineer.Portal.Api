@@ -25,5 +25,21 @@ namespace Coengineer.Portal.Core
 
         public static string ToStringTime(this LocalTime input)
             =>  input.ToString("HH:mm:ss", CultureInfo.InvariantCulture.DateTimeFormat);
+
+        public static LocalDateTime ToLocalDateTime(this string input)
+        {
+            if (string.IsNullOrWhiteSpace(input)) new LocalDateTime();
+
+            var pattern = LocalDateTimePattern.CreateWithInvariantCulture("yyyy-MM-ddTHH:mm:ss.fff");
+            var parseResult = pattern.Parse(input);
+            if (!parseResult.Success)
+            {
+                pattern = LocalDateTimePattern.CreateWithInvariantCulture(InstantPattern.General.PatternText);
+                parseResult = pattern.Parse(input);
+            }
+            var localDateTime = parseResult.GetValueOrThrow();
+
+            return localDateTime;
+        }
     }
 }

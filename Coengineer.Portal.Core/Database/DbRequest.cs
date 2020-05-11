@@ -15,11 +15,7 @@ namespace Coengineer.Portal.Core
             int pageIndex = ApiConstants.DefaultPageIndex, 
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            Paging = new Paging()
-            {
-                Page = pageIndex,
-                PageSize = pageSize
-            };
+            Paging = new Paging(pageIndex, pageSize);
             FilterQuery = query;
         }
     }

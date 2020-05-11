@@ -64,18 +64,7 @@ namespace Coengineer.Portal.Core
             var actualObjectValue = rawObject;
             if (Equals(propertyType, typeof(LocalDateTime)))
             {
-                object dateTimeValue = default;
-                var dateTimeConversion = typeof(DateTime).GetMethod("Parse", new[] { typeof(string) });
-                if (!Equals(dateTimeConversion, null))
-                {
-                    dateTimeValue = dateTimeConversion.Invoke(null, new object[] { rawObject.ToString() });
-                }
-
-                var localDateTimeConversion = propertyType.GetMethod("FromDateTime", new[] { typeof(DateTime) });
-                if (!Equals(localDateTimeConversion, null))
-                {
-                    actualObjectValue = localDateTimeConversion.Invoke(null, new object[] { dateTimeValue });
-                }
+                actualObjectValue = rawObject.ToString().ToLocalDateTime();
                 return (TObject)actualObjectValue;
             }
 

@@ -9,6 +9,8 @@ namespace Coengineer.Portal.Api
 
         public string ProjectUrl => GetEnvVariable(EnvironmentConstants.ServiceProjectUrl);
 
+        public string TimeoffUrl => GetEnvVariable(EnvironmentConstants.ServiceTimeoffUrl);
+
         public string UserUrl => GetEnvVariable(EnvironmentConstants.ServiceUserUrl);
 
         public string JwtValidIssuer => GetEnvVariable(EnvironmentConstants.JwtValidIssuer);

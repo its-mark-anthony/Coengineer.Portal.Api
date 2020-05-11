@@ -7,11 +7,13 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class GetTimesheetApprovalHistoriesQuery : DbQueryCollectionBase<TimesheetApprovalHistory>
     {
+        private readonly DbRequest _request;
         private readonly TimesheetsDbContext _context;
 
-        public GetTimesheetApprovalHistoriesQuery(TimesheetsDbContext context)
+        public GetTimesheetApprovalHistoriesQuery(DbRequest request, TimesheetsDbContext context)
         {
             _context = context;
+            _request = request ?? new DbRequest();
         }
 
         protected async override Task<IQueryable<TimesheetApprovalHistory>> PerformQueryAsync()
@@ -19,6 +21,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             return await Task.Run(() =>
                 _context.TimesheetApprovalHistories
                     .AsNoTracking()
+                    .ApplyFiltering(_request.FilterQuery)
+                    .ApplyPaging(_request.Paging)
             );
         }
     }

@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Api.Controllers
@@ -19,9 +20,13 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync()
+        public async Task<IActionResult> GetAllAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
         {
-            var response = await _apiProjectService.GetProjectsAsync();
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var response = await _apiProjectService.GetProjectsAsync(dbRequest);
             return Ok(response);
         }
 
@@ -30,14 +35,6 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiProjectService.GetProjectAsync(id);
-            return Ok(response);
-        }
-
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync([FromBody] DbRequest request)
-        {
-            var response = await _apiProjectService.SearchProjectsAsync(request);
             return Ok(response);
         }
 
