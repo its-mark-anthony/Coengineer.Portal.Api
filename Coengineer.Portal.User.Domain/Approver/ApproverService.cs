@@ -21,6 +21,28 @@ namespace Coengineer.Portal.User.Domain
             _mapper = mapper;
         }
 
+        public async Task<ServiceCollectionResponse<ApproverDto>> GetAllApproversAsync(DbRequest request)
+        {
+            try
+            {
+                var queryRequest = new GetApproversQuery(_context, request);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    return ResponseCollectionError<ApproverDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<ApproverDto>>(queryResult.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<ApproverDto>(error);
+            }
+        }
+
         public async Task<ServiceEntityResponse<ApproverDetailsDto>> GetApproverAsync(Guid id)
         {
             try
@@ -40,51 +62,6 @@ namespace Coengineer.Portal.User.Domain
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<ApproverDetailsDto>(error);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<ApproverDto>> GetAllApproversAsync()
-        {
-            try
-            {
-                var queryRequest = new GetApproversQuery(_context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<ApproverDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<ApproverDto>>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<ApproverDto>(error);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<ApproverDto>> SearchApproversAsync(DbRequest request)
-        {
-            // TODO: Replace this with an actual SearchQuery
-            try
-            {
-                var queryRequest = new GetApproversQuery(_context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<ApproverDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<ApproverDto>>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<ApproverDto>(error);
             }
         }
 

@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Coengineer.Portal.User.Domain;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,26 +20,22 @@ namespace Coengineer.Portal.User.Api.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> GetAllAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var approvers = await _approvalPathService.GetAllApprovalPathsAsync(dbRequest);
+            return Ok(approvers);
+        }
+
+        [HttpGet]
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
             var entity = await _approvalPathService.GetApprovalPathAsync(id);
             return Ok(entity);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync()
-        {
-            var entities = await _approvalPathService.GetAllApprovalPathsAsync();
-            return Ok(entities);
-        }
-
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync([FromBody] DbRequest request)
-        {
-            var entities = await _approvalPathService.SearchApprovalPathsAsync(request);
-            return Ok(entities);
         }
 
         [HttpPost]

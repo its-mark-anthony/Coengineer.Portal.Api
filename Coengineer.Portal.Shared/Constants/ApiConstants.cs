@@ -21,8 +21,6 @@
 
         public const string CacheProfileMax = "Max";
 
-        public const int MaximumPerSize = 100;
-
         public const string CoengineerPolicyName = "CoengineerCorsPolicy";
 
         public const string TimesheetCorsPolicyName = "CoengineerTimesheetCorsPolicy";
@@ -32,5 +30,31 @@
         public const string UserCorsPolicyName = "CoengineerUserCorsPolicy";
 
         public const string ApproverCorsPolicyName = "CoengineerApproverCorsPolicy";
+
+        public const string DefaultDateFormat = "yyyy-MM-ddTHH:mm:ssZ";
+
+        #region DB Search Setup
+
+        public const int DefaultPageIndex = 1;
+
+        public const int DefaultPageSize = 0;
+
+        public const int MaximumPageSize = 1000;
+
+        #endregion
+
+        #region Authentication
+
+        public const string ClaimUserId = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier";
+
+        public const string ClaimGivenName = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname";
+
+        public const string ClaimSurname = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname";
+
+        public const string ClaimEmail = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress";
+
+        public const string ClaimMobilePhone = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/mobilephone";
+
+        #endregion
     }
 }

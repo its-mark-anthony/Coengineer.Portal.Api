@@ -7,9 +7,7 @@ namespace Coengineer.Portal.User.Domain
 {
     public interface IApproverService : IEntityService
     {
-        Task<ServiceCollectionResponse<ApproverDto>> GetAllApproversAsync();
-
-        Task<ServiceCollectionResponse<ApproverDto>> SearchApproversAsync(DbRequest request);
+        Task<ServiceCollectionResponse<ApproverDto>> GetAllApproversAsync(DbRequest request);
 
         Task<ServiceEntityResponse<ApproverDetailsDto>> GetApproverAsync(Guid id);
 

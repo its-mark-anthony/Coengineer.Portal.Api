@@ -21,6 +21,9 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                     first_name = table.Column<string>(nullable: true),
                     last_name = table.Column<string>(nullable: true),
                     email = table.Column<string>(nullable: true),
+                    mobile_phone = table.Column<string>(nullable: true),
+                    time_zone = table.Column<string>(nullable: true),
+                    user_assigned_id = table.Column<string>(nullable: true),
                     company_id = table.Column<Guid>(nullable: false),
                     department_id = table.Column<Guid>(nullable: false)
                 },

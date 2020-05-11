@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Shared
                 return _pageSize;
             }
 
-            set => _pageSize = value <= 0 ? ApiConstants.MaximumPerSize : value;
+            set => _pageSize = value <= 0 ? ApiConstants.MaximumPageSize : value;
         }
     }
 }

@@ -7,17 +7,21 @@ namespace Coengineer.Portal.Project.DataLayer
 {
     public class GetProjectsQuery : DbQueryCollectionBase<Project>
     {
+        private readonly DbRequest _request;
         private readonly ProjectDbContext _context;
 
-        public GetProjectsQuery(ProjectDbContext context)
+        public GetProjectsQuery(ProjectDbContext context, DbRequest request)
         {
             _context = context;
+            _request = request ?? new DbRequest();
         }
 
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
             return await System.Threading.Tasks.Task.Run(() =>
-                _context.Projects
+                _context.Projects.AsQueryable()
+                    .ApplyFiltering(_request.FilterQuery)
+                    .ApplyPaging(_request.Paging)
                     .Include(project => project.Tasks)
                     .AsNoTracking()
             );

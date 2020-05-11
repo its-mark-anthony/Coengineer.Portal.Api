@@ -44,33 +44,11 @@ namespace Coengineer.Portal.Project.Domain
             }
         }
 
-        public async Task<ServiceCollectionResponse<TaskDto>> GetTasksAsync()
+        public async Task<ServiceCollectionResponse<TaskDto>> GetTasksAsync(DbRequest request)
         {
             try
             {
-                var queryRequest = new GetTasksQuery(_context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<TaskDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<TaskDto>>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TaskDto>(error);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<TaskDto>> SearchTasksAsync(DbRequest request)
-        {
-            try
-            {
-                var queryRequest = new SearchTasksQuery(_context, request);
+                var queryRequest = new GetTasksQuery(_context, request);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)

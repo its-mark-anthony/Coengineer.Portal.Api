@@ -20,18 +20,18 @@ namespace Coengineer.Portal.User.Api
         public void ConfigureServices(IServiceCollection services)
         {
             services.ConfigureEnvironment()
-                        .ConfigureLogging()
-                        .ConfigureControllers()
-                        .ConfigureAutoMapper()
-                        .ConfigureCorsPolicy()
-                        .ConfigureDatabase()
-                        .ConfigureAuthentication()
-                        .ConfigureResponseCompression()
-                        .ConfigureSwagger()
-                        //.ConfigureEventBus()
-                        //.ConfigureEventHandlers()
-                        //.ConfigureEventSubscribers()
-                        .ConfigureServices();
+                    .ConfigureLogging()
+                    .ConfigureControllers()
+                    .ConfigureAutoMapper()
+                    .ConfigureCorsPolicy()
+                    .ConfigureDatabase()
+                    .ConfigureAuthentication()
+                    .ConfigureResponseCompression()
+                    .ConfigureSwagger()
+                    .ConfigureEventBus()
+                    .ConfigureEventHandlers()
+                    .ConfigureEventSubscribers()
+                    .ConfigureServices();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -43,7 +43,8 @@ namespace Coengineer.Portal.User.Api
             }
             app.UseCors(ApiConstants.UserCorsPolicyName);
             app.UseRouting();
-            //app.UseAuthorization();
+            app.UseAuthentication();
+            app.UseAuthorization();
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllerRoute(

@@ -2,18 +2,18 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.User.Domain;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.User.Api.Controllers
 {
     [ApiController]
     [Route("users")]
-    public class UserController : ControllerBase
+    public class UsersController : ControllerBase
     { 
         private readonly IUserService _userService;
 
-        public UserController(IUserService userService)
+        public UsersController(IUserService userService)
         {
             _userService = userService;
         }
@@ -27,18 +27,14 @@ namespace Coengineer.Portal.User.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync()
+        public async Task<IActionResult> GetAllAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
         {
-            var users = await _userService.GetAllUsersAsync();
-            return Ok(users);
-        }
-
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync([FromBody] DbRequest request)
-        {
-            var users = await _userService.SearchUsersAsync(request);
-            return Ok(users);
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var projects = await _userService.GetAllUsersAsync(dbRequest);
+            return Ok(projects);
         }
 
         [HttpPost]

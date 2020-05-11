@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Coengineer.Portal.User.Domain;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,13 +10,24 @@ namespace Coengineer.Portal.User.Api.Controllers
 {
     [ApiController]
     [Route("approvers")]
-    public class ApproverController : ControllerBase
+    public class ApproversController : ControllerBase
     { 
         private readonly IApproverService _approverService;
 
-        public ApproverController(IApproverService approverService)
+        public ApproversController(IApproverService approverService)
         {
             _approverService = approverService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var approvers = await _approverService.GetAllApproversAsync(dbRequest);
+            return Ok(approvers);
         }
 
         [HttpGet]
@@ -24,21 +36,6 @@ namespace Coengineer.Portal.User.Api.Controllers
         {
             var entity = await _approverService.GetApproverAsync(id);
             return Ok(entity);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetAllSync()
-        {
-            var entities = await _approverService.GetAllApproversAsync();
-            return Ok(entities);
-        }
-
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchSync([FromBody] DbRequest request)
-        {
-            var entities = await _approverService.SearchApproversAsync(request);
-            return Ok(entities);
         }
 
         [HttpPost]

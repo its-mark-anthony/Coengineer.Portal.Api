@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.User.DataLayer.Migrations
 {
     [DbContext(typeof(UsersDbContext))]
-    [Migration("20200424032120_InitialCreate")]
+    [Migration("20200510093402_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -162,6 +162,14 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                         .HasColumnName("last_name")
                         .HasColumnType("text");
 
+                    b.Property<string>("MobilePhone")
+                        .HasColumnName("mobile_phone")
+                        .HasColumnType("text");
+
+                    b.Property<string>("TimeZone")
+                        .HasColumnName("time_zone")
+                        .HasColumnType("text");
+
                     b.Property<string>("UpdatedBy")
                         .HasColumnName("updated_by")
                         .HasColumnType("text");
@@ -173,6 +181,10 @@ namespace Coengineer.Portal.User.DataLayer.Migrations
                     b.Property<Guid?>("UpdaterId")
                         .HasColumnName("updater_id")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("UserAssignedId")
+                        .HasColumnName("user_assigned_id")
+                        .HasColumnType("text");
 
                     b.HasKey("Id")
                         .HasName("pk_users");

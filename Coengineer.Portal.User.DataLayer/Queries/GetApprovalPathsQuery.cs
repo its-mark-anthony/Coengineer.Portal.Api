@@ -7,17 +7,21 @@ namespace Coengineer.Portal.User.DataLayer
 {
     public class GetApprovalPathsQuery : DbQueryCollectionBase<ApprovalPath>
     {
+        private readonly DbRequest _request;
         private readonly UsersDbContext _context;
 
-        public GetApprovalPathsQuery(UsersDbContext context)
+        public GetApprovalPathsQuery(UsersDbContext context, DbRequest request)
         {
             _context = context;
+            _request = request ?? new DbRequest();
         }
 
         protected async override Task<IQueryable<ApprovalPath>> PerformQueryAsync()
         {
             return await Task.Run(() =>
-                _context.ApprovalPaths
+                _context.ApprovalPaths.AsQueryable()
+                    .ApplyFiltering(_request.FilterQuery)
+                    .ApplyPaging(_request.Paging)
                     .AsNoTracking()
             );
         }

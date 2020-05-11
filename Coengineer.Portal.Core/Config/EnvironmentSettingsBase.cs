@@ -29,6 +29,12 @@ namespace Coengineer.Portal.Core
 
         public string RabbitMqQueueName => GetEnvVariable(EnvironmentConstants.RabbitMqQueueName);
 
+        public string JwtPublicKey => GetEnvVariable(EnvironmentConstants.JwtPublicKey);
+
+        public string JwtValidAudience => GetEnvVariable(EnvironmentConstants.JwtValidAudience);
+
+        public string JwtValidIssuer => GetEnvVariable(EnvironmentConstants.JwtValidIssuer);
+
         protected string GetEnvVariable(string environmentKey)
         {
             try

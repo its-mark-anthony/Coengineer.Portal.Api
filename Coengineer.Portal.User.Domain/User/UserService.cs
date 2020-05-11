@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
@@ -8,17 +9,44 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.User.DataLayer;
 
-namespace Coengineer.Portal.User.Domain
+namespace Coengineer.Portal.User
 {
     public class UserService : EntityService, IUserService
     {
         private readonly UsersDbContext _context;
         private readonly IMapper _mapper;
+        private readonly IUserContext _userContext;
 
-        public UserService(UsersDbContext context, IMapper mapper)
+        public UserService(
+            UsersDbContext context, 
+            IMapper mapper,
+            IUserContext userContext)
         {
             _context = context;
             _mapper = mapper;
+            _userContext = userContext;
+        }
+
+        public async Task<ServiceCollectionResponse<UserDto>> GetAllUsersAsync(DbRequest request)
+        {
+            try
+            {
+                var queryRequest = new GetUsersQuery(_context, request);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    return ResponseCollectionError<UserDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<UserDto>>(queryResult.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<UserDto>(error);
+            }
         }
 
         public async Task<ServiceEntityResponse<UserDetailsDto>> GetUserAsync(Guid id)
@@ -43,48 +71,47 @@ namespace Coengineer.Portal.User.Domain
             }
         }
 
-        public async Task<ServiceCollectionResponse<UserDto>> GetAllUsersAsync()
+        public async Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync()
         {
             try
             {
-                var queryRequest = new GetUsersQuery(_context);
+                // Get the user identitiy
+                var queryClause = new DbQueryBuilder()
+                    .AddOperator(ExpressionConstants.EqualsOperator)
+                    .SetProperty(nameof(_userContext.Email), _userContext.Email)
+                    .BuildQuery();
+
+                var queryRequest = new GetUsersQuery(_context, new DbRequest(queryClause));
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<UserDto>(error);
+                    return ResponseEntityError<UserIdentityDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<UserDto>>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<UserDto>(error);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<UserDto>> SearchUsersAsync(DbRequest request)
-        {
-            // TODO: Replace this with an actual SearchQuery
-            try
-            {
-                var queryRequest = new GetUsersQuery(_context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
+                // Create the user if doesn't exist on database
+                var userInfo = queryResult.Result.FirstOrDefault();
+                if (Equals(userInfo, null))
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<UserDto>(error);
+                    var userEntity = _mapper.Map<DataLayer.User>(_userContext);
+                    var createRequest = new CreateUserCommand(userEntity, _context);
+                    var createResult = await createRequest.ExecuteAsync();
+
+                    if (createResult.Failed)
+                    {
+                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                        return ResponseEntityError<UserIdentityDto>(error);
+                    }
+                    userInfo = createResult.Result;
                 }
 
-                return ResponseCollection(_mapper.Map<List<UserDto>>(queryResult.Result));
+                return ResponseEntity(_mapper.Map<UserIdentityDto>(userInfo));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<UserDto>(error);
+                return ResponseEntityError<UserIdentityDto>(error);
             }
         }
 
