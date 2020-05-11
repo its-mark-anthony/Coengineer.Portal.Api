@@ -45,57 +45,11 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByRangeAsync(string dateFrom, string dateTo)
+        public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(DbRequest request)
         {
             try
             {
-                var nodaDateFrom = dateFrom.ToLocalDateTime();
-                var nodaDateTo = dateTo.ToLocalDateTime();
-                var queryRequest = new GetTimesheetByRangeQuery(nodaDateFrom, nodaDateTo, _context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseEntityError<TimesheetDetailsDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<TimesheetDetailsDto>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync()
-        {
-            try
-            {
-                var queryRequest = new GetTimesheetsQuery(_context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<TimesheetDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<TimesheetDto>>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TimesheetDto>(error);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<TimesheetDto>> SearchTimesheetsAsync(DbRequest request)
-        {
-            try
-            {
-                var queryRequest = new SearchTimesheetsQuery(request, _context);
+                var queryRequest = new GetTimesheetsQuery(request, _context);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -196,6 +150,56 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<TimesheetDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesshetAsync(TimesheetProcessEntryDto dto)
+        {
+            try
+            {
+                var responseId = Guid.Empty;
+
+                if (dto.Id != Guid.Empty)
+                {
+                    var queryRequest = new GetTimesheetQuery(_context, dto.Id);
+                    var queryResult = await queryRequest.ExecuteQueryAsync();
+                    if (queryResult.Failed)
+                    {
+                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                        return ResponseEntityError<TimesheetDetailsDto>(error);
+                    }
+
+                    var payload = _mapper.Map<DataLayer.Timesheet>(dto);
+                    var updateRequest = new UpdateTimesheetCommand(payload, _context);
+                    var updateResult = await updateRequest.ExecuteAsync();
+                    if (updateResult.Failed)
+                    {
+                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetUpdateError) };
+                        return ResponseEntityError<TimesheetDetailsDto>(error);
+                    }
+                    responseId = updateResult.Result.Id;
+                }
+                else
+                {
+                    var payload = _mapper.Map<DataLayer.Timesheet>(dto);
+                    var createRequest = new CreateTimesheetCommand(_context, payload);
+                    var createResult = await createRequest.ExecuteAsync();
+
+                    if (createResult.Failed)
+                    {
+                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetCreationError) };
+                        return ResponseEntityError<TimesheetDetailsDto>(error);
+                    }
+
+                    responseId = createResult.Result.Id;
+                }
+
+                return await GetTimesheetAsync(responseId);
+            }
+            catch(Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TimesheetDetailsDto>(error);
             }
         }
     }

@@ -29,5 +29,13 @@
 
         string RabbitMqQueueName { get; }
         #endregion
+
+        #region Authentication
+        string JwtPublicKey { get; }
+
+        string JwtValidAudience { get; }
+
+        string JwtValidIssuer { get; }
+        #endregion
     }
 }

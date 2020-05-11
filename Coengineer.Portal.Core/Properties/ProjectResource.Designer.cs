@@ -61,7 +61,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Saving timesheet creation error.
+        ///   Looks up a localized string similar to Saving project creation error.
         /// </summary>
         public static string ProjectCreationError {
             get {
@@ -70,7 +70,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Saving timesheet deletion error.
+        ///   Looks up a localized string similar to Saving project deletion error.
         /// </summary>
         public static string ProjectDeletionError {
             get {
@@ -79,7 +79,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Saving timesheet update error.
+        ///   Looks up a localized string similar to Saving project update error.
         /// </summary>
         public static string ProjectUpdateError {
             get {

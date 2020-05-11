@@ -44,33 +44,11 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetEntryDto>> GetTimesheetEntriesAsync()
+        public async Task<ServiceCollectionResponse<TimesheetEntryDto>> GetTimesheetEntriesAsync(DbRequest request)
         {
             try
             {
-                var queryRequest = new GetTimesheetEntriesQuery(_context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<TimesheetEntryDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<TimesheetEntryDto>>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TimesheetEntryDto>(error);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<TimesheetEntryDto>> SearchTimesheetEntriesAsync(DbRequest request)
-        {
-            try
-            {
-                var queryRequest = new GetTimesheetEntriesQuery(_context);
+                var queryRequest = new GetTimesheetEntriesQuery(request, _context);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)

@@ -61,11 +61,83 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to create new record from /{0} microservice.
+        /// </summary>
+        public static string CreateEntityError {
+            get {
+                return ResourceManager.GetString("CreateEntityError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Database Issue.
         /// </summary>
         public static string DatabaseIssue {
             get {
                 return ResourceManager.GetString("DatabaseIssue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to delete existing record from /{0}/{1} microservice.
+        /// </summary>
+        public static string DeleteEntityError {
+            get {
+                return ResourceManager.GetString("DeleteEntityError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to retrieve all record from /{0} microservice.
+        /// </summary>
+        public static string RetrieveAllError {
+            get {
+                return ResourceManager.GetString("RetrieveAllError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to retrieve any record from /{0} microservice.
+        /// </summary>
+        public static string RetrieveAnyError {
+            get {
+                return ResourceManager.GetString("RetrieveAnyError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to retrieve record from /{0}/{1} microservice.
+        /// </summary>
+        public static string RetrieveByIdError {
+            get {
+                return ResourceManager.GetString("RetrieveByIdError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to retrieve record from /{0}/dateFrom={1}&amp;dateTo={2} microservice.
+        /// </summary>
+        public static string RetrieveByRangeError {
+            get {
+                return ResourceManager.GetString("RetrieveByRangeError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to save record from /{0}/save microservice.
+        /// </summary>
+        public static string SaveEntityError {
+            get {
+                return ResourceManager.GetString("SaveEntityError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to update existing record from /{0}/{1} microservice.
+        /// </summary>
+        public static string UpdateEntityError {
+            get {
+                return ResourceManager.GetString("UpdateEntityError", resourceCulture);
             }
         }
     }

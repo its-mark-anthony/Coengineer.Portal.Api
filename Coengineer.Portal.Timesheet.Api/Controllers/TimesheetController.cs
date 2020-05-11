@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.Domain;
 using Microsoft.AspNetCore.Mvc;
 
@@ -27,25 +28,13 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpGet]
-        [Route("range")]
-        public async Task<IActionResult> GetByRange(string dateFrom, string dateTo)
+        public async Task<IActionResult> GetAllAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
         {
-            var timesheet = await _timesheetService.GetTimesheetByRangeAsync(dateFrom, dateTo);
-            return Ok(timesheet);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync()
-        {
-            var timesheets = await _timesheetService.GetTimesheetsAsync();
-            return Ok(timesheets);
-        }
-
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync([FromBody] DbRequest request)
-        {
-            var timesheets = await _timesheetService.SearchTimesheetsAsync(request);
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var timesheets = await _timesheetService.GetTimesheetsAsync(dbRequest);
             return Ok(timesheets);
         }
 
@@ -70,6 +59,14 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         {
             var deletedEntity = await _timesheetService.DeleteTimesheetAsync(id);
             return Ok(deletedEntity);
+        }
+
+        [HttpPost]
+        [Route("save")]
+        public async Task<IActionResult> SaveAsync([FromBody] TimesheetProcessEntryDto dto)
+        {
+            var entity = await _timesheetService.SaveTimesshetAsync(dto);
+            return Ok(entity);
         }
     }
 }

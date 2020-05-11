@@ -8,7 +8,7 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Project.DataLayer;
 using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.Project.Domain
+namespace Coengineer.Portal.Project
 {
     public class ProjectService : EntityService, IProjectService
     {
@@ -44,33 +44,11 @@ namespace Coengineer.Portal.Project.Domain
             }
         }
 
-        public async Task<ServiceCollectionResponse<ProjectDto>> GetProjectsAsync()
+        public async Task<ServiceCollectionResponse<ProjectDto>> GetProjectsAsync(DbRequest request)
         {
             try
             {
-                var queryRequest = new GetProjectsQuery(_context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<ProjectDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<ProjectDto>>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<ProjectDto>(error);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<ProjectDto>> SearchProjectsAsync(DbRequest request)
-        {
-            try
-            {
-                var queryRequest = new SearchProjectsQuery(_context, request);
+                var queryRequest = new GetProjectsQuery(_context, request);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)

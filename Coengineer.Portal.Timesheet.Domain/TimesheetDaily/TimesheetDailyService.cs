@@ -45,33 +45,11 @@ namespace Coengineer.Portal.Timesheet.Domain
         }
 
 
-        public async Task<ServiceCollectionResponse<TimesheetDailyDto>> GetTimesheetDailiesAsync()
+        public async Task<ServiceCollectionResponse<TimesheetDailyDto>> GetTimesheetDailiesAsync(DbRequest request)
         {
             try
             {
-                var queryRequest = new GetTimesheetDailiesQuery(_context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<TimesheetDailyDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<TimesheetDailyDto>>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TimesheetDailyDto>(error);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<TimesheetDailyDto>> SearchTimesheetDailiesAsync(DbRequest request)
-        {
-            try
-            {
-                var queryRequest = new GetTimesheetDailiesQuery(_context);
+                var queryRequest = new GetTimesheetDailiesQuery(request, _context);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)

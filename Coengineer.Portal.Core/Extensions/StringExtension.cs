@@ -1,9 +1,6 @@
 ﻿using System;
-using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using NodaTime;
-using NodaTime.Text;
 
 namespace Coengineer.Portal.Core
 {
@@ -40,17 +37,6 @@ namespace Coengineer.Portal.Core
             }
 
             return builder.ToString();
-        }
-
-        public static LocalDateTime ToLocalDateTime(this string input)
-        {
-            if (string.IsNullOrWhiteSpace(input)) new LocalDateTime();
-
-            var pattern = LocalDateTimePattern.CreateWithInvariantCulture("yyyy-MM-ddTHH:mm:ss.fff");
-            var parseResult = pattern.Parse(input);
-            var localDateTime = parseResult.GetValueOrThrow();
-
-            return localDateTime;
         }
     }
 }

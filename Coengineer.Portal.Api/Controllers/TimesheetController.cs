@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Api.Controllers
@@ -19,17 +20,13 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync()
+        public async Task<IActionResult> GetAllAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
         {
-            var response = await _timesheetService.GetTimesheetsAsync();
-            return Ok(response);
-        }
-
-        [HttpGet]
-        [Route("range")]
-        public async Task<IActionResult> GetByRange(string dateFrom, string dateTo)
-        {
-            var response = await _timesheetService.GetTimesheetByRangeAsync(dateFrom, dateTo);
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var response = await _timesheetService.GetTimesheetsAsync(dbRequest);
             return Ok(response);
         }
 
@@ -41,18 +38,12 @@ namespace Coengineer.Portal.Api.Controllers
             return Ok(response);
         }
 
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync([FromBody] DbRequest request)
-        {
-            var response = await _timesheetService.SearchTimesheetsAsync(request);
-            return Ok(response);
-        }
 
         [HttpPost]
-        public async Task<IActionResult> CreateOrUpdateAsync([FromBody] TimesheetDetailsDto dto)
+        public async Task<IActionResult> SaveAsync([FromBody] TimesheetProcessEntryDto dto)
         {
-            throw new NotImplementedException();
+            var response = await _timesheetService.SaveTimesheetAsync(dto);
+            return Ok(response);
         }
     }
 }

@@ -2,6 +2,16 @@
 {
     public class EnvironmentConstants
     {
+        public const string JwtValidIssuer = "JWT_VALID_ISSUER";
+
+        public const string JwtValidAudience = "JWT_VALID_AUDIENCE";
+
+        public const string JwtPublicKey = "JWT_PUBLIC_KEY";
+
+        public const string JwtPrivateKey = "JWT_PRIVATE_KEY";
+
+        public const string JwtExpiryDays = "JWT_EXPIRY_DAYS";
+
         public const string DbHost = "DB_HOST";
 
         public const string DbUser = "DB_USER";
@@ -29,5 +39,9 @@
         public const string ServiceTimesheetUrl = "SERVICE_TIMESHEET_URL";
 
         public const string ServiceProjectUrl = "SERVICE_PROJECT_URL";
+
+        public const string ServiceTimeoffUrl = "SERVICE_TIMEOFF_URL";
+
+        public const string ServiceUserUrl = "SERVICE_USER_URL";
     }
 }

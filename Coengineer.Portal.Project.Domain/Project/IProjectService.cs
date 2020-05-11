@@ -3,13 +3,11 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 
-namespace Coengineer.Portal.Project.Domain
+namespace Coengineer.Portal.Project
 {
     public interface IProjectService : IEntityService
     {
-        Task<ServiceCollectionResponse<ProjectDto>> GetProjectsAsync();
-
-        Task<ServiceCollectionResponse<ProjectDto>> SearchProjectsAsync(DbRequest request);
+        Task<ServiceCollectionResponse<ProjectDto>> GetProjectsAsync(DbRequest request);
 
         Task<ServiceEntityResponse<ProjectDetailsDto>> GetProjectAsync(Guid id);
 

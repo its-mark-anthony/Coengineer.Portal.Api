@@ -2,8 +2,12 @@
 {
     public interface IApiClientConfig
     {
-        string TimesheetUrl { get; set; }
+        string TimesheetUrl { get; }
 
-        string ProjectUrl { get; set; }
+        string ProjectUrl { get; }
+
+        string TimeoffUrl { get; }
+
+        string UserUrl { get; }
     }
 }
