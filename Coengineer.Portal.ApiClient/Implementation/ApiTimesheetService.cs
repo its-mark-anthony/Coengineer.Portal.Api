@@ -38,51 +38,17 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByRangeAsync(string dateFrom, string dateTo)
+        public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(DbRequest request)
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/timesheets/range?dateFrom={ dateFrom }&dateTo={ dateTo }");
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, "timesheets", dateFrom, dateTo));
-
-                return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<TimesheetDetailsDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync()
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient.GetAsync("/timesheets");
+                var apiResponse = await ApiHttpClient.GetAsync($"/timesheets?query={ request.FilterQuery }&page={ request.Paging.Page }&pageSize={ request.Paging.PageSize }");
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
 
                 return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
             }
             catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<TimesheetDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<TimesheetDto>> SearchTimesheetsAsync(DbRequest request)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient.PostAsync($"/timesheets/search", MapHttpContent(request));
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "timesheets"));
-
-                return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
-            }
-            catch(Exception exception)
             {
                 _logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<TimesheetDto>(exception.Message);

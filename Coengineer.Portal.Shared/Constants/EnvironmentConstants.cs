@@ -40,6 +40,8 @@
 
         public const string ServiceProjectUrl = "SERVICE_PROJECT_URL";
 
+        public const string ServiceTimeoffUrl = "SERVICE_TIMEOFF_URL";
+
         public const string ServiceUserUrl = "SERVICE_USER_URL";
     }
 }

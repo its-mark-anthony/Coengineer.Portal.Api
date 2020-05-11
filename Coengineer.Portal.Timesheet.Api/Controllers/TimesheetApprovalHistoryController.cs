@@ -2,10 +2,11 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.Domain;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Coengineer.Portal.User.Api.Controllers
+namespace Coengineer.Portal.Timesheet.Api.Controllers
 {
     [ApiController]
     [Route("timesheet-approval-histories")]
@@ -27,17 +28,13 @@ namespace Coengineer.Portal.User.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync()
+        public async Task<IActionResult> GetAllAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
         {
-            var entities = await _approvalMappingService.GetAllTimesheetApprovalHistoriesAsync();
-            return Ok(entities);
-        }
-
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync([FromBody] DbRequest request)
-        {
-            var entities = await _approvalMappingService.SearchTimesheetApprovalHistoriesAsync(request);
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var entities = await _approvalMappingService.GetAllTimesheetApprovalHistoriesAsync(dbRequest);
             return Ok(entities);
         }
 

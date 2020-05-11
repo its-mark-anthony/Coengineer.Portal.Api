@@ -1,0 +1,64 @@
+﻿using System;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Coengineer.Portal.Timeoff.Service;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Coengineer.Portal.Timeoff.Api.Controllers
+{
+    [ApiController]
+    [Route("timeoffs")]
+    public class TimeoffController : ControllerBase
+    { 
+        private readonly ITimeoffService _timeoffService;
+
+        public TimeoffController(ITimeoffService taskService)
+        {
+            _timeoffService = taskService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var projects = await _timeoffService.GetTimeoffsAsync(dbRequest);
+            return Ok(projects);
+        }
+
+        [HttpGet]
+        [Route("{id}")]
+        public async Task<IActionResult> GetAsync(Guid id)
+        {
+            var project = await _timeoffService.GetTimeoffAsync(id);
+            return Ok(project);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateAsync([FromBody] TimeoffCreateDto createEntity)
+        {
+            var createdEntity = await _timeoffService.CreateTimeoffAsync(createEntity);
+            return Ok(createdEntity);
+        }
+
+        [HttpPut]
+        [Route("{id}")]
+        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] TimeoffUpdateDto updateEntity)
+        {
+            var updatedEntity = await _timeoffService.UpdateTimeoffAsync(id, updateEntity);
+            return Ok(updatedEntity);
+        }
+
+        [HttpDelete]
+        [Route("{id}")]
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            var deletedEntity = await _timeoffService.DeleteTimeoffAsync(id);
+            return Ok(deletedEntity);
+        }
+    }
+}

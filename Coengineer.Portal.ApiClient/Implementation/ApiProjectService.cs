@@ -21,33 +21,14 @@ namespace Coengineer.Portal.ApiClient
             _logger = logger;
         }
 
-        public async Task<ServiceCollectionResponse<ProjectDto>> GetProjectsAsync()
+        public async Task<ServiceCollectionResponse<ProjectDto>> GetProjectsAsync(DbRequest request)
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync("/projects");
+                var apiResponse = await ApiHttpClient.GetAsync($"/projects?query={ request.FilterQuery }&page={ request.Paging.Page }&pageSize={ request.Paging.PageSize }");
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "projects"));
-                }
-                return await MapApiCollectionResponseAsync<ProjectDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<ProjectDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<ProjectDto>> SearchProjectsAsync(DbRequest request)
-        {
-            try
-            {
-                // TODO(apascual): is it post? or Get? because we need to provide the body on search mode
-                var apiResponse = await ApiHttpClient.GetAsync("/projects");
-                if (!apiResponse.IsSuccessStatusCode)
-                {
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "projects"));
                 }
                 return await MapApiCollectionResponseAsync<ProjectDto>(apiResponse.Content);
             }

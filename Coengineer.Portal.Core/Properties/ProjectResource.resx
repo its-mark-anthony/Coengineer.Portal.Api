@@ -118,13 +118,13 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ProjectCreationError" xml:space="preserve">
-    <value>Saving timesheet creation error</value>
+    <value>Saving project creation error</value>
   </data>
   <data name="ProjectDeletionError" xml:space="preserve">
-    <value>Saving timesheet deletion error</value>
+    <value>Saving project deletion error</value>
   </data>
   <data name="ProjectUpdateError" xml:space="preserve">
-    <value>Saving timesheet update error</value>
+    <value>Saving project update error</value>
   </data>
   <data name="TaskCreationError" xml:space="preserve">
     <value>Saving task creation error</value>

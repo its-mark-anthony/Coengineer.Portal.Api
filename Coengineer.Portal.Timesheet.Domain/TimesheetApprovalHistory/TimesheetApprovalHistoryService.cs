@@ -43,11 +43,11 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetApprovalHistoryDto>> GetAllTimesheetApprovalHistoriesAsync()
+        public async Task<ServiceCollectionResponse<TimesheetApprovalHistoryDto>> GetAllTimesheetApprovalHistoriesAsync(DbRequest request)
         {
             try
             {
-                var queryRequest = new GetTimesheetApprovalHistoriesQuery(_context);
+                var queryRequest = new GetTimesheetApprovalHistoriesQuery(request, _context);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -65,28 +65,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetApprovalHistoryDto>> SearchTimesheetApprovalHistoriesAsync(DbRequest request)
-        {
-            // TODO: Replace this with an actual SearchQuery
-            try
-            {
-                var queryRequest = new GetTimesheetApprovalHistoriesQuery(_context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<TimesheetApprovalHistoryDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<TimesheetApprovalHistoryDto>>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TimesheetApprovalHistoryDto>(error);
-            }
-        }
 
         public async Task<ServiceEntityResponse<TimesheetApprovalHistoryDto>> CreateTimesheetApprovalHistoryAsync(TimesheetApprovalHistoryCreateDto createEntity)
         {

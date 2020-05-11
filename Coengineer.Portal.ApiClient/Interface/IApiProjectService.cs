@@ -7,9 +7,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiProjectService
     {
-        Task<ServiceCollectionResponse<ProjectDto>> GetProjectsAsync();
-
-        Task<ServiceCollectionResponse<ProjectDto>> SearchProjectsAsync(DbRequest request);
+        Task<ServiceCollectionResponse<ProjectDto>> GetProjectsAsync(DbRequest request);
 
         Task<ServiceEntityResponse<ProjectDetailsDto>> GetProjectAsync(Guid id);
 
