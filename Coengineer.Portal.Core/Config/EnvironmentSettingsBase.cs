@@ -35,6 +35,8 @@ namespace Coengineer.Portal.Core
 
         public string JwtValidIssuer => GetEnvVariable(EnvironmentConstants.JwtValidIssuer);
 
+        public string JwtCookieName => GetEnvVariable(EnvironmentConstants.JwtCookieName);
+
         protected string GetEnvVariable(string environmentKey)
         {
             try

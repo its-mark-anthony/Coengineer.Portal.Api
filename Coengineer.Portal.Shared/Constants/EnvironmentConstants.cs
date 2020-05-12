@@ -12,6 +12,8 @@
 
         public const string JwtExpiryDays = "JWT_EXPIRY_DAYS";
 
+        public const string JwtCookieName = "JWT_COOKIE_NAME";
+
         public const string DbHost = "DB_HOST";
 
         public const string DbUser = "DB_USER";

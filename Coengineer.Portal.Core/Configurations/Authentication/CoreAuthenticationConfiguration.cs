@@ -2,6 +2,7 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 
@@ -9,7 +10,7 @@ namespace Coengineer.Portal.Core
 {
     public static class CoreAuthenticationConfiguration
     {
-        public static IServiceCollection ConfigureBaseAuthentication(this IServiceCollection services, Func<CoreAuthenticationOptions> options)
+        public static IServiceCollection ConfigureCoreAuthentication(this IServiceCollection services, Func<CoreAuthenticationOptions> options)
         {
             var authOptions = options();
 
@@ -35,6 +36,18 @@ namespace Coengineer.Portal.Core
                     };
                 });
             return services;
+        }
+
+        public static IApplicationBuilder UseCoreAuthentication(this IApplicationBuilder builder, string jwtCookieName)
+        {
+            builder.UseMiddleware<HttpOnlyAuthenticationMiddleware>(new HttpOnlyAuthenticationOptions()
+            {
+                JwtCookieName = jwtCookieName
+            });
+            builder.UseAuthentication();
+            builder.UseAuthorization();
+
+            return builder;
         }
     }
 }

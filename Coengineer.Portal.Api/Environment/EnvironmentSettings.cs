@@ -23,6 +23,8 @@ namespace Coengineer.Portal.Api
 
         public string JwtExpiryDays => GetEnvVariable(EnvironmentConstants.JwtExpiryDays);
 
+        public string JwtCookieName => GetEnvVariable(EnvironmentConstants.JwtCookieName);
+
         protected string GetEnvVariable(string environmentKey)
         {
             try

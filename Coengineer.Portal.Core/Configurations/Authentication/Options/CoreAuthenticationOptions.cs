@@ -7,5 +7,7 @@
         public string JwtValidIssuer { get; set; }
 
         public string JwtValidAudience { get; set; }
+
+        public string JwtCookieName { get; set; }
     }
 }
