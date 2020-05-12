@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Api
         {
             var environmentSettings = services.BuildServiceProvider().GetService<IEnvironmentSettings>();
 
-            services.ConfigureBaseAuthentication(() =>
+            services.ConfigureCoreAuthentication(() =>
             {
                 return new CoreAuthenticationOptions()
                 {

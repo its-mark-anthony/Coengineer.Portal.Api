@@ -1,3 +1,4 @@
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -33,6 +34,7 @@ namespace Coengineer.Portal.Api
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+            
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -41,9 +43,11 @@ namespace Coengineer.Portal.Api
             app.UseRouting();
             app.UseCors(ApiConstants.CoengineerPolicyName);
 
-            app.UseAuthentication();
-            app.UseAuthorization();
+            // Use the authentication
+            var environmentSettings = app.ApplicationServices.GetService<IEnvironmentSettings>();
+            app.UseCoreAuthentication(environmentSettings.JwtCookieName);
 
+            // Use Router configuration
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllerRoute(

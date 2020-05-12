@@ -26,6 +26,7 @@
 
         string JwtExpiryDays { get; }
 
+        string JwtCookieName { get; }
         #endregion
     }
 }

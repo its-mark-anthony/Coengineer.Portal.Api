@@ -1,3 +1,4 @@
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -28,9 +29,9 @@ namespace Coengineer.Portal.Administration.Api
                     .ConfigureAuthentication()
                     .ConfigureResponseCompression()
                     .ConfigureSwagger()
-                    //.ConfigureEventBus()
-                    //.ConfigureEventHandlers()
-                    //.ConfigureEventSubscribers()
+                    .ConfigureEventBus()
+                    .ConfigureEventHandlers()
+                    .ConfigureEventSubscribers()
                     .ConfigureServices();
         }
 
@@ -43,8 +44,11 @@ namespace Coengineer.Portal.Administration.Api
             }
             app.UseCors(ApiConstants.UserCorsPolicyName);
             app.UseRouting();
-            app.UseAuthentication();
-            app.UseAuthorization();
+
+            // Use the authentication
+            var environmentSettings = app.ApplicationServices.GetService<IEnvironmentSettingsBase>();
+            app.UseCoreAuthentication(environmentSettings.JwtCookieName);
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllerRoute(

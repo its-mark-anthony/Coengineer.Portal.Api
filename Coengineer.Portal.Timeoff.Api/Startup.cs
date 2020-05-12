@@ -1,3 +1,4 @@
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -43,6 +44,11 @@ namespace Coengineer.Portal.Timeoff.Api
             }
             app.UseCors(ApiConstants.ProjectCorsPolicyName);
             app.UseRouting();
+
+            // Use the authentication
+            var environmentSettings = app.ApplicationServices.GetService<IEnvironmentSettingsBase>();
+            app.UseCoreAuthentication(environmentSettings.JwtCookieName);
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllerRoute(

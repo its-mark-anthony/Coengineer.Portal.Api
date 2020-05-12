@@ -36,6 +36,8 @@
         string JwtValidAudience { get; }
 
         string JwtValidIssuer { get; }
+
+        string JwtCookieName { get; }
         #endregion
     }
 }
