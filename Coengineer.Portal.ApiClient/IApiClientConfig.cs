@@ -8,6 +8,6 @@
 
         string TimeoffUrl { get; }
 
-        string UserUrl { get; }
+        string AdministrationUrl { get; }
     }
 }

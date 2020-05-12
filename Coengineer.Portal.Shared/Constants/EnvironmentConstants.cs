@@ -42,6 +42,6 @@
 
         public const string ServiceTimeoffUrl = "SERVICE_TIMEOFF_URL";
 
-        public const string ServiceUserUrl = "SERVICE_USER_URL";
+        public const string ServiceAdministrationUrl = "SERVICE_ADMINISTRATION_URL";
     }
 }

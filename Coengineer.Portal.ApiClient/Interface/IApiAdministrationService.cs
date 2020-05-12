@@ -4,7 +4,7 @@ using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiUserService
+    public interface IApiAdministrationService
     {
         Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync();
     }

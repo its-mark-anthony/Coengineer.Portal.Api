@@ -8,18 +8,18 @@ namespace Coengineer.Portal.Api.Controllers
     [Route("identity")]
     public class IdentityController : ControllerBase
     {
-        private readonly IApiUserService _apiUserService;
+        private readonly IApiAdministrationService _apiAdministrationService;
 
-        public IdentityController(IApiUserService apiUserService)
+        public IdentityController(IApiAdministrationService apiAdministrationService)
         {
-            _apiUserService = apiUserService;
+            _apiAdministrationService = apiAdministrationService;
         }
 
         [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetUserIdentityAsync()
         {
-            var response = await _apiUserService.GetUserIdentityAsync();
+            var response = await _apiAdministrationService.GetUserIdentityAsync();
             return Ok(response);
         }
     }

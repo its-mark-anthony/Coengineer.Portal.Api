@@ -8,15 +8,15 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiUserService : ApiClientBase, IApiUserService
+    public class ApiAdministrationService : ApiClientBase, IApiAdministrationService
     {
-        private readonly ILogger<ApiUserService> _logger;
+        private readonly ILogger<ApiAdministrationService> _logger;
 
-        public ApiUserService(
+        public ApiAdministrationService(
             HttpClient httpClient,
             IApiClientConfig apiConfig,
-            ILogger<ApiUserService> logger) :
-          base(httpClient, apiConfig.UserUrl)
+            ILogger<ApiAdministrationService> logger) :
+          base(httpClient, apiConfig.AdministrationUrl)
         {
             _logger = logger;
         }
