@@ -15,11 +15,11 @@ namespace Coengineer.Portal.Api
                     TimesheetUrl = environmentConfig.TimesheetUrl,
                     ProjectUrl = environmentConfig.ProjectUrl,
                     TimeoffUrl = environmentConfig.TimeoffUrl,
-                    UserUrl = environmentConfig.UserUrl
+                    AdministrationUrl = environmentConfig.AdministrationUrl
                 };
             });
 
-            services.AddHttpClient<IApiUserService, ApiUserService>();
+            services.AddHttpClient<IApiAdministrationService, ApiAdministrationService>();
             services.AddHttpClient<IApiProjectService, ApiProjectService>();
             services.AddHttpClient<IApiTimesheetService, ApiTimesheetService>();
             services.AddHttpClient<IApiTimeoffService, ApiTimeoffService>();

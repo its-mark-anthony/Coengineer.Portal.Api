@@ -8,6 +8,6 @@
 
         public string ProjectUrl { get; set; }
 
-        public string UserUrl { get; set; }
+        public string AdministrationUrl { get; set; }
     }
 }
