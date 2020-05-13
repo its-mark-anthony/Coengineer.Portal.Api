@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetCreateDto
     {
-        public TimesheetStatusCode Status { get; set; }
+        public ApprovalStatus Status { get; set; }
 
         public Guid UserId { get; set; }
 

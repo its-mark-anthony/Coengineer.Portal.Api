@@ -153,7 +153,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesshetAsync(TimesheetProcessEntryDto dto)
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetProcessEntryDto dto)
         {
             try
             {
@@ -197,6 +197,101 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return await GetTimesheetAsync(responseId);
             }
             catch(Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TimesheetDetailsDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SubmitTimesheetAsync(Guid id)
+        {
+            try
+            {
+                var queryRequest = new GetTimesheetQuery(_context, id);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
+
+                queryResult.Result.Status = (int)ApprovalStatus.WaitingForApproval;
+                var updateRequest = new UpdateTimesheetCommand(queryResult.Result, _context);
+                var updateResult = await updateRequest.ExecuteAsync();
+                if (updateResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetUpdateError) };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
+
+                var history = new TimesheetApprovalHistoryCreateDto() {
+                    ApproverId = null,
+                    Comment = string.Empty,
+                    TimesheetId = id,
+                    Status = ApprovalStatus.WaitingForApproval,
+                    ApprovedOn = DateTime.UtcNow.ToLocalDateTime()
+                };
+
+                var historyService = new TimesheetApprovalHistoryService(_context, _mapper);
+                var response = await historyService.CreateTimesheetApprovalHistoryAsync(history);
+                if (!response.IsSuccessful)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError) };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
+
+                return await GetTimesheetAsync(id);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TimesheetDetailsDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> ReopenTimesheetAsync(Guid id, string comment)
+        {
+            try
+            {
+                var queryRequest = new GetTimesheetQuery(_context, id);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
+
+                queryResult.Result.Status = (int)ApprovalStatus.Reopened;
+                var updateRequest = new UpdateTimesheetCommand(queryResult.Result, _context);
+                var updateResult = await updateRequest.ExecuteAsync();
+                if (updateResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetUpdateError) };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
+
+                var history = new TimesheetApprovalHistoryCreateDto()
+                {
+                    ApproverId = null,
+                    Comment = comment,
+                    TimesheetId = id,
+                    Status = ApprovalStatus.Reopened,
+                    ApprovedOn = DateTime.UtcNow.ToLocalDateTime()
+                };
+
+                var historyService = new TimesheetApprovalHistoryService(_context, _mapper);
+                var response = await historyService.CreateTimesheetApprovalHistoryAsync(history);
+                if (!response.IsSuccessful)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError) };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
+
+                return await GetTimesheetAsync(id);
+            }
+            catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<TimesheetDetailsDto>(error);

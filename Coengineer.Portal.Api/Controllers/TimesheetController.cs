@@ -45,5 +45,21 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _timesheetService.SaveTimesheetAsync(dto);
             return Ok(response);
         }
+
+        [HttpPost]
+        [Route("{id}/submit")]
+        public async Task<IActionResult> SubmitAsync(Guid id)
+        {
+            var response = await _timesheetService.SubmitTimesheetAsync(id);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("{id}/reopen")]
+        public async Task<IActionResult> ReopenAsync(Guid id, string comment)
+        {
+            var response = await _timesheetService.ReopenTimesheetAsync(id, comment);
+            return Ok(response);
+        }
     }
 }

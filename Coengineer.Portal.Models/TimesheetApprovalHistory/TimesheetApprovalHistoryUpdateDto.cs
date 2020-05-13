@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Models
 
         public Guid TimesheetId { get; set; }
 
-        public TimesheetStatusCode Status { get; set; }
+        public ApprovalStatus Status { get; set; }
 
         public LocalDateTime ApprovedOn { get; set; }
 

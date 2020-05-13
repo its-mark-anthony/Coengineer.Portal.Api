@@ -3,9 +3,9 @@
 namespace Coengineer.Portal.Shared
 {
     [JsonConverter(typeof(JsonStringEnumConverter))]
-    public enum TimeoffRange
+    public enum ProjectStatus
     {
-        HalfDay = 0,
-        FullDay = 1
+        InProgress = 0,
+        Archived = 1,
     }
 }

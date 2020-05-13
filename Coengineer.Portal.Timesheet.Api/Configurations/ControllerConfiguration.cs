@@ -4,7 +4,7 @@ using NodaTime.Serialization.SystemTextJson;
 
 namespace Coengineer.Portal.Timesheet.Api
 {
-    public static class ControllerConfigurationW
+    public static class ControllerConfiguration
     {
         public static IServiceCollection ConfigureControllers(this IServiceCollection services)
         {

@@ -28,9 +28,9 @@ namespace Coengineer.Portal.Project.Api
                     .ConfigureDatabase()
                     .ConfigureAuthentication()
                     .ConfigureResponseCompression()
-                    .ConfigureEventBus()
-                    .ConfigureEventHandlers()
-                    .ConfigureEventSubscribers()
+                    //.ConfigureEventBus()
+                    //.ConfigureEventHandlers()
+                    //.ConfigureEventSubscribers()
                     .ConfigureServices();
         }
 
@@ -45,8 +45,8 @@ namespace Coengineer.Portal.Project.Api
             app.UseRouting();
 
             // Use the authentication
-            var environmentSettings = app.ApplicationServices.GetService<IEnvironmentSettingsBase>();
-            app.UseCoreAuthentication(environmentSettings.JwtCookieName);
+            //var environmentSettings = app.ApplicationServices.GetService<IEnvironmentSettingsBase>();
+            //app.UseCoreAuthentication(environmentSettings.JwtCookieName);
 
             app.UseEndpoints(endpoints =>
             {
