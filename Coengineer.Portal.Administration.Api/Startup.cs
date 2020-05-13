@@ -47,6 +47,7 @@ namespace Coengineer.Portal.Administration.Api
 
             // Use the authentication
             var environmentSettings = app.ApplicationServices.GetService<IEnvironmentSettingsBase>();
+            environmentSettings.LogSettings();
             app.UseCoreAuthentication(environmentSettings.JwtCookieName);
 
             app.UseEndpoints(endpoints =>
