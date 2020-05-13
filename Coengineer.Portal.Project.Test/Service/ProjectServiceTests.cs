@@ -61,12 +61,12 @@ namespace Coengineer.Portal.Project.Test
                 Name = "Coengineer",
                 StartDate = new LocalDateTime(2020, 1, 1, 8, 0, 0, 0),
                 EndDate = new LocalDateTime(2022, 1, 1, 8, 0, 0, 0),
-                Status = ProjectStatusCode.InProgress,
+                Status = ProjectStatus.InProgress,
                 CompanyId = Guid.NewGuid(),
                 ProgramId = Guid.NewGuid(),
-                BillingType = ProjectBillingType.NonBillable,
-                BillingRate = BillingRateCode.Hourly,
-                TimeExpense = ProjectTimeExpenseCode.BillableAndNonBillable,
+                BillingType = BillingType.NonBillable,
+                BillingRate = BillingRate.Hourly,
+                TimeExpense = TimeExpense.BillableAndNonBillable,
                 TotalContractValue = 13500,
             };
 

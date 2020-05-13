@@ -126,6 +126,9 @@
   <data name="DeleteEntityError" xml:space="preserve">
     <value>Unable to delete existing record from /{0}/{1} microservice</value>
   </data>
+  <data name="ReopenEntityError" xml:space="preserve">
+    <value>Unable to reopen record from /{0}/{1}/reopen microservice</value>
+  </data>
   <data name="RetrieveAllError" xml:space="preserve">
     <value>Unable to retrieve all record from /{0} microservice</value>
   </data>
@@ -140,6 +143,9 @@
   </data>
   <data name="SaveEntityError" xml:space="preserve">
     <value>Unable to save record from /{0}/save microservice</value>
+  </data>
+  <data name="SubmitEntityError" xml:space="preserve">
+    <value>Unable to submit record from /{0}/{1}/submit microservice</value>
   </data>
   <data name="UpdateEntityError" xml:space="preserve">
     <value>Unable to update existing record from /{0}/{1} microservice</value>

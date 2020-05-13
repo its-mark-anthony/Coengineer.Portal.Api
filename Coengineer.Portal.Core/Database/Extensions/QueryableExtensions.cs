@@ -20,9 +20,9 @@ namespace Coengineer.Portal.Core
         {
             if (Equals(paging, null)) return query;
 
-            return paging.Page > 0 ?
-                query.Skip(paging.Page * paging.PageSize).Take(paging.PageSize) :
-                query.AsQueryable();
+            return paging.Page < 1 ?
+                query :
+                query.Skip((paging.Page - 1) * paging.PageSize).Take(paging.PageSize); ;
         }
 
         /// <summary>

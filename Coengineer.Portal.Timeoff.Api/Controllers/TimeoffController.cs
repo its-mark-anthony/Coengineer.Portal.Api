@@ -26,16 +26,16 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var projects = await _timeoffService.GetTimeoffsAsync(dbRequest);
-            return Ok(projects);
+            var response = await _timeoffService.GetTimeoffsAsync(dbRequest);
+            return Ok(response);
         }
 
         [HttpGet]
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var project = await _timeoffService.GetTimeoffAsync(id);
-            return Ok(project);
+            var response = await _timeoffService.GetTimeoffAsync(id);
+            return Ok(response);
         }
 
         [HttpPost]

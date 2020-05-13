@@ -72,5 +72,41 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<TimesheetDetailsDto>(errorMessage);
             }
         }
+
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SubmitTimesheetAsync(Guid id)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.PostAsync($"/timesheets/{ id }/submit", null);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.SubmitEntityError, "timesheets", id));
+
+                return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                var errorMessage = exception.InnerException == null ? exception.Message : exception.InnerException.Message;
+                _logger.LogError(errorMessage);
+                return MapApiErrorEntityResponse<TimesheetDetailsDto>(errorMessage);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> ReopenTimesheetAsync(Guid id, string comment)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.PostAsync($"/timesheets/{ id }/reopen?comment={ comment }", null);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.ReopenEntityError, "timesheets", id));
+
+                return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                var errorMessage = exception.InnerException == null ? exception.Message : exception.InnerException.Message;
+                _logger.LogError(errorMessage);
+                return MapApiErrorEntityResponse<TimesheetDetailsDto>(errorMessage);
+            }
+        }
     }
 }

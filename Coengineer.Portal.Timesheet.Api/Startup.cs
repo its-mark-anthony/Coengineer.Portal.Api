@@ -43,7 +43,11 @@ namespace Coengineer.Portal.Timesheet.Api
             }
             app.UseCors(ApiConstants.TimesheetCorsPolicyName);
             app.UseRouting();
-            //app.UseAuthorization();
+
+            // Use the authentication
+            //var environmentSettings = app.ApplicationServices.GetService<IEnvironmentSettingsBase>();
+            //app.UseCoreAuthentication(environmentSettings.JwtCookieName);
+
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllerRoute(

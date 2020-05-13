@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Models
 
         public LocalDateTime EndDate { get; set; }
 
-        public ProjectStatusCode Status { get; set; }
+        public ProjectStatus Status { get; set; }
 
         public Guid CompanyId { get; set; }
 
