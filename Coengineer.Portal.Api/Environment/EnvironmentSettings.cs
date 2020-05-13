@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Reflection;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Api
@@ -35,6 +36,27 @@ namespace Coengineer.Portal.Api
             {
                 return string.Empty;
             }
+        }
+
+        public void LogSettings()
+        {
+            Console.WriteLine("Environment Settings\n");
+            Console.WriteLine("==================================================");
+
+            PropertyInfo[] properties = typeof(EnvironmentSettings).GetProperties();
+
+            foreach (PropertyInfo property in properties)
+            {
+                var name = property.Name;
+                if (name != "Item")
+                {
+                    var value = property.GetValue(this);
+
+                    Console.WriteLine($"{name}: {value}\n");
+                }
+            }
+
+            Console.WriteLine("==================================================\n");
         }
     }
 }

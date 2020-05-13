@@ -39,5 +39,7 @@
 
         string JwtCookieName { get; }
         #endregion
+
+        void LogSettings();
     }
 }
