@@ -5,8 +5,9 @@ namespace Coengineer.Portal.Shared
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum BillingType
     {
-        FixedBid = 0,
-        TimeAndMaterial = 1,
-        NonBillable = 2
+        None = 0,
+        FixedBid = 1,
+        TimeAndMaterial = 2,
+        NonBillable = 3
     }
 }
