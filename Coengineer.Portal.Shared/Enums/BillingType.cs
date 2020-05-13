@@ -3,11 +3,10 @@
 namespace Coengineer.Portal.Shared
 {
     [JsonConverter(typeof(JsonStringEnumConverter))]
-    public enum TimesheetStatusCode
+    public enum BillingType
     {
-        NotSubmitted = 0,
-        WaitingForApproval = 1,
-        Approved = 2,
-        Reopened = 3
+        FixedBid = 0,
+        TimeAndMaterial = 1,
+        NonBillable = 2
     }
 }

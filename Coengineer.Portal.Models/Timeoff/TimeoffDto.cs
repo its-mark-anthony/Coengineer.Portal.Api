@@ -8,11 +8,11 @@ namespace Coengineer.Portal.Models
     {
         public Guid UserId { get; set; }
 
-        public TimeoffStatusCode Status { get; set; }
+        public ApprovalStatus Status { get; set; }
 
         public TimeoffType Type { get; set; }
 
-        public TimeoffRange Range { get; set; }
+        public DayType Range { get; set; }
 
         public LocalDateTime DateFrom { get; set; }
 

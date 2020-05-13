@@ -2,6 +2,7 @@ using System;
 using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.Domain;
 using LightInject;
 using Xunit;
@@ -52,10 +53,10 @@ namespace Coengineer.Portal.Timesheet.Test
             // Arrange
             var timesheet = new TimesheetCreateDto()
             {
-                Status = Shared.TimesheetStatusCode.WaitingForApproval,
+                Status = ApprovalStatus.WaitingForApproval,
                 ApprovalSequenceNumber = 0,
-                DateFrom = new DateTime(2020, 3, 16).GetDateTime(),
-                DateTo = new DateTime(2020, 3, 22).GetDateTime(),
+                DateFrom = new DateTime(2020, 3, 16).ToLocalDateTime(),
+                DateTo = new DateTime(2020, 3, 22).ToLocalDateTime(),
             };
 
             // Act
@@ -73,7 +74,7 @@ namespace Coengineer.Portal.Timesheet.Test
             var oldId = Guid.NewGuid();     // TODO: Exisitng ID;
             var oldTimesheet = _timesheetServiceSvc.GetTimesheetAsync(oldId).Result.Data;
             var timesheet = _mapper.Map<TimesheetUpdateDto>(oldTimesheet);
-            timesheet.Status = Shared.TimesheetStatusCode.Approved;
+            timesheet.Status = ApprovalStatus.Approved;
 
             // Act
             var updateTimesheetDaily = _timesheetServiceSvc.UpdateTimesheetAsync(oldId, timesheet);

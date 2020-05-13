@@ -65,7 +65,23 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [Route("save")]
         public async Task<IActionResult> SaveAsync([FromBody] TimesheetProcessEntryDto dto)
         {
-            var entity = await _timesheetService.SaveTimesshetAsync(dto);
+            var entity = await _timesheetService.SaveTimesheetAsync(dto);
+            return Ok(entity);
+        }
+
+        [HttpPost]
+        [Route("{id}/submit")]
+        public async Task<IActionResult> SubmitAsync(Guid id)
+        {
+            var entity = await _timesheetService.SubmitTimesheetAsync(id);
+            return Ok(entity);
+        }
+
+        [HttpPost]
+        [Route("{id}/reopen")]
+        public async Task<IActionResult> ReopenAsync(Guid id, string comment)
+        {
+            var entity = await _timesheetService.ReopenTimesheetAsync(id, comment);
             return Ok(entity);
         }
     }

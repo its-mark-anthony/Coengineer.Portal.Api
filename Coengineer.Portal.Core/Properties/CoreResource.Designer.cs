@@ -88,6 +88,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to reopen record from /{0}/{1}/reopen microservice.
+        /// </summary>
+        public static string ReopenEntityError {
+            get {
+                return ResourceManager.GetString("ReopenEntityError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to retrieve all record from /{0} microservice.
         /// </summary>
         public static string RetrieveAllError {
@@ -129,6 +138,15 @@ namespace Coengineer.Portal.Core.Properties {
         public static string SaveEntityError {
             get {
                 return ResourceManager.GetString("SaveEntityError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to submit record from /{0}/{1}/submit microservice.
+        /// </summary>
+        public static string SubmitEntityError {
+            get {
+                return ResourceManager.GetString("SubmitEntityError", resourceCulture);
             }
         }
         

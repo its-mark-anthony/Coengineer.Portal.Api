@@ -3,9 +3,10 @@
 namespace Coengineer.Portal.Shared
 {
     [JsonConverter(typeof(JsonStringEnumConverter))]
-    public enum ProjectStatusCode
+    public enum TimeExpense
     {
-        InProgress = 0,
-        Archived = 1,
+        BillableOnly = 0,
+        BillableAndNonBillable = 1,
+        NonBillable = 2
     }
 }

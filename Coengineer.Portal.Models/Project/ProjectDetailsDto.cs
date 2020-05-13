@@ -4,11 +4,11 @@ namespace Coengineer.Portal.Models
 {
     public class ProjectDetailsDto : ProjectDto
     {
-        public ProjectBillingType BillingType { get; set; }
+        public BillingType BillingType { get; set; }
 
-        public BillingRateCode BillingRate { get; set; }
+        public BillingRate BillingRate { get; set; }
 
-        public ProjectTimeExpenseCode TimeExpense { get; set; }
+        public TimeExpense TimeExpense { get; set; }
 
         public decimal TotalContractValue { get; set; }
     }

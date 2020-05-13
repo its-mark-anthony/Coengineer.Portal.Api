@@ -3,10 +3,9 @@
 namespace Coengineer.Portal.Shared
 {
     [JsonConverter(typeof(JsonStringEnumConverter))]
-    public enum ProjectBillingType
+    public enum DayType
     {
-        FixedBid = 0,
-        TimeAndMaterial = 1,
-        NonBillable = 2
+        HalfDay = 0,
+        FullDay = 1
     }
 }
