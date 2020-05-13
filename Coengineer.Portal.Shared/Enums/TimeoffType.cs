@@ -5,7 +5,8 @@ namespace Coengineer.Portal.Shared
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum TimeoffType
     {
-        PersonalOrSickLeave = 0,
-        AnnualLeave = 1
+        None = 0,
+        PersonalOrSickLeave = 1,
+        AnnualLeave = 2
     }
 }

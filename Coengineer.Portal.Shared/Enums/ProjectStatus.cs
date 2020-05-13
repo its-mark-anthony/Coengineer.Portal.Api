@@ -5,7 +5,8 @@ namespace Coengineer.Portal.Shared
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum ProjectStatus
     {
-        InProgress = 0,
-        Archived = 1,
+        None = 0,
+        InProgress = 1,
+        Archived = 2,
     }
 }

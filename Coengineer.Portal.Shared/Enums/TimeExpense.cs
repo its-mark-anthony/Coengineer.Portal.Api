@@ -5,8 +5,9 @@ namespace Coengineer.Portal.Shared
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum TimeExpense
     {
-        BillableOnly = 0,
-        BillableAndNonBillable = 1,
-        NonBillable = 2
+        None = 0,
+        BillableOnly = 1,
+        BillableAndNonBillable = 2,
+        NonBillable = 3
     }
 }
