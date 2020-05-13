@@ -1,3 +1,4 @@
+using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Builder;
@@ -46,6 +47,10 @@ namespace Coengineer.Portal.Api
             // Use the authentication
             var environmentSettings = app.ApplicationServices.GetService<IEnvironmentSettings>();
             app.UseCoreAuthentication(environmentSettings.JwtCookieName);
+
+            // Use the middleware to pass the token on the API client
+            var httpClientOptions = app.ApplicationServices.GetService<IHttpClientOptions>();
+            app.UseMiddleware<ApiClientMiddleware>(httpClientOptions);
 
             // Use Router configuration
             app.UseEndpoints(endpoints =>

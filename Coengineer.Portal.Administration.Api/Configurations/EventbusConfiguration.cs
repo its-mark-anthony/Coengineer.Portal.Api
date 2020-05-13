@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Administration.Api
 
         public static IServiceCollection ConfigureEventSubscribers(this IServiceCollection services)
         {
-            //var eventBus = services.BuildServiceProvider().GetRequiredService<IEventBus>();
+            var eventBus = services.BuildServiceProvider().GetRequiredService<IEventBus>();
             // Add Event subscribers here
             return services;
         }

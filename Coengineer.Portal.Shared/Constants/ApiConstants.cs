@@ -13,6 +13,8 @@
 
         public const string HttpHeaderAuthorization = "Authorization";
 
+        public const string HttpSchemeBearer = "Bearer";
+
         public const string CorsPolicyName = "PeerlancersCorsPolicy";
 
         public const string CacheProfileDefault = "Default";

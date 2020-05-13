@@ -7,18 +7,18 @@ namespace Coengineer.Portal.Project.Api
     {
         public static IServiceCollection ConfigureAuthentication(this IServiceCollection services)
         {
-            //var environmentSettings = services.BuildServiceProvider().GetService<IEnvironmentSettingsBase>();
+            var environmentSettings = services.BuildServiceProvider().GetService<IEnvironmentSettingsBase>();
 
-            //services.ConfigureBaseAuthentication(() =>
-            //{
-            //    return new CoreAuthenticationOptions()
-            //    {
-            //        JwtPublicKey = environmentSettings.JwtPublicKey,
-            //        JwtValidAudience = environmentSettings.JwtValidAudience,
-            //        JwtValidIssuer = environmentSettings.JwtValidIssuer
-            //    };
-            //});
-            services.AddAuthentication();
+            services.ConfigureCoreAuthentication(() =>
+            {
+                return new CoreAuthenticationOptions()
+                {
+                    JwtPublicKey = environmentSettings.JwtPublicKey,
+                    JwtValidAudience = environmentSettings.JwtValidAudience,
+                    JwtValidIssuer = environmentSettings.JwtValidIssuer,
+                    JwtCookieName = environmentSettings.JwtCookieName
+                };
+            });
             return services;
         }
     }

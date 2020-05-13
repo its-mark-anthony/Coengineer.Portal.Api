@@ -14,9 +14,10 @@ namespace Coengineer.Portal.ApiClient
 
         public ApiProjectService(
             HttpClient httpClient,
+            IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
             ILogger<ApiProjectService> logger) :
-          base(httpClient, apiConfig.ProjectUrl)
+          base(httpClient, httpClientOptions, apiConfig.ProjectUrl)
         {
             _logger = logger;
         }
@@ -25,7 +26,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/projects?query={ request.FilterQuery }&page={ request.Paging.Page }&pageSize={ request.Paging.PageSize }");
+                var apiResponse = await ApiHttpClient.GetAsync(request.ToParameterQueryString("/projects"));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "projects"));

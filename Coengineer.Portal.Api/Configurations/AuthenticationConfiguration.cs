@@ -15,7 +15,8 @@ namespace Coengineer.Portal.Api
                 {
                     JwtPublicKey = environmentSettings.JwtPublicKey,
                     JwtValidAudience = environmentSettings.JwtValidAudience,
-                    JwtValidIssuer = environmentSettings.JwtValidIssuer
+                    JwtValidIssuer = environmentSettings.JwtValidIssuer,
+                    JwtCookieName = environmentSettings.JwtCookieName
                 };
             });
             return services;

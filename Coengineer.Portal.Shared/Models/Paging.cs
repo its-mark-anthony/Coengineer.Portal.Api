@@ -7,6 +7,7 @@ namespace Coengineer.Portal.Shared
         private readonly int _page;
         private readonly int _pageSize;
         public Paging() { }
+
         public Paging(int page, int pageSize)
         {
             _page = page;
