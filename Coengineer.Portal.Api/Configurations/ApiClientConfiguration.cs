@@ -19,6 +19,8 @@ namespace Coengineer.Portal.Api
                 };
             });
 
+            services.AddSingleton<IHttpClientOptions, HttpClientOptions>();
+
             services.AddHttpClient<IApiAdministrationService, ApiAdministrationService>();
             services.AddHttpClient<IApiProjectService, ApiProjectService>();
             services.AddHttpClient<IApiTimesheetService, ApiTimesheetService>();

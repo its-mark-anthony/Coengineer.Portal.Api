@@ -14,9 +14,10 @@ namespace Coengineer.Portal.ApiClient
 
         public ApiTimesheetService(
             HttpClient httpClient,
+            IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
             ILogger<ApiTimesheetService> logger) :
-          base(httpClient, apiConfig.TimesheetUrl)
+          base(httpClient, httpClientOptions, apiConfig.TimesheetUrl)
         {
             _logger = logger;
         }

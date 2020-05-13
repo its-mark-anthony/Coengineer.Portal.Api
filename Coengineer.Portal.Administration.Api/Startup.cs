@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Administration.Api
                     .ConfigureSwagger()
                     .ConfigureEventBus()
                     .ConfigureEventHandlers()
-                    .ConfigureEventSubscribers()
+                    .ConfigureEventSubscribers() 
                     .ConfigureServices();
         }
 

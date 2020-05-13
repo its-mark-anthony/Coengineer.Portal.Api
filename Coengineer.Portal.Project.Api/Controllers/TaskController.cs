@@ -4,10 +4,12 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Project.Domain;
 using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Project.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("tasks")]
     public class TaskController : ControllerBase

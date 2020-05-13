@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Api.Controllers
 {
+    [Authorize]
+    [ApiController]
     [Route("identity")]
     public class IdentityController : ControllerBase
     {
@@ -15,7 +17,6 @@ namespace Coengineer.Portal.Api.Controllers
             _apiAdministrationService = apiAdministrationService;
         }
 
-        [Authorize]
         [HttpGet]
         public async Task<IActionResult> GetUserIdentityAsync()
         {

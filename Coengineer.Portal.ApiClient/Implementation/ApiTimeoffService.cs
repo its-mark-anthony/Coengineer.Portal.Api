@@ -14,9 +14,10 @@ namespace Coengineer.Portal.ApiClient
 
         public ApiTimeoffService(
             HttpClient httpClient,
+            IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
             ILogger<ApiTimeoffService> logger) :
-          base(httpClient, apiConfig.TimeoffUrl)
+          base(httpClient, httpClientOptions, apiConfig.TimeoffUrl)
         {
             _logger = logger;
         }

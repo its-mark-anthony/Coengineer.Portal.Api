@@ -9,15 +9,14 @@ namespace Coengineer.Portal.ApiClient
 {
     public abstract class ApiClientBase : IApiClientBase
     {
-        public ApiClientBase(
-            HttpClient httpClient,
-            string baseUrl)
+        public ApiClientBase(HttpClient httpClient, IHttpClientOptions httpClientOptions, string baseUrl)
         {
             ApiHttpClient = httpClient;
             ApiHttpClient.BaseAddress = new Uri(baseUrl);
 
             ApiHttpClient.DefaultRequestHeaders.Accept.Clear();
             ApiHttpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            ApiHttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(ApiConstants.HttpSchemeBearer, httpClientOptions.JwtToken);
         }
 
         public HttpClient ApiHttpClient { get; }

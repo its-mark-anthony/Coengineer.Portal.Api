@@ -1,8 +1,10 @@
 ﻿using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("identity")]
     public class IdentityController : ControllerBase
@@ -14,7 +16,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _userService = userService;
         }
 
-        [HttpGet()]
+        [HttpGet]
         public async Task<IActionResult> GetIdentityAsync()
         {
             var response = await _userService.GetUserIdentityAsync();
