@@ -67,12 +67,14 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                     .WaitAndRetry(_retryCount, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)), (ex, time) =>
                     {
                         _logger.LogWarning(ex, "RabbitMQ Client could not connect after {TimeOut}s ({ExceptionMessage})", $"{time.TotalSeconds:n1}", ex.Message);
-                        _logger.LogWarning($"{_connectionFactory.UserName} {_connectionFactory.Password} {_connectionFactory.Uri}");
+                        _logger.LogWarning($"Retrying: {_connectionFactory.UserName} {_connectionFactory.Password}");
                     });
 
                 policy.Execute(() =>
                 {
+                    _logger.LogWarning($"Connecting: {_connection.Endpoint.HostName} {_connection.Endpoint.Port}");
                     _connection = _connectionFactory.CreateConnection();
+                    _logger.LogWarning($"Connected: {_connection.Endpoint.HostName} {_connection.Endpoint.Port}");
                 });
 
                 if (IsConnected)
