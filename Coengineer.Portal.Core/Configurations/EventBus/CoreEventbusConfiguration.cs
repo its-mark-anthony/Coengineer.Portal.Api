@@ -24,6 +24,7 @@ namespace Coengineer.Portal.Core
                     Password = environmentSettings.RabbitMqPassword,
                     DispatchConsumersAsync = true
                 };
+                logger.LogWarning($"{connectionFactory.HostName} {connectionFactory.Endpoint.Port}");
 
                 int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
                 return new RabbitMQConnectionManager(connectionFactory, logger, retryCount);
