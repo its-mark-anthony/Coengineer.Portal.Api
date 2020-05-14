@@ -112,27 +112,26 @@ podTemplate(
             }
 
             // Build and run unit test
-            for (image_definition in image_definitions) {
-                image_def_array = image_definition.split(": ")
-                image_name = image_def_array[0]
-                image_path = image_def_array[1]
+            stage("Building packages and running unit test.") {
+                for (image_definition in image_definitions) {
+                    image_def_array = image_definition.split(": ")
+                    image_name = image_def_array[0]
+                    image_path = image_def_array[1]
 
-                stage("Building ${image_name} packages.") {
-                    echo "Running unit and building packages for ${image_namespace}/${image_name}."
+                    echo "Building packages and running unit test for ${image_namespace}/${image_name}."
                     sh("dotnet restore ${image_path}")
                     sh("dotnet publish ${image_path} -c Release -o ${image_path}/out")
                 }
             }
 
             // Create the docker image and tag for the latest environment
-            for (image_definition in image_definitions) {
-                image_def_array = image_definition.split(": ")
-                image_name = image_def_array[0]
-                image_path = image_def_array[1]
+            stage("Creating and publishing images.") {
+                for (image_definition in image_definitions) {
+                    image_def_array = image_definition.split(": ")
+                    image_name = image_def_array[0]
+                    image_path = image_def_array[1]
 
-
-                stage("Creating ${image_name} docker image.") {
-                    echo "Creating docker image ${image_namespace}/${image_name}."
+                    echo "Creating docker image for ${image_namespace}/${image_name}."
 
                     withCredentials([
                         usernamePassword(
@@ -154,8 +153,9 @@ podTemplate(
                 }
             }
 
+
             // Run unit test and build all the packages to it
-            stage("Deploying all microservices to k8s.") {
+            stage("Deploying microservices to k8s.") {
                 echo "Running unit and building packages for ${image_namespace}/${image_name}."
 
                 withCredentials([
