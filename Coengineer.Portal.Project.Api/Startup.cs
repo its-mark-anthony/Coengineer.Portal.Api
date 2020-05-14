@@ -28,9 +28,9 @@ namespace Coengineer.Portal.Project.Api
                     .ConfigureDatabase()
                     .ConfigureAuthentication()
                     .ConfigureResponseCompression()
-                    .ConfigureEventBus()
-                    .ConfigureEventHandlers()
-                    .ConfigureEventSubscribers()
+                    //.ConfigureEventBus()
+                    //.ConfigureEventHandlers()
+                    //.ConfigureEventSubscribers()
                     .ConfigureServices();
         }
 
