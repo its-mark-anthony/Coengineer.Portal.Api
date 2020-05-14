@@ -20,10 +20,8 @@ namespace Coengineer.Portal.Core
                 var connectionFactory = new ConnectionFactory()
                 {
                     HostName = environmentSettings.RabbitMqHost,
-                    //UserName = environmentSettings.RabbitMqUser,
-                    //Password = environmentSettings.RabbitMqPassword,
-                    UserName = "guest",
-                    Password = "portal99!",
+                    UserName = environmentSettings.RabbitMqUser,
+                    Password = environmentSettings.RabbitMqPassword,
                     DispatchConsumersAsync = false
                 };
 

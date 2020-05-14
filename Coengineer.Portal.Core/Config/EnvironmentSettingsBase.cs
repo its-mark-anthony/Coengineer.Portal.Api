@@ -42,33 +42,13 @@ namespace Coengineer.Portal.Core
         {
             try
             {
-                return Environment.GetEnvironmentVariable(environmentKey);
+                var environmentValue = Environment.GetEnvironmentVariable(environmentKey).Trim();
+                return environmentValue;
             }
             catch
             {
                 return string.Empty;
             }
-        }
-
-        public void LogSettings()
-        {
-            Console.WriteLine("Environment Settings\n");
-            Console.WriteLine("==================================================");
-
-            PropertyInfo[] properties = typeof(EnvironmentSettingsBase).GetProperties();
-
-            foreach (PropertyInfo property in properties)
-            {
-                var name = property.Name;
-                if (name != "Item")
-                {
-                    var value = property.GetValue(this);
-
-                    Console.WriteLine($"{name}: {value}\n");
-                }
-            }
-
-            Console.WriteLine("==================================================\n");
         }
     }
 }
