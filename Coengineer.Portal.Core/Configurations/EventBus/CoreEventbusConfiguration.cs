@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Core
                     //UserName = environmentSettings.RabbitMqUser,
                     //Password = environmentSettings.RabbitMqPassword,
                     UserName = "guest",
-                    Password = "ceadmin99!",
+                    Password = "portal99!",
                     DispatchConsumersAsync = false
                 };
 
