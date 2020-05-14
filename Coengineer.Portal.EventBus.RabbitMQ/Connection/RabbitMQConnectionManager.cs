@@ -72,7 +72,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
 
                 policy.Execute(() =>
                 {
-                    _logger.LogWarning($"Connecting: {_connection.Endpoint.HostName} {_connection.Endpoint.Port}");
+                    _logger.LogWarning($"Connecting: {_connectionFactory.UserName} {_connection.Endpoint.Port}");
                     _connection = _connectionFactory.CreateConnection();
                     _logger.LogWarning($"Connected: {_connection.Endpoint.HostName} {_connection.Endpoint.Port}");
                 });
