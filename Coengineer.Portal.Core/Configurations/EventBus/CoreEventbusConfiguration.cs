@@ -22,14 +22,8 @@ namespace Coengineer.Portal.Core
                     HostName = environmentSettings.RabbitMqHost,
                     UserName = environmentSettings.RabbitMqUser,
                     Password = environmentSettings.RabbitMqPassword,
-                    DispatchConsumersAsync = false,
-                    ContinuationTimeout = new TimeSpan(10, 0, 0, 0),
-                    RequestedConnectionTimeout = (int)new TimeSpan(0, 30, 0).TotalMilliseconds,
-                    SocketReadTimeout = (int)new TimeSpan(0, 30, 0).TotalMilliseconds,
-                    SocketWriteTimeout = (int)new TimeSpan(0, 30, 0).TotalMilliseconds,
-                    HandshakeContinuationTimeout = new TimeSpan(0, 30, 0)
+                    DispatchConsumersAsync = false
                 };
-                logger.LogInformation($"Connection: {connectionFactory.Endpoint.HostName} {connectionFactory.Endpoint.Port}");
 
                 int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
                 return new RabbitMQConnectionManager(connectionFactory, logger, retryCount);

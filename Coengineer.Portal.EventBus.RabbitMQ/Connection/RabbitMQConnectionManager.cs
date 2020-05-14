@@ -67,7 +67,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                     .WaitAndRetry(_retryCount, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)), (ex, time) =>
                     {
                         _logger.LogWarning(ex, "RabbitMQ Client could not connect after {TimeOut}s ({ExceptionMessage})", $"{time.TotalSeconds:n1}", ex.Message);
-                        _logger.LogWarning($"Retrying: {_connectionFactory.UserName} {_connectionFactory.Password}");
+                        _logger.LogWarning($"Retrying: {ex.InnerException?.Message} {ex.ToString()}");
                     });
 
                 policy.Execute(() =>
