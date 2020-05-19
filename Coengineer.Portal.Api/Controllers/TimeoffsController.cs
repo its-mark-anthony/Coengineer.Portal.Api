@@ -4,10 +4,12 @@ using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("timeoffs")]
     public class TimeoffsController : ControllerBase
