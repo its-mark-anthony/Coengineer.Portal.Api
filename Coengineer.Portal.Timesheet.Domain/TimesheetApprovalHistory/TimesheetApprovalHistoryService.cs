@@ -21,51 +21,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             _mapper = mapper;
         }
 
-        public async Task<ServiceEntityResponse<TimesheetApprovalHistoryDetailsDto>> GetTimesheetApprovalHistoryAsync(Guid id)
-        {
-            try
-            {
-                var queryRequest = new GetTimesheetApprovalHistoryQuery(id, _context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseEntityError<TimesheetApprovalHistoryDetailsDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<TimesheetApprovalHistoryDetailsDto>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TimesheetApprovalHistoryDetailsDto>(error);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<TimesheetApprovalHistoryDto>> GetAllTimesheetApprovalHistoriesAsync(DbRequest request)
-        {
-            try
-            {
-                var queryRequest = new GetTimesheetApprovalHistoriesQuery(request, _context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<TimesheetApprovalHistoryDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<TimesheetApprovalHistoryDto>>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TimesheetApprovalHistoryDto>(error);
-            }
-        }
-
-
         public async Task<ServiceEntityResponse<TimesheetApprovalHistoryDto>> CreateTimesheetApprovalHistoryAsync(TimesheetApprovalHistoryCreateDto createEntity)
         {
             try
@@ -83,69 +38,6 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntity(_mapper.Map<TimesheetApprovalHistoryDto>(createResult.Result));
             }
             catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TimesheetApprovalHistoryDto>(error);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<TimesheetApprovalHistoryDto>> UpdateTimesheetApprovalHistoryAsync(Guid id, TimesheetApprovalHistoryUpdateDto updateEntity)
-        {
-            try
-            {
-                var queryRequest = new GetTimesheetApprovalHistoryQuery(id, _context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseEntityError<TimesheetApprovalHistoryDto>(error);
-                }
-
-                _mapper.Map(updateEntity, queryResult.Result);
-                var updateRequest = new UpdateTimesheetApprovalHistoryCommand(queryResult.Result, _context);
-                var updateResult = await updateRequest.ExecuteAsync();
-
-                if (updateResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryUpdateError) };
-                    return ResponseEntityError<TimesheetApprovalHistoryDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<TimesheetApprovalHistoryDto>(updateResult.Result));
-            }
-            catch(Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TimesheetApprovalHistoryDto>(error);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<TimesheetApprovalHistoryDto>> DeleteTimesheetApprovalHistoryAsync(Guid id)
-        {
-            try
-            {
-                var queryRequest = new GetTimesheetApprovalHistoryQuery(id, _context);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseEntityError<TimesheetApprovalHistoryDto>(error);
-                }
-
-                var deleteRequest = new DeleteTimesheetApprovalHistoryCommand(queryResult.Result, _context);
-                var deleteResult = await deleteRequest.ExecuteAsync();
-
-                if (deleteResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryDeletionError) };
-                    return ResponseEntityError<TimesheetApprovalHistoryDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<TimesheetApprovalHistoryDto>(deleteResult.Result));
-            }
-            catch(Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<TimesheetApprovalHistoryDto>(error);

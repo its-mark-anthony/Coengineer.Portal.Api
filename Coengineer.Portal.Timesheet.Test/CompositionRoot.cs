@@ -13,8 +13,6 @@ namespace Coengineer.Portal.Timesheet.Test
             serviceRegistry.Register(svcFactory => mapperConfig.CreateMapper());
 
             serviceRegistry.Register<ITimesheetService, TimesheetService>(new PerRequestLifeTime());
-            serviceRegistry.Register<ITimesheetDailyService, TimesheetDailyService>(new PerRequestLifeTime());
-            serviceRegistry.Register<ITimesheetEntryService, TimesheetEntryService>(new PerRequestLifeTime());
         }
     }
 }

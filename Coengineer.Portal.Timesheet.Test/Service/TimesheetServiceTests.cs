@@ -46,55 +46,5 @@ namespace Coengineer.Portal.Timesheet.Test
             // Act
             // Assert
         }
-
-        [Fact]
-        public void SaveToDb_CreateNew()
-        {
-            // Arrange
-            var timesheet = new TimesheetCreateDto()
-            {
-                Status = ApprovalStatus.WaitingForApproval,
-                ApprovalSequenceNumber = 0,
-                DateFrom = new DateTime(2020, 3, 16).ToLocalDateTime(),
-                DateTo = new DateTime(2020, 3, 22).ToLocalDateTime(),
-            };
-
-            // Act
-            var createdTimesheet = _timesheetServiceSvc.CreateTimesheetAsync(timesheet);
-
-            // Assert
-            Assert.True(createdTimesheet.Result.IsSuccessful);
-            Assert.True(createdTimesheet.Result.Data.Id != Guid.Empty);
-        }
-
-        [Fact]
-        public void SaveToDb_PersistChanges()
-        {
-            // Arrange
-            var oldId = Guid.NewGuid();     // TODO: Exisitng ID;
-            var oldTimesheet = _timesheetServiceSvc.GetTimesheetAsync(oldId).Result.Data;
-            var timesheet = _mapper.Map<TimesheetUpdateDto>(oldTimesheet);
-            timesheet.Status = ApprovalStatus.Approved;
-
-            // Act
-            var updateTimesheetDaily = _timesheetServiceSvc.UpdateTimesheetAsync(oldId, timesheet);
-
-            // Assert
-            Assert.True(updateTimesheetDaily.Result.IsSuccessful);
-            Assert.True(updateTimesheetDaily.Result.Data.Status != oldTimesheet.Status);
-        }
-
-        [Fact]
-        public void SaveToDb_DeletedDaily()
-        {
-            // Arrange
-            var oldId = Guid.NewGuid();     // TODO: Existing ID
-
-            // Act
-            var deletedTimesheet = _timesheetServiceSvc.DeleteTimesheetAsync(oldId);
-
-            // Assert
-            Assert.True(deletedTimesheet.Result.IsSuccessful);
-        }
     }
 }

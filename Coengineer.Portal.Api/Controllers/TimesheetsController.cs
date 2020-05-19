@@ -4,17 +4,19 @@ using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("timesheets")]
-    public class TimesheetController : Controller
+    public class TimesheetsController : Controller
     {
         private readonly IApiTimesheetService _timesheetService;
 
-        public TimesheetController(IApiTimesheetService timesheetService)
+        public TimesheetsController(IApiTimesheetService timesheetService)
         {
             _timesheetService = timesheetService;
         }

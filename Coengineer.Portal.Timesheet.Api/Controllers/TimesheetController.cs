@@ -4,10 +4,12 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.Domain;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Timesheet.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("timesheets")]
     public class TimesheetController : ControllerBase
@@ -36,29 +38,6 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             var dbRequest = new DbRequest(query, page, pageSize);
             var timesheets = await _timesheetService.GetTimesheetsAsync(dbRequest);
             return Ok(timesheets);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> CreateAsync([FromBody] TimesheetCreateDto createEntity)
-        {
-            var createdEntity = await _timesheetService.CreateTimesheetAsync(createEntity);
-            return Ok(createdEntity);
-        }
-
-        [HttpPut]
-        [Route("{id}")]
-        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] TimesheetUpdateDto updateEntity)
-        {
-            var updatedEntity = await _timesheetService.UpdateTimesheetAsync(id, updateEntity);
-            return Ok(updatedEntity);
-        }
-
-        [HttpDelete]
-        [Route("{id}")]
-        public async Task<IActionResult> DeleteAsync(Guid id)
-        {
-            var deletedEntity = await _timesheetService.DeleteTimesheetAsync(id);
-            return Ok(deletedEntity);
         }
 
         [HttpPost]
