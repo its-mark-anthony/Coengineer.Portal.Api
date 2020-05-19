@@ -9,8 +9,6 @@ namespace Coengineer.Portal.Models
     {
         public ApprovalStatus Status { get; set; }
 
-        public Guid UserId { get; set; }
-
         public int ApprovalSequenceNumber { get; set; }
 
         public LocalDateTime DateFrom { get; set; }
