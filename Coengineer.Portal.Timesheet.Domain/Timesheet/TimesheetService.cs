@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
@@ -85,7 +86,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                         return ResponseEntityError<TimesheetDetailsDto>(error);
                     }
 
-                    var payload = _mapper.Map<DataLayer.Timesheet>(dto);
+                    var payload = MapTimesheetEntryToTimesheet(dto);
                     var updateRequest = new UpdateTimesheetCommand(payload, _context);
                     var updateResult = await updateRequest.ExecuteAsync();
                     if (updateResult.Failed)
@@ -97,7 +98,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 }
                 else
                 {
-                    var payload = _mapper.Map<DataLayer.Timesheet>(dto);
+                    var payload = MapTimesheetEntryToTimesheet(dto);
                     var createRequest = new CreateTimesheetCommand(_context, payload);
                     var createResult = await createRequest.ExecuteAsync();
 
@@ -212,6 +213,19 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<TimesheetDetailsDto>(error);
             }
+        }
+
+        private DataLayer.Timesheet MapTimesheetEntryToTimesheet(TimesheetProcessEntryDto entry)
+        {
+            var timesheetDto = new DataLayer.Timesheet();
+
+            _mapper.Map(entry, timesheetDto);
+            timesheetDto.ApprovalSequenceNumber = 0;
+            timesheetDto.Status = (int)ApprovalStatus.NotSubmitted;
+            timesheetDto.DateFrom = timesheetDto.TimesheetDailies.OrderBy(a => a.DateEntry).Select(a => a.DateEntry).FirstOrDefault();
+            timesheetDto.DateTo = timesheetDto.TimesheetDailies.OrderByDescending(a => a.DateEntry).Select(a => a.DateEntry).FirstOrDefault();
+
+            return timesheetDto;
         }
     }
 }
