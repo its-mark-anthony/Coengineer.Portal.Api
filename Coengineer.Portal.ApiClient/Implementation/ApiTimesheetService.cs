@@ -43,7 +43,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/timesheets?query={ request.FilterQuery }&page={ request.Paging.Page }&pageSize={ request.Paging.PageSize }");
+                var apiResponse = await ApiHttpClient.GetAsync(request.ToParameterQueryString("/timesheets"));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
 
