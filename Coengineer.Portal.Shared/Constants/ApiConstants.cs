@@ -35,7 +35,9 @@
 
         public const string TimeoffCorsPolicyName = "CoengineerTimeoffCorsPolicy";
 
-        public const string DefaultDateFormat = "yyyy-MM-ddTHH:mm:ssZ";
+        public const string DefaultMainDateFormat = "yyyy-MM-ddTHH:mm:ss.fff'Z'";
+
+        public const string DefaultSubDateFormat = "yyyy-MM-ddTHH:mm:ss'Z'";
 
         #region DB Search Setup
 

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Globalization;
+using Coengineer.Portal.Shared;
 using NodaTime;
 using NodaTime.Text;
 
@@ -30,11 +31,11 @@ namespace Coengineer.Portal.Core
         {
             if (string.IsNullOrWhiteSpace(input)) new LocalDateTime();
 
-            var pattern = LocalDateTimePattern.CreateWithInvariantCulture("yyyy-MM-ddTHH:mm:ss.fff");
+            var pattern = LocalDateTimePattern.CreateWithInvariantCulture(ApiConstants.DefaultMainDateFormat);
             var parseResult = pattern.Parse(input);
             if (!parseResult.Success)
             {
-                pattern = LocalDateTimePattern.CreateWithInvariantCulture(InstantPattern.General.PatternText);
+                pattern = LocalDateTimePattern.CreateWithInvariantCulture(ApiConstants.DefaultSubDateFormat);
                 parseResult = pattern.Parse(input);
             }
             var localDateTime = parseResult.GetValueOrThrow();

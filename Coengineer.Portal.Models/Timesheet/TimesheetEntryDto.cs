@@ -1,6 +1,9 @@
-﻿namespace Coengineer.Portal.Models
+﻿using System.Collections.Generic;
+
+namespace Coengineer.Portal.Models
 {
-    public class TimesheetProcessEntryDto : TimesheetDto
+    public class TimesheetProcessEntryDto : EntityBaseDto
     {
+        public IEnumerable<TimesheetDailyDto> TimesheetDailies { get; set; }
     }
 }
