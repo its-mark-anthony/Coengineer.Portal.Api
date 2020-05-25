@@ -57,7 +57,7 @@ namespace Coengineer.Portal.Project.Domain
                     return ResponseCollectionError<TaskDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<TaskDto>>(queryResult.Result));
+                return ResponseCollection(_mapper.Map<List<TaskDto>>(queryResult.Result), queryResult.TotalCount);
             }
             catch (Exception ex)
             {

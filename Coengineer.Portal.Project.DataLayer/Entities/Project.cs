@@ -17,8 +17,6 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public Guid CompanyId { get; set; }
 
-        public Guid ProgramId { get; set; }
-
         public int BillingType { get; set; }
 
         public int BillingRate { get; set; }

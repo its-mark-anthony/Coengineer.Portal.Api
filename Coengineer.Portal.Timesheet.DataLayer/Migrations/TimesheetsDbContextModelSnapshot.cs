@@ -50,6 +50,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                         .HasColumnName("date_to")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<Guid>("ReferenceId")
+                        .HasColumnName("reference_id")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Status")
                         .HasColumnName("status")
                         .HasColumnType("integer");
@@ -159,6 +163,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                         .HasColumnName("date_entry")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<Guid>("ReferenceId")
+                        .HasColumnName("reference_id")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("TimesheetId")
                         .HasColumnName("timesheet_id")
                         .HasColumnType("uuid");
@@ -205,6 +213,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
 
                     b.Property<Guid?>("CreatorId")
                         .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ReferenceId")
+                        .HasColumnName("reference_id")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("TaskId")

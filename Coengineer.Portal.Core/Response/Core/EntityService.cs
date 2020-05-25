@@ -25,14 +25,14 @@ namespace Coengineer.Portal.Core
             return new ServiceEntityResponse<TEntity>(statusCode, errors);
         }
 
-        public ServiceCollectionResponse<TEntity> ResponseCollection<TEntity>(List<TEntity> data)
+        public ServiceCollectionResponse<TEntity> ResponseCollection<TEntity>(List<TEntity> data, int totalCount)
         {
-            return ResponseCollection(ResponseStatusCode.Ok, data);
+            return ResponseCollection(ResponseStatusCode.Ok, data, totalCount);
         }
 
-        public ServiceCollectionResponse<TEntity> ResponseCollection<TEntity>(ResponseStatusCode statusCode, List<TEntity> data)
+        public ServiceCollectionResponse<TEntity> ResponseCollection<TEntity>(ResponseStatusCode statusCode, List<TEntity> data, int totalCount)
         {
-            return new ServiceCollectionResponse<TEntity>(statusCode, data);
+            return new ServiceCollectionResponse<TEntity>(statusCode, data, totalCount);
         }
 
         public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(params ErrorBase[] errors)

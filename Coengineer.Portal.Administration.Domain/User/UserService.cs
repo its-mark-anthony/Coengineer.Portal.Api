@@ -40,7 +40,7 @@ namespace Coengineer.Portal.Administration
                     return ResponseCollectionError<UserDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<UserDto>>(queryResult.Result));
+                return ResponseCollection(_mapper.Map<List<UserDto>>(queryResult.Result), queryResult.TotalCount);
             }
             catch (Exception ex)
             {

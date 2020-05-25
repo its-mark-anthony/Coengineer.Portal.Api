@@ -34,7 +34,7 @@ namespace Coengineer.Portal.Administration
                     return ResponseCollectionError<ApproverDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<ApproverDto>>(queryResult.Result));
+                return ResponseCollection(_mapper.Map<List<ApproverDto>>(queryResult.Result), queryResult.TotalCount);
             }
             catch (Exception ex)
             {

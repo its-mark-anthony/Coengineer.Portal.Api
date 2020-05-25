@@ -9,10 +9,15 @@ namespace Coengineer.Portal.Timesheet.Api
         public ApiMappingProfile()
         {
             CreateMap<DataLayer.Timesheet, DataLayer.Timesheet>(MemberList.Destination).ReverseMap();
-            CreateMap<DataLayer.Timesheet, TimesheetDetailsDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Timesheet, TimesheetDto>(MemberList.Destination).ReverseMap();
 
-            CreateMap<TimesheetProcessEntryDto, DataLayer.Timesheet>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetSaveDto, DataLayer.Timesheet>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetDailySaveDto, TimesheetDaily>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetEntrySaveDto, TimesheetEntry>(MemberList.Destination).ReverseMap();
+
+            CreateMap<DataLayer.Timesheet, TimesheetDetailsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetDaily, TimesheetDailyDetailsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetEntry, TimesheetEntryDetailsDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<TimesheetDaily, TimesheetDaily>(MemberList.Destination).ReverseMap();
             CreateMap<TimesheetDaily, TimesheetDailyDto>(MemberList.Destination).ReverseMap();

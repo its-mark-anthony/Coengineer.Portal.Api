@@ -124,7 +124,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to retrieve record from /{0}/dateFrom={1}&amp;dateTo={2} microservice.
+        ///   Looks up a localized string similar to Unable to retrieve record from /timesheet/week-range/{0} microservice.
         /// </summary>
         public static string RetrieveByRangeError {
             get {

@@ -7,6 +7,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class Timesheet : DbEntityBase
     {
+        public Guid ReferenceId { get; set; }
+
         public int Status { get; set; }
 
         public Guid UserId { get; set; }

@@ -70,10 +70,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("name")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("ProgramId")
-                        .HasColumnName("program_id")
-                        .HasColumnType("uuid");
-
                     b.Property<Guid>("ProjectManagerId")
                         .HasColumnName("project_manager_id")
                         .HasColumnType("uuid");

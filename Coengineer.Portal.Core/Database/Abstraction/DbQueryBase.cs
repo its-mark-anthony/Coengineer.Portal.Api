@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Core
             try
             {
                 var resultQuery = await PerformQueryAsync();
-                return DbResult<TEntity>.Success(resultQuery, 1);
+                return DbResult<TEntity>.Success(resultQuery);
             }
             catch (DatabaseAccessException exception)
             {

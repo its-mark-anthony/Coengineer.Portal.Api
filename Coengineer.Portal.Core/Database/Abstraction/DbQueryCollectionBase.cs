@@ -9,12 +9,14 @@ namespace Coengineer.Portal.Core
     public abstract class DbQueryCollectionBase<TEntity>
         where TEntity : class, new()
     {
+        protected int TotalCount { get; set; } = 0;
+
         public virtual async Task<DbResult<IEnumerable<TEntity>>> ExecuteQueryAsync()
         {
             try
             {
                 var resultQuery = await PerformQueryAsync();
-                return DbResult<IEnumerable<TEntity>>.Success(resultQuery.ToList(), null);
+                return DbResult<IEnumerable<TEntity>>.Success(resultQuery.ToList(), TotalCount);
             }
             catch (DatabaseAccessException exception)
             {

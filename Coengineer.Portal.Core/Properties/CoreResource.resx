@@ -139,7 +139,7 @@
     <value>Unable to retrieve record from /{0}/{1} microservice</value>
   </data>
   <data name="RetrieveByRangeError" xml:space="preserve">
-    <value>Unable to retrieve record from /{0}/dateFrom={1}&amp;dateTo={2} microservice</value>
+    <value>Unable to retrieve record from /timesheet/week-range/{0} microservice</value>
   </data>
   <data name="SaveEntityError" xml:space="preserve">
     <value>Unable to save record from /{0}/save microservice</value>

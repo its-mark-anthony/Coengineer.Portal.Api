@@ -33,14 +33,37 @@ namespace Coengineer.Portal.Core
 
             var pattern = LocalDateTimePattern.CreateWithInvariantCulture(ApiConstants.DefaultMainDateFormat);
             var parseResult = pattern.Parse(input);
-            if (!parseResult.Success)
-            {
-                pattern = LocalDateTimePattern.CreateWithInvariantCulture(ApiConstants.DefaultSubDateFormat);
-                parseResult = pattern.Parse(input);
-            }
-            var localDateTime = parseResult.GetValueOrThrow();
+            if (parseResult.Success)
+                return parseResult.GetValueOrThrow();
 
-            return localDateTime;
+            pattern = LocalDateTimePattern.CreateWithInvariantCulture(ApiConstants.DefaultSubDateFormat);
+            parseResult = pattern.Parse(input);
+            if (parseResult.Success)
+                return parseResult.GetValueOrThrow();
+
+            pattern = LocalDateTimePattern.CreateWithInvariantCulture(ApiConstants.DefaultDateNoTimeFormat);
+            parseResult = pattern.Parse(input);
+
+            return parseResult.GetValueOrThrow();
+        }
+
+        public static decimal Difference(this LocalTime time1, LocalTime time2)
+        {
+            var lowerTime = time1;
+            var higherTime = time2;
+
+            if (time2 < time1)
+            {
+                lowerTime = time2;
+                higherTime = time1;
+            }
+
+            var timeDiff = higherTime - lowerTime;
+            var hours = (decimal)timeDiff.Hours;
+            var minutes = (decimal)timeDiff.Minutes;
+            var seconds = (decimal)timeDiff.Seconds;
+
+            return (hours + (minutes / 60) + (seconds / 3600));
         }
     }
 }
