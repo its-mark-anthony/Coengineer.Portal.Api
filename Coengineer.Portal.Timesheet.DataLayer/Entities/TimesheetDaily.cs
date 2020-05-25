@@ -7,6 +7,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class TimesheetDaily : DbEntityBase
     {
+        public Guid ReferenceId { get; set; }
+
         public Guid TimesheetId { get; set; }
 
         public LocalDateTime DateEntry { get; set; }

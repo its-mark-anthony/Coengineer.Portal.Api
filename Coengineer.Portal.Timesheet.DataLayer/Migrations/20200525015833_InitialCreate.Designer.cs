@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
 {
     [DbContext(typeof(TimesheetsDbContext))]
-    [Migration("20200505031725_InitialCreate")]
+    [Migration("20200525015833_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -51,6 +51,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     b.Property<DateTime>("DateTo")
                         .HasColumnName("date_to")
                         .HasColumnType("timestamp without time zone");
+
+                    b.Property<Guid>("ReferenceId")
+                        .HasColumnName("reference_id")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("Status")
                         .HasColumnName("status")
@@ -161,6 +165,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                         .HasColumnName("date_entry")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<Guid>("ReferenceId")
+                        .HasColumnName("reference_id")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("TimesheetId")
                         .HasColumnName("timesheet_id")
                         .HasColumnType("uuid");
@@ -207,6 +215,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
 
                     b.Property<Guid?>("CreatorId")
                         .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ReferenceId")
+                        .HasColumnName("reference_id")
                         .HasColumnType("uuid");
 
                     b.Property<Guid>("TaskId")

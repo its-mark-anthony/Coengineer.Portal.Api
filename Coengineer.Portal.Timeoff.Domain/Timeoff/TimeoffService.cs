@@ -57,7 +57,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseCollectionError<TimeoffDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<TimeoffDto>>(queryResult.Result));
+                return ResponseCollection(_mapper.Map<List<TimeoffDto>>(queryResult.Result), queryResult.TotalCount);
             }
             catch (Exception ex)
             {

@@ -39,6 +39,8 @@
 
         public const string DefaultSubDateFormat = "yyyy-MM-ddTHH:mm:ss'Z'";
 
+        public const string DefaultDateNoTimeFormat = "yyyy-MM-dd";
+
         #region DB Search Setup
 
         public const int DefaultPageIndex = 1;

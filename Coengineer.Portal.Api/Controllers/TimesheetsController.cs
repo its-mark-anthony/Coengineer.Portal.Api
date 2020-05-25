@@ -40,9 +40,16 @@ namespace Coengineer.Portal.Api.Controllers
             return Ok(response);
         }
 
+        [HttpGet]
+        [Route("week-range/{date}")]
+        public async Task<IActionResult> GetWeekRange(string date)
+        {
+            var timesheets = await _timesheetService.GetTimesheetByDate(date);
+            return Ok(timesheets);
+        }
 
         [HttpPost]
-        public async Task<IActionResult> SaveAsync([FromBody] TimesheetProcessEntryDto dto)
+        public async Task<IActionResult> SaveAsync([FromBody] TimesheetSaveDto dto)
         {
             var response = await _timesheetService.SaveTimesheetAsync(dto);
             return Ok(response);

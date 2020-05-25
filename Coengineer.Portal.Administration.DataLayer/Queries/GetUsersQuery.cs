@@ -18,12 +18,15 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected async override Task<IQueryable<User>> PerformQueryAsync()
         {
-            return await Task.Run(() =>
-                _context.Users.AsQueryable()
-                    .ApplyFiltering(_request.FilterQuery)
+            return await Task.Run(() => {
+                var query = _context.Users.AsQueryable()
+                    .ApplyFiltering(_request.FilterQuery);
+                TotalCount = query.Count();
+
+                return query
                     .ApplyPaging(_request.Paging)
-                    .AsNoTracking()
-            );
+                    .AsNoTracking();
+            });
         }
     }
 }

@@ -23,7 +23,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     end_date = table.Column<DateTime>(nullable: false),
                     status = table.Column<int>(nullable: false),
                     company_id = table.Column<Guid>(nullable: false),
-                    program_id = table.Column<Guid>(nullable: false),
                     billing_type = table.Column<int>(nullable: false),
                     billing_rate = table.Column<int>(nullable: false),
                     time_expense = table.Column<int>(nullable: false),

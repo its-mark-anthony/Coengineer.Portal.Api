@@ -18,12 +18,15 @@ namespace Coengineer.Portal.Timeoff.DataLayer
 
         protected override async Task<IQueryable<TimeoffApprovalHistory>> PerformQueryAsync()
         {
-            return await Task.Run(() =>
-                _context.TimeoffApprovalHistories
-                    .ApplyFiltering(_request.FilterQuery)
+            return await Task.Run(() => {
+                var query = _context.TimeoffApprovalHistories
+                    .ApplyFiltering(_request.FilterQuery);
+                TotalCount = query.Count();
+
+                return query
                     .ApplyPaging(_request.Paging)
-                    .AsNoTracking()
-            );
+                    .AsNoTracking();
+            });
         }
     }
 }
