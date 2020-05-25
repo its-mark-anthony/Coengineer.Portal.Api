@@ -57,7 +57,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseCollectionError<TimeoffApprovalHistoryDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<TimeoffApprovalHistoryDto>>(queryResult.Result));
+                return ResponseCollection(_mapper.Map<List<TimeoffApprovalHistoryDto>>(queryResult.Result), queryResult.TotalCount);
             }
             catch (Exception ex)
             {

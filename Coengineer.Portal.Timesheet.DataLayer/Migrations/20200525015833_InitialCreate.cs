@@ -18,6 +18,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     updated_on = table.Column<DateTime>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
+                    reference_id = table.Column<Guid>(nullable: false),
                     status = table.Column<int>(nullable: false),
                     user_id = table.Column<Guid>(nullable: false),
                     approval_sequence_number = table.Column<int>(nullable: false),
@@ -68,6 +69,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     updated_on = table.Column<DateTime>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
+                    reference_id = table.Column<Guid>(nullable: false),
                     timesheet_id = table.Column<Guid>(nullable: false),
                     date_entry = table.Column<DateTime>(nullable: false)
                 },
@@ -93,6 +95,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     updated_on = table.Column<DateTime>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
+                    reference_id = table.Column<Guid>(nullable: false),
                     timesheet_daily_id = table.Column<Guid>(nullable: false),
                     time_in = table.Column<string>(nullable: false),
                     time_out = table.Column<string>(nullable: false),

@@ -9,10 +9,11 @@ namespace Coengineer.Portal.Core
         {
         }
 
-        public ServiceCollectionResponse(ResponseStatusCode statusCode, List<TEntity> data)
+        public ServiceCollectionResponse(ResponseStatusCode statusCode, List<TEntity> data, int totalCount)
         {
             StatusCode = statusCode;
             Data = data;
+            TotalCount = totalCount;
         }
 
         public ServiceCollectionResponse(ResponseStatusCode statusCode, params ErrorBase[] errors)
@@ -21,7 +22,7 @@ namespace Coengineer.Portal.Core
             Errors.AddRange(errors);
         }
 
-        public ServiceCollectionResponse(List<TEntity> data) : this(ResponseStatusCode.Ok, data)
+        public ServiceCollectionResponse(List<TEntity> data, int totalCount) : this(ResponseStatusCode.Ok, data, totalCount)
         {
         }
 
@@ -31,7 +32,7 @@ namespace Coengineer.Portal.Core
 
         public List<TEntity> Data { get; set; } = new List<TEntity>();
 
-        public long TotalCount { get; set; } = 0;
+        public int TotalCount { get; set; } = 0;
 
         public TEntity this[int index] => Data[index];
     }

@@ -7,6 +7,8 @@ namespace Coengineer.Portal.Models
     {
         public Guid TimesheetDailyId { get; set; }
 
+        public Guid ReferenceId { get; set; }
+
         public LocalTime TimeIn { get; set; }
 
         public LocalTime TimeOut { get; set; }

@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Core
         {
             var recordCount = typeof(TResult).IsArray ?
                 (result as List<TResult>).Count :
-                result.Equals(null) ? 0 : 1;
+                result == null ? 0 : 1;
 
             return new DbResult<TResult>()
             {

@@ -59,7 +59,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseCollectionError<TimesheetDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<TimesheetDto>>(queryResult.Result));
+                return ResponseCollection(_mapper.Map<List<TimesheetDto>>(queryResult.Result), queryResult.TotalCount);
             }
             catch (Exception ex)
             {
@@ -68,25 +68,43 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(string date)
+        {
+            try
+            {
+                var localDateTime = date.ToLocalDateTime();
+                var request = new GetTimesheetsByDateQuery(localDateTime, _context);
+                var result = await request.ExecuteQueryAsync();
+                if (result.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
 
+                return ResponseEntity(_mapper.Map<TimesheetDetailsDto>(result.Result));
+            }
+            catch(Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TimesheetDetailsDto>(error);
+            }
+        }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetProcessEntryDto dto)
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto dto)
         {
             try
             {
                 var responseId = Guid.Empty;
 
-                if (dto.Id != Guid.Empty)
+                var payload = await MapTimesheetEntryToTimesheet(dto);
+                if (payload == null)
                 {
-                    var queryRequest = new GetTimesheetQuery(_context, dto.Id);
-                    var queryResult = await queryRequest.ExecuteQueryAsync();
-                    if (queryResult.Failed)
-                    {
-                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                        return ResponseEntityError<TimesheetDetailsDto>(error);
-                    }
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
 
-                    var payload = MapTimesheetEntryToTimesheet(dto);
+                if (payload.Id != Guid.Empty)
+                {
                     var updateRequest = new UpdateTimesheetCommand(payload, _context);
                     var updateResult = await updateRequest.ExecuteAsync();
                     if (updateResult.Failed)
@@ -98,7 +116,6 @@ namespace Coengineer.Portal.Timesheet.Domain
                 }
                 else
                 {
-                    var payload = MapTimesheetEntryToTimesheet(dto);
                     var createRequest = new CreateTimesheetCommand(_context, payload);
                     var createResult = await createRequest.ExecuteAsync();
 
@@ -215,17 +232,86 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        private DataLayer.Timesheet MapTimesheetEntryToTimesheet(TimesheetProcessEntryDto entry)
+        private async Task<DataLayer.Timesheet> MapTimesheetEntryToTimesheet(TimesheetSaveDto entry)
         {
-            var timesheetDto = new DataLayer.Timesheet();
+            var timesheet = new DataLayer.Timesheet();
+            var timesheetDailiesForDeletion = new List<TimesheetDaily>();
+            var timesheetEntriesForDeletion = new List<TimesheetEntry>();
 
-            _mapper.Map(entry, timesheetDto);
-            timesheetDto.ApprovalSequenceNumber = 0;
-            timesheetDto.Status = (int)ApprovalStatus.NotSubmitted;
-            timesheetDto.DateFrom = timesheetDto.TimesheetDailies.OrderBy(a => a.DateEntry).Select(a => a.DateEntry).FirstOrDefault();
-            timesheetDto.DateTo = timesheetDto.TimesheetDailies.OrderByDescending(a => a.DateEntry).Select(a => a.DateEntry).FirstOrDefault();
+            var query = new GetTimesheetByReferenceId(entry.ReferenceId, _context);
+            var result = await query.ExecuteQueryAsync();
+            if (result.Failed)
+                return null;
 
-            return timesheetDto;
+            _mapper.Map(entry, timesheet);
+            timesheet.ApprovalSequenceNumber = 0;
+            timesheet.Status = (int)ApprovalStatus.NotSubmitted;
+            timesheet.DateFrom = timesheet.TimesheetDailies.OrderBy(a => a.DateEntry).Select(a => a.DateEntry).FirstOrDefault();
+            timesheet.DateTo = timesheet.TimesheetDailies.OrderByDescending(a => a.DateEntry).Select(a => a.DateEntry).FirstOrDefault();
+
+            if (result.Result == null)
+            {
+                timesheet.Id = Guid.Empty;
+                timesheet.TimesheetDailies = timesheet.TimesheetDailies.Select(daily => {
+                    daily.Id = Guid.Empty;
+                    daily.TimesheetEntries = daily.TimesheetEntries.Select(entry => {
+                        entry.Id = Guid.Empty;
+                        return entry;
+                    }).ToList();
+                    return daily;
+                }).ToList();
+            }
+            else
+            {
+                timesheet.Id = result.Result.Id;
+                timesheet.TimesheetDailies = timesheet.TimesheetDailies.Select(daily =>
+                {
+                    var referedDaily = result.Result.TimesheetDailies.FirstOrDefault(dbDaily => dbDaily.ReferenceId.Equals(daily.ReferenceId));
+                    if (referedDaily == null)
+                    {
+                        daily.Id = Guid.Empty;
+                        daily.TimesheetEntries = daily.TimesheetEntries.Select(entry => {
+                            entry.Id = Guid.Empty;
+                            return entry;
+                        }).ToList();
+                    }
+                    else
+                    {
+                        daily.Id = referedDaily.Id;
+                        daily.TimesheetEntries = daily.TimesheetEntries.Select(entry =>
+                        {
+                            var referedEntry = referedDaily.TimesheetEntries.FirstOrDefault(dbEntry => dbEntry.ReferenceId.Equals(entry.ReferenceId));
+                            entry.Id = (referedEntry == null) ? Guid.Empty : referedEntry.Id;
+
+                            return entry;
+                        }).ToList();
+
+                        timesheetEntriesForDeletion.AddRange(referedDaily.TimesheetEntries.Where(entry1 => !daily.TimesheetEntries.Any(entry2 => entry2.ReferenceId == entry1.ReferenceId)));
+                    }
+
+                    return daily;
+                }).ToList();
+
+                timesheetDailiesForDeletion.AddRange(result.Result.TimesheetDailies.Where(daily1 => !timesheet.TimesheetDailies.Any(daily2 => daily2.ReferenceId == daily1.ReferenceId)));
+
+                if (timesheetDailiesForDeletion.Count() > 0)
+                {
+                    var dailyDeletionQuery = new DeleteTimesheetDailiesCommand(timesheetDailiesForDeletion, _context);
+                    var dailyDeletionResult = await dailyDeletionQuery.ExecuteAsync();
+                    if (dailyDeletionResult.Failed)
+                        return null;
+                }
+
+                if (timesheetEntriesForDeletion.Count() > 0)
+                {
+                    var entryDeletionQuery = new DeleteTimesheetEntriesCommand(timesheetEntriesForDeletion, _context);
+                    var entryDeletionResult = await entryDeletionQuery.ExecuteAsync();
+                    if (entryDeletionResult.Failed)
+                        return null;
+                }
+            }
+
+            return timesheet;
         }
     }
 }

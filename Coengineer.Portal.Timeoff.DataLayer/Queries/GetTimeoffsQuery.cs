@@ -19,12 +19,16 @@ namespace Coengineer.Portal.Timeoff.DataLayer
         protected override async Task<IQueryable<Timeoff>> PerformQueryAsync()
         {
             return await Task.Run(() =>
-                _context.Timeoffs
+            {
+                var query = _context.Timeoffs
                     .AsNoTracking()
-                    .ApplyFiltering(_request.FilterQuery)
-                    .ApplyPaging(_request.Paging)
-                    .Include(timeoff => timeoff.TimeoffApprovalHistories)
-            );
+                    .ApplyFiltering(_request.FilterQuery);
+
+                TotalCount = query.Count();
+
+                return query.ApplyPaging(_request.Paging)
+                    .Include(timeoff => timeoff.TimeoffApprovalHistories);
+            });
         }
     }
 }
