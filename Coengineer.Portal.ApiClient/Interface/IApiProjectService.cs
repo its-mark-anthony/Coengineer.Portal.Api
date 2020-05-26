@@ -16,5 +16,7 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceEntityResponse<ProjectDto>> UpdateProjectAsync(Guid id, ProjectUpdateDto dto);
 
         Task<ServiceEntityResponse<ProjectDto>> DeleteProjectAsync(Guid id);
+
+        Task<ServiceCollectionResponse<TaskSimpleDto>> GetTasksByIdsAsync(IdListDto ids);
     }
 }

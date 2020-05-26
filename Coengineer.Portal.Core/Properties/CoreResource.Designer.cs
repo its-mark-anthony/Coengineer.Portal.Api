@@ -124,6 +124,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to retrieve any record from /{0}/get-by-ids microservice.
+        /// </summary>
+        public static string RetrieveByIdsError {
+            get {
+                return ResourceManager.GetString("RetrieveByIdsError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to retrieve record from /timesheet/week-range/{0} microservice.
         /// </summary>
         public static string RetrieveByRangeError {

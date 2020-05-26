@@ -15,5 +15,7 @@ namespace Coengineer.Portal.Models
                 return (hours + (minutes / 60) + (seconds / 3600));
             }
         }
+
+        public TaskSimpleDto Task { get; set; }
     }
 }

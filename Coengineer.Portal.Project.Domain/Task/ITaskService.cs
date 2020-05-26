@@ -9,6 +9,8 @@ namespace Coengineer.Portal.Project.Domain
     {
         Task<ServiceCollectionResponse<TaskDto>> GetTasksAsync(DbRequest request);
 
+        Task<ServiceCollectionResponse<TaskSimpleDto>> GetTasksByIdListAsync(IdListDto ids);
+
         Task<ServiceEntityResponse<TaskDetailsDto>> GetTaskAsync(Guid id);
 
         Task<ServiceEntityResponse<TaskDto>> CreateTaskAsync(TaskCreateDto createEntity);
