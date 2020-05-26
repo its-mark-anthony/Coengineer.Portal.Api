@@ -41,6 +41,14 @@ namespace Coengineer.Portal.Project.Api.Controllers
         }
 
         [HttpPost]
+        [Route("get-by-ids")]
+        public async Task<IActionResult> GetByIdListAsync([FromBody] IdListDto ids)
+        {
+            var tasks = await _taskService.GetTasksByIdListAsync(ids);
+            return Ok(tasks);
+        }
+
+        [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] TaskCreateDto createEntity)
         {
             var createdEntity = await _taskService.CreateTaskAsync(createEntity);

@@ -66,6 +66,27 @@ namespace Coengineer.Portal.Project.Domain
             }
         }
 
+        public async Task<ServiceCollectionResponse<TaskSimpleDto>> GetTasksByIdListAsync(IdListDto ids)
+        {
+            try
+            {
+                var queryRequest = new GetTasksByIdListQuery(ids.IdList, _context);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    return ResponseCollectionError<TaskSimpleDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<TaskSimpleDto>>(queryResult.Result), queryResult.TotalCount);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<TaskSimpleDto>(error);
+            }
+        }
+
         public async Task<ServiceEntityResponse<TaskDto>> CreateTaskAsync(TaskCreateDto createEntity)
         {
             try

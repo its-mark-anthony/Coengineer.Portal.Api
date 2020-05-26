@@ -138,6 +138,9 @@
   <data name="RetrieveByIdError" xml:space="preserve">
     <value>Unable to retrieve record from /{0}/{1} microservice</value>
   </data>
+  <data name="RetrieveByIdsError" xml:space="preserve">
+    <value>Unable to retrieve any record from /{0}/get-by-ids microservice</value>
+  </data>
   <data name="RetrieveByRangeError" xml:space="preserve">
     <value>Unable to retrieve record from /timesheet/week-range/{0} microservice</value>
   </data>

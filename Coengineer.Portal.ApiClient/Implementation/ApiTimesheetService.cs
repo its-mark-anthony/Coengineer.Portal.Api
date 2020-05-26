@@ -1,9 +1,13 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
@@ -11,26 +15,31 @@ namespace Coengineer.Portal.ApiClient
     public class ApiTimesheetService : ApiClientBase, IApiTimesheetService
     {
         private readonly ILogger<ApiTimesheetService> _logger;
+        private readonly IApiProjectService _projectService;
 
         public ApiTimesheetService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
-            ILogger<ApiTimesheetService> logger) :
+            ILogger<ApiTimesheetService> logger,
+            IApiProjectService projectService) :
           base(httpClient, httpClientOptions, apiConfig.TimesheetUrl)
         {
             _logger = logger;
+            _projectService = projectService;
         }
 
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAsync(Guid id)
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/timesheets/{id}");
-                if (!apiResponse.IsSuccessStatusCode)
+                var apiTimesheetResponse = await ApiHttpClient.GetAsync($"/timesheets/{id}");
+                if (!apiTimesheetResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
 
-                return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+                var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiTimesheetResponse.Content);
+
+                return await MapTaskToTimesheetDailiesAsync(timesheetResponse);
             }
             catch (Exception exception)
             {
@@ -47,7 +56,9 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, date));
 
-                return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+                var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+
+                return await MapTaskToTimesheetDailiesAsync(timesheetResponse);
             }
             catch(Exception exception)
             {
@@ -125,6 +136,28 @@ namespace Coengineer.Portal.ApiClient
                 _logger.LogError(errorMessage);
                 return MapApiErrorEntityResponse<TimesheetDetailsDto>(errorMessage);
             }
+        }
+
+        private async Task<ServiceEntityResponse<TimesheetDetailsDto>> MapTaskToTimesheetDailiesAsync(ServiceEntityResponse<TimesheetDetailsDto> timesheetResponse)
+        {
+            var tasksIds = (timesheetResponse.Data != null && timesheetResponse.Data.TimesheetDailies != null) ?
+                                        timesheetResponse.Data.TimesheetDailies.Select(daily => daily.TimesheetEntries.Select(entry => entry.TaskId)).SelectMany(a => a).Distinct() : new List<Guid>();
+            if (tasksIds.Count() == 0)
+                return timesheetResponse;
+
+            var taskResponse = await _projectService.GetTasksByIdsAsync(new IdListDto() { IdList = tasksIds });
+            timesheetResponse.Data.TimesheetDailies = timesheetResponse.Data.TimesheetDailies.Select(daily =>
+            {
+                daily.TimesheetEntries = daily.TimesheetEntries.Select(entry =>
+                {
+                    entry.Task = taskResponse.Data.FirstOrDefault(task => task.Id == entry.TaskId);
+                    return entry;
+                });
+
+                return daily;
+            });
+
+            return timesheetResponse;
         }
     }
 }
