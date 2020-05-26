@@ -107,5 +107,22 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<ProjectDto>(exception.Message);
             }
         }
+
+        public async Task<ServiceCollectionResponse<TaskSimpleDto>> GetTasksByIdsAsync(IdListDto ids)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.PostAsync($"/tasks/get-by-ids", MapHttpContent(ids));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdsError, "tasks", ids));
+
+                return await MapApiCollectionResponseAsync<TaskSimpleDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<TaskSimpleDto>(exception.Message);
+            }
+        }
     }
 }
