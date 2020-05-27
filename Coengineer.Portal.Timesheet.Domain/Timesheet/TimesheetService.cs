@@ -163,7 +163,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     ApproverId = null,
                     Comment = string.Empty,
                     TimesheetId = id,
-                    Status = ApprovalStatus.WaitingForApproval,
+                    Status = ApprovalStatus.Submitted,
                     ApprovedOn = DateTime.UtcNow.ToLocalDateTime()
                 };
 
