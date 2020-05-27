@@ -55,6 +55,14 @@ namespace Coengineer.Portal.Api.Controllers
             return Ok(response);
         }
 
+        [HttpPost]
+        [Route("cancel/{id}")]
+        public async Task<IActionResult> CancelAsync(Guid id)
+        {
+            var response = await _apiTimeoffService.CancelTimeoffAsync(id);
+            return Ok(response);
+        }
+
         [HttpDelete]
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)

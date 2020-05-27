@@ -91,6 +91,23 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<ServiceEntityResponse<TimeoffDto>> CancelTimeoffAsync(Guid id)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient.PostAsync($"/timeoffs/cancel/{ id }", null);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, "timeoffs/cancel", id));
+
+                return await MapApiEntityResponseAsync<TimeoffDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<TimeoffDto>(exception.Message);
+            }
+        }
+
         public async Task<ServiceEntityResponse<TimeoffDto>> DeleteTimeoffAsync(Guid id)
         {
             try

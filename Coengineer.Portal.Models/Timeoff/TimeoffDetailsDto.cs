@@ -4,8 +4,21 @@ namespace Coengineer.Portal.Models
 {
     public class TimeoffDetailsDto : TimeoffDto
     {
-        public int Duration { get; }
+        public decimal Duration
+        { 
+            get
+            {
+                var dateDiff = DateTo - DateFrom;
+                var days = (decimal)dateDiff.Days;
 
-        public IEnumerable<TimeoffApprovalHistoryDto> TimesheetApprovalHistories { get; set; }
+                return Range == Shared.DayType.FullDay ?
+                    days : Range == Shared.DayType.HalfDay ?
+                        days / 2 : 0;
+            }
+        }
+
+        public int ApprovalSequenceNumber { get; set; }
+
+        public IEnumerable<TimeoffApprovalHistoryDto> TimeoffApprovalHistories { get; set; }
     }
 }

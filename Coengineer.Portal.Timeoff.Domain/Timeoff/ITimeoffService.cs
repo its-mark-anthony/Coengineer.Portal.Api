@@ -14,6 +14,8 @@ namespace Coengineer.Portal.Timeoff.Service
         Task<ServiceEntityResponse<TimeoffDto>> CreateTimeoffAsync(TimeoffCreateDto createEntity);
 
         Task<ServiceEntityResponse<TimeoffDto>> UpdateTimeoffAsync(Guid id, TimeoffUpdateDto updateEntity);
+        
+        Task<ServiceEntityResponse<TimeoffDto>> CancelTimeoffAsync(Guid id);
 
         Task<ServiceEntityResponse<TimeoffDto>> DeleteTimeoffAsync(Guid id);
     }
