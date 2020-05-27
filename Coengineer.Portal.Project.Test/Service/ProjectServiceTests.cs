@@ -63,7 +63,6 @@ namespace Coengineer.Portal.Project.Test
                 EndDate = new LocalDateTime(2022, 1, 1, 8, 0, 0, 0),
                 Status = ProjectStatus.InProgress,
                 CompanyId = Guid.NewGuid(),
-                ProgramId = Guid.NewGuid(),
                 BillingType = BillingType.NonBillable,
                 BillingRate = BillingRate.Hourly,
                 TimeExpense = TimeExpense.BillableAndNonBillable,

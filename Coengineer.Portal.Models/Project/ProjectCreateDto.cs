@@ -16,8 +16,6 @@ namespace Coengineer.Portal.Models
 
         public Guid CompanyId { get; set; }
 
-        public Guid ProgramId { get; set; }
-
         public BillingType BillingType { get; set; }
 
         public BillingRate BillingRate { get; set; }

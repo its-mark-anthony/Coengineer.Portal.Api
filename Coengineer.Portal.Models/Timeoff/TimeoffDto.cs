@@ -20,6 +20,5 @@ namespace Coengineer.Portal.Models
 
         public string Comment { get; set; }
 
-        public int ApprovalSequenceNumber { get; set; }
     }
 }

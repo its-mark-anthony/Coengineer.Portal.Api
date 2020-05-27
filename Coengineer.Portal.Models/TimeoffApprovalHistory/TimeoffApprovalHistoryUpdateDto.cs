@@ -1,4 +1,5 @@
 ﻿using System;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
@@ -9,7 +10,7 @@ namespace Coengineer.Portal.Models
 
         public Guid TimeoffId { get; set; }
 
-        public int Status { get; set; }
+        public ApprovalStatus Status { get; set; }
 
         public LocalDateTime ApprovedOn { get; set; }
 
