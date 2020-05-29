@@ -1,4 +1,7 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using System;
+using System.IO;
+using System.Reflection;
+using Coengineer.Portal.Shared;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi.Models;
 
@@ -6,19 +9,23 @@ namespace Coengineer.Portal.Api
 {
     public static class SwaggerConfiguration
     {
-        public static IServiceCollection ConfigureSwagger(this IServiceCollection services)
+        public static IServiceCollection ConfigureSwaggerDocumentation(this IServiceCollection services)
         {
             services.AddSwaggerGen(options =>
             {
-                options.SwaggerDoc("v1", new OpenApiInfo
+                options.SwaggerDoc(ApiConstants.DocumentVersion, new OpenApiInfo
                 {
-                    Title = "eShopOnContainers - Basket HTTP API",
-
-
-                    Version = "v1",
-                    Description = "The Basket Service HTTP API"
+                    Version = ApiConstants.DocumentVersion,
+                    Title = ApiConstants.DocumentTitle,
+                    Description = ApiConstants.DocumentDescription
                 });
-                options.DescribeAllParametersInCamelCase();
+
+                var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+                var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+                if (File.Exists(xmlPath))
+                {
+                    options.IncludeXmlComments(xmlPath);
+                }
             });
 
             return services;
