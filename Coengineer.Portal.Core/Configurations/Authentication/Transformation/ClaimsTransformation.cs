@@ -1,7 +1,6 @@
 ﻿using System.Security.Claims;
 using System.Security.Principal;
 using System.Threading.Tasks;
-using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authentication;
 
 namespace Coengineer.Portal.Core
@@ -10,9 +9,9 @@ namespace Coengineer.Portal.Core
     {
         private readonly IUserContext _userContext;
 
-        public ClaimsTransformation(IUserContext userContext)
+        public ClaimsTransformation()
         {
-            _userContext = userContext;
+            _userContext = UserContext.GetInstance();
         }
 
         public async Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal)
@@ -26,14 +25,7 @@ namespace Coengineer.Portal.Core
             try
             {
                 var identity = (ClaimsIdentity)principal.Identity;
-                var claims = identity.Claims;
-
-                // Map user context from claims
-                _userContext.UserAssignedId = identity.GetClaim(ApiConstants.ClaimUserId).Value;
-                _userContext.FirstName = identity.GetClaim(ApiConstants.ClaimGivenName).Value;
-                _userContext.LastName = identity.GetClaim(ApiConstants.ClaimSurname).Value;
-                _userContext.Email = identity.GetClaim(ApiConstants.ClaimEmail).Value;
-                _userContext.MobilePhone = identity.GetClaim(ApiConstants.ClaimMobilePhone).Value;
+                _userContext.UpdateUserByIdentity(identity);
                 await Task.Run(() => _userContext);
             }
             catch

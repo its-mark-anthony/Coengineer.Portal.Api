@@ -18,6 +18,7 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     updated_on = table.Column<DateTime>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
+                    authorize_company_id = table.Column<Guid>(nullable: false),
                     name = table.Column<string>(nullable: true),
                     start_date = table.Column<DateTime>(nullable: false),
                     end_date = table.Column<DateTime>(nullable: false),

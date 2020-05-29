@@ -27,9 +27,7 @@ namespace Coengineer.Portal.Administration.Api
                 var dbConnectionService = provider.GetRequiredService<IDbConfig>();
                 return new AdministrationDbContext(dbConnectionService);
             });
-
-            services.AddScoped<IDbMigration, AdministrationDbMigration>();
-            services.BuildServiceProvider().GetService<IDbMigration>().StartDbMigration();
+            services.BuildServiceProvider().GetService<AdministrationDbContext>().UpdateDatabaseMigration();
 
             return services;
         }

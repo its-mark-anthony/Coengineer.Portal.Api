@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
                     updated_on = table.Column<DateTime>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
-                    user_id = table.Column<Guid>(nullable: false),
+                    authorize_user_id = table.Column<Guid>(nullable: false),
                     status = table.Column<int>(nullable: false),
                     type = table.Column<int>(nullable: false),
                     range = table.Column<int>(nullable: false),

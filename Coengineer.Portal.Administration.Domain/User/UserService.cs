@@ -19,12 +19,11 @@ namespace Coengineer.Portal.Administration
 
         public UserService(
             AdministrationDbContext context, 
-            IMapper mapper,
-            IUserContext userContext)
+            IMapper mapper)
         {
             _context = context;
             _mapper = mapper;
-            _userContext = userContext;
+            _userContext = UserContext.GetInstance();
         }
 
         public async Task<ServiceCollectionResponse<UserDto>> GetAllUsersAsync(DbRequest request)
@@ -53,7 +52,7 @@ namespace Coengineer.Portal.Administration
         {
             try
             {
-                var queryRequest = new GetUserQuery(id, _context);
+                var queryRequest = new GetUserQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -142,7 +141,7 @@ namespace Coengineer.Portal.Administration
         {
             try
             {
-                var queryRequest = new GetUserQuery(id, _context);
+                var queryRequest = new GetUserQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
@@ -173,7 +172,7 @@ namespace Coengineer.Portal.Administration
         {
             try
             {
-                var queryRequest = new GetUserQuery(id, _context);
+                var queryRequest = new GetUserQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {

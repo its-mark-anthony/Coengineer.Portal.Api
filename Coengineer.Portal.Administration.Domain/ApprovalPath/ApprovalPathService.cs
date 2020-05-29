@@ -47,7 +47,7 @@ namespace Coengineer.Portal.Administration
         {
             try
             {
-                var queryRequest = new GetApprovalPathQuery(id, _context);
+                var queryRequest = new GetApprovalPathQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -92,7 +92,7 @@ namespace Coengineer.Portal.Administration
         {
             try
             {
-                var queryRequest = new GetApprovalPathQuery(id, _context);
+                var queryRequest = new GetApprovalPathQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
@@ -123,7 +123,7 @@ namespace Coengineer.Portal.Administration
         {
             try
             {
-                var queryRequest = new GetApprovalPathQuery(id, _context);
+                var queryRequest = new GetApprovalPathQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {

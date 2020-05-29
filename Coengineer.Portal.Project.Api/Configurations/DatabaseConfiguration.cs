@@ -27,9 +27,7 @@ namespace Coengineer.Portal.Project.Api
                 var dbConnectionService = provider.GetRequiredService<IDbConfig>();
                 return new ProjectDbContext(dbConnectionService);
             });
-
-            services.AddScoped<IDbMigration, ProjectDbMigration>();
-            services.BuildServiceProvider().GetService<IDbMigration>().StartDbMigration();
+            services.BuildServiceProvider().GetService<ProjectDbContext>().UpdateDatabaseMigration();
 
             return services;
         }

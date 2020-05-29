@@ -21,5 +21,22 @@ namespace Coengineer.Portal.Core
         {
             return claimIdentity.Claims.Where(entity => entity.Type == claimType);
         }
+
+        /// <summary>
+        /// Try to get the claim value
+        /// </summary>
+        /// <param name="claimIdentity">Claims identity instance</param>
+        /// <param name="claimType">Type of the claim which will be obtained</param>
+        /// <param name="claimValue">The value of claim to be obtained</param>
+        /// <returns>True when the obtainment was successfull, otherwise false</returns>
+        public static bool TryGetClaimValue(this ClaimsIdentity claimIdentity, string claimType, out string claimValue)
+        {
+            claimValue = null;
+            var claim = claimIdentity.GetClaim(claimType);
+            if (Equals(claim, null)) return false;
+
+            claimValue = claim.Value;
+            return true;
+        }
     }
 }

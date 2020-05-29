@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         private readonly Guid _payloadId;
         private readonly AdministrationDbContext _context;
 
-        public GetApprovalPathQuery(Guid payloadId, AdministrationDbContext context)
+        public GetApprovalPathQuery(AdministrationDbContext context, Guid payloadId)
         {
             _payloadId = payloadId;
             _context = context;

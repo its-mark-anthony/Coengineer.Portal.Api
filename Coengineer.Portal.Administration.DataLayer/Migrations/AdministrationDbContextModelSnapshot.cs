@@ -128,6 +128,14 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         .HasColumnName("id")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("AuthorizeCompanyId")
+                        .HasColumnName("authorize_company_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorizeUserId")
+                        .HasColumnName("authorize_user_id")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("CompanyId")
                         .HasColumnName("company_id")
                         .HasColumnType("uuid");
@@ -179,10 +187,6 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     b.Property<Guid?>("UpdaterId")
                         .HasColumnName("updater_id")
                         .HasColumnType("uuid");
-
-                    b.Property<string>("UserAssignedId")
-                        .HasColumnName("user_assigned_id")
-                        .HasColumnType("text");
 
                     b.HasKey("Id")
                         .HasName("pk_users");

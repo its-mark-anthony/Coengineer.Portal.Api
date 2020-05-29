@@ -5,8 +5,10 @@ using NodaTime;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
-    public class Project : DbEntityBase
+    public class Project : DbEntityBase, IDbEntityAuthorizeCompany
     {
+        public Guid AuthorizeCompanyId { get; set; }
+
         public string Name { get; set; }
 
         public LocalDateTime StartDate { get; set; }

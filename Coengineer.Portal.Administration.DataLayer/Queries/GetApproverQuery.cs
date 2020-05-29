@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         private readonly Guid _payloadId;
         private readonly AdministrationDbContext _context;
 
-        public GetApproverQuery(Guid payloadId, AdministrationDbContext context, bool includeRelated = true)
+        public GetApproverQuery(AdministrationDbContext context, Guid payloadId, bool includeRelated = true)
         {
             _payloadId = payloadId;
             _context = context;

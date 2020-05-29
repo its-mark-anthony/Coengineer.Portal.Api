@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Coengineer.Portal.Core;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
 namespace Coengineer.Portal.Timeoff.DataLayer
@@ -11,7 +12,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
             var connectionString = "Integrated Security=true;Pooling=true;";
 
             // Return the whole db context for configuration
-            DbContextOptionsBuilder<TimeoffDbContext> _opt = new DbContextOptionsBuilder<TimeoffDbContext>();
+            DbContextOptionsBuilder<DbContextBase> _opt = new DbContextOptionsBuilder<DbContextBase>();
             _opt.UseNpgsql(connectionString);
             return new TimeoffDbContext(_opt.Options);
         }

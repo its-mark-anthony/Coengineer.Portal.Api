@@ -1,6 +1,6 @@
-﻿using Coengineer.Portal.Shared;
-using System;
+﻿using System;
 using System.Threading.Tasks;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
@@ -12,7 +12,10 @@ namespace Coengineer.Portal.Core
             try
             {
                 var resultQuery = await PerformQueryAsync();
-                return DbResult<TEntity>.Success(resultQuery);
+                var authorizeUserQuery = PerformUserAuthorization(resultQuery);
+                var authorizeCompanyQuery = PerformCompanyAuthorization(authorizeUserQuery);
+
+                return DbResult<TEntity>.Success(authorizeCompanyQuery);
             }
             catch (DatabaseAccessException exception)
             {
@@ -25,5 +28,43 @@ namespace Coengineer.Portal.Core
         }
 
         protected abstract Task<TEntity> PerformQueryAsync();
+
+        /// <summary>
+        /// Performs User Authorization and filtering
+        /// </summary>
+        /// <param name="queryEntity">Entity to be checked</param>
+        /// <returns>Returns the entity data if it is by current user logged in</returns>
+        private TEntity PerformUserAuthorization(TEntity queryEntity)
+        {
+            if (Equals(queryEntity, null)) return queryEntity;
+
+            var authorizeUserType = queryEntity.GetType().GetInterface(nameof(IDbEntityAuthorizeUser));
+            if (Equals(authorizeUserType, null)) return queryEntity;
+
+            // Filter the entity by user information
+            var userContext = UserContext.GetInstance();
+            var isAuthorized = (queryEntity as IDbEntityAuthorizeUser).AuthorizeUserId == userContext.AuthorizeUserId;
+
+            return isAuthorized ? queryEntity : null;
+        }
+
+        /// <summary>
+        /// Performs Company Authorization and filtering
+        /// </summary>
+        /// <param name="queryEntity">Entity to be checked</param>
+        /// <returns>Returns the entity data if it is by current company logged in</returns>
+        private TEntity PerformCompanyAuthorization(TEntity queryEntity)
+        {
+            if (Equals(queryEntity, null)) return queryEntity;
+
+            var authorizeCompanyType = queryEntity.GetType().GetInterface(nameof(IDbEntityAuthorizeCompany));
+            if (Equals(authorizeCompanyType, null)) return queryEntity;
+
+            // Filter the entity by company information
+            var userContext = UserContext.GetInstance();
+            var isAuthorized = (queryEntity as IDbEntityAuthorizeCompany).AuthorizeCompanyId == userContext.AuthorizeCompanyId;
+
+            return isAuthorized ? queryEntity : null;
+        }
     }
 }
