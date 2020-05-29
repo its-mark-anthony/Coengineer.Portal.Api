@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         private readonly Guid _payloadId;
         private readonly AdministrationDbContext _context;
 
-        public GetUserQuery(Guid payloadId, AdministrationDbContext context)
+        public GetUserQuery(AdministrationDbContext context, Guid payloadId)
         {
             _payloadId = payloadId;
             _context = context;

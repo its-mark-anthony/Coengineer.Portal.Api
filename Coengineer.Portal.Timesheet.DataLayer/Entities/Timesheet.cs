@@ -5,13 +5,13 @@ using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
-    public class Timesheet : DbEntityBase
+    public class Timesheet : DbEntityBase, IDbEntityAuthorizeUser
     {
         public Guid ReferenceId { get; set; }
 
-        public int Status { get; set; }
+        public Guid AuthorizeUserId { get; set; }
 
-        public Guid UserId { get; set; }
+        public int Status { get; set; }
 
         public int ApprovalSequenceNumber { get; set; }
 

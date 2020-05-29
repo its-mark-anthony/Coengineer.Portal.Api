@@ -14,7 +14,6 @@ namespace Coengineer.Portal.Core
         {
             var authOptions = options();
 
-            services.AddScoped<IUserContext, UserContext>();
             services.AddScoped<IClaimsTransformation, ClaimsTransformation>();
 
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

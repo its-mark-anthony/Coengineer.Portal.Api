@@ -3,26 +3,24 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class AdministrationDbContext : DbContext
+    public class AdministrationDbContext : DbContextBase
     {
         public DbSet<User> Users { get; set; }
         public DbSet<Approver> Approvers { get; set; }
         public DbSet<ApprovalPath> ApprovalPaths { get; set; }
 
-        public AdministrationDbContext(DbContextOptions<AdministrationDbContext> options)
+        public AdministrationDbContext(DbContextOptions<DbContextBase> options)
             : base(options)
         {
         }
 
         public AdministrationDbContext(IDbConfig dbConfig)
-            : base(new DbContextOptionsBuilder<DbContext>().UseNpgsql(dbConfig.ConnectionString).Options)
+            : base(dbConfig)
         {
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder);
-
             modelBuilder.Entity<Approver>()
                 .HasOne(approver => approver.User)
                 .WithOne()
@@ -35,8 +33,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasForeignKey<ApprovalPath>(path => path.ApproverId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.ConfigureNodaTime();
-            modelBuilder.UseSnakeCase();
+            base.OnModelCreating(modelBuilder);
         }
     }
 }

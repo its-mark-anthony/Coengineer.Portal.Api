@@ -27,9 +27,7 @@ namespace Coengineer.Portal.Timesheet.Api
                 var dbConnectionService = provider.GetRequiredService<IDbConfig>();
                 return new TimesheetsDbContext(dbConnectionService);
             });
-
-            services.AddScoped<IDbMigration, TimesheetDbMigration>();
-            services.BuildServiceProvider().GetService<IDbMigration>().StartDbMigration();
+            services.BuildServiceProvider().GetService<TimesheetsDbContext>().UpdateDatabaseMigration();
 
             return services;
         }

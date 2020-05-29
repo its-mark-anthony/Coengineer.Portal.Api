@@ -15,7 +15,9 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string TimeZone { get; set; }
 
-        public string UserAssignedId { get; set; }
+        public Guid AuthorizeUserId { get; set; }
+
+        public Guid AuthorizeCompanyId { get; set; }
 
         public Guid CompanyId { get; set; }
 

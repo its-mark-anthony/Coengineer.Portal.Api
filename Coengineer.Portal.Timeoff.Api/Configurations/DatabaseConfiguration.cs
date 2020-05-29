@@ -27,9 +27,7 @@ namespace Coengineer.Portal.Timeoff.Api
                 var dbConnectionService = provider.GetRequiredService<IDbConfig>();
                 return new TimeoffDbContext(dbConnectionService);
             });
-
-            services.AddScoped<IDbMigration, TimeoffDbMigration>();
-            services.BuildServiceProvider().GetService<IDbMigration>().StartDbMigration();
+            services.BuildServiceProvider().GetService<TimeoffDbContext>().UpdateDatabaseMigration();
 
             return services;
         }

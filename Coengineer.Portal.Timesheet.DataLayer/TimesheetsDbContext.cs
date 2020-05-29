@@ -1,32 +1,27 @@
-﻿using System;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
-    public class TimesheetsDbContext : DbContext
+    public class TimesheetsDbContext : DbContextBase
     {
         public DbSet<Timesheet> Timesheets { get; set; }
         public DbSet<TimesheetDaily> TimesheetDailies { get; set; }
         public DbSet<TimesheetEntry> TimesheetEntries { get; set; }
         public DbSet<TimesheetApprovalHistory> TimesheetApprovalHistories { get; set; }
 
-        public TimesheetsDbContext(DbContextOptions<TimesheetsDbContext> options)
+        public TimesheetsDbContext(DbContextOptions<DbContextBase> options)
             : base(options)
         {
         }
 
         public TimesheetsDbContext(IDbConfig dbConfig)
-            : base(new DbContextOptionsBuilder<DbContext>().UseNpgsql(dbConfig.ConnectionString).Options)
+            : base(dbConfig)
         {
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            base.OnModelCreating(modelBuilder);
-
             modelBuilder.Entity<Timesheet>()
                 .HasMany(timesheet => timesheet.TimesheetDailies)
                 .WithOne()
@@ -45,8 +40,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .HasForeignKey(timesheetEntry => timesheetEntry.TimesheetDailyId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.ConfigureNodaTime();
-            modelBuilder.UseSnakeCase();
+            base.OnModelCreating(modelBuilder);
         }
     }
 }

@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.Project.DataLayer.Migrations
 {
     [DbContext(typeof(ProjectDbContext))]
-    [Migration("20200525015633_InitialCreate")]
+    [Migration("20200529000716_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -26,6 +26,10 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorizeCompanyId")
+                        .HasColumnName("authorize_company_id")
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("Billing")

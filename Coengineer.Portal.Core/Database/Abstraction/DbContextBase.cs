@@ -1,0 +1,134 @@
+﻿using System;
+using System.Diagnostics;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using NodaTime;
+
+namespace Coengineer.Portal.Core
+{
+    public class DbContextBase : DbContext
+    {
+
+        public DbContextBase(DbContextOptions<DbContextBase> options)
+            : base(options)
+        {
+        }
+
+        public DbContextBase(IDbConfig dbConfig)
+            : base(new DbContextOptionsBuilder<DbContext>().UseNpgsql(dbConfig.ConnectionString).Options)
+        {
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.ConfigureNodaTime();
+            modelBuilder.UseSnakeCase();
+            base.OnModelCreating(modelBuilder);
+        }
+
+        /// <summary>
+        /// Save changes async of all database entity
+        /// </summary>
+        /// <param name="cancellationToken">Cancellation token state</param>
+        /// <returns>Returns status of savechanges result</returns>
+        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            foreach (var entry in ChangeTracker.Entries())
+            {
+                var entity = (DbEntityBase)entry.Entity;
+                if (Equals(entity, null)) continue;
+
+                UpdateEntityBaseInfo(entity, entry.State);
+                UpdateEntityUserAuthority(entity);
+                UpdateEntityCompanyAuthority(entity);
+            }
+            return base.SaveChangesAsync(cancellationToken);
+        }
+
+        /// <summary>
+        /// Updates any pending migration to database
+        /// </summary>
+        public void UpdateDatabaseMigration()
+        {
+            try
+            {
+                if (Database.GetPendingMigrations().Any())
+                {
+                    Database.Migrate();
+                    Debug.WriteLine($"{GetType().Name} Successfully migrated the database.");
+                }
+                else
+                {
+                    Debug.WriteLine($"{GetType().Name} Database is up to date.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Updates the entity base information
+        /// </summary>
+        /// <typeparam name="TEntity">Type of the entity</typeparam>
+        /// <param name="entity">Target entity instance to be updated</param>
+        /// <param name="entityState">Entity state of saving</param>
+        private void UpdateEntityBaseInfo<TEntity>(TEntity entity, EntityState entityState)
+        {
+            if (Equals(entity, null)) return;
+
+            var dbConfigType= entity.GetType().GetInterface(nameof(IDbEntity));
+            if (Equals(dbConfigType, null)) return;
+
+            var userContext = UserContext.GetInstance();
+            var dbEntity = (entity as IDbEntity);
+            if (entityState == EntityState.Added)
+            {
+                dbEntity.CreatorId = userContext.AuthorizeUserId;
+                dbEntity.CreatedBy = userContext.FullName;
+                dbEntity.CreatedOn = LocalDateTime.FromDateTime(DateTime.UtcNow);
+            }
+            else if (entityState == EntityState.Modified)
+            {
+                dbEntity.UpdaterId = userContext.AuthorizeUserId;
+                dbEntity.UpdatedBy = userContext.FullName;
+                dbEntity.UpdatedOn = LocalDateTime.FromDateTime(DateTime.UtcNow);
+            }
+        }
+
+        /// <summary>
+        /// Updates the entity user authority
+        /// </summary>
+        /// <typeparam name="TEntity">Type of the entity</typeparam>
+        /// <param name="entity">Target entity to apply the User information</param>
+        private void UpdateEntityUserAuthority<TEntity>(TEntity entity)
+        {
+            if (Equals(entity, null)) return;
+
+            var authorizeUserType = entity.GetType().GetInterface(nameof(IDbEntityAuthorizeUser));
+            if (Equals(authorizeUserType, null)) return;
+
+            var userContext = UserContext.GetInstance();
+            (entity as IDbEntityAuthorizeUser).AuthorizeUserId = userContext.AuthorizeUserId;
+        }
+
+        /// <summary>
+        /// Updates the entity company authority
+        /// </summary>
+        /// <typeparam name="TEntity">Type of the entity</typeparam>
+        /// <param name="entity">Target entity to apply the Company information</param>
+        private void UpdateEntityCompanyAuthority<TEntity>(TEntity entity)
+        {
+            if (Equals(entity, null)) return;
+
+            var authorizeCompanyType = entity.GetType().GetInterface(nameof(IDbEntityAuthorizeCompany));
+            if (Equals(authorizeCompanyType, null)) return;
+
+            var userContext = UserContext.GetInstance();
+            (entity as IDbEntityAuthorizeCompany).AuthorizeCompanyId = userContext.AuthorizeCompanyId;
+        }
+    }
+}

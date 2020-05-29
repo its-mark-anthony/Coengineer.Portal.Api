@@ -18,18 +18,10 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected async override Task<IQueryable<Approver>> PerformQueryAsync()
         {
-            return await Task.Run(() => {
-                var query = _context.Approvers.AsQueryable()
-                    .ApplyFiltering(_request.FilterQuery);
-
-                TotalCount = query.Count();
-
-                return query
-                    .ApplyPaging(_request.Paging)
-                    .Include(approver => approver.User)
-                    .Include(approver => approver.ApprovalPath)
-                    .AsNoTracking();
-            });
+            var filterQueryResult = await FilterEntitiesAsync(_context, _request);
+            return filterQueryResult
+                .Include(approver => approver.User)
+                .Include(approver => approver.ApprovalPath);
         }
     }
 }

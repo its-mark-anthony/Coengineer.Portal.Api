@@ -1,7 +1,6 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -18,17 +17,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected async override Task<IQueryable<ApprovalPath>> PerformQueryAsync()
         {
-            return await Task.Run(() =>
-            {
-                var query = _context.ApprovalPaths.AsQueryable()
-                    .ApplyFiltering(_request.FilterQuery);
-
-                TotalCount = query.Count();
-
-                return query
-                    .ApplyPaging(_request.Paging)
-                    .AsNoTracking();
-            });
+            return await FilterEntitiesAsync(_context, _request);
         }
     }
 }

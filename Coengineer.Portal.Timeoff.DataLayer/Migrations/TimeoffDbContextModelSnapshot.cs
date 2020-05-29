@@ -30,6 +30,10 @@ namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
                         .HasColumnName("approval_sequence_number")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("AuthorizeUserId")
+                        .HasColumnName("authorize_user_id")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Comment")
                         .HasColumnName("comment")
                         .HasColumnType("text");
@@ -76,10 +80,6 @@ namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
 
                     b.Property<Guid?>("UpdaterId")
                         .HasColumnName("updater_id")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnName("user_id")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id")
