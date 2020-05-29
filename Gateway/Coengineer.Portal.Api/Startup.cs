@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.OpenApi.Models;
 
 namespace Coengineer.Portal.Api
 {
@@ -29,7 +30,7 @@ namespace Coengineer.Portal.Api
                     .ConfigureResponseCompression()
                     .ConfigureAuthentication()
                     .ConfigureApiClient()
-                    .ConfigureSwagger();
+                    .ConfigureSwaggerDocumentation();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -40,7 +41,15 @@ namespace Coengineer.Portal.Api
             {
                 app.UseDeveloperExceptionPage();
             }
-            
+
+            // Use swagger documentation
+            app.UseSwagger(action => action.RouteTemplate = "docs/{documentName}/swagger.json");
+            app.UseSwaggerUI(action =>
+            {
+                action.RoutePrefix = "docs";
+                action.SwaggerEndpoint($"/docs/{ApiConstants.DocumentVersion}/swagger.json", ApiConstants.DocumentVersion);
+            });
+
             app.UseRouting();
             app.UseCors(ApiConstants.CoengineerPolicyName);
 
