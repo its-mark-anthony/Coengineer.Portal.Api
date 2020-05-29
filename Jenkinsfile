@@ -38,11 +38,11 @@ def docker_already_logged_in = false;
 // Microservices Definitions with Path
 def getImageDefinitions() {
     return [
-        "portal-administration-api: ./Coengineer.Portal.Administration.Api",
-        "portal-timesheet-api: ./Coengineer.Portal.Timesheet.Api",
-        "portal-project-api: ./Coengineer.Portal.Project.Api",
-        "portal-timeoff-api: ./Coengineer.Portal.Timeoff.Api",
-        "portal-api: ./Coengineer.Portal.Api"
+        "portal-administration-api: ./Services/Coengineer.Portal.Administration.Api",
+        "portal-timesheet-api: ./Services/Coengineer.Portal.Timesheet.Api",
+        "portal-project-api: ./Services/Coengineer.Portal.Project.Api",
+        "portal-timeoff-api: ./Services/Coengineer.Portal.Timeoff.Api",
+        "portal-api: ./Gateway/Coengineer.Portal.Api"
     ];
 }
 def image_definitions = getImageDefinitions()
