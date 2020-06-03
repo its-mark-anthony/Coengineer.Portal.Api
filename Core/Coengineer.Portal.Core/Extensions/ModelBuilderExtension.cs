@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Core
 
             var localTimeValueConverter = new ValueConverter<LocalTime, string>(
                 localTime => localTime.ToString(ApiConstants.DefaultTimeFormat, null),
-                stringTime => NodatimeUtilities.ConvertStringToLocalTime(stringTime));
+                stringTime => NodatimeUtility.ConvertStringToLocalTime(stringTime));
 
             foreach (var entity in modelBuilder.Model.GetEntityTypes())
             {

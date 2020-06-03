@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Coengineer.Portal.Core.Properties;
-
-namespace Coengineer.Portal.Core
+﻿namespace Coengineer.Portal.Core
 {
     public class Resource
     {

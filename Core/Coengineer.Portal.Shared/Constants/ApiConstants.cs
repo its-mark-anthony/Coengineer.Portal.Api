@@ -39,12 +39,6 @@
         #endregion
 
         #region Date Formats
-        //public const string DefaultMainDateFormat = "yyyy-MM-ddTHH:mm:ss.fff'Z'";
-
-        //public const string DefaultSubDateFormat = "yyyy-MM-ddTHH:mm:ss'Z'";
-
-        //public const string DefaultDateNoTimeFormat = "yyyy-MM-dd";
-
         public const string DefaultDateTimeFormat = "yyyy-MM-ddTHH:mm:ssZ";
 
         public const string DefaultDateFormat = "yyyy-MM-dd";
@@ -82,6 +76,10 @@
         public const string DocumentTitle = "Coengineer Portal API 1.0";
 
         public const string DocumentDescription = "Documentation for Coengineer Portal API.";
+        #endregion
+
+        #region Message
+        public const string ErrorMessageSeparator = ";";
         #endregion
     }
 }

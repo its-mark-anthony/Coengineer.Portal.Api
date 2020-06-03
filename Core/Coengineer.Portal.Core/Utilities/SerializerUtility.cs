@@ -5,30 +5,23 @@ using NodaTime.Serialization.JsonNet;
 
 namespace Coengineer.Portal.Core
 {
-    public static class JsonSerializerExtension
+    public class SerializerUtility
     {
-        public static string SerializeEntity<TEntity>(this TEntity entity)
+        /// <summary>
+        /// Gets the JSON Serializer Settings
+        /// </summary>
+        /// <param name="existingSettings">Existing settings to be used or extend if provided</param>
+        public static JsonSerializerSettings GetJsonSerializerSettings(JsonSerializerSettings existingSettings = null)
         {
-            var settings = GetJsonSerializerSettings();
-            return JsonConvert.SerializeObject(entity, settings);
-        }
+            var settings = Equals(existingSettings, null) ?
+                new JsonSerializerSettings() : existingSettings;
 
-        public static TEntity DeserializeEntity<TEntity>(this string jsonString)
-        {
-            var settings = GetJsonSerializerSettings();
-            return JsonConvert.DeserializeObject<TEntity>(jsonString, settings);
-        }
-
-        static JsonSerializerSettings GetJsonSerializerSettings()
-        {
-            var settings = new JsonSerializerSettings();
             settings.ConfigureForNodaTime(DateTimeZoneProviders.Tzdb);
             settings.ContractResolver = new ObjectPropertyContractResolver();
             settings.DateTimeZoneHandling = DateTimeZoneHandling.Unspecified;
             settings.DateParseHandling = DateParseHandling.None;
             settings.DateFormatHandling = DateFormatHandling.IsoDateFormat;
             settings.DateFormatString = ApiConstants.DefaultDateTimeFormat;
-
             return settings;
         }
     }

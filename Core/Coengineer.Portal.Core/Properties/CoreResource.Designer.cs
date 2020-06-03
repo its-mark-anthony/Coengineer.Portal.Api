@@ -88,6 +88,24 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} field should be numeric..
+        /// </summary>
+        public static string PropertyNumericError {
+            get {
+                return ResourceManager.GetString("PropertyNumericError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} field is required..
+        /// </summary>
+        public static string PropertyRequiredError {
+            get {
+                return ResourceManager.GetString("PropertyRequiredError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to reopen record from /{0}/{1}/reopen microservice.
         /// </summary>
         public static string ReopenEntityError {

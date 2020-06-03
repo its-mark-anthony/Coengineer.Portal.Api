@@ -61,7 +61,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PostAsync($"/timeoffs", MapHttpContent(dto));
+                var apiResponse = await ApiHttpClient.PostAsync($"/timeoffs", SerializeRequestPayload(dto));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.CreateEntityError, "timeoffs"));
 
@@ -78,7 +78,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PutAsync($"/timeoffs/{ id }", MapHttpContent(dto));
+                var apiResponse = await ApiHttpClient.PutAsync($"/timeoffs/{ id }", SerializeRequestPayload(dto));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, "timeoffs", id));
 
