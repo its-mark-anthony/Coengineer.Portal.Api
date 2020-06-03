@@ -84,15 +84,21 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto dto)
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PostAsync($"/timesheets/save", MapHttpContent(dto));
+                ValidateProperties(payload);
+                var apiResponse = await ApiHttpClient.PostAsync($"/timesheets/save", SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.SaveEntityError, "timesheets"));
 
                 return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+            }
+            catch (UnprocessableEntityException exception)
+            {
+                _logger.LogError(exception.ErrorMessage);
+                return MapApiUnprocessableEntityResponse<TimesheetDetailsDto>(exception.ErrorMessage);
             }
             catch (Exception exception)
             {
@@ -141,7 +147,9 @@ namespace Coengineer.Portal.ApiClient
         private async Task<ServiceEntityResponse<TimesheetDetailsDto>> MapTaskToTimesheetDailiesAsync(ServiceEntityResponse<TimesheetDetailsDto> timesheetResponse)
         {
             var tasksIds = (timesheetResponse.Data != null && timesheetResponse.Data.TimesheetDailies != null) ?
-                                        timesheetResponse.Data.TimesheetDailies.Select(daily => daily.TimesheetEntries.Select(entry => entry.TaskId)).SelectMany(a => a).Distinct() : new List<Guid>();
+                            timesheetResponse.Data.TimesheetDailies.Select(daily => daily.TimesheetEntries.Select(entry => entry.TaskId))
+                            .SelectMany(a => a)
+                            .Distinct() : new List<Guid>();
             if (tasksIds.Count() == 0)
                 return timesheetResponse;
 

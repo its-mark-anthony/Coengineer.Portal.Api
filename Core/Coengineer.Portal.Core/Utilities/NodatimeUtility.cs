@@ -5,8 +5,12 @@ using NodaTime.Text;
 
 namespace Coengineer.Portal.Core
 {
-    public class NodatimeUtilities
+    public class NodatimeUtility
     {
+        /// <summary>
+        /// Converts the datetime string to Nodatime Instant equivalent
+        /// </summary>
+        /// <param name="dateTimeString">DateTime string to be converted</param>
         public static Instant ConvertStringToInstant(string dateTimeString)
         {
             if (string.IsNullOrWhiteSpace(dateTimeString)) new Instant();
@@ -20,6 +24,10 @@ namespace Coengineer.Portal.Core
             return parsedResult.GetValueOrThrow();
         }
 
+        /// <summary>
+        /// Converts string to Nodatime LocalTime equivalent
+        /// </summary>
+        /// <param name="timeString">Time string to be converted</param>
         public static LocalTime ConvertStringToLocalTime(string timeString)
         {
             if (string.IsNullOrWhiteSpace(timeString)) return new LocalTime();
