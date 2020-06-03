@@ -7,13 +7,13 @@ namespace Coengineer.Portal.Core
     {
         Guid Id { get; set; }
 
-        LocalDateTime CreatedOn { get; set; }
+        Instant CreatedOn { get; set; }
 
         Guid? CreatorId { get; set; }
 
         string CreatedBy { get; set; }
 
-        LocalDateTime? UpdatedOn { get; set; }
+        Instant? UpdatedOn { get; set; }
 
         Guid? UpdaterId { get; set; }
 

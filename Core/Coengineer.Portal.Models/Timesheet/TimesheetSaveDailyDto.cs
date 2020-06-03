@@ -4,11 +4,12 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetDailySaveDto
+    public class TimesheetSaveDailyDto
     {
         public Guid ReferenceId { get; set; }
 
-        public LocalDateTime DateEntry { get; set; }
+        //[JsonConverter(typeof(OffsetDateTimeConverter))]
+        public Instant DateEntry { get; set; }
 
         public IEnumerable<TimesheetEntrySaveDto> TimesheetEntries { get; set; }
     }

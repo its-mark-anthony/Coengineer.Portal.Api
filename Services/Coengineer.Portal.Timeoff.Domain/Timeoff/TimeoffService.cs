@@ -89,7 +89,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     ApproverId = null,
                     TimeoffId = createResult.Result.Id,
                     Status = ApprovalStatus.Submitted,
-                    ApprovedOn = DateTime.UtcNow.ToLocalDateTime(),
+                    ApprovedOn = DateTime.UtcNow.ToInstant(),
                     Comment = string.Empty
                 };
 
@@ -138,7 +138,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     ApproverId = null,
                     TimeoffId = queryResult.Result.Id,
                     Status = ApprovalStatus.Submitted,
-                    ApprovedOn = DateTime.UtcNow.ToLocalDateTime(),
+                    ApprovedOn = DateTime.UtcNow.ToInstant(),
                     Comment = string.Empty
                 };
 
@@ -186,7 +186,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     ApproverId = null,
                     TimeoffId = queryResult.Result.Id,
                     Status = ApprovalStatus.Cancelled,
-                    ApprovedOn = DateTime.UtcNow.ToLocalDateTime(),
+                    ApprovedOn = DateTime.UtcNow.ToInstant(),
                     Comment = string.Empty
                 };
 

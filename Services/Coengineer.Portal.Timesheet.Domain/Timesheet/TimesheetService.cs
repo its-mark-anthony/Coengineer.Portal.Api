@@ -8,6 +8,7 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.DataLayer;
+using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
@@ -68,12 +69,12 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(string date)
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(string dateString)
         {
             try
             {
-                var localDateTime = date.ToLocalDateTime();
-                var request = new GetTimesheetsByDateQuery(localDateTime, _context);
+                var offsetDateTime = NodatimeUtilities.ConvertStringToInstant(dateString);
+                var request = new GetTimesheetsByDateQuery(offsetDateTime, _context);
                 var result = await request.ExecuteQueryAsync();
                 if (result.Failed)
                 {
@@ -164,7 +165,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Comment = string.Empty,
                     TimesheetId = id,
                     Status = ApprovalStatus.Submitted,
-                    ApprovedOn = DateTime.UtcNow.ToLocalDateTime()
+                    ApprovedOn = DateTime.UtcNow.ToInstant()
                 };
 
                 var historyService = new TimesheetApprovalHistoryService(_context, _mapper);
@@ -212,7 +213,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Comment = comment,
                     TimesheetId = id,
                     Status = ApprovalStatus.Reopened,
-                    ApprovedOn = DateTime.UtcNow.ToLocalDateTime()
+                    ApprovedOn = DateTime.UtcNow.ToInstant()
                 };
 
                 var historyService = new TimesheetApprovalHistoryService(_context, _mapper);

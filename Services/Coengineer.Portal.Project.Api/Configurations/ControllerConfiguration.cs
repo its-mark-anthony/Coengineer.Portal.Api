@@ -1,6 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using NodaTime;
-using NodaTime.Serialization.SystemTextJson;
+﻿using Coengineer.Portal.Core;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Project.Api
 {
@@ -8,18 +7,7 @@ namespace Coengineer.Portal.Project.Api
     {
         public static IServiceCollection ConfigureControllers(this IServiceCollection services)
         {
-            services.AddControllers()
-                    .AddJsonOptions(options =>
-                    {
-                        var settings = options.JsonSerializerOptions;
-
-                        settings.AllowTrailingCommas = false;
-
-                        settings.ConfigureForNodaTime(DateTimeZoneProviders.Tzdb);
-                        settings.WithIsoDateIntervalConverter();
-                        settings.WithIsoIntervalConverter();
-                    });
-
+            services.ConfigureCoreController();
             return services;
         }
     }

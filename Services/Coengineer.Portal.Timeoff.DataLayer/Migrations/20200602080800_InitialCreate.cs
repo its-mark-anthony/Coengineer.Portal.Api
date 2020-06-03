@@ -12,18 +12,18 @@ namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(nullable: false),
-                    created_on = table.Column<DateTime>(nullable: false),
+                    created_on = table.Column<DateTimeOffset>(nullable: false),
                     creator_id = table.Column<Guid>(nullable: true),
                     created_by = table.Column<string>(nullable: true),
-                    updated_on = table.Column<DateTime>(nullable: true),
+                    updated_on = table.Column<DateTimeOffset>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
                     authorize_user_id = table.Column<Guid>(nullable: false),
                     status = table.Column<int>(nullable: false),
                     type = table.Column<int>(nullable: false),
                     range = table.Column<int>(nullable: false),
-                    date_from = table.Column<DateTime>(nullable: false),
-                    date_to = table.Column<DateTime>(nullable: false),
+                    date_from = table.Column<DateTimeOffset>(nullable: false),
+                    date_to = table.Column<DateTimeOffset>(nullable: false),
                     comment = table.Column<string>(nullable: true),
                     approval_sequence_number = table.Column<int>(nullable: false)
                 },
@@ -37,16 +37,16 @@ namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(nullable: false),
-                    created_on = table.Column<DateTime>(nullable: false),
+                    created_on = table.Column<DateTimeOffset>(nullable: false),
                     creator_id = table.Column<Guid>(nullable: true),
                     created_by = table.Column<string>(nullable: true),
-                    updated_on = table.Column<DateTime>(nullable: true),
+                    updated_on = table.Column<DateTimeOffset>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
                     approver_id = table.Column<Guid>(nullable: true),
                     timeoff_id = table.Column<Guid>(nullable: false),
                     status = table.Column<int>(nullable: false),
-                    approved_on = table.Column<DateTime>(nullable: false),
+                    approved_on = table.Column<DateTimeOffset>(nullable: false),
                     comment = table.Column<string>(nullable: true)
                 },
                 constraints: table =>

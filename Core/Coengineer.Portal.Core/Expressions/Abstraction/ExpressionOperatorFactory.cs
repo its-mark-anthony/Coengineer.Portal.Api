@@ -62,9 +62,9 @@ namespace Coengineer.Portal.Core
             if (Equals(rawObject, null)) return default;
 
             var actualObjectValue = rawObject;
-            if (Equals(propertyType, typeof(LocalDateTime)))
+            if (Equals(propertyType, typeof(Instant)))
             {
-                actualObjectValue = rawObject.ToString().ToLocalDateTime();
+                actualObjectValue = NodatimeUtilities.ConvertStringToInstant(rawObject.ToString());
                 return (TObject)actualObjectValue;
             }
 

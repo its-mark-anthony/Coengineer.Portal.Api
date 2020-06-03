@@ -89,13 +89,13 @@ namespace Coengineer.Portal.Core
             {
                 dbEntity.CreatorId = userContext.AuthorizeUserId;
                 dbEntity.CreatedBy = userContext.FullName;
-                dbEntity.CreatedOn = LocalDateTime.FromDateTime(DateTime.UtcNow);
+                dbEntity.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
             }
             else if (entityState == EntityState.Modified)
             {
                 dbEntity.UpdaterId = userContext.AuthorizeUserId;
                 dbEntity.UpdatedBy = userContext.FullName;
-                dbEntity.UpdatedOn = LocalDateTime.FromDateTime(DateTime.UtcNow);
+                dbEntity.UpdatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
             }
         }
 

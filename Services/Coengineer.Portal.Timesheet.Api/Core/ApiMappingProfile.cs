@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Timesheet.Api
             CreateMap<DataLayer.Timesheet, TimesheetDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<TimesheetSaveDto, DataLayer.Timesheet>(MemberList.Destination).ReverseMap();
-            CreateMap<TimesheetDailySaveDto, TimesheetDaily>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetSaveDailyDto, TimesheetDaily>(MemberList.Destination).ReverseMap();
             CreateMap<TimesheetEntrySaveDto, TimesheetEntry>(MemberList.Destination).ReverseMap();
 
             CreateMap<DataLayer.Timesheet, TimesheetDetailsDto>(MemberList.Destination).ReverseMap();

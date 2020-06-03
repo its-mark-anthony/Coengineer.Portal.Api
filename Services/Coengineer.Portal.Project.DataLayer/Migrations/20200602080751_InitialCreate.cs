@@ -12,16 +12,16 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(nullable: false),
-                    created_on = table.Column<DateTime>(nullable: false),
+                    created_on = table.Column<DateTimeOffset>(nullable: false),
                     creator_id = table.Column<Guid>(nullable: true),
                     created_by = table.Column<string>(nullable: true),
-                    updated_on = table.Column<DateTime>(nullable: true),
+                    updated_on = table.Column<DateTimeOffset>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
                     authorize_company_id = table.Column<Guid>(nullable: false),
                     name = table.Column<string>(nullable: true),
-                    start_date = table.Column<DateTime>(nullable: false),
-                    end_date = table.Column<DateTime>(nullable: false),
+                    start_date = table.Column<DateTimeOffset>(nullable: false),
+                    end_date = table.Column<DateTimeOffset>(nullable: false),
                     status = table.Column<int>(nullable: false),
                     company_id = table.Column<Guid>(nullable: false),
                     billing_type = table.Column<int>(nullable: false),
@@ -43,10 +43,10 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(nullable: false),
-                    created_on = table.Column<DateTime>(nullable: false),
+                    created_on = table.Column<DateTimeOffset>(nullable: false),
                     creator_id = table.Column<Guid>(nullable: true),
                     created_by = table.Column<string>(nullable: true),
-                    updated_on = table.Column<DateTime>(nullable: true),
+                    updated_on = table.Column<DateTimeOffset>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
                     name = table.Column<string>(nullable: true),
