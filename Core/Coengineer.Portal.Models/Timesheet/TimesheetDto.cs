@@ -10,8 +10,8 @@ namespace Coengineer.Portal.Models
 
         public ApprovalStatus Status { get; set; }
 
-        public LocalDateTime DateFrom { get; set; }
+        public Instant DateFrom { get; set; }
 
-        public LocalDateTime DateTo { get; set; }
+        public Instant DateTo { get; set; }
     }
 }

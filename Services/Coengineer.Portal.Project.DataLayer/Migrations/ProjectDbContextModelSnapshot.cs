@@ -54,17 +54,17 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("created_by")
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("CreatedOn")
+                    b.Property<DateTimeOffset>("CreatedOn")
                         .HasColumnName("created_on")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("CreatorId")
                         .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("EndDate")
+                    b.Property<DateTimeOffset>("EndDate")
                         .HasColumnName("end_date")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal>("Hours")
                         .HasColumnName("hours")
@@ -78,9 +78,9 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("project_manager_id")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("StartDate")
+                    b.Property<DateTimeOffset>("StartDate")
                         .HasColumnName("start_date")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Status")
                         .HasColumnName("status")
@@ -98,9 +98,9 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("updated_by")
                         .HasColumnType("text");
 
-                    b.Property<DateTime?>("UpdatedOn")
+                    b.Property<DateTimeOffset?>("UpdatedOn")
                         .HasColumnName("updated_on")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("UpdaterId")
                         .HasColumnName("updater_id")
@@ -123,9 +123,9 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("created_by")
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("CreatedOn")
+                    b.Property<DateTimeOffset>("CreatedOn")
                         .HasColumnName("created_on")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("CreatorId")
                         .HasColumnName("creator_id")
@@ -151,9 +151,9 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("updated_by")
                         .HasColumnType("text");
 
-                    b.Property<DateTime?>("UpdatedOn")
+                    b.Property<DateTimeOffset?>("UpdatedOn")
                         .HasColumnName("updated_on")
-                        .HasColumnType("timestamp without time zone");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("UpdaterId")
                         .HasColumnName("updater_id")

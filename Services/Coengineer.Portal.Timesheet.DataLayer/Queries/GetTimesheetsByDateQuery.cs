@@ -7,10 +7,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class GetTimesheetsByDateQuery : DbQueryBase<Timesheet>
     {
-        private readonly LocalDateTime _date;
+        private readonly Instant _date;
         private readonly TimesheetsDbContext _context;
 
-        public GetTimesheetsByDateQuery(LocalDateTime date, TimesheetsDbContext context)
+        public GetTimesheetsByDateQuery(Instant date, TimesheetsDbContext context)
         {
             _date = date;
             _context = context;

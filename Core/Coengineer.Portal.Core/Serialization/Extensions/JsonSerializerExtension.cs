@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Core
             settings.DateTimeZoneHandling = DateTimeZoneHandling.Unspecified;
             settings.DateParseHandling = DateParseHandling.None;
             settings.DateFormatHandling = DateFormatHandling.IsoDateFormat;
-            settings.DateFormatString = ApiConstants.DefaultMainDateFormat;
+            settings.DateFormatString = ApiConstants.DefaultDateTimeFormat;
 
             return settings;
         }

@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
 
         public int Status { get; set; }
 
-        public LocalDateTime ApprovedOn { get; set; }
+        public Instant ApprovedOn { get; set; }
 
         public string Comment { get; set; }
     }

@@ -9,6 +9,6 @@ namespace Coengineer.Portal.Models
 
         public Guid TimesheetId { get; set; }
 
-        public LocalDateTime DateEntry { get; set; }
+        public Instant DateEntry { get; set; }
     }
 }

@@ -15,9 +15,9 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public int ApprovalSequenceNumber { get; set; }
 
-        public LocalDateTime DateFrom { get;set; }
+        public Instant DateFrom { get;set; }
 
-        public LocalDateTime DateTo { get; set; }
+        public Instant DateTo { get; set; }
 
         public virtual IEnumerable<TimesheetDaily> TimesheetDailies { get; set; }
 

@@ -12,10 +12,10 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(nullable: false),
-                    created_on = table.Column<DateTime>(nullable: false),
+                    created_on = table.Column<DateTimeOffset>(nullable: false),
                     creator_id = table.Column<Guid>(nullable: true),
                     created_by = table.Column<string>(nullable: true),
-                    updated_on = table.Column<DateTime>(nullable: true),
+                    updated_on = table.Column<DateTimeOffset>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
                     first_name = table.Column<string>(nullable: true),
@@ -38,10 +38,10 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(nullable: false),
-                    created_on = table.Column<DateTime>(nullable: false),
+                    created_on = table.Column<DateTimeOffset>(nullable: false),
                     creator_id = table.Column<Guid>(nullable: true),
                     created_by = table.Column<string>(nullable: true),
-                    updated_on = table.Column<DateTime>(nullable: true),
+                    updated_on = table.Column<DateTimeOffset>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
                     user_id = table.Column<Guid>(nullable: false)
@@ -62,10 +62,10 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(nullable: false),
-                    created_on = table.Column<DateTime>(nullable: false),
+                    created_on = table.Column<DateTimeOffset>(nullable: false),
                     creator_id = table.Column<Guid>(nullable: true),
                     created_by = table.Column<string>(nullable: true),
-                    updated_on = table.Column<DateTime>(nullable: true),
+                    updated_on = table.Column<DateTimeOffset>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
                     sequence_number = table.Column<int>(nullable: false),

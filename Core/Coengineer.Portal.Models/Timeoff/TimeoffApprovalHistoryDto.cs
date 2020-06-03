@@ -4,7 +4,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffApprovalHistoryUpdateDto
+    public class TimeoffApprovalHistoryDto : EntityBaseDto
     {
         public Guid? ApproverId { get; set; }
 
@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public ApprovalStatus Status { get; set; }
 
-        public LocalDateTime ApprovedOn { get; set; }
+        public Instant ApprovedOn { get; set; }
 
         public string Comment { get; set; }
     }
