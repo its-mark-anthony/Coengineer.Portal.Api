@@ -19,7 +19,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
                     reference_id = table.Column<Guid>(nullable: false),
-                    authorize_user_id = table.Column<Guid>(nullable: false),
+                    user_id = table.Column<Guid>(nullable: false),
                     status = table.Column<int>(nullable: false),
                     approval_sequence_number = table.Column<int>(nullable: false),
                     date_from = table.Column<DateTimeOffset>(nullable: false),

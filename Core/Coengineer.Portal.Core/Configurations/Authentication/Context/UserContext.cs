@@ -6,9 +6,9 @@ namespace Coengineer.Portal.Core
 {
     public sealed class UserContext : IUserContext
     {
-        public Guid AuthorizeUserId { get; set; }
+        public Guid UserId { get; set; }
 
-        public Guid AuthorizeCompanyId { get; set; }
+        public Guid CompanyId { get; set; }
 
         public string FirstName { get; set; }
 
@@ -45,16 +45,28 @@ namespace Coengineer.Portal.Core
         /// <param name="claimsIdentity">Claims Identity</param>
         public void UpdateUserByIdentity(ClaimsIdentity claimsIdentity)
         {
-            AuthorizeUserId = new Guid(GetClaimValue(claimsIdentity, ApiConstants.ClaimUserId));
             FirstName = GetClaimValue(claimsIdentity, ApiConstants.ClaimGivenName);
             LastName = GetClaimValue(claimsIdentity, ApiConstants.ClaimSurname);
             Email = GetClaimValue(claimsIdentity, ApiConstants.ClaimEmail);
             MobilePhone = GetClaimValue(claimsIdentity, ApiConstants.ClaimMobilePhone);
+        }
 
-            // TODO(apascual):
-            // 1. Need to add the AuthorizeCompanyId here, but how?
-            // 2. Set the companyid to cookie? or should we put it in eventbus env?
-            AuthorizeCompanyId = Guid.Empty;
+        /// <summary>
+        /// Updates the user id information
+        /// </summary>
+        /// <param name="userId">UserId of the user currently logged in</param>
+        public void UpdateUserId(Guid userId)
+        {
+            UserId = userId;
+        }
+
+        /// <summary>
+        /// Updates the user company id information
+        /// </summary>
+        /// <param name="companyId">CompanyId of the user currently logged in</param>
+        public void UpdateCompanyId(Guid companyId)
+        {
+            CompanyId = companyId;
         }
 
         /// <summary>

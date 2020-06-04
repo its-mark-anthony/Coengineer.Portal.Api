@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
 {
     [DbContext(typeof(TimesheetsDbContext))]
-    [Migration("20200602080814_InitialCreate")]
+    [Migration("20200604090414_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -31,10 +31,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
                     b.Property<int>("ApprovalSequenceNumber")
                         .HasColumnName("approval_sequence_number")
                         .HasColumnType("integer");
-
-                    b.Property<Guid>("AuthorizeUserId")
-                        .HasColumnName("authorize_user_id")
-                        .HasColumnType("uuid");
 
                     b.Property<string>("CreatedBy")
                         .HasColumnName("created_by")
@@ -74,6 +70,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
 
                     b.Property<Guid?>("UpdaterId")
                         .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnName("user_id")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id")

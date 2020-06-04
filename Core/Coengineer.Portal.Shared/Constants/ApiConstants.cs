@@ -13,6 +13,10 @@
 
         public const string HttpHeaderAuthorization = "Authorization";
 
+        public const string HttpHeaderUserId = "User-Id";
+
+        public const string HttpHeaderCompanyId = "Company-Id";
+
         public const string HttpSchemeBearer = "Bearer";
         #endregion
 

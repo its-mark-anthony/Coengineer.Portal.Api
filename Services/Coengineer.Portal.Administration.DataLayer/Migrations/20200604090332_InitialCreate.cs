@@ -23,8 +23,6 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     email = table.Column<string>(nullable: true),
                     mobile_phone = table.Column<string>(nullable: true),
                     time_zone = table.Column<string>(nullable: true),
-                    authorize_user_id = table.Column<Guid>(nullable: false),
-                    authorize_company_id = table.Column<Guid>(nullable: false),
                     company_id = table.Column<Guid>(nullable: false),
                     department_id = table.Column<Guid>(nullable: false)
                 },

@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
 {
     [DbContext(typeof(TimeoffDbContext))]
-    [Migration("20200602080800_InitialCreate")]
+    [Migration("20200604090406_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -31,10 +31,6 @@ namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
                     b.Property<int>("ApprovalSequenceNumber")
                         .HasColumnName("approval_sequence_number")
                         .HasColumnType("integer");
-
-                    b.Property<Guid>("AuthorizeUserId")
-                        .HasColumnName("authorize_user_id")
-                        .HasColumnType("uuid");
 
                     b.Property<string>("Comment")
                         .HasColumnName("comment")
@@ -82,6 +78,10 @@ namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
 
                     b.Property<Guid?>("UpdaterId")
                         .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnName("user_id")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id")

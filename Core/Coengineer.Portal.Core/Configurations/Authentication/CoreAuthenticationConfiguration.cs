@@ -39,10 +39,8 @@ namespace Coengineer.Portal.Core
 
         public static IApplicationBuilder UseCoreAuthentication(this IApplicationBuilder builder, string jwtCookieName)
         {
-            builder.UseMiddleware<HttpOnlyAuthenticationMiddleware>(new HttpOnlyAuthenticationOptions()
-            {
-                JwtCookieName = jwtCookieName
-            });
+            builder.UseMiddleware<HttpOnlyAuthenticationMiddleware>(jwtCookieName);
+            builder.UseMiddleware<HttpUserContextMiddleware>();
             builder.UseAuthentication();
             builder.UseAuthorization();
 

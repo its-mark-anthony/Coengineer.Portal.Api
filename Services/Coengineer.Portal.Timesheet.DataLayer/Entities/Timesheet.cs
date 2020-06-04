@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     {
         public Guid ReferenceId { get; set; }
 
-        public Guid AuthorizeUserId { get; set; }
+        public Guid UserId { get; set; }
 
         public int Status { get; set; }
 
