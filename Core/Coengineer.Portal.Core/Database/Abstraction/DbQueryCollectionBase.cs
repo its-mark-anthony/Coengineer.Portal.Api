@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Core
                 var authorizeUserQuery = PerformUserAuthorization(resultQuery);
                 var authorizeCompanyQuery = PerformCompanyAuthorization(authorizeUserQuery);
 
-                return DbResult<IEnumerable<TEntity>>.Success(authorizeUserQuery.ToList(), TotalCount);
+                return DbResult<IEnumerable<TEntity>>.Success(authorizeCompanyQuery.ToList(), TotalCount);
             }
             catch (DatabaseAccessException exception)
             {
@@ -68,7 +68,7 @@ namespace Coengineer.Portal.Core
             var userContext = UserContext.GetInstance();
             var expressionRawObjects = new List<KeyValuePair<string, object>>
             {
-                KeyValuePair.Create<string, object>(nameof(userContext.AuthorizeUserId), userContext.AuthorizeUserId)
+                KeyValuePair.Create<string, object>(nameof(userContext.UserId), userContext.UserId)
             };
             return PerformQueryByExpression(queryEntities, expressionRawObjects);
         }
@@ -89,7 +89,7 @@ namespace Coengineer.Portal.Core
             var userContext = UserContext.GetInstance();
             var expressionRawObjects = new List<KeyValuePair<string, object>>
             {
-                KeyValuePair.Create<string, object>(nameof(userContext.AuthorizeCompanyId), userContext.AuthorizeCompanyId)
+                KeyValuePair.Create<string, object>(nameof(userContext.CompanyId), userContext.CompanyId)
             };
             return PerformQueryByExpression(queryEntities, expressionRawObjects);
         }

@@ -1,14 +1,14 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
-namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
+namespace Coengineer.Portal.Project.DataLayer.Migrations
 {
     public partial class InitialCreate : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "timeoffs",
+                name: "projects",
                 columns: table => new
                 {
                     id = table.Column<Guid>(nullable: false),
@@ -18,22 +18,27 @@ namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
                     updated_on = table.Column<DateTimeOffset>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
-                    authorize_user_id = table.Column<Guid>(nullable: false),
+                    company_id = table.Column<Guid>(nullable: false),
+                    name = table.Column<string>(nullable: true),
+                    start_date = table.Column<DateTimeOffset>(nullable: false),
+                    end_date = table.Column<DateTimeOffset>(nullable: false),
                     status = table.Column<int>(nullable: false),
-                    type = table.Column<int>(nullable: false),
-                    range = table.Column<int>(nullable: false),
-                    date_from = table.Column<DateTimeOffset>(nullable: false),
-                    date_to = table.Column<DateTimeOffset>(nullable: false),
-                    comment = table.Column<string>(nullable: true),
-                    approval_sequence_number = table.Column<int>(nullable: false)
+                    billing_type = table.Column<int>(nullable: false),
+                    billing_rate = table.Column<int>(nullable: false),
+                    time_expense = table.Column<int>(nullable: false),
+                    total_contract_value = table.Column<decimal>(nullable: false),
+                    project_manager_id = table.Column<Guid>(nullable: false),
+                    hours = table.Column<decimal>(nullable: false),
+                    cost = table.Column<decimal>(nullable: false),
+                    billing = table.Column<decimal>(nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_timeoffs", x => x.id);
+                    table.PrimaryKey("pk_projects", x => x.id);
                 });
 
             migrationBuilder.CreateTable(
-                name: "timeoff_approval_histories",
+                name: "tasks",
                 columns: table => new
                 {
                     id = table.Column<Guid>(nullable: false),
@@ -43,36 +48,35 @@ namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
                     updated_on = table.Column<DateTimeOffset>(nullable: true),
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
-                    approver_id = table.Column<Guid>(nullable: true),
-                    timeoff_id = table.Column<Guid>(nullable: false),
-                    status = table.Column<int>(nullable: false),
-                    approved_on = table.Column<DateTimeOffset>(nullable: false),
-                    comment = table.Column<string>(nullable: true)
+                    name = table.Column<string>(nullable: true),
+                    project_id = table.Column<Guid>(nullable: false),
+                    department_id = table.Column<Guid>(nullable: false),
+                    parent_task_id = table.Column<Guid>(nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_timeoff_approval_histories", x => x.id);
+                    table.PrimaryKey("pk_tasks", x => x.id);
                     table.ForeignKey(
-                        name: "FK_timeoff_approval_histories_timeoffs_timeoff_id",
-                        column: x => x.timeoff_id,
-                        principalTable: "timeoffs",
+                        name: "FK_tasks_projects_project_id",
+                        column: x => x.project_id,
+                        principalTable: "projects",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "ix_timeoff_approval_histories_timeoff_id",
-                table: "timeoff_approval_histories",
-                column: "timeoff_id");
+                name: "ix_tasks_project_id",
+                table: "tasks",
+                column: "project_id");
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "timeoff_approval_histories");
+                name: "tasks");
 
             migrationBuilder.DropTable(
-                name: "timeoffs");
+                name: "projects");
         }
     }
 }

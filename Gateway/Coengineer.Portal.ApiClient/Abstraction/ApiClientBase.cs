@@ -13,14 +13,16 @@ namespace Coengineer.Portal.ApiClient
 {
     public abstract class ApiClientBase : IApiClientBase
     {
+        private readonly IHttpClientOptions _httpClientOptions;
+
         public ApiClientBase(HttpClient httpClient, IHttpClientOptions httpClientOptions, string baseUrl)
         {
             ApiHttpClient = httpClient;
             ApiHttpClient.BaseAddress = new Uri(baseUrl);
 
-            ApiHttpClient.DefaultRequestHeaders.Accept.Clear();
-            ApiHttpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-            ApiHttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(ApiConstants.HttpSchemeBearer, httpClientOptions.JwtToken);
+            _httpClientOptions = httpClientOptions;
+            _httpClientOptions.SubscribeToOptionChanged(OnHttpClientOptionsChanged);
+            _httpClientOptions.NotifyOptionChanged();
         }
 
         public HttpClient ApiHttpClient { get; }
@@ -176,6 +178,20 @@ namespace Coengineer.Portal.ApiClient
                 consolidatedValidationResults.AddRange(validationResults);
             }
             return consolidatedValidationResults;
+        }
+
+        /// <summary>
+        /// Event that gets emitted when the option has been changed
+        /// </summary>
+        /// <param name="sender">Event sender</param>
+        /// <param name="e">Event arguments</param>
+        private void OnHttpClientOptionsChanged(object sender, EventArgs e)
+        {
+            ApiHttpClient.DefaultRequestHeaders.Clear();
+            ApiHttpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            ApiHttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(ApiConstants.HttpSchemeBearer, _httpClientOptions.JwtToken);
+            ApiHttpClient.DefaultRequestHeaders.Add(ApiConstants.HttpHeaderUserId, _httpClientOptions.UserId.ToString());
+            ApiHttpClient.DefaultRequestHeaders.Add(ApiConstants.HttpHeaderCompanyId, _httpClientOptions.CompanyId.ToString());
         }
     }
 }

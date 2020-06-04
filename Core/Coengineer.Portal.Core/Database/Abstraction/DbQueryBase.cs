@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Core
 
             // Filter the entity by user information
             var userContext = UserContext.GetInstance();
-            var isAuthorized = (queryEntity as IDbEntityAuthorizeUser).AuthorizeUserId == userContext.AuthorizeUserId;
+            var isAuthorized = (queryEntity as IDbEntityAuthorizeUser).UserId == userContext.UserId;
 
             return isAuthorized ? queryEntity : null;
         }
@@ -62,7 +62,7 @@ namespace Coengineer.Portal.Core
 
             // Filter the entity by company information
             var userContext = UserContext.GetInstance();
-            var isAuthorized = (queryEntity as IDbEntityAuthorizeCompany).AuthorizeCompanyId == userContext.AuthorizeCompanyId;
+            var isAuthorized = (queryEntity as IDbEntityAuthorizeCompany).CompanyId == userContext.CompanyId;
 
             return isAuthorized ? queryEntity : null;
         }

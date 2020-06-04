@@ -26,10 +26,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("id")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("AuthorizeCompanyId")
-                        .HasColumnName("authorize_company_id")
-                        .HasColumnType("uuid");
-
                     b.Property<decimal>("Billing")
                         .HasColumnName("billing")
                         .HasColumnType("numeric");
