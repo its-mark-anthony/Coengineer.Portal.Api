@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Project.DataLayer
         private readonly Project _payload;
         private readonly ProjectDbContext _context;
 
-        public UpdateProjectCommand(Project payload, ProjectDbContext context)
+        public UpdateProjectCommand(ProjectDbContext context, Project payload)
         {
             _payload = payload;
             _context = context;

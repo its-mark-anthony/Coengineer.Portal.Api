@@ -13,10 +13,14 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(DbRequest request);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto dto);
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> SubmitTimesheetAsync(Guid id);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> ReopenTimesheetAsync(Guid id, string comment);
+
+        Task<ServiceEntityResponse<ApprovalPathDto>> GetTimesheetApprovalPathAsync();
+
+        Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetTimesheetApprovalQueueAsync();
     }
 }

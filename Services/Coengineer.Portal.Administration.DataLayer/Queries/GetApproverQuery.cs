@@ -23,7 +23,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             if (_includeRelated)
                 return await _context.Approvers
                         .Include(approver => approver.User)
-                        .Include(approver => approver.ApprovalPath)
                         .AsNoTracking()
                         .FirstOrDefaultAsync(approver => approver.Id == _payloadId);
             else

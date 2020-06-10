@@ -94,7 +94,7 @@ namespace Coengineer.Portal.Administration
                 if (Equals(userInfo, null))
                 {
                     var userEntity = _mapper.Map<DataLayer.User>(_userContext);
-                    var createRequest = new CreateUserCommand(userEntity, _context);
+                    var createRequest = new CreateUserCommand(_context, userEntity);
                     var createResult = await createRequest.ExecuteAsync();
 
                     if (createResult.Failed)
@@ -119,12 +119,12 @@ namespace Coengineer.Portal.Administration
             try
             {
                 var payload = _mapper.Map<DataLayer.User>(createEntity);
-                var createRequest = new CreateUserCommand(payload, _context);
+                var createRequest = new CreateUserCommand(_context, payload);
                 var createResult = await createRequest.ExecuteAsync();
 
                 if (createResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(UserResource.UserCreationError) };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.UserCreationError) };
                     return ResponseEntityError<UserDto>(error);
                 }
 
@@ -150,12 +150,12 @@ namespace Coengineer.Portal.Administration
                 }
 
                 _mapper.Map(updateEntity, queryResult.Result);
-                var updateRequest = new UpdateUserCommand(queryResult.Result, _context);
+                var updateRequest = new UpdateUserCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
 
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(UserResource.UserUpdateError) };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.UserUpdateError) };
                     return ResponseEntityError<UserDto>(error);
                 }
 
@@ -180,12 +180,12 @@ namespace Coengineer.Portal.Administration
                     return ResponseEntityError<UserDto>(error);
                 }
 
-                var deleteRequest = new DeleteUserCommand(queryResult.Result, _context);
+                var deleteRequest = new DeleteUserCommand(_context, queryResult.Result);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(UserResource.UserDeletionError) };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.UserDeletionError) };
                     return ResponseEntityError<UserDto>(error);
                 }
 

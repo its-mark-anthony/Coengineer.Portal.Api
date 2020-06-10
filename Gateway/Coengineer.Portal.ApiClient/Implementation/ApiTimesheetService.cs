@@ -16,17 +16,20 @@ namespace Coengineer.Portal.ApiClient
     {
         private readonly ILogger<ApiTimesheetService> _logger;
         private readonly IApiProjectService _projectService;
+        private readonly IApiAdministrationService _administrationService;
 
         public ApiTimesheetService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
             ILogger<ApiTimesheetService> logger,
-            IApiProjectService projectService) :
+            IApiProjectService projectService,
+            IApiAdministrationService administrationService) :
           base(httpClient, httpClientOptions, apiConfig.TimesheetUrl)
         {
             _logger = logger;
             _projectService = projectService;
+            _administrationService = administrationService;
         }
 
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAsync(Guid id)
@@ -166,6 +169,52 @@ namespace Coengineer.Portal.ApiClient
             });
 
             return timesheetResponse;
+        }
+
+        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetTimesheetApprovalPathAsync()
+        {
+            try
+            {
+                var moduleResponse = await _administrationService.GetModuleByCodeAsync(ModuleCode.Timesheet);
+                if (!moduleResponse.IsSuccessful)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timesheet));
+
+                var approversResponse = await _administrationService.GetApprovalPathByModuleIdAsync(moduleResponse.Data.Id);
+                if (!approversResponse.IsSuccessful)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "approvers/modules", ModuleCode.Timeoff));
+
+                return approversResponse;
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalPathDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetTimesheetApprovalQueueAsync()
+        {
+            try
+            {
+                var moduleResponse = await _administrationService.GetModuleByCodeAsync(ModuleCode.Timesheet);
+                if (!moduleResponse.IsSuccessful)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timesheet));
+
+                var approverResponse = await _administrationService.GetApproverInfoAsync(moduleResponse.Data.Id);
+                if (!approverResponse.IsSuccessful)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
+
+                var timesheetResponse = await ApiHttpClient.PostAsync($"/timesheets/approval-queue", SerializeRequestPayload(approverResponse.Data));
+                if (!timesheetResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "timesheets/approval-queue"));
+
+                return await MapApiCollectionResponseAsync<TimesheetDetailsDto>(timesheetResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<TimesheetDetailsDto>(exception.Message);
+            }
         }
     }
 }

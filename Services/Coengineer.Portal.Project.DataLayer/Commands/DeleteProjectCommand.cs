@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Project.DataLayer
         private readonly Project _payload;
         private readonly ProjectDbContext _context;
 
-        public DeleteProjectCommand(Project payload, ProjectDbContext context)
+        public DeleteProjectCommand(ProjectDbContext context, Project payload)
         {
             _payload = payload;
             _context = context;

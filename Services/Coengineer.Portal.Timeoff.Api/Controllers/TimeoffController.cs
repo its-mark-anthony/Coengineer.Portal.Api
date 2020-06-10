@@ -70,5 +70,13 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
             var deletedEntity = await _timeoffService.DeleteTimeoffAsync(id);
             return Ok(deletedEntity);
         }
+
+        [HttpPost]
+        [Route("approval-queue")]
+        public async Task<IActionResult> GetApprovalQueueAsync([FromBody] ApproverInfoDto payload)
+        {
+            var response = await _timeoffService.GetTimeoffApprovalQueueAsync(payload);
+            return Ok(response);
+        }
     }
 }

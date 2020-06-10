@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             try
             {
                 var payload = _mapper.Map<TimesheetApprovalHistory>(createEntity);
-                var createRequest = new CreateTimesheetApprovalHistoryCommand(payload, _context);
+                var createRequest = new CreateTimesheetApprovalHistoryCommand(_context, payload);
                 var createResult = await createRequest.ExecuteAsync();
 
                 if (createResult.Failed)

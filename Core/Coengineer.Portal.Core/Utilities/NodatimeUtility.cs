@@ -7,6 +7,18 @@ namespace Coengineer.Portal.Core
 {
     public class NodatimeUtility
     {
+        public static Instant ConvertDateStringToInstant(string dateString)
+        {
+            if (string.IsNullOrWhiteSpace(dateString)) return new Instant();
+
+            var pattern = InstantPattern.CreateWithInvariantCulture(ApiConstants.DefaultDateFormat);
+            var parsedResult = pattern.Parse(dateString);
+            if (!parsedResult.Success)
+                throw new ArgumentException($"Invalid OffsetDateString format '{dateString}'.");
+
+            return parsedResult.GetValueOrThrow();
+        }
+
         /// <summary>
         /// Converts the datetime string to Nodatime Instant equivalent
         /// </summary>

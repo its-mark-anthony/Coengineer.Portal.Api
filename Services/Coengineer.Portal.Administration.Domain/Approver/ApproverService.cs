@@ -7,6 +7,7 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.DataLayer;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration
 {
@@ -43,7 +44,7 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        public async Task<ServiceEntityResponse<ApproverDetailsDto>> GetApproverAsync(Guid id)
+        public async Task<ServiceEntityResponse<ApproverDto>> GetApproverAsync(Guid id)
         {
             try
             {
@@ -53,15 +54,15 @@ namespace Coengineer.Portal.Administration
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseEntityError<ApproverDetailsDto>(error);
+                    return ResponseEntityError<ApproverDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<ApproverDetailsDto>(queryResult.Result));
+                return ResponseEntity(_mapper.Map<ApproverDto>(queryResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<ApproverDetailsDto>(error);
+                return ResponseEntityError<ApproverDto>(error);
             }
         }
 
@@ -69,13 +70,13 @@ namespace Coengineer.Portal.Administration
         {
             try
             {
-                var payload = _mapper.Map<DataLayer.Approver>(createEntity);
-                var createRequest = new CreateApproverCommand(payload, _context);
+                var payload = _mapper.Map<Approver>(createEntity);
+                var createRequest = new CreateApproverCommand(_context, payload);
                 var createResult = await createRequest.ExecuteAsync();
 
                 if (createResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(UserResource.ApproverCreationError) };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApproverCreationError) };
                     return ResponseEntityError<ApproverDto>(error);
                 }
 
@@ -102,12 +103,12 @@ namespace Coengineer.Portal.Administration
                 }
 
                 _mapper.Map(updateEntity, queryResult.Result);
-                var updateRequest = new UpdateApproverCommand(queryResult.Result, _context);
+                var updateRequest = new UpdateApproverCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
 
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(UserResource.ApproverUpdateError) };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApproverUpdateError) };
                     return ResponseEntityError<ApproverDto>(error);
                 }
 
@@ -133,12 +134,12 @@ namespace Coengineer.Portal.Administration
                     return ResponseEntityError<ApproverDto>(error);
                 }
 
-                var deleteRequest = new DeleteApproverCommand(queryResult.Result, _context);
+                var deleteRequest = new DeleteApproverCommand(_context, queryResult.Result);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(UserResource.ApproverDeletionError) };
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApproverDeletionError) };
                     return ResponseEntityError<ApproverDto>(error);
                 }
 
@@ -148,6 +149,59 @@ namespace Coengineer.Portal.Administration
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<ApproverDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ApproverInfoDto>> GetApproverInfoAsync()
+        {
+            try
+            {
+                var loggedUserId = UserContext.GetInstance().UserId;
+
+                var approverQuery = new GetApproverByUserIdQuery(_context, loggedUserId);
+                var approverResult = await approverQuery.ExecuteQueryAsync();
+                if (approverResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApproverRetrieveByUserIdError) };
+                    return ResponseEntityError<ApproverInfoDto>(error);
+                }
+
+                var approvalPathItemQuery = new GetApprovalPathItemByApproverIdQuery(_context, approverResult.Result.Id);
+                var approvalPathItemResult = await approvalPathItemQuery.ExecuteQueryAsync();
+                if (approvalPathItemResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApprovalPathItemRetrieveByApproverIdError) };
+                    return ResponseEntityError<ApproverInfoDto>(error);
+                }
+
+                var approvalPathQuery = new GetApprovalPathQuery(_context, approvalPathItemResult.Result.ApprovalPathId);
+                var approvalPathResult = await approvalPathQuery.ExecuteQueryAsync();
+                if (approvalPathItemResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApprovalPathRetrieveError) };
+                    return ResponseEntityError<ApproverInfoDto>(error);
+                }
+
+                var userModuleApprovalPathQuery = new GetUserApprovalPathByApprovalPathIdQuery(_context, approvalPathResult.Result.Id);
+                var userModuleApprovalPathResult = await userModuleApprovalPathQuery.ExecuteQueryAsync();
+                if (userModuleApprovalPathResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.UserModuleApprovalPathRetrieveByApproverPathIdError) };
+                    return ResponseEntityError<ApproverInfoDto>(error);
+                }
+
+                var approverDto = new ApproverInfoDto()
+                {
+                    ApprovalOrderNumber = approvalPathItemResult.Result.ApprovalOrderNumber,
+                    UserIds = userModuleApprovalPathResult.Result.Select(userModuleApprovalPath => userModuleApprovalPath.UserId)
+                };
+
+                return ResponseEntity<ApproverInfoDto>(approverDto);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<ApproverInfoDto>(error);
             }
         }
     }

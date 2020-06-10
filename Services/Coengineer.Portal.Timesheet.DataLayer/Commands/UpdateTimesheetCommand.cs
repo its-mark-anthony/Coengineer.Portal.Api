@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         private readonly Timesheet _payload;
         private readonly TimesheetsDbContext _context;
 
-        public UpdateTimesheetCommand(Timesheet payload, TimesheetsDbContext context)
+        public UpdateTimesheetCommand(TimesheetsDbContext context, Timesheet payload)
         {
             _context = context;
             _payload = payload;

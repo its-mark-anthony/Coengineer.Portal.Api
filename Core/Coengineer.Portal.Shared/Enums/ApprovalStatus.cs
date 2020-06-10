@@ -11,6 +11,7 @@ namespace Coengineer.Portal.Shared
         WaitingForApproval = 3,
         Approved = 4,
         Reopened = 5,
-        Cancelled = 6
+        Cancelled = 6,
+        Rejected = 7
     }
 }

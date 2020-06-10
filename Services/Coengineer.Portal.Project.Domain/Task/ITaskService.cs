@@ -7,16 +7,16 @@ namespace Coengineer.Portal.Project.Domain
 {
     public interface ITaskService : IEntityService
     {
-        Task<ServiceCollectionResponse<TaskDto>> GetTasksAsync(DbRequest request);
+        Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(DbRequest request);
 
-        Task<ServiceCollectionResponse<TaskSimpleDto>> GetTasksByIdListAsync(IdListDto ids);
+        Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksByIdListAsync(IdListDto ids);
 
-        Task<ServiceEntityResponse<TaskDetailsDto>> GetTaskAsync(Guid id);
+        Task<ServiceEntityResponse<ProjectTaskDto>> GetTaskAsync(Guid id);
 
-        Task<ServiceEntityResponse<TaskDto>> CreateTaskAsync(TaskCreateDto createEntity);
+        Task<ServiceEntityResponse<ProjectTaskDto>> CreateTaskAsync(ProjectTaskCreateDto createEntity);
 
-        Task<ServiceEntityResponse<TaskDto>> UpdateTaskAsync(Guid id, TaskUpdateDto updateEntity);
+        Task<ServiceEntityResponse<ProjectTaskDto>> UpdateTaskAsync(Guid id, ProjectTaskUpdateDto updateEntity);
 
-        Task<ServiceEntityResponse<TaskDto>> DeleteTaskAsync(Guid id);
+        Task<ServiceEntityResponse<ProjectTaskDto>> DeleteTaskAsync(Guid id);
     }
 }
