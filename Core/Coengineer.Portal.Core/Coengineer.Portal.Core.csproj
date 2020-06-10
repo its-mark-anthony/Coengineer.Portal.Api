@@ -58,10 +58,10 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>TimesheetResource.resx</DependentUpon>
     </Compile>
-    <Compile Update="Properties\UserResource.Designer.cs">
+    <Compile Update="Properties\AdministrationResource.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
-      <DependentUpon>UserResource.resx</DependentUpon>
+      <DependentUpon>AdministrationResource.resx</DependentUpon>
     </Compile>
   </ItemGroup>
 
@@ -82,9 +82,9 @@
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>TimesheetResource.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <EmbeddedResource Update="Properties\UserResource.resx">
+    <EmbeddedResource Update="Properties\AdministrationResource.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>UserResource.Designer.cs</LastGenOutput>
+      <LastGenOutput>AdministrationResource.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
 

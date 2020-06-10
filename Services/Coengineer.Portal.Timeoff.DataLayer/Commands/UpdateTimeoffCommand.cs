@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
         private readonly Timeoff _payload;
         private readonly TimeoffDbContext _context;
 
-        public UpdateTimeoffCommand(Timeoff payload, TimeoffDbContext context)
+        public UpdateTimeoffCommand(TimeoffDbContext context, Timeoff payload)
         {
             _payload = payload;
             _context = context;

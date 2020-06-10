@@ -22,14 +22,14 @@ namespace Coengineer.Portal.Core.Properties {
     [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "16.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
-    public class UserResource {
+    public class AdministrationResource {
         
         private static global::System.Resources.ResourceManager resourceMan;
         
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal UserResource() {
+        internal AdministrationResource() {
         }
         
         /// <summary>
@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Core.Properties {
         public static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
-                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Coengineer.Portal.Core.Properties.UserResource", typeof(UserResource).Assembly);
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Coengineer.Portal.Core.Properties.AdministrationResource", typeof(AdministrationResource).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;
@@ -79,6 +79,24 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Retrieve Approval Path Item by Approver Id Error.
+        /// </summary>
+        public static string ApprovalPathItemRetrieveByApproverIdError {
+            get {
+                return ResourceManager.GetString("ApprovalPathItemRetrieveByApproverIdError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Retrieve Approval Path Error.
+        /// </summary>
+        public static string ApprovalPathRetrieveError {
+            get {
+                return ResourceManager.GetString("ApprovalPathRetrieveError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving approval path update error.
         /// </summary>
         public static string ApprovalPathUpdateError {
@@ -106,6 +124,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Retrieve Approver by User Id Error.
+        /// </summary>
+        public static string ApproverRetrieveByUserIdError {
+            get {
+                return ResourceManager.GetString("ApproverRetrieveByUserIdError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving approver update error.
         /// </summary>
         public static string ApproverUpdateError {
@@ -129,6 +156,15 @@ namespace Coengineer.Portal.Core.Properties {
         public static string UserDeletionError {
             get {
                 return ResourceManager.GetString("UserDeletionError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Retrieve User Module Approval Path by Approver Path Id Error.
+        /// </summary>
+        public static string UserModuleApprovalPathRetrieveByApproverPathIdError {
+            get {
+                return ResourceManager.GetString("UserModuleApprovalPathRetrieveByApproverPathIdError", resourceCulture);
             }
         }
         

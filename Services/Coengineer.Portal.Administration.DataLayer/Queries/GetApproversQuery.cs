@@ -20,8 +20,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var filterQueryResult = await FilterEntitiesAsync(_context, _request);
             return filterQueryResult
-                .Include(approver => approver.User)
-                .Include(approver => approver.ApprovalPath);
+                .Include(approver => approver.User);
         }
     }
 }

@@ -9,12 +9,8 @@ namespace Coengineer.Portal.Administration
     {
         Task<ServiceCollectionResponse<ApprovalPathDto>> GetAllApprovalPathsAsync(DbRequest request);
 
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetApprovalPathAsync(Guid id);
+        Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathAsync(Guid id);
 
-        Task<ServiceEntityResponse<ApprovalPathDto>> CreateApprovalPathAsync(ApprovalPathCreateDto createEntity);
-
-        Task<ServiceEntityResponse<ApprovalPathDto>> UpdateApprovalPathAsync(Guid id, ApprovalPathUpdateDto updateEntity);
-
-        Task<ServiceEntityResponse<ApprovalPathDto>> DeleteApprovalPathAsync(Guid id);
+        Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathByModule(Guid moduleId);
     }
 }

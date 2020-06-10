@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Project.DataLayer
         private readonly Task _payload;
         private readonly ProjectDbContext _context;
 
-        public UpdateTaskCommand(Task payload, ProjectDbContext context)
+        public UpdateTaskCommand(ProjectDbContext context, Task payload)
         {
             _payload = payload;
             _context = context;

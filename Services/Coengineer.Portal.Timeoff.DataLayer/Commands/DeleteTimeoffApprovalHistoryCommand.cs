@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
         private readonly TimeoffApprovalHistory _payload;
         private readonly TimeoffDbContext _context;
 
-        public DeleteTimeoffApprovalHistoryCommand(TimeoffApprovalHistory payload, TimeoffDbContext context)
+        public DeleteTimeoffApprovalHistoryCommand(TimeoffDbContext context, TimeoffApprovalHistory payload)
         {
             _payload = payload;
             _context = context;

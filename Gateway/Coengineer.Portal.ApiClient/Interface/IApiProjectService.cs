@@ -11,12 +11,12 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceEntityResponse<ProjectDetailsDto>> GetProjectAsync(Guid id);
 
-        Task<ServiceEntityResponse<ProjectDto>> CreateProjectAsync(ProjectCreateDto dto);
+        Task<ServiceEntityResponse<ProjectDto>> CreateProjectAsync(ProjectCreateDto payload);
 
-        Task<ServiceEntityResponse<ProjectDto>> UpdateProjectAsync(Guid id, ProjectUpdateDto dto);
+        Task<ServiceEntityResponse<ProjectDto>> UpdateProjectAsync(Guid id, ProjectUpdateDto payload);
 
         Task<ServiceEntityResponse<ProjectDto>> DeleteProjectAsync(Guid id);
 
-        Task<ServiceCollectionResponse<TaskSimpleDto>> GetTasksByIdsAsync(IdListDto ids);
+        Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksByIdsAsync(IdListDto ids);
     }
 }

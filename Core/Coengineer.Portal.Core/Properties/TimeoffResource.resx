@@ -126,6 +126,9 @@
   <data name="TimeoffApprovalHistoryUpdateError" xml:space="preserve">
     <value>Saving timeoff approval history update error</value>
   </data>
+  <data name="TimeoffApprovalQueueRetrieveError" xml:space="preserve">
+    <value>Error in retrieving Timeoff Approval Queue</value>
+  </data>
   <data name="TimeoffCreationError" xml:space="preserve">
     <value>Saving timeoff creation error</value>
   </data>

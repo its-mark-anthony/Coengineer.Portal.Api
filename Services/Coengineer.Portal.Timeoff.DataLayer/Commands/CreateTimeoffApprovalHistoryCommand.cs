@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
         private readonly TimeoffApprovalHistory _payload;
         private readonly TimeoffDbContext _context;
 
-        public CreateTimeoffApprovalHistory(TimeoffApprovalHistory payload, TimeoffDbContext context)
+        public CreateTimeoffApprovalHistory(TimeoffDbContext context, TimeoffApprovalHistory payload)
         {
             _payload = payload;
             _context = context;

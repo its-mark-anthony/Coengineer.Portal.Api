@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 
@@ -37,27 +36,12 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entity);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateAsync([FromBody] ApprovalPathCreateDto createEntity)
+        [HttpGet]
+        [Route("module/{moduleId}")]
+        public async Task<IActionResult> GetByModuleAsync(Guid moduleId)
         {
-            var createdEntity = await _approvalPathService.CreateApprovalPathAsync(createEntity);
-            return Ok(createdEntity);
-        }
-
-        [HttpPut]
-        [Route("{id}")]
-        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ApprovalPathUpdateDto updateEntity)
-        {
-            var updatedEntity = await _approvalPathService.UpdateApprovalPathAsync(id, updateEntity);
-            return Ok(updatedEntity);
-        }
-
-        [HttpDelete]
-        [Route("{id}")]
-        public async Task<IActionResult> DeleteAsync(Guid id)
-        {
-            var deletedEntity = await _approvalPathService.DeleteApprovalPathAsync(id);
-            return Ok(deletedEntity);
+            var entities = await _approvalPathService.GetApprovalPathByModule(moduleId);
+            return Ok(entities);
         }
     }
 }

@@ -123,6 +123,12 @@
   <data name="ApprovalPathDeletionError" xml:space="preserve">
     <value>Saving approval path deletion error</value>
   </data>
+  <data name="ApprovalPathItemRetrieveByApproverIdError" xml:space="preserve">
+    <value>Retrieve Approval Path Item by Approver Id Error</value>
+  </data>
+  <data name="ApprovalPathRetrieveError" xml:space="preserve">
+    <value>Retrieve Approval Path Error</value>
+  </data>
   <data name="ApprovalPathUpdateError" xml:space="preserve">
     <value>Saving approval path update error</value>
   </data>
@@ -132,6 +138,9 @@
   <data name="ApproverDeletionError" xml:space="preserve">
     <value>Saving approver deletion error</value>
   </data>
+  <data name="ApproverRetrieveByUserIdError" xml:space="preserve">
+    <value>Retrieve Approver by User Id Error</value>
+  </data>
   <data name="ApproverUpdateError" xml:space="preserve">
     <value>Saving approver update error</value>
   </data>
@@ -140,6 +149,9 @@
   </data>
   <data name="UserDeletionError" xml:space="preserve">
     <value>Saving user deletion error</value>
+  </data>
+  <data name="UserModuleApprovalPathRetrieveByApproverPathIdError" xml:space="preserve">
+    <value>Retrieve User Module Approval Path by Approver Path Id Error</value>
   </data>
   <data name="UserUpdateError" xml:space="preserve">
     <value>Saving user update error</value>

@@ -126,6 +126,9 @@
   <data name="TimesheetApprovalHistoryUpdateError" xml:space="preserve">
     <value>Saving timesheet history update error</value>
   </data>
+  <data name="TimesheetApprovalQueueRetrieveError" xml:space="preserve">
+    <value>Error in retrieving Timesheet Approval Queue</value>
+  </data>
   <data name="TimesheetCreationError" xml:space="preserve">
     <value>Saving timesheet creation error</value>
   </data>

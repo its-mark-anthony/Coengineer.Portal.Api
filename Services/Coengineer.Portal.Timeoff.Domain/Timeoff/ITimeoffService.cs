@@ -11,12 +11,14 @@ namespace Coengineer.Portal.Timeoff.Service
 
         Task<ServiceEntityResponse<TimeoffDetailsDto>> GetTimeoffAsync(Guid id);
 
-        Task<ServiceEntityResponse<TimeoffDto>> CreateTimeoffAsync(TimeoffCreateDto createEntity);
+        Task<ServiceEntityResponse<TimeoffDetailsDto>> CreateTimeoffAsync(TimeoffCreateDto createEntity);
 
-        Task<ServiceEntityResponse<TimeoffDto>> UpdateTimeoffAsync(Guid id, TimeoffUpdateDto updateEntity);
+        Task<ServiceEntityResponse<TimeoffDetailsDto>> UpdateTimeoffAsync(Guid id, TimeoffUpdateDto updateEntity);
         
-        Task<ServiceEntityResponse<TimeoffDto>> CancelTimeoffAsync(Guid id);
+        Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id);
 
         Task<ServiceEntityResponse<TimeoffDto>> DeleteTimeoffAsync(Guid id);
+
+        Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffApprovalQueueAsync(ApproverInfoDto approverInfo);
     }
 }

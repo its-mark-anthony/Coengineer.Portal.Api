@@ -4,7 +4,7 @@ using Coengineer.Portal.Core;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetApprovalPathsQuery : DbQueryCollectionBase<ApprovalPath>
+    public class GetApprovalPathsQuery : DbQueryCollectionBase<ApprovalPathItem>
     {
         private readonly DbRequest _request;
         private readonly AdministrationDbContext _context;
@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             _request = request ?? new DbRequest();
         }
 
-        protected async override Task<IQueryable<ApprovalPath>> PerformQueryAsync()
+        protected async override Task<IQueryable<ApprovalPathItem>> PerformQueryAsync()
         {
             return await FilterEntitiesAsync(_context, _request);
         }

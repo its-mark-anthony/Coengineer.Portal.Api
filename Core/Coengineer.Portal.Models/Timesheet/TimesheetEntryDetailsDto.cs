@@ -1,6 +1,4 @@
-﻿using NodaTime;
-
-namespace Coengineer.Portal.Models
+﻿namespace Coengineer.Portal.Models
 {
     public class TimesheetEntryDetailsDto : TimesheetEntryDto
     {
@@ -16,6 +14,6 @@ namespace Coengineer.Portal.Models
             }
         }
 
-        public TaskSimpleDto Task { get; set; }
+        public ProjectTaskDto Task { get; set; }
     }
 }

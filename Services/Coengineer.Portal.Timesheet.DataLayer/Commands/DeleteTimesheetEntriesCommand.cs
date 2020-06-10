@@ -11,8 +11,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         private readonly IEnumerable<TimesheetEntry> _payloads;
 
         public DeleteTimesheetEntriesCommand(
-            IEnumerable<TimesheetEntry> payloads,
-            TimesheetsDbContext context)
+            TimesheetsDbContext context,
+            IEnumerable<TimesheetEntry> payloads)
         {
             _context = context;
             _payloads = payloads;

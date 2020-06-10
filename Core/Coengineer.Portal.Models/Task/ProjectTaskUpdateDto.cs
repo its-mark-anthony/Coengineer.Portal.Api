@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class TaskDto : EntityBaseDto
+    public class ProjectTaskUpdateDto
     {
         public string Name { get; set; }
 

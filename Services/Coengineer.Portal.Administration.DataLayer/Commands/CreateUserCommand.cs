@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         private readonly User _payload;
         private readonly AdministrationDbContext _context;
 
-        public CreateUserCommand(User payload, AdministrationDbContext context)
+        public CreateUserCommand(AdministrationDbContext context, User payload)
         {
             _payload = payload;
             _context = context;
@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var addResult = await _context.Users.AddAsync(_payload);
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
-                return DbResult<User>.Error(Resource.GetString(UserResource.UserCreationError));
+                return DbResult<User>.Error(Resource.GetString(AdministrationResource.UserCreationError));
 
             return DbResult<User>.Success(addResult.Entity, 1);
         }
