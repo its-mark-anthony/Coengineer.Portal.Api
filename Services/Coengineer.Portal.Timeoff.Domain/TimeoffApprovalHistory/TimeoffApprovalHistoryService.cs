@@ -66,30 +66,30 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
-        public async Task<ServiceEntityResponse<TimeoffApprovalHistoryDto>> CreateTimeoffApprovalHistoryAsync(TimeoffApprovalHistoryCreateDto createEntity)
+        public async Task<ServiceEntityResponse<TimeoffApprovalHistoryDetailsDto>> CreateTimeoffApprovalHistoryAsync(TimeoffApprovalHistoryCreateDto createEntity)
         {
             try
             {
                 var payload = _mapper.Map<TimeoffApprovalHistory>(createEntity);
-                var createRequest = new CreateTimeoffApprovalHistory(payload, _context);
+                var createRequest = new CreateTimeoffApprovalHistory(_context, payload);
                 var createResult = await createRequest.ExecuteAsync();
 
                 if (createResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffCreationError) };
-                    return ResponseEntityError<TimeoffApprovalHistoryDto>(error);
+                    return ResponseEntityError<TimeoffApprovalHistoryDetailsDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TimeoffApprovalHistoryDto>(createResult.Result));
+                return ResponseEntity(_mapper.Map<TimeoffApprovalHistoryDetailsDto>(createResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TimeoffApprovalHistoryDto>(error);
+                return ResponseEntityError<TimeoffApprovalHistoryDetailsDto>(error);
             }
         }
 
-        public async Task<ServiceEntityResponse<TimeoffApprovalHistoryDto>> UpdateTimeoffApprovalHistoryAsync(Guid id, TimeoffApprovalHistoryUpdateDto updateEntity)
+        public async Task<ServiceEntityResponse<TimeoffApprovalHistoryDetailsDto>> UpdateTimeoffApprovalHistoryAsync(Guid id, TimeoffApprovalHistoryUpdateDto updateEntity)
         {
             try
             {
@@ -99,25 +99,25 @@ namespace Coengineer.Portal.Timeoff.Service
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseEntityError<TimeoffApprovalHistoryDto>(error);
+                    return ResponseEntityError<TimeoffApprovalHistoryDetailsDto>(error);
                 }
 
                 _mapper.Map(updateEntity, queryResult.Result);
-                var updateRequest = new UpdateTimeoffApprovalHistoryCommand(queryResult.Result, _context);
+                var updateRequest = new UpdateTimeoffApprovalHistoryCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
 
                 if (updateResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffUpdateError) };
-                    return ResponseEntityError<TimeoffApprovalHistoryDto>(error);
+                    return ResponseEntityError<TimeoffApprovalHistoryDetailsDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TimeoffApprovalHistoryDto>(updateResult.Result));
+                return ResponseEntity(_mapper.Map<TimeoffApprovalHistoryDetailsDto>(updateResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TimeoffApprovalHistoryDto>(error);
+                return ResponseEntityError<TimeoffApprovalHistoryDetailsDto>(error);
             }
         }
 
@@ -134,7 +134,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffApprovalHistoryDto>(error);
                 }
 
-                var deleteRequest = new DeleteTimeoffApprovalHistoryCommand(queryResult.Result, _context);
+                var deleteRequest = new DeleteTimeoffApprovalHistoryCommand(_context, queryResult.Result);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)

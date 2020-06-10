@@ -1,28 +1,33 @@
-﻿using Coengineer.Portal.Shared;
-using Newtonsoft.Json;
+﻿using System.Text.Json;
 using NodaTime;
-using NodaTime.Serialization.JsonNet;
+using NodaTime.Serialization.SystemTextJson;
 
 namespace Coengineer.Portal.Core
 {
     public class SerializerUtility
     {
         /// <summary>
-        /// Gets the JSON Serializer Settings
+        /// Gets the JSON Serializer options
         /// </summary>
         /// <param name="existingSettings">Existing settings to be used or extend if provided</param>
-        public static JsonSerializerSettings GetJsonSerializerSettings(JsonSerializerSettings existingSettings = null)
+        public static JsonSerializerOptions GetJsonSerializerOptions(JsonSerializerOptions existingOptions = null)
         {
-            var settings = Equals(existingSettings, null) ?
-                new JsonSerializerSettings() : existingSettings;
+            var options = Equals(existingOptions, null) ?
+                new JsonSerializerOptions() : existingOptions;
 
-            settings.ConfigureForNodaTime(DateTimeZoneProviders.Tzdb);
-            settings.ContractResolver = new ObjectPropertyContractResolver();
-            settings.DateTimeZoneHandling = DateTimeZoneHandling.Unspecified;
-            settings.DateParseHandling = DateParseHandling.None;
-            settings.DateFormatHandling = DateFormatHandling.IsoDateFormat;
-            settings.DateFormatString = ApiConstants.DefaultDateTimeFormat;
-            return settings;
+            options.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+            options.IgnoreNullValues = true;
+
+            // Configure Nodatime
+            options.ConfigureForNodaTime(DateTimeZoneProviders.Tzdb);
+            options.WithIsoDateIntervalConverter();
+            options.WithIsoIntervalConverter();
+
+            // Add object converters other than declared types
+            options.Converters.Add(new ObjectStringConverter());
+            options.Converters.Add(new ObjectNumberConverter());
+            options.Converters.Add(new ObjectBooleanConverter());
+            return options;
         }
     }
 }

@@ -11,9 +11,9 @@ namespace Coengineer.Portal.Timeoff.Service
 
         Task<ServiceEntityResponse<TimeoffApprovalHistoryDetailsDto>> GetTimeoffApprovalHistoryAsync(Guid id);
 
-        Task<ServiceEntityResponse<TimeoffApprovalHistoryDto>> CreateTimeoffApprovalHistoryAsync(TimeoffApprovalHistoryCreateDto createEntity);
+        Task<ServiceEntityResponse<TimeoffApprovalHistoryDetailsDto>> CreateTimeoffApprovalHistoryAsync(TimeoffApprovalHistoryCreateDto createEntity);
 
-        Task<ServiceEntityResponse<TimeoffApprovalHistoryDto>> UpdateTimeoffApprovalHistoryAsync(Guid id, TimeoffApprovalHistoryUpdateDto updateEntity);
+        Task<ServiceEntityResponse<TimeoffApprovalHistoryDetailsDto>> UpdateTimeoffApprovalHistoryAsync(Guid id, TimeoffApprovalHistoryUpdateDto updateEntity);
 
         Task<ServiceEntityResponse<TimeoffApprovalHistoryDto>> DeleteTimeoffApprovalHistoryAsync(Guid id);
     }

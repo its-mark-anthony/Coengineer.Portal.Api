@@ -11,8 +11,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         private readonly IEnumerable<TimesheetDaily> _payloads;
 
         public DeleteTimesheetDailiesCommand(
-            IEnumerable<TimesheetDaily> payloads,
-            TimesheetsDbContext context)
+            TimesheetsDbContext context,
+            IEnumerable<TimesheetDaily> payloads)
         {
             _payloads = payloads;
             _context = context;

@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         private readonly TimesheetApprovalHistory _payload;
         private readonly TimesheetsDbContext _context;
 
-        public CreateTimesheetApprovalHistoryCommand(TimesheetApprovalHistory payload, TimesheetsDbContext context)
+        public CreateTimesheetApprovalHistoryCommand(TimesheetsDbContext context, TimesheetApprovalHistory payload)
         {
             _payload = payload;
             _context = context;

@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         private readonly User _payload;
         private readonly AdministrationDbContext _context;
 
-        public DeleteUserCommand(User payload, AdministrationDbContext context)
+        public DeleteUserCommand(AdministrationDbContext context, User payload)
         {
             _payload = payload;
             _context = context;

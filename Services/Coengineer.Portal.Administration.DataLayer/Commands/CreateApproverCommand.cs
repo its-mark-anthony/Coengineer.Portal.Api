@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         private readonly Approver _payload;
         private readonly AdministrationDbContext _context;
 
-        public CreateApproverCommand(Approver payload, AdministrationDbContext context)
+        public CreateApproverCommand(AdministrationDbContext context, Approver payload)
         {
             _payload = payload;
             _context = context;
@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var addResult = await _context.Approvers.AddAsync(_payload);
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
-                return DbResult<Approver>.Error(Resource.GetString(UserResource.ApproverCreationError));
+                return DbResult<Approver>.Error(Resource.GetString(AdministrationResource.ApproverCreationError));
 
             return DbResult<Approver>.Success(addResult.Entity, 1);
         }

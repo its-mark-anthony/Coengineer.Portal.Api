@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
@@ -9,12 +10,14 @@ namespace Coengineer.Portal.Administration
     {
         Task<ServiceCollectionResponse<ApproverDto>> GetAllApproversAsync(DbRequest request);
 
-        Task<ServiceEntityResponse<ApproverDetailsDto>> GetApproverAsync(Guid id);
+        Task<ServiceEntityResponse<ApproverDto>> GetApproverAsync(Guid id);
 
         Task<ServiceEntityResponse<ApproverDto>> CreateApproverAsync(ApproverCreateDto createEntity);
 
         Task<ServiceEntityResponse<ApproverDto>> UpdateApproverAsync(Guid id, ApproverUpdateDto updateEntity);
 
         Task<ServiceEntityResponse<ApproverDto>> DeleteApproverAsync(Guid id);
+
+        Task<ServiceEntityResponse<ApproverInfoDto>> GetApproverInfoAsync();
     }
 }

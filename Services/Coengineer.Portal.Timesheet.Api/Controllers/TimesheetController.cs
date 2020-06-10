@@ -50,9 +50,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("save")]
-        public async Task<IActionResult> SaveAsync([FromBody] TimesheetSaveDto dto)
+        public async Task<IActionResult> SaveAsync([FromBody] TimesheetSaveDto payload)
         {
-            var entity = await _timesheetService.SaveTimesheetAsync(dto);
+            var entity = await _timesheetService.SaveTimesheetAsync(payload);
             return Ok(entity);
         }
 
@@ -70,6 +70,14 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         {
             var entity = await _timesheetService.ReopenTimesheetAsync(id, comment);
             return Ok(entity);
+        }
+
+        [HttpPost]
+        [Route("approval-queue")]
+        public async Task<IActionResult> GetApprovalQueueAsync([FromBody] ApproverInfoDto approverInfo)
+        {
+            var response = await _timesheetService.GetTimesheetApprovalQueueAsync(approverInfo);
+            return Ok(response);
         }
     }
 }

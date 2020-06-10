@@ -88,6 +88,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Error in retrieving Timesheet Approval Queue.
+        /// </summary>
+        public static string TimesheetApprovalQueueRetrieveError {
+            get {
+                return ResourceManager.GetString("TimesheetApprovalQueueRetrieveError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving timesheet creation error.
         /// </summary>
         public static string TimesheetCreationError {

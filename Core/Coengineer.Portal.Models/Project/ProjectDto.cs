@@ -25,6 +25,6 @@ namespace Coengineer.Portal.Models
 
         public decimal Billing { get; set; }
 
-        public IEnumerable<TaskDto> Tasks { get; set; }
+        public IEnumerable<ProjectTaskDto> Tasks { get; set; }
     }
 }

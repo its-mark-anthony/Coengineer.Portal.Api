@@ -60,5 +60,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var deletedEntity = await _approverService.DeleteApproverAsync(id);
             return Ok(deletedEntity);
         }
+
+        [HttpGet]
+        [Route("info")]
+        public async Task<IActionResult> GetInfoAsync()
+        {
+            var response = await _approverService.GetApproverInfoAsync();
+            return Ok(response);
+        }
     }
 }

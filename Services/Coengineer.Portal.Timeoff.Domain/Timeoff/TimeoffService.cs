@@ -70,18 +70,18 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDto>> CreateTimeoffAsync(TimeoffCreateDto createEntity)
+        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> CreateTimeoffAsync(TimeoffCreateDto createEntity)
         {
             try
             {
                 var payload = PreProcessPayload(_mapper.Map<DataLayer.Timeoff>(createEntity));
-                var createRequest = new CreateTimeoffCommand(payload, _context);
+                var createRequest = new CreateTimeoffCommand(_context, payload);
                 var createResult = await createRequest.ExecuteAsync();
 
                 if (createResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffCreationError) };
-                    return ResponseEntityError<TimeoffDto>(error);
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
                 var history = new TimeoffApprovalHistoryCreateDto()
@@ -97,19 +97,19 @@ namespace Coengineer.Portal.Timeoff.Service
                 if (!approvalHistoryResponse.IsSuccessful)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError) };
-                    return ResponseEntityError<TimeoffDto>(error);
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TimeoffDto>(createResult.Result));
+                return ResponseEntity(_mapper.Map<TimeoffDetailsDto>(createResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TimeoffDto>(error);
+                return ResponseEntityError<TimeoffDetailsDto>(error);
             }
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDto>> UpdateTimeoffAsync(Guid id, TimeoffUpdateDto updateEntity)
+        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> UpdateTimeoffAsync(Guid id, TimeoffUpdateDto updateEntity)
         {
             try
             {
@@ -119,18 +119,18 @@ namespace Coengineer.Portal.Timeoff.Service
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseEntityError<TimeoffDto>(error);
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
                 _mapper.Map(updateEntity, queryResult.Result);
                 queryResult.Result = PreProcessPayload(queryResult.Result);
-                var updateRequest = new UpdateTimeoffCommand(queryResult.Result, _context);
+                var updateRequest = new UpdateTimeoffCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
 
                 if (updateResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffUpdateError) };
-                    return ResponseEntityError<TimeoffDto>(error);
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
                 var history = new TimeoffApprovalHistoryCreateDto()
@@ -146,19 +146,19 @@ namespace Coengineer.Portal.Timeoff.Service
                 if (!approvalHistoryResponse.IsSuccessful)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError) };
-                    return ResponseEntityError<TimeoffDto>(error);
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TimeoffDto>(updateResult.Result));
+                return ResponseEntity(_mapper.Map<TimeoffDetailsDto>(updateResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TimeoffDto>(error);
+                return ResponseEntityError<TimeoffDetailsDto>(error);
             }
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDto>> CancelTimeoffAsync(Guid id)
+        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id)
         {
             try
             {
@@ -168,17 +168,17 @@ namespace Coengineer.Portal.Timeoff.Service
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseEntityError<TimeoffDto>(error);
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
                 queryResult.Result.Status = (int)ApprovalStatus.Cancelled;
 
-                var updateRequest = new UpdateTimeoffCommand(queryResult.Result, _context);
+                var updateRequest = new UpdateTimeoffCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffUpdateError) };
-                    return ResponseEntityError<TimeoffDto>(error);
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
                 var history = new TimeoffApprovalHistoryCreateDto()
@@ -194,15 +194,15 @@ namespace Coengineer.Portal.Timeoff.Service
                 if (!approvalHistoryResponse.IsSuccessful)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError) };
-                    return ResponseEntityError<TimeoffDto>(error);
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TimeoffDto>(updateResult.Result));
+                return ResponseEntity(_mapper.Map<TimeoffDetailsDto>(updateResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TimeoffDto>(error);
+                return ResponseEntityError<TimeoffDetailsDto>(error);
             }
         }
 
@@ -219,7 +219,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffDto>(error);
                 }
 
-                var deleteRequest = new DeleteTimeoffCommand(queryResult.Result, _context);
+                var deleteRequest = new DeleteTimeoffCommand(_context, queryResult.Result);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)
@@ -237,10 +237,32 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
+        public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffApprovalQueueAsync(ApproverInfoDto approverInfo)
+        {
+            try
+            {
+                var user = UserContext.GetInstance().UserId;
+                var query = new GetTimeoffApprovalQueueQuery(_context, approverInfo);
+                var result = await query.ExecuteQueryAsync();
+                if (result.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffApprovalQueueRetrieveError) };
+                    return ResponseCollectionError<TimeoffDetailsDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<TimeoffDetailsDto>>(result.Result), result.TotalCount);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<TimeoffDetailsDto>(error);
+            }
+        }
+
         private DataLayer.Timeoff PreProcessPayload(DataLayer.Timeoff timeoff)
         {
             timeoff.Status = (int)ApprovalStatus.WaitingForApproval;
-            timeoff.ApprovalSequenceNumber = 0;
+            timeoff.ApprovalSequenceNumber = 1;
 
             return timeoff;
         }

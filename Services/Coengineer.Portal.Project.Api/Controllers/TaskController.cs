@@ -49,7 +49,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateAsync([FromBody] TaskCreateDto createEntity)
+        public async Task<IActionResult> CreateAsync([FromBody] ProjectTaskCreateDto createEntity)
         {
             var createdEntity = await _taskService.CreateTaskAsync(createEntity);
             return Ok(createdEntity);
@@ -57,7 +57,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
 
         [HttpPut]
         [Route("{id}")]
-        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] TaskUpdateDto updateEntity)
+        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectTaskUpdateDto updateEntity)
         {
             var updatedEntity = await _taskService.UpdateTaskAsync(id, updateEntity);
             return Ok(updatedEntity);

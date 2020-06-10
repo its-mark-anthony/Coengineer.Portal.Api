@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Project.Domain
             _mapper = mapper;
         }
 
-        public async Task<ServiceEntityResponse<TaskDetailsDto>> GetTaskAsync(Guid id)
+        public async Task<ServiceEntityResponse<ProjectTaskDto>> GetTaskAsync(Guid id)
         {
             try
             {
@@ -32,19 +32,19 @@ namespace Coengineer.Portal.Project.Domain
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseEntityError<TaskDetailsDto>(error);
+                    return ResponseEntityError<ProjectTaskDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TaskDetailsDto>(queryResult.Result));
+                return ResponseEntity(_mapper.Map<ProjectTaskDto>(queryResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TaskDetailsDto>(error);
+                return ResponseEntityError<ProjectTaskDto>(error);
             }
         }
 
-        public async Task<ServiceCollectionResponse<TaskDto>> GetTasksAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(DbRequest request)
         {
             try
             {
@@ -54,19 +54,19 @@ namespace Coengineer.Portal.Project.Domain
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<TaskDto>(error);
+                    return ResponseCollectionError<ProjectTaskDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<TaskDto>>(queryResult.Result), queryResult.TotalCount);
+                return ResponseCollection(_mapper.Map<List<ProjectTaskDto>>(queryResult.Result), queryResult.TotalCount);
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TaskDto>(error);
+                return ResponseCollectionError<ProjectTaskDto>(error);
             }
         }
 
-        public async Task<ServiceCollectionResponse<TaskSimpleDto>> GetTasksByIdListAsync(IdListDto ids)
+        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksByIdListAsync(IdListDto ids)
         {
             try
             {
@@ -75,42 +75,42 @@ namespace Coengineer.Portal.Project.Domain
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<TaskSimpleDto>(error);
+                    return ResponseCollectionError<ProjectTaskDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<TaskSimpleDto>>(queryResult.Result), queryResult.TotalCount);
+                return ResponseCollection(_mapper.Map<List<ProjectTaskDto>>(queryResult.Result), queryResult.TotalCount);
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TaskSimpleDto>(error);
+                return ResponseCollectionError<ProjectTaskDto>(error);
             }
         }
 
-        public async Task<ServiceEntityResponse<TaskDto>> CreateTaskAsync(TaskCreateDto createEntity)
+        public async Task<ServiceEntityResponse<ProjectTaskDto>> CreateTaskAsync(ProjectTaskCreateDto createEntity)
         {
             try
             {
                 var payload = _mapper.Map<DataLayer.Task>(createEntity);
-                var createRequest = new CreateTaskCommand(payload, _context);
+                var createRequest = new CreateTaskCommand(_context, payload);
                 var createResult = await createRequest.ExecuteAsync();
 
                 if (createResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(ProjectResource.TaskCreationError) };
-                    return ResponseEntityError<TaskDto>(error);
+                    return ResponseEntityError<ProjectTaskDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TaskDto>(createResult.Result));
+                return ResponseEntity(_mapper.Map<ProjectTaskDto>(createResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TaskDto>(error);
+                return ResponseEntityError<ProjectTaskDto>(error);
             }
         }
 
-        public async Task<ServiceEntityResponse<TaskDto>> UpdateTaskAsync(Guid id, TaskUpdateDto updateEntity)
+        public async Task<ServiceEntityResponse<ProjectTaskDto>> UpdateTaskAsync(Guid id, ProjectTaskUpdateDto updateEntity)
         {
             try
             {
@@ -120,29 +120,29 @@ namespace Coengineer.Portal.Project.Domain
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseEntityError<TaskDto>(error);
+                    return ResponseEntityError<ProjectTaskDto>(error);
                 }
 
                 _mapper.Map(updateEntity, queryResult.Result);
-                var updateRequest = new UpdateTaskCommand(queryResult.Result, _context);
+                var updateRequest = new UpdateTaskCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
 
                 if (updateResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(ProjectResource.TaskUpdateError) };
-                    return ResponseEntityError<TaskDto>(error);
+                    return ResponseEntityError<ProjectTaskDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TaskDto>(updateResult.Result));
+                return ResponseEntity(_mapper.Map<ProjectTaskDto>(updateResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TaskDto>(error);
+                return ResponseEntityError<ProjectTaskDto>(error);
             }
         }
 
-        public async Task<ServiceEntityResponse<TaskDto>> DeleteTaskAsync(Guid id)
+        public async Task<ServiceEntityResponse<ProjectTaskDto>> DeleteTaskAsync(Guid id)
         {
             try
             {
@@ -152,24 +152,24 @@ namespace Coengineer.Portal.Project.Domain
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseEntityError<TaskDto>(error);
+                    return ResponseEntityError<ProjectTaskDto>(error);
                 }
 
-                var deleteRequest = new DeleteTaskCommand(queryResult.Result, _context);
+                var deleteRequest = new DeleteTaskCommand(_context, queryResult.Result);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(ProjectResource.TaskDeletionError) };
-                    return ResponseEntityError<TaskDto>(error);
+                    return ResponseEntityError<ProjectTaskDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TaskDto>(deleteResult.Result));
+                return ResponseEntity(_mapper.Map<ProjectTaskDto>(deleteResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TaskDto>(error);
+                return ResponseEntityError<ProjectTaskDto>(error);
             }
         }
     }

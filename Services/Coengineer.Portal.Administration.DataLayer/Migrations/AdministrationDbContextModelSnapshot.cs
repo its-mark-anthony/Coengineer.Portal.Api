@@ -26,14 +26,6 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         .HasColumnName("id")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("ApproverId")
-                        .HasColumnName("approver_id")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("CompanyId")
-                        .HasColumnName("company_id")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("CreatedBy")
                         .HasColumnName("created_by")
                         .HasColumnType("text");
@@ -46,13 +38,9 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("DepartmentId")
-                        .HasColumnName("department_id")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("SequenceNumber")
-                        .HasColumnName("sequence_number")
-                        .HasColumnType("integer");
+                    b.Property<string>("Description")
+                        .HasColumnName("description")
+                        .HasColumnType("text");
 
                     b.Property<string>("UpdatedBy")
                         .HasColumnName("updated_by")
@@ -69,11 +57,62 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     b.HasKey("Id")
                         .HasName("pk_approval_paths");
 
-                    b.HasIndex("ApproverId")
-                        .IsUnique()
-                        .HasName("ix_approval_paths_approver_id");
-
                     b.ToTable("approval_paths");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.ApprovalPathItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ApprovalOrderNumber")
+                        .HasColumnName("approval_order_number")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ApprovalPathId")
+                        .HasColumnName("approval_path_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ApproverId")
+                        .HasColumnName("approver_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_approval_path_items");
+
+                    b.HasIndex("ApprovalPathId")
+                        .HasName("ix_approval_path_items_approval_path_id");
+
+                    b.HasIndex("ApproverId")
+                        .HasName("ix_approval_path_items_approver_id");
+
+                    b.ToTable("approval_path_items");
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.Approver", b =>
@@ -121,6 +160,122 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     b.ToTable("approvers");
                 });
 
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.Company", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .HasColumnName("name")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_companies");
+
+                    b.ToTable("companies");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.Module", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Code")
+                        .HasColumnName("code")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasColumnName("description")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_modules");
+
+                    b.ToTable("modules");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("e2218e7d-230b-43b6-b742-55c271c7b493"),
+                            Code = 1,
+                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Administration"
+                        },
+                        new
+                        {
+                            Id = new Guid("635fccb7-ceaa-4073-be44-fabf4f34be4b"),
+                            Code = 2,
+                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Project"
+                        },
+                        new
+                        {
+                            Id = new Guid("13bab239-8de0-4485-80ae-81b1c3e14eb0"),
+                            Code = 3,
+                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Timesheet"
+                        },
+                        new
+                        {
+                            Id = new Guid("e126df6f-ff3c-4487-bd75-84b9112a9cf3"),
+                            Code = 4,
+                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Timeoff"
+                        });
+                });
+
             modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -128,7 +283,7 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         .HasColumnName("id")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("CompanyId")
+                    b.Property<Guid?>("CompanyId")
                         .HasColumnName("company_id")
                         .HasColumnType("uuid");
 
@@ -144,7 +299,7 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("DepartmentId")
+                    b.Property<Guid?>("DepartmentId")
                         .HasColumnName("department_id")
                         .HasColumnType("uuid");
 
@@ -183,14 +338,125 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     b.HasKey("Id")
                         .HasName("pk_users");
 
+                    b.HasIndex("CompanyId")
+                        .HasName("ix_users_company_id");
+
+                    b.HasIndex("DepartmentId")
+                        .HasName("ix_users_department_id");
+
                     b.ToTable("users");
                 });
 
-            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.ApprovalPath", b =>
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.UserModuleApprovalPath", b =>
                 {
-                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Approver", null)
-                        .WithOne("ApprovalPath")
-                        .HasForeignKey("Coengineer.Portal.Administration.DataLayer.ApprovalPath", "ApproverId")
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ApprovalPathId")
+                        .HasColumnName("approval_path_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ModuleId")
+                        .HasColumnName("module_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnName("user_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_module_approval_paths");
+
+                    b.HasIndex("ApprovalPathId")
+                        .HasName("ix_user_module_approval_paths_approval_path_id");
+
+                    b.HasIndex("ModuleId")
+                        .HasName("ix_user_module_approval_paths_module_id");
+
+                    b.HasIndex("UserId")
+                        .HasName("ix_user_module_approval_paths_user_id");
+
+                    b.ToTable("user_module_approval_paths");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.Department", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .HasColumnName("name")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_departments");
+
+                    b.ToTable("departments");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.ApprovalPathItem", b =>
+                {
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.ApprovalPath", null)
+                        .WithMany("ApprovalPathItems")
+                        .HasForeignKey("ApprovalPathId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Approver", "Approver")
+                        .WithMany()
+                        .HasForeignKey("ApproverId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -200,6 +466,40 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     b.HasOne("Coengineer.Portal.Administration.DataLayer.User", "User")
                         .WithOne()
                         .HasForeignKey("Coengineer.Portal.Administration.DataLayer.Approver", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.User", b =>
+                {
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Coengineer.Portal.Administration.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.UserModuleApprovalPath", b =>
+                {
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.ApprovalPath", "ApprovalPath")
+                        .WithMany()
+                        .HasForeignKey("ApprovalPathId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Module", "Module")
+                        .WithMany()
+                        .HasForeignKey("ModuleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -20,13 +20,11 @@
 
   <ItemGroup>
     <PackageReference Include="LinqKit" Version="1.1.17" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="3.1.3" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="3.1.4" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="3.1.2" />
-    <PackageReference Include="NodaTime" Version="2.4.7" />
-    <PackageReference Include="NodaTime.Serialization.JsonNet" Version="2.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="3.1.5" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="3.1.5" />
+    <PackageReference Include="NodaTime" Version="3.0.0" />
     <PackageReference Include="NodaTime.Serialization.SystemTextJson" Version="1.0.0-beta01" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="3.1.2" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="3.1.4" />
     <PackageReference Include="System.Runtime" Version="4.3.1" />
   </ItemGroup>
 
@@ -58,10 +56,10 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>TimesheetResource.resx</DependentUpon>
     </Compile>
-    <Compile Update="Properties\UserResource.Designer.cs">
+    <Compile Update="Properties\AdministrationResource.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
-      <DependentUpon>UserResource.resx</DependentUpon>
+      <DependentUpon>AdministrationResource.resx</DependentUpon>
     </Compile>
   </ItemGroup>
 
@@ -82,9 +80,9 @@
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>TimesheetResource.Designer.cs</LastGenOutput>
     </EmbeddedResource>
-    <EmbeddedResource Update="Properties\UserResource.resx">
+    <EmbeddedResource Update="Properties\AdministrationResource.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
-      <LastGenOutput>UserResource.Designer.cs</LastGenOutput>
+      <LastGenOutput>AdministrationResource.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
 

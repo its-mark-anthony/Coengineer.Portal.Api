@@ -73,7 +73,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         {
             try
             {
-                var offsetDateTime = NodatimeUtility.ConvertStringToInstant(dateString);
+                var offsetDateTime = NodatimeUtility.ConvertDateStringToInstant(dateString);
                 var request = new GetTimesheetsByDateQuery(offsetDateTime, _context);
                 var result = await request.ExecuteQueryAsync();
                 if (result.Failed)
@@ -91,22 +91,22 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto dto)
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
         {
             try
             {
                 var responseId = Guid.Empty;
 
-                var payload = await MapTimesheetEntryToTimesheet(dto);
-                if (payload == null)
+                var entityPayload = await MapTimesheetEntryToTimesheet(payload);
+                if (entityPayload == null)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                if (payload.Id != Guid.Empty)
+                if (entityPayload.Id != Guid.Empty)
                 {
-                    var updateRequest = new UpdateTimesheetCommand(payload, _context);
+                    var updateRequest = new UpdateTimesheetCommand(_context, entityPayload);
                     var updateResult = await updateRequest.ExecuteAsync();
                     if (updateResult.Failed)
                     {
@@ -117,7 +117,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 }
                 else
                 {
-                    var createRequest = new CreateTimesheetCommand(_context, payload);
+                    var createRequest = new CreateTimesheetCommand(_context, entityPayload);
                     var createResult = await createRequest.ExecuteAsync();
 
                     if (createResult.Failed)
@@ -152,7 +152,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                 }
 
                 queryResult.Result.Status = (int)ApprovalStatus.WaitingForApproval;
-                var updateRequest = new UpdateTimesheetCommand(queryResult.Result, _context);
+                queryResult.Result.ApprovalSequenceNumber = 1;
+                var updateRequest = new UpdateTimesheetCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
@@ -199,7 +200,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                 }
 
                 queryResult.Result.Status = (int)ApprovalStatus.Reopened;
-                var updateRequest = new UpdateTimesheetCommand(queryResult.Result, _context);
+                queryResult.Result.ApprovalSequenceNumber = 1;
+                var updateRequest = new UpdateTimesheetCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
@@ -297,7 +299,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (timesheetDailiesForDeletion.Count() > 0)
                 {
-                    var dailyDeletionQuery = new DeleteTimesheetDailiesCommand(timesheetDailiesForDeletion, _context);
+                    var dailyDeletionQuery = new DeleteTimesheetDailiesCommand(_context, timesheetDailiesForDeletion);
                     var dailyDeletionResult = await dailyDeletionQuery.ExecuteAsync();
                     if (dailyDeletionResult.Failed)
                         return null;
@@ -305,7 +307,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (timesheetEntriesForDeletion.Count() > 0)
                 {
-                    var entryDeletionQuery = new DeleteTimesheetEntriesCommand(timesheetEntriesForDeletion, _context);
+                    var entryDeletionQuery = new DeleteTimesheetEntriesCommand(_context, timesheetEntriesForDeletion);
                     var entryDeletionResult = await entryDeletionQuery.ExecuteAsync();
                     if (entryDeletionResult.Failed)
                         return null;
@@ -313,6 +315,28 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
 
             return timesheet;
+        }
+
+        public async Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetTimesheetApprovalQueueAsync(ApproverInfoDto approverInfo)
+        {
+            try
+            {
+                var user = UserContext.GetInstance().UserId;
+                var query = new GetTimesheetApprovalQueueQuery(_context, approverInfo);
+                var result = await query.ExecuteQueryAsync();
+                if (result.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalQueueRetrieveError) };
+                    return ResponseCollectionError<TimesheetDetailsDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<TimesheetDetailsDto>>(result.Result), result.TotalCount);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<TimesheetDetailsDto>(error);
+            }
         }
     }
 }

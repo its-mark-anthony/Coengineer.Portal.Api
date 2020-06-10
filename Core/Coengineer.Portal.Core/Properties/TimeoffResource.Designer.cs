@@ -88,6 +88,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Error in retrieving Timeoff Approval Queue.
+        /// </summary>
+        public static string TimeoffApprovalQueueRetrieveError {
+            get {
+                return ResourceManager.GetString("TimeoffApprovalQueueRetrieveError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving timeoff creation error.
         /// </summary>
         public static string TimeoffCreationError {

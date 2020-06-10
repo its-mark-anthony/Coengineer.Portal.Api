@@ -28,7 +28,6 @@ namespace Coengineer.Portal.Timeoff.Api
                     .ConfigureDatabase()
                     .ConfigureAuthentication()
                     .ConfigureResponseCompression()
-                    .ConfigureSwagger()
                     .ConfigureEventBus()
                     .ConfigureEventHandlers()
                     .ConfigureEventSubscribers()

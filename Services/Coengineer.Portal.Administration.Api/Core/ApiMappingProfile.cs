@@ -23,15 +23,26 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<Approver, Approver>(MemberList.Destination).ReverseMap();
             CreateMap<Approver, ApproverDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Approver, ApproverDetailsDto>(MemberList.Destination).ReverseMap();
             CreateMap<Approver, ApproverCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Approver, ApproverUpdateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<ApprovalPath, ApprovalPath>(MemberList.Destination).ReverseMap();
             CreateMap<ApprovalPath, ApprovalPathDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ApprovalPath, ApprovalPathDetailsDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ApprovalPath, ApprovalPathCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ApprovalPath, ApprovalPathUpdateDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ApprovalPathItem, ApprovalPathItem>(MemberList.Destination).ReverseMap();
+            CreateMap<ApprovalPathItem, ApprovalPathItemDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<UserModuleApprovalPath, UserModuleApprovalPath>(MemberList.Destination).ReverseMap();
+            CreateMap<UserModuleApprovalPath, UserModuleApprovalPathDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<Module, Module>(MemberList.Destination).ReverseMap();
+            CreateMap<Module, ModuleDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<Company, Company>(MemberList.Destination).ReverseMap();
+            CreateMap<Company, CompanyDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<Department, Department>(MemberList.Destination).ReverseMap();
+            CreateMap<Department, DepartmentDto>(MemberList.Destination).ReverseMap();
         }
     }
 }

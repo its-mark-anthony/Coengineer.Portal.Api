@@ -15,11 +15,10 @@ namespace Coengineer.Portal.Project.Api
             CreateMap<DataLayer.Project, ProjectDetailsDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Task, Task>(MemberList.Destination).ReverseMap();
-            CreateMap<Task, TaskDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Task, TaskCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Task, TaskUpdateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Task, TaskSimpleDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Task, TaskDetailsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Task, ProjectTaskDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Task, ProjectTaskCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Task, ProjectTaskUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Task, ProjectTaskDto>(MemberList.Destination).ReverseMap();
         }
     }
 }

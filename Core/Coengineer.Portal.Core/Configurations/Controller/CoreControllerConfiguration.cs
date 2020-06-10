@@ -7,8 +7,10 @@ namespace Coengineer.Portal.Core
         public static IServiceCollection ConfigureCoreController(this IServiceCollection services)
         {
             services.AddControllers()
-                    .AddNewtonsoftJson(options => 
-                        SerializerUtility.GetJsonSerializerSettings(options.SerializerSettings));
+                    .AddJsonOptions(options =>
+                        SerializerUtility.GetJsonSerializerOptions(options.JsonSerializerOptions));
+                    //.AddNewtonsoftJson(options => 
+                    //    SerializerUtility.GetJsonSerializerSettings(options.SerializerSettings));
             return services;
         }
     }

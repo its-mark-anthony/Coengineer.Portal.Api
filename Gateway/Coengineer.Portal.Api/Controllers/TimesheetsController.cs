@@ -114,5 +114,21 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiTimesheetService.ReopenTimesheetAsync(id, comment);
             return ApiResponse(response);
         }
+
+        [HttpGet]
+        [Route("approvers")]
+        public async Task<IActionResult> GetApprovers()
+        {
+            var response = await _apiTimesheetService.GetTimesheetApprovalPathAsync();
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("approval-queue")]
+        public async Task<IActionResult> GetApprovalQueue()
+        {
+            var response = await _apiTimesheetService.GetTimesheetApprovalQueueAsync();
+            return Ok(response);
+        }
     }
 }

@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Coengineer.Portal.Models
+﻿namespace Coengineer.Portal.Models
 {
     public class UserDto : EntityBaseDto
     {
@@ -9,9 +7,5 @@ namespace Coengineer.Portal.Models
         public string LastName { get; set; }
 
         public string Email { get; set; }
-
-        public Guid CompanyId { get; set; }
-
-        public Guid DepartmentId { get; set; }
     }
 }
