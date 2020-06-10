@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq.Expressions;
-using Newtonsoft.Json.Linq;
 using NodaTime;
 
 namespace Coengineer.Portal.Core
@@ -62,9 +61,9 @@ namespace Coengineer.Portal.Core
             if (Equals(rawObject, null)) return default;
 
             var actualObjectValue = rawObject;
-            if (Equals(propertyType, typeof(LocalDateTime)))
+            if (Equals(propertyType, typeof(Instant)))
             {
-                actualObjectValue = rawObject.ToString().ToLocalDateTime();
+                actualObjectValue = NodatimeUtility.ConvertStringToInstant(rawObject.ToString());
                 return (TObject)actualObjectValue;
             }
 

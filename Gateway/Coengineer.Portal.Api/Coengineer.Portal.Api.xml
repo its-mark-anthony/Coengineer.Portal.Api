@@ -4,6 +4,40 @@
         <name>Coengineer.Portal.Api</name>
     </assembly>
     <members>
+        <member name="M:Coengineer.Portal.Api.ApiControllerBase.ApiResponse``1(Coengineer.Portal.Core.ServiceEntityResponse{``0})">
+            <summary>
+            Converts the API response to JSON Entity Equivalent
+            </summary>
+            <typeparam name="TEntity">Entity type to be mapped</typeparam>
+            <param name="response">Response to be converted</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.ApiControllerBase.ApiResponse``1(Coengineer.Portal.Core.ServiceCollectionResponse{``0})">
+            <summary>
+            Converts the API response to JSON Collection Equivalent
+            </summary>
+            <typeparam name="TEntity">Entity type to be mapped</typeparam>
+            <param name="response">Response to be converted</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.ApiControllerBase.MapApiSuccessResponse``1(Coengineer.Portal.Core.ServiceEntityResponse{``0})">
+            <summary>
+            Map the API Entity Successful Response
+            </summary>
+            <typeparam name="TEntity">Entity type to be mapped</typeparam>
+            <param name="response">Response to be converted</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.ApiControllerBase.MapApiSuccessResponse``1(Coengineer.Portal.Core.ServiceCollectionResponse{``0})">
+            <summary>
+            Map the API Collection Entity Successful Response
+            </summary>
+            <typeparam name="TEntity">Entity type to be mapped</typeparam>
+            <param name="response">Response to be converted</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.ApiControllerBase.MapApiErrorResponse(Coengineer.Portal.Core.ServiceResponseBase)">
+            <summary>
+            Map the API Error Response
+            </summary>
+            <param name="response">Response to be converted</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.HomeController">
             <summary>
             Home controller endpoint
@@ -19,10 +53,11 @@
             Identity controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.IdentityController.#ctor(Coengineer.Portal.ApiClient.IApiAdministrationService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.IdentityController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.IdentityController},Coengineer.Portal.ApiClient.IApiAdministrationService)">
             <summary>
             Constructor
             </summary>
+            <param name="logger">Data logger</param>
             <param name="apiAdministrationService">API Administration Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.IdentityController.GetUserIdentityAsync">
@@ -35,10 +70,11 @@
             Project controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.#ctor(Coengineer.Portal.ApiClient.IApiProjectService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiProjectService)">
             <summary>
             Constructor
             </summary>
+            <param name="logger">Data logger</param>
             <param name="apiProjectService">API Project Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetAllAsync(System.String,System.Int32,System.Int32)">
@@ -79,10 +115,11 @@
             Timeoff controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.#ctor(Coengineer.Portal.ApiClient.IApiTimeoffService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimeoffsController},Coengineer.Portal.ApiClient.IApiTimeoffService)">
             <summary>
             Constructor
             </summary>
+            <param name="logger">Data logger</param>
             <param name="apiTimeoffService">API Timeoff Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetAllAsync(System.String,System.Int32,System.Int32)">
@@ -129,10 +166,11 @@
             Timesheets controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.#ctor(Coengineer.Portal.ApiClient.IApiTimesheetService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimesheetsController},Coengineer.Portal.ApiClient.IApiTimesheetService)">
             <summary>
             Constructor
             </summary>
+            <param name="logger">Data logger</param>
             <param name="apiTimesheetService">API Timesheets Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetAllAsync(System.String,System.Int32,System.Int32)">

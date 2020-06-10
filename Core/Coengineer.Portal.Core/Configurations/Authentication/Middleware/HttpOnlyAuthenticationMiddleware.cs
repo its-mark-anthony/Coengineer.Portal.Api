@@ -7,29 +7,37 @@ namespace Coengineer.Portal.Core
     public class HttpOnlyAuthenticationMiddleware
     {
         private readonly RequestDelegate _next;
-        private readonly HttpOnlyAuthenticationOptions _options;
+        private readonly string _jwtCookieName;
 
-        public HttpOnlyAuthenticationMiddleware(
-            RequestDelegate next, 
-            HttpOnlyAuthenticationOptions options)
+        public HttpOnlyAuthenticationMiddleware(RequestDelegate next, string jwtCookieName)
         {
             _next = next;
-            _options = options;
+            _jwtCookieName = jwtCookieName;
         }
 
         public async Task Invoke(HttpContext context)
         {
-            var jwtCookie = context.Request.Cookies[_options.JwtCookieName];
+            UpdateAuthenticationContext(context);
+
+            await _next.Invoke(context);
+        }
+
+        /// <summary>
+        /// Updates the authentication context on the Request Header
+        /// </summary>
+        /// <param name="context">HTTP Context to be updated</param>
+        private void UpdateAuthenticationContext(HttpContext context)
+        {
+            var jwtCookie = context.Request.Cookies[_jwtCookieName];
             bool jwtHeaderIsNotPresent = !context.Request.Headers.ContainsKey(ApiConstants.HttpHeaderAuthorization);
             bool jwtCookieIsExisting = !string.IsNullOrEmpty(jwtCookie);
 
             if (jwtHeaderIsNotPresent && jwtCookieIsExisting)
             {
-                // Use the JWT Cookie
+                // This would pass the bearer from cookie to gateway, 
+                // and pass through the header of ApiClientBase to go through microservices authentication.
                 context.Request.Headers.Append(ApiConstants.HttpHeaderAuthorization, $"Bearer {jwtCookie}");
             }
-
-            await _next.Invoke(context);
         }
     }
 }

@@ -37,6 +37,5 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<UserIdentityDto>(exception.Message);
             }
         }
-
     }
 }

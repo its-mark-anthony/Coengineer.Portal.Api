@@ -7,6 +7,7 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -19,15 +20,19 @@ namespace Coengineer.Portal.Api.Controllers
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.BadRequest)]
-    public class ProjectsController : ControllerBase
+    public class ProjectsController : ApiControllerBase
     {
         private readonly IApiProjectService _apiProjectService;
 
         /// <summary>
         /// Constructor
         /// </summary>
+        /// <param name="logger">Data logger</param>
         /// <param name="apiProjectService">API Project Service</param>
-        public ProjectsController(IApiProjectService apiProjectService)
+        public ProjectsController(
+            ILogger<ProjectsController> logger,
+            IApiProjectService apiProjectService)
+            : base(logger)
         {
             _apiProjectService = apiProjectService;
         }
@@ -47,7 +52,7 @@ namespace Coengineer.Portal.Api.Controllers
         {
             var dbRequest = new DbRequest(query, page, pageSize);
             var response = await _apiProjectService.GetProjectsAsync(dbRequest);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -61,7 +66,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiProjectService.GetProjectAsync(id);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -74,7 +79,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto payload)
         {
             var response = await _apiProjectService.CreateProjectAsync(payload);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -90,7 +95,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto payload)
         {
             var response = await _apiProjectService.UpdateProjectAsync(id, payload);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -104,7 +109,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             var response = await _apiProjectService.DeleteProjectAsync(id);
-            return Ok(response);
+            return ApiResponse(response);
         }
     }
 }

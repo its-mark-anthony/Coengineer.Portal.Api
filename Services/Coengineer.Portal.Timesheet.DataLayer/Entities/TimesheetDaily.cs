@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public Guid TimesheetId { get; set; }
 
-        public LocalDateTime DateEntry { get; set; }
+        public Instant DateEntry { get; set; }
 
         public virtual IEnumerable<TimesheetEntry> TimesheetEntries { get; set; }
     }

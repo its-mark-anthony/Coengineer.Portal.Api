@@ -7,17 +7,15 @@ namespace Coengineer.Portal.Project.DataLayer
 {
     public class Project : DbEntityBase, IDbEntityAuthorizeCompany
     {
-        public Guid AuthorizeCompanyId { get; set; }
+        public Guid CompanyId { get; set; }
 
         public string Name { get; set; }
 
-        public LocalDateTime StartDate { get; set; }
+        public Instant StartDate { get; set; }
 
-        public LocalDateTime EndDate { get; set; }
+        public Instant EndDate { get; set; }
 
         public int Status { get; set; }
-
-        public Guid CompanyId { get; set; }
 
         public int BillingType { get; set; }
 

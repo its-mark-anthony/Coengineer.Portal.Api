@@ -8,9 +8,9 @@ namespace Coengineer.Portal.Models
     {
         public string Name { get; set; }
 
-        public LocalDateTime StartDate { get; set; }
+        public Instant StartDate { get; set; }
 
-        public LocalDateTime EndDate { get; set; }
+        public Instant EndDate { get; set; }
 
         public ProjectStatus Status { get; set; }
 
@@ -23,7 +23,6 @@ namespace Coengineer.Portal.Models
         public TimeExpense TimeExpense { get; set; }
 
         public decimal TotalContractValue { get; set; }
-
 
         public Guid ProjectManagerId { get; set; }
 

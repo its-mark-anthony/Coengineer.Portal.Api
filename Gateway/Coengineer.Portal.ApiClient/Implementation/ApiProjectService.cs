@@ -57,11 +57,11 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ProjectDto>> CreateProjectAsync(ProjectCreateDto dto)
+        public async Task<ServiceEntityResponse<ProjectDto>> CreateProjectAsync(ProjectCreateDto payload)
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PostAsync($"/projects", MapHttpContent(dto));
+                var apiResponse = await ApiHttpClient.PostAsync($"/projects", SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.CreateEntityError, "projects"));
 
@@ -74,11 +74,11 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ProjectDto>> UpdateProjectAsync(Guid id, ProjectUpdateDto dto)
+        public async Task<ServiceEntityResponse<ProjectDto>> UpdateProjectAsync(Guid id, ProjectUpdateDto payload)
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PutAsync($"/projects/{ id }", MapHttpContent(dto));
+                var apiResponse = await ApiHttpClient.PutAsync($"/projects/{ id }", SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, "projects", id));
 
@@ -112,7 +112,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PostAsync($"/tasks/get-by-ids", MapHttpContent(ids));
+                var apiResponse = await ApiHttpClient.PostAsync($"/tasks/get-by-ids", SerializeRequestPayload(ids));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdsError, "tasks", ids));
 

@@ -5,9 +5,9 @@ namespace Coengineer.Portal.Core
 {
     public interface IUserContext
     {
-        Guid AuthorizeUserId { get; }
+        Guid UserId { get; }
 
-        Guid AuthorizeCompanyId { get; }
+        Guid CompanyId { get; }
 
         string FirstName { get; }
 
@@ -22,5 +22,9 @@ namespace Coengineer.Portal.Core
         string FullName { get; }
 
         void UpdateUserByIdentity(ClaimsIdentity claimsIdentity);
+
+        void UpdateUserId(Guid userId);
+
+        void UpdateCompanyId(Guid companyId);
     }
 }

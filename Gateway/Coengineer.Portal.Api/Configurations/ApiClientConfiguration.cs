@@ -18,7 +18,6 @@ namespace Coengineer.Portal.Api
                     AdministrationUrl = environmentConfig.AdministrationUrl
                 };
             });
-
             services.AddSingleton<IHttpClientOptions, HttpClientOptions>();
 
             services.AddHttpClient<IApiAdministrationService, ApiAdministrationService>();

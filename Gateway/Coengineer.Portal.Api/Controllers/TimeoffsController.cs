@@ -7,6 +7,7 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -19,15 +20,19 @@ namespace Coengineer.Portal.Api.Controllers
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.BadRequest)]
-    public class TimeoffsController : ControllerBase
+    public class TimeoffsController : ApiControllerBase
     {
         private readonly IApiTimeoffService _apiTimeoffService;
 
         /// <summary>
         /// Constructor
         /// </summary>
+        /// <param name="logger">Data logger</param>
         /// <param name="apiTimeoffService">API Timeoff Service</param>
-        public TimeoffsController(IApiTimeoffService apiTimeoffService)
+        public TimeoffsController(
+            ILogger<TimeoffsController> logger,
+            IApiTimeoffService apiTimeoffService)
+            : base(logger)
         {
             _apiTimeoffService = apiTimeoffService;
         }
@@ -46,7 +51,7 @@ namespace Coengineer.Portal.Api.Controllers
         {
             var dbRequest = new DbRequest(query, page, pageSize);
             var response = await _apiTimeoffService.GetTimeoffsAsync(dbRequest);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -58,7 +63,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiTimeoffService.GetTimeoffAsync(id);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -69,7 +74,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> CreateAsync([FromBody] TimeoffCreateDto payload)
         {
             var response = await _apiTimeoffService.CreateTimeoffAsync(payload);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -82,7 +87,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] TimeoffUpdateDto payload)
         {
             var response = await _apiTimeoffService.UpdateTimeoffAsync(id, payload);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -94,7 +99,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> CancelAsync(Guid id)
         {
             var response = await _apiTimeoffService.CancelTimeoffAsync(id);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -106,7 +111,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             var response = await _apiTimeoffService.DeleteTimeoffAsync(id);
-            return Ok(response);
+            return ApiResponse(response);
         }
     }
 }

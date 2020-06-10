@@ -59,8 +59,6 @@ namespace Coengineer.Portal.Project.Test
             var project = new ProjectCreateDto()
             {
                 Name = "Coengineer",
-                StartDate = new LocalDateTime(2020, 1, 1, 8, 0, 0, 0),
-                EndDate = new LocalDateTime(2022, 1, 1, 8, 0, 0, 0),
                 Status = ProjectStatus.InProgress,
                 CompanyId = Guid.NewGuid(),
                 BillingType = BillingType.NonBillable,

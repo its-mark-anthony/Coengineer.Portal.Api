@@ -87,15 +87,15 @@ namespace Coengineer.Portal.Core
             var dbEntity = (entity as IDbEntity);
             if (entityState == EntityState.Added)
             {
-                dbEntity.CreatorId = userContext.AuthorizeUserId;
+                dbEntity.CreatorId = userContext.UserId;
                 dbEntity.CreatedBy = userContext.FullName;
-                dbEntity.CreatedOn = LocalDateTime.FromDateTime(DateTime.UtcNow);
+                dbEntity.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
             }
             else if (entityState == EntityState.Modified)
             {
-                dbEntity.UpdaterId = userContext.AuthorizeUserId;
+                dbEntity.UpdaterId = userContext.UserId;
                 dbEntity.UpdatedBy = userContext.FullName;
-                dbEntity.UpdatedOn = LocalDateTime.FromDateTime(DateTime.UtcNow);
+                dbEntity.UpdatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
             }
         }
 
@@ -112,7 +112,7 @@ namespace Coengineer.Portal.Core
             if (Equals(authorizeUserType, null)) return;
 
             var userContext = UserContext.GetInstance();
-            (entity as IDbEntityAuthorizeUser).AuthorizeUserId = userContext.AuthorizeUserId;
+            (entity as IDbEntityAuthorizeUser).UserId = userContext.UserId;
         }
 
         /// <summary>
@@ -128,7 +128,7 @@ namespace Coengineer.Portal.Core
             if (Equals(authorizeCompanyType, null)) return;
 
             var userContext = UserContext.GetInstance();
-            (entity as IDbEntityAuthorizeCompany).AuthorizeCompanyId = userContext.AuthorizeCompanyId;
+            (entity as IDbEntityAuthorizeCompany).CompanyId = userContext.CompanyId;
         }
     }
 }

@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
 {
     public class Timeoff : DbEntityBase, IDbEntityAuthorizeUser
     {
-        public Guid AuthorizeUserId { get; set; }
+        public Guid UserId { get; set; }
 
         public int Status { get; set; }
 
@@ -15,9 +15,9 @@ namespace Coengineer.Portal.Timeoff.DataLayer
 
         public int Range { get; set; }
 
-        public LocalDateTime DateFrom { get; set; }
+        public Instant DateFrom { get; set; }
 
-        public LocalDateTime DateTo { get; set; }
+        public Instant DateTo { get; set; }
 
         public string Comment { get; set; }
 

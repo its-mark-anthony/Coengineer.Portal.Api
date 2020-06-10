@@ -7,6 +7,7 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -19,15 +20,19 @@ namespace Coengineer.Portal.Api.Controllers
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.BadRequest)]
-    public class TimesheetsController : Controller
+    public class TimesheetsController : ApiControllerBase
     {
         private readonly IApiTimesheetService _apiTimesheetService;
 
         /// <summary>
         /// Constructor
         /// </summary>
+        /// <param name="logger">Data logger</param>
         /// <param name="apiTimesheetService">API Timesheets Service</param>
-        public TimesheetsController(IApiTimesheetService apiTimesheetService)
+        public TimesheetsController(
+            ILogger<TimesheetsController> logger,
+            IApiTimesheetService apiTimesheetService)
+            : base(logger)
         {
             _apiTimesheetService = apiTimesheetService;
         }
@@ -46,7 +51,7 @@ namespace Coengineer.Portal.Api.Controllers
         {
             var dbRequest = new DbRequest(query, page, pageSize);
             var response = await _apiTimesheetService.GetTimesheetsAsync(dbRequest);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -58,7 +63,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiTimesheetService.GetTimesheetAsync(id);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -70,7 +75,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetWeekRange(string date)
         {
             var timesheets = await _apiTimesheetService.GetTimesheetByDate(date);
-            return Ok(timesheets);
+            return ApiResponse(timesheets);
         }
 
         /// <summary>
@@ -81,7 +86,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> SaveAsync([FromBody] TimesheetSaveDto payload)
         {
             var response = await _apiTimesheetService.SaveTimesheetAsync(payload);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -94,7 +99,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> SubmitAsync(Guid id)
         {
             var response = await _apiTimesheetService.SubmitTimesheetAsync(id);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -107,7 +112,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> ReopenAsync(Guid id, string comment)
         {
             var response = await _apiTimesheetService.ReopenTimesheetAsync(id, comment);
-            return Ok(response);
+            return ApiResponse(response);
         }
     }
 }
