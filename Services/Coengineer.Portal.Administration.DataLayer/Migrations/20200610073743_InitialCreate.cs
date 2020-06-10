@@ -96,8 +96,8 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     email = table.Column<string>(nullable: true),
                     mobile_phone = table.Column<string>(nullable: true),
                     time_zone = table.Column<string>(nullable: true),
-                    company_id = table.Column<Guid>(nullable: false),
-                    department_id = table.Column<Guid>(nullable: false)
+                    company_id = table.Column<Guid>(nullable: true),
+                    department_id = table.Column<Guid>(nullable: true)
                 },
                 constraints: table =>
                 {

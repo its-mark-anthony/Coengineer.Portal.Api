@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text.Json;
 
 namespace Coengineer.Portal.Core
 {
@@ -11,8 +11,8 @@ namespace Coengineer.Portal.Core
         /// <param name="entity">Entity to be serialized</param>
         public static string SerializeEntity<TEntity>(this TEntity entity)
         {
-            var settings = SerializerUtility.GetJsonSerializerSettings();
-            return JsonConvert.SerializeObject(entity, settings);
+            var options = SerializerUtility.GetJsonSerializerOptions();
+            return JsonSerializer.Serialize<TEntity>(entity, options);
         }
 
         /// <summary>
@@ -22,8 +22,8 @@ namespace Coengineer.Portal.Core
         /// <param name="entity">Entity to be deserialized</param>
         public static TEntity DeserializeEntity<TEntity>(this string jsonString)
         {
-            var settings = SerializerUtility.GetJsonSerializerSettings();
-            return JsonConvert.DeserializeObject<TEntity>(jsonString, settings);
+            var options = SerializerUtility.GetJsonSerializerOptions();
+            return JsonSerializer.Deserialize<TEntity>(jsonString, options);
         }
     }
 }

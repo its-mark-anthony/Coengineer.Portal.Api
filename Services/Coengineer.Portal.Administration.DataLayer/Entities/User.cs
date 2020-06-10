@@ -15,9 +15,9 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string TimeZone { get; set; }
 
-        public Guid CompanyId { get; set; }
+        public Guid? CompanyId { get; set; }
 
-        public Guid DepartmentId { get; set; }
+        public Guid? DepartmentId { get; set; }
 
         public virtual Company Company { get; set; }
 
