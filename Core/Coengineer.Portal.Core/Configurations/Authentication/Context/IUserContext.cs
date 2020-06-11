@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Core
     {
         Guid UserId { get; }
 
-        Guid CompanyId { get; }
+        Guid? CompanyId { get; }
 
         string FirstName { get; }
 
