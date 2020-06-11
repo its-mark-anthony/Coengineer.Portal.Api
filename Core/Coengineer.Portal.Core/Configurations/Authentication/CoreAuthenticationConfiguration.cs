@@ -40,7 +40,7 @@ namespace Coengineer.Portal.Core
         public static IApplicationBuilder UseCoreAuthentication(this IApplicationBuilder builder, string jwtCookieName)
         {
             builder.UseMiddleware<HttpOnlyAuthenticationMiddleware>(jwtCookieName);
-            builder.UseMiddleware<HttpUserContextMiddleware>();
+            builder.UseMiddleware<HttpUserContextMiddleware>(); // This is only applicable for microservices
             builder.UseAuthentication();
             builder.UseAuthorization();
 

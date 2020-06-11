@@ -1,4 +1,6 @@
 ﻿using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Http;
 
@@ -36,10 +38,25 @@ namespace Coengineer.Portal.ApiClient
                 if (identityResult.IsSuccessful && !Equals(identityResult.Data, null))
                 {
                     _httpClientOptions.SetUserInformation(identityResult.Data.UserId, identityResult.Data.CompanyId);
+                    UpdateUserContext(identityResult.Data);
                 }
             }
 
             await _next.Invoke(context);
+        }
+
+        /// <summary>
+        /// Updates user context information
+        /// </summary>
+        /// <param name="userIdentity">User identity to be the basis of the update</param>
+        private void UpdateUserContext(UserIdentityDto userIdentity)
+        {
+            // Need to update the user context manually here because
+            // it is part of Portal API Gateway. We cannot get the 
+            // UserId and CompanyId on Request Headers due to microservices purpose only
+            var userContext = UserContext.GetInstance();
+            userContext.UpdateUserId(userIdentity.UserId);
+            userContext.UpdateCompanyId(userIdentity.CompanyId);
         }
     }
 }
