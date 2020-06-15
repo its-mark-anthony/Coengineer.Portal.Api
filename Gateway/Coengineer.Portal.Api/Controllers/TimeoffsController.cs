@@ -114,20 +114,40 @@ namespace Coengineer.Portal.Api.Controllers
             return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Retrieves the Approval Path for the currently logged user
+        /// </summary>
         [HttpGet]
-        [Route("approvers")]
-        public async Task<IActionResult> GetApproversAsync()
+        [Route("approval-path")]
+        public async Task<IActionResult> GetApprovalPathAsync()
         {
             var response = await _apiTimeoffService.GetTimeoffApprovalPathAsync();
-            return Ok(response);
+            return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Retrieves all the Timeoffs for Approval by the currently logged approver
+        /// </summary>
+        /// <returns></returns>
         [HttpGet]
         [Route("approval-queue")]
-        public async Task<IActionResult> GetApprovalQueue()
+        public async Task<IActionResult> GetApprovalQueueAsync()
         {
             var response = await _apiTimeoffService.GetTimeoffApprovalQueueAsync();
-            return Ok(response);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Approves a single Timeoff
+        /// </summary>
+        /// <param name="id">Entity Id to approve</param>
+        /// <param name="approveInfo">Status update information</param>
+        [HttpPost]
+        [Route("{id}/approve")]
+        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimeoffApproveDto approveInfo)
+        {
+            var response = await _apiTimeoffService.ApproveTimeoffAsync(id, approveInfo);
+            return ApiResponse(response);
         }
     }
 }
