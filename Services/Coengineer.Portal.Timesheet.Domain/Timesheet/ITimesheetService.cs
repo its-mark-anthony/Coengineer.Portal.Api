@@ -21,6 +21,8 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetTimesheetApprovalQueueAsync(ApprovalPathSummaryDto approverInfo);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetApproveDetailsDto approveDetails);
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetApproveDto approvePayload);
+
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> RejectTimesheetAsync(Guid id, TimesheetRejectDto rejectPayload);
     }
 }

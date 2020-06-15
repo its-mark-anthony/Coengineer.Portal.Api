@@ -82,9 +82,17 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("{id}/approve")]
-        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimesheetApproveDetailsDto approveDetailPayload)
+        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimesheetApproveDto approvePayload)
         {
-            var response = await _timesheetService.ApproveTimesheetAsync(id, approveDetailPayload);
+            var response = await _timesheetService.ApproveTimesheetAsync(id, approvePayload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("{id}/reject")]
+        public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimesheetRejectDto rejectPayload)
+        {
+            var response = await _timesheetService.RejectTimesheetAsync(id, rejectPayload);
             return Ok(response);
         }
     }

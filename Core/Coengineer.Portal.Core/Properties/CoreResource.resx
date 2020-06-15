@@ -135,6 +135,9 @@
   <data name="PropertyRequiredError" xml:space="preserve">
     <value>{0} field is required.</value>
   </data>
+  <data name="RejectEntityError" xml:space="preserve">
+    <value>Unable to approve entity from /{0}/{1}/reject microservice</value>
+  </data>
   <data name="ReopenEntityError" xml:space="preserve">
     <value>Unable to reopen record from /{0}/{1}/reopen microservice</value>
   </data>

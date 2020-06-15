@@ -2,14 +2,12 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetApproveDetailsDto
+    public class TimesheetRejectDto
     {
-        public bool IsFinalApprover { get; set; }
-
         public int ApproverSequenceNumber { get; set; }
 
         public Guid ApproverId { get; set; }
 
-        public TimesheetApproveDto StatusUpdate { get; set; }
+        public TimesheetStatusUpdateDto StatusUpdate { get; set; }
     }
 }

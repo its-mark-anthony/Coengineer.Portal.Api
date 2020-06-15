@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timeoff.DataLayer
@@ -25,7 +26,9 @@ namespace Coengineer.Portal.Timeoff.DataLayer
         {
             return await _context.Timeoffs
                 .AsNoTracking()
-                .FirstOrDefaultAsync(timeoff => timeoff.Id == _timeoffId && timeoff.ApprovalSequenceNumber == _approvalOrderNumber);
+                .FirstOrDefaultAsync(timeoff => timeoff.Id == _timeoffId
+                    && timeoff.ApprovalSequenceNumber == _approvalOrderNumber
+                    && timeoff.Status == (int)ApprovalStatus.WaitingForApproval);
         }
     }
 }

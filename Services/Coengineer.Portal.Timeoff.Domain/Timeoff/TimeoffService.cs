@@ -266,7 +266,7 @@ namespace Coengineer.Portal.Timeoff.Service
             return timeoff;
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDetailsDto approveDetails)
+        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails)
         {
             try
             {
@@ -296,6 +296,55 @@ namespace Coengineer.Portal.Timeoff.Service
                     Comment = approveDetails.StatusUpdate.Comment,
                     TimeoffId = id,
                     Status = ApprovalStatus.Approved,
+                    ApprovedOn = DateTime.UtcNow.ToInstant()
+                };
+
+                var response = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
+                if (!response.IsSuccessful)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError) };
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
+                }
+
+                return await GetTimeoffAsync(id);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TimeoffDetailsDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails)
+        {
+            try
+            {
+                var queryRequest = new GetTimeoffForApprovalQuery(_context, rejectDetails.ApproverSequenceNumber, id);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
+                }
+
+                queryResult.Result.ApprovalSequenceNumber = 1;
+                queryResult.Result.Status = (int)ApprovalStatus.Rejected;
+
+                var updateRequest = new UpdateTimeoffCommand(_context, queryResult.Result);
+                var updateResult = await updateRequest.ExecuteAsync();
+                if (updateResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffUpdateError) };
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
+                }
+
+                var history = new TimeoffApprovalHistoryCreateDto()
+                {
+                    ApproverId = rejectDetails.ApproverId,
+                    Comment = rejectDetails.StatusUpdate.Comment,
+                    TimeoffId = id,
+                    Status = ApprovalStatus.Rejected,
                     ApprovedOn = DateTime.UtcNow.ToInstant()
                 };
 
