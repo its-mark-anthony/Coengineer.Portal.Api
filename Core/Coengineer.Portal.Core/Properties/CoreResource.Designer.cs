@@ -115,6 +115,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to approve entity from /{0}/{1}/reject microservice.
+        /// </summary>
+        public static string RejectEntityError {
+            get {
+                return ResourceManager.GetString("RejectEntityError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to reopen record from /{0}/{1}/reopen microservice.
         /// </summary>
         public static string ReopenEntityError {

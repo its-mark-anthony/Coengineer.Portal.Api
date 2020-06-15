@@ -1,7 +1,15 @@
-﻿namespace Coengineer.Portal.Models
+﻿using System;
+
+namespace Coengineer.Portal.Models
 {
     public class TimesheetApproveDto
     {
-        public string Comment { get; set; }
+        public bool IsFinalApprover { get; set; }
+
+        public int ApproverSequenceNumber { get; set; }
+
+        public Guid ApproverId { get; set; }
+
+        public TimesheetStatusUpdateDto StatusUpdate { get; set; }
     }
 }

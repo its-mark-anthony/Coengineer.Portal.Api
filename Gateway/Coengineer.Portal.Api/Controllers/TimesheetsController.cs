@@ -138,15 +138,29 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Approves a single Timesheet
+        /// Approves a Timesheet
         /// </summary>
         /// <param name="id">Entity Id to approve</param>
         /// <param name="approveInfo">Status update information</param>
         [HttpPost]
         [Route("{id}/approve")]
-        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimesheetApproveDto approveInfo)
+        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimesheetStatusUpdateDto approveInfo)
         {
             var response = await _apiTimesheetService.ApproveTimesheetAsync(id, approveInfo);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Rejects a timesheet
+        /// </summary>
+        /// <param name="id">Entity Id to reject</param>
+        /// <param name="rejectInfo">Rejection information</param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("{id}/reject")]
+        public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimesheetStatusUpdateDto rejectInfo)
+        {
+            var response = await _apiTimesheetService.RejectTimesheetAsync(id, rejectInfo);
             return ApiResponse(response);
         }
     }

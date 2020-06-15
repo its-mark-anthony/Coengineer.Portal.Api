@@ -81,9 +81,17 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
 
         [HttpPost]
         [Route("{id}/approve")]
-        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimeoffApproveDetailsDto approveDetails)
+        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimeoffApproveDto approveDetails)
         {
             var response = await _timeoffService.ApproveTimeoffAsync(id, approveDetails);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("{id}/reject")]
+        public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimeoffRejectDto rejectDetails)
+        {
+            var response = await _timeoffService.RejectTimeoffAsync(id, rejectDetails);
             return Ok(response);
         }
     }

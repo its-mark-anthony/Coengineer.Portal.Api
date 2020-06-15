@@ -218,7 +218,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetApproveDto approveInfo)
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetStatusUpdateDto approveInfo)
         {
             try
             {
@@ -238,7 +238,7 @@ namespace Coengineer.Portal.ApiClient
                 var currentUserId = UserContext.GetInstance().UserId;
                 var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems.FirstOrDefault(a => a.Approver.UserId == currentUserId);
 
-                var statusUpdateDetailed = new TimesheetApproveDetailsDto()
+                var statusUpdateDetailed = new TimesheetApproveDto()
                 {
                     ApproverId = approvalPathItem.ApproverId,
                     ApproverSequenceNumber = approvalPathItem.ApprovalOrderNumber,
@@ -249,6 +249,46 @@ namespace Coengineer.Portal.ApiClient
                 var timesheetResponse = await ApiHttpClient.PostAsync($"/timesheets/{ id }/approve", SerializeRequestPayload(statusUpdateDetailed));
                 if (!timesheetResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.ApproveEntityError, "timesheets", id));
+
+                return await MapApiEntityResponseAsync<TimesheetDetailsDto>(timesheetResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<TimesheetDetailsDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> RejectTimesheetAsync(Guid id, TimesheetStatusUpdateDto rejectInfo)
+        {
+            try
+            {
+                var moduleResponse = await _administrationService.GetModuleByCodeAsync(ModuleCode.Timesheet);
+                if (!moduleResponse.IsSuccessful)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timesheet));
+
+                var timesheetByIdResponse = await ApiHttpClient.GetAsync($"/timesheets/{id}");
+                if (!timesheetByIdResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
+
+                var timesheet = await MapApiEntityResponseAsync<TimesheetDetailsDto>(timesheetByIdResponse.Content);
+                var approvalPathResponse = await _administrationService.GetApprovalPathAsync(timesheet.Data.UserId, moduleResponse.Data.Id);
+                if (!approvalPathResponse.IsSuccessful)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"approvers/user={ timesheet.Data.UserId }&moduleId={ moduleResponse.Data.Id }"));
+
+                var currentUserId = UserContext.GetInstance().UserId;
+                var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems.FirstOrDefault(a => a.Approver.UserId == currentUserId);
+
+                var statusUpdateDetailed = new TimesheetRejectDto()
+                {
+                    ApproverId = approvalPathItem.ApproverId,
+                    ApproverSequenceNumber = approvalPathItem.ApprovalOrderNumber,
+                    StatusUpdate = rejectInfo
+                };
+
+                var timesheetResponse = await ApiHttpClient.PostAsync($"/timesheets/{ id }/reject", SerializeRequestPayload(statusUpdateDetailed));
+                if (!timesheetResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RejectEntityError, "timesheets", id));
 
                 return await MapApiEntityResponseAsync<TimesheetDetailsDto>(timesheetResponse.Content);
             }

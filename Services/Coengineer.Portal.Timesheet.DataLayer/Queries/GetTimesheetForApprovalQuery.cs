@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
@@ -26,7 +27,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             return await _context.Timesheets
                 .AsNoTracking()
                 .FirstOrDefaultAsync(timesheet => timesheet.Id == _id
-                    && timesheet.ApprovalSequenceNumber == _approvalOrderNumber);
+                    && timesheet.ApprovalSequenceNumber == _approvalOrderNumber
+                    && timesheet.Status == (int)ApprovalStatus.WaitingForApproval);
         }
     }
 }

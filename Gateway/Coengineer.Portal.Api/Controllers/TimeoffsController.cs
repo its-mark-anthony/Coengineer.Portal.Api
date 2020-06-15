@@ -144,9 +144,17 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="approveInfo">Status update information</param>
         [HttpPost]
         [Route("{id}/approve")]
-        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimeoffApproveDto approveInfo)
+        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimeoffStatusUpdate approveInfo)
         {
             var response = await _apiTimeoffService.ApproveTimeoffAsync(id, approveInfo);
+            return ApiResponse(response);
+        }
+
+        [HttpPost]
+        [Route("{id}/reject")]
+        public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimeoffStatusUpdate rejectInfo)
+        {
+            var response = await _apiTimeoffService.RejectTimeoffAsync(id, rejectInfo);
             return ApiResponse(response);
         }
     }
