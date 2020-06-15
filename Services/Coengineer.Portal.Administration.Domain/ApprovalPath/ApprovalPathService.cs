@@ -65,11 +65,10 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathByModule(Guid moduleId)
+        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathByUserModule(Guid userId, Guid moduleId)
         {
             try
             {
-                var userId = UserContext.GetInstance().UserId;
                 var approverQuery = new GetApprovalPathOfUserQuery(_context, userId, moduleId);
                 var approverResult = await approverQuery.ExecuteQueryAsync();
                 if (approverResult.Failed)

@@ -9,10 +9,10 @@ namespace Coengineer.Portal.Timeoff.DataLayer
 {
     public class GetTimeoffApprovalQueueQuery : DbQueryCollectionBase<Timeoff>
     {
-        private readonly ApproverInfoDto _payload;
+        private readonly ApprovalPathSummaryDto _payload;
         private readonly TimeoffDbContext _context;
 
-        public GetTimeoffApprovalQueueQuery(TimeoffDbContext context, ApproverInfoDto payload)
+        public GetTimeoffApprovalQueueQuery(TimeoffDbContext context, ApprovalPathSummaryDto payload)
         {
             _payload = payload;
             _context = context;

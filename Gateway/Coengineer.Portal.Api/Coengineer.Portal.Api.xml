@@ -161,6 +161,24 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalPathAsync">
+            <summary>
+            Retrieves the Approval Path for the currently logged user
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalQueueAsync">
+            <summary>
+            Retrieves all the Timeoffs for Approval by the currently logged approver
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.ApproveAsync(System.Guid,Coengineer.Portal.Models.TimeoffApproveDto)">
+            <summary>
+            Approves a single Timeoff
+            </summary>
+            <param name="id">Entity Id to approve</param>
+            <param name="approveInfo">Status update information</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimesheetsController">
             <summary>
             Timesheets controller class
@@ -206,12 +224,29 @@
             <param name="id">Entity id to be submitted.</param>
             <returns></returns>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.ReopenAsync(System.Guid,System.String)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.ReopenAsync(System.Guid,Coengineer.Portal.Models.TimesheetReopenDto)">
             <summary>
             Reopens the timesheet
             </summary>
             <param name="id">Entity id to be re-opened</param>
-            <param name="comment">Comment of re-opening the timesheet</param>
+            <param name="reopenPayload">Reopen information</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetApprovalPathAsync">
+            <summary>
+            Get Approval Path of the Currently Logged User
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetApprovalQueueAsync">
+            <summary>
+            Get Timesheets for Approval of the Currently Logged Approver User
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.ApproveAsync(System.Guid,Coengineer.Portal.Models.TimesheetApproveDto)">
+            <summary>
+            Approves a single Timesheet
+            </summary>
+            <param name="id">Entity Id to approve</param>
+            <param name="approveInfo">Status update information</param>
         </member>
     </members>
 </doc>

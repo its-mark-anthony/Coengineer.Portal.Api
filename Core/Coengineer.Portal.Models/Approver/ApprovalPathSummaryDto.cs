@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class ApproverInfoDto
+    public class ApprovalPathSummaryDto
     {
         public int ApprovalOrderNumber { get; set; }
 

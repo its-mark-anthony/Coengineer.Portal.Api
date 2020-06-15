@@ -8,10 +8,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class GetTimesheetApprovalQueueQuery : DbQueryCollectionBase<Timesheet>
     {
-        private readonly ApproverInfoDto _payload;
+        private readonly ApprovalPathSummaryDto _payload;
         private readonly TimesheetsDbContext _context;
 
-        public GetTimesheetApprovalQueueQuery(TimesheetsDbContext context, ApproverInfoDto payload)
+        public GetTimesheetApprovalQueueQuery(TimesheetsDbContext context, ApprovalPathSummaryDto payload)
         {
             _payload = payload;
             _context = context;
