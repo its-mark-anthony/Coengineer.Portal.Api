@@ -33,6 +33,7 @@ namespace Coengineer.Portal.Core
             if (userIdPresent)
             {
                 context.Request.Headers.TryGetValue(ApiConstants.HttpHeaderUserId, out var userId);
+                if (Equals(userId, null) || userId == Guid.Empty) return;
                 userContextInstance.UpdateUserId(new Guid(userId));
             }
         }
@@ -48,7 +49,9 @@ namespace Coengineer.Portal.Core
             if (companyIdPresent)
             {
                 context.Request.Headers.TryGetValue(ApiConstants.HttpHeaderCompanyId, out var companyId);
-                userContextInstance.UpdateCompanyId(new Guid(companyId));
+                var companyGuid = new Guid(companyId);
+                if (Equals(companyId, null) || companyGuid.Equals(Guid.Empty)) return;
+                userContextInstance.UpdateCompanyId(companyGuid);
             }
         }
     }

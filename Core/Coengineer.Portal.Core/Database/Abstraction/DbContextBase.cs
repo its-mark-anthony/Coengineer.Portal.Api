@@ -128,7 +128,8 @@ namespace Coengineer.Portal.Core
             if (Equals(authorizeCompanyType, null)) return;
 
             var userContext = UserContext.GetInstance();
-            (entity as IDbEntityAuthorizeCompany).CompanyId = userContext.CompanyId;
+            if (Equals(userContext.CompanyId, null)) return;
+            (entity as IDbEntityAuthorizeCompany).CompanyId = (Guid)userContext.CompanyId;
         }
     }
 }

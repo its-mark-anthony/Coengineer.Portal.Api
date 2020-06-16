@@ -106,29 +106,62 @@ namespace Coengineer.Portal.Api.Controllers
         /// Reopens the timesheet
         /// </summary>
         /// <param name="id">Entity id to be re-opened</param>
-        /// <param name="comment">Comment of re-opening the timesheet</param>
+        /// <param name="reopenPayload">Reopen information</param>
         [HttpPost]
         [Route("{id}/reopen")]
-        public async Task<IActionResult> ReopenAsync(Guid id, string comment)
+        public async Task<IActionResult> ReopenAsync(Guid id, [FromBody] TimesheetReopenDto reopenPayload)
         {
-            var response = await _apiTimesheetService.ReopenTimesheetAsync(id, comment);
+            var response = await _apiTimesheetService.ReopenTimesheetAsync(id, reopenPayload);
             return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Get Approval Path of the Currently Logged User
+        /// </summary>
         [HttpGet]
-        [Route("approvers")]
-        public async Task<IActionResult> GetApprovers()
+        [Route("approval-path")]
+        public async Task<IActionResult> GetApprovalPathAsync()
         {
             var response = await _apiTimesheetService.GetTimesheetApprovalPathAsync();
-            return Ok(response);
+            return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Get Timesheets for Approval of the Currently Logged Approver User
+        /// </summary>
         [HttpGet]
         [Route("approval-queue")]
-        public async Task<IActionResult> GetApprovalQueue()
+        public async Task<IActionResult> GetApprovalQueueAsync()
         {
             var response = await _apiTimesheetService.GetTimesheetApprovalQueueAsync();
-            return Ok(response);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Approves a Timesheet
+        /// </summary>
+        /// <param name="id">Entity Id to approve</param>
+        /// <param name="approveInfo">Status update information</param>
+        [HttpPost]
+        [Route("{id}/approve")]
+        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimesheetStatusUpdateDto approveInfo)
+        {
+            var response = await _apiTimesheetService.ApproveTimesheetAsync(id, approveInfo);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Rejects a timesheet
+        /// </summary>
+        /// <param name="id">Entity Id to reject</param>
+        /// <param name="rejectInfo">Rejection information</param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("{id}/reject")]
+        public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimesheetStatusUpdateDto rejectInfo)
+        {
+            var response = await _apiTimesheetService.RejectTimesheetAsync(id, rejectInfo);
+            return ApiResponse(response);
         }
     }
 }

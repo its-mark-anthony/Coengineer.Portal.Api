@@ -62,10 +62,10 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("info")]
-        public async Task<IActionResult> GetInfoAsync()
+        [Route("path-summary/{moduleId}")]
+        public async Task<IActionResult> GetPathSummaryAsync(Guid moduleId)
         {
-            var response = await _approverService.GetApproverInfoAsync();
+            var response = await _approverService.GetPathSummaryAsync(moduleId);
             return Ok(response);
         }
     }

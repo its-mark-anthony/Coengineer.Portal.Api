@@ -8,6 +8,8 @@ namespace Coengineer.Portal.Models
     {
         public Guid ReferenceId { get; set; }
 
+        public Guid UserId { get; set; }
+
         public ApprovalStatus Status { get; set; }
 
         public Instant DateFrom { get; set; }

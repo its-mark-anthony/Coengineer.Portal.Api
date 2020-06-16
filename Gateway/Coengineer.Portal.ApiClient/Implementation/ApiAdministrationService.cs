@@ -93,13 +93,13 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathByModuleIdAsync(Guid moduleId)
+        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathAsync(Guid userId, Guid moduleId)
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/approval-paths/module/{ moduleId }");
+                var apiResponse = await ApiHttpClient.GetAsync($"/approval-paths/users/{ userId }/modules/{ moduleId }");
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"approval-paths/modules/{ moduleId }"));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"/approval-paths/users/{ userId }/modules/{ moduleId }"));
 
                 return await MapApiEntityResponseAsync<ApprovalPathDto>(apiResponse.Content);
             }
@@ -110,21 +110,22 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ApproverInfoDto>> GetApproverInfoAsync(Guid moduleId)
+        public async Task<ServiceEntityResponse<ApprovalPathSummaryDto>> GetApproverPathSummary(Guid moduleId)
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/approvers/info");
+                var apiResponse = await ApiHttpClient.GetAsync($"/approvers/path-summary/{ moduleId }");
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"approvers/info"));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"/approvers/path-summary/{ moduleId }"));
 
-                return await MapApiEntityResponseAsync<ApproverInfoDto>(apiResponse.Content);
+                return await MapApiEntityResponseAsync<ApprovalPathSummaryDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ApproverInfoDto>(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalPathSummaryDto>(exception.Message);
             }
         }
+
     }
 }

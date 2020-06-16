@@ -66,17 +66,33 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("{id}/reopen")]
-        public async Task<IActionResult> ReopenAsync(Guid id, string comment)
+        public async Task<IActionResult> ReopenAsync(Guid id, [FromBody] TimesheetReopenDto reopenPayload)
         {
-            var entity = await _timesheetService.ReopenTimesheetAsync(id, comment);
+            var entity = await _timesheetService.ReopenTimesheetAsync(id, reopenPayload);
             return Ok(entity);
         }
 
         [HttpPost]
         [Route("approval-queue")]
-        public async Task<IActionResult> GetApprovalQueueAsync([FromBody] ApproverInfoDto approverInfo)
+        public async Task<IActionResult> GetApprovalQueueAsync([FromBody] ApprovalPathSummaryDto approverInfo)
         {
             var response = await _timesheetService.GetTimesheetApprovalQueueAsync(approverInfo);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("{id}/approve")]
+        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimesheetApproveDto approvePayload)
+        {
+            var response = await _timesheetService.ApproveTimesheetAsync(id, approvePayload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("{id}/reject")]
+        public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimesheetRejectDto rejectPayload)
+        {
+            var response = await _timesheetService.RejectTimesheetAsync(id, rejectPayload);
             return Ok(response);
         }
     }

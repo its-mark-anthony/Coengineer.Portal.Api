@@ -117,6 +117,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ApproveEntityError" xml:space="preserve">
+    <value>Unable to approve entity from /{0}/{1}/approve microservice</value>
+  </data>
   <data name="CreateEntityError" xml:space="preserve">
     <value>Unable to create new record from /{0} microservice</value>
   </data>
@@ -131,6 +134,9 @@
   </data>
   <data name="PropertyRequiredError" xml:space="preserve">
     <value>{0} field is required.</value>
+  </data>
+  <data name="RejectEntityError" xml:space="preserve">
+    <value>Unable to approve entity from /{0}/{1}/reject microservice</value>
   </data>
   <data name="ReopenEntityError" xml:space="preserve">
     <value>Unable to reopen record from /{0}/{1}/reopen microservice</value>

@@ -9,8 +9,6 @@ namespace Coengineer.Portal.Core
             services.AddControllers()
                     .AddJsonOptions(options =>
                         SerializerUtility.GetJsonSerializerOptions(options.JsonSerializerOptions));
-                    //.AddNewtonsoftJson(options => 
-                    //    SerializerUtility.GetJsonSerializerSettings(options.SerializerSettings));
             return services;
         }
     }

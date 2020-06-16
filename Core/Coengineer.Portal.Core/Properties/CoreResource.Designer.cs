@@ -61,6 +61,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to approve entity from /{0}/{1}/approve microservice.
+        /// </summary>
+        public static string ApproveEntityError {
+            get {
+                return ResourceManager.GetString("ApproveEntityError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to create new record from /{0} microservice.
         /// </summary>
         public static string CreateEntityError {
@@ -102,6 +111,15 @@ namespace Coengineer.Portal.Core.Properties {
         public static string PropertyRequiredError {
             get {
                 return ResourceManager.GetString("PropertyRequiredError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to approve entity from /{0}/{1}/reject microservice.
+        /// </summary>
+        public static string RejectEntityError {
+            get {
+                return ResourceManager.GetString("RejectEntityError", resourceCulture);
             }
         }
         
