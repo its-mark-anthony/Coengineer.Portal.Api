@@ -174,16 +174,7 @@ namespace Coengineer.Portal.Administration
                     return ResponseEntityError<ApprovalPathSummaryDto>(error);
                 }
 
-                var approvalPathItemIds = approvalPathItemResult.Result.Select(approvalPathItem => approvalPathItem.ApprovalPathId);
-                var approvalPathQuery = new GetBatchApprovalPathQuery(_context, approvalPathItemIds);
-                var approvalPathResult = await approvalPathQuery.ExecuteQueryAsync();
-                if (approvalPathItemResult.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApprovalPathRetrieveError) };
-                    return ResponseEntityError<ApprovalPathSummaryDto>(error);
-                }
-
-                var approvalPathIds = approvalPathResult.Result.Select(approvalPath => approvalPath.Id);
+                var approvalPathIds = approvalPathItemResult.Result.Select(approvalPathItem => approvalPathItem.ApprovalPathId);
                 var userModuleApprovalPathQuery = new GetUserModuleApprovalPathsByApprovalPathIdsQuery(_context, approvalPathIds);
                 var userModuleApprovalPathResult = await userModuleApprovalPathQuery.ExecuteQueryAsync();
                 if (userModuleApprovalPathResult.Failed)

@@ -78,7 +78,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient().GetAsync($"/approval-paths/module/{ moduleId }");
+                var apiResponse = await ApiHttpClient().GetAsync($"/approval-paths/users/{ userId }/modules/{ moduleId }");
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"/approval-paths/users/{ userId }/modules/{ moduleId }"));
 
@@ -95,7 +95,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient().GetAsync($"/approvers/info");
+                var apiResponse = await ApiHttpClient().GetAsync($"/approvers/path-summary/{ moduleId }");
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"/approvers/path-summary/{ moduleId }"));
 
