@@ -164,7 +164,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!approverPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
 
-                var timeoffResponse = await ApiHttpClient().PostAsync($"/timeoffs/approval-queue", SerializeRequestPayload(moduleResponse.Data));
+                var timeoffResponse = await ApiHttpClient().PostAsync($"/timeoffs/approval-queue", SerializeRequestPayload(approverPathSummaryResponse.Data));
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "timeoffs/approval-queue"));
 
