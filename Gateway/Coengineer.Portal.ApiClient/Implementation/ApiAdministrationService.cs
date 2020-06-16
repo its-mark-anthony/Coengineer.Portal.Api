@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
@@ -28,25 +27,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync("/identity");
-
-                return apiResponse.IsSuccessStatusCode ?
-                    await MapApiEntityResponseAsync<UserIdentityDto>(apiResponse.Content) :
-                    MapApiErrorEntityResponse<UserIdentityDto>(apiResponse.ReasonPhrase);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<UserIdentityDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityByTokenAsync(string token)
-        {
-            try
-            {
-                ApiHttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(ApiConstants.HttpSchemeBearer, token);
-                var apiResponse = await ApiHttpClient.GetAsync("/identity");
+                var apiResponse = await ApiHttpClient().GetAsync("/identity");
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiEntityResponseAsync<UserIdentityDto>(apiResponse.Content) :
@@ -63,7 +44,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/users/{ id }");
+                var apiResponse = await ApiHttpClient().GetAsync($"/users/{ id }");
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiEntityResponseAsync<UserDto>(apiResponse.Content) :
@@ -80,7 +61,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/modules/{ (int)code }");
+                var apiResponse = await ApiHttpClient().GetAsync($"/modules/{ (int)code }");
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiEntityResponseAsync<ModuleDto>(apiResponse.Content) :
@@ -97,7 +78,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/approval-paths/users/{ userId }/modules/{ moduleId }");
+                var apiResponse = await ApiHttpClient().GetAsync($"/approval-paths/module/{ moduleId }");
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"/approval-paths/users/{ userId }/modules/{ moduleId }"));
 
@@ -114,7 +95,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/approvers/path-summary/{ moduleId }");
+                var apiResponse = await ApiHttpClient().GetAsync($"/approvers/info");
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"/approvers/path-summary/{ moduleId }"));
 
