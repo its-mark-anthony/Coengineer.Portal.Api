@@ -15,9 +15,5 @@ namespace Coengineer.Portal.ApiClient
         void SetJwtToken(string jwtToken);
 
         void SetUserInformation(Guid userId, Guid companyId);
-
-        void SubscribeToOptionChanged(EventHandler optionsChangedHandler);
-
-        void NotifyOptionChanged();
     }
 }

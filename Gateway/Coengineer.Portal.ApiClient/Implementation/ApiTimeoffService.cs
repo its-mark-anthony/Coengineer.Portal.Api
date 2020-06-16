@@ -31,7 +31,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync(request.ToParameterQueryString("/timeoffs"));
+                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString("/timeoffs"));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timeoffs"));
@@ -49,7 +49,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/timeoffs/{id}");
+                var apiResponse = await ApiHttpClient().GetAsync($"/timeoffs/{id}");
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
 
@@ -66,7 +66,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PostAsync($"/timeoffs", SerializeRequestPayload(payload));
+                var apiResponse = await ApiHttpClient().PostAsync($"/timeoffs", SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.CreateEntityError, "timeoffs"));
 
@@ -83,7 +83,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PutAsync($"/timeoffs/{ id }", SerializeRequestPayload(payload));
+                var apiResponse = await ApiHttpClient().PutAsync($"/timeoffs/{ id }", SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, "timeoffs", id));
 
@@ -100,7 +100,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PostAsync($"/timeoffs/cancel/{ id }", null);
+                var apiResponse = await ApiHttpClient().PostAsync($"/timeoffs/cancel/{ id }", null);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, "timeoffs/cancel", id));
 
@@ -117,7 +117,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.DeleteAsync($"/timeoffs/{ id }");
+                var apiResponse = await ApiHttpClient().DeleteAsync($"/timeoffs/{ id }");
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, "timeoffs", id));
 
@@ -164,7 +164,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!approverPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
 
-                var timeoffResponse = await ApiHttpClient.PostAsync($"/timeoffs/approval-queue", SerializeRequestPayload(approverPathSummaryResponse.Data));
+                var timeoffResponse = await ApiHttpClient().PostAsync($"/timeoffs/approval-queue", SerializeRequestPayload(moduleResponse.Data));
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "timeoffs/approval-queue"));
 
@@ -185,7 +185,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
-                var timeoffByIdResponse = await ApiHttpClient.GetAsync($"/timeoffs/{id}");
+                var timeoffByIdResponse = await ApiHttpClient().GetAsync($"/timeoffs/{id}");
                 if (!timeoffByIdResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
 
@@ -205,7 +205,7 @@ namespace Coengineer.Portal.ApiClient
                     StatusUpdate = approveInfo
                 };
 
-                var timeoffResponse = await ApiHttpClient.PostAsync($"/timeoffs/{ id }/approve", SerializeRequestPayload(statusUpdateDetailed));
+                var timeoffResponse = await ApiHttpClient().PostAsync($"/timeoffs/{ id }/approve", SerializeRequestPayload(statusUpdateDetailed));
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.ApproveEntityError, "timeoffs", id));
 
@@ -226,7 +226,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
-                var timeoffByIdResponse = await ApiHttpClient.GetAsync($"/timeoffs/{id}");
+                var timeoffByIdResponse = await ApiHttpClient().GetAsync($"/timeoffs/{id}");
                 if (!timeoffByIdResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
 
@@ -245,7 +245,7 @@ namespace Coengineer.Portal.ApiClient
                     StatusUpdate = rejectInfo
                 };
 
-                var timeoffResponse = await ApiHttpClient.PostAsync($"/timeoffs/{ id }/reject", SerializeRequestPayload(statusUpdateDetailed));
+                var timeoffResponse = await ApiHttpClient().PostAsync($"/timeoffs/{ id }/reject", SerializeRequestPayload(statusUpdateDetailed));
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RejectEntityError, "timeoffs", id));
 

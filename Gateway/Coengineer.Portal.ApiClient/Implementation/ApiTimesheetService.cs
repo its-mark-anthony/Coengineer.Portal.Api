@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
@@ -36,7 +35,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiTimesheetResponse = await ApiHttpClient.GetAsync($"/timesheets/{id}");
+                var apiTimesheetResponse = await ApiHttpClient().GetAsync($"/timesheets/{id}");
                 if (!apiTimesheetResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
 
@@ -55,7 +54,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/timesheets/week-range/{date}");
+                var apiResponse = await ApiHttpClient().GetAsync($"/timesheets/week-range/{date}");
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, date));
 
@@ -74,7 +73,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync(request.ToParameterQueryString("/timesheets"));
+                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString("/timesheets"));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
 
@@ -92,7 +91,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 ValidateProperties(payload);
-                var apiResponse = await ApiHttpClient.PostAsync($"/timesheets/save", SerializeRequestPayload(payload));
+                var apiResponse = await ApiHttpClient().PostAsync($"/timesheets/save", SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.SaveEntityError, "timesheets"));
 
@@ -115,7 +114,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PostAsync($"/timesheets/{ id }/submit", null);
+                var apiResponse = await ApiHttpClient().PostAsync($"/timesheets/{ id }/submit", null);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.SubmitEntityError, "timesheets", id));
 
@@ -133,7 +132,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PostAsync($"/timesheets/{ id }/reopen", SerializeRequestPayload(reopenPayload));
+                var apiResponse = await ApiHttpClient().PostAsync($"/timesheets/{ id }/reopen", SerializeRequestPayload(reopenPayload));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.ReopenEntityError, "timesheets", id));
 
@@ -205,7 +204,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!approverPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
 
-                var timesheetResponse = await ApiHttpClient.PostAsync($"/timesheets/approval-queue", SerializeRequestPayload(approverPathSummaryResponse.Data));
+                var timesheetResponse = await ApiHttpClient().PostAsync($"/timesheets/approval-queue", SerializeRequestPayload(moduleResponse.Data));
                 if (!timesheetResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "timesheets/approval-queue"));
 
@@ -226,7 +225,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timesheet));
 
-                var timesheetByIdResponse = await ApiHttpClient.GetAsync($"/timesheets/{id}");
+                var timesheetByIdResponse = await ApiHttpClient().GetAsync($"/timesheets/{id}");
                 if (!timesheetByIdResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
 
@@ -246,7 +245,7 @@ namespace Coengineer.Portal.ApiClient
                     StatusUpdate = approveInfo
                 };
 
-                var timesheetResponse = await ApiHttpClient.PostAsync($"/timesheets/{ id }/approve", SerializeRequestPayload(statusUpdateDetailed));
+                var timesheetResponse = await ApiHttpClient().PostAsync($"/timesheets/{ id }/approve", SerializeRequestPayload(statusUpdateDetailed));
                 if (!timesheetResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.ApproveEntityError, "timesheets", id));
 
@@ -267,7 +266,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timesheet));
 
-                var timesheetByIdResponse = await ApiHttpClient.GetAsync($"/timesheets/{id}");
+                var timesheetByIdResponse = await ApiHttpClient().GetAsync($"/timesheets/{id}");
                 if (!timesheetByIdResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
 
@@ -286,7 +285,7 @@ namespace Coengineer.Portal.ApiClient
                     StatusUpdate = rejectInfo
                 };
 
-                var timesheetResponse = await ApiHttpClient.PostAsync($"/timesheets/{ id }/reject", SerializeRequestPayload(statusUpdateDetailed));
+                var timesheetResponse = await ApiHttpClient().PostAsync($"/timesheets/{ id }/reject", SerializeRequestPayload(statusUpdateDetailed));
                 if (!timesheetResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RejectEntityError, "timesheets", id));
 

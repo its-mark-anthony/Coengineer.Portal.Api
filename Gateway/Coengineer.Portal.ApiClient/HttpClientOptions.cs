@@ -38,7 +38,6 @@ namespace Coengineer.Portal.ApiClient
             UserId = userId;
             CompanyId = companyId;
             HasUserInformation = !Equals(UserId, null) && !Equals(UserId, Guid.Empty);
-            NotifyOptionChanged();
         }
 
         /// <summary>
@@ -49,39 +48,6 @@ namespace Coengineer.Portal.ApiClient
             UserId = Guid.Empty;
             CompanyId = Guid.Empty;
             HasUserInformation = false;
-            NotifyOptionChanged();
-        }
-
-        /// <summary>
-        /// Subscribes to options changes
-        /// </summary>
-        /// <param name="optionsChangedHandler">Options changed event handlers</param>
-        public void SubscribeToOptionChanged(EventHandler optionsChangedHandler)
-        {
-            if (Equals(OptionsChanged, null)) {
-                OptionsChanged += optionsChangedHandler;
-                return;
-            }
-
-            // Because HttpClientOption is a singleton and its instance is running
-            // for every microservices. We need to make sure that it has only 1 subscriber
-            // for the active microservice, otherwise it will cause memory leak.
-            OptionsChanged -= OptionsChanged.GetInvocationList()[0] as EventHandler;
-            OptionsChanged += optionsChangedHandler;
-        }
-
-        /// <summary>
-        /// Notifies the changes on the subscribers
-        /// </summary>
-        public void NotifyOptionChanged()
-        {
-            if (Equals(OptionsChanged, null)) return;
-
-            // Return immediately when no data to be invoked
-            if (string.IsNullOrWhiteSpace(JwtToken)
-                && Equals(UserId, default(Guid))
-                && Equals(CompanyId, default(Guid))) return;
-            OptionsChanged.Invoke(this, null);
         }
     }
 }
