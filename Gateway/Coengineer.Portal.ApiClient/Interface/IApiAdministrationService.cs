@@ -10,8 +10,6 @@ namespace Coengineer.Portal.ApiClient
     {
         Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync();
 
-        Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityByTokenAsync(string token);
-
         Task<ServiceEntityResponse<UserDto>> GetUserByIdAsync(Guid id);
 
         Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(ModuleCode code);

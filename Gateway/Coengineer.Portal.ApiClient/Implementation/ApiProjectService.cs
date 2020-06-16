@@ -26,7 +26,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync(request.ToParameterQueryString("/projects"));
+                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString("/projects"));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "projects"));
@@ -44,7 +44,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.GetAsync($"/projects/{id}");
+                var apiResponse = await ApiHttpClient().GetAsync($"/projects/{id}");
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "project", id));
 
@@ -61,7 +61,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PostAsync($"/projects", SerializeRequestPayload(payload));
+                var apiResponse = await ApiHttpClient().PostAsync($"/projects", SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.CreateEntityError, "projects"));
 
@@ -78,7 +78,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PutAsync($"/projects/{ id }", SerializeRequestPayload(payload));
+                var apiResponse = await ApiHttpClient().PutAsync($"/projects/{ id }", SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, "projects", id));
 
@@ -95,7 +95,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.DeleteAsync($"/projects/{ id }");
+                var apiResponse = await ApiHttpClient().DeleteAsync($"/projects/{ id }");
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, "projects", id));
 
@@ -112,7 +112,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient.PostAsync($"/tasks/get-by-ids", SerializeRequestPayload(ids));
+                var apiResponse = await ApiHttpClient().PostAsync($"/tasks/get-by-ids", SerializeRequestPayload(ids));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdsError, "tasks", ids));
 
