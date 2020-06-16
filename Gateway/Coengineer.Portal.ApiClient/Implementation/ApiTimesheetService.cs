@@ -204,7 +204,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!approverPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
 
-                var timesheetResponse = await ApiHttpClient().PostAsync($"/timesheets/approval-queue", SerializeRequestPayload(moduleResponse.Data));
+                var timesheetResponse = await ApiHttpClient().PostAsync($"/timesheets/approval-queue", SerializeRequestPayload(approverPathSummaryResponse.Data));
                 if (!timesheetResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "timesheets/approval-queue"));
 
