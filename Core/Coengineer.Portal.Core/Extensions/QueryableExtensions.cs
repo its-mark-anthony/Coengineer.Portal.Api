@@ -36,34 +36,11 @@ namespace Coengineer.Portal.Core
         {
             if (string.IsNullOrWhiteSpace(filterQuery)) return query;
 
-            var entityType = typeof(TEntity);
-            var queryItems = filterQuery.DeserializeEntity<Dictionary<string, Dictionary<string, dynamic>[]>>();
+            var queryItems = filterQuery.DeserializeEntity<Dictionary<string, Dictionary<string, object>[]>>();
             if (Equals(queryItems, null)) return query.AsQueryable();
 
             Expression<Func<TEntity, bool>> whereClause = default;
-            foreach (var queryItem in queryItems)
-            {
-                var queryItemKey = queryItem.Key;
-                var queryItemValues = queryItem.Value;
-
-                var deserializedObjects = new List<KeyValuePair<string, dynamic>>();
-                Array.ForEach(queryItemValues, queryItem =>
-                {
-                    foreach (var item in queryItem)
-                    {
-                        deserializedObjects.Add(new KeyValuePair<string, dynamic>(item.Key, item.Value));
-                    }
-                });
-
-                var builtExpression = ExpressionManager<TEntity>
-                        .InitializeFactories()
-                        .GetExpressionOperator(queryItemKey, deserializedObjects)
-                        .BuildExpression();
-
-                whereClause = Equals(whereClause, null) ?
-                    builtExpression :
-                    whereClause.AndAlso(builtExpression);
-            }
+            whereClause = whereClause.BuildNestedQuery(queryItems);
 
             return Equals(whereClause, null) ?
                 query.AsQueryable() :

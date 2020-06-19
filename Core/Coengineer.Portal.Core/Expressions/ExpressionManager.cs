@@ -12,6 +12,7 @@ namespace Coengineer.Portal.Core
             _expressionFactories = new Dictionary<string, ExpressionOperatorFactory<TEntity>>()
             {
                 { ExpressionConstants.OrOperator, new ExpressionOrFactory<TEntity>() },
+                { ExpressionConstants.AndOperator, new ExpressionEqualsFactory<TEntity>() },
                 { ExpressionConstants.EqualsOperator, new ExpressionEqualsFactory<TEntity>() },
                 { ExpressionConstants.NotEqualsOperator, new ExpressionNotEqualsFactory<TEntity>() },
                 { ExpressionConstants.ContainsOperator, new ExpressionContainsFactory<TEntity>() },
@@ -38,7 +39,7 @@ namespace Coengineer.Portal.Core
         public IExpressionOperator<TEntity> GetExpressionOperator(string expressionOperator, IList<KeyValuePair<string, object>> rawObjects)
         {
             var isObtained = _expressionFactories.TryGetValue(expressionOperator, out var expressionInfo);
-            if (!isObtained) return null;
+            if (!isObtained) throw new KeyNotFoundException();
             return expressionInfo.CreateFactoryInstance(rawObjects);
         }
     }
