@@ -75,10 +75,10 @@ namespace Coengineer.Portal.Administration
             try
             {
                 // Get the user identitiy
-                var queryClause = new DbQueryBuilder()
+                var queryClause = new ExpressionQueryBuilder()
                     .AddOperator(ExpressionConstants.EqualsOperator)
                     .SetProperty(nameof(_userContext.Email), _userContext.Email)
-                    .BuildQuery();
+                    .BuildExpressionQuery();
 
                 var queryRequest = new GetUsersQuery(_context, new DbRequest(queryClause));
                 var queryResult = await queryRequest.ExecuteQueryAsync();

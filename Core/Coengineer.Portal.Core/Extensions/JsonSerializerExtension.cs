@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System;
+using System.Text.Json;
 
 namespace Coengineer.Portal.Core
 {
@@ -24,6 +25,25 @@ namespace Coengineer.Portal.Core
         {
             var options = SerializerUtility.GetJsonSerializerOptions();
             return JsonSerializer.Deserialize<TEntity>(jsonString, options);
+        }
+
+        /// <summary>
+        /// Try to deserialize the entity and return true if the deserialization was successful, otherwise false
+        /// </summary>
+        /// <param name="jsonString">Json string to be deserialized</param>
+        /// <param name="deserialized">Deserialized items</param>
+        public static bool TryDeserializeEntity<TEntity>(this string jsonString, out TEntity deserialized)
+        {
+            try
+            {
+                deserialized = jsonString.DeserializeEntity<TEntity>();
+                return true;
+            }
+            catch (Exception)
+            {
+                deserialized = default;
+                return false;
+            }
         }
     }
 }

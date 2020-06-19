@@ -4,6 +4,8 @@
     {
         public const string OrOperator = "$or";
 
+        public const string AndOperator = "$and";
+
         public const string EqualsOperator = "$equals";
 
         public const string NotEqualsOperator = "$notEquals";

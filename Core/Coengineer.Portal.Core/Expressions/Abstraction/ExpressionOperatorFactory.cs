@@ -71,6 +71,7 @@ namespace Coengineer.Portal.Core
             var objectMethod = propertyType.GetMethod("Parse", new[] { typeof(string) });
             if (!Equals(objectMethod, null))
             {
+                // TODO(apascual): Need to consider enum types here
                 actualObjectValue = objectMethod.Invoke(propertyType.GetConstructor(Type.EmptyTypes), new object[] { rawObject.ToString() });
             }
             return (TObject)actualObjectValue;
