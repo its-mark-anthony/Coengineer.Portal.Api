@@ -25,6 +25,7 @@ namespace Coengineer.Portal.Core
 
             // Add object converters other than declared types
             options.Converters.Add(new ObjectConverter());
+            options.Converters.Add(new ListKeyValuePairConverter());
             return options;
         }
     }

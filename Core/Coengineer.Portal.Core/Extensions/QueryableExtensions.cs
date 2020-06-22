@@ -36,7 +36,7 @@ namespace Coengineer.Portal.Core
         {
             if (string.IsNullOrWhiteSpace(filterQuery)) return query;
 
-            var queryItems = filterQuery.DeserializeEntity<Dictionary<string, Dictionary<string, object>[]>>();
+            var queryItems = filterQuery.DeserializeEntity<List<KeyValuePair<string, object>>>();
             if (Equals(queryItems, null)) return query.AsQueryable();
 
             Expression<Func<TEntity, bool>> whereClause = default;

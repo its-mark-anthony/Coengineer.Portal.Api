@@ -5,13 +5,13 @@ namespace Coengineer.Portal.Core
 {
     public class ExpressionQueryBuilder
     {
-        private string _mainActiveOperator;
-        private string _subActiveOperator;
-        private readonly IDictionary<string, List<IDictionary<string, object>>> _queryOperatorsValue;
+        private KeyValuePair<string, object> _mainActiveOperator;
+        private KeyValuePair<string, object> _subActiveOperator;
+        private readonly List<KeyValuePair<string, object>> _queryOperatorsValue;
 
         public ExpressionQueryBuilder()
         {
-            _queryOperatorsValue = new Dictionary<string, List<IDictionary<string, object>>>();
+            _queryOperatorsValue = new List<KeyValuePair<string, object>>();
         }
 
         /// <summary>
@@ -21,17 +21,13 @@ namespace Coengineer.Portal.Core
         public ExpressionQueryBuilder AddExpression(string queryExpression)
         {
             if (string.IsNullOrWhiteSpace(queryExpression)) throw new ArgumentNullException();
-            var sucessfullyDeserialized = queryExpression.TryDeserializeEntity<Dictionary<string, Dictionary<string, object>[]>>(out var deserializedQuery);
-
+            var sucessfullyDeserialized = queryExpression.TryDeserializeEntity<List<KeyValuePair<string, object>>>(out var deserializedQuery);
             if (!sucessfullyDeserialized)
             {
                 throw new ArgumentException($"Unable to deserialized JSON query {queryExpression}");
             }
 
-            foreach (var queryItem in deserializedQuery)
-            {
-                _queryOperatorsValue.Add(queryItem.Key, new List<IDictionary<string, object>>(queryItem.Value));
-            }
+            _queryOperatorsValue.AddRange(deserializedQuery);
             return this;
         }
 
@@ -41,16 +37,9 @@ namespace Coengineer.Portal.Core
         /// <param name="queryOperator">Query operator to be added</param>
         public ExpressionQueryBuilder AddOperator(string queryOperator)
         {
-            var operatorFound = _queryOperatorsValue.TryGetValue(queryOperator, out _);
-            if (operatorFound)
-            {
-                throw new ArgumentException($"Duplicate {queryOperator} operator has been found. " +
-                    $"Put all the needed fields in the previous operator instead.");
-            }
-
-            _queryOperatorsValue.Add(queryOperator, new List<IDictionary<string, object>>());
-            _mainActiveOperator = queryOperator;
-            _subActiveOperator = null;
+            _mainActiveOperator = new KeyValuePair<string, object>(queryOperator, new List<KeyValuePair<string, object>>());
+            _subActiveOperator = default;   // Reset sub active operator
+            _queryOperatorsValue.Add(_mainActiveOperator);
             return this;
         }
 
@@ -60,14 +49,14 @@ namespace Coengineer.Portal.Core
         /// <param name="queryOperator">Query operator to be added</param>
         public ExpressionQueryBuilder AddSubOperator(string queryOperator)
         {
-            if (string.IsNullOrWhiteSpace(_mainActiveOperator))
+            if (Equals(_mainActiveOperator.Key, null))
             {
                 throw new ArgumentException($"Main operator was not set. Create Main operator first before sub.");
             }
 
-            _queryOperatorsValue.TryGetValue(_mainActiveOperator, out var mainItems);
-            mainItems.Add(new Dictionary<string, object>() { { queryOperator, new List<Dictionary<string, object>>() } });
-            _subActiveOperator = queryOperator;
+            _subActiveOperator = new KeyValuePair<string, object>(queryOperator, new List<KeyValuePair<string, object>>());
+            var mainOperatorValues = _mainActiveOperator.Value as List<KeyValuePair<string, object>>;
+            mainOperatorValues.Add(_subActiveOperator);
             return this;
         }
 
@@ -78,27 +67,20 @@ namespace Coengineer.Portal.Core
         /// <param name="propertyValue">Property alue to be compare</param>
         public ExpressionQueryBuilder SetProperty(string propertyName, object propertyValue)
         {
-            var operatorFound = _queryOperatorsValue.TryGetValue(_mainActiveOperator, out var listOfOperators);
-            if (!operatorFound)
+            if (Equals(_mainActiveOperator.Key, null))
             {
-                throw new ArgumentException($"Invalid {_mainActiveOperator} operator. The Operator should be added first.");
+                throw new ArgumentException($"Main operator not found. The Operator should be added first.");
             }
 
-            if (!string.IsNullOrWhiteSpace(_subActiveOperator))
+            if (!Equals(_subActiveOperator.Key, null))
             {
-                var subDictionaryFound = listOfOperators.Find(item => item.ContainsKey(_subActiveOperator));
-                if (Equals(subDictionaryFound, null))
-                {
-                    throw new ArgumentException($"Could not find {_subActiveOperator} sub-operator.");
-                }
-                subDictionaryFound.TryGetValue(_subActiveOperator, out var subOperatorsRaw);
-
-                var subOperators = subOperatorsRaw as IList<Dictionary<string, object>>;
-                subOperators.Add(new Dictionary<string, object>() { { propertyName, propertyValue } });
+                var subOperatorValues = _subActiveOperator.Value as List<KeyValuePair<string, object>>;
+                subOperatorValues.Add(new KeyValuePair<string, object>(propertyName, propertyValue));
                 return this;
             }
 
-            listOfOperators.Add(new Dictionary<string, object>() { { propertyName, propertyValue } });
+            var mainOperatorValues = _mainActiveOperator.Value as List<KeyValuePair<string, object>>;
+            mainOperatorValues.Add(new KeyValuePair<string, object>(propertyName, propertyValue));
             return this;
         }
 
