@@ -129,6 +129,15 @@
   <data name="DeleteEntityError" xml:space="preserve">
     <value>Unable to delete existing record from /{0}/{1} microservice</value>
   </data>
+  <data name="EntityDeleteError" xml:space="preserve">
+    <value>Saving {0} deletion error</value>
+  </data>
+  <data name="EntitySaveError" xml:space="preserve">
+    <value>Saving {0} creation error</value>
+  </data>
+  <data name="EntityUpdateError" xml:space="preserve">
+    <value>Saving {0} update error</value>
+  </data>
   <data name="PropertyNumericError" xml:space="preserve">
     <value>{0} field should be numeric.</value>
   </data>

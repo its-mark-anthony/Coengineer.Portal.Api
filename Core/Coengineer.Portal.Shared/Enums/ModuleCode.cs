@@ -9,6 +9,10 @@ namespace Coengineer.Portal.Shared
         Administration,
         Project,
         Timesheet,
-        Timeoff
+        Timeoff,
+        User,
+        Company,
+        Department,
+        Task
     }
 }

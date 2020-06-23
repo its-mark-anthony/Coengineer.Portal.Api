@@ -8,6 +8,7 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.DataLayer;
+using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.Domain
@@ -47,7 +48,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetTimesheetsAsync(DbRequest request)
         {
             try
             {
@@ -57,15 +58,15 @@ namespace Coengineer.Portal.Timesheet.Domain
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<TimesheetDto>(error);
+                    return ResponseCollectionError<TimesheetDetailsDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<TimesheetDto>>(queryResult.Result), queryResult.TotalCount);
+                return ResponseCollection(_mapper.Map<List<TimesheetDetailsDto>>(queryResult.Result), queryResult.TotalCount);
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TimesheetDto>(error);
+                return ResponseCollectionError<TimesheetDetailsDto>(error);
             }
         }
 
@@ -84,7 +85,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 return ResponseEntity(_mapper.Map<TimesheetDetailsDto>(result.Result));
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<TimesheetDetailsDto>(error);
@@ -131,7 +132,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 return await GetTimesheetAsync(responseId);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<TimesheetDetailsDto>(error);
@@ -161,7 +162,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                var history = new TimesheetApprovalHistoryCreateDto() {
+                var history = new TimesheetApprovalHistoryCreateDto()
+                {
                     ApproverId = null,
                     Comment = string.Empty,
                     TimesheetId = id,
@@ -249,15 +251,17 @@ namespace Coengineer.Portal.Timesheet.Domain
             _mapper.Map(entry, timesheet);
             timesheet.ApprovalSequenceNumber = 0;
             timesheet.Status = (int)ApprovalStatus.NotSubmitted;
-            timesheet.DateFrom = timesheet.TimesheetDailies.OrderBy(a => a.DateEntry).Select(a => a.DateEntry).FirstOrDefault();
-            timesheet.DateTo = timesheet.TimesheetDailies.OrderByDescending(a => a.DateEntry).Select(a => a.DateEntry).FirstOrDefault();
+            timesheet.DateFrom = timesheet.TimesheetDailies.OrderBy(daily => daily.DateEntry).Select(daily => daily.DateEntry).FirstOrDefault();
+            timesheet.DateTo = timesheet.TimesheetDailies.OrderByDescending(daily => daily.DateEntry).Select(daily => daily.DateEntry).FirstOrDefault();
 
             if (result.Result == null)
             {
                 timesheet.Id = Guid.Empty;
-                timesheet.TimesheetDailies = timesheet.TimesheetDailies.Select(daily => {
+                timesheet.TimesheetDailies = timesheet.TimesheetDailies.Select(daily =>
+                {
                     daily.Id = Guid.Empty;
-                    daily.TimesheetEntries = daily.TimesheetEntries.Select(entry => {
+                    daily.TimesheetEntries = daily.TimesheetEntries.Select(entry =>
+                    {
                         entry.Id = Guid.Empty;
                         return entry;
                     }).ToList();
@@ -273,7 +277,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                     if (referedDaily == null)
                     {
                         daily.Id = Guid.Empty;
-                        daily.TimesheetEntries = daily.TimesheetEntries.Select(entry => {
+                        daily.TimesheetEntries = daily.TimesheetEntries.Select(entry =>
+                        {
                             entry.Id = Guid.Empty;
                             return entry;
                         }).ToList();
@@ -315,28 +320,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
 
             return timesheet;
-        }
-
-        public async Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetTimesheetApprovalQueueAsync(ApprovalPathSummaryDto approverInfo)
-        {
-            try
-            {
-                var user = UserContext.GetInstance().UserId;
-                var query = new GetTimesheetApprovalQueueQuery(_context, approverInfo);
-                var result = await query.ExecuteQueryAsync();
-                if (result.Failed)
-                {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalQueueRetrieveError) };
-                    return ResponseCollectionError<TimesheetDetailsDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<TimesheetDetailsDto>>(result.Result), result.TotalCount);
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TimesheetDetailsDto>(error);
-            }
         }
 
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetApproveDto approvePayload)
@@ -435,6 +418,48 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<TimesheetDetailsDto>(error);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetApprovalQueueSummaryAsync(DbRequest request, ApprovalPathSummaryListDto payload)
+        {
+            try
+            {
+                var query = new GetTimesheetsForApprovalQuery(_context, request, payload);
+                var response = await query.ExecuteQueryAsync();
+                if (response.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    return ResponseCollectionError<TimesheetDetailsDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<TimesheetDetailsDto>>(response.Result), response.TotalCount);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<TimesheetDetailsDto>(error);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetApprovalQueueAsync(DbRequest request, ApprovalPathSummaryListDto payload)
+        {
+            try
+            {
+                var query = new GetTimesheetsForPathApprovalQuery(_context, request, payload);
+                var response = await query.ExecuteQueryAsync();
+                if(response.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    return ResponseCollectionError<TimesheetDetailsDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<TimesheetDetailsDto>>(response.Result), response.TotalCount);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<TimesheetDetailsDto>(error);
             }
         }
     }

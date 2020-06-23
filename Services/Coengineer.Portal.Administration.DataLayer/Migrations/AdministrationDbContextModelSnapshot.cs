@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn)
-                .HasAnnotation("ProductVersion", "3.1.2")
+                .HasAnnotation("ProductVersion", "3.1.5")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.ApprovalPath", b =>
@@ -160,6 +160,55 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     b.ToTable("approvers");
                 });
 
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.Column", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ModuleId")
+                        .HasColumnName("module_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .HasColumnName("name")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Type")
+                        .HasColumnName("type")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_columns");
+
+                    b.ToTable("columns");
+                });
+
             modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.Company", b =>
                 {
                     b.Property<Guid>("Id")
@@ -273,7 +322,263 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                             Code = 4,
                             CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Timeoff"
+                        },
+                        new
+                        {
+                            Id = new Guid("bdbfa1b0-8df7-41b4-803b-980f854bad71"),
+                            Code = 5,
+                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "User"
+                        },
+                        new
+                        {
+                            Id = new Guid("191ff355-66b4-452c-9c7e-75e4960e7b9e"),
+                            Code = 6,
+                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Company"
+                        },
+                        new
+                        {
+                            Id = new Guid("2b1218b0-a24d-4fc4-b8d8-79d79fcdac1b"),
+                            Code = 7,
+                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Department"
+                        },
+                        new
+                        {
+                            Id = new Guid("30ce7479-5d6f-42e9-a25b-e62d1c140a0d"),
+                            Code = 8,
+                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Task"
                         });
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.Report", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasColumnName("description")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ModuleId")
+                        .HasColumnName("module_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .HasColumnName("name")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnName("owner_user_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ReportTemplateId")
+                        .HasColumnName("report_template_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reports");
+
+                    b.HasIndex("ModuleId")
+                        .HasName("ix_reports_module_id");
+
+                    b.HasIndex("OwnerUserId")
+                        .HasName("ix_reports_owner_user_id");
+
+                    b.HasIndex("ReportTemplateId")
+                        .HasName("ix_reports_report_template_id");
+
+                    b.ToTable("reports");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.ReportColumn", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ColumnId")
+                        .HasColumnName("column_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Operator")
+                        .HasColumnName("operator")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ReportId")
+                        .HasColumnName("report_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_report_columns");
+
+                    b.HasIndex("ColumnId")
+                        .HasName("ix_report_columns_column_id");
+
+                    b.HasIndex("ReportId")
+                        .HasName("ix_report_columns_report_id");
+
+                    b.ToTable("report_columns");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.ReportTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasColumnName("description")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ModuleId")
+                        .HasColumnName("module_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .HasColumnName("name")
+                        .HasColumnType("text");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_report_templates");
+
+                    b.HasIndex("ModuleId")
+                        .HasName("ix_report_templates_module_id");
+
+                    b.ToTable("report_templates");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.ReportTemplateColumn", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ColumnId")
+                        .HasColumnName("column_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Operator")
+                        .HasColumnName("operator")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ReportTemplateId")
+                        .HasColumnName("report_template_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_report_template_columns");
+
+                    b.HasIndex("ColumnId")
+                        .HasName("ix_report_template_columns_column_id");
+
+                    b.HasIndex("ReportTemplateId")
+                        .HasName("ix_report_template_columns_report_template_id");
+
+                    b.ToTable("report_template_columns");
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.User", b =>
@@ -466,6 +771,66 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     b.HasOne("Coengineer.Portal.Administration.DataLayer.User", "User")
                         .WithOne()
                         .HasForeignKey("Coengineer.Portal.Administration.DataLayer.Approver", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.Report", b =>
+                {
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Module", "Module")
+                        .WithMany()
+                        .HasForeignKey("ModuleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.User", "OwnerUser")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.ReportTemplate", "ReportTemplate")
+                        .WithMany()
+                        .HasForeignKey("ReportTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.ReportColumn", b =>
+                {
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Column", "Column")
+                        .WithMany()
+                        .HasForeignKey("ColumnId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Report", null)
+                        .WithMany("ReportColumns")
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.ReportTemplate", b =>
+                {
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Module", "Module")
+                        .WithMany()
+                        .HasForeignKey("ModuleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.ReportTemplateColumn", b =>
+                {
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Column", "Column")
+                        .WithMany()
+                        .HasForeignKey("ColumnId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.ReportTemplate", null)
+                        .WithMany("ReportTemplateColumns")
+                        .HasForeignKey("ReportTemplateId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

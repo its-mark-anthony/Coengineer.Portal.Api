@@ -125,15 +125,30 @@ namespace Coengineer.Portal.Api.Controllers
             return ApiResponse(response);
         }
 
+        [HttpGet]
+        [Route("approval-queue-summary")]
+        public async Task<IActionResult> GetApprovalQueueSummaryAsync(
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var request = new DbRequest(string.Empty, page, pageSize);
+            var response = await _apiTimeoffService.GetTimeoffApprovalQueueSummaryAsync(request);
+            return ApiResponse(response);
+        }
+
         /// <summary>
         /// Retrieves all the Timeoffs for Approval by the currently logged approver
         /// </summary>
         /// <returns></returns>
         [HttpGet]
         [Route("approval-queue")]
-        public async Task<IActionResult> GetApprovalQueueAsync()
+        public async Task<IActionResult> GetApprovalQueueAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
         {
-            var response = await _apiTimeoffService.GetTimeoffApprovalQueueAsync();
+            var request = new DbRequest(query, page, pageSize);
+            var response = await _apiTimeoffService.GetTimeoffApprovalQueueAsync(request);
             return ApiResponse(response);
         }
 

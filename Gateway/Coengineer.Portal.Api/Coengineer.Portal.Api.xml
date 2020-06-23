@@ -110,6 +110,51 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ReportsController">
+            <summary>
+            Report controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ReportsController},Coengineer.Portal.ApiClient.IApiReportService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="logger">Data logger</param>
+            <param name="apiReportService">API Report Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GetAllAsync(System.String,System.Int32,System.Int32)">
+            <summary>
+            Gets the list of reports
+            </summary>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
+            <param name="page">Page to display. Defaults to first page if not provided.</param>
+            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GetByIdAsync(System.Guid)">
+            <summary>
+            Gets the report details by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.CreateAsync(Coengineer.Portal.Models.ReportCreateDto)">
+            <summary>
+            Creates the report
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.UpdateAsync(System.Guid,Coengineer.Portal.Models.ReportUpdateDto)">
+            <summary>
+            Updates the report by id
+            </summary>
+            <param name="id">Id of the target entity to be updated.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.DeleteAsync(System.Guid)">
+            <summary>
+            Deletes the report by id
+            </summary>
+            <param name="id">Id of the target entity to be deleted.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimeoffsController">
             <summary>
             Timeoff controller class
@@ -166,7 +211,7 @@
             Retrieves the Approval Path for the currently logged user
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalQueueAsync">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalQueueAsync(System.String,System.Int32,System.Int32)">
             <summary>
             Retrieves all the Timeoffs for Approval by the currently logged approver
             </summary>
@@ -236,10 +281,20 @@
             Get Approval Path of the Currently Logged User
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetApprovalQueueAsync">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetApprovalQueueSummaryAsync(System.Int32,System.Int32)">
             <summary>
             Get Timesheets for Approval of the Currently Logged Approver User
             </summary>
+            <param name="page">Page to display. Defaults to first page if not provided.</param>
+            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetApprovalQueueAsync(System.String,System.Int32,System.Int32)">
+            <summary>
+            Get timesheets for Approval of the currently logged approval path
+            </summary>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
+            <param name="page">Page to display. Defaults to first page if not provided.</param>
+            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.ApproveAsync(System.Guid,Coengineer.Portal.Models.TimesheetStatusUpdateDto)">
             <summary>

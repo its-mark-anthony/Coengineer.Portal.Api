@@ -1,0 +1,46 @@
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
+
+namespace Coengineer.Portal.Timeoff.DataLayer
+{
+    public class GetTimeoffsForPathApprovalQuery : DbQueryCollectionBase<Timeoff>
+    {
+        private readonly ApprovalPathSummaryListDto _summaryList;
+        private readonly DbRequest _request;
+        private readonly TimeoffDbContext _context;
+
+        public GetTimeoffsForPathApprovalQuery(
+            TimeoffDbContext context,
+            DbRequest request,
+            ApprovalPathSummaryListDto summaryList)
+        {
+            _context = context;
+            _request = request;
+            _summaryList = summaryList;
+        }
+
+        protected async override Task<IQueryable<Timeoff>> PerformQueryAsync()
+        {
+            return await Task.Run(() =>
+            {
+                var userIds = _summaryList.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
+                var query = _context.Timeoffs
+                    .ApplyFiltering(_request.FilterQuery)
+                    .Where(timesheet => timesheet.Status == (int)ApprovalStatus.WaitingForApproval
+                        && userIds.Contains(timesheet.UserId))
+                    .AsNoTracking();
+
+                TotalCount = query.Count();
+                query = query.ApplyPaging(_request.Paging)
+                    .Include(timeoff => timeoff.TimeoffApprovalHistories);
+
+                return query;
+            });
+        }
+    }
+}

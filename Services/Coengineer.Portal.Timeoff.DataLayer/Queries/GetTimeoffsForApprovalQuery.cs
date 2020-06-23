@@ -1,0 +1,52 @@
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
+
+namespace Coengineer.Portal.Timeoff.DataLayer
+{
+    public class GetTimeoffsForApprovalQuery : DbQueryCollectionBase<Timeoff>
+    {
+        private readonly ApprovalPathSummaryListDto _summaryList;
+        private readonly DbRequest _request;
+        private readonly TimeoffDbContext _context;
+
+        public GetTimeoffsForApprovalQuery(
+            TimeoffDbContext context,
+            DbRequest request,
+            ApprovalPathSummaryListDto summaryList)
+        {
+            _context = context;
+            _request = request;
+            _summaryList = summaryList;
+        }
+
+        protected async override Task<IQueryable<Timeoff>> PerformQueryAsync()
+        {
+            return await Task.Run(() =>
+            {
+                var query = _context.Timeoffs.Where(timeoff => false).AsNoTracking();
+
+                foreach (var summary in _summaryList.ApprovalPathSummaries)
+                {
+                    var subQuery = _context.Timeoffs
+                        .Where(timeoff => timeoff.Status == (int)ApprovalStatus.WaitingForApproval
+                            && timeoff.ApprovalSequenceNumber == summary.ApprovalOrderNumber
+                            && summary.UserIds.Contains(timeoff.UserId));
+                    query = query.Union(subQuery);
+                }
+
+                TotalCount = query.Count();
+
+                query = query
+                    .Include(timeoff => timeoff.TimeoffApprovalHistories)
+                    .ApplyPaging(_request.Paging);
+
+                return query;
+            });
+        }
+    }
+}

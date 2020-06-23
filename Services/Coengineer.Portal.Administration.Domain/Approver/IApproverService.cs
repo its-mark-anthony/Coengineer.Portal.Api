@@ -18,6 +18,6 @@ namespace Coengineer.Portal.Administration
 
         Task<ServiceEntityResponse<ApproverDto>> DeleteApproverAsync(Guid id);
 
-        Task<ServiceEntityResponse<ApprovalPathSummaryDto>> GetPathSummaryAsync(Guid moduleId);
+        Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetPathSummaryAsync(Guid moduleId);
     }
 }

@@ -15,6 +15,11 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<Module> Modules { get; set; }
         public DbSet<Company> Companies { get; set; }
         public DbSet<Department> Departments { get; set; }
+        public DbSet<Report> Reports { get; set; }
+        public DbSet<ReportTemplate> ReportTemplates { get; set; }
+        public DbSet<Column> Columns { get; set; }
+        public DbSet<ReportColumn> ReportColumns { get; set; }
+        public DbSet<ReportTemplateColumn> ReportTemplateColumns { get; set; }
 
         public AdministrationDbContext(DbContextOptions<DbContextBase> options)
             : base(options)
@@ -64,6 +69,51 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasForeignKey(userModuleApprovalPath => userModuleApprovalPath.ApprovalPathId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<Report>()
+                .HasOne(report => report.OwnerUser)
+                .WithMany()
+                .HasForeignKey(report => report.OwnerUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Report>()
+                .HasOne(report => report.Module)
+                .WithMany()
+                .HasForeignKey(report => report.ModuleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Report>()
+                .HasMany(report => report.ReportColumns)
+                .WithOne()
+                .HasForeignKey(report => report.ReportId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Report>()
+                .HasOne(report => report.ReportTemplate)
+                .WithMany()
+                .HasForeignKey(report => report.ReportTemplateId);
+
+            modelBuilder.Entity<ReportColumn>()
+                .HasOne(reportColumn => reportColumn.Column)
+                .WithMany()
+                .HasForeignKey(reportColumn => reportColumn.ColumnId);
+
+            modelBuilder.Entity<ReportTemplate>()
+                .HasOne(reportTemplate => reportTemplate.Module)
+                .WithMany()
+                .HasForeignKey(reportTemplate => reportTemplate.ModuleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ReportTemplate>()
+                .HasMany(reportTemplate => reportTemplate.ReportTemplateColumns)
+                .WithOne()
+                .HasForeignKey(reportTemplate => reportTemplate.ReportTemplateId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ReportTemplateColumn>()
+                .HasOne(reportTemplateColumn => reportTemplateColumn.Column)
+                .WithMany()
+                .HasForeignKey(reportTemplateColumn => reportTemplateColumn.ColumnId);
+
             modelBuilder.Entity<UserModuleApprovalPath>()
                 .HasOne(userModuleApprovalPath => userModuleApprovalPath.Module)
                 .WithMany()
@@ -103,6 +153,30 @@ namespace Coengineer.Portal.Administration.DataLayer
                         Id = new Guid("e126df6f-ff3c-4487-bd75-84b9112a9cf3"),
                         Code = (int)ModuleCode.Timeoff,
                         Description = "Timeoff"
+                    },
+                    new Module()
+                    {
+                        Id = new Guid("bdbfa1b0-8df7-41b4-803b-980f854bad71"),
+                        Code = (int)ModuleCode.User,
+                        Description = "User"
+                    },
+                    new Module()
+                    {
+                        Id = new Guid("191ff355-66b4-452c-9c7e-75e4960e7b9e"),
+                        Code = (int)ModuleCode.Company,
+                        Description = "Company"
+                    },
+                    new Module()
+                    {
+                        Id = new Guid("2b1218b0-a24d-4fc4-b8d8-79d79fcdac1b"),
+                        Code = (int)ModuleCode.Department,
+                        Description = "Department"
+                    },
+                    new Module()
+                    {
+                        Id = new Guid("30ce7479-5d6f-42e9-a25b-e62d1c140a0d"),
+                        Code = (int)ModuleCode.Task,
+                        Description = "Task"
                     }
                 });
 
