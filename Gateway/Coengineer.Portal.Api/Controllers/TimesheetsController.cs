@@ -129,11 +129,34 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Get Timesheets for Approval of the Currently Logged Approver User
         /// </summary>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        [HttpGet]
+        [Route("approval-queue-summary")]
+        public async Task<IActionResult> GetApprovalQueueSummaryAsync(
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var request = new DbRequest(string.Empty, page, pageSize);
+            var response = await _apiTimesheetService.GetTimesheetApprovalQueueSummaryAsync(request);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Get timesheets for Approval of the currently logged approval path
+        /// </summary>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [Route("approval-queue")]
-        public async Task<IActionResult> GetApprovalQueueAsync()
+        public async Task<IActionResult> GetApprovalQueueAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
         {
-            var response = await _apiTimesheetService.GetTimesheetApprovalQueueAsync();
+            var request = new DbRequest(query, page, pageSize);
+            var response = await _apiTimesheetService.GetTimesheetApprovalQueueAsync(request);
             return ApiResponse(response);
         }
 

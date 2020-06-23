@@ -24,9 +24,8 @@ namespace Coengineer.Portal.Core
             options.WithIsoIntervalConverter();
 
             // Add object converters other than declared types
-            options.Converters.Add(new ObjectStringConverter());
-            options.Converters.Add(new ObjectNumberConverter());
-            options.Converters.Add(new ObjectBooleanConverter());
+            options.Converters.Add(new ObjectConverter());
+            options.Converters.Add(new ListKeyValuePairConverter());
             return options;
         }
     }

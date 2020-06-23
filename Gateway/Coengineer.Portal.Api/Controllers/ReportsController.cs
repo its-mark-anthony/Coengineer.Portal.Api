@@ -1,0 +1,105 @@
+﻿using System;
+using System.Net;
+using System.Threading.Tasks;
+using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+
+namespace Coengineer.Portal.Api.Controllers
+{
+    /// <summary>
+    /// Report controller class
+    /// </summary>
+    [Authorize]
+    [ApiController]
+    [Route("reports")]
+    [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.BadRequest)]
+    public class ReportsController : ApiControllerBase
+    {
+        private readonly IApiReportService _apiReportService;
+
+        /// <summary>
+        /// Constructor
+        /// </summary>
+        /// <param name="logger">Data logger</param>
+        /// <param name="apiReportService">API Report Service</param>
+        public ReportsController(
+            ILogger<ReportsController> logger,
+            IApiReportService apiReportService)
+            : base(logger)
+        {
+            _apiReportService = apiReportService;
+        }
+
+        /// <summary>
+        /// Gets the list of reports
+        /// </summary>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var response = await _apiReportService.GetReportsAsync(dbRequest);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets the report details by id
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        [HttpGet]
+        [Route("{id}")]
+        public async Task<IActionResult> GetByIdAsync(Guid id)
+        {
+            var response = await _apiReportService.GetReportAsync(id);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates the report
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        public async Task<IActionResult> CreateAsync([FromBody] ReportCreateDto payload)
+        {
+            var response = await _apiReportService.CreateReportAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Updates the report by id
+        /// </summary>
+        /// <param name="id">Id of the target entity to be updated.</param>
+        /// <param name="payload">Payload to update the entity.</param>
+        [HttpPut]
+        [Route("{id}")]
+        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ReportUpdateDto payload)
+        {
+            var response = await _apiReportService.UpdateReportAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Deletes the report by id
+        /// </summary>
+        /// <param name="id">Id of the target entity to be deleted.</param>
+        [HttpDelete]
+        [Route("{id}")]
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            var response = await _apiReportService.DeleteReportAsync(id);
+            return ApiResponse(response);
+        }
+    }
+}

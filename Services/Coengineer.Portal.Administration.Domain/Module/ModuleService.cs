@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
@@ -39,6 +40,27 @@ namespace Coengineer.Portal.Administration
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<ModuleDto>(error);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<ModuleDto>> GetAllModulesAsync()
+        {
+            try
+            {
+                var queryRequest = new GetModulesQuery(_context, new DbRequest());
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    return ResponseCollectionError<ModuleDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<ModuleDto>>(queryResult.Result), queryResult.TotalCount);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<ModuleDto>(error);
             }
         }
     }

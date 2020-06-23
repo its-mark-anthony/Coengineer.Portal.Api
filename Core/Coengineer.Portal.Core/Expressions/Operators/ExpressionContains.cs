@@ -24,12 +24,11 @@ namespace Coengineer.Portal.Core
                 var expressionMethod = typeof(string).GetMethod("Contains", new[] { typeof(string) });
                 if (Equals(expressionMethod, null)) continue;
 
-                var expressionBody = Expression.Call(expressionProperty.ExpressionMember, expressionMethod,
+                var expressionIndexOf = Expression.Call(expressionProperty.ExpressionMember, expressionMethod,
                     Expression.Constant(expressionProperty.PropertyValue, expressionProperty.PropertyInfo.PropertyType));
 
-                equalsExpression = Equals(equalsExpression, null) ?
-                    Expression.Lambda<Func<TEntity, bool>>(expressionBody, expressionProperty.ExpressionParameter) :
-                    equalsExpression.OrElse(Expression.Lambda<Func<TEntity, bool>>(expressionBody, expressionProperty.ExpressionParameter));
+                var predicateExpression = Expression.Lambda<Func<TEntity, bool>>(expressionIndexOf, expressionProperty.ExpressionParameter);
+                equalsExpression = Equals(equalsExpression, null) ? predicateExpression : equalsExpression.OrElse(predicateExpression);
             }
             return equalsExpression;
         }

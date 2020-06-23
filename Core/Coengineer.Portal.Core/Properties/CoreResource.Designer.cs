@@ -97,6 +97,33 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Saving {0} deletion error.
+        /// </summary>
+        public static string EntityDeleteError {
+            get {
+                return ResourceManager.GetString("EntityDeleteError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving {0} creation error.
+        /// </summary>
+        public static string EntitySaveError {
+            get {
+                return ResourceManager.GetString("EntitySaveError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saving {0} update error.
+        /// </summary>
+        public static string EntityUpdateError {
+            get {
+                return ResourceManager.GetString("EntityUpdateError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} field should be numeric..
         /// </summary>
         public static string PropertyNumericError {
