@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Timeoff.Service
 {
     public interface ITimeoffService : IEntityService
     {
-        Task<ServiceCollectionResponse<TimeoffDto>> GetTimeoffsAsync(DbRequest request);
+        Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffsAsync(DbRequest request);
 
         Task<ServiceEntityResponse<TimeoffDetailsDto>> GetTimeoffAsync(Guid id);
 
@@ -19,10 +19,13 @@ namespace Coengineer.Portal.Timeoff.Service
 
         Task<ServiceEntityResponse<TimeoffDto>> DeleteTimeoffAsync(Guid id);
 
-        Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffApprovalQueueAsync(ApprovalPathSummaryDto approverInfo);
-
         Task<ServiceEntityResponse<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails);
 
         Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails);
+
+        Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetApprovalQueueSummaryAsync(DbRequest request, ApprovalPathSummaryListDto payload);
+
+        Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetApprovalQueueAsync(DbRequest request, ApprovalPathSummaryListDto payload);
+
     }
 }

@@ -12,8 +12,6 @@ namespace Coengineer.Portal.ApiClient
 
         public bool HasUserInformation { get; private set; }
 
-        public event EventHandler OptionsChanged;
-
         /// <summary>
         /// Sets the JWT Token
         /// </summary>

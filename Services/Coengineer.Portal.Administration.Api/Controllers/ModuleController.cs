@@ -5,11 +5,11 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 {
     [ApiController]
     [Route("modules")]
-    public class ModulesController : ControllerBase
+    public class ModuleController : ControllerBase
     { 
         private readonly IModuleService _moduleService;
 
-        public ModulesController(IModuleService moduleService)
+        public ModuleController(IModuleService moduleService)
         {
             _moduleService = moduleService;
         }
@@ -20,6 +20,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         {
             var entity = await _moduleService.GetModuleByCodeAsync(code);
             return Ok(entity);
+        }
+
+        [HttpGet]
+        [Route("all")]
+        public async Task<IActionResult> GetAll()
+        {
+            var entities = await _moduleService.GetAllModulesAsync();
+            return Ok(entities);
         }
     }
 }

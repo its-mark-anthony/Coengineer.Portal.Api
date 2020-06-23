@@ -152,7 +152,7 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathSummaryDto>> GetPathSummaryAsync(Guid moduleId)
+        public async Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetPathSummaryAsync(Guid moduleId)
         {
             try
             {
@@ -163,7 +163,7 @@ namespace Coengineer.Portal.Administration
                 if (approverResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApproverRetrieveByUserIdError) };
-                    return ResponseEntityError<ApprovalPathSummaryDto>(error);
+                    return ResponseCollectionError<ApprovalPathSummaryDto>(error);
                 }
 
                 var approvalPathItemQuery = new GetApprovalPathItemsByApproverIdQuery(_context, approverResult.Result.Id);
@@ -171,7 +171,7 @@ namespace Coengineer.Portal.Administration
                 if (approvalPathItemResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApprovalPathItemRetrieveByApproverIdError) };
-                    return ResponseEntityError<ApprovalPathSummaryDto>(error);
+                    return ResponseCollectionError<ApprovalPathSummaryDto>(error);
                 }
 
                 var approvalPathIds = approvalPathItemResult.Result.Select(approvalPathItem => approvalPathItem.ApprovalPathId);
@@ -180,25 +180,27 @@ namespace Coengineer.Portal.Administration
                 if (userModuleApprovalPathResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.UserModuleApprovalPathRetrieveByApproverPathIdError) };
-                    return ResponseEntityError<ApprovalPathSummaryDto>(error);
+                    return ResponseCollectionError<ApprovalPathSummaryDto>(error);
                 }
 
                 var userModuleApprovalPaths = userModuleApprovalPathResult.Result.Where(userModuleApprovalPath => userModuleApprovalPath.ModuleId == moduleId);
-                var approvalPathId = userModuleApprovalPaths.FirstOrDefault() == null ? Guid.Empty : userModuleApprovalPaths.FirstOrDefault().ApprovalPathId;
-                var approvalPathItem = approvalPathItemResult.Result.FirstOrDefault(a => a.ApproverId == approverResult.Result.Id && a.ApprovalPathId == approvalPathId);
+                var moduledApprovalPath = userModuleApprovalPaths.Select(userModuleApprovalPath => userModuleApprovalPath.ApprovalPathId).Distinct().ToList();
+                var approvalPathItems = approvalPathItemResult.Result.Where(approvalPathItem => moduledApprovalPath.Contains(approvalPathItem.ApprovalPathId));
 
-                var approverDto = new ApprovalPathSummaryDto()
-                {
-                    ApprovalOrderNumber = approvalPathItem == null ? 0 : approvalPathItem.ApprovalOrderNumber,
-                    UserIds = userModuleApprovalPaths.Select(userModuleApprovalPath => userModuleApprovalPath.UserId)
-                };
+                var summaryList = approvalPathItems
+                    .Select(approvalPathItem => new ApprovalPathSummaryDto() {
+                        ApprovalOrderNumber = approvalPathItem.ApprovalOrderNumber,
+                        UserIds = userModuleApprovalPaths
+                            .Where(userModuleApprovalPath => userModuleApprovalPath.ApprovalPathId == approvalPathItem.ApprovalPathId)
+                            .Select(userModuleApprovalPath => userModuleApprovalPath.UserId)
+                    });
 
-                return ResponseEntity<ApprovalPathSummaryDto>(approverDto);
+                return ResponseCollection<ApprovalPathSummaryDto>(summaryList.ToList(), summaryList.Count());
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<ApprovalPathSummaryDto>(error);
+                return ResponseCollectionError<ApprovalPathSummaryDto>(error);
             }
         }
     }

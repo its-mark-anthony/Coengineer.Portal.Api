@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Project.Test
         public void RetrieveFromDb_RetrieveById()
         {
             // Arrange
-            var oldId = Guid.NewGuid();         // TODO (jeddsigua): Exisitng IDYep
+            //var oldId = Guid.NewGuid();
             //var projectSvc = new Mock<IProjectService>();
 
             // Act

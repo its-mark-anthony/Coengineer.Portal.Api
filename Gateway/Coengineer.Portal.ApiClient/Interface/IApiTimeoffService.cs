@@ -7,7 +7,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiTimeoffService
     {
-        Task<ServiceCollectionResponse<TimeoffDto>> GetTimeoffsAsync(DbRequest request);
+        Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffsAsync(DbRequest request);
 
         Task<ServiceEntityResponse<TimeoffDetailsDto>> GetTimeoffAsync(Guid id);
 
@@ -21,7 +21,9 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceEntityResponse<ApprovalPathDto>> GetTimeoffApprovalPathAsync();
 
-        Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffApprovalQueueAsync();
+        Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffApprovalQueueSummaryAsync(DbRequest request);
+
+        Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffApprovalQueueAsync(DbRequest request);
 
         Task<ServiceEntityResponse<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffStatusUpdate approveInfo);
 

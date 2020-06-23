@@ -72,14 +72,6 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
         }
 
         [HttpPost]
-        [Route("approval-queue")]
-        public async Task<IActionResult> GetApprovalQueueAsync([FromBody] ApprovalPathSummaryDto payload)
-        {
-            var response = await _timeoffService.GetTimeoffApprovalQueueAsync(payload);
-            return Ok(response);
-        }
-
-        [HttpPost]
         [Route("{id}/approve")]
         public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimeoffApproveDto approveDetails)
         {
@@ -92,6 +84,30 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
         public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimeoffRejectDto rejectDetails)
         {
             var response = await _timeoffService.RejectTimeoffAsync(id, rejectDetails);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("approval-queue-summary")]
+        public async Task<IActionResult> GetApprovalQueueSummaryAsync(ApprovalPathSummaryListDto payload,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var request = new DbRequest(string.Empty, page, pageSize);
+            var response = await _timeoffService.GetApprovalQueueSummaryAsync(request, payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("approval-queue")]
+        public async Task<IActionResult> GetApprovalQueueAsync(
+            [FromBody] ApprovalPathSummaryListDto payload,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var request = new DbRequest(query, page, pageSize);
+            var response = await _timeoffService.GetApprovalQueueAsync(request, payload);
             return Ok(response);
         }
     }
