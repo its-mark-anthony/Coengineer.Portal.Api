@@ -46,5 +46,37 @@ namespace Coengineer.Portal.Core
                 query.AsQueryable() :
                 query.Where(whereClause).AsQueryable();
         }
+
+        /// <summary>
+        /// Includes the orderby collection to sort the items in ascending or descending order
+        /// </summary>
+        /// <param name="query">Query to be extended</param>
+        /// <param name="orderByCollection">Orderby collection details</param>
+        public static IQueryable<TEntity> IncludeOrderByCollection<TEntity>(
+            this IQueryable<TEntity> query, 
+            OrderByCollection<TEntity> orderByCollection)
+        {
+            if (Equals(orderByCollection, null)) { return query; }
+
+            IOrderedQueryable<TEntity> orderedQuery = null;
+            var sortOrder = orderByCollection.SortOrder;
+
+            foreach (var includeProp in orderByCollection)
+            {
+                if (includeProp == orderByCollection.First())
+                {
+                    orderedQuery = sortOrder == SortOrder.Ascending ?
+                        query.OrderBy(includeProp) :
+                        query.OrderByDescending(includeProp);
+                }
+                else
+                {
+                    orderedQuery = sortOrder == SortOrder.Ascending ?
+                        orderedQuery.ThenBy(includeProp) :
+                        orderedQuery.ThenByDescending(includeProp);
+                }
+            }
+            return orderedQuery.AsQueryable();
+        }
     }
 }
