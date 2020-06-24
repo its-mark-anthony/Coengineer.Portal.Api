@@ -326,7 +326,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         {
             try
             {
-                var queryRequest = new GetTimesheetForApprovalQuery(_context, approvePayload.ApproverSequenceNumber, id);
+                var queryRequest = new GetTimesheetForApprovalQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -376,7 +376,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         {
             try
             {
-                var queryRequest = new GetTimesheetForApprovalQuery(_context, rejectPayload.ApproverSequenceNumber, id);
+                var queryRequest = new GetTimesheetForApprovalQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)

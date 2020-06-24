@@ -251,7 +251,7 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffForApprovalQuery(_context, approveDetails.ApproverSequenceNumber, id);
+                var queryRequest = new GetTimeoffForApprovalQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -300,7 +300,7 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffForApprovalQuery(_context, rejectDetails.ApproverSequenceNumber, id);
+                var queryRequest = new GetTimeoffForApprovalQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
