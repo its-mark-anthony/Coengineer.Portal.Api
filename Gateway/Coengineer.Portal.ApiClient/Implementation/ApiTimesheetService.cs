@@ -268,6 +268,8 @@ namespace Coengineer.Portal.ApiClient
 
                 var currentUserId = UserContext.GetInstance().UserId;
                 var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems.FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
+                if (approvalPathItem == null)
+                    throw new Exception(Resource.GetString(CoreResource.UnauthorizedAccessError));
 
                 var statusUpdateDetailed = new TimesheetApproveDto()
                 {
@@ -309,6 +311,8 @@ namespace Coengineer.Portal.ApiClient
 
                 var currentUserId = UserContext.GetInstance().UserId;
                 var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems.FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
+                if (approvalPathItem == null)
+                    throw new Exception(Resource.GetString(CoreResource.UnauthorizedAccessError));
 
                 var statusUpdateDetailed = new TimesheetRejectDto()
                 {

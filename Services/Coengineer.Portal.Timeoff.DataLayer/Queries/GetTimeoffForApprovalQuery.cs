@@ -9,16 +9,13 @@ namespace Coengineer.Portal.Timeoff.DataLayer
     public class GetTimeoffForApprovalQuery : DbQueryBase<Timeoff>
     {
         private readonly Guid _timeoffId;
-        private readonly int _approvalOrderNumber;
         private readonly TimeoffDbContext _context;
 
         public GetTimeoffForApprovalQuery(
             TimeoffDbContext context,
-            int approvalOrderNumber,
             Guid timeoffId)
         {
             _timeoffId = timeoffId;
-            _approvalOrderNumber = approvalOrderNumber;
             _context = context;
         }
 
@@ -27,7 +24,6 @@ namespace Coengineer.Portal.Timeoff.DataLayer
             return await _context.Timeoffs
                 .AsNoTracking()
                 .FirstOrDefaultAsync(timeoff => timeoff.Id == _timeoffId
-                    && timeoff.ApprovalSequenceNumber == _approvalOrderNumber
                     && timeoff.Status == (int)ApprovalStatus.WaitingForApproval);
         }
     }

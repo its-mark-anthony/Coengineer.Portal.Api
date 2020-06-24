@@ -223,6 +223,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unabled to proceed due to user being unauthorized.
+        /// </summary>
+        public static string UnauthorizedAccessError {
+            get {
+                return ResourceManager.GetString("UnauthorizedAccessError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to update existing record from /{0}/{1} microservice.
         /// </summary>
         public static string UpdateEntityError {
