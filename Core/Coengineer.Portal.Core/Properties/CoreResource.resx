@@ -171,6 +171,9 @@
   <data name="SubmitEntityError" xml:space="preserve">
     <value>Unable to submit record from /{0}/{1}/submit microservice</value>
   </data>
+  <data name="UnauthorizedAccessError" xml:space="preserve">
+    <value>Unabled to proceed due to user being unauthorized</value>
+  </data>
   <data name="UpdateEntityError" xml:space="preserve">
     <value>Unable to update existing record from /{0}/{1} microservice</value>
   </data>
