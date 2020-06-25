@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Microsoft.EntityFrameworkCore;
@@ -18,12 +19,24 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         protected override async Task<Timesheet> PerformQueryAsync()
         {
-            return await _context.Timesheets
+            var timesheet = await _context.Timesheets
                 .Include(timesheet => timesheet.TimesheetDailies)
                     .ThenInclude(daily => daily.TimesheetEntries)
                 .Include(timesheet => timesheet.TimesheetApprovalHistories)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(timesheet => timesheet.Id.Equals(_id));
+
+            timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories
+                .OrderBy(history => history.ApprovedOn);
+            timesheet.TimesheetDailies = timesheet.TimesheetDailies
+                .Select(daily => {
+                    daily.TimesheetEntries = daily.TimesheetEntries
+                        .OrderBy(entry => entry.TimeIn);
+                    return daily;
+                })
+                .OrderBy(daily => daily.DateEntry);
+
+            return timesheet;
         }
     }
 }

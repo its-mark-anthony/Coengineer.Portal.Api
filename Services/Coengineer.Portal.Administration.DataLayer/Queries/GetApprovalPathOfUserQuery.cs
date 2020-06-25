@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Microsoft.EntityFrameworkCore;
@@ -28,11 +29,16 @@ namespace Coengineer.Portal.Administration.DataLayer
                     approvalPath.UserId == _userId
                     && approvalPath.ModuleId == _moduleId);
 
-            return await _context.ApprovalPaths
+            var query = await _context.ApprovalPaths
                 .Include(approvalPath => approvalPath.ApprovalPathItems)
                 .ThenInclude(approvalpathItem => approvalpathItem.Approver)
                 .ThenInclude(approver => approver.User)
                 .FirstOrDefaultAsync(approvalPath => approvalPath.Id == userApprovalPath.ApprovalPathId);
+
+            query.ApprovalPathItems = query.ApprovalPathItems
+                .OrderBy(pathItem => pathItem.ApprovalOrderNumber);
+
+            return query;
         }
     }
 }
