@@ -17,6 +17,7 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiProjectService _projectService;
         private readonly IApiModuleService _apiModuleService;
         private readonly IApiApproverService _apiApproverService;
+        private readonly IApiTimeoffService _apiTimeoffService;
 
         public ApiTimesheetService(
             HttpClient httpClient,
@@ -25,13 +26,15 @@ namespace Coengineer.Portal.ApiClient
             ILogger<ApiTimesheetService> logger,
             IApiProjectService projectService,
             IApiModuleService apiModuleService,
-            IApiApproverService apiApproverService) :
+            IApiApproverService apiApproverService,
+            IApiTimeoffService apiTimeoffService) :
           base(httpClient, httpClientOptions, apiConfig.TimesheetUrl)
         {
             _logger = logger;
             _projectService = projectService;
             _apiModuleService = apiModuleService;
             _apiApproverService = apiApproverService;
+            _apiTimeoffService = apiTimeoffService;
         }
 
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAsync(Guid id)
@@ -213,7 +216,16 @@ namespace Coengineer.Portal.ApiClient
                 if (!timesheetResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
 
-                return await MapApiCollectionResponseAsync<TimesheetDetailsDto>(timesheetResponse.Content);
+                var timesheets = await MapApiCollectionResponseAsync<TimesheetDetailsDto>(timesheetResponse.Content);
+                foreach (var timesheet in timesheets.Data)
+                {
+                    var timeoffDuration = await _apiTimeoffService.GetTimeoffDurationByDateRange(timesheet.UserId,
+                        timesheet.DateFrom.ToString(),
+                        timesheet.DateTo.ToString());
+                    timesheet.TimeoffDuration = timeoffDuration.Data;
+                }
+
+                return timesheets;
             }
             catch (Exception exception)
             {
@@ -240,7 +252,20 @@ namespace Coengineer.Portal.ApiClient
                 if (!timesheetResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
 
-                return await MapApiCollectionResponseAsync<TimesheetDetailsDto>(timesheetResponse.Content);
+                var timesheets = await MapApiCollectionResponseAsync<TimesheetDetailsDto>(timesheetResponse.Content);
+                foreach (var timesheet in timesheets.Data)
+                {
+                    var timeoffDuration = await _apiTimeoffService.GetTimeoffDurationByDateRange(
+                        timesheet.UserId,
+                        timesheet.DateFrom.ToString(),
+                        timesheet.DateTo.ToString());
+                    timesheet.TimeoffDuration = timeoffDuration.Data;
+                    timesheet.PendingApprover = approvalPathSummaryResponse.Data
+                        .FirstOrDefault(pathSummary => pathSummary.UserIds.Contains(timesheet.UserId)).ApprovalOrderNumber == timesheet.ApprovalSequenceNumber ?
+                            PendingApproverType.Mine : PendingApproverType.Unknown;
+                }
+
+                return timesheets;
             }
             catch (Exception exception)
             {

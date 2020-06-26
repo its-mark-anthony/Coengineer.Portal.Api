@@ -200,7 +200,15 @@ namespace Coengineer.Portal.ApiClient
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timeoffs"));
 
-                return await MapApiCollectionResponseAsync<TimeoffDetailsDto>(timeoffResponse.Content);
+                var timeoffs = await MapApiCollectionResponseAsync<TimeoffDetailsDto>(timeoffResponse.Content);
+                foreach (var timeoff in timeoffs.Data)
+                {
+                    timeoff.PendingApprover = approvalPathSummaryResponse.Data
+                        .FirstOrDefault(a => a.UserIds.Contains(timeoff.UserId)).ApprovalOrderNumber == timeoff.ApprovalSequenceNumber ?
+                            PendingApproverType.Mine : PendingApproverType.Unknown;
+                }
+
+                return timeoffs;
             }
             catch (Exception exception)
             {
@@ -292,6 +300,15 @@ namespace Coengineer.Portal.ApiClient
                 _logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<TimeoffDetailsDto>(exception.Message);
             }
+        }
+
+        public async Task<ServiceEntityResponse<decimal>> GetTimeoffDurationByDateRange(Guid userId, string dateFrom, string dateTo)
+        {
+            var timeoffResponse = await ApiHttpClient().GetAsync($"/timeoffs/duration?userId={userId}&dateFrom={dateFrom}&dateTo={dateTo}");
+            if (!timeoffResponse.IsSuccessStatusCode)
+                throw new Exception(Resource.GetString(CoreResource.DatabaseIssue));
+
+            return await MapApiEntityResponseAsync<decimal>(timeoffResponse.Content);
         }
     }
 }
