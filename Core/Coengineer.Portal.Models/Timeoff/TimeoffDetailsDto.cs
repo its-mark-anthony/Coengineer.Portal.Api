@@ -10,11 +10,15 @@ namespace Coengineer.Portal.Models
             get
             {
                 var days = NodatimeUtility.GetBusinessDays(DateFrom, DateTo);
-                var hours = days * (Range == DayType.FullDay ? 8 : Range == DayType.HalfDay ? 4 : 0);
+                var hours = days * (Range == DayType.FullDay ?
+                        ApiConstants.FullDayHours :
+                        Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
 
                 return hours;
             }
         }
+
+        public PendingApproverType PendingApprover { get; set; } = PendingApproverType.None;
 
         public int ApprovalSequenceNumber { get; set; }
 

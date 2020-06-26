@@ -7,6 +7,7 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timeoff.DataLayer;
+using NodaTime;
 
 namespace Coengineer.Portal.Timeoff.Service
 {
@@ -89,7 +90,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     ApproverId = null,
                     TimeoffId = createResult.Result.Id,
                     Status = ApprovalStatus.Submitted,
-                    ApprovedOn = DateTime.UtcNow.ToInstant(),
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                     Comment = string.Empty
                 };
 
@@ -138,7 +139,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     ApproverId = null,
                     TimeoffId = queryResult.Result.Id,
                     Status = ApprovalStatus.Submitted,
-                    ApprovedOn = DateTime.UtcNow.ToInstant(),
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                     Comment = string.Empty
                 };
 
@@ -186,7 +187,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     ApproverId = null,
                     TimeoffId = queryResult.Result.Id,
                     Status = ApprovalStatus.Cancelled,
-                    ApprovedOn = DateTime.UtcNow.ToInstant(),
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                     Comment = string.Empty
                 };
 
@@ -275,7 +276,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     Comment = approveDetails.StatusUpdate.Comment,
                     TimeoffId = id,
                     Status = ApprovalStatus.Approved,
-                    ApprovedOn = DateTime.UtcNow.ToInstant()
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 
                 var response = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
@@ -324,7 +325,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     Comment = rejectDetails.StatusUpdate.Comment,
                     TimeoffId = id,
                     Status = ApprovalStatus.Rejected,
-                    ApprovedOn = DateTime.UtcNow.ToInstant()
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 
                 var response = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
@@ -382,6 +383,24 @@ namespace Coengineer.Portal.Timeoff.Service
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseCollectionError<TimeoffDetailsDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<decimal>> GetTimeoffDurationByDateRangeAsync(Guid userId, string dateFrom, string dateTo)
+        {
+            try
+            {
+                var dateFromInstant = NodatimeUtility.ConvertStringToInstant(dateFrom);
+                var dateToInstant = NodatimeUtility.ConvertStringToInstant(dateTo);
+                var query = new GetTimeoffDurationByDateRangeQuery(_context, userId, dateFromInstant, dateToInstant);
+                var response = await query.PerformQueryAsync();
+
+                return ResponseEntity(response);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<decimal>(error);
             }
         }
     }

@@ -168,7 +168,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Comment = string.Empty,
                     TimesheetId = id,
                     Status = ApprovalStatus.Submitted,
-                    ApprovedOn = DateTime.UtcNow.ToInstant()
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 
                 var historyService = new TimesheetApprovalHistoryService(_context, _mapper);
@@ -217,7 +217,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Comment = reopenPayload.Comment,
                     TimesheetId = id,
                     Status = ApprovalStatus.Reopened,
-                    ApprovedOn = DateTime.UtcNow.ToInstant()
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 
                 var historyService = new TimesheetApprovalHistoryService(_context, _mapper);
@@ -352,7 +352,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Comment = approvePayload.StatusUpdate.Comment,
                     TimesheetId = id,
                     Status = ApprovalStatus.Approved,
-                    ApprovedOn = DateTime.UtcNow.ToInstant()
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 
                 var historyService = new TimesheetApprovalHistoryService(_context, _mapper);
@@ -401,7 +401,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Comment = rejectPayload.StatusUpdate.Comment,
                     TimesheetId = id,
                     Status = ApprovalStatus.Rejected,
-                    ApprovedOn = DateTime.UtcNow.ToInstant()
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 
                 var historyService = new TimesheetApprovalHistoryService(_context, _mapper);

@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -7,7 +8,11 @@ namespace Coengineer.Portal.Models
     {
         public decimal TotalHours { get => TimesheetDailies.Sum(entity => entity.TotalHours); }
 
+        public decimal TimeoffDuration { get; set; }
+
         public int ApprovalSequenceNumber { get; set; }
+
+        public PendingApproverType PendingApprover { get; set; } = PendingApproverType.None;
 
         public IEnumerable<TimesheetApprovalHistoryDto> TimesheetApprovalHistories { get; set; }
 
