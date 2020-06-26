@@ -20,14 +20,26 @@ namespace Coengineer.Portal.Timeoff.DataLayer
         {
             return await Task.Run(() =>
             {
-                var query = _context.Timeoffs
+                var timeoffs = _context.Timeoffs
                     .AsNoTracking()
                     .ApplyFiltering(_request.FilterQuery);
 
-                TotalCount = query.Count();
+                TotalCount = timeoffs.Count();
 
-                return query.ApplyPaging(_request.Paging)
-                    .Include(timeoff => timeoff.TimeoffApprovalHistories);
+                timeoffs = timeoffs
+                    .Include(timeoff => timeoff.TimeoffApprovalHistories)
+                    .OrderBy(timeoff => timeoff.DateFrom)
+                    .ApplyPaging(_request.Paging);
+
+                timeoffs = timeoffs.AsEnumerable()
+                    .Select(timeoff => {
+                        timeoff.TimeoffApprovalHistories = timeoff.TimeoffApprovalHistories
+                            .OrderBy(history => history.ApprovedOn);
+                        return timeoff;
+                    })
+                .AsQueryable();
+
+                return timeoffs;
             });
         }
     }

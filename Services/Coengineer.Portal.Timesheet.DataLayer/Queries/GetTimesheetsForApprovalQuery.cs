@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         {
             return await Task.Run(() =>
             {
-                var query = _context.Timesheets.Where(timesheet => false).AsNoTracking();
+                var timesheets = _context.Timesheets.Where(timesheet => false).AsNoTracking();
                 foreach (var summary in _summaries.ApprovalPathSummaries)
                 {
                     var subQuery = _context.Timesheets
@@ -37,17 +37,33 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                             && summary.UserIds.Contains(timesheet.UserId))
                         .AsNoTracking();
 
-                    query = query.Union(subQuery);
+                    timesheets = timesheets.Union(subQuery);
                 }
-                TotalCount = query.Count();
+                TotalCount = timesheets.Count();
 
-                query = query
-                    .ApplyPaging(_request.Paging)
+                timesheets = timesheets
                     .Include(timesheet => timesheet.TimesheetApprovalHistories)
                     .Include(timesheet => timesheet.TimesheetDailies)
-                        .ThenInclude(daily => daily.TimesheetEntries);
+                        .ThenInclude(daily => daily.TimesheetEntries)
+                    .OrderBy(timesheet => timesheet.DateFrom)
+                    .ThenBy(timesheet => timesheet.CreatedOn)
+                    .ApplyPaging(_request.Paging);
 
-                return query;
+                timesheets = timesheets.AsEnumerable()
+                    .Select(timesheet => {
+                        timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories
+                            .OrderBy(a => a.ApprovedOn);
+                        timesheet.TimesheetDailies = timesheet.TimesheetDailies
+                            .Select(a => {
+                                a.TimesheetEntries = a.TimesheetEntries.OrderBy(b => b.TimeIn);
+                                return a;
+                            })
+                            .OrderBy(a => a.DateEntry);
+                        return timesheet;
+                    })
+                    .AsQueryable();
+
+                return timesheets;
             });
         }
     }

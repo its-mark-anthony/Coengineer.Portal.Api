@@ -75,7 +75,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             try
             {
                 var offsetDateTime = NodatimeUtility.ConvertDateStringToInstant(dateString);
-                var request = new GetTimesheetsByDateQuery(offsetDateTime, _context);
+                var request = new GetTimesheetByDateQuery(offsetDateTime, _context);
                 var result = await request.ExecuteQueryAsync();
                 if (result.Failed)
                 {

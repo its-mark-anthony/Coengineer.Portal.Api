@@ -29,19 +29,36 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             return await Task.Run(() =>
             {
                 var userIds = _summaries.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
-                var query = _context.Timesheets
+                var timesheets = _context.Timesheets
                     .ApplyFiltering(_request.FilterQuery)
                     .Where(timesheet => timesheet.Status == (int)ApprovalStatus.WaitingForApproval
                         && userIds.Contains(timesheet.UserId))
                     .AsNoTracking();
+                TotalCount = timesheets.Count();
 
-                TotalCount = query.Count();
-                query = query.ApplyPaging(_request.Paging)
+                timesheets = timesheets
                     .Include(timesheet => timesheet.TimesheetApprovalHistories)
                     .Include(timesheet => timesheet.TimesheetDailies)
-                        .ThenInclude(daily => daily.TimesheetEntries);
+                        .ThenInclude(daily => daily.TimesheetEntries)
+                    .OrderBy(timesheet => timesheet.DateFrom)
+                    .ThenBy(timesheet => timesheet.CreatedOn)
+                    .ApplyPaging(_request.Paging);
 
-                return query;
+                timesheets = timesheets.AsEnumerable()
+                    .Select(timesheet => {
+                        timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories
+                            .OrderBy(a => a.ApprovedOn);
+                        timesheet.TimesheetDailies = timesheet.TimesheetDailies
+                            .Select(a => {
+                                a.TimesheetEntries = a.TimesheetEntries.OrderBy(b => b.TimeIn);
+                                return a;
+                            })
+                            .OrderBy(a => a.DateEntry);
+                        return timesheet;
+                    })
+                    .AsQueryable();
+
+                return timesheets;
             });
         }
     }

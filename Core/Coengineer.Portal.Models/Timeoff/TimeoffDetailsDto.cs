@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -8,12 +9,10 @@ namespace Coengineer.Portal.Models
         { 
             get
             {
-                var dateDiff = DateTo - DateFrom;
-                var days = (decimal)dateDiff.Days;
+                var days = NodatimeUtility.GetBusinessDays(DateFrom, DateTo);
+                var hours = days * (Range == DayType.FullDay ? 8 : Range == DayType.HalfDay ? 4 : 0);
 
-                return Range == Shared.DayType.FullDay ?
-                    days : Range == Shared.DayType.HalfDay ?
-                        days / 2 : 0;
+                return hours;
             }
         }
 
