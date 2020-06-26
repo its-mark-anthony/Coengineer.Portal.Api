@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Administration
             _mapper = mapper;
         }
 
-        public async Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(int code)
+        public async Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(ModuleCode code)
         {
             try
             {

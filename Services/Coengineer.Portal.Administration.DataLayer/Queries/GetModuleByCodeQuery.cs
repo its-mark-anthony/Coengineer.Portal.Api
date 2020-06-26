@@ -1,15 +1,16 @@
 ﻿using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public class GetModuleByCodeQuery : DbQueryBase<Module>
     {
-        private readonly int _code;
+        private readonly ModuleCode _code;
         private readonly AdministrationDbContext _context;
 
-        public GetModuleByCodeQuery(AdministrationDbContext context, int code)
+        public GetModuleByCodeQuery(AdministrationDbContext context, ModuleCode code)
         {
             _code = code;
             _context = context;

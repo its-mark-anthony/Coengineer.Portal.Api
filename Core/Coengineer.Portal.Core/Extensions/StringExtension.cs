@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -6,6 +7,10 @@ namespace Coengineer.Portal.Core
 {
     public static class StringExtension
     {
+        /// <summary>
+        /// Converts current string to snake-case
+        /// </summary>
+        /// <param name="input">Input string to be converted</param>
         public static string ToSnakeCase(this string input)
         {
             if (string.IsNullOrWhiteSpace(input)) return input;
@@ -14,6 +19,10 @@ namespace Coengineer.Portal.Core
             return $"{ startUnderscores }{ Regex.Replace(input, @"([a-z0-9])([A-Z])", "$1_$2").ToLower() }";
         }
 
+        /// <summary>
+        /// Converts current string to camelCase
+        /// </summary>
+        /// <param name="input">Input string to be converted</param>
         public static string ToCamelCase(this string input)
         {
             if (string.IsNullOrWhiteSpace(input)) return input;
@@ -22,6 +31,10 @@ namespace Coengineer.Portal.Core
             return $"{ Char.ToLowerInvariant(input[0]) }{ input.Substring(1) }";
         }
 
+        /// <summary>
+        /// Converts current string to PascalCase
+        /// </summary>
+        /// <param name="input">Input string to be converted</param>
         public static string ToPascalCase(this string input)
         {
             if (string.IsNullOrWhiteSpace(input)) return input;
@@ -31,12 +44,30 @@ namespace Coengineer.Portal.Core
             {
                 foreach (var dashWord in word.Split("-"))
                 {
+                    if (string.IsNullOrWhiteSpace(dashWord)) continue;
+
                     var pascalDashWord = $"{ dashWord[0].ToString().ToUpper() }{ dashWord.Substring(1) }";
                     builder.Append(pascalDashWord);
                 }
             }
 
             return builder.ToString();
+        }
+
+        /// <summary>
+        /// Converts current string to enumeration type
+        /// </summary>
+        /// <param name="input">Input string to be converted</param>
+        /// <param name="enumType">Type of enumeration for conversion</param>
+        public static object ToEnum(this string input, Type enumType)
+        {
+            if (string.IsNullOrWhiteSpace(input) || !enumType.IsEnum) return null;
+
+            var enumItems = Enum.GetNames(enumType).ToList();
+            var enumNameFound = enumItems.Find(item => ComparisonUtility.IgnoreCaseContains(item, input));
+
+            var successfullyConverted = Enum.TryParse(enumType, enumNameFound, out var enumValue);
+            return successfullyConverted ? enumValue : default;
         }
     }
 }

@@ -1,10 +1,11 @@
 ﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public class Module : DbEntityBase
     {
-        public int Code { get; set; }
+        public ModuleCode Code { get; set; }
 
         public string Description { get; set; }
     }

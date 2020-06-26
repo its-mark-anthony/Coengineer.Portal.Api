@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
@@ -18,7 +19,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{code}")]
         public async Task<IActionResult> GetByCode(int code)
         {
-            var entity = await _moduleService.GetModuleByCodeAsync(code);
+            var entity = await _moduleService.GetModuleByCodeAsync((ModuleCode)code);
             return Ok(entity);
         }
 

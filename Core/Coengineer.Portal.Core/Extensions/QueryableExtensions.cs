@@ -40,7 +40,7 @@ namespace Coengineer.Portal.Core
             if (Equals(queryItems, null)) return query.AsQueryable();
 
             Expression<Func<TEntity, bool>> whereClause = default;
-            whereClause = whereClause.BuildNestedQuery(queryItems);
+            whereClause = whereClause.BuildNestedQuery(queryItems.ToList());
 
             return Equals(whereClause, null) ?
                 query.AsQueryable() :

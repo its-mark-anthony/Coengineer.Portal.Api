@@ -33,7 +33,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
                 foreach (var summary in _summaryList.ApprovalPathSummaries)
                 {
                     var subQuery = _context.Timeoffs
-                        .Where(timeoff => timeoff.Status == (int)ApprovalStatus.WaitingForApproval
+                        .Where(timeoff => timeoff.Status == ApprovalStatus.WaitingForApproval
                             && timeoff.ApprovalSequenceNumber == summary.ApprovalOrderNumber
                             && summary.UserIds.Contains(timeoff.UserId));
                     timeoffs = timeoffs.Union(subQuery);
