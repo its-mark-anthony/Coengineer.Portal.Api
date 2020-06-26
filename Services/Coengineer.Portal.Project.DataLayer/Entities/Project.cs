@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Project.DataLayer
@@ -15,13 +16,13 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public Instant EndDate { get; set; }
 
-        public int Status { get; set; }
+        public ProjectStatus Status { get; set; }
 
-        public int BillingType { get; set; }
+        public BillingType BillingType { get; set; }
 
-        public int BillingRate { get; set; }
+        public BillingRate BillingRate { get; set; }
 
-        public int TimeExpense { get; set; }
+        public TimeExpense TimeExpense { get; set; }
 
         public decimal TotalContractValue { get; set; }
 

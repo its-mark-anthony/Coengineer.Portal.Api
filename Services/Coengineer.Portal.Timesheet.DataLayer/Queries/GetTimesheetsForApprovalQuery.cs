@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 foreach (var summary in _summaries.ApprovalPathSummaries)
                 {
                     var subQuery = _context.Timesheets
-                        .Where(timesheet => timesheet.Status == (int)ApprovalStatus.WaitingForApproval
+                        .Where(timesheet => timesheet.Status == ApprovalStatus.WaitingForApproval
                             && timesheet.ApprovalSequenceNumber == summary.ApprovalOrderNumber
                             && summary.UserIds.Contains(timesheet.UserId))
                         .AsNoTracking();

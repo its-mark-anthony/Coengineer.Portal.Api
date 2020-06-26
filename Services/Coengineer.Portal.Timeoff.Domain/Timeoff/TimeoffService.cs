@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
@@ -8,7 +7,6 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timeoff.DataLayer;
-using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timeoff.Service
 {
@@ -173,7 +171,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                queryResult.Result.Status = (int)ApprovalStatus.Cancelled;
+                queryResult.Result.Status = ApprovalStatus.Cancelled;
 
                 var updateRequest = new UpdateTimeoffCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
@@ -241,7 +239,7 @@ namespace Coengineer.Portal.Timeoff.Service
 
         private DataLayer.Timeoff PreProcessPayload(DataLayer.Timeoff timeoff)
         {
-            timeoff.Status = (int)ApprovalStatus.WaitingForApproval;
+            timeoff.Status = ApprovalStatus.WaitingForApproval;
             timeoff.ApprovalSequenceNumber = 1;
 
             return timeoff;
@@ -261,7 +259,7 @@ namespace Coengineer.Portal.Timeoff.Service
                 }
 
                 queryResult.Result.ApprovalSequenceNumber = approveDetails.ApproverSequenceNumber + 1;
-                queryResult.Result.Status = approveDetails.IsFinalApprover ? (int)ApprovalStatus.Approved : (int)ApprovalStatus.WaitingForApproval;
+                queryResult.Result.Status = approveDetails.IsFinalApprover ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
 
                 var updateRequest = new UpdateTimeoffCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
@@ -310,7 +308,7 @@ namespace Coengineer.Portal.Timeoff.Service
                 }
 
                 queryResult.Result.ApprovalSequenceNumber = 1;
-                queryResult.Result.Status = (int)ApprovalStatus.Rejected;
+                queryResult.Result.Status = ApprovalStatus.Rejected;
 
                 var updateRequest = new UpdateTimeoffCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();

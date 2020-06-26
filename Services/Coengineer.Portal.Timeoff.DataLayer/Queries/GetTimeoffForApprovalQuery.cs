@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
             return await _context.Timeoffs
                 .AsNoTracking()
                 .FirstOrDefaultAsync(timeoff => timeoff.Id == _timeoffId
-                    && timeoff.Status == (int)ApprovalStatus.WaitingForApproval);
+                    && timeoff.Status == ApprovalStatus.WaitingForApproval);
         }
     }
 }

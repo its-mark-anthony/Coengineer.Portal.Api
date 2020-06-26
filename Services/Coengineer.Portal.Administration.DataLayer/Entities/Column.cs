@@ -1,5 +1,6 @@
 ﻿using System;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -9,6 +10,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string Name { get; set; }
 
-        public int Type { get; set; }
+        public DataType Type { get; set; }
     }
 }

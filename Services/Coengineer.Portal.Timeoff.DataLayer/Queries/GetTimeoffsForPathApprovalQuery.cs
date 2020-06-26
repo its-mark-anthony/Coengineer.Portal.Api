@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
                 var userIds = _summaryList.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
                 var timeoffs = _context.Timeoffs
                     .ApplyFiltering(_request.FilterQuery)
-                    .Where(timesheet => timesheet.Status == (int)ApprovalStatus.WaitingForApproval
+                    .Where(timesheet => timesheet.Status == ApprovalStatus.WaitingForApproval
                         && userIds.Contains(timesheet.UserId))
                     .AsNoTracking();
 

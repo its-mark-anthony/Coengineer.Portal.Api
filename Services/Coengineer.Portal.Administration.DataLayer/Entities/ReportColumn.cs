@@ -1,5 +1,6 @@
 ﻿using System;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -9,7 +10,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid ColumnId { get; set; }
 
-        public int Operator { get; set; }
+        public DataOperator Operator { get; set; }
 
         public virtual Column Column { get; set; }
     }

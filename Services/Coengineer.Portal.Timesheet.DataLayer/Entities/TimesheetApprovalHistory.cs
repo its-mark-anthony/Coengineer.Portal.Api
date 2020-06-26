@@ -1,5 +1,6 @@
 ﻿using System;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
@@ -10,7 +11,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public Guid TimesheetId { get; set; }
 
-        public int Status { get; set; }
+        public ApprovalStatus Status { get; set; }
 
         public Instant ApprovedOn { get; set; }
 
