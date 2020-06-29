@@ -36,7 +36,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .FirstOrDefaultAsync(approvalPath => approvalPath.Id == userApprovalPath.ApprovalPathId);
 
             query.ApprovalPathItems = query.ApprovalPathItems
-                .OrderBy(pathItem => pathItem.ApprovalOrderNumber);
+                .OrderBy(pathItem => pathItem.ApprovalOrderNumber)
+                .ToHashSet();
 
             return query;
         }

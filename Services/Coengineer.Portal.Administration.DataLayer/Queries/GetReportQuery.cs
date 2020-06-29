@@ -29,9 +29,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .AsNoTracking()
                 .FirstOrDefaultAsync(report => report.Id == _id);
 
-            // TODO: Make extension class for Include (returns List)
-            query.ReportColumns = query.ReportColumns.ToList();
-
             return query;
         }
     }

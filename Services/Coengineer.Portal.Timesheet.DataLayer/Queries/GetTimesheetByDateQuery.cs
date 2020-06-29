@@ -27,14 +27,17 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .FirstOrDefaultAsync(entity => _date >= entity.DateFrom && _date <= entity.DateTo);
 
             timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories
-                .OrderBy(history => history.ApprovedOn);
+                .OrderBy(history => history.ApprovedOn)
+                .ToHashSet();
             timesheet.TimesheetDailies = timesheet.TimesheetDailies
                 .Select(daily => {
                     daily.TimesheetEntries = daily.TimesheetEntries
-                        .OrderBy(entry => entry.TimeIn);
+                        .OrderBy(entry => entry.TimeIn)
+                        .ToHashSet();
                     return daily;
                 })
-                .OrderBy(daily => daily.DateEntry);
+                .OrderBy(daily => daily.DateEntry)
+                .ToHashSet();
 
             return timesheet;
         }
