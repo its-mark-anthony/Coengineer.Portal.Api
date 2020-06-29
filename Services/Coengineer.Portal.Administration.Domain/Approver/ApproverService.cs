@@ -216,7 +216,8 @@ namespace Coengineer.Portal.Administration
                     .Where(userModuleApprovalPath => userModuleApprovalPath.ModuleId == moduleId);
                 var moduledApprovalPath = userModuleApprovalPaths
                     .Select(userModuleApprovalPath => userModuleApprovalPath.ApprovalPathId)
-                    .Distinct();
+                    .Distinct()
+                    .ToList();
                 var approvalPathItems = approvalPathItemResult.Result
                     .Where(approvalPathItem => moduledApprovalPath
                     .Contains(approvalPathItem.ApprovalPathId));
