@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Microsoft.EntityFrameworkCore;
@@ -18,10 +19,15 @@ namespace Coengineer.Portal.Timeoff.DataLayer
 
         protected override async Task<Timeoff> PerformQueryAsync()
         {
-            return await _context.Timeoffs
+            var data = await _context.Timeoffs
                 .Include(timeoff => timeoff.TimeoffApprovalHistories)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(timeoff => timeoff.Id.Equals(_id));
+
+            data.TimeoffApprovalHistories = data.TimeoffApprovalHistories
+                .OrderBy(history => history.ApprovedOn);
+
+            return data;
         }
     }
 }

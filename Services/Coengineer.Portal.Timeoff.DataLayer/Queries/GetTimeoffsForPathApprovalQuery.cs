@@ -29,17 +29,27 @@ namespace Coengineer.Portal.Timeoff.DataLayer
             return await Task.Run(() =>
             {
                 var userIds = _summaryList.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
-                var query = _context.Timeoffs
+                var timeoffs = _context.Timeoffs
                     .ApplyFiltering(_request.FilterQuery)
-                    .Where(timesheet => timesheet.Status == (int)ApprovalStatus.WaitingForApproval
+                    .Where(timesheet => timesheet.Status == ApprovalStatus.WaitingForApproval
                         && userIds.Contains(timesheet.UserId))
                     .AsNoTracking();
 
-                TotalCount = query.Count();
-                query = query.ApplyPaging(_request.Paging)
-                    .Include(timeoff => timeoff.TimeoffApprovalHistories);
+                TotalCount = timeoffs.Count();
+                timeoffs = timeoffs
+                    .Include(timeoff => timeoff.TimeoffApprovalHistories)
+                    .OrderBy(timeoff => timeoff.DateFrom)
+                    .ApplyPaging(_request.Paging);
 
-                return query;
+                timeoffs = timeoffs.AsEnumerable()
+                    .Select(timeoff => {
+                        timeoff.TimeoffApprovalHistories = timeoff.TimeoffApprovalHistories
+                            .OrderBy(history => history.ApprovedOn);
+                        return timeoff;
+                    })
+                .AsQueryable();
+
+                return timeoffs;
             });
         }
     }

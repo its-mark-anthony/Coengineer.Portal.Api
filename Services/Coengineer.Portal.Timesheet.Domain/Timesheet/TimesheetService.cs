@@ -35,7 +35,10 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -57,7 +60,10 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseCollectionError<TimesheetDetailsDto>(error);
                 }
 
@@ -75,11 +81,14 @@ namespace Coengineer.Portal.Timesheet.Domain
             try
             {
                 var offsetDateTime = NodatimeUtility.ConvertDateStringToInstant(dateString);
-                var request = new GetTimesheetsByDateQuery(offsetDateTime, _context);
+                var request = new GetTimesheetByDateQuery(offsetDateTime, _context);
                 var result = await request.ExecuteQueryAsync();
                 if (result.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -101,7 +110,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var entityPayload = await MapTimesheetEntryToTimesheet(payload);
                 if (entityPayload == null)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -111,7 +123,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                     var updateResult = await updateRequest.ExecuteAsync();
                     if (updateResult.Failed)
                     {
-                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetUpdateError) };
+                        var error = new ErrorBase() {
+                            Code = ErrorCode.DatabaseError,
+                            Message = Resource.GetString(TimesheetResource.TimesheetUpdateError)
+                        };
                         return ResponseEntityError<TimesheetDetailsDto>(error);
                     }
                     responseId = updateResult.Result.Id;
@@ -123,7 +138,10 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                     if (createResult.Failed)
                     {
-                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetCreationError) };
+                        var error = new ErrorBase() {
+                            Code = ErrorCode.DatabaseError,
+                            Message = Resource.GetString(TimesheetResource.TimesheetCreationError)
+                        };
                         return ResponseEntityError<TimesheetDetailsDto>(error);
                     }
 
@@ -148,17 +166,23 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                queryResult.Result.Status = (int)ApprovalStatus.WaitingForApproval;
+                queryResult.Result.Status = ApprovalStatus.WaitingForApproval;
                 queryResult.Result.ApprovalSequenceNumber = 1;
                 var updateRequest = new UpdateTimesheetCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetUpdateError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimesheetResource.TimesheetUpdateError)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -168,14 +192,17 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Comment = string.Empty,
                     TimesheetId = id,
                     Status = ApprovalStatus.Submitted,
-                    ApprovedOn = DateTime.UtcNow.ToInstant()
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 
                 var historyService = new TimesheetApprovalHistoryService(_context, _mapper);
                 var response = await historyService.CreateTimesheetApprovalHistoryAsync(history);
                 if (!response.IsSuccessful)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -197,17 +224,23 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                queryResult.Result.Status = (int)ApprovalStatus.Reopened;
+                queryResult.Result.Status = ApprovalStatus.Reopened;
                 queryResult.Result.ApprovalSequenceNumber = 1;
                 var updateRequest = new UpdateTimesheetCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetUpdateError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimesheetResource.TimesheetUpdateError)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -217,14 +250,17 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Comment = reopenPayload.Comment,
                     TimesheetId = id,
                     Status = ApprovalStatus.Reopened,
-                    ApprovedOn = DateTime.UtcNow.ToInstant()
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 
                 var historyService = new TimesheetApprovalHistoryService(_context, _mapper);
                 var response = await historyService.CreateTimesheetApprovalHistoryAsync(history);
                 if (!response.IsSuccessful)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -250,9 +286,15 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             _mapper.Map(entry, timesheet);
             timesheet.ApprovalSequenceNumber = 0;
-            timesheet.Status = (int)ApprovalStatus.NotSubmitted;
-            timesheet.DateFrom = timesheet.TimesheetDailies.OrderBy(daily => daily.DateEntry).Select(daily => daily.DateEntry).FirstOrDefault();
-            timesheet.DateTo = timesheet.TimesheetDailies.OrderByDescending(daily => daily.DateEntry).Select(daily => daily.DateEntry).FirstOrDefault();
+            timesheet.Status = ApprovalStatus.NotSubmitted;
+            timesheet.DateFrom = timesheet.TimesheetDailies
+                .OrderBy(daily => daily.DateEntry)
+                .Select(daily => daily.DateEntry)
+                .FirstOrDefault();
+            timesheet.DateTo = timesheet.TimesheetDailies
+                .OrderByDescending(daily => daily.DateEntry)
+                .Select(daily => daily.DateEntry)
+                .FirstOrDefault();
 
             if (result.Result == null)
             {
@@ -336,7 +378,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 }
 
                 queryResult.Result.ApprovalSequenceNumber = approvePayload.ApproverSequenceNumber + 1;
-                queryResult.Result.Status = approvePayload.IsFinalApprover ? (int)ApprovalStatus.Approved : (int)ApprovalStatus.WaitingForApproval;
+                queryResult.Result.Status = approvePayload.IsFinalApprover ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
 
                 var updateRequest = new UpdateTimesheetCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
@@ -352,7 +394,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Comment = approvePayload.StatusUpdate.Comment,
                     TimesheetId = id,
                     Status = ApprovalStatus.Approved,
-                    ApprovedOn = DateTime.UtcNow.ToInstant()
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 
                 var historyService = new TimesheetApprovalHistoryService(_context, _mapper);
@@ -385,7 +427,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                queryResult.Result.Status = (int)ApprovalStatus.Rejected;
+                queryResult.Result.Status = ApprovalStatus.Rejected;
 
                 var updateRequest = new UpdateTimesheetCommand(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
@@ -401,7 +443,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Comment = rejectPayload.StatusUpdate.Comment,
                     TimesheetId = id,
                     Status = ApprovalStatus.Rejected,
-                    ApprovedOn = DateTime.UtcNow.ToInstant()
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 
                 var historyService = new TimesheetApprovalHistoryService(_context, _mapper);

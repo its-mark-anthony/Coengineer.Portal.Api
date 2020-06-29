@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Timeoff.DataLayer
@@ -9,11 +10,11 @@ namespace Coengineer.Portal.Timeoff.DataLayer
     {
         public Guid UserId { get; set; }
 
-        public int Status { get; set; }
+        public ApprovalStatus Status { get; set; }
 
-        public int Type { get; set; }
+        public TimeoffType Type { get; set; }
 
-        public int Range { get; set; }
+        public DayType Range { get; set; }
 
         public Instant DateFrom { get; set; }
 

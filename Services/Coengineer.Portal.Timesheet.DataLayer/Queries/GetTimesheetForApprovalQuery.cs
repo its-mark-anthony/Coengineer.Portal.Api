@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             return await _context.Timesheets
                 .AsNoTracking()
                 .FirstOrDefaultAsync(timesheet => timesheet.Id == _id
-                    && timesheet.Status == (int)ApprovalStatus.WaitingForApproval);
+                    && timesheet.Status == ApprovalStatus.WaitingForApproval);
         }
     }
 }

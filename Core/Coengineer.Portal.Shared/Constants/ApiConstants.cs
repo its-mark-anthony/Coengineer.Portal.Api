@@ -50,6 +50,14 @@
         public const string DefaultTimeFormat = "HH:mm:ss";
         #endregion
 
+        #region Date Related
+        public const int DaysInWeek = 7;
+        public const int BusinessDaysInWeek = 5;
+
+        public const int FullDayHours = 8;
+        public const int HalfDayHours = 4;
+        #endregion
+
         #region DB Search Setup
 
         public const int DefaultPageIndex = 1;

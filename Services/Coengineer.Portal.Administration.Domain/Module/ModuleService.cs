@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Administration
             _mapper = mapper;
         }
 
-        public async Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(int code)
+        public async Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(ModuleCode code)
         {
             try
             {
@@ -30,7 +30,10 @@ namespace Coengineer.Portal.Administration
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<ModuleDto>(error);
                 }
 
@@ -51,7 +54,10 @@ namespace Coengineer.Portal.Administration
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseCollectionError<ModuleDto>(error);
                 }
 

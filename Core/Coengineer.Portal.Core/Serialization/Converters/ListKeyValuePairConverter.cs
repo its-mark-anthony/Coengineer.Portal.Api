@@ -14,34 +14,70 @@ namespace Coengineer.Portal.Core
 
         public override List<KeyValuePair<string, object>> Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
+            // We need to deserialize manually the List<KeyValuePair> because its not totally a list of array
+            // its an object of operators that needs to manually deserialized individually
             if (reader.TokenType == JsonTokenType.StartArray ||
                 reader.TokenType == JsonTokenType.StartObject)
             {
                 var itemList = new List<KeyValuePair<string, object>>();
+                var propertyName = string.Empty;
+
                 while (reader.Read())
                 {
-                    if (reader.TokenType == JsonTokenType.EndObject ||
-                        reader.TokenType == JsonTokenType.EndArray)
+                    if (reader.TokenType == JsonTokenType.EndObject)
                     {
                         return itemList;
                     }
 
-                    // Use the default dictionary deserialization.::. Note: this has always one item content
-                    var propertyName = reader.GetString();
-                    var dictionaryItems = JsonSerializer.Deserialize<Dictionary<string, object>[]>(ref reader, options);
-                    var convertedKeyValuePairs = new List<KeyValuePair<string, object>>();
-                    foreach (var dictionaryItem in dictionaryItems)
+                    if (reader.TokenType == JsonTokenType.PropertyName)
                     {
-                        foreach (var actualItem in dictionaryItem)
-                        {
-                            convertedKeyValuePairs.Add(new KeyValuePair<string, object>(actualItem.Key, actualItem.Value));
-                        }
+                        propertyName = reader.GetString();
+                        continue;
                     }
-                    itemList.Add(new KeyValuePair<string, object>(propertyName, convertedKeyValuePairs));
+                    itemList.AddRange(DeserializeListOfKeyValuePair(ref reader, options, propertyName));
                 }
                 return itemList;
             }
             return null;
+        }
+
+        private List<KeyValuePair<string, object>> DeserializeListOfKeyValuePair(ref Utf8JsonReader reader, JsonSerializerOptions options, string propertyName)
+        {
+            var itemList = new List<KeyValuePair<string, object>>();
+            if (reader.TokenType != JsonTokenType.StartArray) { return itemList; }
+
+            while (reader.Read())
+            {
+                if (reader.TokenType == JsonTokenType.EndArray)
+                {
+                    break;
+                }
+
+                // This part will read all the objects inside the array individually
+                var convertedKeyValuePairs = new List<KeyValuePair<string, object>>();
+                if (reader.TokenType == JsonTokenType.StartObject)
+                {
+                    var propertyKey = string.Empty;
+                    while (reader.Read())
+                    {
+                        if (reader.TokenType == JsonTokenType.EndObject)
+                        {
+                            break;
+                        }
+
+                        if (reader.TokenType == JsonTokenType.PropertyName)
+                        {
+                            propertyKey = reader.GetString();
+                            continue;
+                        }
+
+                        var propertyValue = JsonSerializer.Deserialize<object>(ref reader, options);
+                        convertedKeyValuePairs.Add(new KeyValuePair<string, object>(propertyKey, propertyValue));
+                    }
+                }
+                itemList.Add(new KeyValuePair<string, object>(propertyName, convertedKeyValuePairs));
+            }
+            return itemList;
         }
 
         public override void Write(Utf8JsonWriter writer, List<KeyValuePair<string, object>> value, JsonSerializerOptions options)

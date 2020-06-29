@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq.Expressions;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Core
@@ -67,11 +68,15 @@ namespace Coengineer.Portal.Core
                 return (TObject)actualObjectValue;
             }
 
+            if (propertyType.IsEnum)
+            {
+                return (TObject)rawObject.ToString().ToEnum(propertyType);
+            }
+
             // Convert common objects suchs as from string to Int, Double, Float, Boolean, etc...
             var objectMethod = propertyType.GetMethod("Parse", new[] { typeof(string) });
             if (!Equals(objectMethod, null))
             {
-                // TODO(apascual): Need to consider enum types here
                 actualObjectValue = objectMethod.Invoke(propertyType.GetConstructor(Type.EmptyTypes), new object[] { rawObject.ToString() });
             }
             return (TObject)actualObjectValue;

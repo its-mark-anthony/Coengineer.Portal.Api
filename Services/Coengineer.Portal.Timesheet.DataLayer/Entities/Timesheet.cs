@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
@@ -11,7 +12,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public Guid UserId { get; set; }
 
-        public int Status { get; set; }
+        public ApprovalStatus Status { get; set; }
 
         public int ApprovalSequenceNumber { get; set; }
 
