@@ -25,7 +25,8 @@ namespace Coengineer.Portal.Timeoff.DataLayer
                 .FirstOrDefaultAsync(timeoff => timeoff.Id.Equals(_id));
 
             data.TimeoffApprovalHistories = data.TimeoffApprovalHistories
-                .OrderBy(history => history.ApprovedOn);
+                .OrderBy(history => history.ApprovedOn)
+                .ToHashSet();
 
             return data;
         }

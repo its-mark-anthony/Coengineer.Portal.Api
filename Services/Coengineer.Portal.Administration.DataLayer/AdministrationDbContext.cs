@@ -36,14 +36,12 @@ namespace Coengineer.Portal.Administration.DataLayer
             modelBuilder.Entity<User>()
                 .HasOne(user => user.Company)
                 .WithMany()
-                .HasForeignKey(user => user.CompanyId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey(user => user.CompanyId);
 
             modelBuilder.Entity<User>()
                 .HasOne(user => user.Department)
                 .WithMany()
-                .HasForeignKey(user => user.DepartmentId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey(user => user.DepartmentId);
 
             modelBuilder.Entity<ApprovalPath>()
                 .HasMany(approvalPath => approvalPath.ApprovalPathItems)
@@ -125,60 +123,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithMany()
                 .HasForeignKey(userModuleApprovalPath => userModuleApprovalPath.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
-
-            // Seed Data
-            modelBuilder.Entity<Module>()
-                .HasData(new[]
-                { 
-                    new Module()
-                    {
-                        Id = new Guid("e2218e7d-230b-43b6-b742-55c271c7b493"),
-                        Code = ModuleCode.Administration,
-                        Description = "Administration"
-                    },
-                    new Module()
-                    {
-                        Id = new Guid("635fccb7-ceaa-4073-be44-fabf4f34be4b"),
-                        Code = ModuleCode.Project,
-                        Description = "Project"
-                    },
-                    new Module()
-                    {
-                        Id = new Guid("13bab239-8de0-4485-80ae-81b1c3e14eb0"),
-                        Code = ModuleCode.Timesheet,
-                        Description = "Timesheet"
-                    },
-                    new Module()
-                    {
-                        Id = new Guid("e126df6f-ff3c-4487-bd75-84b9112a9cf3"),
-                        Code = ModuleCode.Timeoff,
-                        Description = "Timeoff"
-                    },
-                    new Module()
-                    {
-                        Id = new Guid("bdbfa1b0-8df7-41b4-803b-980f854bad71"),
-                        Code = ModuleCode.User,
-                        Description = "User"
-                    },
-                    new Module()
-                    {
-                        Id = new Guid("191ff355-66b4-452c-9c7e-75e4960e7b9e"),
-                        Code = ModuleCode.Company,
-                        Description = "Company"
-                    },
-                    new Module()
-                    {
-                        Id = new Guid("2b1218b0-a24d-4fc4-b8d8-79d79fcdac1b"),
-                        Code = ModuleCode.Department,
-                        Description = "Department"
-                    },
-                    new Module()
-                    {
-                        Id = new Guid("30ce7479-5d6f-42e9-a25b-e62d1c140a0d"),
-                        Code = ModuleCode.Task,
-                        Description = "Task"
-                    }
-                });
 
             base.OnModelCreating(modelBuilder);
         }

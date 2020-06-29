@@ -1,4 +1,5 @@
 ﻿using System;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -8,6 +9,6 @@ namespace Coengineer.Portal.Models
 
         public Guid ColumnId { get; set; }
 
-        public int Operator { get; set; }
+        public DataOperator Operator { get; set; }
     }
 }
