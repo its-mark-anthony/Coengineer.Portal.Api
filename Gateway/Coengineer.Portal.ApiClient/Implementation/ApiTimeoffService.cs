@@ -144,7 +144,8 @@ namespace Coengineer.Portal.ApiClient
                 var userId = UserContext.GetInstance().UserId;
                 var approversResponse = await _apiApproverService.GetApprovalPathAsync(userId, moduleResponse.Data.Id);
                 if (!approversResponse.IsSuccessful)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, $"approvers/user={ userId }&moduleId={ moduleResponse.Data.Id }"));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError,
+                        $"approvers/user={ userId }&moduleId={ moduleResponse.Data.Id }"));
 
                 return approversResponse;
             }
@@ -169,7 +170,9 @@ namespace Coengineer.Portal.ApiClient
 
                 var timeoffResponse = await ApiHttpClient()
                     .PostAsync(request.ToParameterQueryString("/timeoffs/approval-queue-summary"),
-                        SerializeRequestPayload(new ApprovalPathSummaryListDto() { ApprovalPathSummaries = approvalPathSummaryResponse.Data }));
+                        SerializeRequestPayload(new ApprovalPathSummaryListDto() {
+                            ApprovalPathSummaries = approvalPathSummaryResponse.Data
+                        }));
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timeoffs"));
 
@@ -196,7 +199,9 @@ namespace Coengineer.Portal.ApiClient
 
                 var timeoffResponse = await ApiHttpClient()
                     .PostAsync(request.ToParameterQueryString("/timeoffs/approval-queue"),
-                        SerializeRequestPayload(new ApprovalPathSummaryListDto() { ApprovalPathSummaries = approvalPathSummaryResponse.Data }));
+                        SerializeRequestPayload(new ApprovalPathSummaryListDto() {
+                            ApprovalPathSummaries = approvalPathSummaryResponse.Data
+                        }));
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timeoffs"));
 
@@ -232,10 +237,12 @@ namespace Coengineer.Portal.ApiClient
                 var timeoff = await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffByIdResponse.Content);
                 var approvalPathResponse = await _apiApproverService.GetApprovalPathAsync(timeoff.Data.UserId, moduleResponse.Data.Id);
                 if (!approvalPathResponse.IsSuccessful)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"approvers/user={ timeoff.Data.UserId }&moduleId={ moduleResponse.Data.Id }"));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
+                        $"approvers/user={ timeoff.Data.UserId }&moduleId={ moduleResponse.Data.Id }"));
 
                 var currentUserId = UserContext.GetInstance().UserId;
-                var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems.FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
+                var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems
+                    .FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
                 if (approvalPathItem == null)
                     throw new Exception(Resource.GetString(CoreResource.UnauthorizedAccessError));
 
@@ -243,11 +250,13 @@ namespace Coengineer.Portal.ApiClient
                 {
                     ApproverId = approvalPathItem.ApproverId,
                     ApproverSequenceNumber = approvalPathItem.ApprovalOrderNumber,
-                    IsFinalApprover = !approvalPathResponse.Data.ApprovalPathItems.Any(pathItem => pathItem.ApprovalOrderNumber == approvalPathItem.ApprovalOrderNumber + 1),
+                    IsFinalApprover = !approvalPathResponse.Data.ApprovalPathItems
+                        .Any(pathItem => pathItem.ApprovalOrderNumber == approvalPathItem.ApprovalOrderNumber + 1),
                     StatusUpdate = approveInfo
                 };
 
-                var timeoffResponse = await ApiHttpClient().PostAsync($"/timeoffs/{ id }/approve", SerializeRequestPayload(statusUpdateDetailed));
+                var timeoffResponse = await ApiHttpClient().PostAsync($"/timeoffs/{ id }/approve",
+                    SerializeRequestPayload(statusUpdateDetailed));
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.ApproveEntityError, "timeoffs", id));
 
@@ -275,10 +284,12 @@ namespace Coengineer.Portal.ApiClient
                 var timeoff = await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffByIdResponse.Content);
                 var approvalPathResponse = await _apiApproverService.GetApprovalPathAsync(timeoff.Data.UserId, moduleResponse.Data.Id);
                 if (!approvalPathResponse.IsSuccessful)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"approvers/user={ timeoff.Data.UserId }&moduleId={ moduleResponse.Data.Id }"));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
+                        $"approvers/user={ timeoff.Data.UserId }&moduleId={ moduleResponse.Data.Id }"));
 
                 var currentUserId = UserContext.GetInstance().UserId;
-                var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems.FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
+                var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems
+                    .FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
                 if (approvalPathItem == null)
                     throw new Exception(Resource.GetString(CoreResource.UnauthorizedAccessError));
 
@@ -289,7 +300,8 @@ namespace Coengineer.Portal.ApiClient
                     StatusUpdate = rejectInfo
                 };
 
-                var timeoffResponse = await ApiHttpClient().PostAsync($"/timeoffs/{ id }/reject", SerializeRequestPayload(statusUpdateDetailed));
+                var timeoffResponse = await ApiHttpClient().PostAsync($"/timeoffs/{ id }/reject",
+                    SerializeRequestPayload(statusUpdateDetailed));
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RejectEntityError, "timeoffs", id));
 

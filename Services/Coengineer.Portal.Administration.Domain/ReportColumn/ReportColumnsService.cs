@@ -29,7 +29,10 @@ namespace Coengineer.Portal.Administration
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<ReportColumnDto>(error);
                 }
 
@@ -38,7 +41,10 @@ namespace Coengineer.Portal.Administration
 
                 if (deleteResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.EntityDeleteError, "report-column") };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.EntityDeleteError, "report-column")
+                    };
                     return ResponseEntityError<ReportColumnDto>(error);
                 }
 

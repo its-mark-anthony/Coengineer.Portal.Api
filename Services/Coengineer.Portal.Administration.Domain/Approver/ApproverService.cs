@@ -31,7 +31,9 @@ namespace Coengineer.Portal.Administration
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseCollectionError<ApproverDto>(error);
                 }
 
@@ -53,7 +55,10 @@ namespace Coengineer.Portal.Administration
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<ApproverDto>(error);
                 }
 
@@ -76,7 +81,10 @@ namespace Coengineer.Portal.Administration
 
                 if (createResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApproverCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.ApproverCreationError)
+                    };
                     return ResponseEntityError<ApproverDto>(error);
                 }
 
@@ -98,7 +106,10 @@ namespace Coengineer.Portal.Administration
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<ApproverDto>(error);
                 }
 
@@ -108,7 +119,10 @@ namespace Coengineer.Portal.Administration
 
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApproverUpdateError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.ApproverUpdateError)
+                    };
                     return ResponseEntityError<ApproverDto>(error);
                 }
 
@@ -130,7 +144,10 @@ namespace Coengineer.Portal.Administration
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<ApproverDto>(error);
                 }
 
@@ -139,7 +156,10 @@ namespace Coengineer.Portal.Administration
 
                 if (deleteResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApproverDeletionError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.ApproverDeletionError)
+                    };
                     return ResponseEntityError<ApproverDto>(error);
                 }
 
@@ -162,7 +182,10 @@ namespace Coengineer.Portal.Administration
                 var approverResult = await approverQuery.ExecuteQueryAsync();
                 if (approverResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApproverRetrieveByUserIdError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.ApproverRetrieveByUserIdError)
+                    };
                     return ResponseCollectionError<ApprovalPathSummaryDto>(error);
                 }
 
@@ -170,7 +193,10 @@ namespace Coengineer.Portal.Administration
                 var approvalPathItemResult = await approvalPathItemQuery.ExecuteQueryAsync();
                 if (approvalPathItemResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.ApprovalPathItemRetrieveByApproverIdError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.ApprovalPathItemRetrieveByApproverIdError)
+                    };
                     return ResponseCollectionError<ApprovalPathSummaryDto>(error);
                 }
 
@@ -179,13 +205,21 @@ namespace Coengineer.Portal.Administration
                 var userModuleApprovalPathResult = await userModuleApprovalPathQuery.ExecuteQueryAsync();
                 if (userModuleApprovalPathResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.UserModuleApprovalPathRetrieveByApproverPathIdError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.UserModuleApprovalPathRetrieveByApproverPathIdError)
+                    };
                     return ResponseCollectionError<ApprovalPathSummaryDto>(error);
                 }
 
-                var userModuleApprovalPaths = userModuleApprovalPathResult.Result.Where(userModuleApprovalPath => userModuleApprovalPath.ModuleId == moduleId);
-                var moduledApprovalPath = userModuleApprovalPaths.Select(userModuleApprovalPath => userModuleApprovalPath.ApprovalPathId).Distinct().ToList();
-                var approvalPathItems = approvalPathItemResult.Result.Where(approvalPathItem => moduledApprovalPath.Contains(approvalPathItem.ApprovalPathId));
+                var userModuleApprovalPaths = userModuleApprovalPathResult.Result
+                    .Where(userModuleApprovalPath => userModuleApprovalPath.ModuleId == moduleId);
+                var moduledApprovalPath = userModuleApprovalPaths
+                    .Select(userModuleApprovalPath => userModuleApprovalPath.ApprovalPathId)
+                    .Distinct();
+                var approvalPathItems = approvalPathItemResult.Result
+                    .Where(approvalPathItem => moduledApprovalPath
+                    .Contains(approvalPathItem.ApprovalPathId));
 
                 var summaryList = approvalPathItems
                     .Select(approvalPathItem => new ApprovalPathSummaryDto() {

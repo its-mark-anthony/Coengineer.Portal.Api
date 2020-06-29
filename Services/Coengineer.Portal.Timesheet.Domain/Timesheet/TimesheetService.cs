@@ -35,7 +35,10 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -57,7 +60,10 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseCollectionError<TimesheetDetailsDto>(error);
                 }
 
@@ -79,7 +85,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var result = await request.ExecuteQueryAsync();
                 if (result.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -101,7 +110,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var entityPayload = await MapTimesheetEntryToTimesheet(payload);
                 if (entityPayload == null)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -111,7 +123,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                     var updateResult = await updateRequest.ExecuteAsync();
                     if (updateResult.Failed)
                     {
-                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetUpdateError) };
+                        var error = new ErrorBase() {
+                            Code = ErrorCode.DatabaseError,
+                            Message = Resource.GetString(TimesheetResource.TimesheetUpdateError)
+                        };
                         return ResponseEntityError<TimesheetDetailsDto>(error);
                     }
                     responseId = updateResult.Result.Id;
@@ -123,7 +138,10 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                     if (createResult.Failed)
                     {
-                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetCreationError) };
+                        var error = new ErrorBase() {
+                            Code = ErrorCode.DatabaseError,
+                            Message = Resource.GetString(TimesheetResource.TimesheetCreationError)
+                        };
                         return ResponseEntityError<TimesheetDetailsDto>(error);
                     }
 
@@ -148,7 +166,10 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -158,7 +179,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetUpdateError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimesheetResource.TimesheetUpdateError)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -175,7 +199,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var response = await historyService.CreateTimesheetApprovalHistoryAsync(history);
                 if (!response.IsSuccessful)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -197,7 +224,10 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -207,7 +237,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetUpdateError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimesheetResource.TimesheetUpdateError)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -224,7 +257,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var response = await historyService.CreateTimesheetApprovalHistoryAsync(history);
                 if (!response.IsSuccessful)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
@@ -251,8 +287,14 @@ namespace Coengineer.Portal.Timesheet.Domain
             _mapper.Map(entry, timesheet);
             timesheet.ApprovalSequenceNumber = 0;
             timesheet.Status = ApprovalStatus.NotSubmitted;
-            timesheet.DateFrom = timesheet.TimesheetDailies.OrderBy(daily => daily.DateEntry).Select(daily => daily.DateEntry).FirstOrDefault();
-            timesheet.DateTo = timesheet.TimesheetDailies.OrderByDescending(daily => daily.DateEntry).Select(daily => daily.DateEntry).FirstOrDefault();
+            timesheet.DateFrom = timesheet.TimesheetDailies
+                .OrderBy(daily => daily.DateEntry)
+                .Select(daily => daily.DateEntry)
+                .FirstOrDefault();
+            timesheet.DateTo = timesheet.TimesheetDailies
+                .OrderByDescending(daily => daily.DateEntry)
+                .Select(daily => daily.DateEntry)
+                .FirstOrDefault();
 
             if (result.Result == null)
             {
