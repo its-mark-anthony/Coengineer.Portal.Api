@@ -28,7 +28,8 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient().GetAsync($"/approval-paths/users/{ userId }/modules/{ moduleId }");
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"/approval-paths/users/{ userId }/modules/{ moduleId }"));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
+                        $"/approval-paths/users/{ userId }/modules/{ moduleId }"));
 
                 return await MapApiEntityResponseAsync<ApprovalPathDto>(apiResponse.Content);
             }

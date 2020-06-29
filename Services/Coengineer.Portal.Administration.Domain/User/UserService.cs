@@ -35,7 +35,10 @@ namespace Coengineer.Portal.Administration
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseCollectionError<UserDto>(error);
                 }
 
@@ -57,7 +60,10 @@ namespace Coengineer.Portal.Administration
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<UserDetailsDto>(error);
                 }
 
@@ -85,7 +91,10 @@ namespace Coengineer.Portal.Administration
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<UserIdentityDto>(error);
                 }
 
@@ -99,7 +108,10 @@ namespace Coengineer.Portal.Administration
 
                     if (createResult.Failed)
                     {
-                        var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                        var error = new ErrorBase() {
+                            Code = ErrorCode.DatabaseError,
+                            Message = Resource.GetString(CoreResource.DatabaseIssue)
+                        };
                         return ResponseEntityError<UserIdentityDto>(error);
                     }
                     userInfo = createResult.Result;
@@ -124,7 +136,10 @@ namespace Coengineer.Portal.Administration
 
                 if (createResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.UserCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.UserCreationError)
+                    };
                     return ResponseEntityError<UserDto>(error);
                 }
 
@@ -145,7 +160,10 @@ namespace Coengineer.Portal.Administration
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<UserDto>(error);
                 }
 
@@ -155,7 +173,10 @@ namespace Coengineer.Portal.Administration
 
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.UserUpdateError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.UserUpdateError)
+                    };
                     return ResponseEntityError<UserDto>(error);
                 }
 
@@ -176,7 +197,10 @@ namespace Coengineer.Portal.Administration
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<UserDto>(error);
                 }
 
@@ -185,7 +209,10 @@ namespace Coengineer.Portal.Administration
 
                 if (deleteResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(AdministrationResource.UserDeletionError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.UserDeletionError)
+                    };
                     return ResponseEntityError<UserDto>(error);
                 }
 

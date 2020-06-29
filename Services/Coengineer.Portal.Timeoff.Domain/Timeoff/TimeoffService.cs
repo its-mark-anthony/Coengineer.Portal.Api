@@ -36,7 +36,10 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -58,7 +61,10 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseCollectionError<TimeoffDetailsDto>(error);
                 }
 
@@ -81,7 +87,10 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 if (createResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffCreationError)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -97,7 +106,10 @@ namespace Coengineer.Portal.Timeoff.Service
                 var approvalHistoryResponse = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
                 if (!approvalHistoryResponse.IsSuccessful)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -119,7 +131,10 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -130,7 +145,10 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffUpdateError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffUpdateError)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -146,7 +164,10 @@ namespace Coengineer.Portal.Timeoff.Service
                 var approvalHistoryResponse = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
                 if (!approvalHistoryResponse.IsSuccessful)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -168,7 +189,10 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -178,7 +202,10 @@ namespace Coengineer.Portal.Timeoff.Service
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffUpdateError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffUpdateError)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -194,7 +221,10 @@ namespace Coengineer.Portal.Timeoff.Service
                 var approvalHistoryResponse = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
                 if (!approvalHistoryResponse.IsSuccessful)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -213,10 +243,12 @@ namespace Coengineer.Portal.Timeoff.Service
             {
                 var queryRequest = new GetTimeoffQuery(id, _context);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
-
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimeoffDto>(error);
                 }
 
@@ -225,7 +257,10 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 if (deleteResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffDeletionError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffDeletionError)
+                    };
                     return ResponseEntityError<TimeoffDto>(error);
                 }
 
@@ -255,7 +290,10 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -266,7 +304,10 @@ namespace Coengineer.Portal.Timeoff.Service
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffUpdateError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffUpdateError)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -282,7 +323,10 @@ namespace Coengineer.Portal.Timeoff.Service
                 var response = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
                 if (!response.IsSuccessful)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -304,7 +348,10 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -315,7 +362,10 @@ namespace Coengineer.Portal.Timeoff.Service
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffUpdateError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffUpdateError)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -331,7 +381,10 @@ namespace Coengineer.Portal.Timeoff.Service
                 var response = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
                 if (!response.IsSuccessful)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffApprovalHistoryCreationError)
+                    };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
@@ -344,7 +397,9 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetApprovalQueueSummaryAsync(DbRequest request, ApprovalPathSummaryListDto payload)
+        public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetApprovalQueueSummaryAsync(
+            DbRequest request,
+            ApprovalPathSummaryListDto payload)
         {
             try
             {
@@ -352,7 +407,10 @@ namespace Coengineer.Portal.Timeoff.Service
                 var response = await query.ExecuteQueryAsync();
                 if (response.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseCollectionError<TimeoffDetailsDto>(error);
                 }
 
@@ -365,7 +423,9 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetApprovalQueueAsync(DbRequest request, ApprovalPathSummaryListDto payload)
+        public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetApprovalQueueAsync(
+            DbRequest request,
+            ApprovalPathSummaryListDto payload)
         {
             try
             {
@@ -373,7 +433,10 @@ namespace Coengineer.Portal.Timeoff.Service
                 var response = await query.ExecuteQueryAsync();
                 if (response.Failed)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
                     return ResponseCollectionError<TimeoffDetailsDto>(error);
                 }
 
