@@ -20,6 +20,28 @@
         public const string HttpSchemeBearer = "Bearer";
         #endregion
 
+        #region Api Routes
+        public const string ApiRouteHome = "";
+
+        public const string ApiRouteProjects = "projects";
+
+        public const string ApiRouteIdentity = "identity";
+
+        public const string ApiRouteReports = "reports";
+
+        public const string ApiRouteTimeOffs = "timeoffs";
+
+        public const string ApiRouteTimesheets = "timesheets";
+
+        public const string ApiRouteRoles = "roles";
+
+        public const string ApiRouteApprovers = "approvers";
+
+        public const string ApiRouteApprovalPaths = "approval-paths";
+
+        public const string ApiRouteModules = "modules";
+        #endregion
+
         #region Caching
         public const string CacheProfileDefault = "Default";
 

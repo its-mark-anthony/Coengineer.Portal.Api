@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
@@ -17,36 +18,23 @@ namespace Coengineer.Portal.ApiClient
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
             ILogger<ApiApproverService> logger) :
-          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl)
+          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteApprovers)
         {
             _logger = logger;
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathAsync(Guid userId, Guid moduleId)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient().GetAsync($"/approval-paths/users/{ userId }/modules/{ moduleId }");
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
-                        $"/approval-paths/users/{ userId }/modules/{ moduleId }"));
-
-                return await MapApiEntityResponseAsync<ApprovalPathDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ApprovalPathDto>(exception.Message);
-            }
-        }
-
+        /// <summary>
+        /// Gets the approver path summary
+        /// </summary>
+        /// <param name="moduleId">Module id</param>
         public async Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetApproverPathSummary(Guid moduleId)
         {
             try
             {
-                var apiResponse = await ApiHttpClient().GetAsync($"/approvers/path-summary/{ moduleId }");
+                var apiEndPoint = $"/{ApiRoute}/path-summary/{moduleId}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, $"/approvers/path-summary/{ moduleId }"));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
 
                 return await MapApiCollectionResponseAsync<ApprovalPathSummaryDto>(apiResponse.Content);
             }

@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route("projects")]
+    [Route(ApiConstants.ApiRouteProjects)]
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.BadRequest)]
@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var response = await _apiProjectService.GetProjectsAsync(dbRequest);
+            var response = await _apiProjectService.GetEntitiesAsync(dbRequest);
             return ApiResponse(response);
         }
 
@@ -65,7 +65,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.NotFound)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiProjectService.GetProjectAsync(id);
+            var response = await _apiProjectService.GetEntityAsync(id);
             return ApiResponse(response);
         }
 
@@ -78,7 +78,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto payload)
         {
-            var response = await _apiProjectService.CreateProjectAsync(payload);
+            var response = await _apiProjectService.CreateEntityAsync(payload);
             return ApiResponse(response);
         }
 
@@ -94,7 +94,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto payload)
         {
-            var response = await _apiProjectService.UpdateProjectAsync(id, payload);
+            var response = await _apiProjectService.UpdateEntityAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -108,7 +108,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.NotFound)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiProjectService.DeleteProjectAsync(id);
+            var response = await _apiProjectService.DeleteEntityAsync(id);
             return ApiResponse(response);
         }
     }

@@ -17,7 +17,7 @@ namespace Coengineer.Portal.ApiClient
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
             ILogger<ApiModuleService> logger) :
-          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl)
+          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteModules)
         {
             _logger = logger;
         }

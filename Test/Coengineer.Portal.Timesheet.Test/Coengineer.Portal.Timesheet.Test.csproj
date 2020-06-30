@@ -16,6 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Services\Coengineer.Portal.Timesheet.Api\Coengineer.Portal.Timesheet.Api.csproj" />
     <ProjectReference Include="..\..\..\Services\Coengineer.Portal.Timesheet.Domain\Coengineer.Portal.Timesheet.Domain.csproj" />
+    <ProjectReference Include="..\..\Services\Coengineer.Portal.Timesheet.Domain\Coengineer.Portal.Timesheet.Domain.csproj" />
   </ItemGroup>
 
 </Project>

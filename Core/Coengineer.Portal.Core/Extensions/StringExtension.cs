@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {

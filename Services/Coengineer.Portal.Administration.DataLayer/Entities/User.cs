@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Core;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -22,5 +23,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual Company Company { get; set; }
 
         public virtual Department Department { get; set; }
+
+        public virtual IEnumerable<UserRole> UserRoles { get; set; }
     }
 }

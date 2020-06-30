@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Coengineer.Portal.Core
+namespace Coengineer.Portal.Shared
 {
     public static class ComparisonUtility
     {
@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Core
         /// <param name="target">Target string to check</param>
         public static bool IgnoreCaseContains(string source, string target)
         {
-            return source.Trim().ToLowerInvariant().Contains(target?.Trim());
+            return source.Trim().ToLowerInvariant().Contains(target?.Trim().ToLowerInvariant());
         }
 
         /// <summary>

@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route("timeoffs")]
+    [Route(ApiConstants.ApiRouteTimeOffs)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.BadRequest)]
@@ -50,7 +50,7 @@ namespace Coengineer.Portal.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var response = await _apiTimeoffService.GetTimeoffsAsync(dbRequest);
+            var response = await _apiTimeoffService.GetEntitiesAsync(dbRequest);
             return ApiResponse(response);
         }
 
@@ -62,7 +62,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiTimeoffService.GetTimeoffAsync(id);
+            var response = await _apiTimeoffService.GetEntityAsync(id);
             return ApiResponse(response);
         }
 
@@ -73,7 +73,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] TimeoffCreateDto payload)
         {
-            var response = await _apiTimeoffService.CreateTimeoffAsync(payload);
+            var response = await _apiTimeoffService.CreateEntityAsync(payload);
             return ApiResponse(response);
         }
 
@@ -86,7 +86,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] TimeoffUpdateDto payload)
         {
-            var response = await _apiTimeoffService.UpdateTimeoffAsync(id, payload);
+            var response = await _apiTimeoffService.UpdateEntityAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -110,7 +110,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiTimeoffService.DeleteTimeoffAsync(id);
+            var response = await _apiTimeoffService.DeleteEntityAsync(id);
             return ApiResponse(response);
         }
 

@@ -19,6 +19,6 @@ namespace Coengineer.Portal.Models
 
         public string MobilePhone { get; set; }
 
-        public IEnumerable<string> Permissions { get; set; }
+        public IEnumerable<PermissionDto> Permissions { get; set; }
     }
 }

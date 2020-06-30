@@ -1,0 +1,309 @@
+﻿using AutoMapper;
+using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Coengineer.Portal.Core
+{
+    public abstract class EntityServiceBase<TDbContext, TDbEntity, TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto> :
+        IEntityServiceBase<TDbContext, TDbEntity, TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto>
+        where TDbContext: DbContextBase
+        where TDbEntity : DbEntityBase, new()
+        where TEntityDto : EntityBaseDto, new()
+        where TEntityDetailsDto : EntityBaseDto, new()
+        where TCreateDto : class, new()
+        where TUpdateDto : class, new()
+    {
+        protected TDbContext DbContext { get; }
+        protected IMapper Mapper { get; }
+
+        public EntityServiceBase(TDbContext dbContext, IMapper mapper)
+        {
+            DbContext = dbContext;
+            Mapper = mapper;
+        }
+
+        /// <summary>
+        /// Generates response entity based with 200 response code
+        /// </summary>
+        /// <param name="data">Data to be generated</param>
+        public ServiceEntityResponse<TEntity> ResponseEntity<TEntity>(TEntity data)
+        {
+            return ResponseEntity(ResponseStatusCode.Ok, data);
+        }
+
+        /// <summary>
+        /// Generates response entity without status code
+        /// </summary>
+        /// <param name="statusCode">Status code to be provided</param>
+        /// <param name="data">Data to be generated</param>
+        public ServiceEntityResponse<TEntity> ResponseEntity<TEntity>(ResponseStatusCode statusCode, TEntity data)
+        {
+            return new ServiceEntityResponse<TEntity>(statusCode, data);
+        }
+
+        /// <summary>
+        /// Generates response collection entity with default 200 status code
+        /// </summary>
+        /// <param name="data">Collection data to be created</param>
+        /// <param name="totalCount">Total records count of the entity</param>
+        public ServiceCollectionResponse<TEntity> ResponseCollection<TEntity>(List<TEntity> data, int totalCount)
+        {
+            return ResponseCollection(ResponseStatusCode.Ok, data, totalCount);
+        }
+
+        /// <summary>
+        /// Generates response collection entity without status code
+        /// </summary>
+        /// <param name="statusCode">Status code to be set</param>
+        /// <param name="data">Collection data to be created</param>
+        /// <param name="totalCount">Total records count of the entity</param>
+        public ServiceCollectionResponse<TEntity> ResponseCollection<TEntity>(ResponseStatusCode statusCode, List<TEntity> data, int totalCount)
+        {
+            return new ServiceCollectionResponse<TEntity>(statusCode, data, totalCount);
+        }
+
+        /// <summary>
+        /// Generates response entity error with 500 status code
+        /// </summary>
+        /// <param name="errors">Errors to be provided</param>
+        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(params ErrorBase[] errors)
+        {
+            return ResponseEntityError<TEntity>(ResponseStatusCode.InternalServerError, errors);
+        }
+
+        /// <summary>
+        /// Generates response entity error without status code
+        /// </summary>
+        /// <param name="statusCode">Status code to be provided</param>
+        /// <param name="errors">Errors to be provided</param>
+        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(ResponseStatusCode statusCode, params ErrorBase[] errors)
+        {
+            return new ServiceEntityResponse<TEntity>(statusCode, errors);
+        }
+
+        /// <summary>
+        /// Generates response collection error with default 500 status code
+        /// </summary>
+        /// <param name="errors">Errors to be provided</param>
+        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(params ErrorBase[] errors)
+        {
+            return ResponseCollectionError<TEntity>(ResponseStatusCode.InternalServerError, errors);
+        }
+
+        /// <summary>
+        /// Generates response collection entity with status code
+        /// </summary>
+        /// <param name="statusCode">Status code to be set</param>
+        /// <param name="errors">Errors to be provided</param>
+        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(ResponseStatusCode statusCode, params ErrorBase[] errors)
+        {
+            return new ServiceCollectionResponse<TEntity>(statusCode, errors);
+        }
+
+        /// <summary>
+        /// Gets the entities based on request provided
+        /// </summary>
+        /// <param name="request">Request of the entity to be obtained</param>
+        public virtual async Task<ServiceCollectionResponse<TEntityDto>> GetEntitiesAsync(DbRequest request)
+        {
+            try
+            {
+                var queryRequest = new GetEntitiesQuery<TDbEntity>(DbContext, request);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseCollectionError<TEntityDto>(error);
+                }
+
+                var mappedEntities = Mapper.Map<List<TEntityDto>>(queryResult.Result);
+                return ResponseCollection(mappedEntities, queryResult.TotalCount);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return ResponseCollectionError<TEntityDto>(error);
+            }
+        }
+
+        /// <summary>
+        /// Gets the entity details
+        /// </summary>
+        /// <param name="id">Id of the entity to be obtained</param>
+        public virtual async Task<ServiceEntityResponse<TEntityDetailsDto>> GetEntityAsync(Guid id)
+        {
+            try
+            {
+                var queryRequest = new GetEntityQuery<TDbEntity>(DbContext, id);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseEntityError<TEntityDetailsDto>(error);
+                }
+
+                var mappedEntity = Mapper.Map<TDbEntity, TEntityDetailsDto>(queryResult.Result);
+                return ResponseEntity(mappedEntity);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return ResponseEntityError<TEntityDetailsDto>(error);
+            }
+        }
+
+        /// <summary>
+        /// Creates the entity based on the payload provided
+        /// </summary>
+        /// <param name="createEntity">Payload of the entity to be created</param>
+        public virtual async Task<ServiceEntityResponse<TEntityDetailsDto>> CreateEntityAsync(TCreateDto createEntity)
+        {
+            try
+            {
+                // Execute creation
+                var createPayload = Mapper.Map<TDbEntity>(createEntity);
+                var createRequest = new CreateEntityCommand<TDbEntity>(DbContext, createPayload);
+                var createResult = await createRequest.ExecuteAsync();
+                if (createResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.UserCreationError)
+                    };
+                    return ResponseEntityError<TEntityDetailsDto>(error);
+                }
+
+                var mappedEntity = Mapper.Map<TDbEntity, TEntityDetailsDto>(createResult.Result);
+                return ResponseEntity(mappedEntity);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return ResponseEntityError<TEntityDetailsDto>(error);
+            }
+        }
+
+        /// <summary>
+        /// Updates the entity based on the data provided
+        /// </summary>
+        /// <param name="id">Id of the entity to be updated</param>
+        /// <param name="updateEntity">Updated details of the entity</param>
+        public virtual async Task<ServiceEntityResponse<TEntityDetailsDto>> UpdateEntityAsync(Guid id, TUpdateDto updateEntity)
+        {
+            try
+            {
+                // Get the entity details first
+                var queryRequest = new GetEntityQuery<TDbEntity>(DbContext, id);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseEntityError<TEntityDetailsDto>(error);
+                }
+
+                // Execute update entity
+                var dbEntity = Mapper.Map(updateEntity, queryResult.Result);
+                var updateRequest = new UpdateEntityCommand<TDbEntity>(DbContext, dbEntity);
+                var updateResult = await updateRequest.ExecuteAsync();
+                if (updateResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.UserUpdateError)
+                    };
+                    return ResponseEntityError<TEntityDetailsDto>(error);
+                }
+
+                var mappedEntity = Mapper.Map<TDbEntity, TEntityDetailsDto>(queryResult.Result);
+                return ResponseEntity(mappedEntity);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return ResponseEntityError<TEntityDetailsDto>(error);
+            }
+        }
+
+        /// <summary>
+        /// Deletes the entity based on its ID Provided
+        /// </summary>
+        /// <param name="id">Id of the entity target for deletion</param>
+        public virtual async Task<ServiceEntityResponse<TEntityDetailsDto>> DeleteEntityAsync(Guid id)
+        {
+            try
+            {
+                // Get the entity details first
+                var queryRequest = new GetEntityQuery<TDbEntity>(DbContext, id);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseEntityError<TEntityDetailsDto>(error);
+                }
+
+                // Execute deletion
+                var deleteRequest = new DeleteEntityCommand<TDbEntity>(DbContext, queryResult.Result);
+                var deleteResult = await deleteRequest.ExecuteAsync();
+                if (deleteResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.UserDeletionError)
+                    };
+                    return ResponseEntityError<TEntityDetailsDto>(error);
+                }
+
+                var mappedEntity = Mapper.Map<TDbEntity, TEntityDetailsDto>(queryResult.Result);
+                return ResponseEntity(mappedEntity);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return ResponseEntityError<TEntityDetailsDto>(error);
+            }
+        }
+    }
+}

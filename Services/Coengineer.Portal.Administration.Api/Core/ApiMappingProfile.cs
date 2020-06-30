@@ -2,6 +2,7 @@
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.DataLayer;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -17,8 +18,16 @@ namespace Coengineer.Portal.Administration.Api
                .ForMember(
                     destination => destination.UserId,
                     opt => opt.MapFrom(source => source.Id))
+               .ForMember(
+                    destination => destination.Permissions,
+                    opt => opt.MapFrom(source => source.UserRoles.Select(item => item.Role.RolePermissions)))
                .ReverseMap();
             CreateMap<User, IUserContext>(MemberList.Destination).ReverseMap();
+
+            CreateMap<Role, RoleDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Role, RoleCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Role, RoleUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Permission, PermissionDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Approver, ApproverDto>(MemberList.Destination).ReverseMap();
             CreateMap<Approver, ApproverCreateDto>(MemberList.Destination).ReverseMap();

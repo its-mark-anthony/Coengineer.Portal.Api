@@ -4,110 +4,30 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiProjectService : ApiClientBase, IApiProjectService
+    public class ApiProjectService : ApiClientFactoryBase<
+        ProjectDto,
+        ProjectDetailsDto,
+        ProjectCreateDto,
+        ProjectUpdateDto>, IApiProjectService
     {
-        private readonly ILogger<ApiProjectService> _logger;
-
         public ApiProjectService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
             ILogger<ApiProjectService> logger) :
-          base(httpClient, httpClientOptions, apiConfig.ProjectUrl)
+          base(httpClient, httpClientOptions, logger, apiConfig.ProjectUrl, ApiConstants.ApiRouteProjects)
         {
-            _logger = logger;
         }
 
-        public async Task<ServiceCollectionResponse<ProjectDto>> GetProjectsAsync(DbRequest request)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString("/projects"));
-                if (!apiResponse.IsSuccessStatusCode)
-                {
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "projects"));
-                }
-                return await MapApiCollectionResponseAsync<ProjectDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<ProjectDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<ProjectDetailsDto>> GetProjectAsync(Guid id)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient().GetAsync($"/projects/{id}");
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "project", id));
-
-                return await MapApiEntityResponseAsync<ProjectDetailsDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectDetailsDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<ProjectDto>> CreateProjectAsync(ProjectCreateDto payload)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient().PostAsync($"/projects", SerializeRequestPayload(payload));
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, "projects"));
-
-                return await MapApiEntityResponseAsync<ProjectDto>(apiResponse.Content);
-            }
-            catch(Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<ProjectDto>> UpdateProjectAsync(Guid id, ProjectUpdateDto payload)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient().PutAsync($"/projects/{ id }", SerializeRequestPayload(payload));
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, "projects", id));
-
-                return await MapApiEntityResponseAsync<ProjectDto>(apiResponse.Content);
-            }
-            catch(Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<ProjectDto>> DeleteProjectAsync(Guid id)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient().DeleteAsync($"/projects/{ id }");
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, "projects", id));
-
-                return await MapApiEntityResponseAsync<ProjectDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectDto>(exception.Message);
-            }
-        }
-
+        /// <summary>
+        /// Gets tasks based on ids provided
+        /// </summary>
+        /// <param name="ids">Tasks ids to be obtained</param>
         public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksByIdsAsync(IdListDto ids)
         {
             try
@@ -120,7 +40,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                _logger.LogError(exception.Message);
+                logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<ProjectTaskDto>(exception.Message);
             }
         }

@@ -13,9 +13,9 @@ namespace Coengineer.Portal.Api.Controllers
     /// <summary>
     /// Identity controller class
     /// </summary>
-    [Route("identity")]
     [Authorize]
     [ApiController]
+    [Route(ApiConstants.ApiRouteIdentity)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.BadRequest)]
