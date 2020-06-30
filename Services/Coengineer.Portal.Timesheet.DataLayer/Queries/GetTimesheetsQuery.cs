@@ -35,13 +35,15 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 timesheets = timesheets.AsEnumerable()
                     .Select(timesheet => {
                         timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories
-                            .OrderBy(a => a.ApprovedOn);
+                            .OrderBy(a => a.ApprovedOn)
+                            .ToHashSet();
                         timesheet.TimesheetDailies = timesheet.TimesheetDailies
                             .Select(a => {
-                                a.TimesheetEntries = a.TimesheetEntries.OrderBy(b => b.TimeIn);
+                                a.TimesheetEntries = a.TimesheetEntries.OrderBy(b => b.TimeIn).ToHashSet();
                                 return a;
                             })
-                            .OrderBy(a => a.DateEntry);
+                            .OrderBy(a => a.DateEntry)
+                            .ToHashSet();
                         return timesheet;
                     })
                     .AsQueryable();
