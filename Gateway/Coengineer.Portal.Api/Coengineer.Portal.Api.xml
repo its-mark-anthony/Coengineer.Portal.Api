@@ -155,6 +155,51 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.RolesController">
+            <summary>
+            Project controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiProjectService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="logger">Data logger</param>
+            <param name="apiProjectService">API Project Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetAllAsync(System.String,System.Int32,System.Int32)">
+            <summary>
+            Gets the list of projects
+            </summary>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
+            <param name="page">Page to display. Defaults to first page if not provided.</param>
+            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetByIdAsync(System.Guid)">
+            <summary>
+            Gets the project details by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.CreateAsync(Coengineer.Portal.Models.ProjectCreateDto)">
+            <summary>
+            Creates the project
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.UpdateAsync(System.Guid,Coengineer.Portal.Models.ProjectUpdateDto)">
+            <summary>
+            Updates the project by id
+            </summary>
+            <param name="id">Id of the target entity to be updated.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.DeleteAsync(System.Guid)">
+            <summary>
+            Deletes the project by id
+            </summary>
+            <param name="id">Id of the target entity to be deleted.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimeoffsController">
             <summary>
             Timeoff controller class

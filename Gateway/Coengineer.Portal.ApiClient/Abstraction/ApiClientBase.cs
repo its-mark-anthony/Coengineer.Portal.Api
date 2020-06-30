@@ -16,11 +16,14 @@ namespace Coengineer.Portal.ApiClient
         private readonly HttpClient _apiHttpClient;
         private readonly IHttpClientOptions _httpClientOptions;
 
-        public ApiClientBase(HttpClient httpClient, IHttpClientOptions httpClientOptions, string baseUrl)
+        protected string ApiRoute { get; }
+
+        public ApiClientBase(HttpClient httpClient, IHttpClientOptions httpClientOptions,string baseUrl, string baseRoute)
         {
             _apiHttpClient = httpClient;
             _apiHttpClient.BaseAddress = new Uri(baseUrl);
             _httpClientOptions = httpClientOptions;
+            ApiRoute = baseRoute;
         }
 
         /// <summary>

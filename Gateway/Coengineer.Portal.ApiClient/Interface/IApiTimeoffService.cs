@@ -5,19 +5,13 @@ using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiTimeoffService
+    public interface IApiTimeoffService : IApiClientFactoryBase<
+        TimeoffDto,
+        TimeoffDetailsDto,
+        TimeoffCreateDto,
+        TimeoffUpdateDto>
     {
-        Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffsAsync(DbRequest request);
-
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> GetTimeoffAsync(Guid id);
-
-        Task<ServiceEntityResponse<TimeoffDto>> CreateTimeoffAsync(TimeoffCreateDto payload);
-
-        Task<ServiceEntityResponse<TimeoffDto>> UpdateTimeoffAsync(Guid id, TimeoffUpdateDto payload);
-
         Task<ServiceEntityResponse<TimeoffDto>> CancelTimeoffAsync(Guid id);
-
-        Task<ServiceEntityResponse<TimeoffDto>> DeleteTimeoffAsync(Guid id);
 
         Task<ServiceEntityResponse<ApprovalPathDto>> GetTimeoffApprovalPathAsync();
 

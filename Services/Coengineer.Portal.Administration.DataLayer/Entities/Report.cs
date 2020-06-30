@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual Module Module { get; set; }
 
-        public virtual ReportTemplate ReportTemplate { get; set; }      
+        public virtual ReportTemplate ReportTemplate { get; set; }
 
         public virtual IEnumerable<ReportColumn> ReportColumns { get; set; }
     }

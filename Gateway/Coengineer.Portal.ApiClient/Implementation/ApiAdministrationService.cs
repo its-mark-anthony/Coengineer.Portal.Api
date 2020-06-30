@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
@@ -16,7 +17,7 @@ namespace Coengineer.Portal.ApiClient
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
             ILogger<ApiAdministrationService> logger) :
-          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl)
+          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteIdentity)
         {
             _logger = logger;
         }

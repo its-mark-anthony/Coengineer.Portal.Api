@@ -1,6 +1,4 @@
-﻿using System;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Core;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -20,6 +18,10 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<Column> Columns { get; set; }
         public DbSet<ReportColumn> ReportColumns { get; set; }
         public DbSet<ReportTemplateColumn> ReportTemplateColumns { get; set; }
+        public DbSet<Role> Roles { get; set; }
+        public DbSet<Permission> Permissions { get; set; }
+        public DbSet<RolePermission> RolePermissions { get; set; }
+        public DbSet<UserRole> UserRoles { get; set; }
 
         public AdministrationDbContext(DbContextOptions<DbContextBase> options)
             : base(options)
@@ -42,6 +44,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasOne(user => user.Department)
                 .WithMany()
                 .HasForeignKey(user => user.DepartmentId);
+
+            modelBuilder.Entity<User>()
+                .HasMany(user => user.UserRoles)
+                .WithOne()
+                .HasForeignKey(user => user.UserId);
 
             modelBuilder.Entity<ApprovalPath>()
                 .HasMany(approvalPath => approvalPath.ApprovalPathItems)
@@ -123,6 +130,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithMany()
                 .HasForeignKey(userModuleApprovalPath => userModuleApprovalPath.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Role>()
+                .HasMany(role => role.RolePermissions)
+                .WithOne()
+                .HasForeignKey(role => role.RoleId);
 
             base.OnModelCreating(modelBuilder);
         }
