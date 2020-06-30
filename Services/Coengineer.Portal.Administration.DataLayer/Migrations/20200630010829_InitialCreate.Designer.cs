@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.Administration.DataLayer.Migrations
 {
     [DbContext(typeof(AdministrationDbContext))]
-    [Migration("20200618044019_InitialCreate")]
+    [Migration("20200630010829_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -295,64 +295,6 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         .HasName("pk_modules");
 
                     b.ToTable("modules");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("e2218e7d-230b-43b6-b742-55c271c7b493"),
-                            Code = 1,
-                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "Administration"
-                        },
-                        new
-                        {
-                            Id = new Guid("635fccb7-ceaa-4073-be44-fabf4f34be4b"),
-                            Code = 2,
-                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "Project"
-                        },
-                        new
-                        {
-                            Id = new Guid("13bab239-8de0-4485-80ae-81b1c3e14eb0"),
-                            Code = 3,
-                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "Timesheet"
-                        },
-                        new
-                        {
-                            Id = new Guid("e126df6f-ff3c-4487-bd75-84b9112a9cf3"),
-                            Code = 4,
-                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "Timeoff"
-                        },
-                        new
-                        {
-                            Id = new Guid("bdbfa1b0-8df7-41b4-803b-980f854bad71"),
-                            Code = 5,
-                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "User"
-                        },
-                        new
-                        {
-                            Id = new Guid("191ff355-66b4-452c-9c7e-75e4960e7b9e"),
-                            Code = 6,
-                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "Company"
-                        },
-                        new
-                        {
-                            Id = new Guid("2b1218b0-a24d-4fc4-b8d8-79d79fcdac1b"),
-                            Code = 7,
-                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "Department"
-                        },
-                        new
-                        {
-                            Id = new Guid("30ce7479-5d6f-42e9-a25b-e62d1c140a0d"),
-                            Code = 8,
-                            CreatedOn = new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            Description = "Task"
-                        });
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.Report", b =>
@@ -841,13 +783,11 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                 {
                     b.HasOne("Coengineer.Portal.Administration.DataLayer.Company", "Company")
                         .WithMany()
-                        .HasForeignKey("CompanyId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .HasForeignKey("CompanyId");
 
                     b.HasOne("Coengineer.Portal.Administration.Department", "Department")
                         .WithMany()
-                        .HasForeignKey("DepartmentId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .HasForeignKey("DepartmentId");
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.UserModuleApprovalPath", b =>

@@ -127,13 +127,13 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         column: x => x.company_id,
                         principalTable: "companies",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_users_departments_department_id",
                         column: x => x.department_id,
                         principalTable: "departments",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -358,21 +358,6 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         principalTable: "reports",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.InsertData(
-                table: "modules",
-                columns: new[] { "id", "code", "created_by", "created_on", "creator_id", "description", "updated_by", "updated_on", "updater_id" },
-                values: new object[,]
-                {
-                    { new Guid("e2218e7d-230b-43b6-b742-55c271c7b493"), 1, null, new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Administration", null, null, null },
-                    { new Guid("635fccb7-ceaa-4073-be44-fabf4f34be4b"), 2, null, new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Project", null, null, null },
-                    { new Guid("13bab239-8de0-4485-80ae-81b1c3e14eb0"), 3, null, new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Timesheet", null, null, null },
-                    { new Guid("e126df6f-ff3c-4487-bd75-84b9112a9cf3"), 4, null, new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Timeoff", null, null, null },
-                    { new Guid("bdbfa1b0-8df7-41b4-803b-980f854bad71"), 5, null, new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "User", null, null, null },
-                    { new Guid("191ff355-66b4-452c-9c7e-75e4960e7b9e"), 6, null, new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Company", null, null, null },
-                    { new Guid("2b1218b0-a24d-4fc4-b8d8-79d79fcdac1b"), 7, null, new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Department", null, null, null },
-                    { new Guid("30ce7479-5d6f-42e9-a25b-e62d1c140a0d"), 8, null, new DateTimeOffset(new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)), null, "Task", null, null, null }
                 });
 
             migrationBuilder.CreateIndex(
