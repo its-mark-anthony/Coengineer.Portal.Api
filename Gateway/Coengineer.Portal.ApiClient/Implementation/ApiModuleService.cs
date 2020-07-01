@@ -26,7 +26,8 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient().GetAsync($"/modules/{ (int)code }");
+                var apiEndPoint = $"/{ApiRoute}/{(int)code}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiEntityResponseAsync<ModuleDto>(apiResponse.Content) :
@@ -43,6 +44,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+                // TODO(jesigua): modules/all? we dont use all for endpoints. use standard endpoints.
                 var apiResponse = await ApiHttpClient().GetAsync($"/modules/all");
 
                 return apiResponse.IsSuccessStatusCode ?

@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Coengineer.Portal.Administration.Domain;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -7,6 +8,7 @@ namespace Coengineer.Portal.Administration.Api
         public static IServiceCollection ConfigureServices(this IServiceCollection services)
         {
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<IApproverService, ApproverService>();
             services.AddScoped<IApprovalPathService, ApprovalPathService>();
             services.AddScoped<IModuleService, ModuleService>();

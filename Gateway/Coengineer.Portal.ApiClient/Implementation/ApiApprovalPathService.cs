@@ -9,11 +9,11 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiApporvalPathService : ApiClientBase, IApiApprovalPathService
+    public class ApiApprovalPathService : ApiClientBase, IApiApprovalPathService
     {
         private readonly ILogger<ApiApproverService> _logger;
 
-        public ApiApporvalPathService(
+        public ApiApprovalPathService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,

@@ -8,25 +8,29 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiAdministrationService : ApiClientBase, IApiAdministrationService
+    public class ApiIdentityService : ApiClientBase, IApiIdentityService
     {
-        private readonly ILogger<ApiAdministrationService> _logger;
+        private readonly ILogger<ApiIdentityService> _logger;
 
-        public ApiAdministrationService(
+        public ApiIdentityService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
-            ILogger<ApiAdministrationService> logger) :
+            ILogger<ApiIdentityService> logger) :
           base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteIdentity)
         {
             _logger = logger;
         }
 
+        /// <summary>
+        /// Gets currently logged in user identity
+        /// </summary>
         public async Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync()
         {
             try
             {
-                var apiResponse = await ApiHttpClient().GetAsync("/identity");
+                var apiEndpoint = $"/{ApiRoute}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiEntityResponseAsync<UserIdentityDto>(apiResponse.Content) :
@@ -36,23 +40,6 @@ namespace Coengineer.Portal.ApiClient
             {
                 _logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<UserIdentityDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<UserDto>> GetUserByIdAsync(Guid id)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient().GetAsync($"/users/{ id }");
-
-                return apiResponse.IsSuccessStatusCode ?
-                    await MapApiEntityResponseAsync<UserDto>(apiResponse.Content) :
-                    MapApiErrorEntityResponse<UserDto>(apiResponse.ReasonPhrase);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<UserDto>(exception.Message);
             }
         }
     }

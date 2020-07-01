@@ -1,4 +1,5 @@
-﻿using Coengineer.Portal.Administration.DataLayer;
+﻿using System.Threading.Tasks;
+using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 
@@ -12,5 +13,6 @@ namespace Coengineer.Portal.Administration
         RoleCreateDto, 
         RoleUpdateDto>
     {
+        Task<ServiceEntityResponse<RoleDto>> GetRoleByNameAsync(string roleName);
     }
 }

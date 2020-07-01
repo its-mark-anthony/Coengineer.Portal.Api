@@ -8,8 +8,8 @@ namespace Coengineer.Portal.ApiClient
     public class ApiRoleService : ApiClientFactoryBase<
         RoleDto,
         RoleDto,
-        ReportCreateDto,
-        ReportUpdateDto>, IApiRoleService
+        RoleCreateDto,
+        RoleUpdateDto>, IApiRoleService
     {
         public ApiRoleService(
             HttpClient httpClient,
