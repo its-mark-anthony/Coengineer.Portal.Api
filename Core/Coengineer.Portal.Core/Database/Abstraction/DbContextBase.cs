@@ -87,6 +87,7 @@ namespace Coengineer.Portal.Core
             var dbEntity = (entity as IDbEntity);
             if (entityState == EntityState.Added)
             {
+                dbEntity.Id = Guid.NewGuid();
                 dbEntity.CreatorId = userContext.UserId;
                 dbEntity.CreatedBy = userContext.FullName;
                 dbEntity.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);

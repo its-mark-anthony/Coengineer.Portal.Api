@@ -45,11 +45,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithMany()
                 .HasForeignKey(user => user.DepartmentId);
 
-            modelBuilder.Entity<User>()
-                .HasMany(user => user.UserRoles)
-                .WithOne()
-                .HasForeignKey(user => user.UserId);
-
             modelBuilder.Entity<ApprovalPath>()
                 .HasMany(approvalPath => approvalPath.ApprovalPathItems)
                 .WithOne()
@@ -131,10 +126,36 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasForeignKey(userModuleApprovalPath => userModuleApprovalPath.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<Role>()
-                .HasMany(role => role.RolePermissions)
-                .WithOne()
-                .HasForeignKey(role => role.RoleId);
+            // Role <-> Permission Relationship
+            modelBuilder.Entity<RolePermission>()
+                .HasKey(rolePermission => new { rolePermission.RoleId, rolePermission.PermissionId });
+
+            modelBuilder.Entity<RolePermission>()
+                .HasOne(rolePermission => rolePermission.Role)
+                .WithMany(role => role.RolePermissions)
+                .HasForeignKey(rolePermission => rolePermission.RoleId);
+
+            modelBuilder.Entity<RolePermission>()
+                .HasOne(rolePermission => rolePermission.Permission)
+                .WithMany(permission => permission.RolePermissions)
+                .HasForeignKey(rolePermission => rolePermission.PermissionId);
+
+            // User <-> Role Relationship
+            modelBuilder.Entity<UserRole>()
+                .HasKey(userRole => new { userRole.UserId, userRole.RoleId });
+
+            modelBuilder.Entity<UserRole>()
+                .HasOne(userRole => userRole.User)
+                .WithMany(user => user.UserRoles)
+                .HasForeignKey(userRole => userRole.UserId);
+
+            modelBuilder.Entity<UserRole>()
+                .HasOne(userRole => userRole.Role)
+                .WithMany(role => role.UserRoles)
+                .HasForeignKey(userRole => userRole.RoleId);
+
+            // Seed Items
+            new RolePermissionSeeds().SeedData(modelBuilder);
 
             base.OnModelCreating(modelBuilder);
         }

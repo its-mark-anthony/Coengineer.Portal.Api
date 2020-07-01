@@ -22,93 +22,93 @@ namespace Coengineer.Portal.Api.Controllers
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.BadRequest)]
     public class RolesController : ApiControllerBase
     {
-        private readonly IApiProjectService _apiProjectService;
+        private readonly IApiRoleService _apiRoleService;
 
         /// <summary>
         /// Constructor
         /// </summary>
         /// <param name="logger">Data logger</param>
-        /// <param name="apiProjectService">API Project Service</param>
+        /// <param name="apiRoleService">API Role Service</param>
         public RolesController(
             ILogger<ProjectsController> logger,
-            IApiProjectService apiProjectService)
+            IApiRoleService apiRoleService)
             : base(logger)
         {
-            _apiProjectService = apiProjectService;
+            _apiRoleService = apiRoleService;
         }
 
         /// <summary>
-        /// Gets the list of projects
+        /// Gets the list of roles
         /// </summary>
         /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<ProjectDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<RoleDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var response = await _apiProjectService.GetEntitiesAsync(dbRequest);
+            var response = await _apiRoleService.GetEntitiesAsync(dbRequest);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Gets the project details by id
+        /// Gets the role details by id
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.NotFound)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiProjectService.GetEntityAsync(id);
+            var response = await _apiRoleService.GetEntityAsync(id);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Creates the project
+        /// Creates the role
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto payload)
+        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> CreateAsync([FromBody] RoleCreateDto payload)
         {
-            var response = await _apiProjectService.CreateEntityAsync(payload);
+            var response = await _apiRoleService.CreateEntityAsync(payload);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Updates the project by id
+        /// Updates the role by id
         /// </summary>
         /// <param name="id">Id of the target entity to be updated.</param>
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.NotFound)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto payload)
+        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] RoleUpdateDto payload)
         {
-            var response = await _apiProjectService.UpdateEntityAsync(id, payload);
+            var response = await _apiRoleService.UpdateEntityAsync(id, payload);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Deletes the project by id
+        /// Deletes the role by id
         /// </summary>
         /// <param name="id">Id of the target entity to be deleted.</param>
         [HttpDelete]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.NotFound)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiProjectService.DeleteEntityAsync(id);
+            var response = await _apiRoleService.DeleteEntityAsync(id);
             return ApiResponse(response);
         }
     }

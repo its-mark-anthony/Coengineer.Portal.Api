@@ -13,6 +13,8 @@ namespace Coengineer.Portal.Administration
         UserCreateDto, 
         UserUpdateDto>
     {
+        Task<ServiceEntityResponse<UserDetailsDto>> GetUserByEmail(string userEmail);
+
         Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync();
     }
 }

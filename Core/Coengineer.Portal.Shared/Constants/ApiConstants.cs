@@ -21,7 +21,9 @@
         #endregion
 
         #region Api Routes
-        public const string ApiRouteHome = "";
+        public const string ApiRouteHome = "home";
+
+        public const string ApiRouteUsers = "users";
 
         public const string ApiRouteProjects = "projects";
 

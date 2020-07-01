@@ -32,6 +32,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+                // TODO(jesigua): get-by-ids? any prefix on endpoints. Use get tasks using DBRequest instead.
                 var apiResponse = await ApiHttpClient().PostAsync($"/tasks/get-by-ids", SerializeRequestPayload(ids));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdsError, "tasks", ids));
