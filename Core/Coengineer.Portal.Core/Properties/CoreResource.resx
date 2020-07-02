@@ -121,22 +121,13 @@
     <value>Unable to approve entity from /{0}/{1}/approve microservice</value>
   </data>
   <data name="CreateEntityError" xml:space="preserve">
-    <value>Unable to create new record from /{0} microservice</value>
+    <value>Sorry, something went wrong. Unable to create new record.</value>
   </data>
   <data name="DatabaseIssue" xml:space="preserve">
-    <value>Database Issue</value>
+    <value>Sorry, something went wrong. Unable to process your request.</value>
   </data>
   <data name="DeleteEntityError" xml:space="preserve">
-    <value>Unable to delete existing record from /{0}/{1} microservice</value>
-  </data>
-  <data name="EntityDeleteError" xml:space="preserve">
-    <value>Saving {0} deletion error</value>
-  </data>
-  <data name="EntitySaveError" xml:space="preserve">
-    <value>Saving {0} creation error</value>
-  </data>
-  <data name="EntityUpdateError" xml:space="preserve">
-    <value>Saving {0} update error</value>
+    <value>Sorry, something went wrong. Unable to delete record with id {0}.</value>
   </data>
   <data name="PropertyNumericError" xml:space="preserve">
     <value>{0} field should be numeric.</value>
@@ -150,31 +141,34 @@
   <data name="ReopenEntityError" xml:space="preserve">
     <value>Unable to reopen record from /{0}/{1}/reopen microservice</value>
   </data>
+  <data name="RequestForbidden" xml:space="preserve">
+    <value>You are forbidden to access the requested resource.</value>
+  </data>
+  <data name="RequestUnauthorized" xml:space="preserve">
+    <value>You are unauthorized to process this request.</value>
+  </data>
   <data name="RetrieveAllError" xml:space="preserve">
-    <value>Unable to retrieve all record from /{0} microservice</value>
+    <value>Sorry, something went wrong. Unable to retrieve all records.</value>
   </data>
   <data name="RetrieveAnyError" xml:space="preserve">
-    <value>Unable to retrieve any record from /{0} microservice</value>
+    <value>Sorry, something wen wrong. Unable to retrieve {0} record.</value>
   </data>
   <data name="RetrieveByIdError" xml:space="preserve">
-    <value>Unable to retrieve record from /{0}/{1} microservice</value>
+    <value>Sorry, something went wrong. Unable to retrieve record with id {0}.</value>
   </data>
   <data name="RetrieveByIdsError" xml:space="preserve">
-    <value>Unable to retrieve any record from /{0}/get-by-ids microservice</value>
+    <value>Sorry, something went wrong. Please try again later.</value>
   </data>
   <data name="RetrieveByRangeError" xml:space="preserve">
-    <value>Unable to retrieve record from /timesheet/week-range/{0} microservice</value>
+    <value>Sorry, something went wrong. Unable to retrieve week range {0} covered.</value>
   </data>
   <data name="SaveEntityError" xml:space="preserve">
-    <value>Unable to save record from /{0}/save microservice</value>
+    <value>Sorry, something went wrong. Unable to save your request.</value>
   </data>
   <data name="SubmitEntityError" xml:space="preserve">
-    <value>Unable to submit record from /{0}/{1}/submit microservice</value>
-  </data>
-  <data name="UnauthorizedAccessError" xml:space="preserve">
-    <value>Unabled to proceed due to user being unauthorized</value>
+    <value>Sorry, something went wrong. Unable to submit your request.</value>
   </data>
   <data name="UpdateEntityError" xml:space="preserve">
-    <value>Unable to update existing record from /{0}/{1} microservice</value>
+    <value>Sorry, something went wrong. Unable to update record with id {0}.</value>
   </data>
 </root>

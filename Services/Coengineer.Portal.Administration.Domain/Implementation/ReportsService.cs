@@ -76,7 +76,7 @@ namespace Coengineer.Portal.Administration
                 {
                     var error = new ErrorBase() {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.EntityDeleteError, "report")
+                        Message = Resource.GetString(CoreResource.DeleteEntityError, "report")
                     };
                     return ResponseEntityError<ReportDto>(error);
                 }
@@ -167,7 +167,7 @@ namespace Coengineer.Portal.Administration
                 {
                     var error = new ErrorBase() {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.EntityUpdateError, "report")
+                        Message = Resource.GetString(CoreResource.UpdateEntityError, "report")
                     };
                     return ResponseEntityError<ReportDto>(error);
                 }

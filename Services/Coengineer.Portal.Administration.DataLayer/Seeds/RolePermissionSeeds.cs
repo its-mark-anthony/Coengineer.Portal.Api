@@ -137,18 +137,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 new Permission()
                 {
                     Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimesheetsManage,
-                    Name = PermissionCode.TimesheetsManage.ToString(),
-                    Description = "Manage Other Timesheets",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
                     Code = PermissionCode.TimeOffEdit,
                     Name = PermissionCode.TimeOffEdit.ToString(),
-                    Description = "Edit Timeoff",
+                    Description = "Can Edit Timeoff",
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 },
                 new Permission()
@@ -156,7 +147,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Id = Guid.NewGuid(),
                     Code = PermissionCode.TimeOffView,
                     Name = PermissionCode.TimeOffView.ToString(),
-                    Description = "View Timeoff",
+                    Description = "Can View Timeoff",
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 },
                 new Permission()
@@ -164,57 +155,82 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Id = Guid.NewGuid(),
                     Code = PermissionCode.TimeOffManage,
                     Name = PermissionCode.TimeOffManage.ToString(),
-                    Description = "Manage Timeoff",
+                    Description = "Can Manage Timeoff",
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 },
 
                 new Permission()
                 {
                     Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimesheetEntryEdit,
-                    Name = PermissionCode.TimesheetEntryEdit.ToString(),
-                    Description = "Edit Entry",
+                    Code = PermissionCode.TimesheetEdit,
+                    Name = PermissionCode.TimesheetEdit.ToString(),
+                    Description = "Can Edit Timesheet",
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 },
                 new Permission()
                 {
                     Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimesheetEntryView,
-                    Name = PermissionCode.TimesheetEntryView.ToString(),
-                    Description = "View Entry",
+                    Code = PermissionCode.TimesheetView,
+                    Name = PermissionCode.TimesheetView.ToString(),
+                    Description = "Can View Timesheet",
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 },
                 new Permission()
                 {
                     Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimesheetEntryManage,
-                    Name = PermissionCode.TimesheetEntryManage.ToString(),
-                    Description = "Manage Entry",
+                    Code = PermissionCode.TimesheetManage,
+                    Name = PermissionCode.TimesheetManage.ToString(),
+                    Description = "Can Manage Timesheet",
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 },
 
                 new Permission()
                 {
                     Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimesheetReportsEdit,
-                    Name = PermissionCode.TimesheetReportsEdit.ToString(),
-                    Description = "Edit Reports",
+                    Code = PermissionCode.ProjectEdit,
+                    Name = PermissionCode.ProjectEdit.ToString(),
+                    Description = "Can Edit Project",
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 },
                 new Permission()
                 {
                     Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimesheetReportsView,
-                    Name = PermissionCode.TimesheetReportsView.ToString(),
-                    Description = "View Reports",
+                    Code = PermissionCode.ProjectView,
+                    Name = PermissionCode.ProjectView.ToString(),
+                    Description = "Can View Project",
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 },
                 new Permission()
                 {
                     Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimesheetReportsManage,
-                    Name = PermissionCode.TimesheetReportsManage.ToString(),
-                    Description = "Manage Reports",
+                    Code = PermissionCode.ProjectManage,
+                    Name = PermissionCode.ProjectManage.ToString(),
+                    Description = "Can Manage Project",
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+                },
+
+                new Permission()
+                {
+                    Id = Guid.NewGuid(),
+                    Code = PermissionCode.ReportEdit,
+                    Name = PermissionCode.ReportEdit.ToString(),
+                    Description = "Can Edit Reports",
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+                },
+                new Permission()
+                {
+                    Id = Guid.NewGuid(),
+                    Code = PermissionCode.ReportView,
+                    Name = PermissionCode.ReportView.ToString(),
+                    Description = "Can View Reports",
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+                },
+                new Permission()
+                {
+                    Id = Guid.NewGuid(),
+                    Code = PermissionCode.ReportManage,
+                    Name = PermissionCode.ReportManage.ToString(),
+                    Description = "Can Manage Reports",
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 }
             };
@@ -243,10 +259,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                     GetRoleByName(RolePermissionConstants.RoleInternalUser).Id,
                     new List<Permission> ()
                     {
-                        GetPermissionByCode(PermissionCode.TimesheetEntryView),
-                        GetPermissionByCode(PermissionCode.TimesheetEntryEdit),
-                        GetPermissionByCode(PermissionCode.TimesheetReportsView),
-                        GetPermissionByCode(PermissionCode.TimesheetReportsEdit),
+                        GetPermissionByCode(PermissionCode.TimesheetView),
+                        GetPermissionByCode(PermissionCode.TimesheetEdit),
+                        GetPermissionByCode(PermissionCode.ProjectView),
+                        GetPermissionByCode(PermissionCode.ProjectEdit),
+                        GetPermissionByCode(PermissionCode.ReportView),
+                        GetPermissionByCode(PermissionCode.ReportEdit),
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit)
                     }
@@ -257,12 +275,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                     GetRoleByName(RolePermissionConstants.RoleTimesheetAdministrator).Id,
                     new List<Permission> ()
                     {
-                        GetPermissionByCode(PermissionCode.TimesheetEntryView),
-                        GetPermissionByCode(PermissionCode.TimesheetEntryEdit),
-                        GetPermissionByCode(PermissionCode.TimesheetEntryManage),
-                        GetPermissionByCode(PermissionCode.TimesheetReportsView),
-                        GetPermissionByCode(PermissionCode.TimesheetReportsEdit),
-                        GetPermissionByCode(PermissionCode.TimesheetReportsManage),
+                        GetPermissionByCode(PermissionCode.TimesheetView),
+                        GetPermissionByCode(PermissionCode.TimesheetEdit),
+                        GetPermissionByCode(PermissionCode.TimesheetManage),
+                        GetPermissionByCode(PermissionCode.ProjectView),
+                        GetPermissionByCode(PermissionCode.ProjectEdit),
+                        GetPermissionByCode(PermissionCode.ReportView),
+                        GetPermissionByCode(PermissionCode.ReportEdit),
+                        GetPermissionByCode(PermissionCode.ReportManage),
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
                         GetPermissionByCode(PermissionCode.TimeOffManage)
@@ -272,10 +292,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                     GetRoleByName(RolePermissionConstants.RoleTimesheetUser).Id,
                     new List<Permission> ()
                     {
-                        GetPermissionByCode(PermissionCode.TimesheetEntryView),
-                        GetPermissionByCode(PermissionCode.TimesheetEntryEdit),
-                        GetPermissionByCode(PermissionCode.TimesheetReportsView),
-                        GetPermissionByCode(PermissionCode.TimesheetReportsEdit),
+                        GetPermissionByCode(PermissionCode.TimesheetView),
+                        GetPermissionByCode(PermissionCode.TimesheetEdit),
+                        GetPermissionByCode(PermissionCode.ProjectView),
+                        GetPermissionByCode(PermissionCode.ProjectEdit),
+                        GetPermissionByCode(PermissionCode.ReportView),
+                        GetPermissionByCode(PermissionCode.ReportEdit),
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit)
                     }
@@ -284,12 +306,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                     GetRoleByName(RolePermissionConstants.RoleTimesheetApprover).Id,
                     new List<Permission> ()
                     {
-                        GetPermissionByCode(PermissionCode.TimesheetEntryView),
-                        GetPermissionByCode(PermissionCode.TimesheetEntryEdit),
-                        GetPermissionByCode(PermissionCode.TimesheetEntryManage),
-                        GetPermissionByCode(PermissionCode.TimesheetReportsView),
-                        GetPermissionByCode(PermissionCode.TimesheetReportsEdit),
-                        GetPermissionByCode(PermissionCode.TimesheetReportsManage),
+                        GetPermissionByCode(PermissionCode.TimesheetView),
+                        GetPermissionByCode(PermissionCode.TimesheetEdit),
+                        GetPermissionByCode(PermissionCode.TimesheetManage),
+                        GetPermissionByCode(PermissionCode.ProjectView),
+                        GetPermissionByCode(PermissionCode.ProjectEdit),
+                        GetPermissionByCode(PermissionCode.ProjectManage),
+                        GetPermissionByCode(PermissionCode.ReportView),
+                        GetPermissionByCode(PermissionCode.ReportEdit),
+                        GetPermissionByCode(PermissionCode.ReportManage),
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
                         GetPermissionByCode(PermissionCode.TimeOffManage)

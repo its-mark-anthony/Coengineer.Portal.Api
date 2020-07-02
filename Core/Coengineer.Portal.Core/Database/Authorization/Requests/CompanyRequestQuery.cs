@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using Coengineer.Portal.Shared;
 
@@ -16,7 +17,7 @@ namespace Coengineer.Portal.Core
         {
             if (!ValidateRequestInfo(requestInfo)) return requestInfo;
 
-            var isCompanyAuthorize = HasCompanyAuthorization(typeof(TEntity));
+            var isCompanyAuthorize = HasAuthorization();
             if (isCompanyAuthorize)
             {
                 // Filter company item
@@ -38,7 +39,7 @@ namespace Coengineer.Portal.Core
         {
             if (!ValidateRequestInfo(requestInfo)) return requestInfo;
 
-            var isCompanyAuthorize = HasCompanyAuthorization(typeof(TEntity));
+            var isCompanyAuthorize = HasAuthorization();
             if (isCompanyAuthorize)
             {
                 // Populate the expression objects to be queried
@@ -68,8 +69,9 @@ namespace Coengineer.Portal.Core
             return ProcessSuccessorCollectionRequest(requestInfo);
         }
 
-        private bool HasCompanyAuthorization(Type entityType)
+        public override bool HasAuthorization(Type queryType = null)
         {
+            var entityType = typeof(TEntity);
             if (Equals(entityType, null)) return false;
 
             var authorizeCompany = entityType.GetInterface(nameof(IDbEntityAuthorizeCompany));

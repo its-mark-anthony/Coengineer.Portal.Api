@@ -185,7 +185,7 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems
                     .FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
                 if (approvalPathItem == null)
-                    throw new Exception(Resource.GetString(CoreResource.UnauthorizedAccessError));
+                    throw new Exception(Resource.GetString(CoreResource.RequestUnauthorized));
 
                 var statusUpdateDetailed = new TimeoffApproveDto()
                 {
@@ -237,7 +237,7 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems
                     .FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
                 if (approvalPathItem == null)
-                    throw new Exception(Resource.GetString(CoreResource.UnauthorizedAccessError));
+                    throw new Exception(Resource.GetString(CoreResource.RequestUnauthorized));
 
                 var statusUpdateDetailed = new TimeoffRejectDto()
                 {

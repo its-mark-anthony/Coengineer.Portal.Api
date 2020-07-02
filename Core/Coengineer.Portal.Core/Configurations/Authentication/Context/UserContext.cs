@@ -1,6 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Security.Claims;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore.Internal;
 
 namespace Coengineer.Portal.Core
 {
@@ -17,6 +21,8 @@ namespace Coengineer.Portal.Core
         public string Email { get; set; }
 
         public string MobilePhone { get; set; }
+
+        public IEnumerable<PermissionDto> Permissions { get; set; }
 
         public string TimeZone { get; set; }
 
@@ -43,12 +49,21 @@ namespace Coengineer.Portal.Core
         /// Updates the user by indetity claims
         /// </summary>
         /// <param name="claimsIdentity">Claims Identity</param>
-        public void UpdateUserByIdentity(ClaimsIdentity claimsIdentity)
+        public void UpdateUserByClaims(ClaimsIdentity claimsIdentity)
         {
             FirstName = GetClaimValue(claimsIdentity, ApiConstants.ClaimGivenName);
             LastName = GetClaimValue(claimsIdentity, ApiConstants.ClaimSurname);
             Email = GetClaimValue(claimsIdentity, ApiConstants.ClaimEmail);
             MobilePhone = GetClaimValue(claimsIdentity, ApiConstants.ClaimMobilePhone);
+        }
+
+        /// <summary>
+        /// Updates user permissions
+        /// </summary>
+        /// <param name="permissions">Permissions to be set</param>
+        public void UpdatePermissions(IEnumerable<PermissionDto> permissions)
+        {
+            Permissions = permissions;
         }
 
         /// <summary>
@@ -67,6 +82,21 @@ namespace Coengineer.Portal.Core
         public void UpdateCompanyId(Guid companyId)
         {
             CompanyId = companyId;
+        }
+
+        /// <summary>
+        /// Returns true when the user has the requiredpermissions
+        /// </summary>
+        /// <param name="requiredPermissions">Required permissions to be checked</param>
+        public bool HasPermission(params PermissionCode[] requiredPermissions)
+        {
+            var hasPermissions = !Equals(Permissions, null) && Permissions.Any();
+            if (hasPermissions)
+            {
+                return Permissions.Select(item => item.Code)
+                    .Intersect(requiredPermissions).Any();
+            }
+            return false;
         }
 
         /// <summary>

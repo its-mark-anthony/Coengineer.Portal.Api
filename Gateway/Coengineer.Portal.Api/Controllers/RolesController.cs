@@ -45,6 +45,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [ProducesResponseType(typeof(ServiceCollectionResponse<RoleDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.RoleView)]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
@@ -63,6 +64,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}")]
         [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.RoleView)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiRoleService.GetEntityAsync(id);
@@ -76,6 +78,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.RoleEdit)]
         public async Task<IActionResult> CreateAsync([FromBody] RoleCreateDto payload)
         {
             var response = await _apiRoleService.CreateEntityAsync(payload);
@@ -92,6 +95,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.NotFound)]
         [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.RoleEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] RoleUpdateDto payload)
         {
             var response = await _apiRoleService.UpdateEntityAsync(id, payload);
@@ -106,6 +110,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}")]
         [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.RoleEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             var response = await _apiRoleService.DeleteEntityAsync(id);

@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Administration
                 {
                     var error = new ErrorBase() {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.EntityDeleteError, "report-column")
+                        Message = Resource.GetString(CoreResource.DeleteEntityError, "report-column")
                     };
                     return ResponseEntityError<ReportColumnDto>(error);
                 }

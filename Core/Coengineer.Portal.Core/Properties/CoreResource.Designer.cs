@@ -70,7 +70,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to create new record from /{0} microservice.
+        ///   Looks up a localized string similar to Sorry, something went wrong. Unable to create new record..
         /// </summary>
         public static string CreateEntityError {
             get {
@@ -79,7 +79,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Database Issue.
+        ///   Looks up a localized string similar to Sorry, something went wrong. Unable to process your request..
         /// </summary>
         public static string DatabaseIssue {
             get {
@@ -88,38 +88,11 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to delete existing record from /{0}/{1} microservice.
+        ///   Looks up a localized string similar to Sorry, something went wrong. Unable to delete record with id {0}..
         /// </summary>
         public static string DeleteEntityError {
             get {
                 return ResourceManager.GetString("DeleteEntityError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving {0} deletion error.
-        /// </summary>
-        public static string EntityDeleteError {
-            get {
-                return ResourceManager.GetString("EntityDeleteError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving {0} creation error.
-        /// </summary>
-        public static string EntitySaveError {
-            get {
-                return ResourceManager.GetString("EntitySaveError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Saving {0} update error.
-        /// </summary>
-        public static string EntityUpdateError {
-            get {
-                return ResourceManager.GetString("EntityUpdateError", resourceCulture);
             }
         }
         
@@ -160,7 +133,25 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to retrieve all record from /{0} microservice.
+        ///   Looks up a localized string similar to You are forbidden to access the requested resource..
+        /// </summary>
+        public static string RequestForbidden {
+            get {
+                return ResourceManager.GetString("RequestForbidden", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are unauthorized to process this request..
+        /// </summary>
+        public static string RequestUnauthorized {
+            get {
+                return ResourceManager.GetString("RequestUnauthorized", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sorry, something went wrong. Unable to retrieve all records..
         /// </summary>
         public static string RetrieveAllError {
             get {
@@ -169,7 +160,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to retrieve any record from /{0} microservice.
+        ///   Looks up a localized string similar to Sorry, something wen wrong. Unable to retrieve {0} record..
         /// </summary>
         public static string RetrieveAnyError {
             get {
@@ -178,7 +169,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to retrieve record from /{0}/{1} microservice.
+        ///   Looks up a localized string similar to Sorry, something went wrong. Unable to retrieve record with id {0}..
         /// </summary>
         public static string RetrieveByIdError {
             get {
@@ -187,7 +178,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to retrieve any record from /{0}/get-by-ids microservice.
+        ///   Looks up a localized string similar to Sorry, something went wrong. Please try again later..
         /// </summary>
         public static string RetrieveByIdsError {
             get {
@@ -196,7 +187,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to retrieve record from /timesheet/week-range/{0} microservice.
+        ///   Looks up a localized string similar to Sorry, something went wrong. Unable to retrieve week range {0} covered..
         /// </summary>
         public static string RetrieveByRangeError {
             get {
@@ -205,7 +196,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to save record from /{0}/save microservice.
+        ///   Looks up a localized string similar to Sorry, something went wrong. Unable to save your request..
         /// </summary>
         public static string SaveEntityError {
             get {
@@ -214,7 +205,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unable to submit record from /{0}/{1}/submit microservice.
+        ///   Looks up a localized string similar to Sorry, something went wrong. Unable to submit your request..
         /// </summary>
         public static string SubmitEntityError {
             get {
@@ -223,16 +214,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unabled to proceed due to user being unauthorized.
-        /// </summary>
-        public static string UnauthorizedAccessError {
-            get {
-                return ResourceManager.GetString("UnauthorizedAccessError", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Unable to update existing record from /{0}/{1} microservice.
+        ///   Looks up a localized string similar to Sorry, something went wrong. Unable to update record with id {0}..
         /// </summary>
         public static string UpdateEntityError {
             get {
