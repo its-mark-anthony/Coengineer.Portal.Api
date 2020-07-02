@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var deletedEntity = _context.ReportColumns.Remove(_payload);
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
-                return DbResult<ReportColumn>.Error(Resource.GetString(CoreResource.EntityDeleteError, "report-column"));
+                return DbResult<ReportColumn>.Error(Resource.GetString(CoreResource.DeleteEntityError, "report-column"));
 
             return DbResult<ReportColumn>.Success(deletedEntity.Entity, 1);
         }

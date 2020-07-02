@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
+    [BypassSecurityChain]
     public class GetTimesheetsForPathApprovalQuery : DbQueryCollectionBase<Timesheet>
     {
         private readonly ApprovalPathSummaryListDto _summaries;

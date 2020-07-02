@@ -119,7 +119,7 @@ namespace Coengineer.Portal.Core
                     var error = new ErrorBase()
                     {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                        Message = Resource.GetString(CoreResource.RetrieveAllError)
                     };
                     return ResponseCollectionError<TEntityDto>(error);
                 }
@@ -153,7 +153,7 @@ namespace Coengineer.Portal.Core
                     var error = new ErrorBase()
                     {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                        Message = Resource.GetString(CoreResource.RetrieveByIdError, id)
                     };
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }
@@ -189,7 +189,7 @@ namespace Coengineer.Portal.Core
                     var error = new ErrorBase()
                     {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(AdministrationResource.UserCreationError)
+                        Message = Resource.GetString(CoreResource.CreateEntityError)
                     };
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }
@@ -225,7 +225,7 @@ namespace Coengineer.Portal.Core
                     var error = new ErrorBase()
                     {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                        Message = Resource.GetString(CoreResource.UpdateEntityError, id)
                     };
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }
@@ -274,7 +274,7 @@ namespace Coengineer.Portal.Core
                     var error = new ErrorBase()
                     {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                        Message = Resource.GetString(CoreResource.RetrieveByIdError, id)
                     };
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }
@@ -287,7 +287,7 @@ namespace Coengineer.Portal.Core
                     var error = new ErrorBase()
                     {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(AdministrationResource.UserDeletionError)
+                        Message = Resource.GetString(CoreResource.DeleteEntityError, id)
                     };
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }

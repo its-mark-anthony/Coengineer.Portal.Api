@@ -102,7 +102,7 @@ namespace Coengineer.Portal.ApiClient
                 ValidateProperties(payload);
                 var apiResponse = await ApiHttpClient().PostAsync($"/timesheets/save", SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.SaveEntityError, "timesheets"));
+                    throw new Exception(Resource.GetString(CoreResource.SaveEntityError));
 
                 return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
             }
@@ -125,7 +125,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient().PostAsync($"/timesheets/{ id }/submit", null);
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.SubmitEntityError, "timesheets", id));
+                    throw new Exception(Resource.GetString(CoreResource.SubmitEntityError));
 
                 return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
             }
@@ -306,7 +306,7 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems
                     .FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
                 if (approvalPathItem == null)
-                    throw new Exception(Resource.GetString(CoreResource.UnauthorizedAccessError));
+                    throw new Exception(Resource.GetString(CoreResource.RequestUnauthorized));
 
                 var statusUpdateDetailed = new TimesheetApproveDto()
                 {
@@ -353,7 +353,7 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems
                     .FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
                 if (approvalPathItem == null)
-                    throw new Exception(Resource.GetString(CoreResource.UnauthorizedAccessError));
+                    throw new Exception(Resource.GetString(CoreResource.RequestUnauthorized));
 
                 var statusUpdateDetailed = new TimesheetRejectDto()
                 {

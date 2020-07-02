@@ -57,6 +57,7 @@ namespace Coengineer.Portal.ApiClient
             var userContext = UserContext.GetInstance();
             userContext.UpdateUserId(userIdentity.UserId);
             userContext.UpdateCompanyId(userIdentity.CompanyId);
+            userContext.UpdatePermissions(userIdentity.Permissions);
         }
     }
 }

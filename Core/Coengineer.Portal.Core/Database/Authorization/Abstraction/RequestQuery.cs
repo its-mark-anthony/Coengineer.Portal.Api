@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 
 namespace Coengineer.Portal.Core
 {
@@ -14,6 +15,8 @@ namespace Coengineer.Portal.Core
         public abstract RequestQueryInfo<TEntity> ProcessEntityRequest(RequestQueryInfo<TEntity> query);
 
         public abstract RequestQueryInfo<IQueryable<TEntity>> ProcessCollectionRequest(RequestQueryInfo<IQueryable<TEntity>> queryEntities);
+
+        public abstract bool HasAuthorization(Type queryType = null);
 
         /// <summary>
         /// Process successor entity request

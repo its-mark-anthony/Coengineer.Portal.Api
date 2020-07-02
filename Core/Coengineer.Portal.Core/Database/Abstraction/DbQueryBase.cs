@@ -13,12 +13,9 @@ namespace Coengineer.Portal.Core
             {
                 var resultQuery = await PerformQueryAsync();
 
-                //TODO: Revert this back when admin role is done
-                //var chainQueryResult = RequestQueryChain<TEntity>.CreateInstance()
-                //    .ProcessRequestQuery(new RequestQueryInfo<TEntity>(resultQuery, 1));
-                //return DbResult<TEntity>.Success(chainQueryResult.Data, chainQueryResult.TotalCount);
-                return DbResult<TEntity>.Success(resultQuery, resultQuery == null ? 0 : 1);
-                //TODO: END
+                var chainQueryResult = RequestQueryChain<TEntity>.CreateInstance()
+                    .ProcessRequestQuery(new RequestQueryInfo<TEntity>(GetType(), resultQuery, 1));
+                return DbResult<TEntity>.Success(chainQueryResult.Data, chainQueryResult.TotalCount);
             }
             catch (DatabaseAccessException exception)
             {
