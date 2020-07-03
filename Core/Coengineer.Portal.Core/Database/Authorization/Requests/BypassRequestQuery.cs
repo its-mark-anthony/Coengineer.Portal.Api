@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Core
             if (!ValidateRequestInfo(requestInfo)) return requestInfo;
 
             // Skip security when the query has bypass security attribute
-            var hasBypassSecurity = HasAuthorization();
+            var hasBypassSecurity = HasAuthorization(requestInfo.QueryType);
             if (hasBypassSecurity) return requestInfo;
 
             // Process parent chain request
@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Core
             if (!ValidateRequestInfo(requestInfo)) return requestInfo;
 
             // Skip security when the query has bypass security attribute
-            var hasBypassSecurity = HasAuthorization();
+            var hasBypassSecurity = HasAuthorization(requestInfo.QueryType);
             if (hasBypassSecurity) return requestInfo;
 
             // Process parent chain request

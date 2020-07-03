@@ -61,7 +61,6 @@ namespace Coengineer.Portal.Core
                     .GetExpressionOperator(ExpressionConstants.EqualsOperator, expressionRawObjects)
                     .BuildExpression();
                 requestInfo.Data = requestInfo.Data.Where(equalExpression);
-                return requestInfo;
             }
 
             // Process parent chain request
