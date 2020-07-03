@@ -104,6 +104,16 @@ namespace Coengineer.Portal.Administration
 
                 // Create UserRole Permission Relationship
                 var queryRole = await _roleService.GetRoleByNameAsync(RolePermissionConstants.RoleInternalUser);
+                if (!queryRole.IsSuccessful || Equals(queryRole.Data, null))
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseEntityError<UserIdentityDto>(error);
+                }
+
                 var userRole = new UserRole()
                 {
                     UserId = createResult.Result.Id,

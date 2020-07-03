@@ -46,7 +46,9 @@ namespace Coengineer.Portal.Core
                 var userContext = UserContext.GetInstance();
                 var expressionRawObjects = new List<KeyValuePair<string, object>>
                 {
-                    KeyValuePair.Create<string, object>(nameof(userContext.CompanyId), userContext.CompanyId)
+                    KeyValuePair.Create<string, object>(
+                        nameof(userContext.CompanyId), 
+                        userContext.CompanyId ?? Guid.Empty)
                 };
 
                 // Query items to be removed from the query
@@ -62,7 +64,6 @@ namespace Coengineer.Portal.Core
                     .GetExpressionOperator(ExpressionConstants.EqualsOperator, expressionRawObjects)
                     .BuildExpression();
                 requestInfo.Data = requestInfo.Data.Where(equalExpression);
-                return requestInfo;
             }
 
             // Process parent chain request

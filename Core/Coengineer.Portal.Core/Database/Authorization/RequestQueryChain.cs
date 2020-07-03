@@ -8,7 +8,8 @@ namespace Coengineer.Portal.Core
 
         public RequestQueryChain()
         {
-            _mainRequestQueryChain = new UserRequestQuery<TEntity>(new CompanyRequestQuery<TEntity>(null));
+            _mainRequestQueryChain = new BypassRequestQuery<TEntity>(
+                new UserRequestQuery<TEntity>(new CompanyRequestQuery<TEntity>(null)));
         }
 
         public static RequestQueryChain<TEntity> CreateInstance() => new RequestQueryChain<TEntity>();
