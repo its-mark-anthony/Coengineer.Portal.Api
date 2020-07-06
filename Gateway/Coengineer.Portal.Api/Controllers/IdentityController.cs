@@ -13,15 +13,15 @@ namespace Coengineer.Portal.Api.Controllers
     /// <summary>
     /// Identity controller class
     /// </summary>
-    [Route("identity")]
     [Authorize]
     [ApiController]
+    [Route(ApiConstants.ApiRouteIdentity)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.BadRequest)]
     public class IdentityController : ApiControllerBase
     {
-        private readonly IApiAdministrationService _apiAdministrationService;
+        private readonly IApiIdentityService _apiAdministrationService;
 
         /// <summary>
         /// Constructor
@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="apiAdministrationService">API Administration Service</param>
         public IdentityController(
             ILogger<IdentityController> logger,
-            IApiAdministrationService apiAdministrationService)
+            IApiIdentityService apiAdministrationService)
             : base(logger)
         {
             _apiAdministrationService = apiAdministrationService;

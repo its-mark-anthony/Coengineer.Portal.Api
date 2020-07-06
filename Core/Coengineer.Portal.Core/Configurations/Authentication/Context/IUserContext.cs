@@ -1,5 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Security.Claims;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
@@ -21,7 +24,13 @@ namespace Coengineer.Portal.Core
 
         string FullName { get; }
 
-        void UpdateUserByIdentity(ClaimsIdentity claimsIdentity);
+        IEnumerable<PermissionDto> Permissions { get; }
+
+        bool HasPermission(params PermissionCode[] requiredPermissions);
+
+        void UpdateUserByClaims(ClaimsIdentity claimsIdentity);
+
+        void UpdatePermissions(IEnumerable<PermissionDto> permissions);
 
         void UpdateUserId(Guid userId);
 

@@ -10,12 +10,12 @@ namespace Coengineer.Portal.ApiClient
     {
         private readonly RequestDelegate _next;
         private readonly IHttpClientOptions _httpClientOptions;
-        private readonly IApiAdministrationService _apiAdministrationService;
+        private readonly IApiIdentityService _apiAdministrationService;
 
         public ApiClientMiddleware(
             RequestDelegate next, 
             IHttpClientOptions httpClientOptions,
-            IApiAdministrationService apiAdministrationService)
+            IApiIdentityService apiAdministrationService)
         {
             _next = next;
             _httpClientOptions = httpClientOptions;
@@ -57,6 +57,7 @@ namespace Coengineer.Portal.ApiClient
             var userContext = UserContext.GetInstance();
             userContext.UpdateUserId(userIdentity.UserId);
             userContext.UpdateCompanyId(userIdentity.CompanyId);
+            userContext.UpdatePermissions(userIdentity.Permissions);
         }
     }
 }

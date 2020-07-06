@@ -17,6 +17,7 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiProjectService _projectService;
         private readonly IApiModuleService _apiModuleService;
         private readonly IApiApproverService _apiApproverService;
+        private readonly IApiApprovalPathService _apiApprovalPathService;
         private readonly IApiTimeoffService _apiTimeoffService;
 
         public ApiTimesheetService(
@@ -27,13 +28,15 @@ namespace Coengineer.Portal.ApiClient
             IApiProjectService projectService,
             IApiModuleService apiModuleService,
             IApiApproverService apiApproverService,
+            IApiApprovalPathService apiApprovalPathService,
             IApiTimeoffService apiTimeoffService) :
-          base(httpClient, httpClientOptions, apiConfig.TimesheetUrl)
+          base(httpClient, httpClientOptions, apiConfig.TimesheetUrl, ApiConstants.ApiRouteTimesheets)
         {
             _logger = logger;
             _projectService = projectService;
             _apiModuleService = apiModuleService;
             _apiApproverService = apiApproverService;
+            _apiApprovalPathService = apiApprovalPathService;
             _apiTimeoffService = apiTimeoffService;
         }
 
@@ -99,7 +102,7 @@ namespace Coengineer.Portal.ApiClient
                 ValidateProperties(payload);
                 var apiResponse = await ApiHttpClient().PostAsync($"/timesheets/save", SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.SaveEntityError, "timesheets"));
+                    throw new Exception(Resource.GetString(CoreResource.SaveEntityError));
 
                 return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
             }
@@ -122,7 +125,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient().PostAsync($"/timesheets/{ id }/submit", null);
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.SubmitEntityError, "timesheets", id));
+                    throw new Exception(Resource.GetString(CoreResource.SubmitEntityError));
 
                 return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
             }
@@ -186,7 +189,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timesheet));
                 
                 var userId = UserContext.GetInstance().UserId;
-                var approversResponse = await _apiApproverService.GetApprovalPathAsync(userId, moduleResponse.Data.Id);
+                var approversResponse = await _apiApprovalPathService.GetApprovalPathAsync(userId, moduleResponse.Data.Id);
                 if (!approversResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
                         $"approvers/user={ userId }&moduleId={ moduleResponse.Data.Id }"));
@@ -294,7 +297,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
 
                 var timesheet = await MapApiEntityResponseAsync<TimesheetDetailsDto>(timesheetByIdResponse.Content);
-                var approvalPathResponse = await _apiApproverService.GetApprovalPathAsync(timesheet.Data.UserId, moduleResponse.Data.Id);
+                var approvalPathResponse = await _apiApprovalPathService.GetApprovalPathAsync(timesheet.Data.UserId, moduleResponse.Data.Id);
                 if (!approvalPathResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
                         $"approvers/user={ timesheet.Data.UserId }&moduleId={ moduleResponse.Data.Id }"));
@@ -302,8 +305,7 @@ namespace Coengineer.Portal.ApiClient
                 var currentUserId = UserContext.GetInstance().UserId;
                 var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems
                     .FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
-                if (approvalPathItem == null)
-                    throw new Exception(Resource.GetString(CoreResource.UnauthorizedAccessError));
+                if (approvalPathItem == null) throw new Exception(Resource.GetString(CoreResource.RequestUnauthorized));
 
                 var statusUpdateDetailed = new TimesheetApproveDto()
                 {
@@ -341,7 +343,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
 
                 var timesheet = await MapApiEntityResponseAsync<TimesheetDetailsDto>(timesheetByIdResponse.Content);
-                var approvalPathResponse = await _apiApproverService.GetApprovalPathAsync(timesheet.Data.UserId, moduleResponse.Data.Id);
+                var approvalPathResponse = await _apiApprovalPathService.GetApprovalPathAsync(timesheet.Data.UserId, moduleResponse.Data.Id);
                 if (!approvalPathResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
                         $"approvers/user={ timesheet.Data.UserId }&moduleId={ moduleResponse.Data.Id }"));
@@ -349,8 +351,7 @@ namespace Coengineer.Portal.ApiClient
                 var currentUserId = UserContext.GetInstance().UserId;
                 var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems
                     .FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
-                if (approvalPathItem == null)
-                    throw new Exception(Resource.GetString(CoreResource.UnauthorizedAccessError));
+                if (approvalPathItem == null) throw new Exception(Resource.GetString(CoreResource.RequestUnauthorized));
 
                 var statusUpdateDetailed = new TimesheetRejectDto()
                 {

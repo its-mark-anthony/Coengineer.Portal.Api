@@ -53,7 +53,7 @@
             Identity controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.IdentityController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.IdentityController},Coengineer.Portal.ApiClient.IApiAdministrationService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.IdentityController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.IdentityController},Coengineer.Portal.ApiClient.IApiIdentityService)">
             <summary>
             Constructor
             </summary>
@@ -155,6 +155,51 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.RolesController">
+            <summary>
+            Project controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiRoleService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="logger">Data logger</param>
+            <param name="apiRoleService">API Role Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetAllAsync(System.String,System.Int32,System.Int32)">
+            <summary>
+            Gets the list of roles
+            </summary>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
+            <param name="page">Page to display. Defaults to first page if not provided.</param>
+            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetByIdAsync(System.Guid)">
+            <summary>
+            Gets the role details by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.CreateAsync(Coengineer.Portal.Models.RoleCreateDto)">
+            <summary>
+            Creates the role
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.UpdateAsync(System.Guid,Coengineer.Portal.Models.RoleUpdateDto)">
+            <summary>
+            Updates the role by id
+            </summary>
+            <param name="id">Id of the target entity to be updated.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.DeleteAsync(System.Guid)">
+            <summary>
+            Deletes the role by id
+            </summary>
+            <param name="id">Id of the target entity to be deleted.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimeoffsController">
             <summary>
             Timeoff controller class
@@ -211,6 +256,13 @@
             Retrieves the Approval Path for the currently logged user
             </summary>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalQueueSummaryAsync(System.Int32,System.Int32)">
+            <summary>
+            Gets approval queue summary on my pending
+            </summary>
+            <param name="page">Page to display. Defaults to first page if not provided.</param>
+            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalQueueAsync(System.String,System.Int32,System.Int32)">
             <summary>
             Retrieves all the Timeoffs for Approval by the currently logged approver
@@ -223,6 +275,13 @@
             </summary>
             <param name="id">Entity Id to approve</param>
             <param name="approveInfo">Status update information</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.RejectAsync(System.Guid,Coengineer.Portal.Models.TimeoffStatusUpdate)">
+            <summary>
+            Rejects the timeoff
+            </summary>
+            <param name="id">Id of the timeoff to be rejected</param>
+            <param name="rejectInfo">Reject payload</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimesheetsController">
             <summary>

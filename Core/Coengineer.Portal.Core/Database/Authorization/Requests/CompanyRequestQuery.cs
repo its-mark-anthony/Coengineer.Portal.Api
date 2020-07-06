@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using Coengineer.Portal.Shared;
 
@@ -16,7 +17,7 @@ namespace Coengineer.Portal.Core
         {
             if (!ValidateRequestInfo(requestInfo)) return requestInfo;
 
-            var isCompanyAuthorize = HasCompanyAuthorization(typeof(TEntity));
+            var isCompanyAuthorize = HasAuthorization();
             if (isCompanyAuthorize)
             {
                 // Filter company item
@@ -38,14 +39,16 @@ namespace Coengineer.Portal.Core
         {
             if (!ValidateRequestInfo(requestInfo)) return requestInfo;
 
-            var isCompanyAuthorize = HasCompanyAuthorization(typeof(TEntity));
+            var isCompanyAuthorize = HasAuthorization();
             if (isCompanyAuthorize)
             {
                 // Populate the expression objects to be queried
                 var userContext = UserContext.GetInstance();
                 var expressionRawObjects = new List<KeyValuePair<string, object>>
                 {
-                    KeyValuePair.Create<string, object>(nameof(userContext.CompanyId), userContext.CompanyId)
+                    KeyValuePair.Create<string, object>(
+                        nameof(userContext.CompanyId), 
+                        userContext.CompanyId ?? Guid.Empty)
                 };
 
                 // Query items to be removed from the query
@@ -61,15 +64,15 @@ namespace Coengineer.Portal.Core
                     .GetExpressionOperator(ExpressionConstants.EqualsOperator, expressionRawObjects)
                     .BuildExpression();
                 requestInfo.Data = requestInfo.Data.Where(equalExpression);
-                return requestInfo;
             }
 
             // Process parent chain request
             return ProcessSuccessorCollectionRequest(requestInfo);
         }
 
-        private bool HasCompanyAuthorization(Type entityType)
+        public override bool HasAuthorization(Type queryType = null)
         {
+            var entityType = typeof(TEntity);
             if (Equals(entityType, null)) return false;
 
             var authorizeCompany = entityType.GetInterface(nameof(IDbEntityAuthorizeCompany));

@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route("reports")]
+    [Route(ApiConstants.ApiRouteReports)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.BadRequest)]
@@ -44,13 +44,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
+        [AuthorizePermission(PermissionCode.ReportView)]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var response = await _apiReportService.GetReportsAsync(dbRequest);
+            var response = await _apiReportService.GetEntitiesAsync(dbRequest);
             return ApiResponse(response);
         }
 
@@ -60,9 +61,10 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}")]
+        [AuthorizePermission(PermissionCode.ReportView)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiReportService.GetReportAsync(id);
+            var response = await _apiReportService.GetEntityAsync(id);
             return ApiResponse(response);
         }
 
@@ -71,9 +73,10 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
+        [AuthorizePermission(PermissionCode.ReportEdit)]
         public async Task<IActionResult> CreateAsync([FromBody] ReportCreateDto payload)
         {
-            var response = await _apiReportService.CreateReportAsync(payload);
+            var response = await _apiReportService.CreateEntityAsync(payload);
             return ApiResponse(response);
         }
 
@@ -84,9 +87,10 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
         [Route("{id}")]
+        [AuthorizePermission(PermissionCode.ReportEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ReportUpdateDto payload)
         {
-            var response = await _apiReportService.UpdateReportAsync(id, payload);
+            var response = await _apiReportService.UpdateEntityAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -96,9 +100,10 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be deleted.</param>
         [HttpDelete]
         [Route("{id}")]
+        [AuthorizePermission(PermissionCode.ReportEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiReportService.DeleteReportAsync(id);
+            var response = await _apiReportService.DeleteEntityAsync(id);
             return ApiResponse(response);
         }
     }

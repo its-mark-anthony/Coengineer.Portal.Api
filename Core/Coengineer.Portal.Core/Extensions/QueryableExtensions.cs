@@ -78,5 +78,27 @@ namespace Coengineer.Portal.Core
             }
             return orderedQuery.AsQueryable();
         }
+
+        /// <summary>
+        /// Orders the collection by provided properties in ascending and convert it to Hashset
+        /// </summary>
+        /// <param name="query">Query to be sorted and converted</param>
+        /// <param name="orderProperties">Properties to be ordered by</param>
+        public static HashSet<TEntity> ToOrderedHashset<TEntity, TKey>(
+            this IQueryable<TEntity> query,
+            params Expression<Func<TEntity, TKey>>[] orderProperties)
+        {
+            if (Equals(orderProperties, null)) { return query.ToHashSet(); }
+
+            IOrderedQueryable<TEntity> orderedQuery = null;
+            foreach (var orderProperty in orderProperties)
+            {
+                orderedQuery = orderProperty == orderProperties.First() ?
+                    query.OrderBy(orderProperty)
+                    : orderedQuery.ThenBy(orderProperty);
+            }
+
+            return orderedQuery.ToHashSet();
+        }
     }
 }

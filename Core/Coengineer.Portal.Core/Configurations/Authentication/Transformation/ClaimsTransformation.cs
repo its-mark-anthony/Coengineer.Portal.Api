@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Core
             try
             {
                 var identity = (ClaimsIdentity)principal.Identity;
-                _userContext.UpdateUserByIdentity(identity);
+                _userContext.UpdateUserByClaims(identity);
                 await Task.Run(() => _userContext);
             }
             catch

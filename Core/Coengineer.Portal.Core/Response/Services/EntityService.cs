@@ -1,8 +1,10 @@
 ﻿using Coengineer.Portal.Shared;
+using System;
 using System.Collections.Generic;
 
 namespace Coengineer.Portal.Core
 {
+    [Obsolete("Use EntityServiceBase instead", false)]
     public abstract class EntityService : IEntityService
     {
         public ServiceEntityResponse<TEntity> ResponseEntity<TEntity>(TEntity data)

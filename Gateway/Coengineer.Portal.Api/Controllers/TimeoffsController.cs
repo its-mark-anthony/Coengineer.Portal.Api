@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route("timeoffs")]
+    [Route(ApiConstants.ApiRouteTimeOffs)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.BadRequest)]
@@ -44,13 +44,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
+        [AuthorizePermission(PermissionCode.TimeOffView)]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var response = await _apiTimeoffService.GetTimeoffsAsync(dbRequest);
+            var response = await _apiTimeoffService.GetEntitiesAsync(dbRequest);
             return ApiResponse(response);
         }
 
@@ -60,9 +61,10 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}")]
+        [AuthorizePermission(PermissionCode.TimeOffView)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiTimeoffService.GetTimeoffAsync(id);
+            var response = await _apiTimeoffService.GetEntityAsync(id);
             return ApiResponse(response);
         }
 
@@ -71,9 +73,10 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
+        [AuthorizePermission(PermissionCode.TimeOffEdit)]
         public async Task<IActionResult> CreateAsync([FromBody] TimeoffCreateDto payload)
         {
-            var response = await _apiTimeoffService.CreateTimeoffAsync(payload);
+            var response = await _apiTimeoffService.CreateEntityAsync(payload);
             return ApiResponse(response);
         }
 
@@ -84,9 +87,10 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
         [Route("{id}")]
+        [AuthorizePermission(PermissionCode.TimeOffEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] TimeoffUpdateDto payload)
         {
-            var response = await _apiTimeoffService.UpdateTimeoffAsync(id, payload);
+            var response = await _apiTimeoffService.UpdateEntityAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -96,6 +100,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be cancelled.</param>
         [HttpPost]
         [Route("cancel/{id}")]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
         public async Task<IActionResult> CancelAsync(Guid id)
         {
             var response = await _apiTimeoffService.CancelTimeoffAsync(id);
@@ -108,9 +113,10 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be deleted.</param>
         [HttpDelete]
         [Route("{id}")]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiTimeoffService.DeleteTimeoffAsync(id);
+            var response = await _apiTimeoffService.DeleteEntityAsync(id);
             return ApiResponse(response);
         }
 
@@ -119,14 +125,21 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         [HttpGet]
         [Route("approval-path")]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
         public async Task<IActionResult> GetApprovalPathAsync()
         {
             var response = await _apiTimeoffService.GetTimeoffApprovalPathAsync();
             return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Gets approval queue summary on my pending
+        /// </summary>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [Route("approval-queue-summary")]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
         public async Task<IActionResult> GetApprovalQueueSummaryAsync(
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
@@ -142,6 +155,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("approval-queue")]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
         public async Task<IActionResult> GetApprovalQueueAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
@@ -159,14 +173,21 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="approveInfo">Status update information</param>
         [HttpPost]
         [Route("{id}/approve")]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
         public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimeoffStatusUpdate approveInfo)
         {
             var response = await _apiTimeoffService.ApproveTimeoffAsync(id, approveInfo);
             return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Rejects the timeoff
+        /// </summary>
+        /// <param name="id">Id of the timeoff to be rejected</param>
+        /// <param name="rejectInfo">Reject payload</param>
         [HttpPost]
         [Route("{id}/reject")]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
         public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimeoffStatusUpdate rejectInfo)
         {
             var response = await _apiTimeoffService.RejectTimeoffAsync(id, rejectInfo);

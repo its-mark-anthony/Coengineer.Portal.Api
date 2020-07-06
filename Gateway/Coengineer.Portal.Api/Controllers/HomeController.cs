@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -7,7 +8,7 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [ApiController]
     [Route("")]
-    [Route("home")]
+    [Route(ApiConstants.ApiRouteHome)]
     public class HomeController : ControllerBase
     {
         /// <summary>

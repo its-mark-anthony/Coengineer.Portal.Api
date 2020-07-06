@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Core
         {
             if (!ValidateRequestInfo(requestInfo)) return requestInfo;
 
-            var isUserAuthorizable = HasUserAuthorization(typeof(TEntity));
+            var isUserAuthorizable = HasAuthorization();
             if (isUserAuthorizable)
             {
                 // Filter user items
@@ -38,7 +38,7 @@ namespace Coengineer.Portal.Core
         {
             if (!ValidateRequestInfo(requestInfo)) return requestInfo;
 
-            var isUserAuthorizable = HasUserAuthorization(typeof(TEntity));
+            var isUserAuthorizable = HasAuthorization();
             if (isUserAuthorizable)
             {
                 // Populate the expression objects to be queried
@@ -61,15 +61,15 @@ namespace Coengineer.Portal.Core
                     .GetExpressionOperator(ExpressionConstants.EqualsOperator, expressionRawObjects)
                     .BuildExpression();
                 requestInfo.Data = requestInfo.Data.Where(equalExpression);
-                return requestInfo;
             }
 
             // Process parent chain request
             return ProcessSuccessorCollectionRequest(requestInfo);
         }
 
-        private bool HasUserAuthorization(Type entityType)
+        public override bool HasAuthorization(Type queryType = null)
         {
+            var entityType = typeof(TEntity);
             if (Equals(entityType, null)) return false;
 
             var authorizeUserType = entityType.GetInterface(nameof(IDbEntityAuthorizeUser));

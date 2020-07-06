@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route("timesheets")]
+    [Route(ApiConstants.ApiRouteTimesheets)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.BadRequest)]
@@ -44,6 +44,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
+        [AuthorizePermission(PermissionCode.TimesheetView)]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
@@ -60,6 +61,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}")]
+        [AuthorizePermission(PermissionCode.TimesheetView)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiTimesheetService.GetTimesheetAsync(id);
@@ -72,6 +74,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="date">Specific date for the current week covered.</param>
         [HttpGet]
         [Route("week-range/{date}")]
+        [AuthorizePermission(PermissionCode.TimesheetView)]
         public async Task<IActionResult> GetWeekRange(string date)
         {
             var timesheets = await _apiTimesheetService.GetTimesheetByDate(date);
@@ -83,6 +86,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="payload">Payload of the entity to be saved.</param>
         [HttpPost]
+        [AuthorizePermission(PermissionCode.TimesheetEdit)]
         public async Task<IActionResult> SaveAsync([FromBody] TimesheetSaveDto payload)
         {
             var response = await _apiTimesheetService.SaveTimesheetAsync(payload);
@@ -96,6 +100,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("{id}/submit")]
+        [AuthorizePermission(PermissionCode.TimesheetEdit)]
         public async Task<IActionResult> SubmitAsync(Guid id)
         {
             var response = await _apiTimesheetService.SubmitTimesheetAsync(id);
@@ -109,6 +114,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="reopenPayload">Reopen information</param>
         [HttpPost]
         [Route("{id}/reopen")]
+        [AuthorizePermission(PermissionCode.TimesheetEdit)]
         public async Task<IActionResult> ReopenAsync(Guid id, [FromBody] TimesheetReopenDto reopenPayload)
         {
             var response = await _apiTimesheetService.ReopenTimesheetAsync(id, reopenPayload);
@@ -120,6 +126,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         [HttpGet]
         [Route("approval-path")]
+        [AuthorizePermission(PermissionCode.TimesheetManage)]
         public async Task<IActionResult> GetApprovalPathAsync()
         {
             var response = await _apiTimesheetService.GetTimesheetApprovalPathAsync();
@@ -133,6 +140,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [Route("approval-queue-summary")]
+        [AuthorizePermission(PermissionCode.TimesheetManage)]
         public async Task<IActionResult> GetApprovalQueueSummaryAsync(
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
@@ -150,6 +158,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [Route("approval-queue")]
+        [AuthorizePermission(PermissionCode.TimesheetManage)]
         public async Task<IActionResult> GetApprovalQueueAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
@@ -167,6 +176,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="approveInfo">Status update information</param>
         [HttpPost]
         [Route("{id}/approve")]
+        [AuthorizePermission(PermissionCode.TimesheetManage)]
         public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimesheetStatusUpdateDto approveInfo)
         {
             var response = await _apiTimesheetService.ApproveTimesheetAsync(id, approveInfo);
@@ -181,6 +191,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("{id}/reject")]
+        [AuthorizePermission(PermissionCode.TimesheetManage)]
         public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimesheetStatusUpdateDto rejectInfo)
         {
             var response = await _apiTimesheetService.RejectTimesheetAsync(id, rejectInfo);

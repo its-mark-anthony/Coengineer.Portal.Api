@@ -10,11 +10,16 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiTimeoffService : ApiClientBase, IApiTimeoffService
+    public class ApiTimeoffService : ApiClientFactoryBase<
+        TimeoffDto,
+        TimeoffDetailsDto,
+        TimeoffCreateDto,
+        TimeoffUpdateDto>, IApiTimeoffService
     {
         private readonly ILogger<ApiTimeoffService> _logger;
         private readonly IApiModuleService _apiModuleService;
         private readonly IApiApproverService _apiApproverService;
+        private readonly IApiApprovalPathService _apiApprovalPathService;
 
         public ApiTimeoffService(
             HttpClient httpClient,
@@ -22,83 +27,20 @@ namespace Coengineer.Portal.ApiClient
             IApiClientConfig apiConfig,
             IApiModuleService apiModuleService,
             IApiApproverService apiApproverService,
+            IApiApprovalPathService apiApprovalPathService,
             ILogger<ApiTimeoffService> logger) :
-          base(httpClient, httpClientOptions, apiConfig.TimeoffUrl)
+          base(httpClient, httpClientOptions, logger, apiConfig.TimeoffUrl, ApiConstants.ApiRouteTimeOffs)
         {
             _logger = logger;
             _apiModuleService = apiModuleService;
             _apiApproverService = apiApproverService;
+            _apiApprovalPathService = apiApprovalPathService;
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffsAsync(DbRequest request)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString("/timeoffs"));
-                if (!apiResponse.IsSuccessStatusCode)
-                {
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timeoffs"));
-                }
-                return await MapApiCollectionResponseAsync<TimeoffDetailsDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<TimeoffDetailsDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> GetTimeoffAsync(Guid id)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient().GetAsync($"/timeoffs/{id}");
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
-
-                return await MapApiEntityResponseAsync<TimeoffDetailsDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<TimeoffDetailsDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<TimeoffDto>> CreateTimeoffAsync(TimeoffCreateDto payload)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient().PostAsync($"/timeoffs", SerializeRequestPayload(payload));
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, "timeoffs"));
-
-                return await MapApiEntityResponseAsync<TimeoffDto>(apiResponse.Content);
-            }
-            catch(Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<TimeoffDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<TimeoffDto>> UpdateTimeoffAsync(Guid id, TimeoffUpdateDto payload)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient().PutAsync($"/timeoffs/{ id }", SerializeRequestPayload(payload));
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, "timeoffs", id));
-
-                return await MapApiEntityResponseAsync<TimeoffDto>(apiResponse.Content);
-            }
-            catch(Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<TimeoffDto>(exception.Message);
-            }
-        }
-
+        /// <summary>
+        /// Cancels Timeoff based on id provided
+        /// </summary>
+        /// <param name="id">Id to be cancelled</param>
         public async Task<ServiceEntityResponse<TimeoffDto>> CancelTimeoffAsync(Guid id)
         {
             try
@@ -116,23 +58,9 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDto>> DeleteTimeoffAsync(Guid id)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient().DeleteAsync($"/timeoffs/{ id }");
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, "timeoffs", id));
-
-                return await MapApiEntityResponseAsync<TimeoffDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<TimeoffDto>(exception.Message);
-            }
-        }
-
+        /// <summary>
+        /// Gets timeoff approval paths
+        /// </summary>
         public async Task<ServiceEntityResponse<ApprovalPathDto>> GetTimeoffApprovalPathAsync()
         {
             try
@@ -142,7 +70,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
                 var userId = UserContext.GetInstance().UserId;
-                var approversResponse = await _apiApproverService.GetApprovalPathAsync(userId, moduleResponse.Data.Id);
+                var approversResponse = await _apiApprovalPathService.GetApprovalPathAsync(userId, moduleResponse.Data.Id);
                 if (!approversResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError,
                         $"approvers/user={ userId }&moduleId={ moduleResponse.Data.Id }"));
@@ -156,6 +84,10 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        /// <summary>
+        /// Gets the timeoff approval queue summary information
+        /// </summary>
+        /// <param name="request">Request payload to be obtained</param>
         public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffApprovalQueueSummaryAsync(DbRequest request)
         {
             try
@@ -185,6 +117,10 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        /// <summary>
+        /// Gets time off approval queue based on request payload
+        /// </summary>
+        /// <param name="request">Request payload to be obtained</param>
         public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffApprovalQueueAsync(DbRequest request)
         {
             try
@@ -209,7 +145,7 @@ namespace Coengineer.Portal.ApiClient
                 foreach (var timeoff in timeoffs.Data)
                 {
                     timeoff.PendingApprover = approvalPathSummaryResponse.Data
-                        .FirstOrDefault(a => a.UserIds.Contains(timeoff.UserId)).ApprovalOrderNumber == timeoff.ApprovalSequenceNumber ?
+                        .FirstOrDefault(pathSummary => pathSummary.UserIds.Contains(timeoff.UserId)).ApprovalOrderNumber == timeoff.ApprovalSequenceNumber ?
                             PendingApproverType.Mine : PendingApproverType.Unknown;
                 }
 
@@ -222,6 +158,11 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        /// <summary>
+        /// Approve specified timeoff with timeoff status update
+        /// </summary>
+        /// <param name="id">Id of the time off to be approved</param>
+        /// <param name="approveInfo">Update payload of the timeoff</param>
         public async Task<ServiceEntityResponse<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffStatusUpdate approveInfo)
         {
             try
@@ -235,7 +176,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
 
                 var timeoff = await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffByIdResponse.Content);
-                var approvalPathResponse = await _apiApproverService.GetApprovalPathAsync(timeoff.Data.UserId, moduleResponse.Data.Id);
+                var approvalPathResponse = await _apiApprovalPathService.GetApprovalPathAsync(timeoff.Data.UserId, moduleResponse.Data.Id);
                 if (!approvalPathResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
                         $"approvers/user={ timeoff.Data.UserId }&moduleId={ moduleResponse.Data.Id }"));
@@ -243,8 +184,7 @@ namespace Coengineer.Portal.ApiClient
                 var currentUserId = UserContext.GetInstance().UserId;
                 var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems
                     .FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
-                if (approvalPathItem == null)
-                    throw new Exception(Resource.GetString(CoreResource.UnauthorizedAccessError));
+                if (approvalPathItem == null) throw new Exception(Resource.GetString(CoreResource.RequestUnauthorized));
 
                 var statusUpdateDetailed = new TimeoffApproveDto()
                 {
@@ -269,6 +209,11 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        /// <summary>
+        /// Rejects the timeoff based on information provided
+        /// </summary>
+        /// <param name="id">Id of the time off to be rejected</param>
+        /// <param name="rejectInfo">Reject payload of the timeoff</param>
         public async Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffStatusUpdate rejectInfo)
         {
             try
@@ -282,7 +227,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
 
                 var timeoff = await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffByIdResponse.Content);
-                var approvalPathResponse = await _apiApproverService.GetApprovalPathAsync(timeoff.Data.UserId, moduleResponse.Data.Id);
+                var approvalPathResponse = await _apiApprovalPathService.GetApprovalPathAsync(timeoff.Data.UserId, moduleResponse.Data.Id);
                 if (!approvalPathResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
                         $"approvers/user={ timeoff.Data.UserId }&moduleId={ moduleResponse.Data.Id }"));
@@ -290,8 +235,7 @@ namespace Coengineer.Portal.ApiClient
                 var currentUserId = UserContext.GetInstance().UserId;
                 var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems
                     .FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
-                if (approvalPathItem == null)
-                    throw new Exception(Resource.GetString(CoreResource.UnauthorizedAccessError));
+                if (approvalPathItem == null) throw new Exception(Resource.GetString(CoreResource.RequestUnauthorized));
 
                 var statusUpdateDetailed = new TimeoffRejectDto()
                 {
@@ -314,6 +258,12 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        /// <summary>
+        /// Gets the timeoff duration based on date range
+        /// </summary>
+        /// <param name="userId">User id of the user to be obtained</param>
+        /// <param name="dateFrom">Start date of record to be obtained</param>
+        /// <param name="dateTo">End date of record to be obtained</param>
         public async Task<ServiceEntityResponse<decimal>> GetTimeoffDurationByDateRange(Guid userId, string dateFrom, string dateTo)
         {
             var timeoffResponse = await ApiHttpClient().GetAsync($"/timeoffs/duration?userId={userId}&dateFrom={dateFrom}&dateTo={dateTo}");
