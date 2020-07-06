@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
+    [BypassSecurityChain]
     public class GetTimesheetForApprovalQuery : DbQueryBase<Timesheet>
     {
         private readonly Guid _id;
