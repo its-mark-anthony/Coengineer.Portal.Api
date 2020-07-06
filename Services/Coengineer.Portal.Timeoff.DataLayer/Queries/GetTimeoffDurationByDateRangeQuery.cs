@@ -44,8 +44,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
                         && date <= timeoff.DateTo)
                         && timeoff.UserId == _userId
                         && timeoff.Status == ApprovalStatus.Approved);
-                if (timeoffs == null)
-                    continue;
+                if (timeoffs == null) continue;
 
                 hours += timeoffs.Range == DayType.FullDay ? ApiConstants.FullDayHours :
                     timeoffs.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0;
