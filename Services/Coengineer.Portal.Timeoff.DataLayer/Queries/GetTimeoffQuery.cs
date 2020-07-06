@@ -19,16 +19,17 @@ namespace Coengineer.Portal.Timeoff.DataLayer
 
         protected override async Task<Timeoff> PerformQueryAsync()
         {
-            var data = await _context.Timeoffs
+            var timeoff = await _context.Timeoffs
                 .Include(timeoff => timeoff.TimeoffApprovalHistories)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(timeoff => timeoff.Id.Equals(_id));
+            if (timeoff == null) return timeoff;
 
-            data.TimeoffApprovalHistories = data.TimeoffApprovalHistories
-                .OrderBy(history => history.ApprovedOn)
-                .ToHashSet();
+            timeoff.TimeoffApprovalHistories = timeoff.TimeoffApprovalHistories
+                .AsQueryable()
+                .ToOrderedHashset(history => history.ApprovedOn);
 
-            return data;
+            return timeoff;
         }
     }
 }

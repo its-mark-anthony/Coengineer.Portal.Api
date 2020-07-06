@@ -49,8 +49,8 @@ namespace Coengineer.Portal.Timeoff.DataLayer
                 timeoffs = timeoffs.AsEnumerable()
                     .Select(timeoff => {
                         timeoff.TimeoffApprovalHistories = timeoff.TimeoffApprovalHistories
-                            .OrderBy(history => history.ApprovedOn)
-                            .ToHashSet();
+                            .AsQueryable()
+                            .ToOrderedHashset(history => history.ApprovedOn);
                         return timeoff;
                     })
                 .AsQueryable();

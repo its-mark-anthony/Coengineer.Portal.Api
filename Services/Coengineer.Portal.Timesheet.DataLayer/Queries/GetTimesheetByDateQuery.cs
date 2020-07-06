@@ -25,24 +25,23 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     .ThenInclude(daily => daily.TimesheetEntries)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(entity => _date >= entity.DateFrom && _date <= entity.DateTo);
+            if (timesheet == null) return timesheet;
 
-            if (!Equals(timesheet, null))
-            {
-                timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories
-                    .OrderBy(history => history.ApprovedOn)
-                    .ToHashSet();
+            timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories
+                .AsQueryable()
+                .ToOrderedHashset(history => history.ApprovedOn);
 
-                timesheet.TimesheetDailies = timesheet.TimesheetDailies
-                    .Select(daily =>
-                    {
-                        daily.TimesheetEntries = daily.TimesheetEntries
-                            .OrderBy(entry => entry.TimeIn)
-                            .ToHashSet();
-                        return daily;
-                    })
-                    .OrderBy(daily => daily.DateEntry)
-                    .ToHashSet();
-            }
+            timesheet.TimesheetDailies = timesheet.TimesheetDailies
+                .Select(daily =>
+                {
+                    daily.TimesheetEntries = daily.TimesheetEntries
+                        .AsQueryable()
+                        .ToOrderedHashset(entry => entry.TimeIn);
+                    return daily;
+                })
+                .AsQueryable()
+                .ToOrderedHashset(daily => daily.DateEntry);
+
             return timesheet;
         }
     }
