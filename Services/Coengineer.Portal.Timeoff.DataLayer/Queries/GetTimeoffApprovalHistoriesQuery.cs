@@ -10,7 +10,9 @@ namespace Coengineer.Portal.Timeoff.DataLayer
         private readonly DbRequest _request;
         private readonly TimeoffDbContext _context;
 
-        public GetTimeoffApprovalHistoriesQuery(DbRequest request, TimeoffDbContext context)
+        public GetTimeoffApprovalHistoriesQuery(
+            TimeoffDbContext context,
+            DbRequest request)
         {
             _context = context;
             _request = request ?? new DbRequest();

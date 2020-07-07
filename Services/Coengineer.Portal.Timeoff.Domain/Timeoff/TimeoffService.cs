@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffQuery(id, _context);
+                var queryRequest = new GetTimeoffQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -52,11 +52,37 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
+        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> GetTimeoffAdminAsync(Guid id)
+        {
+            try
+            {
+                var queryRequest = new GetTimeoffAdminQuery(_context, id);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
+                }
+
+                return ResponseEntity(_mapper.Map<TimeoffDetailsDto>(queryResult.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TimeoffDetailsDto>(error);
+            }
+        }
+
         public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffsAsync(DbRequest request)
         {
             try
             {
-                var queryRequest = new GetTimeoffsQuery(request, _context);
+                var queryRequest = new GetTimeoffsQuery(_context, request);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -126,7 +152,7 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffQuery(id, _context);
+                var queryRequest = new GetTimeoffQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -184,7 +210,7 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffQuery(id, _context);
+                var queryRequest = new GetTimeoffQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -241,7 +267,7 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffQuery(id, _context);
+                var queryRequest = new GetTimeoffQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {

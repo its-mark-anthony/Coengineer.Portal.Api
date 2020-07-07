@@ -171,9 +171,9 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
-                var timeoffByIdResponse = await ApiHttpClient().GetAsync($"/timeoffs/{id}");
+                var timeoffByIdResponse = await ApiHttpClient().GetAsync($"/timeoffs/admin/{id}");
                 if (!timeoffByIdResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs/admin", id));
 
                 var timeoff = await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffByIdResponse.Content);
                 var approvalPathResponse = await _apiApprovalPathService.GetApprovalPathAsync(timeoff.Data.UserId, moduleResponse.Data.Id);
@@ -222,9 +222,9 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
-                var timeoffByIdResponse = await ApiHttpClient().GetAsync($"/timeoffs/{id}");
+                var timeoffByIdResponse = await ApiHttpClient().GetAsync($"/timeoffs/admin/{id}");
                 if (!timeoffByIdResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs/admin", id));
 
                 var timeoff = await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffByIdResponse.Content);
                 var approvalPathResponse = await _apiApprovalPathService.GetApprovalPathAsync(timeoff.Data.UserId, moduleResponse.Data.Id);

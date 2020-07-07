@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffApprovalHistoryQuery(id, _context);
+                var queryRequest = new GetTimeoffApprovalHistoryQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffApprovalHistoriesQuery(request, _context);
+                var queryRequest = new GetTimeoffApprovalHistoriesQuery(_context, request);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -105,7 +105,7 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffApprovalHistoryQuery(id, _context);
+                var queryRequest = new GetTimeoffApprovalHistoryQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -143,7 +143,7 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffApprovalHistoryQuery(id, _context);
+                var queryRequest = new GetTimeoffApprovalHistoryQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)

@@ -40,6 +40,14 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
             return Ok(response);
         }
 
+        [HttpGet]
+        [Route("admin/{id}")]
+        public async Task<IActionResult> GetTimeoffAdminAsync(Guid id)
+        {
+            var response = await _timeoffService.GetTimeoffAdminAsync(id);
+            return Ok(response);
+        }
+
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] TimeoffCreateDto createEntity)
         {

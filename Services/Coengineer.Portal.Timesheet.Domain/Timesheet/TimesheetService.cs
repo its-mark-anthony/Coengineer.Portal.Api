@@ -8,7 +8,6 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.DataLayer;
-using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.Domain
@@ -45,6 +44,31 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntity(_mapper.Map<TimesheetDetailsDto>(queryResult.Result));
             }
             catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TimesheetDetailsDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAdminAsync(Guid id)
+        {
+            try
+            {
+                var queryRequest = new GetTimesheetAdminQuery(_context, id);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
+
+                return ResponseEntity(_mapper.Map<TimesheetDetailsDto>(queryResult.Result));
+            }
+            catch(Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<TimesheetDetailsDto>(error);

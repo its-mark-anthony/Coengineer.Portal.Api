@@ -30,6 +30,14 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpGet]
+        [Route("admin/{id}")]
+        public async Task<IActionResult> GetTimesheetAdminAsync(Guid id)
+        {
+            var timesheet = await _timesheetService.GetTimesheetAdminAsync(id);
+            return Ok(timesheet);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
