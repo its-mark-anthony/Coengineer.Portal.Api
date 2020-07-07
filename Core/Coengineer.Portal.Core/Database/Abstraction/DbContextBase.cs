@@ -41,8 +41,6 @@ namespace Coengineer.Portal.Core
                 if (Equals(entity, null)) continue;
 
                 UpdateEntityBaseInfo(entity, entry.State);
-                UpdateEntityUserAuthority(entity);
-                UpdateEntityCompanyAuthority(entity);
             }
             return base.SaveChangesAsync(cancellationToken);
         }
@@ -91,6 +89,9 @@ namespace Coengineer.Portal.Core
                 dbEntity.CreatorId = userContext.UserId;
                 dbEntity.CreatedBy = userContext.FullName;
                 dbEntity.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+
+                UpdateEntityUserAuthority(entity);
+                UpdateEntityCompanyAuthority(entity);
             }
             else if (entityState == EntityState.Modified)
             {
