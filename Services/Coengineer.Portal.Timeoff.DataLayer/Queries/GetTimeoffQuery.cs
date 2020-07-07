@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
         private readonly Guid _id;
         private readonly TimeoffDbContext _context;
 
-        public GetTimeoffQuery(Guid id, TimeoffDbContext context)
+        public GetTimeoffQuery(TimeoffDbContext context, Guid id)
         {
             _id = id;
             _context = context;

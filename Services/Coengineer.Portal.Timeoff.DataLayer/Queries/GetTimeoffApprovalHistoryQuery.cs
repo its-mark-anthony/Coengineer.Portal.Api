@@ -10,7 +10,9 @@ namespace Coengineer.Portal.Timeoff.DataLayer
         private readonly Guid _id;
         private readonly TimeoffDbContext _context;
 
-        public GetTimeoffApprovalHistoryQuery(Guid id, TimeoffDbContext context)
+        public GetTimeoffApprovalHistoryQuery(
+            TimeoffDbContext context,
+            Guid id)
         {
             _id = id;
             _context = context;
