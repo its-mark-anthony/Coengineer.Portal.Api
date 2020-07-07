@@ -19,12 +19,14 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         protected override async Task<Timesheet> PerformQueryAsync()
         {
+            var loggedUserId = UserContext.GetInstance().UserId;
             var timesheet = await _context.Timesheets
                 .Include(timesheet => timesheet.TimesheetApprovalHistories)
                 .Include(timesheet => timesheet.TimesheetDailies)
                     .ThenInclude(daily => daily.TimesheetEntries)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(entity => _date >= entity.DateFrom && _date <= entity.DateTo);
+                .FirstOrDefaultAsync(entity => entity.UserId == loggedUserId
+                    && _date >= entity.DateFrom && _date <= entity.DateTo);
             if (timesheet == null) return timesheet;
 
             timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories
