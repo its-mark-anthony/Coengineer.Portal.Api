@@ -1,15 +1,20 @@
 ﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Timesheet.DataLayer;
 using System;
 using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
-    public interface ITimesheetService : IEntityService
+    public interface ITimesheetService : IEntityServiceBase<
+        TimesheetsDbContext,
+        DataLayer.Timesheet,
+        TimesheetDto,
+        TimesheetDetailsDto,
+        TimesheetSaveDto,
+        TimesheetSaveDto>
     {
         Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetTimesheetsAsync(DbRequest request);
-
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAsync(Guid id);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAdminAsync(Guid id);
 

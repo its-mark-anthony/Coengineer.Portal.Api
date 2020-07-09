@@ -8,8 +8,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class Timesheet : DbEntityBase, IDbEntityAuthorizeUser
     {
-        public Guid ReferenceId { get; set; }
-
         public Guid UserId { get; set; }
 
         public ApprovalStatus Status { get; set; }

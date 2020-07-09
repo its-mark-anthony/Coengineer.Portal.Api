@@ -1,4 +1,6 @@
-﻿namespace Coengineer.Portal.Models
+﻿using System;
+
+namespace Coengineer.Portal.Models
 {
     public class TimesheetEntryDetailsDto : TimesheetEntryDto
     {
@@ -10,7 +12,7 @@
                 var minutes = (decimal)timeDiff.Minutes;
                 var seconds = (decimal)timeDiff.Seconds;
 
-                return (hours + (minutes / 60) + (seconds / 3600));
+                return Math.Max((hours + (minutes / 60) + (seconds / 3600)), 0);
             }
         }
 

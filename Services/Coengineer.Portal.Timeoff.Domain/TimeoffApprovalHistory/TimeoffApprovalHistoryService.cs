@@ -10,13 +10,19 @@ using Coengineer.Portal.Timeoff.DataLayer;
 
 namespace Coengineer.Portal.Timeoff.Service
 {
-    public class TimeoffApprovalHistoryService : EntityService, ITimeoffApprovalHistoryService
+    public class TimeoffApprovalHistoryService : EntityServiceBase<TimeoffDbContext,
+        TimeoffApprovalHistory,
+        TimeoffApprovalHistoryDto,
+        TimeoffApprovalHistoryDetailsDto,
+        TimeoffApprovalHistoryCreateDto,
+        TimeoffApprovalHistoryUpdateDto>, ITimeoffApprovalHistoryService
     {
         private readonly TimeoffDbContext _context;
         private readonly IMapper _mapper;
 
-        public TimeoffApprovalHistoryService(TimeoffDbContext context,
-                              IMapper mapper)
+        public TimeoffApprovalHistoryService(
+            TimeoffDbContext context,
+            IMapper mapper) : base(context, mapper)
         {
             _context = context;
             _mapper = mapper;

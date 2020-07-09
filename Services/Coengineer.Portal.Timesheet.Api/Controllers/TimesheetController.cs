@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var timesheet = await _timesheetService.GetTimesheetAsync(id);
+            var timesheet = await _timesheetService.GetEntityAsync(id);
             return Ok(timesheet);
         }
 
