@@ -6,8 +6,6 @@ namespace Coengineer.Portal.Models
 {
     public class TimeoffUpdateDto
     {
-        public Guid UserId { get; set; }
-
         public TimeoffType Type { get; set; }
 
         public DayType Range { get; set; }

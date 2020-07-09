@@ -330,6 +330,23 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAdminAsync(Guid id)
+        {
+            try
+            {
+                var timesheetByIdResponse = await ApiHttpClient().GetAsync($"/timesheets/admin/{id}");
+                if (!timesheetByIdResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets/admin", id));
+
+                return await MapApiEntityResponseAsync<TimesheetDetailsDto>(timesheetByIdResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<TimesheetDetailsDto>(exception.Message);
+            }
+        }
+
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> RejectTimesheetAsync(Guid id, TimesheetStatusUpdateDto rejectInfo)
         {
             try

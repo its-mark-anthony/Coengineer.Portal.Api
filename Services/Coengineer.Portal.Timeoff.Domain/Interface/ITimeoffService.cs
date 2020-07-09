@@ -2,24 +2,23 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Timeoff.DataLayer;
 
 namespace Coengineer.Portal.Timeoff.Service
 {
-    public interface ITimeoffService : IEntityService
+    public interface ITimeoffService
+        : IEntityServiceBase<TimeoffDbContext,
+            DataLayer.Timeoff,
+            TimeoffDto,
+            TimeoffDetailsDto,
+            TimeoffCreateDto,
+            TimeoffUpdateDto>
     {
         Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffsAsync(DbRequest request);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> GetTimeoffAsync(Guid id);
-
         Task<ServiceEntityResponse<TimeoffDetailsDto>> GetTimeoffAdminAsync(Guid id);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> CreateTimeoffAsync(TimeoffCreateDto createEntity);
-
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> UpdateTimeoffAsync(Guid id, TimeoffUpdateDto updateEntity);
-        
         Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id);
-
-        Task<ServiceEntityResponse<TimeoffDto>> DeleteTimeoffAsync(Guid id);
 
         Task<ServiceEntityResponse<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails);
 
