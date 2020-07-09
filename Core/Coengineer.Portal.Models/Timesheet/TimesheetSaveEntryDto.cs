@@ -4,10 +4,9 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetEntrySaveDto
+    public class TimesheetSaveEntryDto
     {
-        [PropertyRequired]
-        public Guid ReferenceId { get; set; }
+        public Guid Id { get; set; }
 
         [PropertyRequired]
         public LocalTime TimeIn { get; set; }

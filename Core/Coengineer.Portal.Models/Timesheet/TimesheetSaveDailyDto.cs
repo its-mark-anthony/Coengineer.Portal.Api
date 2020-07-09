@@ -7,13 +7,12 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetSaveDailyDto
     {
-        [PropertyRequired]
-        public Guid ReferenceId { get; set; }
+        public Guid Id { get; set; }
 
         [PropertyRequired]
         public Instant DateEntry { get; set; }
 
         [PropertyObject]
-        public IEnumerable<TimesheetEntrySaveDto> TimesheetEntries { get; set; }
+        public IEnumerable<TimesheetSaveEntryDto> TimesheetEntries { get; set; }
     }
 }

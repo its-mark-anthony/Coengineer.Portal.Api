@@ -6,8 +6,6 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetDto : EntityBaseDto
     {
-        public Guid ReferenceId { get; set; }
-
         public Guid UserId { get; set; }
 
         public ApprovalStatus Status { get; set; }
