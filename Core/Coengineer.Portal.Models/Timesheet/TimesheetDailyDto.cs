@@ -5,8 +5,6 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetDailyDto : EntityBaseDto
     {
-        public Guid ReferenceId { get; set; }
-
         public Guid TimesheetId { get; set; }
 
         public Instant DateEntry { get; set; }
