@@ -266,11 +266,41 @@ namespace Coengineer.Portal.ApiClient
         /// <param name="dateTo">End date of record to be obtained</param>
         public async Task<ServiceEntityResponse<decimal>> GetTimeoffDurationByDateRange(Guid userId, string dateFrom, string dateTo)
         {
-            var timeoffResponse = await ApiHttpClient().GetAsync($"/timeoffs/duration?userId={userId}&dateFrom={dateFrom}&dateTo={dateTo}");
-            if (!timeoffResponse.IsSuccessStatusCode)
-                throw new Exception(Resource.GetString(CoreResource.DatabaseIssue));
+            try
+            {
+                var timeoffResponse = await ApiHttpClient().GetAsync($"/timeoffs/duration?userId={userId}&dateFrom={dateFrom}&dateTo={dateTo}");
+                if (!timeoffResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.DatabaseIssue));
 
-            return await MapApiEntityResponseAsync<decimal>(timeoffResponse.Content);
+                return await MapApiEntityResponseAsync<decimal>(timeoffResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<decimal>(exception.Message);
+            }
+        }
+
+        /// <summary>
+        /// Retrieves Timeoff Details by ID (Only for Approvers/Managers/Admin)
+        /// </summary>
+        /// <param name="timeoffId"></param>
+        /// <returns></returns>
+        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> GetTimeoffAdminAsync(Guid timeoffId)
+        {
+            try
+            {
+                var timeoffByIdResponse = await ApiHttpClient().GetAsync($"/timeoffs/admin/{timeoffId}");
+                if (!timeoffByIdResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs/admin", timeoffId));
+
+                return await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffByIdResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<TimeoffDetailsDto>(exception.Message);
+            }
         }
     }
 }

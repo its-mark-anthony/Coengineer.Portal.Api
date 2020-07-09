@@ -1,13 +1,10 @@
-﻿using System;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
     public class TimeoffCreateDto
     {
-        public Guid UserId { get; set; }
-
         public TimeoffType Type { get; set; }
 
         public DayType Range { get; set; }

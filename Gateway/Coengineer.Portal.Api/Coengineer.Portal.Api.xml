@@ -283,6 +283,12 @@
             <param name="id">Id of the timeoff to be rejected</param>
             <param name="rejectInfo">Reject payload</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetTimeoffAdminAsync(System.Guid)">
+            <summary>
+            Gets the timeoff details by id (for Approver/Manager/Admin)
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimesheetsController">
             <summary>
             Timesheets controller class
@@ -369,6 +375,12 @@
             <param name="id">Entity Id to reject</param>
             <param name="rejectInfo">Rejection information</param>
             <returns></returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetTimeoffAdminAsync(System.Guid)">
+            <summary>
+            Gets the timesheet details by id (for Approver/Manager/Admin)
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
         </member>
     </members>
 </doc>
