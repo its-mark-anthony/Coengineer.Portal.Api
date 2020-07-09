@@ -11,23 +11,30 @@ using NodaTime;
 
 namespace Coengineer.Portal.Timeoff.Service
 {
-    public class TimeoffService : EntityService, ITimeoffService
+    public class TimeoffService
+        : EntityServiceBase<TimeoffDbContext,
+            DataLayer.Timeoff,
+            TimeoffDto,
+            TimeoffDetailsDto,
+            TimeoffCreateDto,
+            TimeoffUpdateDto>, ITimeoffService
     {
         private readonly TimeoffDbContext _context;
-        private readonly ITimeoffApprovalHistoryService _approvalHistoryService;
         private readonly IMapper _mapper;
+        private readonly ITimeoffApprovalHistoryService _approvalHistoryService;
 
         public TimeoffService(
             TimeoffDbContext context,
-            ITimeoffApprovalHistoryService approvalHistoryService,
-            IMapper mapper)
+            IMapper mapper,
+            ITimeoffApprovalHistoryService approvalHistoryService)
+                : base(context, mapper)
         {
             _context = context;
             _approvalHistoryService = approvalHistoryService;
             _mapper = mapper;
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> GetTimeoffAsync(Guid id)
+        public override async Task<ServiceEntityResponse<TimeoffDetailsDto>> GetEntityAsync(Guid id)
         {
             try
             {
@@ -36,7 +43,8 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() {
+                    var error = new ErrorBase()
+                    {
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
                     };
@@ -103,7 +111,7 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> CreateTimeoffAsync(TimeoffCreateDto createEntity)
+        public override async Task<ServiceEntityResponse<TimeoffDetailsDto>> CreateEntityAsync(TimeoffCreateDto createEntity)
         {
             try
             {
@@ -129,7 +137,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     Comment = string.Empty
                 };
 
-                var approvalHistoryResponse = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
+                var approvalHistoryResponse = await _approvalHistoryService.CreateEntityAsync(history);
                 if (!approvalHistoryResponse.IsSuccessful)
                 {
                     var error = new ErrorBase() {
@@ -139,7 +147,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TimeoffDetailsDto>(createResult.Result));
+                return await GetEntityAsync(createResult.Result.Id);
             }
             catch (Exception ex)
             {
@@ -148,7 +156,7 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> UpdateTimeoffAsync(Guid id, TimeoffUpdateDto updateEntity)
+        public override async Task<ServiceEntityResponse<TimeoffDetailsDto>> UpdateEntityAsync(Guid id, TimeoffUpdateDto updateEntity)
         {
             try
             {
@@ -187,7 +195,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     Comment = string.Empty
                 };
 
-                var approvalHistoryResponse = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
+                var approvalHistoryResponse = await _approvalHistoryService.CreateEntityAsync(history);
                 if (!approvalHistoryResponse.IsSuccessful)
                 {
                     var error = new ErrorBase() {
@@ -197,7 +205,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TimeoffDetailsDto>(updateResult.Result));
+                return await GetEntityAsync(id);
             }
             catch (Exception ex)
             {
@@ -244,7 +252,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     Comment = string.Empty
                 };
 
-                var approvalHistoryResponse = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
+                var approvalHistoryResponse = await _approvalHistoryService.CreateEntityAsync(history);
                 if (!approvalHistoryResponse.IsSuccessful)
                 {
                     var error = new ErrorBase() {
@@ -254,7 +262,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TimeoffDetailsDto>(updateResult.Result));
+                return await GetEntityAsync(id);
             }
             catch (Exception ex)
             {
@@ -263,7 +271,7 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDto>> DeleteTimeoffAsync(Guid id)
+        public override async Task<ServiceEntityResponse<TimeoffDetailsDto>> DeleteEntityAsync(Guid id)
         {
             try
             {
@@ -275,7 +283,7 @@ namespace Coengineer.Portal.Timeoff.Service
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
                     };
-                    return ResponseEntityError<TimeoffDto>(error);
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
                 var deleteRequest = new DeleteTimeoffCommand(_context, queryResult.Result);
@@ -287,15 +295,15 @@ namespace Coengineer.Portal.Timeoff.Service
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(TimeoffResource.TimeoffDeletionError)
                     };
-                    return ResponseEntityError<TimeoffDto>(error);
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<TimeoffDto>(deleteResult.Result));
+                return ResponseEntity(_mapper.Map<TimeoffDetailsDto>(deleteResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TimeoffDto>(error);
+                return ResponseEntityError<TimeoffDetailsDto>(error);
             }
         }
 
@@ -346,7 +354,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 
-                var response = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
+                var response = await _approvalHistoryService.CreateEntityAsync(history);
                 if (!response.IsSuccessful)
                 {
                     var error = new ErrorBase() {
@@ -356,7 +364,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                return await GetTimeoffAsync(id);
+                return await GetTimeoffAdminAsync(id);
             }
             catch (Exception ex)
             {
@@ -404,7 +412,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 
-                var response = await _approvalHistoryService.CreateTimeoffApprovalHistoryAsync(history);
+                var response = await _approvalHistoryService.CreateEntityAsync(history);
                 if (!response.IsSuccessful)
                 {
                     var error = new ErrorBase() {
@@ -414,7 +422,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                return await GetTimeoffAsync(id);
+                return await GetTimeoffAdminAsync(id);
             }
             catch (Exception ex)
             {

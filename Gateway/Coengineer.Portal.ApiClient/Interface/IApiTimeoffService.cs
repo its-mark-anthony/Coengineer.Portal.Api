@@ -24,5 +24,7 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffStatusUpdate rejectInfo);
 
         Task<ServiceEntityResponse<decimal>> GetTimeoffDurationByDateRange(Guid userId, string dateFrom, string dateTo);
+
+        Task<ServiceEntityResponse<TimeoffDetailsDto>> GetTimeoffAdminAsync(Guid timeoffId);
     }
 }

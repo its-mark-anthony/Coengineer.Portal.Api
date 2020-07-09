@@ -36,7 +36,7 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var response = await _timeoffService.GetTimeoffAsync(id);
+            var response = await _timeoffService.GetEntityAsync(id);
             return Ok(response);
         }
 
@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] TimeoffCreateDto createEntity)
         {
-            var createdEntity = await _timeoffService.CreateTimeoffAsync(createEntity);
+            var createdEntity = await _timeoffService.CreateEntityAsync(createEntity);
             return Ok(createdEntity);
         }
 
@@ -59,7 +59,7 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] TimeoffUpdateDto updateEntity)
         {
-            var updatedEntity = await _timeoffService.UpdateTimeoffAsync(id, updateEntity);
+            var updatedEntity = await _timeoffService.UpdateEntityAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
@@ -75,7 +75,7 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _timeoffService.DeleteTimeoffAsync(id);
+            var deletedEntity = await _timeoffService.DeleteEntityAsync(id);
             return Ok(deletedEntity);
         }
 

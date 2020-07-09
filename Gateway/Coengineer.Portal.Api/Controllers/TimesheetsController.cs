@@ -197,5 +197,18 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiTimesheetService.RejectTimesheetAsync(id, rejectInfo);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Gets the timesheet details by id (for Approver/Manager/Admin)
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        [HttpGet]
+        [Route("admin/{id}")]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
+        public async Task<IActionResult> GetTimeoffAdminAsync(Guid id)
+        {
+            var response = await _apiTimesheetService.GetTimesheetAdminAsync(id);
+            return ApiResponse(response);
+        }
     }
 }
