@@ -96,7 +96,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
-                var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummary(moduleResponse.Data.Id);
+                var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
 
@@ -129,7 +129,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
-                var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummary(moduleResponse.Data.Id);
+                var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
 
@@ -268,7 +268,8 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var timeoffResponse = await ApiHttpClient().GetAsync($"/timeoffs/duration?userId={userId}&dateFrom={dateFrom}&dateTo={dateTo}");
+                var timeoffResponse = await ApiHttpClient()
+                    .GetAsync($"/timeoffs/duration?userId={userId}&dateFrom={dateFrom}&dateTo={dateTo}");
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.DatabaseIssue));
 
@@ -300,6 +301,43 @@ namespace Coengineer.Portal.ApiClient
             {
                 _logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<TimeoffDetailsDto>(exception.Message);
+            }
+        }
+
+        /// <summary>
+        /// Gets the approver's timeoff statistics based on the provided query
+        /// </summary>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        public async Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(string query)
+        {
+            try
+            {
+                var userId = UserContext.GetInstance().UserId;
+                var approver = await _apiApproverService.GetApproverAsync(userId);
+                if (!approver.IsSuccessful || approver.Data == null)
+                    throw new Exception(Resource.GetString(CoreResource.DatabaseIssue));
+
+                var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timeoff);
+                if (!moduleResponse.IsSuccessful)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
+
+                var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
+                if (!approvalPathSummaryResponse.IsSuccessful)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
+
+                var response = await ApiHttpClient()
+                    .PostAsync($"/timeoffs/approval-statistics?approverId={ approver.Data.Id }&query={ query }",
+                        SerializeRequestPayload(new ApprovalPathSummaryListDto()
+                        {
+                            ApprovalPathSummaries = approvalPathSummaryResponse.Data
+                        }));
+
+                return await MapApiEntityResponseAsync<TimeoffStatisticsDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<TimeoffStatisticsDto>(exception.Message);
             }
         }
     }

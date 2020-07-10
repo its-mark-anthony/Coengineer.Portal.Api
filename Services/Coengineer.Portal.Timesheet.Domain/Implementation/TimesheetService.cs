@@ -530,5 +530,29 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseCollectionError<TimesheetDetailsDto>(error);
             }
         }
+
+        public async Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(Guid approverId, DbRequest request, ApprovalPathSummaryListDto pathSummaryList)
+        {
+            try
+            {
+                var query = new GetTimesheetApprovalStatisticsQuery(_context, approverId, request, pathSummaryList);
+                var result = await query.PerformQueryAsync();
+
+                var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
+                result.Pendings = myPending.TotalCount;
+
+                var allPending = await GetApprovalQueueAsync(request, pathSummaryList);
+                result.PendingOthers = allPending.Data
+                    .Count(allPendingTimesheet =>
+                    !myPending.Data.Any(myPendingTimesheet => myPendingTimesheet.Id == allPendingTimesheet.Id));
+
+                return ResponseEntity(result);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TimesheetStatisticsDto>(error);
+            }
+        }
     }
 }

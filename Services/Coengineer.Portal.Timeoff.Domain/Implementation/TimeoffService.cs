@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
@@ -389,7 +390,6 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                queryResult.Result.ApprovalSequenceNumber = 1;
                 queryResult.Result.Status = ApprovalStatus.Rejected;
 
                 var updateRequest = new UpdateTimeoffCommand(_context, queryResult.Result);
@@ -498,6 +498,30 @@ namespace Coengineer.Portal.Timeoff.Service
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<decimal>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(Guid approverId, DbRequest request, ApprovalPathSummaryListDto pathSummaryList)
+        {
+            try
+            {
+                var query = new GetTimeoffApprovalStatisticsQuery(_context, approverId, request, pathSummaryList);
+                var result = await query.PerformQueryAsync();
+
+                var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
+                result.Pendings = myPending.TotalCount;
+
+                var allPending = await GetApprovalQueueAsync(request, pathSummaryList);
+                result.PendingOthers = allPending.Data
+                    .Count(allPendingTimeoff =>
+                    !myPending.Data.Any(myPendingTimeoff => myPendingTimeoff.Id == allPendingTimeoff.Id));
+
+                return ResponseEntity(result);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<TimeoffStatisticsDto>(error);
             }
         }
     }

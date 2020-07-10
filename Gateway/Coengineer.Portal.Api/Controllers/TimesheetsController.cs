@@ -204,10 +204,23 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("admin/{id}")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
+        [AuthorizePermission(PermissionCode.TimesheetManage)]
         public async Task<IActionResult> GetTimeoffAdminAsync(Guid id)
         {
             var response = await _apiTimesheetService.GetTimesheetAdminAsync(id);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets the approver's timeoff statistics based on the provided query
+        /// </summary>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        [HttpGet]
+        [Route("approval-statistics")]
+        [AuthorizePermission(PermissionCode.TimesheetManage)]
+        public async Task<IActionResult> GetApprovalStatisticsAsync(string query)
+        {
+            var response = await _apiTimesheetService.GetApprovalStatisticsAsync(query);
             return ApiResponse(response);
         }
     }
