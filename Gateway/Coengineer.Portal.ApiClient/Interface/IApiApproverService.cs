@@ -7,6 +7,8 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiApproverService
     {
-        Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetApproverPathSummary(Guid moduleId);
+        Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetApproverPathSummaryAsync(Guid moduleId);
+
+        Task<ServiceEntityResponse<ApproverDto>> GetApproverAsync(Guid id);
     }
 }

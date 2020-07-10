@@ -289,6 +289,12 @@
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalStatisticsAsync(System.String)">
+            <summary>
+            Gets the approver's timeoff statistics based on the provided query
+            </summary>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimesheetsController">
             <summary>
             Timesheets controller class
@@ -381,6 +387,12 @@
             Gets the timesheet details by id (for Approver/Manager/Admin)
             </summary>
             <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetApprovalStatisticsAsync(System.String)">
+            <summary>
+            Gets the approver's timeoff statistics based on the provided query
+            </summary>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
         </member>
     </members>
 </doc>
