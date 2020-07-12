@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var approvers = await _approverService.GetAllApproversAsync(dbRequest);
+            var approvers = await _approverService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }
 
@@ -34,14 +34,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var entity = await _approverService.GetApproverAsync(id);
+            var entity = await _approverService.GetEntityAsync(id);
             return Ok(entity);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] ApproverCreateDto createEntity)
         {
-            var createdEntity = await _approverService.CreateApproverAsync(createEntity);
+            var createdEntity = await _approverService.CreateEntityAsync(createEntity);
             return Ok(createdEntity);
         }
 
@@ -49,7 +49,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ApproverUpdateDto updateEntity)
         {
-            var updatedEntity = await _approverService.UpdateApproverAsync(id, updateEntity);
+            var updatedEntity = await _approverService.UpdateEntityAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
@@ -57,7 +57,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _approverService.DeleteApproverAsync(id);
+            var deletedEntity = await _approverService.DeleteEntityAsync(id);
             return Ok(deletedEntity);
         }
 
@@ -66,6 +66,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> GetPathSummaryAsync(Guid moduleId)
         {
             var response = await _approverService.GetPathSummaryAsync(moduleId);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("users/{userId}")]
+        public async Task<IActionResult> GetApproverByUserIdAsync(Guid userId)
+        {
+            var response = await _approverService.GetApproverByUserIdAsync(userId);
             return Ok(response);
         }
     }

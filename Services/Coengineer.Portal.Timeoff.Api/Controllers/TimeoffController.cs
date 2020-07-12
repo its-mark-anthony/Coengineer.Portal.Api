@@ -129,5 +129,14 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
             var response = await _timeoffService.GetTimeoffDurationByDateRangeAsync(userId, dateFrom, dateTo);
             return Ok(response);
         }
+
+        [HttpPost]
+        [Route("approval-statistics")]
+        public async Task<IActionResult> GetApprovalStatisticsAsync(Guid approverId, string query, [FromBody] ApprovalPathSummaryListDto pathSummaryList)
+        {
+            var request = new DbRequest(query, 1, int.MaxValue);
+            var response = await _timeoffService.GetApprovalStatisticsAsync(approverId, request, pathSummaryList);
+            return Ok(response);
+        }
     }
 }

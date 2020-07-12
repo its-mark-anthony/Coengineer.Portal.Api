@@ -11,165 +11,22 @@ using System.Linq;
 
 namespace Coengineer.Portal.Administration
 {
-    public class ApproverService : EntityService, IApproverService
+    public class ApproverService
+        : EntityServiceBase<AdministrationDbContext,
+            Approver,
+            ApproverDto,
+            ApproverDto,
+            ApproverCreateDto,
+            ApproverUpdateDto>, IApproverService
     {
         private readonly AdministrationDbContext _context;
         private readonly IMapper _mapper;
 
         public ApproverService(AdministrationDbContext context, IMapper mapper)
+            : base(context, mapper)
         {
             _context = context;
             _mapper = mapper;
-        }
-
-        public async Task<ServiceCollectionResponse<ApproverDto>> GetAllApproversAsync(DbRequest request)
-        {
-            try
-            {
-                var queryRequest = new GetApproversQuery(_context, request);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue) };
-                    return ResponseCollectionError<ApproverDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<ApproverDto>>(queryResult.Result), queryResult.TotalCount);
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<ApproverDto>(error);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<ApproverDto>> GetApproverAsync(Guid id)
-        {
-            try
-            {
-                var queryRequest = new GetApproverQuery(_context, id);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
-                    };
-                    return ResponseEntityError<ApproverDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<ApproverDto>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<ApproverDto>(error);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<ApproverDto>> CreateApproverAsync(ApproverCreateDto createEntity)
-        {
-            try
-            {
-                var payload = _mapper.Map<Approver>(createEntity);
-                var createRequest = new CreateApproverCommand(_context, payload);
-                var createResult = await createRequest.ExecuteAsync();
-
-                if (createResult.Failed)
-                {
-                    var error = new ErrorBase() {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(AdministrationResource.ApproverCreationError)
-                    };
-                    return ResponseEntityError<ApproverDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<ApproverDto>(createResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<ApproverDto>(error);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<ApproverDto>> UpdateApproverAsync(Guid id, ApproverUpdateDto updateEntity)
-        {
-            try
-            {
-                var queryRequest = new GetApproverQuery(_context, id, false);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
-                    };
-                    return ResponseEntityError<ApproverDto>(error);
-                }
-
-                _mapper.Map(updateEntity, queryResult.Result);
-                var updateRequest = new UpdateApproverCommand(_context, queryResult.Result);
-                var updateResult = await updateRequest.ExecuteAsync();
-
-                if (updateResult.Failed)
-                {
-                    var error = new ErrorBase() {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(AdministrationResource.ApproverUpdateError)
-                    };
-                    return ResponseEntityError<ApproverDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<ApproverDto>(updateResult.Result));
-            }
-            catch(Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<ApproverDto>(error);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<ApproverDto>> DeleteApproverAsync(Guid id)
-        {
-            try
-            {
-                var queryRequest = new GetApproverQuery(_context, id, false);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
-                    };
-                    return ResponseEntityError<ApproverDto>(error);
-                }
-
-                var deleteRequest = new DeleteApproverCommand(_context, queryResult.Result);
-                var deleteResult = await deleteRequest.ExecuteAsync();
-
-                if (deleteResult.Failed)
-                {
-                    var error = new ErrorBase() {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(AdministrationResource.ApproverDeletionError)
-                    };
-                    return ResponseEntityError<ApproverDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<ApproverDto>(deleteResult.Result));
-            }
-            catch(Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<ApproverDto>(error);
-            }
         }
 
         public async Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetPathSummaryAsync(Guid moduleId)
@@ -236,6 +93,31 @@ namespace Coengineer.Portal.Administration
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseCollectionError<ApprovalPathSummaryDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ApproverDto>> GetApproverByUserIdAsync(Guid userId)
+        {
+            try
+            {
+                var query = new GetApproverByUserIdQuery(_context, userId);
+                var result = await query.ExecuteQueryAsync();
+                if (result.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(AdministrationResource.ApproverRetrieveByUserIdError)
+                    };
+                    return ResponseEntityError<ApproverDto>(error);
+                }
+
+                return ResponseEntity(_mapper.Map<ApproverDto>(result.Result));
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseEntityError<ApproverDto>(error);
             }
         }
     }
