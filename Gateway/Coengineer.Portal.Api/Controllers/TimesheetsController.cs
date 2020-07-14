@@ -126,7 +126,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         [HttpGet]
         [Route("approval-path")]
-        [AuthorizePermission(PermissionCode.TimesheetManage)]
+        [AuthorizePermission(PermissionCode.TimesheetView)]
         public async Task<IActionResult> GetApprovalPathAsync()
         {
             var response = await _apiTimesheetService.GetTimesheetApprovalPathAsync();
