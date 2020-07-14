@@ -56,6 +56,14 @@ namespace Coengineer.Portal.Core
         }
 
         /// <summary>
+        /// Generates response empty collection entity with default 200 status code
+        /// </summary>
+        public ServiceCollectionResponse<TEntity> ResponseEmptyCollection<TEntity>()
+        {
+            return new ServiceCollectionResponse<TEntity>();
+        }
+
+        /// <summary>
         /// Generates response collection entity without status code
         /// </summary>
         /// <param name="statusCode">Status code to be set</param>

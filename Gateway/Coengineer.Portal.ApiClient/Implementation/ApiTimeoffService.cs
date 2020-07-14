@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -99,6 +100,8 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
+                if (approvalPathSummaryResponse.Data.Count() == 0)
+                    return new ServiceCollectionResponse<TimeoffDetailsDto>();
 
                 var timeoffResponse = await ApiHttpClient()
                     .PostAsync(request.ToParameterQueryString("/timeoffs/approval-queue-summary"),
@@ -132,6 +135,8 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
+                if (approvalPathSummaryResponse.Data.Count() == 0)
+                    return new ServiceCollectionResponse<TimeoffDetailsDto>();
 
                 var timeoffResponse = await ApiHttpClient()
                     .PostAsync(request.ToParameterQueryString("/timeoffs/approval-queue"),

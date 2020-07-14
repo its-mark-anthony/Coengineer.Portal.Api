@@ -6,12 +6,12 @@ using Coengineer.Portal.Core;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetUserModuleApprovalPathsByApprovalPathIdsQuery : DbQueryCollectionBase<UserModuleApprovalPath>
+    public class GetUserModuleApprovalPathsByIdsQuery : DbQueryCollectionBase<UserModuleApprovalPath>
     {
         private readonly IEnumerable<Guid> _approvalPathIds;
         private readonly AdministrationDbContext _context;
 
-        public GetUserModuleApprovalPathsByApprovalPathIdsQuery(
+        public GetUserModuleApprovalPathsByIdsQuery(
             AdministrationDbContext context,
             IEnumerable<Guid> approvalPathIds)
         {

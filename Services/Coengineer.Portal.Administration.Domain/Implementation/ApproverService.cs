@@ -45,6 +45,8 @@ namespace Coengineer.Portal.Administration
                     };
                     return ResponseCollectionError<ApprovalPathSummaryDto>(error);
                 }
+                if (approverResult.Result == null)
+                    return ResponseEmptyCollection<ApprovalPathSummaryDto>();
 
                 var approvalPathItemQuery = new GetApprovalPathItemsByApproverIdQuery(_context, approverResult.Result.Id);
                 var approvalPathItemResult = await approvalPathItemQuery.ExecuteQueryAsync();
@@ -58,7 +60,7 @@ namespace Coengineer.Portal.Administration
                 }
 
                 var approvalPathIds = approvalPathItemResult.Result.Select(approvalPathItem => approvalPathItem.ApprovalPathId);
-                var userModuleApprovalPathQuery = new GetUserModuleApprovalPathsByApprovalPathIdsQuery(_context, approvalPathIds);
+                var userModuleApprovalPathQuery = new GetUserModuleApprovalPathsByIdsQuery(_context, approvalPathIds);
                 var userModuleApprovalPathResult = await userModuleApprovalPathQuery.ExecuteQueryAsync();
                 if (userModuleApprovalPathResult.Failed)
                 {
@@ -87,7 +89,7 @@ namespace Coengineer.Portal.Administration
                             .Select(userModuleApprovalPath => userModuleApprovalPath.UserId)
                     });
 
-                return ResponseCollection<ApprovalPathSummaryDto>(summaryList.ToList(), summaryList.Count());
+                return ResponseCollection(summaryList.ToList(), summaryList.Count());
             }
             catch (Exception ex)
             {

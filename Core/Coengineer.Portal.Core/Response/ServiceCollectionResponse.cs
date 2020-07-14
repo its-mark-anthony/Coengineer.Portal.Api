@@ -5,10 +5,6 @@ namespace Coengineer.Portal.Core
 {
     public class ServiceCollectionResponse<TEntity> : ServiceResponseBase
     {
-        public ServiceCollectionResponse()
-        {
-        }
-
         public ServiceCollectionResponse(ResponseStatusCode statusCode, List<TEntity> data, int totalCount)
         {
             StatusCode = statusCode;
@@ -22,7 +18,12 @@ namespace Coengineer.Portal.Core
             Errors.AddRange(errors);
         }
 
-        public ServiceCollectionResponse(List<TEntity> data, int totalCount) : this(ResponseStatusCode.Ok, data, totalCount)
+        public ServiceCollectionResponse()
+            : this(ResponseStatusCode.Ok, new List<TEntity>(), 0)
+        {
+        }
+
+        public ServiceCollectionResponse(List<TEntity> data, int totalCount = 0) : this(ResponseStatusCode.Ok, data, totalCount)
         {
         }
 

@@ -35,7 +35,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
                 var timeoffs = _context.Timesheets
                     .ApplyFiltering(_request.FilterQuery)
-                    .Include(a => a.TimesheetApprovalHistories);
+                    .Include(timesheet => timesheet.TimesheetApprovalHistories);
 
                 statistics.Approvals = timeoffs
                     .Count(timesheet => timesheet.TimesheetApprovalHistories

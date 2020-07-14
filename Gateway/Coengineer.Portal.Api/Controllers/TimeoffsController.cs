@@ -125,7 +125,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         [HttpGet]
         [Route("approval-path")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
+        [AuthorizePermission(PermissionCode.TimeOffView)]
         public async Task<IActionResult> GetApprovalPathAsync()
         {
             var response = await _apiTimeoffService.GetTimeoffApprovalPathAsync();

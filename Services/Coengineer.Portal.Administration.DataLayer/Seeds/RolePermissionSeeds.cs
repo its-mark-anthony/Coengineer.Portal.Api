@@ -100,6 +100,30 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Description = "Can view and manage own timesheets",
                     IsSystemAdmin = false,
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+                },
+                new Role()
+                {
+                    Id = Guid.NewGuid(),
+                    Name = RolePermissionConstants.RoleTimeoffAdministrator,
+                    Description = "Can view and manage all resources for timeoffs and modify other timeoffs",
+                    IsSystemAdmin = false,
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+                },
+                new Role()
+                {
+                    Id = Guid.NewGuid(),
+                    Name = RolePermissionConstants.RoleTimeoffApprover,
+                    Description = "Can approve approve other timeoffs",
+                    IsSystemAdmin = false,
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+                },
+                new Role()
+                {
+                    Id = Guid.NewGuid(),
+                    Name = RolePermissionConstants.RoleTimeoffUser,
+                    Description = "Can view and manage own timeoffs",
+                    IsSystemAdmin = false,
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 }
             };
         }
@@ -278,8 +302,37 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.TimesheetView),
                         GetPermissionByCode(PermissionCode.TimesheetEdit),
                         GetPermissionByCode(PermissionCode.TimesheetManage),
-                        GetPermissionByCode(PermissionCode.ProjectView),
-                        GetPermissionByCode(PermissionCode.ProjectEdit),
+                        GetPermissionByCode(PermissionCode.ReportView),
+                        GetPermissionByCode(PermissionCode.ReportEdit),
+                        GetPermissionByCode(PermissionCode.ReportManage)
+                    }
+                },
+                {
+                    GetRoleByName(RolePermissionConstants.RoleTimesheetUser).Id,
+                    new List<Permission> ()
+                    {
+                        GetPermissionByCode(PermissionCode.TimesheetView),
+                        GetPermissionByCode(PermissionCode.TimesheetEdit)
+                    }
+                },
+                {
+                    GetRoleByName(RolePermissionConstants.RoleTimesheetApprover).Id,
+                    new List<Permission> ()
+                    {
+                        GetPermissionByCode(PermissionCode.TimesheetView),
+                        GetPermissionByCode(PermissionCode.TimesheetEdit),
+                        GetPermissionByCode(PermissionCode.TimesheetManage),
+                        GetPermissionByCode(PermissionCode.ReportView),
+                        GetPermissionByCode(PermissionCode.ReportEdit),
+                        GetPermissionByCode(PermissionCode.ReportManage)
+                    }
+                },
+
+                // Timeoffs
+                {
+                    GetRoleByName(RolePermissionConstants.RoleTimeoffApprover).Id,
+                    new List<Permission> ()
+                    {
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
                         GetPermissionByCode(PermissionCode.ReportManage),
@@ -289,29 +342,17 @@ namespace Coengineer.Portal.Administration.DataLayer
                     }
                 },
                 {
-                    GetRoleByName(RolePermissionConstants.RoleTimesheetUser).Id,
+                    GetRoleByName(RolePermissionConstants.RoleTimeoffUser).Id,
                     new List<Permission> ()
                     {
-                        GetPermissionByCode(PermissionCode.TimesheetView),
-                        GetPermissionByCode(PermissionCode.TimesheetEdit),
-                        GetPermissionByCode(PermissionCode.ProjectView),
-                        GetPermissionByCode(PermissionCode.ProjectEdit),
-                        GetPermissionByCode(PermissionCode.ReportView),
-                        GetPermissionByCode(PermissionCode.ReportEdit),
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit)
                     }
                 },
-                                {
-                    GetRoleByName(RolePermissionConstants.RoleTimesheetApprover).Id,
+                {
+                    GetRoleByName(RolePermissionConstants.RoleTimeoffAdministrator).Id,
                     new List<Permission> ()
                     {
-                        GetPermissionByCode(PermissionCode.TimesheetView),
-                        GetPermissionByCode(PermissionCode.TimesheetEdit),
-                        GetPermissionByCode(PermissionCode.TimesheetManage),
-                        GetPermissionByCode(PermissionCode.ProjectView),
-                        GetPermissionByCode(PermissionCode.ProjectEdit),
-                        GetPermissionByCode(PermissionCode.ProjectManage),
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
                         GetPermissionByCode(PermissionCode.ReportManage),

@@ -18,6 +18,12 @@
         public const string RoleTimesheetApprover = "TimesheetApprover";
 
         public const string RoleTimesheetUser = "TimesheetUser";
+
+        public const string RoleTimeoffAdministrator = "TimeoffAdministrator";
+
+        public const string RoleTimeoffApprover = "TimeoffApprover";
+
+        public const string RoleTimeoffUser = "TimeoffUser";
         #endregion
     }
 }
