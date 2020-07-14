@@ -214,6 +214,8 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
+                if (approvalPathSummaryResponse.Data.Count() == 0)
+                    return new ServiceCollectionResponse<TimesheetDetailsDto>();
 
                 var timesheetResponse = await ApiHttpClient()
                     .PostAsync(request.ToParameterQueryString("/timesheets/approval-queue-summary"), 
@@ -252,6 +254,8 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
+                if (approvalPathSummaryResponse.Data.Count() == 0)
+                    return new ServiceCollectionResponse<TimesheetDetailsDto>();
 
                 var timesheetResponse = await ApiHttpClient()
                     .PostAsync(request.ToParameterQueryString("/timesheets/approval-queue"),
