@@ -293,6 +293,19 @@ namespace Coengineer.Portal.Timesheet.Domain
                     };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
+                if (queryResult.Result == null)
+                    return ResponseEntity(_mapper.Map<TimesheetDetailsDto>(queryResult.Result));
+
+                if (queryResult.Result.Status != ApprovalStatus.NotSubmitted ||
+                    queryResult.Result.Status != ApprovalStatus.Reopened)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.UnprocessableEntity,
+                        Message = Resource.GetString(TimesheetResource.SubmitUnopenedError, queryResult.Result.Status)
+                    };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
 
                 queryResult.Result.Status = ApprovalStatus.WaitingForApproval;
                 queryResult.Result.ApprovalSequenceNumber = 1;
@@ -347,6 +360,18 @@ namespace Coengineer.Portal.Timesheet.Domain
                     var error = new ErrorBase() {
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
+                if (queryResult.Result == null)
+                    return ResponseEntity(_mapper.Map<TimesheetDetailsDto>(queryResult.Result));
+
+                if (queryResult.Result.Status == ApprovalStatus.Approved)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.UnprocessableEntity,
+                        Message = Resource.GetString(TimesheetResource.ReopenApprovedError)
                     };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
