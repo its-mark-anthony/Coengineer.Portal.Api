@@ -12,11 +12,11 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
     [Authorize]
     [ApiController]
     [Route("timeoffs")]
-    public class TimeoffController : ControllerBase
+    public class TimeoffsController : ControllerBase
     { 
         private readonly ITimeoffService _timeoffService;
 
-        public TimeoffController(ITimeoffService taskService)
+        public TimeoffsController(ITimeoffService taskService)
         {
             _timeoffService = taskService;
         }

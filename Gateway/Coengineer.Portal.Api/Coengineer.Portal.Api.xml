@@ -65,6 +65,14 @@
             Gets the identity of the current logged in user
             </summary>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ModulesController.GetAllAsync(System.String,System.Int32,System.Int32)">
+            <summary>
+            Gets the list of modules
+            </summary>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
+            <param name="page">Page to display. Defaults to first page if not provided.</param>
+            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectsController">
             <summary>
             Project controller class
@@ -154,6 +162,26 @@
             Deletes the report by id
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
+        </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ReportTemplatesController">
+            <summary>
+            Report controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportTemplatesController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ReportsController},Coengineer.Portal.ApiClient.IApiReportTemplateService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="logger">Data logger</param>
+            <param name="apiReportTemplateService">API Report Template Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportTemplatesController.GetAllAsync(System.String,System.Int32,System.Int32)">
+            <summary>
+            Gets the list of reports
+            </summary>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
+            <param name="page">Page to display. Defaults to first page if not provided.</param>
+            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.RolesController">
             <summary>

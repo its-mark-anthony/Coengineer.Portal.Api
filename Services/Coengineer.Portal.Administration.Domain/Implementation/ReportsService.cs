@@ -11,7 +11,13 @@ using System.Linq;
 
 namespace Coengineer.Portal.Administration
 {
-    public class ReportsService : EntityService, IReportsService
+    public class ReportsService
+        : EntityServiceBase<AdministrationDbContext,
+            Report,
+            ReportDto,
+            ReportDto,
+            ReportCreateDto,
+            ReportUpdateDto>, IReportsService
     {
         private readonly AdministrationDbContext _context;
         private readonly IMapper _mapper;
@@ -21,76 +27,14 @@ namespace Coengineer.Portal.Administration
             AdministrationDbContext context,
             IMapper mapper,
             IReportColumnsService reportColumnsService)
+                : base(context, mapper)
         {
             _context = context;
             _mapper = mapper;
             _reportColumnsService = reportColumnsService;
         }
 
-        public async Task<ServiceEntityResponse<ReportDto>> CreateReportAsync(ReportCreateDto payload)
-        {
-            try
-            {
-                var entity = _mapper.Map<Report>(payload);
-                entity.OwnerUserId = UserContext.GetInstance().UserId;
-
-                var createRequest = new CreateReportCommand(_context, entity);
-                var createResult = await createRequest.ExecuteAsync();
-                if (createResult.Failed)
-                {
-                    var error = new ErrorBase() {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.CreateEntityError, "report")
-                    };
-                    return ResponseEntityError<ReportDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<ReportDto>(createResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<ReportDto>(error);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<ReportDto>> DeleteReportAsync(Guid id)
-        {
-            try
-            {
-                var queryRequest = new GetReportQuery(_context, id);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
-                    };
-                    return ResponseEntityError<ReportDto>(error);
-                }
-
-                var deleteRequest = new DeleteReportCommand(_context, queryResult.Result);
-                var deleteResult = await deleteRequest.ExecuteAsync();
-
-                if (deleteResult.Failed)
-                {
-                    var error = new ErrorBase() {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DeleteEntityError, "report")
-                    };
-                    return ResponseEntityError<ReportDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<ReportDto>(deleteResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<ReportDto>(error);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<ReportDto>> GetReportAsync(Guid id)
+        public override async Task<ServiceEntityResponse<ReportDto>> GetEntityAsync(Guid id)
         {
             try
             {
@@ -115,7 +59,7 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        public async Task<ServiceCollectionResponse<ReportDto>> GetReportsAsync(DbRequest request)
+        public override async Task<ServiceCollectionResponse<ReportDto>> GetEntitiesAsync(DbRequest request)
         {
             try
             {
@@ -139,7 +83,7 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        public async Task<ServiceEntityResponse<ReportDto>> UpdateReportAsync(Guid id, ReportUpdateDto payload)
+        public override async Task<ServiceEntityResponse<ReportDto>> UpdateEntityAsync(Guid id, ReportUpdateDto payload)
         {
             try
             {
@@ -173,7 +117,7 @@ namespace Coengineer.Portal.Administration
                 }
 
                 foreach (var reportColumnId in forDeletionReportColumnIds)
-                    await _reportColumnsService.DeleteReportColumnAsync(reportColumnId);
+                    await _reportColumnsService.DeleteEntityAsync(reportColumnId);
 
                 return ResponseEntity(_mapper.Map<ReportDto>(updateResult.Result));
             }

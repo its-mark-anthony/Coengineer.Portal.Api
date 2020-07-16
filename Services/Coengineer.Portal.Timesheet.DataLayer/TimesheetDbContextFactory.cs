@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
-    public class TimesheetsDbContextFactory : IDesignTimeDbContextFactory<TimesheetsDbContext>
+    public class TimesheetDbContextFactory : IDesignTimeDbContextFactory<TimesheetDbContext>
     {
-        public TimesheetsDbContext CreateDbContext(string[] args)
+        public TimesheetDbContext CreateDbContext(string[] args)
         {
             // Dummy connection string to generate the migration
             var connectionString = "Integrated Security=true;Pooling=true;";
@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             // Return the whole db context for configuration
             DbContextOptionsBuilder<DbContextBase> _opt = new DbContextOptionsBuilder<DbContextBase>();
             _opt.UseNpgsql(connectionString);
-            return new TimesheetsDbContext(_opt.Options);
+            return new TimesheetDbContext(_opt.Options);
         }
     }
 }

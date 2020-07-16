@@ -8,7 +8,11 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiModuleService : ApiClientBase, IApiModuleService
+    public class ApiModuleService
+        : ApiClientFactoryBase<ModuleDto,
+            ModuleDto,
+            ModuleCreateDto,
+            ModuleUpdateDto>, IApiModuleService
     {
         private readonly ILogger<ApiModuleService> _logger;
 
@@ -17,7 +21,7 @@ namespace Coengineer.Portal.ApiClient
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
             ILogger<ApiModuleService> logger) :
-          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteModules)
+          base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteModules)
         {
             _logger = logger;
         }
@@ -37,24 +41,6 @@ namespace Coengineer.Portal.ApiClient
             {
                 _logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<ModuleDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<ModuleDto>> GetAllModulesAsync()
-        {
-            try
-            {
-                // TODO(jesigua): modules/all? we dont use all for endpoints. use standard endpoints.
-                var apiResponse = await ApiHttpClient().GetAsync($"/modules/all");
-
-                return apiResponse.IsSuccessStatusCode ?
-                    await MapApiCollectionResponseAsync<ModuleDto>(apiResponse.Content) :
-                    MapApiErrorCollectionResponse<ModuleDto>(apiResponse.ReasonPhrase);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<ModuleDto>(exception.Message);
             }
         }
     }

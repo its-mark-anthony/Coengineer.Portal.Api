@@ -6,14 +6,14 @@ using Coengineer.Portal.Timesheet.DataLayer;
 namespace Coengineer.Portal.Timesheet.Domain
 {
     public class TimesheetDailyService
-        : EntityServiceBase<TimesheetsDbContext,
+        : EntityServiceBase<TimesheetDbContext,
             TimesheetDaily,
             TimesheetDailyDto,
             TimesheetDailyDetailsDto,
             TimesheetSaveDailyDto,
             TimesheetSaveDailyDto>, ITimesheetDailyService
     {
-        public TimesheetDailyService(TimesheetsDbContext context, IMapper mapper)
+        public TimesheetDailyService(TimesheetDbContext context, IMapper mapper)
             : base(context, mapper) { }
     }
 }

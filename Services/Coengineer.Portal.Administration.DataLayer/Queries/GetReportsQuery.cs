@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
+    [BypassSecurityChain]
     public class GetReportsQuery : DbQueryCollectionBase<Report>
     {
         private readonly DbRequest _request;
@@ -22,11 +23,13 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var query = await FilterEntitiesAsync(_context, _request);
 
-            return query.Include(report => report.Module)
-                .Include(report => report.OwnerUser)
+            return query
+                .Include(report => report.User)
                 .Include(report => report.ReportTemplate)
+                .Include(report => report.Module)
                 .Include(report => report.ReportColumns)
-                    .ThenInclude(report => report.Column);
+                    .ThenInclude(reportColumn => reportColumn.Column)
+                        .ThenInclude(column => column.Module);
         }
     }
 }
