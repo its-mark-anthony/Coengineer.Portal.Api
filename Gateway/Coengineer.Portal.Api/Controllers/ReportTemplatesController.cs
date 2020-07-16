@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,9 +16,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteReportTemplates)]
-    [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.InternalServerError)]
     public class ReportTemplatesController : ApiControllerBase
     {
         private readonly IApiReportTemplateService _apiReportTemplateService;
@@ -43,6 +44,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [AuthorizePermission(PermissionCode.ReportView)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<ReportTemplateDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,

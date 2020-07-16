@@ -30,14 +30,5 @@ namespace Coengineer.Portal.Core
 
             return DbResult<TEntity>.Success(creationResult.Entity, 1);
         }
-
-        /// <summary>
-        /// deprecated
-        /// </summary>
-        /// <returns></returns>
-        protected override bool ValidatePayload()
-        {
-            return true;
-        }
     }
 }

@@ -165,7 +165,12 @@ namespace Coengineer.Portal.ApiClient
             if (tasksIds.Count() == 0)
                 return timesheetResponse;
 
-            var taskResponse = await _projectService.GetTasksByIdsAsync(new IdListDto() { IdList = tasksIds });
+            var builder = new ExpressionQueryBuilder()
+                .AddOperator(ExpressionConstants.OrOperator);
+            foreach (var taskId in tasksIds)
+                builder.SetProperty(nameof(Task.Id), taskId);
+
+            var taskResponse = await _projectService.GetTasks(new DbRequest(builder.BuildExpressionQuery(), 1, int.MaxValue));
             timesheetResponse.Data.TimesheetDailies = timesheetResponse.Data.TimesheetDailies.Select(daily =>
             {
                 daily.TimesheetEntries = daily.TimesheetEntries.Select(entry =>
@@ -173,7 +178,6 @@ namespace Coengineer.Portal.ApiClient
                     entry.Task = taskResponse.Data.FirstOrDefault(task => task.Id == entry.TaskId);
                     return entry;
                 });
-
                 return daily;
             });
 

@@ -10,6 +10,6 @@ namespace Coengineer.Portal.ApiClient
         ProjectCreateDto,
         ProjectUpdateDto>
     {
-        Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksByIdsAsync(IdListDto ids);
+        Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasks(DbRequest request);
     }
 }

@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var projects = await _taskService.GetTasksAsync(dbRequest);
+            var projects = await _taskService.GetEntitiesAsync(dbRequest);
             return Ok(projects);
         }
 
@@ -36,22 +36,14 @@ namespace Coengineer.Portal.Project.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var project = await _taskService.GetTaskAsync(id);
+            var project = await _taskService.GetEntityAsync(id);
             return Ok(project);
-        }
-
-        [HttpPost]
-        [Route("get-by-ids")]
-        public async Task<IActionResult> GetByIdListAsync([FromBody] IdListDto ids)
-        {
-            var tasks = await _taskService.GetTasksByIdListAsync(ids);
-            return Ok(tasks);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] ProjectTaskCreateDto createEntity)
         {
-            var createdEntity = await _taskService.CreateTaskAsync(createEntity);
+            var createdEntity = await _taskService.CreateEntityAsync(createEntity);
             return Ok(createdEntity);
         }
 
@@ -59,7 +51,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectTaskUpdateDto updateEntity)
         {
-            var updatedEntity = await _taskService.UpdateTaskAsync(id, updateEntity);
+            var updatedEntity = await _taskService.UpdateEntityAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
@@ -67,7 +59,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _taskService.DeleteTaskAsync(id);
+            var deletedEntity = await _taskService.DeleteEntityAsync(id);
             return Ok(deletedEntity);
         }
     }
