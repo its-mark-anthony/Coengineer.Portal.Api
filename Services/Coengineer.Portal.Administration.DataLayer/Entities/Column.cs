@@ -11,5 +11,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string Name { get; set; }
 
         public DataType Type { get; set; }
+
+        public virtual Module Module { get; set; }
     }
 }

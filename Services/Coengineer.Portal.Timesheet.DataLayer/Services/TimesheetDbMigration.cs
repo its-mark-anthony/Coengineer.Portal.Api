@@ -8,9 +8,9 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class TimesheetDbMigration : IDbMigration
     {
-        private readonly TimesheetsDbContext _context;
+        private readonly TimesheetDbContext _context;
 
-        public TimesheetDbMigration(TimesheetsDbContext context)
+        public TimesheetDbMigration(TimesheetDbContext context)
         {
             _context = context;
         }

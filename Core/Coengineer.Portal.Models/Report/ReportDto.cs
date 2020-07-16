@@ -9,13 +9,13 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
-        public Guid OwnerUserId { get; set; }
+        public Guid UserId { get; set; }
 
         public Guid ModuleId { get; set; }
 
         public Guid ReportTemplateId { get; set; }
 
-        public UserDto OwnerUser { get; set; }
+        public UserDto User { get; set; }
 
         public ModuleDto Module { get; set; }
 

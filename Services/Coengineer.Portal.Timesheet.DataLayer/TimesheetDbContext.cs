@@ -3,19 +3,19 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
-    public class TimesheetsDbContext : DbContextBase
+    public class TimesheetDbContext : DbContextBase
     {
         public DbSet<Timesheet> Timesheets { get; set; }
         public DbSet<TimesheetDaily> TimesheetDailies { get; set; }
         public DbSet<TimesheetEntry> TimesheetEntries { get; set; }
         public DbSet<TimesheetApprovalHistory> TimesheetApprovalHistories { get; set; }
 
-        public TimesheetsDbContext(DbContextOptions<DbContextBase> options)
+        public TimesheetDbContext(DbContextOptions<DbContextBase> options)
             : base(options)
         {
         }
 
-        public TimesheetsDbContext(IDbConfig dbConfig)
+        public TimesheetDbContext(IDbConfig dbConfig)
             : base(dbConfig)
         {
         }

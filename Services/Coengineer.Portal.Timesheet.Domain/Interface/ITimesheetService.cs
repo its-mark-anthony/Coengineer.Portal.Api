@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Coengineer.Portal.Timesheet.Domain
 {
     public interface ITimesheetService : IEntityServiceBase<
-        TimesheetsDbContext,
+        TimesheetDbContext,
         DataLayer.Timesheet,
         TimesheetDto,
         TimesheetDetailsDto,

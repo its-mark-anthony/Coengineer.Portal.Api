@@ -8,10 +8,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class GetTimesheetQuery : DbQueryBase<Timesheet>
     {
-        private readonly TimesheetsDbContext _context;
+        private readonly TimesheetDbContext _context;
         private readonly Guid _id;
 
-        public GetTimesheetQuery(TimesheetsDbContext context, Guid id)
+        public GetTimesheetQuery(TimesheetDbContext context, Guid id)
         {
             _context = context;
             _id = id;

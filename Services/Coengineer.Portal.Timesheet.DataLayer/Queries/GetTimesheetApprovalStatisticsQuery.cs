@@ -10,13 +10,13 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class GetTimesheetApprovalStatisticsQuery
     {
-        private readonly TimesheetsDbContext _context;
+        private readonly TimesheetDbContext _context;
         private readonly Guid _approverId;
         private readonly DbRequest _request;
         private readonly ApprovalPathSummaryListDto _summaryList;
 
         public GetTimesheetApprovalStatisticsQuery(
-            TimesheetsDbContext context,
+            TimesheetDbContext context,
             Guid approverId,
             DbRequest request,
             ApprovalPathSummaryListDto summaryList)

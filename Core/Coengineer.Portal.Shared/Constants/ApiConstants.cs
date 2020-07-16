@@ -31,6 +31,8 @@
 
         public const string ApiRouteReports = "reports";
 
+        public const string ApiRouteReportTemplates = "report-templates";
+
         public const string ApiRouteTimeOffs = "timeoffs";
 
         public const string ApiRouteTimesheets = "timesheets";

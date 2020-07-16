@@ -5,7 +5,7 @@ using Coengineer.Portal.Timesheet.DataLayer;
 namespace Coengineer.Portal.Timesheet.Domain
 {
     public interface ITimesheetDailyService
-        : IEntityServiceBase<TimesheetsDbContext,
+        : IEntityServiceBase<TimesheetDbContext,
             TimesheetDaily,
             TimesheetDailyDto,
             TimesheetDailyDetailsDto,

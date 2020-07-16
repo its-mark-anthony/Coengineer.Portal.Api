@@ -8,9 +8,9 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     public class CreateTimesheetCommand : DbCommandBase<Timesheet>
     {
         private readonly Timesheet _payload;
-        private readonly TimesheetsDbContext _context;
+        private readonly TimesheetDbContext _context;
 
-        public CreateTimesheetCommand(TimesheetsDbContext context, Timesheet payload)
+        public CreateTimesheetCommand(TimesheetDbContext context, Timesheet payload)
         {
             _context = context;
             _payload = payload;

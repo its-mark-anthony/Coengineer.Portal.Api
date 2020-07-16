@@ -6,7 +6,7 @@ using Coengineer.Portal.Timesheet.DataLayer;
 namespace Coengineer.Portal.Timesheet.Domain
 {
     public class TimesheetEntryService
-        : EntityServiceBase<TimesheetsDbContext,
+        : EntityServiceBase<TimesheetDbContext,
             TimesheetEntry,
             TimesheetEntryDto,
             TimesheetEntryDetailsDto,
@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             TimesheetSaveEntryDto>, ITimesheetEntryService
 
     {
-        public TimesheetEntryService(TimesheetsDbContext context, IMapper mapper)
+        public TimesheetEntryService(TimesheetDbContext context, IMapper mapper)
             : base(context, mapper) { }
     }
 }

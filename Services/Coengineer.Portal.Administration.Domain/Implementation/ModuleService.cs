@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
@@ -10,12 +9,21 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
-    public class ModuleService : EntityService, IModuleService
+    public class ModuleService
+        : EntityServiceBase<AdministrationDbContext,
+            Module,
+            ModuleDto,
+            ModuleDto,
+            ModuleCreateDto,
+            ModuleUpdateDto>, IModuleService
     {
         private readonly AdministrationDbContext _context;
         private readonly IMapper _mapper;
 
-        public ModuleService(AdministrationDbContext context, IMapper mapper)
+        public ModuleService(
+            AdministrationDbContext context,
+            IMapper mapper)
+                : base(context, mapper)
         {
             _context = context;
             _mapper = mapper;
@@ -43,30 +51,6 @@ namespace Coengineer.Portal.Administration
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<ModuleDto>(error);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<ModuleDto>> GetAllModulesAsync()
-        {
-            try
-            {
-                var queryRequest = new GetModulesQuery(_context, new DbRequest());
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
-                    };
-                    return ResponseCollectionError<ModuleDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<ModuleDto>>(queryResult.Result), queryResult.TotalCount);
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<ModuleDto>(error);
             }
         }
     }
