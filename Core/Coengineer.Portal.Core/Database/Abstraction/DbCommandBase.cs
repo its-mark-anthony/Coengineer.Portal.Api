@@ -11,9 +11,6 @@ namespace Coengineer.Portal.Core
         {
             try
             {
-                if (!ValidatePayload())
-                    return DbResult<TEntity>.Error(string.Empty, CommandStatus.ValidationFailed);
-
                 return await PerformCommandAsync();
             }
             catch (DatabaseAccessException exception)
@@ -26,7 +23,6 @@ namespace Coengineer.Portal.Core
             }
         }
 
-        protected abstract bool ValidatePayload();
         protected abstract Task<DbResult<TEntity>> PerformCommandAsync();
     }
 }

@@ -11,7 +11,7 @@ namespace Coengineer.Portal.ApiClient
         TimeoffCreateDto,
         TimeoffUpdateDto>
     {
-        Task<ServiceEntityResponse<TimeoffDto>> CancelTimeoffAsync(Guid id);
+        Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id);
 
         Task<ServiceEntityResponse<ApprovalPathDto>> GetTimeoffApprovalPathAsync();
 

@@ -105,7 +105,7 @@ namespace Coengineer.Portal.Administration
 
                 queryResult.Result.ReportColumns = queryResult.Result.ReportColumns.ToList();       // TODO: Replace this
                 var report = _mapper.Map(payload, queryResult.Result);
-                var updateRequest = new UpdateReportCommand(_context, report);
+                var updateRequest = new UpdateEntityCommand<Report>(_context, report);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {

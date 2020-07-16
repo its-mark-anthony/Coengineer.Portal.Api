@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var projects = await _projectService.GetProjectsAsync(dbRequest);
+            var projects = await _projectService.GetEntitiesAsync(dbRequest);
             return Ok(projects);
         }
 
@@ -35,14 +35,14 @@ namespace Coengineer.Portal.Project.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var project = await _projectService.GetProjectAsync(id);
+            var project = await _projectService.GetEntityAsync(id);
             return Ok(project);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto createEntity)
         {
-            var createdEntity = await _projectService.CreateProjectAsync(createEntity);
+            var createdEntity = await _projectService.CreateEntityAsync(createEntity);
             return Ok(createdEntity);
         }
 
@@ -50,7 +50,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto updateEntity)
         {
-            var updatedEntity = await _projectService.UpdateProjectAsync(id, updateEntity);
+            var updatedEntity = await _projectService.UpdateEntityAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
@@ -58,7 +58,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _projectService.DeleteProjectAsync(id);
+            var deletedEntity = await _projectService.DeleteEntityAsync(id);
             return Ok(deletedEntity);
         }
     }

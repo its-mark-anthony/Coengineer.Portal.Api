@@ -19,7 +19,7 @@ namespace Coengineer.Portal.Api.Controllers
     [Route(ApiConstants.ApiRouteProjects)]
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.InternalServerError)]
     public class ProjectsController : ApiControllerBase
     {
         private readonly IApiProjectService _apiProjectService;
@@ -44,8 +44,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<ProjectDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<ProjectDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
@@ -62,9 +62,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProjectView)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiProjectService.GetEntityAsync(id);
@@ -76,9 +75,9 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto payload)
         {
             var response = await _apiProjectService.CreateEntityAsync(payload);
@@ -93,7 +92,6 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPut]
         [Route("{id}")]
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.NotFound)]
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto payload)
@@ -109,7 +107,6 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpDelete]
         [Route("{id}")]
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {

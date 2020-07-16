@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var approvers = await _approvalPathService.GetAllApprovalPathsAsync(dbRequest);
+            var approvers = await _approvalPathService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }
 
@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var entity = await _approvalPathService.GetApprovalPathAsync(id);
+            var entity = await _approvalPathService.GetEntityAsync(id);
             return Ok(entity);
         }
 

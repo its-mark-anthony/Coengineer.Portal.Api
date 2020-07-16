@@ -42,7 +42,7 @@ namespace Coengineer.Portal.ApiClient
         /// Cancels Timeoff based on id provided
         /// </summary>
         /// <param name="id">Id to be cancelled</param>
-        public async Task<ServiceEntityResponse<TimeoffDto>> CancelTimeoffAsync(Guid id)
+        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id)
         {
             try
             {
@@ -50,12 +50,12 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, "timeoffs/cancel", id));
 
-                return await MapApiEntityResponseAsync<TimeoffDto>(apiResponse.Content);
+                return await MapApiEntityResponseAsync<TimeoffDetailsDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<TimeoffDto>(exception.Message);
+                return MapApiErrorEntityResponse<TimeoffDetailsDto>(exception.Message);
             }
         }
 

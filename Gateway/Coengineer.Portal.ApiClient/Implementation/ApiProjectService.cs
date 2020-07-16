@@ -24,18 +24,13 @@ namespace Coengineer.Portal.ApiClient
         {
         }
 
-        /// <summary>
-        /// Gets tasks based on ids provided
-        /// </summary>
-        /// <param name="ids">Tasks ids to be obtained</param>
-        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksByIdsAsync(IdListDto ids)
+        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasks(DbRequest request)
         {
             try
             {
-                // TODO(jesigua): get-by-ids? any prefix on endpoints. Use get tasks using DBRequest instead.
-                var apiResponse = await ApiHttpClient().PostAsync($"/tasks/get-by-ids", SerializeRequestPayload(ids));
+                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString("/tasks"));
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdsError, "tasks", ids));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
 
                 return await MapApiCollectionResponseAsync<ProjectTaskDto>(apiResponse.Content);
             }
