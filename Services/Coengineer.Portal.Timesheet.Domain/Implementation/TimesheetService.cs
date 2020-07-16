@@ -192,7 +192,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (timesheet.Id != Guid.Empty)
                 {
-                    var updateRequest = new UpdateTimesheetCommand(_context, timesheet);
+                    var updateRequest = new UpdateEntityCommand<DataLayer.Timesheet>(_context, timesheet);
                     var updateResult = await updateRequest.ExecuteAsync();
                     if (updateResult.Failed)
                     {
@@ -206,7 +206,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 }
                 else
                 {
-                    var createRequest = new CreateTimesheetCommand(_context, timesheet);
+                    var createRequest = new CreateEntityCommand<DataLayer.Timesheet>(_context, timesheet);
                     var createResult = await createRequest.ExecuteAsync();
                     if (createResult.Failed)
                     {
@@ -296,7 +296,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 if (queryResult.Result == null)
                     return ResponseEntity(_mapper.Map<TimesheetDetailsDto>(queryResult.Result));
 
-                if (queryResult.Result.Status != ApprovalStatus.NotSubmitted ||
+                if (queryResult.Result.Status != ApprovalStatus.NotSubmitted &&
                     queryResult.Result.Status != ApprovalStatus.Reopened)
                 {
                     var error = new ErrorBase()
@@ -309,7 +309,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 queryResult.Result.Status = ApprovalStatus.WaitingForApproval;
                 queryResult.Result.ApprovalSequenceNumber = 1;
-                var updateRequest = new UpdateTimesheetCommand(_context, queryResult.Result);
+                var updateRequest = new UpdateEntityCommand<DataLayer.Timesheet>(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
@@ -378,7 +378,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 queryResult.Result.Status = ApprovalStatus.Reopened;
                 queryResult.Result.ApprovalSequenceNumber = 0;
-                var updateRequest = new UpdateTimesheetCommand(_context, queryResult.Result);
+                var updateRequest = new UpdateEntityCommand<DataLayer.Timesheet>(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
@@ -433,7 +433,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 queryResult.Result.ApprovalSequenceNumber = approvePayload.ApproverSequenceNumber + 1;
                 queryResult.Result.Status = approvePayload.IsFinalApprover ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
 
-                var updateRequest = new UpdateTimesheetCommand(_context, queryResult.Result);
+                var updateRequest = new UpdateEntityCommand<DataLayer.Timesheet>(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
@@ -481,7 +481,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 queryResult.Result.Status = ApprovalStatus.Rejected;
 
-                var updateRequest = new UpdateTimesheetCommand(_context, queryResult.Result);
+                var updateRequest = new UpdateEntityCommand<DataLayer.Timesheet>(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {

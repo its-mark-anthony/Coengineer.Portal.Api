@@ -117,7 +117,7 @@ namespace Coengineer.Portal.Timeoff.Service
             try
             {
                 var payload = PreProcessPayload(_mapper.Map<DataLayer.Timeoff>(createEntity));
-                var createRequest = new CreateTimeoffCommand(_context, payload);
+                var createRequest = new CreateEntityCommand<DataLayer.Timeoff>(_context, payload);
                 var createResult = await createRequest.ExecuteAsync();
 
                 if (createResult.Failed)
@@ -175,7 +175,7 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 _mapper.Map(updateEntity, queryResult.Result);
                 queryResult.Result = PreProcessPayload(queryResult.Result);
-                var updateRequest = new UpdateTimeoffCommand(_context, queryResult.Result);
+                var updateRequest = new UpdateEntityCommand<DataLayer.Timeoff>(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
 
                 if (updateResult.Failed)
@@ -233,7 +233,7 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 queryResult.Result.Status = ApprovalStatus.Cancelled;
 
-                var updateRequest = new UpdateTimeoffCommand(_context, queryResult.Result);
+                var updateRequest = new UpdateEntityCommand<DataLayer.Timeoff>(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
@@ -287,7 +287,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                var deleteRequest = new DeleteTimeoffCommand(_context, queryResult.Result);
+                var deleteRequest = new DeleteEntityCommand<DataLayer.Timeoff>(_context, queryResult.Result);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
                 if (deleteResult.Failed)
@@ -335,7 +335,7 @@ namespace Coengineer.Portal.Timeoff.Service
                 queryResult.Result.ApprovalSequenceNumber = approveDetails.ApproverSequenceNumber + 1;
                 queryResult.Result.Status = approveDetails.IsFinalApprover ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
 
-                var updateRequest = new UpdateTimeoffCommand(_context, queryResult.Result);
+                var updateRequest = new UpdateEntityCommand<DataLayer.Timeoff>(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
@@ -392,7 +392,7 @@ namespace Coengineer.Portal.Timeoff.Service
 
                 queryResult.Result.Status = ApprovalStatus.Rejected;
 
-                var updateRequest = new UpdateTimeoffCommand(_context, queryResult.Result);
+                var updateRequest = new UpdateEntityCommand<DataLayer.Timeoff>(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
