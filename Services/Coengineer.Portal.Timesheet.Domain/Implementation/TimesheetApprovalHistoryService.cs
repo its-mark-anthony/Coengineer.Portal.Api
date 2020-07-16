@@ -6,14 +6,14 @@ using Coengineer.Portal.Timesheet.DataLayer;
 namespace Coengineer.Portal.Timesheet.Domain
 {
     public class TimesheetApprovalHistoryService
-        : EntityServiceBase<TimesheetsDbContext,
+        : EntityServiceBase<TimesheetDbContext,
             TimesheetApprovalHistory,
             TimesheetApprovalHistoryDto,
             TimesheetApprovalHistoryDto,
             TimesheetApprovalHistoryCreateDto,
             TimesheetApprovalHistoryCreateDto>, ITimesheetApprovalHistoryService
     {
-        public TimesheetApprovalHistoryService(TimesheetsDbContext context, IMapper mapper)
+        public TimesheetApprovalHistoryService(TimesheetDbContext context, IMapper mapper)
             : base(context, mapper)
         { }
     }

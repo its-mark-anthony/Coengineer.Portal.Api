@@ -13,10 +13,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     {
         private readonly ApprovalPathSummaryListDto _summaries;
         private readonly DbRequest _request;
-        private readonly TimesheetsDbContext _context;
+        private readonly TimesheetDbContext _context;
 
         public GetTimesheetsForApprovalQuery(
-            TimesheetsDbContext context,
+            TimesheetDbContext context,
             DbRequest request,
             ApprovalPathSummaryListDto summaries)
         {

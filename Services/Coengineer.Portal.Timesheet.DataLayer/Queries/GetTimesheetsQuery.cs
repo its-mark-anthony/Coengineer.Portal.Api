@@ -8,9 +8,9 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     public class GetTimesheetsQuery : DbQueryCollectionBase<Timesheet>
     {
         private readonly DbRequest _request;
-        private readonly TimesheetsDbContext _context;
+        private readonly TimesheetDbContext _context;
 
-        public GetTimesheetsQuery(DbRequest request, TimesheetsDbContext context)
+        public GetTimesheetsQuery(DbRequest request, TimesheetDbContext context)
         {
             _context = context;
             _request = request ?? new DbRequest();

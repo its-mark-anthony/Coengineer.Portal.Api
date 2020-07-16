@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
+    [BypassSecurityChain]
     public class GetReportQuery : DbQueryBase<Report>
     {
         private readonly Guid _id;
@@ -22,10 +23,12 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<Report> PerformQueryAsync()
         {
             var query = await _context.Reports
-                .Include(report => report.OwnerUser)
+                .Include(report => report.User)
                 .Include(report => report.ReportTemplate)
+                .Include(report => report.Module)
                 .Include(report => report.ReportColumns)
-                    .ThenInclude(report => report.Column)
+                    .ThenInclude(reportColumn => reportColumn.Column)
+                        .ThenInclude(column => column.Module)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(report => report.Id == _id);
 

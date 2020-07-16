@@ -10,10 +10,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     public class GetTimesheetForApprovalQuery : DbQueryBase<Timesheet>
     {
         private readonly Guid _id;
-        private readonly TimesheetsDbContext _context;
+        private readonly TimesheetDbContext _context;
 
         public GetTimesheetForApprovalQuery(
-            TimesheetsDbContext context,
+            TimesheetDbContext context,
             Guid id)
         {
             _id = id;

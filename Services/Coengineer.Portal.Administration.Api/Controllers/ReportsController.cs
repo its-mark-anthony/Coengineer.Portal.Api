@@ -9,11 +9,11 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 {
     [ApiController]
     [Route("reports")]
-    public class ReportController : ControllerBase
-    { 
+    public class ReportsController : ControllerBase
+    {
         private readonly IReportsService _reportsService;
 
-        public ReportController(IReportsService reportsService)
+        public ReportsController(IReportsService reportsService)
         {
             _reportsService = reportsService;
         }
@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var approvers = await _reportsService.GetReportsAsync(dbRequest);
+            var approvers = await _reportsService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }
 
@@ -33,14 +33,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var entity = await _reportsService.GetReportAsync(id);
+            var entity = await _reportsService.GetEntityAsync(id);
             return Ok(entity);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] ReportCreateDto payload)
         {
-            var entity = await _reportsService.CreateReportAsync(payload);
+            var entity = await _reportsService.CreateEntityAsync(payload);
             return Ok(entity);
         }
 
@@ -48,7 +48,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ReportUpdateDto payload)
         {
-            var entity = await _reportsService.UpdateReportAsync(id, payload);
+            var entity = await _reportsService.UpdateEntityAsync(id, payload);
             return Ok(entity);
         }
 
@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var entity = await _reportsService.DeleteReportAsync(id);
+            var entity = await _reportsService.DeleteEntityAsync(id);
             return Ok(entity);
         }
     }

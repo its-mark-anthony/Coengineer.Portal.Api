@@ -6,9 +6,11 @@ using Coengineer.Portal.Shared;
 namespace Coengineer.Portal.ApiClient
 {
     public interface IApiModuleService
+        : IApiClientFactoryBase<ModuleDto,
+            ModuleDto,
+            ModuleCreateDto,
+            ModuleUpdateDto>
     {
         Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(ModuleCode code);
-
-        Task<ServiceCollectionResponse<ModuleDto>> GetAllModulesAsync();
     }
 }

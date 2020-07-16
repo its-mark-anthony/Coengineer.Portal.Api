@@ -12,11 +12,11 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
     [Authorize]
     [ApiController]
     [Route("timesheets")]
-    public class TimesheetController : ControllerBase
+    public class TimesheetsController : ControllerBase
     { 
         private readonly ITimesheetService _timesheetService;
 
-        public TimesheetController(ITimesheetService timesheetService)
+        public TimesheetsController(ITimesheetService timesheetService)
         {
             _timesheetService = timesheetService;
         }

@@ -70,9 +70,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Report>()
-                .HasOne(report => report.OwnerUser)
+                .HasOne(report => report.User)
                 .WithMany()
-                .HasForeignKey(report => report.OwnerUserId)
+                .HasForeignKey(report => report.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Report>()
@@ -113,6 +113,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasOne(reportTemplateColumn => reportTemplateColumn.Column)
                 .WithMany()
                 .HasForeignKey(reportTemplateColumn => reportTemplateColumn.ColumnId);
+
+            modelBuilder.Entity<Column>()
+                .HasOne(column => column.Module)
+                .WithMany()
+                .HasForeignKey(column => column.ModuleId);
 
             modelBuilder.Entity<UserModuleApprovalPath>()
                 .HasOne(userModuleApprovalPath => userModuleApprovalPath.Module)

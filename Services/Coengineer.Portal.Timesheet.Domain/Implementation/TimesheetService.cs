@@ -12,21 +12,21 @@ using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
-    public class TimesheetService : EntityServiceBase<TimesheetsDbContext,
+    public class TimesheetService : EntityServiceBase<TimesheetDbContext,
         DataLayer.Timesheet,
         TimesheetDto,
         TimesheetDetailsDto,
         TimesheetSaveDto,
         TimesheetSaveDto>, ITimesheetService
     {
-        private readonly TimesheetsDbContext _context;
+        private readonly TimesheetDbContext _context;
         private readonly IMapper _mapper;
         private readonly ITimesheetDailyService _timesheetDailyService;
         private readonly ITimesheetEntryService _timesheetEntryService;
         private readonly ITimesheetApprovalHistoryService _timesheetApprovalHistoryService;
 
         public TimesheetService(
-            TimesheetsDbContext context,
+            TimesheetDbContext context,
             IMapper mapper,
             ITimesheetDailyService timesheetDailyService,
             ITimesheetEntryService timesheetEntryService,

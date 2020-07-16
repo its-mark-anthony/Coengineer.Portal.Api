@@ -3,17 +3,15 @@ using System;
 using Coengineer.Portal.Timesheet.DataLayer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
 {
-    [DbContext(typeof(TimesheetsDbContext))]
-    [Migration("20200708014751_InitialCreate")]
-    partial class InitialCreate
+    [DbContext(typeof(TimesheetDbContext))]
+    partial class TimesheetDbContextModelSnapshot : ModelSnapshot
     {
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
