@@ -99,10 +99,11 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [HttpPost]
         [Route("approval-queue-summary")]
         public async Task<IActionResult> GetApprovalQueueSummaryAsync([FromBody] ApprovalPathSummaryListDto payload,
+            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(string.Empty, page, pageSize);
+            var request = new DbRequest(query, page, pageSize);
             var response = await _timesheetService.GetApprovalQueueSummaryAsync(request, payload);
             return Ok(response);
         }
