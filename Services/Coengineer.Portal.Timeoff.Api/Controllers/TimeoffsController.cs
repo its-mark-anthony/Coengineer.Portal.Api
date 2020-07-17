@@ -97,11 +97,13 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
 
         [HttpPost]
         [Route("approval-queue-summary")]
-        public async Task<IActionResult> GetApprovalQueueSummaryAsync(ApprovalPathSummaryListDto payload,
+        public async Task<IActionResult> GetApprovalQueueSummaryAsync(
+            [FromBody] ApprovalPathSummaryListDto payload,
+            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(string.Empty, page, pageSize);
+            var request = new DbRequest(query, page, pageSize);
             var response = await _timeoffService.GetApprovalQueueSummaryAsync(request, payload);
             return Ok(response);
         }

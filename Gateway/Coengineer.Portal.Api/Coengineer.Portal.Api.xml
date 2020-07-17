@@ -284,10 +284,11 @@
             Retrieves the Approval Path for the currently logged user
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalQueueSummaryAsync(System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalQueueSummaryAsync(System.String,System.Int32,System.Int32)">
             <summary>
             Gets approval queue summary on my pending
             </summary>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         </member>
@@ -295,7 +296,9 @@
             <summary>
             Retrieves all the Timeoffs for Approval by the currently logged approver
             </summary>
-            <returns></returns>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
+            <param name="page">Page to display. Defaults to first page if not provided.</param>
+            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.ApproveAsync(System.Guid,Coengineer.Portal.Models.TimeoffStatusUpdate)">
             <summary>
@@ -380,10 +383,11 @@
             Get Approval Path of the Currently Logged User
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetApprovalQueueSummaryAsync(System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetApprovalQueueSummaryAsync(System.String,System.Int32,System.Int32)">
             <summary>
             Get Timesheets for Approval of the Currently Logged Approver User
             </summary>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         </member>

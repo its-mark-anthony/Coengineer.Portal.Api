@@ -144,6 +144,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Gets approval queue summary on my pending
         /// </summary>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
@@ -151,10 +152,11 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.TimeOffManage)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetApprovalQueueSummaryAsync(
+            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(string.Empty, page, pageSize);
+            var request = new DbRequest(query, page, pageSize);
             var response = await _apiTimeoffService.GetTimeoffApprovalQueueSummaryAsync(request);
             return ApiResponse(response);
         }
@@ -162,7 +164,9 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Retrieves all the Timeoffs for Approval by the currently logged approver
         /// </summary>
-        /// <returns></returns>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [Route("approval-queue")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
