@@ -32,8 +32,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 var userIds = _summaries.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
                 var timesheets = _context.Timesheets
                     .ApplyFiltering(_request.FilterQuery)
-                    .Where(timesheet => timesheet.Status == ApprovalStatus.WaitingForApproval
-                        && userIds.Contains(timesheet.UserId))
+                    .Where(timesheet => userIds.Contains(timesheet.UserId))
                     .AsNoTracking();
                 TotalCount = timesheets.Count();
 

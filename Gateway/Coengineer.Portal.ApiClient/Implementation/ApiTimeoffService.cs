@@ -319,8 +319,10 @@ namespace Coengineer.Portal.ApiClient
             {
                 var userId = UserContext.GetInstance().UserId;
                 var approver = await _apiApproverService.GetApproverAsync(userId);
-                if (!approver.IsSuccessful || approver.Data == null)
+                if (!approver.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.DatabaseIssue));
+                else if (approver.Data == null)
+                    return new ServiceEntityResponse<TimeoffStatisticsDto>(new TimeoffStatisticsDto());
 
                 var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timeoff);
                 if (!moduleResponse.IsSuccessful)
