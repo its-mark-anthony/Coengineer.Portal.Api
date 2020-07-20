@@ -150,6 +150,9 @@
   <data name="UserDeletionError" xml:space="preserve">
     <value>Saving user deletion error</value>
   </data>
+  <data name="UserEmailNotFound" xml:space="preserve">
+    <value>User with email "{0}" could not be found</value>
+  </data>
   <data name="UserModuleApprovalPathRetrieveByApproverPathIdError" xml:space="preserve">
     <value>Retrieve User Module Approval Path by Approver Path Id Error</value>
   </data>

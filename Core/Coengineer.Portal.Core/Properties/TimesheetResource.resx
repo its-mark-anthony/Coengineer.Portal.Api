@@ -117,8 +117,14 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="ApproveError" xml:space="preserve">
+    <value>{0} timesheet cannot be approved</value>
+  </data>
+  <data name="RejectError" xml:space="preserve">
+    <value>{0} timesheet cannot be rejected</value>
+  </data>
   <data name="ReopenApprovedError" xml:space="preserve">
-    <value>Approved timesheet cannot be reopened</value>
+    <value>{0} timesheet cannot be reopened</value>
   </data>
   <data name="SubmitUnopenedError" xml:space="preserve">
     <value>{0} timesheet cannot be submitted</value>

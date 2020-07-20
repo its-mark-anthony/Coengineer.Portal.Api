@@ -163,7 +163,6 @@ namespace Coengineer.Portal.Timeoff.Service
             {
                 var queryRequest = new GetTimeoffQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
-
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() {
@@ -172,6 +171,9 @@ namespace Coengineer.Portal.Timeoff.Service
                     };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
+
+                if (queryResult.Result == null)
+                    return ResponseUnprocessableEntity<TimeoffDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
 
                 _mapper.Map(updateEntity, queryResult.Result);
                 queryResult.Result = PreProcessPayload(queryResult.Result);
@@ -221,7 +223,6 @@ namespace Coengineer.Portal.Timeoff.Service
             {
                 var queryRequest = new GetTimeoffQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
-
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() {
@@ -230,6 +231,10 @@ namespace Coengineer.Portal.Timeoff.Service
                     };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
+
+                if (queryResult.Result == null)
+                    return ResponseUnprocessableEntity<TimeoffDetailsDto>(
+                        Resource.GetString(CoreResource.EntityNotFound, id));
 
                 queryResult.Result.Status = ApprovalStatus.Cancelled;
 
@@ -287,6 +292,10 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
+                if (queryResult.Result == null)
+                    return ResponseUnprocessableEntity<TimeoffDetailsDto>(
+                        Resource.GetString(CoreResource.EntityNotFound, id));
+
                 var deleteRequest = new DeleteEntityCommand<DataLayer.Timeoff>(_context, queryResult.Result);
                 var deleteResult = await deleteRequest.ExecuteAsync();
 
@@ -322,7 +331,6 @@ namespace Coengineer.Portal.Timeoff.Service
             {
                 var queryRequest = new GetTimeoffForApprovalQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
-
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() {
@@ -331,6 +339,14 @@ namespace Coengineer.Portal.Timeoff.Service
                     };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
+
+                if (queryResult.Result == null)
+                    return ResponseUnprocessableEntity<TimeoffDetailsDto>(
+                        Resource.GetString(CoreResource.EntityNotFound, id));
+
+                if (queryResult.Result.Status != ApprovalStatus.WaitingForApproval)
+                    return ResponseUnprocessableEntity<TimeoffDetailsDto>(
+                        Resource.GetString(TimeoffResource.TimeoffApprovalError, queryResult.Result.Status));
 
                 queryResult.Result.ApprovalSequenceNumber = approveDetails.ApproverSequenceNumber + 1;
                 queryResult.Result.Status = approveDetails.IsFinalApprover ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
@@ -380,7 +396,6 @@ namespace Coengineer.Portal.Timeoff.Service
             {
                 var queryRequest = new GetTimeoffForApprovalQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
-
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() {
@@ -389,6 +404,12 @@ namespace Coengineer.Portal.Timeoff.Service
                     };
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
+                if (queryResult.Result == null)
+                    return ResponseEntity(_mapper.Map<TimeoffDetailsDto>(queryResult.Result));
+
+                if (queryResult.Result.Status != ApprovalStatus.WaitingForApproval)
+                    return ResponseUnprocessableEntity<TimeoffDetailsDto>(
+                        Resource.GetString(TimeoffResource.TimeoffRejectError, queryResult.Result.Status));
 
                 queryResult.Result.Status = ApprovalStatus.Rejected;
 

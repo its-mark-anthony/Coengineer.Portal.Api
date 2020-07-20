@@ -160,6 +160,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to User with email &quot;{0}&quot; could not be found.
+        /// </summary>
+        public static string UserEmailNotFound {
+            get {
+                return ResourceManager.GetString("UserEmailNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Retrieve User Module Approval Path by Approver Path Id Error.
         /// </summary>
         public static string UserModuleApprovalPathRetrieveByApproverPathIdError {

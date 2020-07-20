@@ -84,6 +84,21 @@ namespace Coengineer.Portal.Core
         }
 
         /// <summary>
+        /// Generate response unprocessable entity with error message
+        /// </summary>
+        /// <param name="errorMessage">Error message provided</param>
+        /// <returns></returns>
+        public ServiceEntityResponse<TEntity> ResponseUnprocessableEntity<TEntity>(string errorMessage)
+        {
+            var error = new ErrorBase()
+            {
+                Code = ErrorCode.UnprocessableEntity,
+                Message = errorMessage
+            };
+            return ResponseEntityError<TEntity>(error);
+        }
+
+        /// <summary>
         /// Generates response entity error without status code
         /// </summary>
         /// <param name="statusCode">Status code to be provided</param>
@@ -238,6 +253,9 @@ namespace Coengineer.Portal.Core
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }
 
+                if (queryResult.Result == null)
+                    return ResponseUnprocessableEntity<TEntityDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
+
                 // Execute update entity
                 var dbEntity = Mapper.Map(updateEntity, queryResult.Result);
                 var updateRequest = new UpdateEntityCommand<TDbEntity>(DbContext, dbEntity);
@@ -286,6 +304,9 @@ namespace Coengineer.Portal.Core
                     };
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }
+
+                if (queryResult.Result == null)
+                    return ResponseUnprocessableEntity<TEntityDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
 
                 // Execute deletion
                 var deleteRequest = new DeleteEntityCommand<TDbEntity>(DbContext, queryResult.Result);

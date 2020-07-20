@@ -28,6 +28,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .FirstOrDefaultAsync(approvalPath =>
                     approvalPath.UserId == _userId
                     && approvalPath.ModuleId == _moduleId);
+            if (userApprovalPath == null)
+                return null;
 
             var query = await _context.ApprovalPaths
                 .Include(approvalPath => approvalPath.ApprovalPathItems)
