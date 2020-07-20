@@ -165,7 +165,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 var payloadEntries = payload.TimesheetDailies
                     .Select(daily => daily.TimesheetEntries)
-                    .SelectMany(a => a)
+                    .SelectMany(entry => entry)
                     .ToList();
                 var dailyIdsForDeletion = timesheet.TimesheetDailies?
                     .Where(daily => !payload.TimesheetDailies.Any(payloadDaily => payloadDaily.Id == daily.Id))
@@ -173,7 +173,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     .ToList();
                 var entryIdsForDeletion = timesheet.TimesheetDailies?
                     .Select(daily => daily.TimesheetEntries)
-                    .SelectMany(a => a)
+                    .SelectMany(entry => entry)
                     .Where(entry => !payloadEntries.Any(payloadEntry => payloadEntry.Id == entry.Id))
                     .Select(entry => entry.Id)
                     .ToList();
@@ -293,19 +293,14 @@ namespace Coengineer.Portal.Timesheet.Domain
                     };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
+
                 if (queryResult.Result == null)
-                    return ResponseEntity(_mapper.Map<TimesheetDetailsDto>(queryResult.Result));
+                    return ResponseUnprocessableEntity<TimesheetDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
 
                 if (queryResult.Result.Status != ApprovalStatus.NotSubmitted &&
                     queryResult.Result.Status != ApprovalStatus.Reopened)
-                {
-                    var error = new ErrorBase()
-                    {
-                        Code = ErrorCode.UnprocessableEntity,
-                        Message = Resource.GetString(TimesheetResource.SubmitUnopenedError, queryResult.Result.Status)
-                    };
-                    return ResponseEntityError<TimesheetDetailsDto>(error);
-                }
+                        return ResponseUnprocessableEntity<TimesheetDetailsDto>(
+                            Resource.GetString(TimesheetResource.SubmitUnopenedError, queryResult.Result.Status));
 
                 queryResult.Result.Status = ApprovalStatus.WaitingForApproval;
                 queryResult.Result.ApprovalSequenceNumber = 1;
@@ -363,17 +358,15 @@ namespace Coengineer.Portal.Timesheet.Domain
                     };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
-                if (queryResult.Result == null)
-                    return ResponseEntity(_mapper.Map<TimesheetDetailsDto>(queryResult.Result));
 
-                if (queryResult.Result.Status == ApprovalStatus.Approved)
+                if (queryResult.Result == null)
+                    return ResponseUnprocessableEntity<TimesheetDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
+
+                if (!new [] { ApprovalStatus.Approved, ApprovalStatus.Rejected, ApprovalStatus.WaitingForApproval }
+                    .Contains(queryResult.Result.Status))
                 {
-                    var error = new ErrorBase()
-                    {
-                        Code = ErrorCode.UnprocessableEntity,
-                        Message = Resource.GetString(TimesheetResource.ReopenApprovedError)
-                    };
-                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                    return ResponseUnprocessableEntity<TimesheetDetailsDto>(
+                        Resource.GetString(TimesheetResource.ReopenApprovedError, queryResult.Result.Status));
                 }
 
                 queryResult.Result.Status = ApprovalStatus.Reopened;
@@ -423,12 +416,18 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 var queryRequest = new GetTimesheetForApprovalQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
-
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
+
+                if (queryResult.Result == null)
+                    return ResponseUnprocessableEntity<TimesheetDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
+
+                if (queryResult.Result.Status != ApprovalStatus.WaitingForApproval)
+                    return ResponseUnprocessableEntity<TimesheetDetailsDto>(
+                        Resource.GetString(TimesheetResource.ApproveError, queryResult.Result.Status));
 
                 queryResult.Result.ApprovalSequenceNumber = approvePayload.ApproverSequenceNumber + 1;
                 queryResult.Result.Status = approvePayload.IsFinalApprover ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
@@ -472,12 +471,18 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 var queryRequest = new GetTimesheetForApprovalQuery(_context, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
-
                 if (queryResult.Failed)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(CoreResource.DatabaseIssue) };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
+
+                if (queryResult.Result == null)
+                    return ResponseUnprocessableEntity<TimesheetDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
+
+                if (queryResult.Result.Status != ApprovalStatus.WaitingForApproval)
+                    return ResponseUnprocessableEntity<TimesheetDetailsDto>(
+                        Resource.GetString(TimesheetResource.RejectError, queryResult.Result.Status));
 
                 queryResult.Result.Status = ApprovalStatus.Rejected;
 

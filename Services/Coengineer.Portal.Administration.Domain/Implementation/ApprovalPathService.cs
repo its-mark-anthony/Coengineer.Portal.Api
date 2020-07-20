@@ -44,6 +44,8 @@ namespace Coengineer.Portal.Administration
                     };
                     return ResponseEntityError<ApprovalPathDto>(error);
                 }
+                if (approverResult.Result == null)
+                    return ResponseEntity<ApprovalPathDto>(null);
 
                 return ResponseEntity(_mapper.Map<ApprovalPathDto>(approverResult.Result));
             }

@@ -61,6 +61,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cannot approve timeoff with {0} status.
+        /// </summary>
+        public static string TimeoffApprovalError {
+            get {
+                return ResourceManager.GetString("TimeoffApprovalError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving timeoff approval history creation error.
         /// </summary>
         public static string TimeoffApprovalHistoryCreationError {
@@ -111,6 +120,15 @@ namespace Coengineer.Portal.Core.Properties {
         public static string TimeoffDeletionError {
             get {
                 return ResourceManager.GetString("TimeoffDeletionError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cannot reject timeoff with {0} status.
+        /// </summary>
+        public static string TimeoffRejectError {
+            get {
+                return ResourceManager.GetString("TimeoffRejectError", resourceCulture);
             }
         }
         

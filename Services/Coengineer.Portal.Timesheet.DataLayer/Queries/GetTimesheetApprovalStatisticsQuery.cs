@@ -33,14 +33,14 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             {
                 var statistics = new TimesheetStatisticsDto();
 
-                var timeoffs = _context.Timesheets
+                var timesheets = _context.Timesheets
                     .ApplyFiltering(_request.FilterQuery)
                     .Include(timesheet => timesheet.TimesheetApprovalHistories);
 
-                statistics.Approvals = timeoffs
+                statistics.Approvals = timesheets
                     .Count(timesheet => timesheet.TimesheetApprovalHistories
                         .Any(history => history.ApproverId == _approverId && history.Status == ApprovalStatus.Approved));
-                statistics.Rejections = timeoffs
+                statistics.Rejections = timesheets
                     .Count(timesheet => timesheet.TimesheetApprovalHistories
                         .Any(history => history.ApproverId == _approverId && history.Status == ApprovalStatus.Rejected));
 
