@@ -98,6 +98,9 @@ namespace Coengineer.Portal.Administration
                     return ResponseEntityError<ReportDto>(error);
                 }
 
+                if (queryResult.Result == null)
+                    return ResponseUnprocessableEntity<ReportDto>(Resource.GetString(CoreResource.EntityNotFound, id));
+
                 var forDeletionReportColumnIds = queryResult.Result.ReportColumns
                     .Where(reportColumn => !payload.ReportColumns.Any(payLoadReportColumn => payLoadReportColumn.Id == reportColumn.Id))
                     .Select(reportColumn => reportColumn.Id)

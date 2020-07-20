@@ -61,7 +61,25 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Approved timesheet cannot be reopened.
+        ///   Looks up a localized string similar to {0} timesheet cannot be approved.
+        /// </summary>
+        public static string ApproveError {
+            get {
+                return ResourceManager.GetString("ApproveError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} timesheet cannot be rejected.
+        /// </summary>
+        public static string RejectError {
+            get {
+                return ResourceManager.GetString("RejectError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} timesheet cannot be reopened.
         /// </summary>
         public static string ReopenApprovedError {
             get {
