@@ -18,6 +18,7 @@ namespace Coengineer.Portal.Core
         {
             UpdateUserIdContext(context);
             UpdateCompanyIdContext(context);
+            UpdateBypassSecurityContext(context);
 
             await _next.Invoke(context);
         }
@@ -53,6 +54,17 @@ namespace Coengineer.Portal.Core
                 if (Equals(companyId, null) || companyGuid.Equals(Guid.Empty)) return;
                 userContextInstance.UpdateCompanyId(companyGuid);
             }
+        }
+
+        /// <summary>
+        /// Updates the bypass securit query chain context
+        /// </summary>
+        /// <param name="context">HTTP Context to be updated</param>
+        private void UpdateBypassSecurityContext(HttpContext context)
+        {
+            var userContextInstance = UserContext.GetInstance();
+            bool bypassSecurityIsPresent = context.Request.Headers.ContainsKey(ApiConstants.HttpHeaderBypassSecurity);
+            userContextInstance.UpdateBypassSecurityFlag(bypassSecurityIsPresent);
         }
     }
 }

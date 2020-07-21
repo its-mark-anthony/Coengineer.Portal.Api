@@ -17,6 +17,8 @@
 
         public const string HttpHeaderCompanyId = "Company-Id";
 
+        public const string HttpHeaderBypassSecurity = "Bypass-Security";
+
         public const string HttpSchemeBearer = "Bearer";
         #endregion
 

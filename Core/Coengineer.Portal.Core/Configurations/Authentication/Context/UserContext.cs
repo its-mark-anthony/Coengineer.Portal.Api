@@ -24,6 +24,8 @@ namespace Coengineer.Portal.Core
 
         public IEnumerable<PermissionDto> Permissions { get; set; }
 
+        public bool BypassSecurityQuery { get; set; }
+
         public string TimeZone { get; set; }
 
         public string FullName => $"{FirstName} {LastName}";
@@ -82,6 +84,15 @@ namespace Coengineer.Portal.Core
         public void UpdateCompanyId(Guid companyId)
         {
             CompanyId = companyId;
+        }
+
+        /// <summary>
+        /// Updates the bypass security query flag
+        /// </summary>
+        /// <param name="bypass">Bypass flag to be set on the flag</param>
+        public void UpdateBypassSecurityFlag(bool bypass)
+        {
+            BypassSecurityQuery = bypass;
         }
 
         /// <summary>
