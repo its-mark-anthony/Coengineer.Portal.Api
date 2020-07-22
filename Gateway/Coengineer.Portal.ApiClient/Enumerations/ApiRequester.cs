@@ -3,7 +3,7 @@
     public enum ApiRequester
     {
         None = 0,
-        Others = 1,
+        Secured = 1,
         Admin = 2
     }
 }

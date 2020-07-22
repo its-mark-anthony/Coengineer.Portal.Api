@@ -4,6 +4,6 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiClientBase
     {
-        HttpClient ApiHttpClient(ApiRequester requester = ApiRequester.Others);
+        HttpClient ApiHttpClient(ApiRequester requester = ApiRequester.Secured);
     }
 }

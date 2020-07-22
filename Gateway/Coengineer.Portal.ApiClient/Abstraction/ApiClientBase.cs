@@ -29,7 +29,7 @@ namespace Coengineer.Portal.ApiClient
         /// <summary>
         /// Gets the API HTTP Clien instance
         /// </summary>
-        public HttpClient ApiHttpClient(ApiRequester requester = ApiRequester.Others)
+        public HttpClient ApiHttpClient(ApiRequester requester = ApiRequester.Secured)
         {
             // Reconfigure httpheaders to get the latest JWTToken from HttpClientOptions
             _apiHttpClient.DefaultRequestHeaders.Clear();
