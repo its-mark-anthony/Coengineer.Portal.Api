@@ -66,7 +66,9 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiTimeoffService.GetEntityAsync(id);
+            var requester = UserContext.GetInstance().HasPermission(PermissionCode.TimeOffManage)
+                ? ApiRequester.Admin : ApiRequester.Secured;
+            var response = await _apiTimeoffService.GetEntityAsync(id, requester);
             return ApiResponse(response);
         }
 
@@ -210,20 +212,6 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimeoffStatusUpdate rejectInfo)
         {
             var response = await _apiTimeoffService.RejectTimeoffAsync(id, rejectInfo);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Gets the timeoff details by id (for Approver/Manager/Admin)
-        /// </summary>
-        /// <param name="id">Id of the entity to obtain.</param>
-        [HttpGet]
-        [Route("admin/{id}")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetTimeoffAdminAsync(Guid id)
-        {
-            var response = await _apiTimeoffService.GetTimeoffAdminAsync(id);
             return ApiResponse(response);
         }
 

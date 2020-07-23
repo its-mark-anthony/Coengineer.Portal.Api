@@ -52,7 +52,7 @@ namespace Coengineer.Portal.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var response = await _apiReportService.GetEntitiesAsync(dbRequest);
+            var response = await _apiReportService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -66,7 +66,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<ReportDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiReportService.GetEntityAsync(id);
+            var response = await _apiReportService.GetEntityAsync(id, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -80,7 +80,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<ReportDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CreateAsync([FromBody] ReportCreateDto payload)
         {
-            var response = await _apiReportService.CreateEntityAsync(payload);
+            var response = await _apiReportService.CreateEntityAsync(payload, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -96,7 +96,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<ReportDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ReportUpdateDto payload)
         {
-            var response = await _apiReportService.UpdateEntityAsync(id, payload);
+            var response = await _apiReportService.UpdateEntityAsync(id, payload, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -110,7 +110,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<ReportDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiReportService.DeleteEntityAsync(id);
+            var response = await _apiReportService.DeleteEntityAsync(id, ApiRequester.Admin);
             return ApiResponse(response);
         }
     }

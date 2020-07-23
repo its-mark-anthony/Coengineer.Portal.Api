@@ -314,12 +314,6 @@
             <param name="id">Id of the timeoff to be rejected</param>
             <param name="rejectInfo">Reject payload</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetTimeoffAdminAsync(System.Guid)">
-            <summary>
-            Gets the timeoff details by id (for Approver/Manager/Admin)
-            </summary>
-            <param name="id">Id of the entity to obtain.</param>
-        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalStatisticsAsync(System.String)">
             <summary>
             Gets the approver's timeoff statistics based on the provided query
@@ -364,11 +358,12 @@
             </summary>
             <param name="payload">Payload of the entity to be saved.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SubmitAsync(System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SubmitAsync(System.Guid,Coengineer.Portal.Models.TimesheetSubmitDto)">
             <summary>
             Submits the timesheet
             </summary>
             <param name="id">Entity id to be submitted.</param>
+            <Param name="payload">Submit Information</Param>
             <returns></returns>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.ReopenAsync(System.Guid,Coengineer.Portal.Models.TimesheetReopenDto)">
@@ -413,12 +408,6 @@
             <param name="id">Entity Id to reject</param>
             <param name="rejectInfo">Rejection information</param>
             <returns></returns>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetTimesheetAdminAsync(System.Guid)">
-            <summary>
-            Gets the timesheet details by id (for Approver/Manager/Admin)
-            </summary>
-            <param name="id">Id of the entity to obtain.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetApprovalStatisticsAsync(System.String)">
             <summary>

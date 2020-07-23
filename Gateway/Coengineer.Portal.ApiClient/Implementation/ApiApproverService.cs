@@ -32,7 +32,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var apiEndPoint = $"/{ApiRoute}/path-summary/{moduleId}";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
 
@@ -55,7 +55,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var apiEndPoint = $"/{ ApiRoute }/users/{ userId }";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
 

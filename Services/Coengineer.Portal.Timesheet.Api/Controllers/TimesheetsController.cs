@@ -30,14 +30,6 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpGet]
-        [Route("admin/{id}")]
-        public async Task<IActionResult> GetTimesheetAdminAsync(Guid id)
-        {
-            var timesheet = await _timesheetService.GetTimesheetAdminAsync(id);
-            return Ok(timesheet);
-        }
-
-        [HttpGet]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
@@ -66,9 +58,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("{id}/submit")]
-        public async Task<IActionResult> SubmitAsync(Guid id)
+        public async Task<IActionResult> SubmitAsync(Guid id, [FromBody] TimesheetSubmitDto submitPayload)
         {
-            var entity = await _timesheetService.SubmitTimesheetAsync(id);
+            var entity = await _timesheetService.SubmitTimesheetAsync(id, submitPayload);
             return Ok(entity);
         }
 

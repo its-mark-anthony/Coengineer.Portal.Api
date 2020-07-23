@@ -3,12 +3,10 @@ using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
-    [BypassSecurityChain]
     public class GetTimesheetsForPathApprovalQuery : DbQueryCollectionBase<Timesheet>
     {
         private readonly ApprovalPathSummaryListDto _summaries;

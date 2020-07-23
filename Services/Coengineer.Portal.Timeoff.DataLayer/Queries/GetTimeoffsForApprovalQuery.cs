@@ -8,7 +8,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timeoff.DataLayer
 {
-    [BypassSecurityChain]
     public class GetTimeoffsForApprovalQuery : DbQueryCollectionBase<Timeoff>
     {
         private readonly ApprovalPathSummaryListDto _summaryList;

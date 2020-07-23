@@ -7,6 +7,9 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiApprovalPathService
     {
-        Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathAsync(Guid userId, Guid moduleId);
+        Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathAsync(
+            Guid userId,
+            Guid moduleId,
+            ApiRequester requester = ApiRequester.Secured);
     }
 }

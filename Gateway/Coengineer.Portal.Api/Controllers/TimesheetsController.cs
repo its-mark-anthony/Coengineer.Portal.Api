@@ -102,14 +102,15 @@ namespace Coengineer.Portal.Api.Controllers
         /// Submits the timesheet
         /// </summary>
         /// <param name="id">Entity id to be submitted.</param>
+        /// <Param name="payload">Submit Information</Param>
         /// <returns></returns>
         [HttpPost]
         [Route("{id}/submit")]
         [AuthorizePermission(PermissionCode.TimesheetEdit)]
         [ProducesResponseType(typeof(ServiceEntityResponse<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SubmitAsync(Guid id)
+        public async Task<IActionResult> SubmitAsync(Guid id, [FromBody] TimesheetSubmitDto payload)
         {
-            var response = await _apiTimesheetService.SubmitTimesheetAsync(id);
+            var response = await _apiTimesheetService.SubmitTimesheetAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -212,20 +213,6 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimesheetStatusUpdateDto rejectInfo)
         {
             var response = await _apiTimesheetService.RejectTimesheetAsync(id, rejectInfo);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Gets the timesheet details by id (for Approver/Manager/Admin)
-        /// </summary>
-        /// <param name="id">Id of the entity to obtain.</param>
-        [HttpGet]
-        [Route("admin/{id}")]
-        [AuthorizePermission(PermissionCode.TimesheetManage)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetTimesheetAdminAsync(Guid id)
-        {
-            var response = await _apiTimesheetService.GetTimesheetAdminAsync(id);
             return ApiResponse(response);
         }
 
