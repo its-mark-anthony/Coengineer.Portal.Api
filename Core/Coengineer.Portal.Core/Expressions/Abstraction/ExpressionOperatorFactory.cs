@@ -46,6 +46,8 @@ namespace Coengineer.Portal.Core
                 var expressionMember = GetMemberExpression(expressionParameter, propertyName);
 
                 var propertyValue = ConvertRawObjectToActualType<object>(propertyInfo.PropertyType, rawObject.Value);
+                if (Equals(propertyValue, null)) continue;
+
                 operatorProperties.Add(new ExpressionOperatorProperty()
                 {
                     ExpressionMember = expressionMember,
