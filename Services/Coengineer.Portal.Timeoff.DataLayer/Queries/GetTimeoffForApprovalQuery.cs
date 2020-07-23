@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timeoff.DataLayer
 {
-    [BypassSecurityChain]
     public class GetTimeoffForApprovalQuery : DbQueryBase<Timeoff>
     {
         private readonly Guid _timeoffId;

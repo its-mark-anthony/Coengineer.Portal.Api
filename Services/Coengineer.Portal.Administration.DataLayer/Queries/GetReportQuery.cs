@@ -1,12 +1,10 @@
 ﻿using System;
-using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    [BypassSecurityChain]
     public class GetReportQuery : DbQueryBase<Report>
     {
         private readonly Guid _id;

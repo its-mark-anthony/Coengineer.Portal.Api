@@ -18,7 +18,7 @@ namespace Coengineer.Portal.ApiClient
 
         protected string ApiRoute { get; }
 
-        public ApiClientBase(HttpClient httpClient, IHttpClientOptions httpClientOptions,string baseUrl, string baseRoute)
+        public ApiClientBase(HttpClient httpClient, IHttpClientOptions httpClientOptions, string baseUrl, string baseRoute)
         {
             _apiHttpClient = httpClient;
             _apiHttpClient.BaseAddress = new Uri(baseUrl);
@@ -29,7 +29,7 @@ namespace Coengineer.Portal.ApiClient
         /// <summary>
         /// Gets the API HTTP Clien instance
         /// </summary>
-        public HttpClient ApiHttpClient()
+        public HttpClient ApiHttpClient(ApiRequester requester = ApiRequester.Secured)
         {
             // Reconfigure httpheaders to get the latest JWTToken from HttpClientOptions
             _apiHttpClient.DefaultRequestHeaders.Clear();
@@ -37,6 +37,8 @@ namespace Coengineer.Portal.ApiClient
             _apiHttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(ApiConstants.HttpSchemeBearer, _httpClientOptions.JwtToken);
             _apiHttpClient.DefaultRequestHeaders.Add(ApiConstants.HttpHeaderUserId, _httpClientOptions.UserId.ToString());
             _apiHttpClient.DefaultRequestHeaders.Add(ApiConstants.HttpHeaderCompanyId, _httpClientOptions.CompanyId.ToString());
+            if (requester == ApiRequester.Admin)
+                _apiHttpClient.DefaultRequestHeaders.Add(ApiConstants.HttpHeaderBypassSecurity, ApiRequester.Admin.ToString());
             return _apiHttpClient;
         }
 
@@ -175,7 +177,7 @@ namespace Coengineer.Portal.ApiClient
                                 consolidatedValidationResults.AddRange(objectValidationResults);
                             }
                         });
-                    } 
+                    }
                     else
                     {
                         var objectValidationResults = ValidateEntityProperties(propertyValue);

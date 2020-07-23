@@ -65,31 +65,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAdminAsync(Guid id)
-        {
-            try
-            {
-                var queryRequest = new GetTimesheetAdminQuery(_context, id);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
-                    };
-                    return ResponseEntityError<TimesheetDetailsDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<TimesheetDetailsDto>(queryResult.Result));
-            }
-            catch(Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
-            }
-        }
-
         public async Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetTimesheetsAsync(DbRequest request)
         {
             try
@@ -240,45 +215,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        DataLayer.Timesheet MapTimesheet(TimesheetSaveDto source, DataLayer.Timesheet destination)
-        {
-            if (source.Id != Guid.Empty)
-            {
-                // Map existing Timesheet Dailies
-                var dailies = source.TimesheetDailies.Where(daily => daily.Id != Guid.Empty).Select(dailyDto =>
-                {
-                    // Map existing Timesheet Entities
-                    var daily = destination.TimesheetDailies.FirstOrDefault(loopDaily => loopDaily.Id == dailyDto.Id);
-                    var entries = dailyDto.TimesheetEntries.Where(entry => entry.Id != Guid.Empty).Select(entryDto =>
-                    {
-                        var entry = daily.TimesheetEntries.FirstOrDefault(loopEntry => loopEntry.Id == entryDto.Id);
-                        _mapper.Map(entryDto, entry);
-                        return entry;
-                    }).ToList();
-
-                    // Map Timesheet Daily - Add Mapped non-existing Timesheet Entities 
-                    _mapper.Map(dailyDto, daily);
-                    entries.AddRange(_mapper.Map<List<TimesheetEntry>>(dailyDto.TimesheetEntries.Where(entry => entry.Id == Guid.Empty)));
-
-                    // Re-assign Timesheet Entities
-                    daily.TimesheetEntries = entries;
-                    return daily;
-                }).ToList();
-
-                // Map Timesheet - Add Mapped non-existing Timesheet Dailies
-                _mapper.Map(source, destination);
-                dailies.AddRange(_mapper.Map<List<TimesheetDaily>>(source.TimesheetDailies.Where(daily => daily.Id == Guid.Empty)));
-
-                // Re-assign Timesheet Dailies
-                destination.TimesheetDailies = dailies;
-            }
-            else
-                _mapper.Map(source, destination);
-
-            return destination;
-        }
-
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SubmitTimesheetAsync(Guid id)
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SubmitTimesheetAsync(Guid id, TimesheetSubmitDto submitPayload)
         {
             try
             {
@@ -315,19 +252,11 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                var history = new TimesheetApprovalHistoryCreateDto()
+                var historyState = await CreateApprovalHistory(id, ApprovalStatus.Submitted, submitPayload.Comment);
+                if (!historyState.IsSuccessful)
                 {
-                    ApproverId = null,
-                    Comment = string.Empty,
-                    TimesheetId = id,
-                    Status = ApprovalStatus.Submitted,
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                };
-
-                var response = await _timesheetApprovalHistoryService.CreateEntityAsync(history);
-                if (!response.IsSuccessful)
-                {
-                    var error = new ErrorBase() {
+                    var error = new ErrorBase()
+                    {
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError)
                     };
@@ -382,17 +311,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                var history = new TimesheetApprovalHistoryCreateDto()
-                {
-                    ApproverId = null,
-                    Comment = reopenPayload.Comment,
-                    TimesheetId = id,
-                    Status = ApprovalStatus.Reopened,
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                };
-
-                var response = await _timesheetApprovalHistoryService.CreateEntityAsync(history);
-                if (!response.IsSuccessful)
+                var historyResponse = await CreateApprovalHistory(id, ApprovalStatus.Reopened, reopenPayload.Comment);
+                if (!historyResponse.IsSuccessful)
                 {
                     var error = new ErrorBase() {
                         Code = ErrorCode.DatabaseError,
@@ -440,23 +360,17 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                var history = new TimesheetApprovalHistoryCreateDto()
-                {
-                    ApproverId = approvePayload.ApproverId,
-                    Comment = approvePayload.StatusUpdate.Comment,
-                    TimesheetId = id,
-                    Status = ApprovalStatus.Approved,
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                };
-
-                var response = await _timesheetApprovalHistoryService.CreateEntityAsync(history);
+                var response = await CreateApprovalHistory(id, ApprovalStatus.Approved, approvePayload.StatusUpdate.Comment);
                 if (!response.IsSuccessful)
                 {
-                    var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError) };
+                    var error = new ErrorBase() {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError)
+                    };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                return await GetTimesheetAdminAsync(id);
+                return await GetEntityAsync(id);
             }
             catch (Exception ex)
             {
@@ -494,23 +408,14 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                var history = new TimesheetApprovalHistoryCreateDto()
-                {
-                    ApproverId = rejectPayload.ApproverId,
-                    Comment = rejectPayload.StatusUpdate.Comment,
-                    TimesheetId = id,
-                    Status = ApprovalStatus.Rejected,
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                };
-
-                var response = await _timesheetApprovalHistoryService.CreateEntityAsync(history);
+                var response = await CreateApprovalHistory(id, ApprovalStatus.Rejected, rejectPayload.StatusUpdate.Comment);
                 if (!response.IsSuccessful)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError) };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                return await GetTimesheetAdminAsync(id);
+                return await GetEntityAsync(id);
             }
             catch (Exception ex)
             {
@@ -583,6 +488,56 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<TimesheetStatisticsDto>(error);
             }
+        }
+
+        private async Task<ServiceEntityResponse<TimesheetApprovalHistoryDto>> CreateApprovalHistory(Guid timesheetId, ApprovalStatus status, string comment)
+        {
+            var history = new TimesheetApprovalHistoryCreateDto()
+            {
+                ApproverId = null,
+                Comment = comment,
+                TimesheetId = timesheetId,
+                Status = status,
+                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            };
+
+            return await _timesheetApprovalHistoryService.CreateEntityAsync(history);
+        }
+
+        private DataLayer.Timesheet MapTimesheet(TimesheetSaveDto source, DataLayer.Timesheet destination)
+        {
+            if (source.Id == Guid.Empty)
+                return _mapper.Map(source, destination);
+
+            // Map existing Timesheet Dailies
+            var dailies = source.TimesheetDailies.Where(daily => daily.Id != Guid.Empty).Select(dailyDto =>
+            {
+                // Map existing Timesheet Entities
+                var daily = destination.TimesheetDailies.FirstOrDefault(loopDaily => loopDaily.Id == dailyDto.Id);
+                var entries = dailyDto.TimesheetEntries.Where(entry => entry.Id != Guid.Empty).Select(entryDto =>
+                {
+                    var entry = daily.TimesheetEntries.FirstOrDefault(loopEntry => loopEntry.Id == entryDto.Id);
+                    _mapper.Map(entryDto, entry);
+                    return entry;
+                }).ToList();
+
+                // Map Timesheet Daily - Add Mapped non-existing Timesheet Entities 
+                _mapper.Map(dailyDto, daily);
+                entries.AddRange(_mapper.Map<List<TimesheetEntry>>(dailyDto.TimesheetEntries.Where(entry => entry.Id == Guid.Empty)));
+
+                // Re-assign Timesheet Entities
+                daily.TimesheetEntries = entries;
+                return daily;
+            }).ToList();
+
+            // Map Timesheet - Add Mapped non-existing Timesheet Dailies
+            _mapper.Map(source, destination);
+            dailies.AddRange(_mapper.Map<List<TimesheetDaily>>(source.TimesheetDailies.Where(daily => daily.Id == Guid.Empty)));
+
+            // Re-assign Timesheet Dailies
+            destination.TimesheetDailies = dailies;
+
+            return destination;
         }
     }
 }

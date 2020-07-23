@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    [BypassSecurityChain]
     public class GetApproverByUserIdQuery : DbQueryBase<Approver>
     {
         private readonly Guid _userId;

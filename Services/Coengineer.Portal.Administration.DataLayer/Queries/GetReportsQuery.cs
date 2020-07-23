@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    [BypassSecurityChain]
     public class GetReportsQuery : DbQueryCollectionBase<Report>
     {
         private readonly DbRequest _request;
