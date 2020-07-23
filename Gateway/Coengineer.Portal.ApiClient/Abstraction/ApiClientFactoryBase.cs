@@ -20,7 +20,6 @@ namespace Coengineer.Portal.ApiClient
         IApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto>
     {
         protected readonly ILogger<ApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto>> logger;
-        
 
         public ApiClientFactoryBase(
             HttpClient httpClient,
@@ -37,12 +36,12 @@ namespace Coengineer.Portal.ApiClient
         /// Gets all the entities based on DB Request payload
         /// </summary>
         /// <param name="request">Request payload to be obtained in the database</param>
-        public async Task<ServiceCollectionResponse<TEntityDto>> GetEntitiesAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TEntityDto>> GetEntitiesAsync(DbRequest request, ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
                 var apiEndpoint = $"/{ApiRoute}";
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString(apiEndpoint));
+                var apiResponse = await ApiHttpClient(requester).GetAsync(request.ToParameterQueryString(apiEndpoint));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, ApiRoute));
@@ -60,12 +59,12 @@ namespace Coengineer.Portal.ApiClient
         /// Gets the entity based on the given id
         /// </summary>
         /// <param name="id">Id of the entity to be obtained</param>
-        public async Task<ServiceEntityResponse<TEntityDetailsDto>> GetEntityAsync(Guid id)
+        public virtual async Task<ServiceEntityResponse<TEntityDetailsDto>> GetEntityAsync(Guid id, ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
                 var apiEndpoint = $"/{ApiRoute}/{id}";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                var apiResponse = await ApiHttpClient(requester).GetAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
@@ -83,12 +82,12 @@ namespace Coengineer.Portal.ApiClient
         /// Creates the entity based on payload
         /// </summary>
         /// <param name="payload">Payload of the entity to be created</param>
-        public async Task<ServiceEntityResponse<TEntityDetailsDto>> CreateEntityAsync(TCreateDto payload)
+        public async Task<ServiceEntityResponse<TEntityDetailsDto>> CreateEntityAsync(TCreateDto payload, ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
                 var apiEndpoint = $"/{ApiRoute}";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(payload));
+                var apiResponse = await ApiHttpClient(requester).PostAsync(apiEndpoint, SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.CreateEntityError, apiEndpoint));
@@ -107,12 +106,12 @@ namespace Coengineer.Portal.ApiClient
         /// </summary>
         /// <param name="id">Id of the entity to be updated</param>
         /// <param name="payload">Target payload to be set</param>
-        public async Task<ServiceEntityResponse<TEntityDetailsDto>> UpdateEntityAsync(Guid id, TUpdateDto payload)
+        public async Task<ServiceEntityResponse<TEntityDetailsDto>> UpdateEntityAsync(Guid id, TUpdateDto payload, ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
                 var apiEndpoint = $"/{ApiRoute}/{id}";
-                var apiResponse = await ApiHttpClient().PutAsync(apiEndpoint, SerializeRequestPayload(payload));
+                var apiResponse = await ApiHttpClient(requester).PutAsync(apiEndpoint, SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, ApiRoute, id));
@@ -130,12 +129,12 @@ namespace Coengineer.Portal.ApiClient
         /// Deletes entity based on id provided
         /// </summary>
         /// <param name="id">Id of the entity to be deleted</param>
-        public async Task<ServiceEntityResponse<TEntityDetailsDto>> DeleteEntityAsync(Guid id)
+        public async Task<ServiceEntityResponse<TEntityDetailsDto>> DeleteEntityAsync(Guid id, ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
                 var apiEndpoint = $"/{ApiRoute}/{id}";
-                var apiResponse = await ApiHttpClient().DeleteAsync(apiEndpoint);
+                var apiResponse = await ApiHttpClient(requester).DeleteAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, ApiRoute, id));

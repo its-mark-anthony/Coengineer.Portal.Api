@@ -61,32 +61,6 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> GetTimeoffAdminAsync(Guid id)
-        {
-            try
-            {
-                var queryRequest = new GetTimeoffAdminQuery(_context, id);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
-                    };
-                    return ResponseEntityError<TimeoffDetailsDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<TimeoffDetailsDto>(queryResult.Result));
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<TimeoffDetailsDto>(error);
-            }
-        }
-
         public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffsAsync(DbRequest request)
         {
             try
@@ -317,14 +291,6 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
-        private DataLayer.Timeoff PreProcessPayload(DataLayer.Timeoff timeoff)
-        {
-            timeoff.Status = ApprovalStatus.WaitingForApproval;
-            timeoff.ApprovalSequenceNumber = 1;
-
-            return timeoff;
-        }
-
         public async Task<ServiceEntityResponse<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails)
         {
             try
@@ -381,7 +347,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                return await GetTimeoffAdminAsync(id);
+                return await GetEntityAsync(id);
             }
             catch (Exception ex)
             {
@@ -443,7 +409,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     return ResponseEntityError<TimeoffDetailsDto>(error);
                 }
 
-                return await GetTimeoffAdminAsync(id);
+                return await GetEntityAsync(id);
             }
             catch (Exception ex)
             {
@@ -544,6 +510,14 @@ namespace Coengineer.Portal.Timeoff.Service
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
                 return ResponseEntityError<TimeoffStatisticsDto>(error);
             }
+        }
+
+        private DataLayer.Timeoff PreProcessPayload(DataLayer.Timeoff timeoff)
+        {
+            timeoff.Status = ApprovalStatus.WaitingForApproval;
+            timeoff.ApprovalSequenceNumber = 1;
+
+            return timeoff;
         }
     }
 }
