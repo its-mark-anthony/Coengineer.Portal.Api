@@ -49,9 +49,10 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 if (queryResult.Failed)
                 {
-                    var error = new ErrorBase() {
+                    var error = new ErrorBase()
+                    {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                        Message = queryResult.ErrorMessage
                     };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
@@ -76,7 +77,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 {
                     var error = new ErrorBase() {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                        Message = queryResult.ErrorMessage
                     };
                     return ResponseCollectionError<TimesheetDetailsDto>(error);
                 }
@@ -99,9 +100,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var result = await request.ExecuteQueryAsync();
                 if (result.Failed)
                 {
-                    var error = new ErrorBase() {
+                    var error = new ErrorBase()
+                    {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                        Message = result.ErrorMessage
                     };
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
