@@ -108,7 +108,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/submit")]
         [AuthorizePermission(PermissionCode.TimesheetEdit)]
         [ProducesResponseType(typeof(ServiceEntityResponse<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SubmitAsync(Guid id, [FromBody] TimesheetSubmitDto payload)
+        public async Task<IActionResult> SubmitAsync(Guid id, [FromBody] TimesheetStatusUpdateDto payload)
         {
             var response = await _apiTimesheetService.SubmitTimesheetAsync(id, payload);
             return ApiResponse(response);
@@ -124,7 +124,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.TimesheetEdit)]
         [ProducesResponseType(typeof(ServiceEntityResponse<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ServiceEntityResponse<TimesheetDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> ReopenAsync(Guid id, [FromBody] TimesheetReopenDto reopenPayload)
+        public async Task<IActionResult> ReopenAsync(Guid id, [FromBody] TimesheetStatusUpdateDto reopenPayload)
         {
             var response = await _apiTimesheetService.ReopenTimesheetAsync(id, reopenPayload);
             return ApiResponse(response);
