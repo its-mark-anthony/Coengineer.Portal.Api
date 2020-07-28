@@ -58,7 +58,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("{id}/submit")]
-        public async Task<IActionResult> SubmitAsync(Guid id, [FromBody] TimesheetSubmitDto submitPayload)
+        public async Task<IActionResult> SubmitAsync(Guid id, [FromBody] TimesheetStatusUpdateDto submitPayload)
         {
             var entity = await _timesheetService.SubmitTimesheetAsync(id, submitPayload);
             return Ok(entity);
@@ -66,7 +66,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("{id}/reopen")]
-        public async Task<IActionResult> ReopenAsync(Guid id, [FromBody] TimesheetReopenDto reopenPayload)
+        public async Task<IActionResult> ReopenAsync(Guid id, [FromBody] TimesheetStatusUpdateDto reopenPayload)
         {
             var entity = await _timesheetService.ReopenTimesheetAsync(id, reopenPayload);
             return Ok(entity);
