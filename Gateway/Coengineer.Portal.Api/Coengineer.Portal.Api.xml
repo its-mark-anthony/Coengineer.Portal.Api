@@ -358,7 +358,7 @@
             </summary>
             <param name="payload">Payload of the entity to be saved.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SubmitAsync(System.Guid,Coengineer.Portal.Models.TimesheetSubmitDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SubmitAsync(System.Guid,Coengineer.Portal.Models.TimesheetStatusUpdateDto)">
             <summary>
             Submits the timesheet
             </summary>
@@ -366,7 +366,7 @@
             <Param name="payload">Submit Information</Param>
             <returns></returns>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.ReopenAsync(System.Guid,Coengineer.Portal.Models.TimesheetReopenDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.ReopenAsync(System.Guid,Coengineer.Portal.Models.TimesheetStatusUpdateDto)">
             <summary>
             Reopens the timesheet
             </summary>

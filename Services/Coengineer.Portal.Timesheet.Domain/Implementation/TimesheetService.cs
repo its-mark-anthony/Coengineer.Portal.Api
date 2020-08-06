@@ -131,10 +131,10 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                     timesheet = result.Result;
                     timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories.ToList();
-                    timesheet.TimesheetDailies = timesheet.TimesheetDailies.Select(a =>
+                    timesheet.TimesheetDailies = timesheet.TimesheetDailies.Select(daily =>
                     {
-                        a.TimesheetEntries = a.TimesheetEntries.ToList();
-                        return a;
+                        daily.TimesheetEntries = daily.TimesheetEntries.ToList();
+                        return daily;
                     }).ToList();
                 }
 

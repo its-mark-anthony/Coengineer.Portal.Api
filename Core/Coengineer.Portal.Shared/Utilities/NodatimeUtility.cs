@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Shared
         /// <param name="dateTimeString">DateTime string to be converted</param>
         public static Instant ConvertStringToInstant(string dateTimeString)
         {
-            if (string.IsNullOrWhiteSpace(dateTimeString)) new Instant();
+            if (string.IsNullOrWhiteSpace(dateTimeString)) return new Instant();
 
             var pattern = InstantPattern.CreateWithInvariantCulture(ApiConstants.DefaultDateTimeFormat);
             var parsedResult = pattern.Parse(dateTimeString);
@@ -62,6 +62,13 @@ namespace Coengineer.Portal.Shared
         /// <param name="holidays">List of company holidates</param>
         public static decimal GetBusinessDays(Instant dayFrom, Instant dayTo, IEnumerable<Instant> holidays = null)
         {
+            if (dayTo < dayFrom)
+            {
+                var holder = dayTo;
+                dayTo = dayFrom;
+                dayFrom = holder;
+            }
+            
             var dayFromLocalDate = dayFrom.InUtc();
             var dayToLocalDate = dayTo.InUtc();
             var dateDiff = dayTo - dayFrom;
@@ -81,6 +88,59 @@ namespace Coengineer.Portal.Shared
             difference = difference - affectedHolidayCount;
 
             return difference;
+        }
+
+        /// <summary>
+        /// Get the intersected business days count on the two date ranges
+        /// </summary>
+        /// <param name="sourceFrom">Source Date From</param>
+        /// <param name="sourceTo">Source Date To</param>
+        /// <param name="destinationFrom">Destination Date From</param>
+        /// <param name="destinationTo">Destination Date To</param>
+        public static decimal GetDateRangeDifference(Instant sourceFrom, Instant sourceTo, Instant destinationFrom, Instant destinationTo)
+        {
+            return destinationFrom <= sourceFrom ?
+                GetBusinessDays(sourceFrom, destinationTo)
+                : GetBusinessDays(destinationFrom, sourceTo);
+        }
+
+        /// <summary>
+        /// Retrieves the minimum and maximum dates from the list of entities
+        /// </summary>
+        /// <param name="entities">List of Object</param>
+        /// <param name="propertyFrom">Date from property name of the object</param>
+        /// <param name="propertyTo">Date trom property name of the object</param>
+        public static InstantRange GetMinMaxFromEntities<TEntity>(List<TEntity> entities, string propertyFrom, string propertyTo)
+        {
+            var dateFrom = typeof(TEntity).GetProperties()
+                .FirstOrDefault(propertyInfo => propertyInfo.Name.Equals(propertyFrom, StringComparison.OrdinalIgnoreCase)
+                    && propertyInfo.PropertyType.Name == typeof(Instant).Name);
+            var dateTo = typeof(TEntity).GetProperties()
+                .FirstOrDefault(propertyInfo => propertyInfo.Name.Equals(propertyTo, StringComparison.OrdinalIgnoreCase)
+                    && propertyInfo.PropertyType.Name == typeof(Instant).Name);
+            if (dateFrom == null || dateTo == null)
+                throw new MissingFieldException("DateFrom/DateTo fields were not found.");
+
+            var instants = new List<Instant>();
+            instants.AddRange(entities.Select(obj => (Instant)obj.GetType().GetProperty(dateFrom.Name).GetValue(obj)));
+            instants.AddRange(entities.Select(obj => (Instant)obj.GetType().GetProperty(dateTo.Name).GetValue(obj)));
+
+            return GetMinMaxFromInstants(instants);
+        }
+
+        /// <summary>
+        /// Retrieve the minimum and maximum dates from the list of instants
+        /// </summary>
+        /// <param name="instants">List of Instants</param>
+        public static InstantRange GetMinMaxFromInstants(List<Instant> instants)
+        {
+            if (instants.Count() == 0) return null;
+
+            return new InstantRange()
+            {
+                MinDate = instants.Min(),
+                MaxDate = instants.Max()
+            };
         }
     }
 }
