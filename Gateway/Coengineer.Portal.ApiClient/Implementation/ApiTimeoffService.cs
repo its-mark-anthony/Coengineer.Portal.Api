@@ -295,30 +295,6 @@ namespace Coengineer.Portal.ApiClient
         }
 
         /// <summary>
-        /// Gets the timeoff duration based on date range
-        /// </summary>
-        /// <param name="userId">User id of the user to be obtained</param>
-        /// <param name="dateFrom">Start date of record to be obtained</param>
-        /// <param name="dateTo">End date of record to be obtained</param>
-        public async Task<ServiceEntityResponse<decimal>> GetTimeoffDurationByDateRange(Guid userId, string dateFrom, string dateTo)
-        {
-            try
-            {
-                var timeoffResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .GetAsync($"/timeoffs/duration?userId={userId}&dateFrom={dateFrom}&dateTo={dateTo}");
-                if (!timeoffResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.DatabaseIssue));
-
-                return await MapApiEntityResponseAsync<decimal>(timeoffResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<decimal>(exception.Message);
-            }
-        }
-
-        /// <summary>
         /// Gets the approver's timeoff statistics based on the provided query
         /// </summary>
         /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
