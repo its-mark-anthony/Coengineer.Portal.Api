@@ -113,17 +113,6 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
             return Ok(response);
         }
 
-        [HttpGet]
-        [Route("duration")]
-        public async Task<IActionResult> GetTimeoffDurationByDateRangeAsync(
-            Guid userId,
-            string dateFrom,
-            string dateTo)
-        {
-            var response = await _timeoffService.GetTimeoffDurationByDateRangeAsync(userId, dateFrom, dateTo);
-            return Ok(response);
-        }
-
         [HttpPost]
         [Route("approval-statistics")]
         public async Task<IActionResult> GetApprovalStatisticsAsync(Guid approverId, string query, [FromBody] ApprovalPathSummaryListDto pathSummaryList)
