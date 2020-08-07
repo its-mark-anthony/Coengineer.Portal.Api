@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Administration
         : EntityServiceBase<AdministrationDbContext,
             Report,
             ReportDto,
-            ReportDto,
+            ReportDetailsDto,
             ReportCreateDto,
             ReportUpdateDto>, IReportsService
     {
@@ -34,7 +34,7 @@ namespace Coengineer.Portal.Administration
             _reportColumnsService = reportColumnsService;
         }
 
-        public override async Task<ServiceEntityResponse<ReportDto>> GetEntityAsync(Guid id)
+        public override async Task<ServiceEntityResponse<ReportDetailsDto>> GetEntityAsync(Guid id)
         {
             try
             {
@@ -47,15 +47,15 @@ namespace Coengineer.Portal.Administration
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
                     };
-                    return ResponseEntityError<ReportDto>(error);
+                    return ResponseEntityError<ReportDetailsDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<ReportDto>(queryResult.Result));
+                return ResponseEntity(_mapper.Map<ReportDetailsDto>(queryResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<ReportDto>(error);
+                return ResponseEntityError<ReportDetailsDto>(error);
             }
         }
 
@@ -83,7 +83,7 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        public override async Task<ServiceEntityResponse<ReportDto>> UpdateEntityAsync(Guid id, ReportUpdateDto payload)
+        public override async Task<ServiceEntityResponse<ReportDetailsDto>> UpdateEntityAsync(Guid id, ReportUpdateDto payload)
         {
             try
             {
@@ -95,11 +95,11 @@ namespace Coengineer.Portal.Administration
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
                     };
-                    return ResponseEntityError<ReportDto>(error);
+                    return ResponseEntityError<ReportDetailsDto>(error);
                 }
 
                 if (queryResult.Result == null)
-                    return ResponseUnprocessableEntity<ReportDto>(Resource.GetString(CoreResource.EntityNotFound, id));
+                    return ResponseUnprocessableEntity<ReportDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
 
                 var forDeletionReportColumnIds = queryResult.Result.ReportColumns
                     .Where(reportColumn => !payload.ReportColumns.Any(payLoadReportColumn => payLoadReportColumn.Id == reportColumn.Id))
@@ -116,18 +116,18 @@ namespace Coengineer.Portal.Administration
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.UpdateEntityError, "report")
                     };
-                    return ResponseEntityError<ReportDto>(error);
+                    return ResponseEntityError<ReportDetailsDto>(error);
                 }
 
                 foreach (var reportColumnId in forDeletionReportColumnIds)
                     await _reportColumnsService.DeleteEntityAsync(reportColumnId);
 
-                return ResponseEntity(_mapper.Map<ReportDto>(updateResult.Result));
+                return ResponseEntity(_mapper.Map<ReportDetailsDto>(updateResult.Result));
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<ReportDto>(error);
+                return ResponseEntityError<ReportDetailsDto>(error);
             }
         }
     }

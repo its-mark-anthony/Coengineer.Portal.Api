@@ -49,9 +49,17 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<Department, DepartmentDto>(MemberList.Destination).ReverseMap();
 
-            CreateMap<ReportCreateDto, Report>(MemberList.Destination).ReverseMap();
-            CreateMap<ReportUpdateDto, Report>(MemberList.Destination).ReverseMap();
-            CreateMap<ReportDto, Report>(MemberList.Destination).ReverseMap();
+            CreateMap<Report, ReportCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Report, ReportUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Report, ReportDetailsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Report, ReportDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.UserFullName,
+                    opt => opt.MapFrom(source => $"{ source.User.FirstName } { source.User.LastName }"))
+                .ForMember(
+                    destination => destination.ModuleName,
+                    opt => opt.MapFrom(source => source.Module.Description))
+                .ReverseMap();
 
             CreateMap<ReportColumnDto, ReportColumn>(MemberList.Destination).ReverseMap();
             CreateMap<ReportColumnSaveDto, ReportColumn>(MemberList.Destination).ReverseMap();
