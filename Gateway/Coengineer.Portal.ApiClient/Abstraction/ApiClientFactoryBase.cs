@@ -36,7 +36,7 @@ namespace Coengineer.Portal.ApiClient
         /// Gets all the entities based on DB Request payload
         /// </summary>
         /// <param name="request">Request payload to be obtained in the database</param>
-        public async Task<ServiceCollectionResponse<TEntityDto>> GetEntitiesAsync(DbRequest request, ApiRequester requester = ApiRequester.Secured)
+        public virtual async Task<ServiceCollectionResponse<TEntityDto>> GetEntitiesAsync(DbRequest request, ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
