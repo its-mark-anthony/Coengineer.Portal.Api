@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -15,13 +16,101 @@ namespace Coengineer.Portal.ApiClient
         ProjectCreateDto,
         ProjectUpdateDto>, IApiProjectService
     {
+        private IApiCompanyService _apiCompanyService;
+        private IApiProjectManagerService _apiProjectManagerService;
+
         public ApiProjectService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
-            ILogger<ApiProjectService> logger) :
+            ILogger<ApiProjectService> logger,
+            IApiCompanyService apiCompanyService,
+            IApiProjectManagerService apiProjectManagerService) :
           base(httpClient, httpClientOptions, logger, apiConfig.ProjectUrl, ApiConstants.ApiRouteProjects)
         {
+            _apiCompanyService = apiCompanyService;
+            _apiProjectManagerService = apiProjectManagerService;
+        }
+
+        public override async Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesAsync(DbRequest request, ApiRequester requester = ApiRequester.Secured)
+        {
+            try
+            {
+                var baseResponse = await base.GetEntitiesAsync(request, requester);
+                if (!baseResponse.IsSuccessful || baseResponse.Data == null || baseResponse.Data.Count == 0)
+                    return baseResponse;
+
+                var projectManagerIds = baseResponse.Data.Select(project => project.ProjectManagerId).Distinct();
+                var projectManagerBuilder = new ExpressionQueryBuilder().AddOperator(ExpressionConstants.OrOperator);
+                foreach (var projectManagerId in projectManagerIds)
+                {
+                    projectManagerBuilder.SetProperty(nameof(ProjectManagerDto.Id), projectManagerId);
+                }
+
+                var companyIds = baseResponse.Data.Select(project => project.CompanyId).Distinct();
+                var companyBuilder = new ExpressionQueryBuilder().AddOperator(ExpressionConstants.OrOperator);
+                foreach (var companyId in companyIds)
+                {
+                    companyBuilder.SetProperty(nameof(CompanyDto.Id), companyId);
+                }
+
+                var companies = await _apiCompanyService.GetEntitiesAsync(
+                    new DbRequest(companyBuilder.BuildExpressionQuery(), pageSize: ApiConstants.MaximumPageSize),
+                    ApiRequester.Admin);
+                var projectManagers = await _apiProjectManagerService.GetEntitiesAsync(
+                    new DbRequest(projectManagerBuilder.BuildExpressionQuery(), pageSize: ApiConstants.MaximumPageSize),
+                    ApiRequester.Admin);
+                foreach (var project in baseResponse.Data)
+                {
+                    var companyData = companies.Data
+                        .FirstOrDefault(company => company.Id == project.CompanyId);
+                    if (companyData != null)
+                        project.CompanyName = companyData.Name;
+
+                    var projectManagerData = projectManagers.Data
+                        .FirstOrDefault(projectManager => projectManager.Id == project.ProjectManagerId);
+                    if (projectManagerData != null)
+                        project.ProjectManagerName = projectManagerData.UserFullName;
+                }
+
+                return baseResponse;
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ProjectDto>(exception.Message);
+            }
+        }
+
+        public override async Task<ServiceEntityResponse<ProjectDetailsDto>> GetEntityAsync(Guid id, ApiRequester requester = ApiRequester.Secured)
+        {
+            try
+            {
+                var baseResponse = await base.GetEntityAsync(id, requester);
+                if (!baseResponse.IsSuccessful || baseResponse.Data == null)
+                    return baseResponse;
+
+                var companyResponse = await _apiCompanyService.GetEntityAsync(baseResponse.Data.CompanyId, ApiRequester.Admin);
+                if (companyResponse.IsSuccessful && companyResponse.Data != null)
+                {
+                    baseResponse.Data.Company = companyResponse.Data;
+                    baseResponse.Data.CompanyName = companyResponse.Data.Name;
+                }
+
+                var projectManagerResponse = await _apiProjectManagerService.GetEntityAsync(baseResponse.Data.ProjectManagerId, ApiRequester.Admin);
+                if (projectManagerResponse.IsSuccessful && projectManagerResponse.Data != null)
+                {
+                    baseResponse.Data.ProjectManager = projectManagerResponse.Data;
+                    baseResponse.Data.ProjectManagerName = projectManagerResponse.Data.UserFullName;
+                }
+
+                return baseResponse;
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectDetailsDto>(exception.Message);
+            }
         }
 
         public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasks(DbRequest request)

@@ -46,6 +46,10 @@
         public const string ApiRouteApprovalPaths = "approval-paths";
 
         public const string ApiRouteModules = "modules";
+
+        public const string ApiRouteProjectManagers = "project-managers";
+
+        public const string ApiRouteCompanies = "companies";
         #endregion
 
         #region Caching
