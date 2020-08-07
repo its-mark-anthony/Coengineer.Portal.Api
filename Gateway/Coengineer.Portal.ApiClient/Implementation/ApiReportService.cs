@@ -7,7 +7,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiReportService : ApiClientFactoryBase<
         ReportDto,
-        ReportDto,
+        ReportDetailsDto,
         ReportCreateDto,
         ReportUpdateDto>, IApiReportService
     {
