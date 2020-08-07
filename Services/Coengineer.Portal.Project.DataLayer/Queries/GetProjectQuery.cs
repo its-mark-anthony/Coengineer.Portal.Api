@@ -20,6 +20,7 @@ namespace Coengineer.Portal.Project.DataLayer
         {
             return await _context.Projects
                 .Include(project => project.Tasks)
+                .Include(project => project.ProjectManager)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(project => project.Id.Equals(_id));
         }

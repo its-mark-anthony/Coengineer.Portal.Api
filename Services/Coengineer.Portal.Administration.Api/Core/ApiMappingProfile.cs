@@ -46,6 +46,9 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<Module, ModuleDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Company, CompanyDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Company, CompanyDetailsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Company, CompanyCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Company, CompanyUpdateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Department, DepartmentDto>(MemberList.Destination).ReverseMap();
 

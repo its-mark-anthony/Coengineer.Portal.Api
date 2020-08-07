@@ -27,6 +27,7 @@ namespace Coengineer.Portal.Project.DataLayer
                 return query
                     .ApplyPaging(_request.Paging)
                     .Include(project => project.Tasks)
+                    .Include(project => project.ProjectManager)
                     .AsNoTracking();
             });
         }
