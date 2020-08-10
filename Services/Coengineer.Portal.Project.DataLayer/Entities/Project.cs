@@ -34,6 +34,8 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public decimal Billing { get; set; }
 
+        public virtual ProjectManager ProjectManager { get; set; }
+
         public virtual IEnumerable<Task> Tasks { get; set; }
     }
 }

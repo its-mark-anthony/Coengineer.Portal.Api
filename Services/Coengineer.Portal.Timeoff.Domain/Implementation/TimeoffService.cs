@@ -470,24 +470,6 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
-        public async Task<ServiceEntityResponse<decimal>> GetTimeoffDurationByDateRangeAsync(Guid userId, string dateFrom, string dateTo)
-        {
-            try
-            {
-                var dateFromInstant = NodatimeUtility.ConvertStringToInstant(dateFrom);
-                var dateToInstant = NodatimeUtility.ConvertStringToInstant(dateTo);
-                var query = new GetTimeoffDurationByDateRangeQuery(_context, userId, dateFromInstant, dateToInstant);
-                var response = await query.PerformQueryAsync();
-
-                return ResponseEntity(response);
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseEntityError<decimal>(error);
-            }
-        }
-
         public async Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(Guid approverId, DbRequest request, ApprovalPathSummaryListDto pathSummaryList)
         {
             try

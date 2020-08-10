@@ -8,6 +8,7 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
+using NodaTime;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -211,12 +212,54 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
 
                 var timesheets = await MapApiCollectionResponseAsync<TimesheetDetailsDto>(timesheetResponse.Content);
+                var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.Data,
+                    nameof(TimesheetDetailsDto.DateFrom),
+                    nameof(TimesheetDetailsDto.DateTo));
+                var builder = new ExpressionQueryBuilder()
+                    .AddOperator(ExpressionConstants.DateRangeOperator)
+                    .SetProperty(nameof(TimesheetDto.DateFrom), minMaxDates.MinDate)
+                    .SetProperty(nameof(TimesheetDto.DateTo), minMaxDates.MaxDate)
+                    .AddOperator(ExpressionConstants.OrOperator);
+
+                foreach (var timesheet in timesheets.Data)
+                    builder.SetProperty(nameof(TimesheetDto.UserId), timesheet.Id);
+
+                var dbRequest = new DbRequest()
+                {
+                    FilterQuery = builder.BuildExpressionQuery(),
+                    Paging = new Paging(1, int.MaxValue)
+                };
+                var timeoffs = await _apiTimeoffService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
+
                 foreach (var timesheet in timesheets.Data)
                 {
-                    var timeoffDuration = await _apiTimeoffService.GetTimeoffDurationByDateRange(timesheet.UserId,
-                        timesheet.DateFrom.ToString(),
-                        timesheet.DateTo.ToString());
-                    timesheet.TimeoffDuration = timeoffDuration.Data;
+                    var userTimeoffs = timeoffs.Data
+                        .Where(timeoff => (timeoff.UserId == timesheet.UserId
+                            && ((timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
+                            || (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo))));
+                    var exactTimeoffs = userTimeoffs
+                        .Where(timeoff => (timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
+                            && (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo));
+
+                    var duration = 0m;
+                    foreach (var userTimeoff in userTimeoffs)
+                    {
+                        if (exactTimeoffs.Contains(userTimeoff))
+                        {
+                            duration += NodatimeUtility.GetBusinessDays(userTimeoff.DateFrom, userTimeoff.DateTo)
+                                * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
+                                    userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
+                        }
+                        else
+                        {
+                            duration += NodatimeUtility.GetDateRangeDifference(
+                                timesheet.DateFrom, timesheet.DateTo, userTimeoff.DateFrom, userTimeoff.DateTo)
+                                * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
+                                    userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
+                        }
+                    }
+
+                    timesheet.TimeoffDuration = duration;
                 }
 
                 return timesheets;
@@ -251,13 +294,53 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
 
                 var timesheets = await MapApiCollectionResponseAsync<TimesheetDetailsDto>(timesheetResponse.Content);
+                var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.Data,
+                    nameof(TimesheetDetailsDto.DateFrom),
+                    nameof(TimesheetDetailsDto.DateTo));
+                var builder = new ExpressionQueryBuilder()
+                    .AddOperator(ExpressionConstants.DateRangeOperator)
+                    .SetProperty(nameof(TimesheetDto.DateFrom), minMaxDates.MinDate)
+                    .SetProperty(nameof(TimesheetDto.DateTo), minMaxDates.MaxDate)
+                    .AddOperator(ExpressionConstants.OrOperator);
+
+                foreach (var timesheet in timesheets.Data)
+                    builder.SetProperty(nameof(TimesheetDto.UserId), timesheet.Id);
+
+                var dbRequest = new DbRequest()
+                {
+                    FilterQuery = builder.BuildExpressionQuery(),
+                    Paging = new Paging(1, int.MaxValue)
+                };
+                var timeoffs = await _apiTimeoffService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
+
                 foreach (var timesheet in timesheets.Data)
                 {
-                    var timeoffDuration = await _apiTimeoffService.GetTimeoffDurationByDateRange(
-                        timesheet.UserId,
-                        timesheet.DateFrom.ToString(),
-                        timesheet.DateTo.ToString());
-                    timesheet.TimeoffDuration = timeoffDuration.Data;
+                    var userTimeoffs = timeoffs.Data
+                        .Where(timeoff => (timeoff.UserId == timesheet.UserId
+                            && ((timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
+                            || (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo))));
+                    var exactTimeoffs = userTimeoffs
+                        .Where(timeoff => (timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
+                            && (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo));
+
+                    var duration = 0m;
+                    foreach (var userTimeoff in userTimeoffs)
+                    {
+                        if (exactTimeoffs.Contains(userTimeoff))
+                        {
+                            duration += NodatimeUtility.GetBusinessDays(userTimeoff.DateFrom, userTimeoff.DateTo)
+                                * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
+                                    userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
+                        }
+                        else {
+                            duration += NodatimeUtility.GetDateRangeDifference(
+                                timesheet.DateFrom, timesheet.DateTo, userTimeoff.DateFrom, userTimeoff.DateTo)
+                                * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
+                                    userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
+                        }
+                    }
+
+                    timesheet.TimeoffDuration = duration;
                     timesheet.PendingApprover = approvalPathSummaryResponse.Data
                         .FirstOrDefault(pathSummary =>
                             pathSummary.UserIds.Contains(timesheet.UserId)).ApprovalOrderNumber == timesheet.ApprovalSequenceNumber ?

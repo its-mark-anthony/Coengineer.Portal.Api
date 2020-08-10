@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -9,18 +8,8 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
-        public Guid UserId { get; set; }
-
-        public Guid ModuleId { get; set; }
-
-        public Guid ReportTemplateId { get; set; }
-
-        public UserDto User { get; set; }
-
-        public ModuleDto Module { get; set; }
-
-        public ReportTemplateDto ReportTemplate { get; set; }
-
-        public IEnumerable<ReportColumnDto> ReportColumns { get; set; }
+        public string UserFullName { get; set; }
+        
+        public string ModuleName { get; set; }
     }
 }
