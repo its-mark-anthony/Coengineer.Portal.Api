@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
 {
     [DbContext(typeof(TimesheetDbContext))]
-    [Migration("20200716011450_InitialCreate")]
+    [Migration("20200812063525_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

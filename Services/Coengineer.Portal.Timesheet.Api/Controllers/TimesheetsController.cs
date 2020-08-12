@@ -36,7 +36,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var timesheets = await _timesheetService.GetTimesheetsAsync(dbRequest);
+            var timesheets = await _timesheetService.GetEntitiesAsync(dbRequest);
             return Ok(timesheets);
         }
 

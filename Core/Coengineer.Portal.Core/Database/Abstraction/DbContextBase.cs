@@ -91,7 +91,6 @@ namespace Coengineer.Portal.Core
                 dbEntity.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
                 UpdateEntityUserAuthority(entity);
-                UpdateEntityCompanyAuthority(entity);
             }
             else if (entityState == EntityState.Modified)
             {
@@ -115,23 +114,6 @@ namespace Coengineer.Portal.Core
 
             var userContext = UserContext.GetInstance();
             (entity as IDbEntityAuthorizeUser).UserId = userContext.UserId;
-        }
-
-        /// <summary>
-        /// Updates the entity company authority
-        /// </summary>
-        /// <typeparam name="TEntity">Type of the entity</typeparam>
-        /// <param name="entity">Target entity to apply the Company information</param>
-        private void UpdateEntityCompanyAuthority<TEntity>(TEntity entity)
-        {
-            if (Equals(entity, null)) return;
-
-            var authorizeCompanyType = entity.GetType().GetInterface(nameof(IDbEntityAuthorizeCompany));
-            if (Equals(authorizeCompanyType, null)) return;
-
-            var userContext = UserContext.GetInstance();
-            if (Equals(userContext.CompanyId, null)) return;
-            (entity as IDbEntityAuthorizeCompany).CompanyId = (Guid)userContext.CompanyId;
         }
     }
 }
