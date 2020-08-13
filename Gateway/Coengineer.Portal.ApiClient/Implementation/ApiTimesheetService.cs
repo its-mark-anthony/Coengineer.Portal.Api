@@ -227,7 +227,9 @@ namespace Coengineer.Portal.ApiClient
                     .AddOperator(ExpressionConstants.OrOperator);
 
                 foreach (var timesheet in timesheets.Data)
+                {
                     builder.SetProperty(nameof(TimesheetApprovalQueueDto.UserId), timesheet.Id);
+                }
 
                 var dbRequest = new DbRequest()
                 {
@@ -521,7 +523,9 @@ namespace Coengineer.Portal.ApiClient
             var builder = new ExpressionQueryBuilder()
                 .AddOperator(ExpressionConstants.OrOperator);
             foreach (var taskId in tasksIds)
+            {
                 builder.SetProperty(nameof(Task.Id), taskId);
+            }
 
             var taskResponse = await _projectService.GetTasks(new DbRequest(builder.BuildExpressionQuery(), 1, int.MaxValue));
             timesheetResponse.Data.TimesheetDailies = timesheetResponse.Data.TimesheetDailies.Select(daily =>
