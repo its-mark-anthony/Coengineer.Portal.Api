@@ -1,5 +1,7 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
@@ -15,5 +17,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public Guid TaskId { get; set; }
 
         public string Comment { get; set; }
+
+        [NotMapped]
+        public decimal TotalHours => NodatimeUtility.GetHoursDuration(TimeIn, TimeOut);
     }
 }

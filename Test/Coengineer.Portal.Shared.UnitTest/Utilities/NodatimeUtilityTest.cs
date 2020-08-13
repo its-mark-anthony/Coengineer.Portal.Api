@@ -285,5 +285,35 @@ namespace Coengineer.Portal.Shared.UnitTest
             Assert.True(range.MinDate == expectedMinDate);
             Assert.True(range.MaxDate == expectedMaxDate);
         }
+
+        [Fact]
+        public void GetHoursDuration_WhenTimeInGreaterThanTimeOut_ShouldProvideTimeDuration()
+        {
+            // Arrange
+            const decimal EXPECTED_RESULT = 9m;
+            var timeIn = NodatimeUtility.ConvertStringToLocalTime("23:00:00");
+            var timeOut = NodatimeUtility.ConvertStringToLocalTime("08:00:00");
+
+            // Act
+            var duration = NodatimeUtility.GetHoursDuration(timeIn, timeOut);
+
+            // Assert
+            Assert.True(duration == EXPECTED_RESULT);
+        }
+
+        [Fact]
+        public void GetHoursDuration_WhenProperTimeRange_ShouldProvideTimeDuration()
+        {
+            // Arrange
+            const decimal EXPECTED_RESULT = 4m;
+            var timeIn = NodatimeUtility.ConvertStringToLocalTime("08:00:00");
+            var timeOut = NodatimeUtility.ConvertStringToLocalTime("12:00:00");
+
+            // Act
+            var duration = NodatimeUtility.GetHoursDuration(timeIn, timeOut);
+
+            // Assert
+            Assert.True(duration == EXPECTED_RESULT);
+        }
     }
 }

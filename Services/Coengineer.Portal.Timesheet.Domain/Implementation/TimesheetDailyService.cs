@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         : EntityServiceBase<TimesheetDbContext,
             TimesheetDaily,
             TimesheetDailyDto,
-            TimesheetDailyDetailsDto,
+            TimesheetDailyDto,
             TimesheetSaveDailyDto,
             TimesheetSaveDailyDto>, ITimesheetDailyService
     {

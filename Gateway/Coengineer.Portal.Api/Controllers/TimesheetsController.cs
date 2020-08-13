@@ -80,7 +80,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetWeekRange(string date)
         {
-            var timesheets = await _apiTimesheetService.GetTimesheetByDate(date);
+            var timesheets = await _apiTimesheetService.GetTimesheetByDateAsync(date);
             return ApiResponse(timesheets);
         }
 

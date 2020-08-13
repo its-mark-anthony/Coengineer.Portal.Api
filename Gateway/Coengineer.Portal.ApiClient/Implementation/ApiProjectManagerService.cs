@@ -42,7 +42,7 @@ namespace Coengineer.Portal.ApiClient
                 if (userResponse.IsSuccessful && userResponse.Data != null)
                 {
                     baseResponse.Data.User = userResponse.Data;
-                    baseResponse.Data.UserFullName = $"{ userResponse.Data.FirstName } { userResponse.Data.LastName }";
+                    baseResponse.Data.UserFullName = userResponse.Data.FullName;
                 }
 
                 return baseResponse;
@@ -77,7 +77,7 @@ namespace Coengineer.Portal.ApiClient
                     foreach (var projectManager in baseResponse.Data)
                     {
                         var userData = userResponse.Data.FirstOrDefault(user => user.Id == projectManager.UserId);
-                        projectManager.UserFullName = $"{ userData.FirstName } { userData.LastName }";
+                        projectManager.UserFullName = userData.FullName;
                     }
                 }
 

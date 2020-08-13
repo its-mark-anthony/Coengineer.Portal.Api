@@ -82,12 +82,16 @@
         public const string DefaultTimeFormat = "HH:mm:ss";
         #endregion
 
-        #region Date Related
+        #region Date and Time Related
         public const int DaysInWeek = 7;
         public const int BusinessDaysInWeek = 5;
 
         public const int FullDayHours = 8;
         public const int HalfDayHours = 4;
+
+        public const int MinutesPerHour = 60;
+        public const int SecondsPerHour = 3600;
+        public const int HoursPerDay = 24;
         #endregion
 
         #region DB Search Setup
