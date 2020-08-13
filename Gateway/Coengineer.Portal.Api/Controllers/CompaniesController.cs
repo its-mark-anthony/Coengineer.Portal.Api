@@ -38,14 +38,14 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of project managers
+        /// Gets the list of companies
         /// </summary>
         /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [AuthorizePermission(PermissionCode.ReportView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<ReportDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<CompanyDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
@@ -57,13 +57,13 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the project manager details by id
+        /// Gets the company details by id
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}")]
         [AuthorizePermission(PermissionCode.ReportView)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ReportDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<CompanyDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiCompanyService.GetEntityAsync(id, ApiRequester.Admin);

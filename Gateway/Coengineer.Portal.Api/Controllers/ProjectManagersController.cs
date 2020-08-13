@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [AuthorizePermission(PermissionCode.ReportView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<ReportDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<ProjectManagerDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
@@ -63,7 +63,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("{id}")]
         [AuthorizePermission(PermissionCode.ReportView)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ReportDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectManagerDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiProjectManagerService.GetEntityAsync(id, ApiRequester.Admin);

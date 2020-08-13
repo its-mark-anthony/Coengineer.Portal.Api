@@ -61,7 +61,7 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetTimeoffsAsync(DbRequest request)
+        public override async Task<ServiceCollectionResponse<TimeoffDto>> GetEntitiesAsync(DbRequest request)
         {
             try
             {
@@ -74,15 +74,15 @@ namespace Coengineer.Portal.Timeoff.Service
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
                     };
-                    return ResponseCollectionError<TimeoffDetailsDto>(error);
+                    return ResponseCollectionError<TimeoffDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<TimeoffDetailsDto>>(queryResult.Result), queryResult.TotalCount);
+                return ResponseCollection(_mapper.Map<List<TimeoffDto>>(queryResult.Result), queryResult.TotalCount);
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TimeoffDetailsDto>(error);
+                return ResponseCollectionError<TimeoffDto>(error);
             }
         }
 
@@ -418,7 +418,7 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetApprovalQueueSummaryAsync(
+        public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueSummaryAsync(
             DbRequest request,
             ApprovalPathSummaryListDto payload)
         {
@@ -432,19 +432,19 @@ namespace Coengineer.Portal.Timeoff.Service
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
                     };
-                    return ResponseCollectionError<TimeoffDetailsDto>(error);
+                    return ResponseCollectionError<TimeoffApprovalQueueDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<TimeoffDetailsDto>>(response.Result), response.TotalCount);
+                return ResponseCollection(_mapper.Map<List<TimeoffApprovalQueueDto>>(response.Result), response.TotalCount);
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TimeoffDetailsDto>(error);
+                return ResponseCollectionError<TimeoffApprovalQueueDto>(error);
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> GetApprovalQueueAsync(
+        public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueAsync(
             DbRequest request,
             ApprovalPathSummaryListDto payload)
         {
@@ -458,15 +458,15 @@ namespace Coengineer.Portal.Timeoff.Service
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
                     };
-                    return ResponseCollectionError<TimeoffDetailsDto>(error);
+                    return ResponseCollectionError<TimeoffApprovalQueueDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<TimeoffDetailsDto>>(response.Result), response.TotalCount);
+                return ResponseCollection(_mapper.Map<List<TimeoffApprovalQueueDto>>(response.Result), response.TotalCount);
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<TimeoffDetailsDto>(error);
+                return ResponseCollectionError<TimeoffApprovalQueueDto>(error);
             }
         }
 
