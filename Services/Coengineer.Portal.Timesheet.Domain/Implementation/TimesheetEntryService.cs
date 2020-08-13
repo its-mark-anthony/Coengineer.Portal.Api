@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         : EntityServiceBase<TimesheetDbContext,
             TimesheetEntry,
             TimesheetEntryDto,
-            TimesheetEntryDetailsDto,
+            TimesheetEntryDto,
             TimesheetSaveEntryDto,
             TimesheetSaveEntryDto>, ITimesheetEntryService
 

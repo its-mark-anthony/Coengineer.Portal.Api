@@ -142,5 +142,26 @@ namespace Coengineer.Portal.Shared
                 MaxDate = instants.Max()
             };
         }
+
+        /// <summary>
+        /// Retrieves the hours duration between two time
+        /// </summary>
+        /// <param name="timeIn">Time In</param>
+        /// <param name="timeOut">Time Out</param>
+        public static decimal GetHoursDuration(LocalTime timeIn, LocalTime timeOut)
+        {
+            if (timeIn == null || timeOut == null) return 0m;
+
+            var timeDiff = timeIn - timeOut;
+            var hours = (decimal)timeDiff.Hours;
+            var minutes = (decimal)timeDiff.Minutes;
+            var seconds = (decimal)timeDiff.Seconds;
+
+            var duration = Math.Max((hours + (minutes / ApiConstants.MinutesPerHour) + (seconds / ApiConstants.SecondsPerHour)), 0);
+            if (timeOut < timeIn)
+                duration = ApiConstants.HoursPerDay - duration;
+
+            return duration;
+        }
     }
 }

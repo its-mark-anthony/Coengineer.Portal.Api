@@ -9,9 +9,9 @@ namespace Coengineer.Portal.ApiClient
     {
         Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAsync(Guid id);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDate(string date);
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(string date);
 
-        Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetTimesheetsAsync(DbRequest request);
+        Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(DbRequest request);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload);
 
@@ -21,9 +21,9 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceEntityResponse<ApprovalPathDto>> GetTimesheetApprovalPathAsync();
 
-        Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetTimesheetApprovalQueueSummaryAsync(DbRequest request);
+        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueSummaryAsync(DbRequest request);
 
-        Task<ServiceCollectionResponse<TimesheetDetailsDto>> GetTimesheetApprovalQueueAsync(DbRequest request);
+        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueAsync(DbRequest request);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetStatusUpdateDto approveInfo);
 
