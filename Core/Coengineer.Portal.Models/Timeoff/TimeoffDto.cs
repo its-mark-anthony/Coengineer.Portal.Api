@@ -17,5 +17,7 @@ namespace Coengineer.Portal.Models
         public Instant DateFrom { get; set; }
 
         public Instant DateTo { get; set; }
+
+        public string Comment { get; set; }
     }
 }
