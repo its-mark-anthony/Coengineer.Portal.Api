@@ -18,8 +18,6 @@ namespace Coengineer.Portal.Models
             }
         }
 
-        public string Comment { get; set; }
-
         public IEnumerable<TimeoffApprovalHistoryDto> TimeoffApprovalHistories { get; set; }
     }
 }
