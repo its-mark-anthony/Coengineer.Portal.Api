@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var response = await _timeoffService.GetTimeoffsAsync(dbRequest);
+            var response = await _timeoffService.GetEntitiesAsync(dbRequest);
             return Ok(response);
         }
 

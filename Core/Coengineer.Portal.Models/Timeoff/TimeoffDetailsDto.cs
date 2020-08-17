@@ -18,10 +18,6 @@ namespace Coengineer.Portal.Models
             }
         }
 
-        public PendingApproverType PendingApprover { get; set; } = PendingApproverType.None;
-
-        public int ApprovalSequenceNumber { get; set; }
-
         public IEnumerable<TimeoffApprovalHistoryDto> TimeoffApprovalHistories { get; set; }
     }
 }
