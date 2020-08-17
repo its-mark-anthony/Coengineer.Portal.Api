@@ -28,7 +28,8 @@ namespace Coengineer.Portal.Administration.Domain
         /// <returns></returns>
         public async Task<ServiceEntityResponse<RoleDto>> GetRoleByNameAsync(string roleName)
         {
-            var queryRequest = new GetRoleByNameQuery(DbContext, roleName);
+            var queryCriteria = new RoleCriteria() { Name = roleName };
+            var queryRequest = new GetRoleByCriteriaQuery(DbContext, queryCriteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {

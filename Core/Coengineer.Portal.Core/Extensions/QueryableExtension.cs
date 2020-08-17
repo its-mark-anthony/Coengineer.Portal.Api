@@ -6,7 +6,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
-    public static class QueryableExtensions
+    public static class QueryableExtension
     {
 
         /// <summary>

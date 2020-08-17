@@ -156,6 +156,12 @@
   <data name="UserModuleApprovalPathRetrieveByApproverPathIdError" xml:space="preserve">
     <value>Retrieve User Module Approval Path by Approver Path Id Error</value>
   </data>
+  <data name="UserProjectExist" xml:space="preserve">
+    <value>User with project "{0}" already exist.</value>
+  </data>
+  <data name="UserRoleExist" xml:space="preserve">
+    <value>User with role "{0}" already exist.</value>
+  </data>
   <data name="UserUpdateError" xml:space="preserve">
     <value>Saving user update error</value>
   </data>

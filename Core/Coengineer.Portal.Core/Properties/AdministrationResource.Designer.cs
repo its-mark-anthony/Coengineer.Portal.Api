@@ -178,6 +178,24 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to User with project &quot;{0}&quot; already exist..
+        /// </summary>
+        public static string UserProjectExist {
+            get {
+                return ResourceManager.GetString("UserProjectExist", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to User with role &quot;{0}&quot; already exist..
+        /// </summary>
+        public static string UserRoleExist {
+            get {
+                return ResourceManager.GetString("UserRoleExist", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving user update error.
         /// </summary>
         public static string UserUpdateError {
