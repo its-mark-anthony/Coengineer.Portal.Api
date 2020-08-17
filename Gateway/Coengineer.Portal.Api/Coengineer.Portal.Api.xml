@@ -52,7 +52,7 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetAllAsync(System.String,System.Int32,System.Int32)">
             <summary>
-            Gets the list of project managers
+            Gets the list of companies
             </summary>
             <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
@@ -60,7 +60,7 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetByIdAsync(System.Guid)">
             <summary>
-            Gets the project manager details by id
+            Gets the company details by id
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>

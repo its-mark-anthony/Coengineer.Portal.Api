@@ -25,6 +25,8 @@ namespace Coengineer.Portal.Core
         {
             modelBuilder.ConfigureNodaTime();
             modelBuilder.UseSnakeCase();
+            modelBuilder.ExecuteSeedInterfaces();
+
             base.OnModelCreating(modelBuilder);
         }
 

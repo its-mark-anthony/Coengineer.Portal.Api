@@ -6,22 +6,30 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class AdministrationDbContext : DbContextBase
     {
         public DbSet<User> Users { get; set; }
+        public DbSet<UserRole> UserRoles { get; set; }
+        public DbSet<UserProject> UserProjects { get; set; }
+
+        public DbSet<Module> Modules { get; set; }
         public DbSet<Approver> Approvers { get; set; }
         public DbSet<ApprovalPath> ApprovalPaths { get; set; }
         public DbSet<ApprovalPathItem> ApprovalPathItems { get; set; }
         public DbSet<UserModuleApprovalPath> UserModuleApprovalPaths { get; set; }
-        public DbSet<Module> Modules { get; set; }
-        public DbSet<Company> Companies { get; set; }
-        public DbSet<Department> Departments { get; set; }
+
         public DbSet<Report> Reports { get; set; }
         public DbSet<ReportTemplate> ReportTemplates { get; set; }
         public DbSet<Column> Columns { get; set; }
         public DbSet<ReportColumn> ReportColumns { get; set; }
         public DbSet<ReportTemplateColumn> ReportTemplateColumns { get; set; }
+
         public DbSet<Role> Roles { get; set; }
         public DbSet<Permission> Permissions { get; set; }
         public DbSet<RolePermission> RolePermissions { get; set; }
-        public DbSet<UserRole> UserRoles { get; set; }
+
+        public DbSet<Company> Companies { get; set; }
+        public DbSet<Position> Positions { get; set; }
+        public DbSet<CompanyPosition> CompanyPositions { get; set; }
+        public DbSet<Department> Departments { get; set; }
+        public DbSet<CompanyDepartment> CompanyDepartments { get; set; }
 
         public AdministrationDbContext(DbContextOptions<DbContextBase> options)
             : base(options)
@@ -159,8 +167,42 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithMany(role => role.UserRoles)
                 .HasForeignKey(userRole => userRole.RoleId);
 
-            // Seed Items
-            new RolePermissionSeeds().SeedData(modelBuilder);
+            // User <-> Project Relationship
+            modelBuilder.Entity<UserProject>()
+                .HasKey(userProject => new { userProject.UserId, userProject.ProjectId });
+
+            modelBuilder.Entity<UserProject>()
+                .HasOne(userProject => userProject.User)
+                .WithMany(user => user.UserProjects)
+                .HasForeignKey(userProject => userProject.UserId);
+
+            // Company <-> Department Relationship
+            modelBuilder.Entity<CompanyDepartment>()
+                .HasKey(companyDepartment => new { companyDepartment.CompanyId, companyDepartment.DepartmentId });
+
+            modelBuilder.Entity<CompanyDepartment>()
+                .HasOne(companyDepartment => companyDepartment.Company)
+                .WithMany(company => company.CompanyDepartments)
+                .HasForeignKey(companyDepartment => companyDepartment.CompanyId);
+
+            modelBuilder.Entity<CompanyDepartment>()
+                .HasOne(companyDepartment => companyDepartment.Department)
+                .WithMany(department => department.CompanyDepartments)
+                .HasForeignKey(companyDepartment => companyDepartment.DepartmentId);
+
+            // Company <-> Position Relationship
+            modelBuilder.Entity<CompanyPosition>()
+                .HasKey(companyPosition => new { companyPosition.CompanyId, companyPosition.PositionId });
+
+            modelBuilder.Entity<CompanyPosition>()
+                .HasOne(companyPosition => companyPosition.Company)
+                .WithMany(company => company.CompanyPositions)
+                .HasForeignKey(companyPosition => companyPosition.CompanyId);
+
+            modelBuilder.Entity<CompanyPosition>()
+                .HasOne(companyPosition => companyPosition.Position)
+                .WithMany(position => position.CompanyPositions)
+                .HasForeignKey(companyPosition => companyPosition.PositionId);
 
             base.OnModelCreating(modelBuilder);
         }
