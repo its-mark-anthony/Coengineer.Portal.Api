@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -13,8 +14,14 @@ namespace Coengineer.Portal.Administration
         UserCreateDto, 
         UserUpdateDto>
     {
-        Task<ServiceEntityResponse<UserDetailsDto>> GetUserByEmail(string userEmail);
-
         Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync();
+
+        Task<ServiceEntityResponse<UserDetailsDto>> AssignUserRole(Guid userId, Guid roleId);
+
+        Task<ServiceEntityResponse<UserDetailsDto>> DeleteUserRole(Guid userId, Guid roleId);
+
+        Task<ServiceEntityResponse<UserDetailsDto>> AssignUserProject(Guid userId, Guid projectId);
+
+        Task<ServiceEntityResponse<UserDetailsDto>> DeleteUserProject(Guid userId, Guid projectId);
     }
 }

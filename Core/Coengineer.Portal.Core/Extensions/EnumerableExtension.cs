@@ -1,0 +1,19 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Coengineer.Portal.Core
+{
+    public static class EnumerableExtension
+    {
+        /// <summary>
+        /// Returns true when the enumerable items is null or empty
+        /// </summary>
+        /// <param name="enumerable">Enumerable item list to be checked</param>
+        public static bool IsNullOrEmpty<TEntity>(this IEnumerable<TEntity> enumerable, Func<TEntity, bool> predicate = null)
+        {
+            return Equals(enumerable, null) || !(Equals(predicate, null) ? 
+                enumerable.Any() : enumerable.Any(predicate));
+        }
+    }
+}
