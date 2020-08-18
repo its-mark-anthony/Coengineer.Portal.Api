@@ -49,7 +49,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
                         GetPermissionByCode(PermissionCode.TimeOffView),
-                        GetPermissionByCode(PermissionCode.TimeOffEdit)
+                        GetPermissionByCode(PermissionCode.TimeOffEdit),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 },
 
@@ -63,7 +64,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.TimesheetManage),
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
-                        GetPermissionByCode(PermissionCode.ReportManage)
+                        GetPermissionByCode(PermissionCode.ReportManage),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 },
                 {
@@ -71,7 +73,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     new List<Permission> ()
                     {
                         GetPermissionByCode(PermissionCode.TimesheetView),
-                        GetPermissionByCode(PermissionCode.TimesheetEdit)
+                        GetPermissionByCode(PermissionCode.TimesheetEdit),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 },
                 {
@@ -83,7 +86,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.TimesheetManage),
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
-                        GetPermissionByCode(PermissionCode.ReportManage)
+                        GetPermissionByCode(PermissionCode.ReportManage),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 },
 
@@ -97,7 +101,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.ReportManage),
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
-                        GetPermissionByCode(PermissionCode.TimeOffManage)
+                        GetPermissionByCode(PermissionCode.TimeOffManage),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 },
                 {
@@ -105,7 +110,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     new List<Permission> ()
                     {
                         GetPermissionByCode(PermissionCode.TimeOffView),
-                        GetPermissionByCode(PermissionCode.TimeOffEdit)
+                        GetPermissionByCode(PermissionCode.TimeOffEdit),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 },
                 {
@@ -117,7 +123,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.ReportManage),
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
-                        GetPermissionByCode(PermissionCode.TimeOffManage)
+                        GetPermissionByCode(PermissionCode.TimeOffManage),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 }
             };

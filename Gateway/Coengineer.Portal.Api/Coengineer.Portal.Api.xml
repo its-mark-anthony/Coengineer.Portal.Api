@@ -40,10 +40,10 @@
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.CompaniesController">
             <summary>
-            Report controller class
+            Company controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ReportsController},Coengineer.Portal.ApiClient.IApiCompanyService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.CompaniesController},Coengineer.Portal.ApiClient.IApiCompanyService)">
             <summary>
             Constructor
             </summary>
