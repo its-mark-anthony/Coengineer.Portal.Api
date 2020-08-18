@@ -24,6 +24,10 @@ namespace Coengineer.Portal.Shared
 
         TimeOffView,
         TimeOffEdit,
-        TimeOffManage
+        TimeOffManage,
+
+        CompanyView,
+        CompanyEdit,
+        CompanyManage
     }
 }

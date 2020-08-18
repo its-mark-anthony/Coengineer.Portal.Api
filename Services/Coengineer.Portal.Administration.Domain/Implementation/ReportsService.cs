@@ -106,6 +106,8 @@ namespace Coengineer.Portal.Administration
                     .Select(reportColumn => reportColumn.Id)
                     .ToList();
 
+                queryResult.Result.Module = null;
+                queryResult.Result.ReportTemplate = null;
                 queryResult.Result.ReportColumns = queryResult.Result.ReportColumns.ToList();       // TODO: Replace this
                 var report = _mapper.Map(payload, queryResult.Result);
                 var updateRequest = new UpdateEntityCommand<Report>(_context, report);
@@ -122,7 +124,7 @@ namespace Coengineer.Portal.Administration
                 foreach (var reportColumnId in forDeletionReportColumnIds)
                     await _reportColumnsService.DeleteEntityAsync(reportColumnId);
 
-                return ResponseEntity(_mapper.Map<ReportDetailsDto>(updateResult.Result));
+                return ResponseEntity(_mapper.Map<ReportDetailsDto>((await queryRequest.ExecuteQueryAsync()).Result));
             }
             catch (Exception ex)
             {

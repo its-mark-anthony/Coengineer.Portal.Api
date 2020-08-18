@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Core
     {
         public static string GetLapsedTime(this Stopwatch stopwatch, string process = "")
         {
-            if (!stopwatch.IsRunning) return "Elapsed Time: 00:00";
+            if (!stopwatch.IsRunning) return $"{ (string.IsNullOrEmpty(process) ? process : $"{ process } - ") }Elapsed Time: 00:00";
 
             stopwatch.Stop();
             var elapsedTime = TimeSpan.FromMilliseconds(stopwatch.ElapsedMilliseconds).ToString("mm\\:ss");

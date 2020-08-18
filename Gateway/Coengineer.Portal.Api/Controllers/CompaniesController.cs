@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace Coengineer.Portal.Api.Controllers
 {
     /// <summary>
-    /// Report controller class
+    /// Company controller class
     /// </summary>
     [Authorize]
     [ApiController]
@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="logger">Data logger</param>
         /// <param name="apiCompanyService">API Project Manager Service</param>
         public CompaniesController(
-            ILogger<ReportsController> logger,
+            ILogger<CompaniesController> logger,
             IApiCompanyService apiCompanyService)
                 : base(logger)
         {
@@ -44,7 +44,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
-        [AuthorizePermission(PermissionCode.ReportView)]
+        [AuthorizePermission(PermissionCode.CompanyView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<CompanyDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAsync(
             string query,
@@ -62,7 +62,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}")]
-        [AuthorizePermission(PermissionCode.ReportView)]
+        [AuthorizePermission(PermissionCode.CompanyView)]
         [ProducesResponseType(typeof(ServiceEntityResponse<CompanyDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {

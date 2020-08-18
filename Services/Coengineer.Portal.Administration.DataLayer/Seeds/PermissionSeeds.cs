@@ -142,6 +142,30 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Name = PermissionCode.ReportManage.ToString(),
                 Description = "Can Manage Reports",
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.CompanyEdit,
+                Name = PermissionCode.CompanyEdit.ToString(),
+                Description = "Can Edit Companies",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.CompanyView,
+                Name = PermissionCode.CompanyView.ToString(),
+                Description = "Can View Companies",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.CompanyManage,
+                Name = PermissionCode.CompanyManage.ToString(),
+                Description = "Can Manage Companies",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
             }
         };
     }
