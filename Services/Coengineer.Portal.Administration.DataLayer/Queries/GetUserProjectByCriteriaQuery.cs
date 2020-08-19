@@ -23,9 +23,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                     entity => entity.UserId.Equals(_criteria.UserId))
                 .ConditionalWhere(() => _criteria.ProjectId.HasValue,
                     entity => entity.ProjectId.Equals(_criteria.ProjectId))
+                .Include(userProject => userProject.User)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
 
+            // Project dependency of this one
+            // should be obtained from API gateway 
+            // because it is a separate microservice
             return query;
         }
     }

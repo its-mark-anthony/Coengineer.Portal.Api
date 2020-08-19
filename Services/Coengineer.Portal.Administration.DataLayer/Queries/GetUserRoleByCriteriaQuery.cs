@@ -23,6 +23,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     entity => entity.UserId.Equals(_criteria.UserId))
                 .ConditionalWhere(() => _criteria.RoleId.HasValue,
                     entity => entity.RoleId.Equals(_criteria.RoleId))
+                .Include(userRole => userRole.Role)
+                .Include(userRole => userRole.User)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
 

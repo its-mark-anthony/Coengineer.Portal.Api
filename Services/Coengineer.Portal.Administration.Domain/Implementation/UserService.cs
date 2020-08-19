@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -148,41 +149,49 @@ namespace Coengineer.Portal.Administration
         }
 
         /// <summary>
-        /// Assigns the user to role based on specified id
+        /// Gets all the user roles from the given userid
         /// </summary>
-        /// <param name="userId">User id of the user where the role will be assigned to</param>
-        /// <param name="roleId">Role id of the role to be assigned</param>
-        public async Task<ServiceEntityResponse<UserDetailsDto>> AssignUserRole(Guid userId, Guid roleId)
+        /// <param name="userId">User id of the user where to get the roles</param>
+        /// <param name="request">Request details for querying the data</param>
+        public async Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(Guid userId, DbRequest request)
         {
             try
             {
-                var userCriteria = new UserCriteria() { Id = userId };
-                var userRequest = new GetUserByCriteriaQuery(DbContext, userCriteria);
-                var userResult = await userRequest.ExecuteQueryAsync();
-                if (userResult.Failed)
+                var queryRequest = new GetUserRolesQuery(DbContext, userId, request);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
                 {
                     var error = new ErrorBase()
                     {
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
                     };
-                    return ResponseEntityError<UserDetailsDto>(error);
+                    return ResponseCollectionError<UserRoleDto>(error);
                 }
 
-                // Throw an error when the role to be attached is already attached to the user.
-                var userRoleFound = userResult.Result.UserRoles
-                    .Where(userRole => userRole.RoleId.Equals(roleId));
-                if (!userRoleFound.IsNullOrEmpty())
+                var mappedEntities = Mapper.Map<List<UserRoleDto>>(queryResult.Result);
+                return ResponseCollection(mappedEntities, queryResult.TotalCount);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase()
                 {
-                    var error = new ErrorBase()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(AdministrationResource.UserRoleExist, userRoleFound.First().Role)
-                    };
-                    return ResponseEntityError<UserDetailsDto>(error);
-                }
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return ResponseCollectionError<UserRoleDto>(error);
+            }
+        }
 
-                // Create the user role item
+        /// <summary>
+        /// Assigns the user to role based on specified id
+        /// </summary>
+        /// <param name="userId">User id of the user where the role will be assigned to</param>
+        /// <param name="roleId">Role id of the role to be assigned</param>
+        public async Task<ServiceEntityResponse<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId)
+        {
+            try
+            {
                 var userRolePayload = new UserRole()
                 {
                     UserId = userId,
@@ -197,10 +206,25 @@ namespace Coengineer.Portal.Administration
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.CreateEntityError)
                     };
-                    return ResponseEntityError<UserDetailsDto>(error);
+                    return ResponseEntityError<UserRoleDto>(error);
                 }
 
-                var userMappedEntity = Mapper.Map<User, UserDetailsDto>(userRoleResult.Result.User);
+                // Need to obtain the whole user role in order for the 
+                // roles to be updated on the response
+                var queryCriteria = new UserRoleCriteria() { UserId = userId, RoleId = roleId };
+                var queryRequest = new GetUserRoleByCriteriaQuery(DbContext, queryCriteria);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseEntityError<UserRoleDto>(error);
+                }
+
+                var userMappedEntity = Mapper.Map<UserRole, UserRoleDto>(queryResult.Result);
                 return ResponseEntity(userMappedEntity);
             }
             catch (Exception ex)
@@ -210,7 +234,7 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.GatewayTimeout,
                     Message = ex.Message
                 };
-                return ResponseEntityError<UserDetailsDto>(error);
+                return ResponseEntityError<UserRoleDto>(error);
             }
         }
 
@@ -219,11 +243,11 @@ namespace Coengineer.Portal.Administration
         /// </summary>
         /// <param name="userId">User id of the user to delete the role</param>
         /// <param name="roleId">Role id to be deleted on the user role</param>
-        public async Task<ServiceEntityResponse<UserDetailsDto>> DeleteUserRole(Guid userId, Guid roleId)
+        public async Task<ServiceEntityResponse<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId)
         {
             try
             {
-                var userRoleCriteria = new UserRoleCriteria() { UserId = userId, RoleId = roleId};
+                var userRoleCriteria = new UserRoleCriteria() { UserId = userId, RoleId = roleId };
                 var userRoleRequest = new GetUserRoleByCriteriaQuery(DbContext, userRoleCriteria);
                 var userRoleResult = await userRoleRequest.ExecuteQueryAsync();
                 if (userRoleResult.Failed)
@@ -233,7 +257,7 @@ namespace Coengineer.Portal.Administration
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
                     };
-                    return ResponseEntityError<UserDetailsDto>(error);
+                    return ResponseEntityError<UserRoleDto>(error);
                 }
 
                 // Execute entity deletion
@@ -246,11 +270,11 @@ namespace Coengineer.Portal.Administration
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DeleteEntityError, userId)
                     };
-                    return ResponseEntityError<UserDetailsDto>(error);
+                    return ResponseEntityError<UserRoleDto>(error);
                 }
 
-                var userMappedEntity = Mapper.Map<User, UserDetailsDto>(deleteResult.Result.User);
-                return ResponseEntity(userMappedEntity);
+                var mappedEntity = Mapper.Map<UserRole, UserRoleDto>(userRoleResult.Result);
+                return ResponseEntity(mappedEntity);
             }
             catch (Exception ex)
             {
@@ -259,45 +283,55 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.GatewayTimeout,
                     Message = ex.Message
                 };
-                return ResponseEntityError<UserDetailsDto>(error);
+                return ResponseEntityError<UserRoleDto>(error);
             }
         }
 
         /// <summary>
-        /// Assign user to the project based on provided id
+        /// Gets all the user projects from the given userid
         /// </summary>
-        /// <param name="userId">User id of the user where the project should be assigned</param>
-        /// <param name="projectId">Project id of the project to be attached</param>
-        public async Task<ServiceEntityResponse<UserDetailsDto>> AssignUserProject(Guid userId, Guid projectId)
+        /// <param name="userId">User id of the user where to get the projects</param>
+        /// <param name="request">Request details for querying the data</param>
+        public async Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(Guid userId, DbRequest request)
         {
             try
             {
-                var userCriteria = new UserCriteria() { Id = userId };
-                var userRequest = new GetUserByCriteriaQuery(DbContext, userCriteria);
-                var userResult = await userRequest.ExecuteQueryAsync();
-                if (userResult.Failed)
+                var queryRequest = new GetUserProjectsQuery(DbContext, userId, request);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
                 {
                     var error = new ErrorBase()
                     {
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
                     };
-                    return ResponseEntityError<UserDetailsDto>(error);
+                    return ResponseCollectionError<UserProjectDto>(error);
                 }
 
-                // Throw an error when the project to be attached is already attached to the user.
-                var userProjectFound = userResult.Result.UserProjects
-                    .Where(userProject => userProject.ProjectId.Equals(projectId));
-                if (!userProjectFound.IsNullOrEmpty())
+                var mappedEntities = Mapper.Map<List<UserProjectDto>>(queryResult.Result);
+                return ResponseCollection(mappedEntities, queryResult.TotalCount);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase()
                 {
-                    var error = new ErrorBase()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(AdministrationResource.UserProjectExist, userProjectFound.First().ProjectId)
-                    };
-                    return ResponseEntityError<UserDetailsDto>(error);
-                }
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return ResponseCollectionError<UserProjectDto>(error);
+            }
+        }
 
+
+        /// <summary>
+        /// Assign user to the project based on provided id
+        /// </summary>
+        /// <param name="userId">User id of the user where the project should be assigned</param>
+        /// <param name="projectId">Project id of the project to be attached</param>
+        public async Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId)
+        {
+            try
+            {
                 // Create the user project item
                 var userProject = new UserProject()
                 {
@@ -313,10 +347,25 @@ namespace Coengineer.Portal.Administration
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.CreateEntityError)
                     };
-                    return ResponseEntityError<UserDetailsDto>(error);
+                    return ResponseEntityError<UserProjectDto>(error);
                 }
 
-                var userMappedEntity = Mapper.Map<User, UserDetailsDto>(userProjectResult.Result.User);
+                // Need to obtain the whole user project in order for the 
+                // roles to be updated on the response
+                var queryCriteria = new UserProjectCriteria() { UserId = userId, ProjectId = projectId };
+                var queryRequest = new GetUserProjectByCriteriaQuery(DbContext, queryCriteria);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseEntityError<UserProjectDto>(error);
+                }
+
+                var userMappedEntity = Mapper.Map<UserProject, UserProjectDto>(queryResult.Result);
                 return ResponseEntity(userMappedEntity);
             }
             catch (Exception ex)
@@ -326,7 +375,7 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.GatewayTimeout,
                     Message = ex.Message
                 };
-                return ResponseEntityError<UserDetailsDto>(error);
+                return ResponseEntityError<UserProjectDto>(error);
             }
         }
 
@@ -335,7 +384,7 @@ namespace Coengineer.Portal.Administration
         /// </summary>
         /// <param name="userId">User id of the user to be deleted on the project</param>
         /// <param name="projectId">Project if to be removed from the user</param>
-        public async Task<ServiceEntityResponse<UserDetailsDto>> DeleteUserProject(Guid userId, Guid projectId)
+        public async Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId)
         {
             try
             {
@@ -349,7 +398,7 @@ namespace Coengineer.Portal.Administration
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
                     };
-                    return ResponseEntityError<UserDetailsDto>(error);
+                    return ResponseEntityError<UserProjectDto>(error);
                 }
 
                 // Execute entity deletion
@@ -362,10 +411,10 @@ namespace Coengineer.Portal.Administration
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DeleteEntityError, userId)
                     };
-                    return ResponseEntityError<UserDetailsDto>(error);
+                    return ResponseEntityError<UserProjectDto>(error);
                 }
 
-                var userMappedEntity = Mapper.Map<User, UserDetailsDto>(deleteResult.Result.User);
+                var userMappedEntity = Mapper.Map<UserProject, UserProjectDto>(userProjectResult.Result);
                 return ResponseEntity(userMappedEntity);
             }
             catch (Exception ex)
@@ -375,7 +424,7 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.GatewayTimeout,
                     Message = ex.Message
                 };
-                return ResponseEntityError<UserDetailsDto>(error);
+                return ResponseEntityError<UserProjectDto>(error);
             }
         }
     }

@@ -59,5 +59,63 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var deletedEntity = await _userService.DeleteEntityAsync(id);
             return Ok(deletedEntity);
         }
+
+        [HttpGet]
+        [Route("{id}/roles")]
+        public async Task<IActionResult> GetUserRolesAsync(
+            Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var projects = await _userService.GetUserRolesAsync(id, dbRequest);
+            return Ok(projects);
+        }
+
+        [HttpPost]
+        [Route("{id}/roles/{roleId}")]
+        public async Task<IActionResult> AssingUserRoleAsync(Guid id, Guid roleId)
+        {
+            var assignedEntity = await _userService.AssignUserRoleAsync(id, roleId);
+            return Ok(assignedEntity);
+        }
+
+        [HttpDelete]
+        [Route("{id}/roles/{roleId}")]
+        public async Task<IActionResult> DeleteUserRoleAsync(Guid id, Guid roleId)
+        {
+            var deletedEntity = await _userService.DeleteUserRoleAsync(id, roleId);
+            return Ok(deletedEntity);
+        }
+
+        [HttpGet]
+        [Route("{id}/projects")]
+        public async Task<IActionResult> GetUserProjectsAsync(
+            Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var projects = await _userService.GetUserProjectsAsync(id, dbRequest);
+            return Ok(projects);
+        }
+
+        [HttpPost]
+        [Route("{id}/projects/{projectId}")]
+        public async Task<IActionResult> AssingUserProjectAsync(Guid id, Guid projectId)
+        {
+            var assignedEntity = await _userService.AssignUserProjectAsync(id, projectId);
+            return Ok(assignedEntity);
+        }
+
+        [HttpDelete]
+        [Route("{id}/projects/{projectId}")]
+        public async Task<IActionResult> DeleteUserProjectAsync(Guid id, Guid projectId)
+        {
+            var deletedEntity = await _userService.DeleteUserProjectAsync(id, projectId);
+            return Ok(deletedEntity);
+        }
     }
 }

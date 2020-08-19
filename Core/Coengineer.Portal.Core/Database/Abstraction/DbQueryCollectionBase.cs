@@ -35,8 +35,9 @@ namespace Coengineer.Portal.Core
         protected abstract Task<IQueryable<TEntity>> PerformQueryAsync();
 
         /// <summary>
-        /// Filters all the entities in asynchornous process
+        /// Filters all the entities in asynchornous process using the actual context from DB
         /// </summary>
+        /// <param name="databaseContext">Database context where to query the data from</param>
         /// <param name="dbRequest">Database request for filtering results</param>
         /// <returns>Returns the filter result</returns>
         protected async Task<IQueryable<TEntity>> FilterEntitiesAsync(DbContextBase databaseContext, DbRequest dbRequest)
@@ -44,6 +45,23 @@ namespace Coengineer.Portal.Core
             var query = databaseContext.Set<TEntity>()
                 .AsQueryable()
                 .ApplyFiltering(dbRequest.FilterQuery);
+
+            // Set the total count before pagination
+            TotalCount = query.Count();
+
+            query = query.ApplyPaging(dbRequest.Paging);
+            return await Task.Run(() => query.AsNoTracking());
+        }
+
+        /// <summary>
+        /// Filters all the entities in asynchornous process using the exiting query to be extended
+        /// </summary>
+        /// <param name="existingQuery">Existing query where to filter</param>
+        /// <param name="dbRequest">Database request for filtering results</param>
+        /// <returns>Returns the filter result</returns>
+        protected async Task<IQueryable<TEntity>> FilterEntitiesAsync(IQueryable<TEntity> existingQuery, DbRequest dbRequest)
+        {
+            var query = existingQuery.ApplyFiltering(dbRequest.FilterQuery);
 
             // Set the total count before pagination
             TotalCount = query.Count();

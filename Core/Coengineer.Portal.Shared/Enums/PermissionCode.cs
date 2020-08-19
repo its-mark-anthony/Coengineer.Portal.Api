@@ -10,6 +10,9 @@ namespace Coengineer.Portal.Shared
         RoleEdit,
         RoleManage,
 
+        UserEdit,
+        UserManage,
+
         TimesheetView,
         TimesheetEdit,
         TimesheetManage,
