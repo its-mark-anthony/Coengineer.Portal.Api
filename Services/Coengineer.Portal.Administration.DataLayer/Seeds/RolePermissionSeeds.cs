@@ -1,266 +1,25 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class RolePermissionSeeds
+    public class RolePermissionSeeds : IDbSeed<RolePermission>
     {
-        private readonly List<Role> _roles;
-        private readonly List<Permission> _permissions;
-        private readonly List<RolePermission> _rolePermissions;
-
-        public RolePermissionSeeds()
+        public void SeedData(ModelBuilder modelBuilder)
         {
-            // Create Roles and Permissions Data
-            _roles = CreateRoles();
-            _permissions = CreatePermissions();
-            _rolePermissions = CreateRolePermissions();
+            modelBuilder.Entity<RolePermission>().HasData(RecordSet);
         }
 
-        private Permission GetPermissionByCode(PermissionCode permissionCode)
-        {
-            return _permissions.Find(item => item.Code == permissionCode);
-        }
+        public static IEnumerable<RolePermission> RecordSet => CacheRecordSet;
 
-        private Role GetRoleByName(string roleName)
-        {
-            return _roles.Find(item => item.Name == roleName);
-        }
+        private static RolePermission[] CacheRecordSet => GetRecordSet();
 
-        private List<Role> CreateRoles()
-        {
-            return new List<Role>()
-            {
-                new Role()
-                {
-                    Id = Guid.NewGuid(),
-                    Name = RolePermissionConstants.RoleSystemAdministrator,
-                    Description = "Can view and manage all resources including development resources",
-                    IsSystemAdmin = true,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-
-                new Role()
-                {
-                    Id = Guid.NewGuid(),
-                    Name = RolePermissionConstants.RoleInternalAdministrator,
-                    Description = "Can view and manage all resources",
-                    IsSystemAdmin = false,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Role()
-                {
-                    Id = Guid.NewGuid(),
-                    Name = RolePermissionConstants.RoleInternalSupervisor,
-                    Description = "Can view and manage all resources for supervisors",
-                    IsSystemAdmin = false,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Role()
-                {
-                    Id = Guid.NewGuid(),
-                    Name = RolePermissionConstants.RoleInternalManager,
-                    Description = "Can view and manage all resources for managers",
-                    IsSystemAdmin = false,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Role()
-                {
-                    Id = Guid.NewGuid(),
-                    Name = RolePermissionConstants.RoleInternalUser,
-                    Description = "Can view and manage all resources for users",
-                    IsSystemAdmin = false,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-
-                new Role()
-                {
-                    Id = Guid.NewGuid(),
-                    Name = RolePermissionConstants.RoleTimesheetAdministrator,
-                    Description = "Can view and manage all resources for timesheets and modify other timesheets",
-                    IsSystemAdmin = false,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Role()
-                {
-                    Id = Guid.NewGuid(),
-                    Name = RolePermissionConstants.RoleTimesheetApprover,
-                    Description = "Can approve approve other timesheets",
-                    IsSystemAdmin = false,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Role()
-                {
-                    Id = Guid.NewGuid(),
-                    Name = RolePermissionConstants.RoleTimesheetUser,
-                    Description = "Can view and manage own timesheets",
-                    IsSystemAdmin = false,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Role()
-                {
-                    Id = Guid.NewGuid(),
-                    Name = RolePermissionConstants.RoleTimeoffAdministrator,
-                    Description = "Can view and manage all resources for timeoffs and modify other timeoffs",
-                    IsSystemAdmin = false,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Role()
-                {
-                    Id = Guid.NewGuid(),
-                    Name = RolePermissionConstants.RoleTimeoffApprover,
-                    Description = "Can approve approve other timeoffs",
-                    IsSystemAdmin = false,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Role()
-                {
-                    Id = Guid.NewGuid(),
-                    Name = RolePermissionConstants.RoleTimeoffUser,
-                    Description = "Can view and manage own timeoffs",
-                    IsSystemAdmin = false,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                }
-            };
-        }
-
-        private List<Permission> CreatePermissions()
-        {
-            return new List<Permission>()
-            {
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.RoleView,
-                    Name = PermissionCode.RoleView.ToString(),
-                    Description = "Can View Roles",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.RoleEdit,
-                    Name = PermissionCode.RoleEdit.ToString(),
-                    Description = "Can Edit Roles",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.RoleManage,
-                    Name = PermissionCode.RoleManage.ToString(),
-                    Description = "Can Assign Roles",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimeOffEdit,
-                    Name = PermissionCode.TimeOffEdit.ToString(),
-                    Description = "Can Edit Timeoff",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimeOffView,
-                    Name = PermissionCode.TimeOffView.ToString(),
-                    Description = "Can View Timeoff",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimeOffManage,
-                    Name = PermissionCode.TimeOffManage.ToString(),
-                    Description = "Can Manage Timeoff",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimesheetEdit,
-                    Name = PermissionCode.TimesheetEdit.ToString(),
-                    Description = "Can Edit Timesheet",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimesheetView,
-                    Name = PermissionCode.TimesheetView.ToString(),
-                    Description = "Can View Timesheet",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.TimesheetManage,
-                    Name = PermissionCode.TimesheetManage.ToString(),
-                    Description = "Can Manage Timesheet",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.ProjectEdit,
-                    Name = PermissionCode.ProjectEdit.ToString(),
-                    Description = "Can Edit Project",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.ProjectView,
-                    Name = PermissionCode.ProjectView.ToString(),
-                    Description = "Can View Project",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.ProjectManage,
-                    Name = PermissionCode.ProjectManage.ToString(),
-                    Description = "Can Manage Project",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.ReportEdit,
-                    Name = PermissionCode.ReportEdit.ToString(),
-                    Description = "Can Edit Reports",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.ReportView,
-                    Name = PermissionCode.ReportView.ToString(),
-                    Description = "Can View Reports",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                },
-                new Permission()
-                {
-                    Id = Guid.NewGuid(),
-                    Code = PermissionCode.ReportManage,
-                    Name = PermissionCode.ReportManage.ToString(),
-                    Description = "Can Manage Reports",
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                }
-            };
-        }
-
-        private List<RolePermission> CreateRolePermissions()
+        private static RolePermission[] GetRecordSet()
         {
             var allPermissions = Enum.GetNames(typeof(PermissionCode))
                 .Select(item => GetPermissionByCode((PermissionCode)Enum.Parse(typeof(PermissionCode), item)));
@@ -290,7 +49,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
                         GetPermissionByCode(PermissionCode.TimeOffView),
-                        GetPermissionByCode(PermissionCode.TimeOffEdit)
+                        GetPermissionByCode(PermissionCode.TimeOffEdit),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 },
 
@@ -304,7 +64,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.TimesheetManage),
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
-                        GetPermissionByCode(PermissionCode.ReportManage)
+                        GetPermissionByCode(PermissionCode.ReportManage),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 },
                 {
@@ -312,7 +73,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     new List<Permission> ()
                     {
                         GetPermissionByCode(PermissionCode.TimesheetView),
-                        GetPermissionByCode(PermissionCode.TimesheetEdit)
+                        GetPermissionByCode(PermissionCode.TimesheetEdit),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 },
                 {
@@ -324,7 +86,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.TimesheetManage),
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
-                        GetPermissionByCode(PermissionCode.ReportManage)
+                        GetPermissionByCode(PermissionCode.ReportManage),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 },
 
@@ -338,7 +101,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.ReportManage),
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
-                        GetPermissionByCode(PermissionCode.TimeOffManage)
+                        GetPermissionByCode(PermissionCode.TimeOffManage),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 },
                 {
@@ -346,7 +110,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     new List<Permission> ()
                     {
                         GetPermissionByCode(PermissionCode.TimeOffView),
-                        GetPermissionByCode(PermissionCode.TimeOffEdit)
+                        GetPermissionByCode(PermissionCode.TimeOffEdit),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 },
                 {
@@ -358,7 +123,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.ReportManage),
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
-                        GetPermissionByCode(PermissionCode.TimeOffManage)
+                        GetPermissionByCode(PermissionCode.TimeOffManage),
+                        GetPermissionByCode(PermissionCode.CompanyView)
                     }
                 }
             };
@@ -382,15 +148,21 @@ namespace Coengineer.Portal.Administration.DataLayer
                 });
                 rolePermissions.AddRange(rolePermissionGroup);
             }
-            return rolePermissions;
+            return rolePermissions.ToArray();
         }
 
-        public RolePermissionSeeds SeedData(ModelBuilder modelBuilder)
+        private static Permission GetPermissionByCode(PermissionCode permissionCode)
         {
-            modelBuilder.Entity<Role>().HasData(_roles);
-            modelBuilder.Entity<Permission>().HasData(_permissions);
-            modelBuilder.Entity<RolePermission>().HasData(_rolePermissions);
-            return this;
+            return PermissionSeeds.RecordSet
+                .Where(item => item.Code == permissionCode)
+                .FirstOrDefault();
+        }
+
+        private static Role GetRoleByName(string roleName)
+        {
+            return RoleSeeds.RecordSet
+                .Where(item => item.Name == roleName)
+                .FirstOrDefault();
         }
     }
 }

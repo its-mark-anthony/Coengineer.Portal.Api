@@ -6,7 +6,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
-    public static class QueryableExtensions
+    public static class QueryableExtension
     {
 
         /// <summary>
@@ -99,6 +99,20 @@ namespace Coengineer.Portal.Core
             }
 
             return orderedQuery.ToHashSet();
+        }
+
+        /// <summary>
+        /// Adds the provided clause when the predicate condition is true
+        /// </summary>
+        /// <param name="query">Query where to append the where clause</param>
+        /// <param name="predicateCondition">Predicate condition to be checked</param>
+        /// <param name="clause">Clause to be appended</param>
+        public static IQueryable<TEntity> ConditionalWhere<TEntity>(
+            this IQueryable<TEntity> query, 
+            Func<bool> predicateCondition,
+            Expression<Func<TEntity, bool>> clause)
+        {
+            return predicateCondition() ? query.Where(clause) : query;
         }
     }
 }

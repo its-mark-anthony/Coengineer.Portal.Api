@@ -75,7 +75,7 @@
         #endregion
 
         #region Date Formats
-        public const string DefaultDateTimeFormat = "yyyy-MM-ddTHH:mm:ss'Z'";
+        public const string DefaultDateTimeFormat = "uuuu'-'MM'-'dd'T'HH':'mm':'ss;FFFFFF'Z'";
 
         public const string DefaultDateFormat = "yyyy-MM-dd";
 

@@ -70,5 +70,28 @@ namespace Coengineer.Portal.Core
                 }
             }
         }
+
+        /// <summary>
+        /// Execute Seeds that implements IDbSeed interface
+        /// </summary>
+        public static void ExecuteSeedInterfaces(this ModelBuilder modelBuilder)
+        {
+            var seedInterfaces = AppDomain.CurrentDomain
+                .GetAssemblies()
+                .SelectMany(item => item.GetTypes())
+                .Where(itemType => itemType.GetInterface(typeof(IDbSeed<>).Name) != null
+                    && itemType.IsClass)
+                .ToList();
+
+            if (!Equals(seedInterfaces, null))
+            {
+                seedInterfaces.ForEach(entitySeedType =>
+                {
+                    var seedDataMethod = entitySeedType.GetMethod(nameof(IDbSeed<dynamic>.SeedData));
+                    var entitySeedInstance = Activator.CreateInstance(entitySeedType);
+                    seedDataMethod.Invoke(entitySeedInstance, new object[] { modelBuilder });
+                });
+            }
+        }
     }
 }

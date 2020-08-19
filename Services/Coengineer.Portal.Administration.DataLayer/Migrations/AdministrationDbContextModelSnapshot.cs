@@ -231,6 +231,10 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Description")
+                        .HasColumnName("description")
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
                         .HasColumnName("name")
                         .HasColumnType("text");
@@ -251,6 +255,148 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         .HasName("pk_companies");
 
                     b.ToTable("companies");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("02c340bb-2498-4714-a065-9a0a381aaeb0"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 724, DateTimeKind.Unspecified).AddTicks(609), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "A rock solid partner for engineering and electrical services, we're the team you need in your corner.",
+                            Name = "Coengineer"
+                        },
+                        new
+                        {
+                            Id = new Guid("e6913fd1-2e6b-42d8-a601-3561fac9b3d5"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 724, DateTimeKind.Unspecified).AddTicks(663), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Lend Lease",
+                            Name = "Lend Lease"
+                        });
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.CompanyDepartment", b =>
+                {
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnName("company_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("DepartmentId")
+                        .HasColumnName("department_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CompanyId", "DepartmentId")
+                        .HasName("pk_company_departments");
+
+                    b.HasIndex("DepartmentId")
+                        .HasName("ix_company_departments_department_id");
+
+                    b.ToTable("company_departments");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.CompanyPosition", b =>
+                {
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnName("company_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("PositionId")
+                        .HasColumnName("position_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CompanyId", "PositionId")
+                        .HasName("pk_company_positions");
+
+                    b.HasIndex("PositionId")
+                        .HasName("ix_company_positions_position_id");
+
+                    b.ToTable("company_positions");
+
+                    b.HasData(
+                        new
+                        {
+                            CompanyId = new Guid("02c340bb-2498-4714-a065-9a0a381aaeb0"),
+                            PositionId = new Guid("75aa6a70-f6e1-435c-b419-f0196e07f0cb"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 724, DateTimeKind.Unspecified).AddTicks(2068), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("62f59e1b-badb-420c-b3e5-d85934f8c1a2")
+                        },
+                        new
+                        {
+                            CompanyId = new Guid("02c340bb-2498-4714-a065-9a0a381aaeb0"),
+                            PositionId = new Guid("2bc69fcd-64ba-4680-8c00-d6bda84cfe80"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 724, DateTimeKind.Unspecified).AddTicks(2152), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("265dae1a-bc37-434b-88e5-fe930af810a3")
+                        },
+                        new
+                        {
+                            CompanyId = new Guid("02c340bb-2498-4714-a065-9a0a381aaeb0"),
+                            PositionId = new Guid("b65ec5a0-4b7f-4b87-8ae3-c10c95186b82"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 724, DateTimeKind.Unspecified).AddTicks(2158), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("f96d5322-4d64-4b2e-a4a2-817b4b0b79dc")
+                        },
+                        new
+                        {
+                            CompanyId = new Guid("02c340bb-2498-4714-a065-9a0a381aaeb0"),
+                            PositionId = new Guid("32db52ec-dd40-495c-9663-28e2cd1df759"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 724, DateTimeKind.Unspecified).AddTicks(2163), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("fae846ad-c337-45b7-ba5b-db10628705b2")
+                        });
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.Module", b =>
@@ -349,123 +495,222 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("5f052aca-92d5-4189-85e7-5e4b40409101"),
+                            Id = new Guid("e4330c12-ed96-4914-a124-07e3c243230e"),
                             Code = 1,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7641), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8112), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can View Roles",
                             Name = "RoleView"
                         },
                         new
                         {
-                            Id = new Guid("626b7200-6f9d-451c-88fe-477cc592278c"),
+                            Id = new Guid("350592af-7025-47c0-a5ee-ef092b8c4fe4"),
                             Code = 2,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7761), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8189), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can Edit Roles",
                             Name = "RoleEdit"
                         },
                         new
                         {
-                            Id = new Guid("2cafe1f2-8489-4ba2-a13b-b4bc8e03e204"),
+                            Id = new Guid("13d08505-3800-4c49-8d82-2c5a6e0aff58"),
                             Code = 3,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7780), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8194), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can Assign Roles",
                             Name = "RoleManage"
                         },
                         new
                         {
-                            Id = new Guid("95b8a1b2-767c-415d-aae9-acd46765a7a3"),
+                            Id = new Guid("0bf64c35-2110-4e1f-b4b1-8384b4816619"),
                             Code = 14,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7786), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8197), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can Edit Timeoff",
                             Name = "TimeOffEdit"
                         },
                         new
                         {
-                            Id = new Guid("feb3bb20-da70-42c1-a716-b8960a6b8cba"),
+                            Id = new Guid("e5823147-37af-43c4-a845-c0363135c66f"),
                             Code = 13,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7791), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8210), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can View Timeoff",
                             Name = "TimeOffView"
                         },
                         new
                         {
-                            Id = new Guid("12712a7f-402b-483a-a87b-456048383cdf"),
+                            Id = new Guid("44910141-6a21-4651-b272-7e96a1edb55b"),
                             Code = 15,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7800), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8214), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can Manage Timeoff",
                             Name = "TimeOffManage"
                         },
                         new
                         {
-                            Id = new Guid("264c08ed-dd5c-43fe-87e8-43e4aad95104"),
+                            Id = new Guid("a1a51366-4312-40b4-b11f-09c09a8453cf"),
                             Code = 5,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7805), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8217), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can Edit Timesheet",
                             Name = "TimesheetEdit"
                         },
                         new
                         {
-                            Id = new Guid("3d2b5c40-ed3b-4d03-b883-62849f5dfb9d"),
+                            Id = new Guid("8bf2c387-792c-4202-bb44-33695e5c277e"),
                             Code = 4,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7811), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8221), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can View Timesheet",
                             Name = "TimesheetView"
                         },
                         new
                         {
-                            Id = new Guid("3578905d-4939-45c3-924f-dfaa486f1f3b"),
+                            Id = new Guid("a6d4df0d-0a93-4650-806d-84f0c8d85c61"),
                             Code = 6,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7872), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8224), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can Manage Timesheet",
                             Name = "TimesheetManage"
                         },
                         new
                         {
-                            Id = new Guid("9dab981e-cc58-4892-aba4-286c7b742f01"),
+                            Id = new Guid("93dd531a-d898-4b96-b6e0-cc3dc329a427"),
                             Code = 8,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7880), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8228), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can Edit Project",
                             Name = "ProjectEdit"
                         },
                         new
                         {
-                            Id = new Guid("286181ba-eec7-4486-a9b8-0519aca520c4"),
+                            Id = new Guid("05041266-81b9-4a8c-a825-d8d6e19585e3"),
                             Code = 7,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7889), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8231), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can View Project",
                             Name = "ProjectView"
                         },
                         new
                         {
-                            Id = new Guid("4d502b98-b98e-4762-8d82-7a0261d82fbc"),
+                            Id = new Guid("0992c8fe-a3b7-4cd2-9a3f-d1b87e3711b4"),
                             Code = 9,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7895), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8235), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can Manage Project",
                             Name = "ProjectManage"
                         },
                         new
                         {
-                            Id = new Guid("0285adea-d392-46e7-91c2-8519bae72643"),
+                            Id = new Guid("0602843f-af74-43ae-ab22-9ed3e325a76b"),
                             Code = 11,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7900), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8240), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can Edit Reports",
                             Name = "ReportEdit"
                         },
                         new
                         {
-                            Id = new Guid("eaa6f2f8-b570-4084-af30-48076d622785"),
+                            Id = new Guid("a0d2f9be-d268-4269-a3a5-13cfc25c4662"),
                             Code = 10,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7905), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8244), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can View Reports",
                             Name = "ReportView"
                         },
                         new
                         {
-                            Id = new Guid("d371d5ce-76b4-48ec-b47d-5b4aa9f25db2"),
+                            Id = new Guid("980c1684-f865-44a3-a361-201abd15dc20"),
                             Code = 12,
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 210, DateTimeKind.Unspecified).AddTicks(7910), new TimeSpan(0, 0, 0, 0, 0)),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8247), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can Manage Reports",
                             Name = "ReportManage"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d778e92-2515-4138-9402-052cb56134f7"),
+                            Code = 17,
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8251), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Can Edit Companies",
+                            Name = "CompanyEdit"
+                        },
+                        new
+                        {
+                            Id = new Guid("01b4f386-18d4-4304-9c53-330adf68e484"),
+                            Code = 16,
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8254), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Can View Companies",
+                            Name = "CompanyView"
+                        },
+                        new
+                        {
+                            Id = new Guid("db68e4ca-4042-49fd-ab84-a27c3247d193"),
+                            Code = 18,
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 726, DateTimeKind.Unspecified).AddTicks(8258), new TimeSpan(0, 0, 0, 0, 0)),
+                            Description = "Can Manage Companies",
+                            Name = "CompanyManage"
+                        });
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.Position", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .HasColumnName("name")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Type")
+                        .HasColumnName("type")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_positions");
+
+                    b.ToTable("positions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("75aa6a70-f6e1-435c-b419-f0196e07f0cb"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 719, DateTimeKind.Unspecified).AddTicks(6330), new TimeSpan(0, 0, 0, 0, 0)),
+                            Name = "Manager",
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("2bc69fcd-64ba-4680-8c00-d6bda84cfe80"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 723, DateTimeKind.Unspecified).AddTicks(4412), new TimeSpan(0, 0, 0, 0, 0)),
+                            Name = "Supervisor",
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("b65ec5a0-4b7f-4b87-8ae3-c10c95186b82"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 723, DateTimeKind.Unspecified).AddTicks(4454), new TimeSpan(0, 0, 0, 0, 0)),
+                            Name = "Software Engineer",
+                            Type = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("32db52ec-dd40-495c-9663-28e2cd1df759"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 723, DateTimeKind.Unspecified).AddTicks(4459), new TimeSpan(0, 0, 0, 0, 0)),
+                            Name = "Project Manager",
+                            Type = 1
                         });
                 });
 
@@ -748,88 +993,88 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 198, DateTimeKind.Unspecified).AddTicks(6583), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 729, DateTimeKind.Unspecified).AddTicks(4023), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can view and manage all resources including development resources",
                             IsSystemAdmin = true,
                             Name = "SystemAdministrator"
                         },
                         new
                         {
-                            Id = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 209, DateTimeKind.Unspecified).AddTicks(491), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 729, DateTimeKind.Unspecified).AddTicks(4112), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can view and manage all resources",
                             IsSystemAdmin = false,
                             Name = "InternalAdministrator"
                         },
                         new
                         {
-                            Id = new Guid("a4e83bd2-4388-4b56-aa87-51ff2e378f85"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 209, DateTimeKind.Unspecified).AddTicks(544), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("835b130f-bb01-4085-8181-a4a2408348b3"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 729, DateTimeKind.Unspecified).AddTicks(4123), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can view and manage all resources for supervisors",
                             IsSystemAdmin = false,
                             Name = "InternalSupervisor"
                         },
                         new
                         {
-                            Id = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 209, DateTimeKind.Unspecified).AddTicks(550), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 729, DateTimeKind.Unspecified).AddTicks(4127), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can view and manage all resources for managers",
                             IsSystemAdmin = false,
                             Name = "InternalManager"
                         },
                         new
                         {
-                            Id = new Guid("ae7be9fb-9e01-4987-98be-e0b9c522f21a"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 209, DateTimeKind.Unspecified).AddTicks(554), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("524e39e7-8746-403e-88be-054a5a383660"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 729, DateTimeKind.Unspecified).AddTicks(4130), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can view and manage all resources for users",
                             IsSystemAdmin = false,
                             Name = "InternalUser"
                         },
                         new
                         {
-                            Id = new Guid("a2149606-6583-4957-8e5b-1298bda85f4c"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 209, DateTimeKind.Unspecified).AddTicks(577), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("a2a0c4d1-73aa-4f3f-897c-241b0df236de"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 729, DateTimeKind.Unspecified).AddTicks(4133), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can view and manage all resources for timesheets and modify other timesheets",
                             IsSystemAdmin = false,
                             Name = "TimesheetAdministrator"
                         },
                         new
                         {
-                            Id = new Guid("9a983468-7e46-42cc-8808-3c789094c5ba"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 209, DateTimeKind.Unspecified).AddTicks(581), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("9befed4d-5771-422b-97fb-d8f8f6489072"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 729, DateTimeKind.Unspecified).AddTicks(4136), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can approve approve other timesheets",
                             IsSystemAdmin = false,
                             Name = "TimesheetApprover"
                         },
                         new
                         {
-                            Id = new Guid("98257b0d-a42c-4db1-b5e2-54eb416a75b1"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 209, DateTimeKind.Unspecified).AddTicks(586), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("4154f830-7fb6-4c95-87b6-20d5bea52ec1"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 729, DateTimeKind.Unspecified).AddTicks(4138), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can view and manage own timesheets",
                             IsSystemAdmin = false,
                             Name = "TimesheetUser"
                         },
                         new
                         {
-                            Id = new Guid("eab88d1b-a82a-430e-86c3-4c382f0015d8"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 209, DateTimeKind.Unspecified).AddTicks(589), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("114c5504-cf31-4bc9-adcc-33e130c63f5c"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 729, DateTimeKind.Unspecified).AddTicks(4141), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can view and manage all resources for timeoffs and modify other timeoffs",
                             IsSystemAdmin = false,
                             Name = "TimeoffAdministrator"
                         },
                         new
                         {
-                            Id = new Guid("45bc4899-2001-4e81-82eb-95c0477b72cb"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 209, DateTimeKind.Unspecified).AddTicks(595), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("761fad7a-ec09-4bf9-990a-770f166a2b20"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 729, DateTimeKind.Unspecified).AddTicks(4144), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can approve approve other timeoffs",
                             IsSystemAdmin = false,
                             Name = "TimeoffApprover"
                         },
                         new
                         {
-                            Id = new Guid("a72bc0be-a5d3-4cc5-ac8d-3b7b716aa282"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 209, DateTimeKind.Unspecified).AddTicks(599), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("c760b27f-5c2e-4020-b2fc-14acc0bceb2e"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 729, DateTimeKind.Unspecified).AddTicks(4149), new TimeSpan(0, 0, 0, 0, 0)),
                             Description = "Can view and manage own timeoffs",
                             IsSystemAdmin = false,
                             Name = "TimeoffUser"
@@ -886,570 +1131,682 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     b.HasData(
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("5f052aca-92d5-4189-85e7-5e4b40409101"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(873), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("37e5ec87-fd33-4243-a162-ac842dee4e1c")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("e4330c12-ed96-4914-a124-07e3c243230e"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5105), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("615863af-3143-4129-a157-286b2bb2a5ac")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("626b7200-6f9d-451c-88fe-477cc592278c"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1004), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("b3f1f69f-76e3-4e05-93d4-fc150d6a758e")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("350592af-7025-47c0-a5ee-ef092b8c4fe4"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5165), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("5ecdf15a-19e0-46bd-8227-73b6906736dd")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("2cafe1f2-8489-4ba2-a13b-b4bc8e03e204"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1012), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("8b5fe360-6573-4a40-9af5-58669e59e3a5")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("13d08505-3800-4c49-8d82-2c5a6e0aff58"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5170), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("0955e9d6-8feb-484e-8ac2-d0b49a02ec65")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("3d2b5c40-ed3b-4d03-b883-62849f5dfb9d"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1019), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("12cfe45e-fbb0-418e-a6e9-cbe500445f8f")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("8bf2c387-792c-4202-bb44-33695e5c277e"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5173), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("8c2eef26-3701-464b-a8e1-14e4a9fe56a1")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("264c08ed-dd5c-43fe-87e8-43e4aad95104"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1023), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("22aa2aa5-f2c3-4d24-bc72-e58d5d8dc764")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("a1a51366-4312-40b4-b11f-09c09a8453cf"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5175), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("8ca4ef0e-c023-4fb9-a1fa-aa0dace73b2d")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("3578905d-4939-45c3-924f-dfaa486f1f3b"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1045), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("c8cf7960-08c6-4279-a3b5-1127a1acd7ed")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("a6d4df0d-0a93-4650-806d-84f0c8d85c61"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5181), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("cc736612-2b20-4619-87f1-32ebd8d38fde")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("286181ba-eec7-4486-a9b8-0519aca520c4"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1050), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("0d6ab3ca-e951-4077-b2ee-fb3bf76f6a46")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("05041266-81b9-4a8c-a825-d8d6e19585e3"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5183), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("21271b77-9be0-45ab-bcc1-1ef327ef6096")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("9dab981e-cc58-4892-aba4-286c7b742f01"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1054), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("6546bcce-991c-4df6-9c5d-a38066520383")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("93dd531a-d898-4b96-b6e0-cc3dc329a427"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5191), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("d0e226fa-e6b2-40f8-96a9-6a9e15d982e8")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("4d502b98-b98e-4762-8d82-7a0261d82fbc"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1058), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("cebe87e0-5949-4963-81b2-215fe19bc276")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("0992c8fe-a3b7-4cd2-9a3f-d1b87e3711b4"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5194), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("fd3bed2b-d52c-47d0-8957-a8ec22badb2d")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("eaa6f2f8-b570-4084-af30-48076d622785"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1187), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("255d176e-3d33-425d-bf24-edcb1783dc31")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("a0d2f9be-d268-4269-a3a5-13cfc25c4662"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5198), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("5e826b06-83f4-47fe-9d22-f4158062d77b")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("0285adea-d392-46e7-91c2-8519bae72643"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1191), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("e72af8dd-8dac-49e6-8d65-f70fe26eb08f")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("0602843f-af74-43ae-ab22-9ed3e325a76b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5200), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("3fb44119-fc7d-480c-8b28-ae50fddb716b")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("d371d5ce-76b4-48ec-b47d-5b4aa9f25db2"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1195), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("00e9a6a8-0277-4485-91c2-1acaa3019b8f")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("980c1684-f865-44a3-a361-201abd15dc20"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5203), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("799d5c98-bd89-4246-86c4-39c2968e990c")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("feb3bb20-da70-42c1-a716-b8960a6b8cba"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1199), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("e02494a6-b84a-481e-839e-c717ad44fb9b")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("e5823147-37af-43c4-a845-c0363135c66f"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5206), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("377b1588-3311-442c-8413-fb449c2e6b55")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("95b8a1b2-767c-415d-aae9-acd46765a7a3"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1207), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("5eef1ac0-f653-484a-936b-7a1ac9539db9")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("0bf64c35-2110-4e1f-b4b1-8384b4816619"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5208), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("c1f584af-6362-4818-8602-956929e8d571")
                         },
                         new
                         {
-                            RoleId = new Guid("91cf8c3f-0656-4070-86e9-b6f706ae23b7"),
-                            PermissionId = new Guid("12712a7f-402b-483a-a87b-456048383cdf"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1212), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("29215e50-084d-47b0-9165-1934d18eb9e9")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("44910141-6a21-4651-b272-7e96a1edb55b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5211), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("8c2b1440-2095-4288-8588-a3261580e9cd")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("5f052aca-92d5-4189-85e7-5e4b40409101"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1478), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("3da753e0-3d6b-48f5-9f5f-1151dbbb5988")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("01b4f386-18d4-4304-9c53-330adf68e484"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5215), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("3f885ace-f819-44f1-aab1-94f3ea46683d")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("626b7200-6f9d-451c-88fe-477cc592278c"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1486), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("49709f23-0cae-4091-809c-9bd9f813c685")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("6d778e92-2515-4138-9402-052cb56134f7"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5218), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("26ed7355-35f9-4a12-8624-ae15a64d0d69")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("2cafe1f2-8489-4ba2-a13b-b4bc8e03e204"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1489), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("9ebc607b-a440-44ec-9aa1-03f2d27be8d9")
+                            RoleId = new Guid("05f41876-9bb0-400d-8cf4-bfbd3bc4be01"),
+                            PermissionId = new Guid("db68e4ca-4042-49fd-ab84-a27c3247d193"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5222), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("7e9db01e-f291-445a-a16a-c00282e7a8b5")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("3d2b5c40-ed3b-4d03-b883-62849f5dfb9d"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1493), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("f990e0bf-fd84-4140-9ce7-e9ef06e31e4b")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("e4330c12-ed96-4914-a124-07e3c243230e"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5383), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("65f77722-7700-460a-a04f-deb37a3fc224")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("264c08ed-dd5c-43fe-87e8-43e4aad95104"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1497), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("3b9c4106-89f2-4158-b46e-41f0416ba72a")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("350592af-7025-47c0-a5ee-ef092b8c4fe4"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5388), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("b6569a16-fbff-4657-bfe4-1fb0fcde5ddb")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("3578905d-4939-45c3-924f-dfaa486f1f3b"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1502), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("6027db3f-a91e-4988-9b26-84b255136e3e")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("13d08505-3800-4c49-8d82-2c5a6e0aff58"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5391), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("d817b14c-d304-41d7-a747-62edc4633367")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("286181ba-eec7-4486-a9b8-0519aca520c4"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1509), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("a0bcf39e-4361-4907-bf72-a5a0106f439d")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("8bf2c387-792c-4202-bb44-33695e5c277e"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5394), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("9e741430-180b-40c9-a713-df488db16370")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("9dab981e-cc58-4892-aba4-286c7b742f01"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1513), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("13a8ea3e-d3df-449b-a3f6-99f1280d4d86")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("a1a51366-4312-40b4-b11f-09c09a8453cf"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5396), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("c7eeae20-5e43-4f9a-94bc-5d403005d795")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("4d502b98-b98e-4762-8d82-7a0261d82fbc"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1516), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("aca46ea0-3bd9-43e3-b81a-89c4ea3231c4")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("a6d4df0d-0a93-4650-806d-84f0c8d85c61"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5402), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("683f6630-f7cc-4b31-a141-1e500b33331d")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("eaa6f2f8-b570-4084-af30-48076d622785"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1522), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("a86604be-ffd1-4992-927c-01fe65a7a711")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("05041266-81b9-4a8c-a825-d8d6e19585e3"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5405), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("25140256-9372-4e10-95bc-f9ec7e5cc544")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("0285adea-d392-46e7-91c2-8519bae72643"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1525), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("642a2e67-b8b7-4b05-a251-5dec0c529a64")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("93dd531a-d898-4b96-b6e0-cc3dc329a427"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5408), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("a4019951-0c7c-4bdd-9b6e-7b458f63e2f4")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("d371d5ce-76b4-48ec-b47d-5b4aa9f25db2"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1529), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("4816d3b4-2dea-4fb4-8d96-a0083d5cb7bf")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("0992c8fe-a3b7-4cd2-9a3f-d1b87e3711b4"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5410), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("5e87e649-c709-4624-ae11-1132f8990b04")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("feb3bb20-da70-42c1-a716-b8960a6b8cba"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1532), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("3daa8c0c-0520-4472-b840-34ef4263772f")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("a0d2f9be-d268-4269-a3a5-13cfc25c4662"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5414), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("096c1080-083f-4481-a9e0-4e5459415e5e")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("95b8a1b2-767c-415d-aae9-acd46765a7a3"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1536), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("31eb58df-6a19-4c53-8815-57a86c3eb82b")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("0602843f-af74-43ae-ab22-9ed3e325a76b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5417), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("a353fcd5-706c-4573-8d32-8697ef842902")
                         },
                         new
                         {
-                            RoleId = new Guid("daefdfa7-0c92-466a-a210-fd9ec9be4627"),
-                            PermissionId = new Guid("12712a7f-402b-483a-a87b-456048383cdf"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1543), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("7b058d08-de61-42c3-a579-104094b4a7bb")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("980c1684-f865-44a3-a361-201abd15dc20"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5419), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("1ff750f2-b3af-45a3-8e00-cff2dc4cac07")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("5f052aca-92d5-4189-85e7-5e4b40409101"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1554), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("c98fdf20-437e-42f7-a661-66f1ac9511ac")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("e5823147-37af-43c4-a845-c0363135c66f"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5422), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("aa50a2a5-6373-4205-a379-db083b2d8aea")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("626b7200-6f9d-451c-88fe-477cc592278c"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1559), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("e34e2e40-5e93-40d5-b5df-fadc54aba53f")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("0bf64c35-2110-4e1f-b4b1-8384b4816619"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5426), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("3bdc07d4-06e8-48a7-9f18-5b28d0d39a9e")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("2cafe1f2-8489-4ba2-a13b-b4bc8e03e204"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1562), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("392e382b-df3f-4809-8533-dad2b93c57c6")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("44910141-6a21-4651-b272-7e96a1edb55b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5429), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("e76ca84c-45a0-4b70-8d70-c2bf3e1858b1")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("3d2b5c40-ed3b-4d03-b883-62849f5dfb9d"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1566), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("996add1f-2439-4229-a722-78e91fba511d")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("01b4f386-18d4-4304-9c53-330adf68e484"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5438), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("7ab3642b-607f-4803-9a6c-a1d923714bef")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("264c08ed-dd5c-43fe-87e8-43e4aad95104"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1569), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("edd287e3-4240-4836-86e0-b4c2a8f38de8")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("6d778e92-2515-4138-9402-052cb56134f7"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5441), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("7ea61b76-dce6-4f63-bf8f-4ab71dd3989c")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("3578905d-4939-45c3-924f-dfaa486f1f3b"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1574), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("f8911acf-5acf-4254-826f-26bf1abc3f5e")
+                            RoleId = new Guid("ffaa9552-1e75-4e1a-a647-bac57bb6eab8"),
+                            PermissionId = new Guid("db68e4ca-4042-49fd-ab84-a27c3247d193"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5444), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("3c67e0a2-b658-45fc-9d28-7c822c47e2fa")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("286181ba-eec7-4486-a9b8-0519aca520c4"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1578), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("1ba3b637-09d6-4066-88dd-42fe537c10d9")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("e4330c12-ed96-4914-a124-07e3c243230e"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5491), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("e3424b25-b91c-4f51-b7a7-5d0565efeca4")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("9dab981e-cc58-4892-aba4-286c7b742f01"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1584), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("97b406a6-3a53-4dc9-a6b2-5354945d53b1")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("350592af-7025-47c0-a5ee-ef092b8c4fe4"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5494), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("1c9d624d-3dec-4553-8a37-8013fb9d3566")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("4d502b98-b98e-4762-8d82-7a0261d82fbc"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1587), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("34d7b583-9675-4a17-ba7d-6b201ef1be99")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("13d08505-3800-4c49-8d82-2c5a6e0aff58"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5497), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("6a493ab2-0666-479c-8f9e-edc9848d1ba0")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("eaa6f2f8-b570-4084-af30-48076d622785"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1593), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("e60f1b3a-0de0-4830-8f54-c92cf1739d01")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("8bf2c387-792c-4202-bb44-33695e5c277e"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5501), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("4368ab9e-93d4-4d29-9399-6b980b17f3da")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("0285adea-d392-46e7-91c2-8519bae72643"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1596), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("3a5caf5a-359d-4029-bced-62666e2cd85b")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("a1a51366-4312-40b4-b11f-09c09a8453cf"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5504), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("e5208f04-41f9-45e2-87f2-4273144acc97")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("d371d5ce-76b4-48ec-b47d-5b4aa9f25db2"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1600), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("873dadbd-7d0c-4213-986b-f0321c73b6f8")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("a6d4df0d-0a93-4650-806d-84f0c8d85c61"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5507), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("fea52bec-76dc-4fc7-ba3d-4bd495b5d865")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("feb3bb20-da70-42c1-a716-b8960a6b8cba"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1604), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("c7bac5d4-7e8b-4452-97a6-543678d43fcc")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("05041266-81b9-4a8c-a825-d8d6e19585e3"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5509), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("96ff9b04-40cd-49b7-9252-38a38628e0c7")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("95b8a1b2-767c-415d-aae9-acd46765a7a3"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1660), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("272b9687-fcf2-4c0c-850d-af2833a3e83c")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("93dd531a-d898-4b96-b6e0-cc3dc329a427"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5512), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("24f90507-4a44-40bb-b60a-83ce7bfc9294")
                         },
                         new
                         {
-                            RoleId = new Guid("e94d21fb-9e92-4a37-9234-19ec6d23bcf1"),
-                            PermissionId = new Guid("12712a7f-402b-483a-a87b-456048383cdf"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1664), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("0e7d21c6-7047-4f66-b8b5-dcb7d329381d")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("0992c8fe-a3b7-4cd2-9a3f-d1b87e3711b4"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5514), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("e2a1f1fc-ff7c-4306-9243-e70ef9e562a8")
                         },
                         new
                         {
-                            RoleId = new Guid("ae7be9fb-9e01-4987-98be-e0b9c522f21a"),
-                            PermissionId = new Guid("3d2b5c40-ed3b-4d03-b883-62849f5dfb9d"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1677), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("9f644680-b532-458d-a4c9-a65a586f67fe")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("a0d2f9be-d268-4269-a3a5-13cfc25c4662"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5518), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("8b8e9a30-38ee-409b-acd4-4404eef9a58c")
                         },
                         new
                         {
-                            RoleId = new Guid("ae7be9fb-9e01-4987-98be-e0b9c522f21a"),
-                            PermissionId = new Guid("264c08ed-dd5c-43fe-87e8-43e4aad95104"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1682), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("806801a8-de8f-4295-98fa-336a1a76c2bd")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("0602843f-af74-43ae-ab22-9ed3e325a76b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5520), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("2c9d0e31-39ea-4cf3-92db-8aecf569e9da")
                         },
                         new
                         {
-                            RoleId = new Guid("ae7be9fb-9e01-4987-98be-e0b9c522f21a"),
-                            PermissionId = new Guid("286181ba-eec7-4486-a9b8-0519aca520c4"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1685), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("44e56344-748f-4a3d-95ea-2391849d0928")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("980c1684-f865-44a3-a361-201abd15dc20"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5525), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("a65d12d1-bbeb-41db-8232-e989fbf6e3f4")
                         },
                         new
                         {
-                            RoleId = new Guid("ae7be9fb-9e01-4987-98be-e0b9c522f21a"),
-                            PermissionId = new Guid("9dab981e-cc58-4892-aba4-286c7b742f01"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1689), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("19410d9f-c0ff-413b-86c5-1afa5270ec67")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("e5823147-37af-43c4-a845-c0363135c66f"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5527), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("0af30177-408a-42f1-9204-93a65c9c228a")
                         },
                         new
                         {
-                            RoleId = new Guid("ae7be9fb-9e01-4987-98be-e0b9c522f21a"),
-                            PermissionId = new Guid("eaa6f2f8-b570-4084-af30-48076d622785"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1692), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("6d45aabc-0b22-48dc-ac67-b0338a4ac570")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("0bf64c35-2110-4e1f-b4b1-8384b4816619"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5529), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("5fdf5343-7ece-46fa-8498-1c9ce596b2d0")
                         },
                         new
                         {
-                            RoleId = new Guid("ae7be9fb-9e01-4987-98be-e0b9c522f21a"),
-                            PermissionId = new Guid("0285adea-d392-46e7-91c2-8519bae72643"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1697), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("9b1f5751-b5d5-40a8-9cd3-18a38dbf3277")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("44910141-6a21-4651-b272-7e96a1edb55b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5532), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("0e302228-288b-4fab-bc1f-f691bc60a21f")
                         },
                         new
                         {
-                            RoleId = new Guid("ae7be9fb-9e01-4987-98be-e0b9c522f21a"),
-                            PermissionId = new Guid("feb3bb20-da70-42c1-a716-b8960a6b8cba"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1701), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("a4476fe6-67df-404b-8659-14b0124ba7c5")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("01b4f386-18d4-4304-9c53-330adf68e484"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5534), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("2f974200-71c4-4db0-b9cd-61e87cd454a2")
                         },
                         new
                         {
-                            RoleId = new Guid("ae7be9fb-9e01-4987-98be-e0b9c522f21a"),
-                            PermissionId = new Guid("95b8a1b2-767c-415d-aae9-acd46765a7a3"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1705), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("473524d0-fbac-409b-974b-4d95dec91ac0")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("6d778e92-2515-4138-9402-052cb56134f7"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5537), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("5d66f8e8-825d-44f5-80a9-1e4a1808bb92")
                         },
                         new
                         {
-                            RoleId = new Guid("a2149606-6583-4957-8e5b-1298bda85f4c"),
-                            PermissionId = new Guid("3d2b5c40-ed3b-4d03-b883-62849f5dfb9d"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1715), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("d3bf55e6-87b8-4125-a3a1-06a817d4104a")
+                            RoleId = new Guid("4208f573-dccf-44cb-84ad-c63d9d8ce8ba"),
+                            PermissionId = new Guid("db68e4ca-4042-49fd-ab84-a27c3247d193"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5540), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("ac0abe7c-48e2-4a30-b34f-4ea39ddee451")
                         },
                         new
                         {
-                            RoleId = new Guid("a2149606-6583-4957-8e5b-1298bda85f4c"),
-                            PermissionId = new Guid("264c08ed-dd5c-43fe-87e8-43e4aad95104"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1720), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("72aba067-4a16-4198-bf0c-2c65437ec3b0")
+                            RoleId = new Guid("524e39e7-8746-403e-88be-054a5a383660"),
+                            PermissionId = new Guid("8bf2c387-792c-4202-bb44-33695e5c277e"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5547), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("62e6d17f-0dc2-4819-a878-13ef795081c8")
                         },
                         new
                         {
-                            RoleId = new Guid("a2149606-6583-4957-8e5b-1298bda85f4c"),
-                            PermissionId = new Guid("3578905d-4939-45c3-924f-dfaa486f1f3b"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1723), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("cfe34ad5-8d11-45c1-beed-b67c948e3011")
+                            RoleId = new Guid("524e39e7-8746-403e-88be-054a5a383660"),
+                            PermissionId = new Guid("a1a51366-4312-40b4-b11f-09c09a8453cf"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5552), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("efcbd2f8-f364-47dc-a03f-b443e952c2d7")
                         },
                         new
                         {
-                            RoleId = new Guid("a2149606-6583-4957-8e5b-1298bda85f4c"),
-                            PermissionId = new Guid("eaa6f2f8-b570-4084-af30-48076d622785"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1727), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("39cbb09d-4d42-41c0-b683-85319afd76ed")
+                            RoleId = new Guid("524e39e7-8746-403e-88be-054a5a383660"),
+                            PermissionId = new Guid("05041266-81b9-4a8c-a825-d8d6e19585e3"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5555), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("be8c0df8-ae90-48b0-9de6-1a08b0a2f1d0")
                         },
                         new
                         {
-                            RoleId = new Guid("a2149606-6583-4957-8e5b-1298bda85f4c"),
-                            PermissionId = new Guid("0285adea-d392-46e7-91c2-8519bae72643"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1730), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("3837bbb1-8acc-4a05-8b9f-c2aa515a3718")
+                            RoleId = new Guid("524e39e7-8746-403e-88be-054a5a383660"),
+                            PermissionId = new Guid("93dd531a-d898-4b96-b6e0-cc3dc329a427"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5558), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("de38632f-a270-455b-8c3c-ba40d2b17130")
                         },
                         new
                         {
-                            RoleId = new Guid("a2149606-6583-4957-8e5b-1298bda85f4c"),
-                            PermissionId = new Guid("d371d5ce-76b4-48ec-b47d-5b4aa9f25db2"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1735), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("017751fe-d386-439c-a2eb-aabfe4af87cc")
+                            RoleId = new Guid("524e39e7-8746-403e-88be-054a5a383660"),
+                            PermissionId = new Guid("a0d2f9be-d268-4269-a3a5-13cfc25c4662"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5560), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("00a27652-8b20-4633-8fa0-0328daeef2c9")
                         },
                         new
                         {
-                            RoleId = new Guid("98257b0d-a42c-4db1-b5e2-54eb416a75b1"),
-                            PermissionId = new Guid("3d2b5c40-ed3b-4d03-b883-62849f5dfb9d"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1742), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("efebdac2-3494-447e-87af-80916ead8120")
+                            RoleId = new Guid("524e39e7-8746-403e-88be-054a5a383660"),
+                            PermissionId = new Guid("0602843f-af74-43ae-ab22-9ed3e325a76b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5564), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("057dcfd5-9b2d-4fb7-b101-d589dcaa08c1")
                         },
                         new
                         {
-                            RoleId = new Guid("98257b0d-a42c-4db1-b5e2-54eb416a75b1"),
-                            PermissionId = new Guid("264c08ed-dd5c-43fe-87e8-43e4aad95104"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1747), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("6dc3181a-3d74-4481-a890-9fdb36d6b421")
+                            RoleId = new Guid("524e39e7-8746-403e-88be-054a5a383660"),
+                            PermissionId = new Guid("e5823147-37af-43c4-a845-c0363135c66f"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5566), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("03da4459-8142-4860-a68c-22e5fc7dccaf")
                         },
                         new
                         {
-                            RoleId = new Guid("9a983468-7e46-42cc-8808-3c789094c5ba"),
-                            PermissionId = new Guid("3d2b5c40-ed3b-4d03-b883-62849f5dfb9d"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1758), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("e8aeb920-90c0-4b0e-b466-19c8b9f39007")
+                            RoleId = new Guid("524e39e7-8746-403e-88be-054a5a383660"),
+                            PermissionId = new Guid("0bf64c35-2110-4e1f-b4b1-8384b4816619"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5569), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("de851c9e-5705-4bad-9fc2-91d060d92a15")
                         },
                         new
                         {
-                            RoleId = new Guid("9a983468-7e46-42cc-8808-3c789094c5ba"),
-                            PermissionId = new Guid("264c08ed-dd5c-43fe-87e8-43e4aad95104"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1763), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("b6542386-c679-46fc-9f81-0b3fa33ce154")
+                            RoleId = new Guid("524e39e7-8746-403e-88be-054a5a383660"),
+                            PermissionId = new Guid("01b4f386-18d4-4304-9c53-330adf68e484"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5572), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("d50c3f75-40e5-415a-a640-b9e3e260ff36")
                         },
                         new
                         {
-                            RoleId = new Guid("9a983468-7e46-42cc-8808-3c789094c5ba"),
-                            PermissionId = new Guid("3578905d-4939-45c3-924f-dfaa486f1f3b"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1767), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("0e4fc7d9-3598-43c6-a1f2-e4e0d1b0b012")
+                            RoleId = new Guid("a2a0c4d1-73aa-4f3f-897c-241b0df236de"),
+                            PermissionId = new Guid("8bf2c387-792c-4202-bb44-33695e5c277e"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5582), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("9437fec0-5883-4e0c-b4c6-dd473cf24d03")
                         },
                         new
                         {
-                            RoleId = new Guid("9a983468-7e46-42cc-8808-3c789094c5ba"),
-                            PermissionId = new Guid("eaa6f2f8-b570-4084-af30-48076d622785"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1770), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("6daa9b6a-ecaa-40a1-9c31-932aea45874e")
+                            RoleId = new Guid("a2a0c4d1-73aa-4f3f-897c-241b0df236de"),
+                            PermissionId = new Guid("a1a51366-4312-40b4-b11f-09c09a8453cf"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5586), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("0d5ce7cc-c8cc-408c-879e-ec56e6787c05")
                         },
                         new
                         {
-                            RoleId = new Guid("9a983468-7e46-42cc-8808-3c789094c5ba"),
-                            PermissionId = new Guid("0285adea-d392-46e7-91c2-8519bae72643"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1774), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("798d7142-55cd-4f70-8309-cf762327312e")
+                            RoleId = new Guid("a2a0c4d1-73aa-4f3f-897c-241b0df236de"),
+                            PermissionId = new Guid("a6d4df0d-0a93-4650-806d-84f0c8d85c61"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5589), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("ee4078e2-fa7c-4d3b-9969-a6a7a2196d21")
                         },
                         new
                         {
-                            RoleId = new Guid("9a983468-7e46-42cc-8808-3c789094c5ba"),
-                            PermissionId = new Guid("d371d5ce-76b4-48ec-b47d-5b4aa9f25db2"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1778), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("9eb88f8e-4f6d-4c8f-9d17-0f11bd4c54ed")
+                            RoleId = new Guid("a2a0c4d1-73aa-4f3f-897c-241b0df236de"),
+                            PermissionId = new Guid("a0d2f9be-d268-4269-a3a5-13cfc25c4662"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5591), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("daeca28b-9b2f-477b-840b-be4095b6f3c0")
                         },
                         new
                         {
-                            RoleId = new Guid("45bc4899-2001-4e81-82eb-95c0477b72cb"),
-                            PermissionId = new Guid("eaa6f2f8-b570-4084-af30-48076d622785"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1784), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("251a8238-0b20-4c47-b358-3c2c8992c92e")
+                            RoleId = new Guid("a2a0c4d1-73aa-4f3f-897c-241b0df236de"),
+                            PermissionId = new Guid("0602843f-af74-43ae-ab22-9ed3e325a76b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5594), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("47dead19-2690-4133-8cf5-f864e87e4a0e")
                         },
                         new
                         {
-                            RoleId = new Guid("45bc4899-2001-4e81-82eb-95c0477b72cb"),
-                            PermissionId = new Guid("0285adea-d392-46e7-91c2-8519bae72643"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1789), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("61df3a6c-23fe-4afc-b812-e434d72bc2e5")
+                            RoleId = new Guid("a2a0c4d1-73aa-4f3f-897c-241b0df236de"),
+                            PermissionId = new Guid("980c1684-f865-44a3-a361-201abd15dc20"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5597), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("73d1c848-9392-4dbc-a4a6-84f2e4d51f93")
                         },
                         new
                         {
-                            RoleId = new Guid("45bc4899-2001-4e81-82eb-95c0477b72cb"),
-                            PermissionId = new Guid("d371d5ce-76b4-48ec-b47d-5b4aa9f25db2"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1796), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("c32be81d-1e6e-4cb3-92c3-6045700e6ffe")
+                            RoleId = new Guid("a2a0c4d1-73aa-4f3f-897c-241b0df236de"),
+                            PermissionId = new Guid("01b4f386-18d4-4304-9c53-330adf68e484"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5600), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("7ca5f2da-36e7-44a6-9436-4273ae093f20")
                         },
                         new
                         {
-                            RoleId = new Guid("45bc4899-2001-4e81-82eb-95c0477b72cb"),
-                            PermissionId = new Guid("feb3bb20-da70-42c1-a716-b8960a6b8cba"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1799), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("7d0ba792-9529-4b8b-8f32-2751b1122c32")
+                            RoleId = new Guid("4154f830-7fb6-4c95-87b6-20d5bea52ec1"),
+                            PermissionId = new Guid("8bf2c387-792c-4202-bb44-33695e5c277e"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5604), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("f6e54473-6182-4db2-a304-9c752609ae93")
                         },
                         new
                         {
-                            RoleId = new Guid("45bc4899-2001-4e81-82eb-95c0477b72cb"),
-                            PermissionId = new Guid("95b8a1b2-767c-415d-aae9-acd46765a7a3"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1803), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("3ff7ec86-e6e2-462c-8c9c-ede88a2b4668")
+                            RoleId = new Guid("4154f830-7fb6-4c95-87b6-20d5bea52ec1"),
+                            PermissionId = new Guid("a1a51366-4312-40b4-b11f-09c09a8453cf"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5609), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("aea996c6-657d-424a-82c9-a799bf1a91d1")
                         },
                         new
                         {
-                            RoleId = new Guid("45bc4899-2001-4e81-82eb-95c0477b72cb"),
-                            PermissionId = new Guid("12712a7f-402b-483a-a87b-456048383cdf"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1862), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("ed27d9b0-5768-4eb1-bb83-1ec7513bd0ea")
+                            RoleId = new Guid("4154f830-7fb6-4c95-87b6-20d5bea52ec1"),
+                            PermissionId = new Guid("01b4f386-18d4-4304-9c53-330adf68e484"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5612), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("d4ee0428-a471-4aac-8b85-9501168894f0")
                         },
                         new
                         {
-                            RoleId = new Guid("a72bc0be-a5d3-4cc5-ac8d-3b7b716aa282"),
-                            PermissionId = new Guid("feb3bb20-da70-42c1-a716-b8960a6b8cba"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1869), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("eb031457-5e21-4e70-a85b-05f7f5c65528")
+                            RoleId = new Guid("9befed4d-5771-422b-97fb-d8f8f6489072"),
+                            PermissionId = new Guid("8bf2c387-792c-4202-bb44-33695e5c277e"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5617), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("f5bfd11c-ae66-45ab-885f-d72bea3c1241")
                         },
                         new
                         {
-                            RoleId = new Guid("a72bc0be-a5d3-4cc5-ac8d-3b7b716aa282"),
-                            PermissionId = new Guid("95b8a1b2-767c-415d-aae9-acd46765a7a3"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1874), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("b6c50a99-ad2f-4562-9612-abf0632d6b85")
+                            RoleId = new Guid("9befed4d-5771-422b-97fb-d8f8f6489072"),
+                            PermissionId = new Guid("a1a51366-4312-40b4-b11f-09c09a8453cf"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5620), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("82a421b4-443c-4db1-a9a9-99444643c396")
                         },
                         new
                         {
-                            RoleId = new Guid("eab88d1b-a82a-430e-86c3-4c382f0015d8"),
-                            PermissionId = new Guid("eaa6f2f8-b570-4084-af30-48076d622785"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1880), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("1335b97b-8ad6-4230-a92a-00ccfb30c9af")
+                            RoleId = new Guid("9befed4d-5771-422b-97fb-d8f8f6489072"),
+                            PermissionId = new Guid("a6d4df0d-0a93-4650-806d-84f0c8d85c61"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5623), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("8df0f0ae-9477-4ca4-bb51-1dc079950b06")
                         },
                         new
                         {
-                            RoleId = new Guid("eab88d1b-a82a-430e-86c3-4c382f0015d8"),
-                            PermissionId = new Guid("0285adea-d392-46e7-91c2-8519bae72643"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1885), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("bffd4a91-cf42-44b8-a0b2-4ce73991025b")
+                            RoleId = new Guid("9befed4d-5771-422b-97fb-d8f8f6489072"),
+                            PermissionId = new Guid("a0d2f9be-d268-4269-a3a5-13cfc25c4662"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5625), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("546b6062-ba95-427b-b508-ffad84e056eb")
                         },
                         new
                         {
-                            RoleId = new Guid("eab88d1b-a82a-430e-86c3-4c382f0015d8"),
-                            PermissionId = new Guid("d371d5ce-76b4-48ec-b47d-5b4aa9f25db2"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1891), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("b6f72b27-0c32-45db-bee3-076ccaa6530d")
+                            RoleId = new Guid("9befed4d-5771-422b-97fb-d8f8f6489072"),
+                            PermissionId = new Guid("0602843f-af74-43ae-ab22-9ed3e325a76b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5628), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("89606675-9202-4779-8038-280a7f9a339e")
                         },
                         new
                         {
-                            RoleId = new Guid("eab88d1b-a82a-430e-86c3-4c382f0015d8"),
-                            PermissionId = new Guid("feb3bb20-da70-42c1-a716-b8960a6b8cba"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1895), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("999baa1f-6d85-44bc-a0ed-5b776a27bfdb")
+                            RoleId = new Guid("9befed4d-5771-422b-97fb-d8f8f6489072"),
+                            PermissionId = new Guid("980c1684-f865-44a3-a361-201abd15dc20"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5631), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("c4f1301e-5c7c-4d08-ac3c-b27ac2236525")
                         },
                         new
                         {
-                            RoleId = new Guid("eab88d1b-a82a-430e-86c3-4c382f0015d8"),
-                            PermissionId = new Guid("95b8a1b2-767c-415d-aae9-acd46765a7a3"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1898), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("23a12917-373f-4cea-a560-c518a08358cf")
+                            RoleId = new Guid("9befed4d-5771-422b-97fb-d8f8f6489072"),
+                            PermissionId = new Guid("01b4f386-18d4-4304-9c53-330adf68e484"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5636), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("b8d17258-5b25-43cc-8499-a6ce61599e31")
                         },
                         new
                         {
-                            RoleId = new Guid("eab88d1b-a82a-430e-86c3-4c382f0015d8"),
-                            PermissionId = new Guid("12712a7f-402b-483a-a87b-456048383cdf"),
-                            CreatedOn = new DateTimeOffset(new DateTime(2020, 7, 15, 5, 11, 0, 215, DateTimeKind.Unspecified).AddTicks(1903), new TimeSpan(0, 0, 0, 0, 0)),
-                            Id = new Guid("32aaf038-9a91-4e82-a8de-6355a109ccb6")
+                            RoleId = new Guid("761fad7a-ec09-4bf9-990a-770f166a2b20"),
+                            PermissionId = new Guid("a0d2f9be-d268-4269-a3a5-13cfc25c4662"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5640), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("5acbaaf0-6ce1-4c59-9d44-794c38b515ee")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("761fad7a-ec09-4bf9-990a-770f166a2b20"),
+                            PermissionId = new Guid("0602843f-af74-43ae-ab22-9ed3e325a76b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5643), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("854c95fb-afb0-4ff3-965e-810c2f4ce412")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("761fad7a-ec09-4bf9-990a-770f166a2b20"),
+                            PermissionId = new Guid("980c1684-f865-44a3-a361-201abd15dc20"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5646), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("02f073a8-30d9-4f6d-841a-eb51178054ea")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("761fad7a-ec09-4bf9-990a-770f166a2b20"),
+                            PermissionId = new Guid("e5823147-37af-43c4-a845-c0363135c66f"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5648), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("b864acd7-e9c3-4034-b611-ea80a1ed4c67")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("761fad7a-ec09-4bf9-990a-770f166a2b20"),
+                            PermissionId = new Guid("0bf64c35-2110-4e1f-b4b1-8384b4816619"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5651), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("47b20ada-f6bf-4129-9110-eee1baaf06a6")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("761fad7a-ec09-4bf9-990a-770f166a2b20"),
+                            PermissionId = new Guid("44910141-6a21-4651-b272-7e96a1edb55b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5655), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("12f1074d-8d69-48c3-808f-87bb53a6571c")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("761fad7a-ec09-4bf9-990a-770f166a2b20"),
+                            PermissionId = new Guid("01b4f386-18d4-4304-9c53-330adf68e484"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5657), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("0401ffac-68c8-4a4e-8dee-249703bff21d")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("c760b27f-5c2e-4020-b2fc-14acc0bceb2e"),
+                            PermissionId = new Guid("e5823147-37af-43c4-a845-c0363135c66f"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5663), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("2b95309f-ad15-47bb-92bb-7120dadb2197")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("c760b27f-5c2e-4020-b2fc-14acc0bceb2e"),
+                            PermissionId = new Guid("0bf64c35-2110-4e1f-b4b1-8384b4816619"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5667), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("af09bc5f-7ffb-4a3f-8765-608e30c972eb")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("c760b27f-5c2e-4020-b2fc-14acc0bceb2e"),
+                            PermissionId = new Guid("01b4f386-18d4-4304-9c53-330adf68e484"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5669), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("709ae7a3-e7e6-4f65-8b24-1378e104eff0")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("114c5504-cf31-4bc9-adcc-33e130c63f5c"),
+                            PermissionId = new Guid("a0d2f9be-d268-4269-a3a5-13cfc25c4662"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5673), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("5105dcf1-ca80-4022-b0b9-7386f0ad09b1")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("114c5504-cf31-4bc9-adcc-33e130c63f5c"),
+                            PermissionId = new Guid("0602843f-af74-43ae-ab22-9ed3e325a76b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5677), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("a305753a-4f39-4493-88da-fc9742e8a9f3")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("114c5504-cf31-4bc9-adcc-33e130c63f5c"),
+                            PermissionId = new Guid("980c1684-f865-44a3-a361-201abd15dc20"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5683), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("4b105c53-a64f-4cd3-b264-e07f393570f6")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("114c5504-cf31-4bc9-adcc-33e130c63f5c"),
+                            PermissionId = new Guid("e5823147-37af-43c4-a845-c0363135c66f"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5686), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("85931455-d776-408f-9c08-6b5ed1424695")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("114c5504-cf31-4bc9-adcc-33e130c63f5c"),
+                            PermissionId = new Guid("0bf64c35-2110-4e1f-b4b1-8384b4816619"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5688), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("a2000758-b04e-4708-b6e3-e637d4ec7f53")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("114c5504-cf31-4bc9-adcc-33e130c63f5c"),
+                            PermissionId = new Guid("44910141-6a21-4651-b272-7e96a1edb55b"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5693), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("bc427c2f-5e3a-41f8-8f2c-fbc4acb72d66")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("114c5504-cf31-4bc9-adcc-33e130c63f5c"),
+                            PermissionId = new Guid("01b4f386-18d4-4304-9c53-330adf68e484"),
+                            CreatedOn = new DateTimeOffset(new DateTime(2020, 8, 18, 4, 2, 15, 730, DateTimeKind.Unspecified).AddTicks(5696), new TimeSpan(0, 0, 0, 0, 0)),
+                            Id = new Guid("d8506b89-eadb-4217-a99a-10d7e122aa64")
                         });
                 });
 
@@ -1488,13 +1845,29 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         .HasColumnName("first_name")
                         .HasColumnType("text");
 
+                    b.Property<DateTimeOffset?>("LastLoginOn")
+                        .HasColumnName("last_login_on")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("LastName")
                         .HasColumnName("last_name")
+                        .HasColumnType("text");
+
+                    b.Property<string>("MiddleName")
+                        .HasColumnName("middle_name")
                         .HasColumnType("text");
 
                     b.Property<string>("MobilePhone")
                         .HasColumnName("mobile_phone")
                         .HasColumnType("text");
+
+                    b.Property<Guid?>("PositionId")
+                        .HasColumnName("position_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnName("status")
+                        .HasColumnType("integer");
 
                     b.Property<string>("TimeZone")
                         .HasColumnName("time_zone")
@@ -1520,6 +1893,9 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
 
                     b.HasIndex("DepartmentId")
                         .HasName("ix_users_department_id");
+
+                    b.HasIndex("PositionId")
+                        .HasName("ix_users_position_id");
 
                     b.ToTable("users");
                 });
@@ -1580,6 +1956,51 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         .HasName("ix_user_module_approval_paths_user_id");
 
                     b.ToTable("user_module_approval_paths");
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.UserProject", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnName("user_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnName("project_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnName("created_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedOn")
+                        .HasColumnName("created_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnName("creator_id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnName("id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnName("updated_by")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("UpdatedOn")
+                        .HasColumnName("updated_on")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdaterId")
+                        .HasColumnName("updater_id")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("UserId", "ProjectId")
+                        .HasName("pk_user_projects");
+
+                    b.ToTable("user_projects");
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.UserRole", b =>
@@ -1649,9 +2070,17 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                         .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Description")
+                        .HasColumnName("description")
+                        .HasColumnType("text");
+
                     b.Property<string>("Name")
                         .HasColumnName("name")
                         .HasColumnType("text");
+
+                    b.Property<int>("Type")
+                        .HasColumnName("type")
+                        .HasColumnType("integer");
 
                     b.Property<string>("UpdatedBy")
                         .HasColumnName("updated_by")
@@ -1700,6 +2129,36 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     b.HasOne("Coengineer.Portal.Administration.DataLayer.Module", "Module")
                         .WithMany()
                         .HasForeignKey("ModuleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.CompanyDepartment", b =>
+                {
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Company", "Company")
+                        .WithMany("CompanyDepartments")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Coengineer.Portal.Administration.Department", "Department")
+                        .WithMany("CompanyDepartments")
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.CompanyPosition", b =>
+                {
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Company", "Company")
+                        .WithMany("CompanyPositions")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Position", "Position")
+                        .WithMany("CompanyPositions")
+                        .HasForeignKey("PositionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -1788,6 +2247,10 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                     b.HasOne("Coengineer.Portal.Administration.Department", "Department")
                         .WithMany()
                         .HasForeignKey("DepartmentId");
+
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.Position", "Position")
+                        .WithMany()
+                        .HasForeignKey("PositionId");
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.UserModuleApprovalPath", b =>
@@ -1806,6 +2269,15 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
 
                     b.HasOne("Coengineer.Portal.Administration.DataLayer.User", "User")
                         .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Coengineer.Portal.Administration.DataLayer.UserProject", b =>
+                {
+                    b.HasOne("Coengineer.Portal.Administration.DataLayer.User", "User")
+                        .WithMany("UserProjects")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
