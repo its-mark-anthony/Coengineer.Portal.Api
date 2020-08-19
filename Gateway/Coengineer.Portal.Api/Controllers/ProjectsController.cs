@@ -52,7 +52,7 @@ namespace Coengineer.Portal.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var response = await _apiProjectService.GetEntitiesAsync(dbRequest);
+            var response = await _apiProjectService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -66,7 +66,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiProjectService.GetEntityAsync(id);
+            var response = await _apiProjectService.GetEntityAsync(id, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -80,7 +80,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto payload)
         {
-            var response = await _apiProjectService.CreateEntityAsync(payload);
+            var response = await _apiProjectService.CreateEntityAsync(payload, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -96,7 +96,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto payload)
         {
-            var response = await _apiProjectService.UpdateEntityAsync(id, payload);
+            var response = await _apiProjectService.UpdateEntityAsync(id, payload, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -110,7 +110,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiProjectService.DeleteEntityAsync(id);
+            var response = await _apiProjectService.DeleteEntityAsync(id, ApiRequester.Admin);
             return ApiResponse(response);
         }
     }
