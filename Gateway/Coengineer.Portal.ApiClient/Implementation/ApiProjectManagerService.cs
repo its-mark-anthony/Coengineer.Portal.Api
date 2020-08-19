@@ -16,18 +16,15 @@ namespace Coengineer.Portal.ApiClient
             ProjectManagerUpdateDto>, IApiProjectManagerService
     {
         private readonly IApiUserService _apiUserService;
-        private readonly ILogger<ApiProjectManagerService> _logger;
 
         public ApiProjectManagerService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
-            ILogger<ApiProjectManagerService> logger,
-            IApiUserService apiUserService) :
+            ILogger<ApiProjectManagerService> logger) :
                 base(httpClient, httpClientOptions, logger, apiConfig.ProjectUrl, ApiConstants.ApiRouteProjectManagers)
         {
-            _logger = logger;
-            _apiUserService = apiUserService;
+            // TODO(jsigua): Remove this implemenation and move to Administration level
         }
 
         public override async Task<ServiceEntityResponse<ProjectManagerDetailsDto>> GetEntityAsync(Guid id, ApiRequester requester = ApiRequester.Secured)

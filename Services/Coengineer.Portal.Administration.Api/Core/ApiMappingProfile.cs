@@ -26,6 +26,9 @@ namespace Coengineer.Portal.Administration.Api
                .ReverseMap();
             CreateMap<User, IUserContext>(MemberList.Destination).ReverseMap();
 
+            CreateMap<UserRole, UserRoleDto>(MemberList.Destination).ReverseMap();
+            CreateMap<UserProject, UserProjectDto>(MemberList.Destination).ReverseMap();
+
             CreateMap<Role, RoleDto>(MemberList.Destination).ReverseMap();
             CreateMap<Role, RoleCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Role, RoleUpdateDto>(MemberList.Destination).ReverseMap();

@@ -1,4 +1,7 @@
-﻿using Coengineer.Portal.Models;
+﻿using System;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -8,5 +11,16 @@ namespace Coengineer.Portal.ApiClient
         UserCreateDto,
         UserUpdateDto>
     {
+        Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(Guid userId, DbRequest request);
+
+        Task<ServiceEntityResponse<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
+
+        Task<ServiceEntityResponse<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId);
+
+        Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(Guid userId, DbRequest request);
+
+        Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
+
+        Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
     }
 }

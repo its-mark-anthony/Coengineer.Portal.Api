@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Api.Controllers
     [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.BadRequest)]
     public class IdentityController : ApiControllerBase
     {
-        private readonly IApiIdentityService _apiAdministrationService;
+        private readonly IApiIdentityService _apiIdentityService;
 
         /// <summary>
         /// Constructor
@@ -33,7 +33,7 @@ namespace Coengineer.Portal.Api.Controllers
             IApiIdentityService apiAdministrationService)
             : base(logger)
         {
-            _apiAdministrationService = apiAdministrationService;
+            _apiIdentityService = apiAdministrationService;
         }
 
         /// <summary>
@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<UserIdentityDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetUserIdentityAsync()
         {
-            var response = await _apiAdministrationService.GetUserIdentityAsync();
+            var response = await _apiIdentityService.GetUserIdentityAsync();
             return ApiResponse(response);
         }
     }

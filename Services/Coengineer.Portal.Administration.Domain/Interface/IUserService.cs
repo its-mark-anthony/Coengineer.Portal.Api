@@ -16,12 +16,16 @@ namespace Coengineer.Portal.Administration
     {
         Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync();
 
-        Task<ServiceEntityResponse<UserDetailsDto>> AssignUserRole(Guid userId, Guid roleId);
+        Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(Guid userId, DbRequest request);
 
-        Task<ServiceEntityResponse<UserDetailsDto>> DeleteUserRole(Guid userId, Guid roleId);
+        Task<ServiceEntityResponse<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
 
-        Task<ServiceEntityResponse<UserDetailsDto>> AssignUserProject(Guid userId, Guid projectId);
+        Task<ServiceEntityResponse<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId);
 
-        Task<ServiceEntityResponse<UserDetailsDto>> DeleteUserProject(Guid userId, Guid projectId);
+        Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(Guid userId, DbRequest request);
+
+        Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
+
+        Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
     }
 }
