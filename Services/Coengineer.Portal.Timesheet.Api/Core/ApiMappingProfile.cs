@@ -14,6 +14,7 @@ namespace Coengineer.Portal.Timesheet.Api
             CreateMap<DataLayer.Timesheet, TimesheetApprovalQueueDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<TimesheetDaily, TimesheetDailyDto>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetDaily, TimesheetSaveDailyDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<TimesheetEntry, TimesheetEntryDto>(MemberList.Destination).ReverseMap();
             CreateMap<TimesheetEntry, TimesheetSaveEntryDto>(MemberList.Destination).ReverseMap();
