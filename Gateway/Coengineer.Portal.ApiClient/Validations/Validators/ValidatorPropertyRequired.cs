@@ -10,7 +10,7 @@ namespace Coengineer.Portal.ApiClient
         public ApiValidationResult ValidateProperty<TEntity>(TEntity targetEntity, PropertyInfo propertyInfo)
         {
             var propertyValue = propertyInfo.GetValue(targetEntity);
-            if (!Equals(propertyValue, null) && !Equals(propertyValue, Guid.Empty)) return null;
+            if (!Equals(propertyValue, null) && !Equals(propertyValue, Guid.Empty) && !Equals(propertyValue, string.Empty)) return null;
 
             var validationResult = new ApiValidationResult()
             {

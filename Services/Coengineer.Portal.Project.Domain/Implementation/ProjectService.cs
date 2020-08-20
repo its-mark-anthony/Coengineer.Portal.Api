@@ -34,7 +34,8 @@ namespace Coengineer.Portal.Project
         {
             try
             {
-                var queryRequest = new GetProjectQuery(id, _context);
+                var criteria = new ProjectCriteria() { Id = id };
+                var queryRequest = new GetProjectQuery(_context, criteria);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
