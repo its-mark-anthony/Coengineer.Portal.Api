@@ -82,6 +82,16 @@ namespace Coengineer.Portal.ApiClient
         }
 
         /// <summary>
+        /// Maps the API error entity collection response
+        /// </summary>
+        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
+        /// <param name="errors">Error to be mapped on the response</param>
+        protected ServiceCollectionResponse<TEntity> MapApiErrorCollectionResponse<TEntity>(ErrorBase[] errors)
+        {
+            return new ServiceCollectionResponse<TEntity>(errors);
+        }
+
+        /// <summary>
         /// Maps the API error entity response
         /// </summary>
         /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
@@ -94,6 +104,16 @@ namespace Coengineer.Portal.ApiClient
                     Message = error,
                     Code = ErrorCode.InternalServerError
                 });
+        }
+
+        /// <summary>
+        /// Maps the API error entity response
+        /// </summary>
+        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
+        /// <param name="errors">Error to be mapped on the response</param>
+        protected ServiceEntityResponse<TEntity> MapApiErrorEntityResponse<TEntity>(ErrorBase[] errors)
+        {
+            return new ServiceEntityResponse<TEntity>(errors);
         }
 
         /// <summary>
