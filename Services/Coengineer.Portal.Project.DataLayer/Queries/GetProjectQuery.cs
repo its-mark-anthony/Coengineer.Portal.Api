@@ -1,18 +1,18 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
     public class GetProjectQuery : DbQueryBase<Project>
     {
-        private readonly Guid _id;
+        private readonly ProjectCriteria _criteria;
         private readonly ProjectDbContext _context;
 
-        public GetProjectQuery(Guid id, ProjectDbContext context)
+        public GetProjectQuery(ProjectDbContext context, ProjectCriteria criteria)
         {
-            _id = id;
+            _criteria = criteria;
             _context = context;
         }
 
@@ -20,9 +20,12 @@ namespace Coengineer.Portal.Project.DataLayer
         {
             return await _context.Projects
                 .Include(project => project.Tasks)
-                .Include(project => project.ProjectManager)
+                .ConditionalWhere(() => _criteria.Id.HasValue,
+                    project => project.Id.Equals(_criteria.Id.Value))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Name),
+                    project => project.Name.Equals(_criteria.Name))
                 .AsNoTracking()
-                .FirstOrDefaultAsync(project => project.Id.Equals(_id));
+                .FirstOrDefaultAsync();
         }
     }
 }

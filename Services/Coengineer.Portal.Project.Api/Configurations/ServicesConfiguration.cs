@@ -9,7 +9,6 @@ namespace Coengineer.Portal.Project.Api
         {
             services.AddScoped<IProjectService, ProjectService>();
             services.AddScoped<ITaskService, TaskService>();
-            services.AddScoped<IProjectManagerService, ProjectManagerService>();
 
             return services;
         }

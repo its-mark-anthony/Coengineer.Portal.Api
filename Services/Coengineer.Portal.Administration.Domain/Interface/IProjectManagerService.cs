@@ -1,14 +1,14 @@
 ﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Project.DataLayer;
+using Coengineer.Portal.Administration.DataLayer;
 
-namespace Coengineer.Portal.Project.Domain
+namespace Coengineer.Portal.Administration.Domain
 {
     public interface IProjectManagerService
-        : IEntityServiceBase<ProjectDbContext,
+        : IEntityServiceBase<AdministrationDbContext,
             ProjectManager,
             ProjectManagerDto,
-            ProjectManagerDto,
+            ProjectManagerDetailsDto,
             ProjectManagerCreateDto,
             ProjectManagerUpdateDto>
     {

@@ -6,15 +6,22 @@ namespace Coengineer.Portal.Models
 {
     public class ProjectUpdateDto
     {
+        [PropertyRequiredAttribute]
         public string Name { get; set; }
 
-        public Instant StartDate { get; set; }
+        [PropertyRequiredAttribute]
+        public string Description { get; set; }
 
-        public Instant EndDate { get; set; }
+        [PropertyRequiredAttribute]
+        public string Code { get; set; }
+
+        public Instant? StartDate { get; set; }
+
+        public Instant? EndDate { get; set; }
 
         public ProjectStatus Status { get; set; }
 
-        public Guid CompanyId { get; set; }
+        public Guid? CompanyId { get; set; }
 
         public BillingType BillingType { get; set; }
 
@@ -24,7 +31,7 @@ namespace Coengineer.Portal.Models
 
         public decimal TotalContractValue { get; set; }
 
-        public Guid ProjectManagerId { get; set; }
+        public Guid? ProjectManagerId { get; set; }
 
         public decimal Hours { get; set; }
 
