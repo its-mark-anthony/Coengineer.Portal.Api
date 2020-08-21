@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Project.Domain;
+using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Coengineer.Portal.Project.Api.Controllers
+namespace Coengineer.Portal.Administration.Api.Controllers
 {
     [Authorize]
     [ApiController]

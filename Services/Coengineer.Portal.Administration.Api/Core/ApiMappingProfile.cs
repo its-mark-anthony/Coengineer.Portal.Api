@@ -57,7 +57,14 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<Report, ReportCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Report, ReportUpdateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Report, ReportDetailsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Report, ReportDetailsDto>(MemberList.Destination)
+                 .ForMember(
+                    destination => destination.UserFullName,
+                    opt => opt.MapFrom(source => $"{ source.User.FirstName } { source.User.LastName }"))
+                .ForMember(
+                    destination => destination.ModuleName,
+                    opt => opt.MapFrom(source => source.Module.Description))
+                .ReverseMap();
             CreateMap<Report, ReportDto>(MemberList.Destination)
                 .ForMember(
                     destination => destination.UserFullName,
@@ -74,6 +81,19 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<ReportTemplateColumnDto, ReportTemplateColumn>(MemberList.Destination).ReverseMap();
 
             CreateMap<ColumnDto, Column>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ProjectManager, ProjectManagerDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.UserFullName,
+                    opt => opt.MapFrom(source => $"{ source.User.FirstName } { source.User.LastName }"))
+                .ReverseMap();
+            CreateMap<ProjectManager, ProjectManagerDetailsDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.UserFullName,
+                    opt => opt.MapFrom(source => $"{ source.User.FirstName } { source.User.LastName }"))
+                .ReverseMap();
+            CreateMap<ProjectManager, ProjectManagerCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectManager, ProjectManagerUpdateDto>(MemberList.Destination).ReverseMap();
         }
     }
 }

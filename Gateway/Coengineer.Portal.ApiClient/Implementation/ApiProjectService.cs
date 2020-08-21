@@ -44,14 +44,16 @@ namespace Coengineer.Portal.ApiClient
                 var projectManagerBuilder = new ExpressionQueryBuilder().AddOperator(ExpressionConstants.OrOperator);
                 foreach (var projectManagerId in projectManagerIds)
                 {
-                    projectManagerBuilder.SetProperty(nameof(ProjectManagerDto.Id), projectManagerId);
+                    if (projectManagerId.HasValue)
+                        projectManagerBuilder.SetProperty(nameof(ProjectManagerDto.Id), projectManagerId.Value);
                 }
 
                 var companyIds = baseResponse.Data.Select(project => project.CompanyId).Distinct();
                 var companyBuilder = new ExpressionQueryBuilder().AddOperator(ExpressionConstants.OrOperator);
                 foreach (var companyId in companyIds)
                 {
-                    companyBuilder.SetProperty(nameof(CompanyDto.Id), companyId);
+                    if (companyId.HasValue)
+                        companyBuilder.SetProperty(nameof(CompanyDto.Id), companyId.Value);
                 }
 
                 var companies = await _apiCompanyService.GetEntitiesAsync(
@@ -90,18 +92,24 @@ namespace Coengineer.Portal.ApiClient
                 if (!baseResponse.IsSuccessful || baseResponse.Data == null)
                     return baseResponse;
 
-                var companyResponse = await _apiCompanyService.GetEntityAsync(baseResponse.Data.CompanyId, ApiRequester.Admin);
-                if (companyResponse.IsSuccessful && companyResponse.Data != null)
+                if (baseResponse.Data.CompanyId.HasValue)
                 {
-                    baseResponse.Data.Company = companyResponse.Data;
-                    baseResponse.Data.CompanyName = companyResponse.Data.Name;
+                    var companyResponse = await _apiCompanyService.GetEntityAsync(baseResponse.Data.CompanyId.Value, ApiRequester.Admin);
+                    if (companyResponse.IsSuccessful && companyResponse.Data != null)
+                    {
+                        baseResponse.Data.Company = companyResponse.Data;
+                        baseResponse.Data.CompanyName = companyResponse.Data.Name;
+                    }
                 }
 
-                var projectManagerResponse = await _apiProjectManagerService.GetEntityAsync(baseResponse.Data.ProjectManagerId, ApiRequester.Admin);
-                if (projectManagerResponse.IsSuccessful && projectManagerResponse.Data != null)
+                if (baseResponse.Data.ProjectManagerId.HasValue)
                 {
-                    baseResponse.Data.ProjectManager = projectManagerResponse.Data;
-                    baseResponse.Data.ProjectManagerName = projectManagerResponse.Data.UserFullName;
+                    var projectManagerResponse = await _apiProjectManagerService.GetEntityAsync(baseResponse.Data.ProjectManagerId.Value, ApiRequester.Admin);
+                    if (projectManagerResponse.IsSuccessful && projectManagerResponse.Data != null)
+                    {
+                        baseResponse.Data.ProjectManager = projectManagerResponse.Data;
+                        baseResponse.Data.ProjectManagerName = projectManagerResponse.Data.UserFullName;
+                    }
                 }
 
                 return baseResponse;

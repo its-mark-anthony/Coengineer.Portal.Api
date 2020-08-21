@@ -86,6 +86,8 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+                ValidateProperties(payload);
+
                 var apiEndpoint = $"/{ApiRoute}";
                 var apiResponse = await ApiHttpClient(requester).PostAsync(apiEndpoint, SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
@@ -110,6 +112,8 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+                ValidateProperties(payload);
+
                 var apiEndpoint = $"/{ApiRoute}/{id}";
                 var apiResponse = await ApiHttpClient(requester).PutAsync(apiEndpoint, SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)

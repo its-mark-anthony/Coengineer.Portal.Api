@@ -169,6 +169,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Sorry, something went wrong. Unable to retrieve all {0} records..
+        /// </summary>
+        public static string RetrieveAllErrorModule {
+            get {
+                return ResourceManager.GetString("RetrieveAllErrorModule", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sorry, something wen wrong. Unable to retrieve {0} record..
         /// </summary>
         public static string RetrieveAnyError {

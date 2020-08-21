@@ -38,7 +38,11 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("billing_type")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("CompanyId")
+                    b.Property<string>("Code")
+                        .HasColumnName("code")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("CompanyId")
                         .HasColumnName("company_id")
                         .HasColumnType("uuid");
 
@@ -58,7 +62,11 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("creator_id")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("EndDate")
+                    b.Property<string>("Description")
+                        .HasColumnName("description")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("EndDate")
                         .HasColumnName("end_date")
                         .HasColumnType("timestamp with time zone");
 
@@ -70,11 +78,11 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("name")
                         .HasColumnType("text");
 
-                    b.Property<Guid>("ProjectManagerId")
+                    b.Property<Guid?>("ProjectManagerId")
                         .HasColumnName("project_manager_id")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTimeOffset>("StartDate")
+                    b.Property<DateTimeOffset?>("StartDate")
                         .HasColumnName("start_date")
                         .HasColumnType("timestamp with time zone");
 
@@ -105,51 +113,7 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     b.HasKey("Id")
                         .HasName("pk_projects");
 
-                    b.HasIndex("ProjectManagerId")
-                        .HasName("ix_projects_project_manager_id");
-
                     b.ToTable("projects");
-                });
-
-            modelBuilder.Entity("Coengineer.Portal.Project.DataLayer.ProjectManager", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnName("id")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnName("created_by")
-                        .HasColumnType("text");
-
-                    b.Property<DateTimeOffset>("CreatedOn")
-                        .HasColumnName("created_on")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("CreatorId")
-                        .HasColumnName("creator_id")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("UpdatedBy")
-                        .HasColumnName("updated_by")
-                        .HasColumnType("text");
-
-                    b.Property<DateTimeOffset?>("UpdatedOn")
-                        .HasColumnName("updated_on")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("UpdaterId")
-                        .HasColumnName("updater_id")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnName("user_id")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id")
-                        .HasName("pk_project_managers");
-
-                    b.ToTable("project_managers");
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Project.DataLayer.Task", b =>
@@ -206,15 +170,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasName("ix_tasks_project_id");
 
                     b.ToTable("tasks");
-                });
-
-            modelBuilder.Entity("Coengineer.Portal.Project.DataLayer.Project", b =>
-                {
-                    b.HasOne("Coengineer.Portal.Project.DataLayer.ProjectManager", "ProjectManager")
-                        .WithMany()
-                        .HasForeignKey("ProjectManagerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("Coengineer.Portal.Project.DataLayer.Task", b =>

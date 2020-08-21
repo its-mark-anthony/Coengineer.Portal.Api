@@ -9,19 +9,23 @@ namespace Coengineer.Portal.Models
     {
         public string Name { get; set; }
 
+        public string Description { get; set; }
+
+        public string Code { get; set; }
+
         public ProjectStatus Status { get; set; }
 
-        public Guid CompanyId { get; set; }
+        public Guid? CompanyId { get; set; }
 
         public string CompanyName { get; set; }
 
-        public Guid ProjectManagerId { get; set; }
+        public Guid? ProjectManagerId { get; set; }
 
         public string ProjectManagerName { get; set; }
 
-        public Instant StartDate { get; set; }
+        public Instant? StartDate { get; set; }
 
-        public Instant EndDate { get; set; }
+        public Instant? EndDate { get; set; }
 
         public decimal Hours { get; set; }
 

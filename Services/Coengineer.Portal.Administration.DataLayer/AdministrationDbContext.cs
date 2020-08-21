@@ -31,6 +31,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<Department> Departments { get; set; }
         public DbSet<CompanyDepartment> CompanyDepartments { get; set; }
 
+        public DbSet<ProjectManager> ProjectManagers { get; set; }
+        public DbSet<UserProjectManager> UserProjectManagers { get; set; }
+
         public AdministrationDbContext(DbContextOptions<DbContextBase> options)
             : base(options)
         {
@@ -203,6 +206,19 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasOne(companyPosition => companyPosition.Position)
                 .WithMany(position => position.CompanyPositions)
                 .HasForeignKey(companyPosition => companyPosition.PositionId);
+
+            // Projet Manager <-> User / User Project Manager
+            modelBuilder.Entity<ProjectManager>()
+                .HasOne(projectManager => projectManager.User)
+                .WithOne()
+                .HasForeignKey<ProjectManager>(projectManager => projectManager.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ProjectManager>()
+                .HasMany(projectManager => projectManager.UserProjectManagers)
+                .WithOne()
+                .HasForeignKey(a => a.ProjectManagerId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             base.OnModelCreating(modelBuilder);
         }
