@@ -1,13 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
     public class UserDetailsDto : UserDto
     {
-        public Guid CompanyId { get; set; }
+        public CompanyDto Company { get; set; }
 
-        public Guid DepartmentId { get; set; }
+        public DepartmentDto Department { get; set; }
+
+        public PositionDto Position { get; set; }
+
+        public IEnumerable<RoleDto> Roles { get; set; }
+
+        public IEnumerable<ProjectDto> Projects { get; set; }
     }
 }
