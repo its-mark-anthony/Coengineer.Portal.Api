@@ -133,7 +133,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="roleId">Role id to be assigned to the user</param>
         [HttpPost]
         [Route("{id}/roles/{roleId}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<UserRoleDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserEdit)]
         public async Task<IActionResult> AssignUserRoleAsync(Guid id, Guid roleId)
         {
@@ -148,7 +148,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="roleId">Role id to be removed from user</param>
         [HttpDelete]
         [Route("{id}/roles/{roleId}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<UserRoleDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserEdit)]
         public async Task<IActionResult> DeleteUserRoleAsync(Guid id, Guid roleId)
         {
@@ -165,8 +165,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [Route("{id}/projects")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserRoleDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserRoleDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.UserEdit)]
         public async Task<IActionResult> GetUserProjectsAsync(
             Guid id,
@@ -186,7 +186,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="projectId">Project id to be assigned to the user</param>
         [HttpPost]
         [Route("{id}/projects/{projectId}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserEdit)]
         public async Task<IActionResult> AssignUserProjectAsync(Guid id, Guid projectId)
         {
@@ -201,14 +201,12 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="projectId">Project id to be removed from user</param>
         [HttpDelete]
         [Route("{id}/projects/{projectId}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserEdit)]
         public async Task<IActionResult> DeleteUserProjectAsync(Guid id, Guid projectId)
         {
             var response = await _apiUserService.DeleteUserProjectAsync(id, projectId);
             return ApiResponse(response);
         }
-
-        // TODO(apascual): Add endpoint to get the /users/{id}/roles and apply paging and filtering
     }
 }

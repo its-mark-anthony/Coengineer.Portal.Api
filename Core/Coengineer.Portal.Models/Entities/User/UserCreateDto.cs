@@ -4,8 +4,6 @@ namespace Coengineer.Portal.Models
 {
     public class UserCreateDto
     {
-        public string UserAssignedId { get; set; }
-
         public string FirstName { get; set; }
 
         public string LastName { get; set; }

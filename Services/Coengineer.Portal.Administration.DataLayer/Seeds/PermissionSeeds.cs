@@ -21,12 +21,28 @@ namespace Coengineer.Portal.Administration.DataLayer
             new Permission()
             {
                 Id = Guid.NewGuid(),
+                Code = PermissionCode.UserEdit,
+                Name = PermissionCode.UserEdit.ToString(),
+                Description = "Can edit its own user profile",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.UserManage,
+                Name = PermissionCode.UserManage.ToString(),
+                Description = "Can Manage Users Data and assign roles and permission to user",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
                 Code = PermissionCode.RoleView,
                 Name = PermissionCode.RoleView.ToString(),
                 Description = "Can View Roles",
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
             },
-
             new Permission()
             {
                 Id = Guid.NewGuid(),
