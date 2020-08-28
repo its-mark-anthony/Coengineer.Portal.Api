@@ -494,6 +494,24 @@ namespace Coengineer.Portal.Timeoff.Service
             }
         }
 
+        public async Task<ServiceCollectionResponse<TimeoffReportDto>> GetTimeoffReportsAsync(DbRequest request)
+        {
+            var queryRequest = new GetTimeoffsQuery(_context, request);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+
+            if (queryResult.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                };
+                return ResponseCollectionError<TimeoffReportDto>(error);
+            }
+
+            return ResponseCollection(_mapper.Map<List<TimeoffReportDto>>(queryResult.Result), queryResult.TotalCount);
+        }
+
         private DataLayer.Timeoff PreProcessPayload(DataLayer.Timeoff timeoff)
         {
             timeoff.Status = ApprovalStatus.WaitingForApproval;

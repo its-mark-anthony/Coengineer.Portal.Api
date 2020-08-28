@@ -501,6 +501,32 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
+        public async Task<ServiceCollectionResponse<TimesheetReportDto>> GetTimesheetReportsAsync(DbRequest request)
+        {
+            try
+            {
+                var queryRequest = new GetTimesheetsQuery(request, _context);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = queryResult.ErrorMessage
+                    };
+                    return ResponseCollectionError<TimesheetReportDto>(error);
+                }
+
+                return ResponseCollection(_mapper.Map<List<TimesheetReportDto>>(queryResult.Result), queryResult.TotalCount);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                return ResponseCollectionError<TimesheetReportDto>(error);
+            }
+        }
+
         private async Task<ServiceEntityResponse<TimesheetApprovalHistoryDto>> CreateApprovalHistory(Guid timesheetId, ApprovalStatus status, string comment)
         {
             var history = new TimesheetApprovalHistoryCreateDto()

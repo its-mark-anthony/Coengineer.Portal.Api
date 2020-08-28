@@ -353,5 +353,22 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<TimeoffStatisticsDto>(exception.Message);
             }
         }
+
+        public async Task<ServiceCollectionResponse<TimeoffReportDto>> GetTimeoffReportsAsync(DbRequest request)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(request.ToParameterQueryString($"/{ApiRoute}/reports"));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/reports"));
+
+                return await MapApiCollectionResponseAsync<TimeoffReportDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<TimeoffReportDto>(exception.Message);
+            }
+        }
     }
 }

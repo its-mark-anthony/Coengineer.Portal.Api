@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
@@ -12,5 +13,9 @@ namespace Coengineer.Portal.Models
         public DataOperator Operator { get; set; }
 
         public ColumnDto Column { get; set; }
+
+        public int DisplayOrder { get; set; }
+
+        public IEnumerable<KeyValuePair<string, string>>  OptionItems { get; set; }
     }
 }

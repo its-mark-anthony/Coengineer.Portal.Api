@@ -13,5 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DataOperator Operator { get; set; }
 
         public virtual Column Column { get; set; }
+
+        public int DisplayOrder { get; set; }
     }
 }

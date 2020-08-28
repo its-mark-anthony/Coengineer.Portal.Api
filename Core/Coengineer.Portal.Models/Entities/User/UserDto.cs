@@ -13,9 +13,9 @@ namespace Coengineer.Portal.Models
 
         public string Email { get; set; }
 
-        public string FullName => $"{ FirstName } { LastName }";
-
         public string MobilePhone { get; set; }
+
+        public string FullName => $"{ FirstName } { LastName }";
 
         public string TimeZone { get; set; }
 

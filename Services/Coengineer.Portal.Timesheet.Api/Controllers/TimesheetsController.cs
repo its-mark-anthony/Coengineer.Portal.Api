@@ -121,5 +121,17 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             var response = await _timesheetService.GetApprovalStatisticsAsync(approverId, request, pathSummaryList);
             return Ok(response);
         }
+
+        [HttpGet]
+        [Route("reports")]
+        public async Task<IActionResult> GetTimesheetReportsAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var request = new DbRequest(query, page, pageSize);
+            var response = await _timesheetService.GetTimesheetReportsAsync(request);
+            return Ok(response);
+        }
     }
 }

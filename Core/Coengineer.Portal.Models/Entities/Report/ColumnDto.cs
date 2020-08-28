@@ -7,6 +7,8 @@ namespace Coengineer.Portal.Models
     {
         public Guid ModuleId { get; set; }
 
+        public string Field { get; set; }
+
         public string Name { get; set; }
 
         public DataType Type { get; set; }
