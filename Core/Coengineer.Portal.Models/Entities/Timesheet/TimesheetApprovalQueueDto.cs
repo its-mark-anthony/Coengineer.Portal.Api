@@ -5,8 +5,6 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetApprovalQueueDto : TimesheetDto
     {
-        public Guid UserId { get; set; }
-
         public string UserFullName { get; set; }
 
         public decimal TimeoffDuration { get; set; }

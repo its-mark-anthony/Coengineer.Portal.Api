@@ -25,5 +25,7 @@ namespace Coengineer.Portal.Timeoff.Service
         Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueAsync(DbRequest request, ApprovalPathSummaryListDto payload);
 
         Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(Guid approverId, DbRequest request, ApprovalPathSummaryListDto pathSummaryList);
+
+        Task<ServiceCollectionResponse<TimeoffReportDto>> GetTimeoffReportsAsync(DbRequest request);
     }
 }

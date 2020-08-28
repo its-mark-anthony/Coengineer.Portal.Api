@@ -152,10 +152,10 @@ namespace Coengineer.Portal.Shared
         {
             if (timeIn == null || timeOut == null) return 0m;
 
-            var timeDiff = timeIn - timeOut;
-            var hours = (decimal)timeDiff.Hours;
-            var minutes = (decimal)timeDiff.Minutes;
-            var seconds = (decimal)timeDiff.Seconds;
+            var timeDiff = timeOut - timeIn;
+            var hours = Math.Abs((decimal)timeDiff.Hours);
+            var minutes = Math.Abs((decimal)timeDiff.Minutes);
+            var seconds = Math.Abs((decimal)timeDiff.Seconds);
 
             var duration = Math.Max((hours + (minutes / ApiConstants.MinutesPerHour) + (seconds / ApiConstants.SecondsPerHour)), 0);
             if (timeOut < timeIn)

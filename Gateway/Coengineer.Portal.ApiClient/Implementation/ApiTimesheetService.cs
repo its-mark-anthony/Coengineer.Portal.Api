@@ -83,11 +83,11 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(DbRequest request, ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString("/timesheets"));
+                var apiResponse = await ApiHttpClient(requester).GetAsync(request.ToParameterQueryString("/timesheets"));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
 
@@ -507,6 +507,23 @@ namespace Coengineer.Portal.ApiClient
             {
                 _logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<TimesheetStatisticsDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<TimesheetReportDto>> GetTimesheetReportsAsync(DbRequest request)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(request.ToParameterQueryString($"/{ApiRoute}/reports"));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/reports"));
+
+                return await MapApiCollectionResponseAsync<TimesheetReportDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<TimesheetReportDto>(exception.Message);
             }
         }
 

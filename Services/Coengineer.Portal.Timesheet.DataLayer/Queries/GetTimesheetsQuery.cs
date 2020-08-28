@@ -42,7 +42,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                             {
                                 daily.TimesheetEntries = daily.TimesheetEntries
                                     .AsQueryable()
-                                    .ToOrderedHashset(entry => entry.TimeIn).ToHashSet();
+                                    .ToOrderedHashset(entry => entry.TimeIn);
                                 return daily;
                             })
                             .AsQueryable()

@@ -49,7 +49,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            int pageSize = ApiConstants.MaximumPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
             var response = await _apiReportService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
@@ -112,6 +112,70 @@ namespace Coengineer.Portal.Api.Controllers
         {
             var response = await _apiReportService.DeleteEntityAsync(id, ApiRequester.Admin);
             return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Generate timesheet report base from report id and provided query information
+        /// </summary>
+        /// <param name="id">Report Id to generate</param>
+        /// <param name="payload">Timesheet Report Payload for filtering</param>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        [HttpPost]
+        [Route("{id}/timesheets/generate")]
+        [AuthorizePermission(PermissionCode.ReportManage)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetReportDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GenerateTimesheetReportAsync(
+            Guid id,
+            [FromBody] TimesheetReportDto payload,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.MaximumPageSize)
+        {
+            var paging = new Paging(page, pageSize);
+            var response = await _apiReportService.GenerateTimesheetReport(id, payload, paging);
+            return Ok(response);
+        }
+
+        /// <summary>
+        /// Generate timeoff report base from report id and provided query information
+        /// </summary>
+        /// <param name="id">Report Id to generate</param>
+        /// <param name="payload">Timeoff Report Payload for filtering</param>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        [HttpPost]
+        [Route("{id}/timeoffs/generate")]
+        [AuthorizePermission(PermissionCode.ReportManage)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffReportDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GenerateTimeoffReportAsync(
+            Guid id,
+            [FromBody] TimeoffReportDto payload,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.MaximumPageSize)
+        {
+            var paging = new Paging(page, pageSize);
+            var response = await _apiReportService.GenerateTimeoffReport(id, payload, paging);
+            return Ok(response);
+        }
+
+        /// <summary>
+        /// Generate and export report by id and provided query information
+        /// </summary>
+        /// <param name="id">Report Id to generate</param>
+        /// <param name="query">Filter query</param>
+        /// <param name="page">Page Number</param>
+        /// <param name="pageSize">Data count per page</param>
+        [HttpGet]
+        [Route("{id}/export")]
+        public async Task<IActionResult> ExportAsync(
+            Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var request = new DbRequest(query, page, pageSize);
+
+            return Ok();
         }
     }
 }

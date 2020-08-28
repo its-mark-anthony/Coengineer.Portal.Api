@@ -11,7 +11,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(string date);
 
-        Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(DbRequest request);
+        Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(DbRequest request, ApiRequester requester = ApiRequester.Secured);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload);
 
@@ -30,5 +30,7 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceEntityResponse<TimesheetDetailsDto>> RejectTimesheetAsync(Guid id, TimesheetStatusUpdateDto rejectInfo);
 
         Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(string query);
+
+        Task<ServiceCollectionResponse<TimesheetReportDto>> GetTimesheetReportsAsync(DbRequest request);
     }
 }
