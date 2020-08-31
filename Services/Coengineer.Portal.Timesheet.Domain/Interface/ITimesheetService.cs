@@ -31,5 +31,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueAsync(DbRequest request, ApprovalPathSummaryListDto payload);
 
         Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(Guid approverId, DbRequest request, ApprovalPathSummaryListDto pathSummaryList);
+
+        Task<ServiceCollectionResponse<TimesheetReportDto>> GetTimesheetReportsAsync(DbRequest request);
     }
 }

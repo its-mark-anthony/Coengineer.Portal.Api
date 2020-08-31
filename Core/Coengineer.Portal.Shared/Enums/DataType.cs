@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Shared
     {
         String = 0,
         Numeric = 1,
-        Guid = 3,
+        Guid = 2,
         DateTime = 4
     }
 }
