@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Coengineer.Portal.Models;
 
@@ -23,7 +24,7 @@ namespace Coengineer.Portal.Core
 
             foreach (var entityColumn in entityColumns)
             {
-                var reportColumn = report.ReportColumns.FirstOrDefault(reportColumn => reportColumn.Column.Field.Equals(entityColumn.Name));
+                var reportColumn = report.ReportColumns.FirstOrDefault(reportColumn => reportColumn.Column.Field.Equals(entityColumn.Name, StringComparison.OrdinalIgnoreCase));
                 if (reportColumn == null) {
                     entityColumn.SetValue(reportEntity, null);
                 }

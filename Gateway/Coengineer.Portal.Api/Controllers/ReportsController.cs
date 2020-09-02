@@ -115,46 +115,24 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Generate timesheet report base from report id and provided query information
+        /// Generate report by id and provided query information
         /// </summary>
         /// <param name="id">Report Id to generate</param>
-        /// <param name="payload">Timesheet Report Payload for filtering</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        /// <param name="payload">Report payload for filtering</param>
+        /// <param name="page">Page Number</param>
+        /// <param name="pageSize">Data count per page</param>
         [HttpPost]
-        [Route("{id}/timesheets/generate")]
+        [Route("{id}/generate")]
         [AuthorizePermission(PermissionCode.ReportManage)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetReportDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GenerateTimesheetReportAsync(
+        [ProducesResponseType(typeof(ServiceEntityResponse<GenerateReportResponseDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GenerateReportAsync(
             Guid id,
-            [FromBody] TimesheetReportDto payload,
+            [FromBody] GenerateReportRequestDto payload,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.MaximumPageSize)
         {
             var paging = new Paging(page, pageSize);
-            var response = await _apiReportService.GenerateTimesheetReport(id, payload, paging);
-            return Ok(response);
-        }
-
-        /// <summary>
-        /// Generate timeoff report base from report id and provided query information
-        /// </summary>
-        /// <param name="id">Report Id to generate</param>
-        /// <param name="payload">Timeoff Report Payload for filtering</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpPost]
-        [Route("{id}/timeoffs/generate")]
-        [AuthorizePermission(PermissionCode.ReportManage)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffReportDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GenerateTimeoffReportAsync(
-            Guid id,
-            [FromBody] TimeoffReportDto payload,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.MaximumPageSize)
-        {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiReportService.GenerateTimeoffReport(id, payload, paging);
+            var response = await _apiReportService.GenerateAsync(id, payload, paging);
             return Ok(response);
         }
 
@@ -162,19 +140,17 @@ namespace Coengineer.Portal.Api.Controllers
         /// Generate and export report by id and provided query information
         /// </summary>
         /// <param name="id">Report Id to generate</param>
-        /// <param name="query">Filter query</param>
-        /// <param name="page">Page Number</param>
-        /// <param name="pageSize">Data count per page</param>
-        [HttpGet]
+        /// <param name="payload">Report payload for filtering and exporting information</param>
+        [HttpPost]
         [Route("{id}/export")]
-        public async Task<IActionResult> ExportAsync(
+        [AuthorizePermission(PermissionCode.ReportManage)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ExportReportResponseDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> ExportReportAsync(
             Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ExportReportRequestDto payload)
         {
-            var request = new DbRequest(query, page, pageSize);
-
+            // TODO: Work Still on Progress
+            var response = await _apiReportService.ExportAsync(id, payload);
             return Ok();
         }
     }

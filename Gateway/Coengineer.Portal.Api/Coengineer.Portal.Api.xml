@@ -215,30 +215,21 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GenerateTimesheetReportAsync(System.Guid,Coengineer.Portal.Models.TimesheetReportDto,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GenerateReportAsync(System.Guid,Coengineer.Portal.Models.GenerateReportRequestDto,System.Int32,System.Int32)">
             <summary>
-            Generate timesheet report base from report id and provided query information
+            Generate report by id and provided query information
             </summary>
             <param name="id">Report Id to generate</param>
-            <param name="payload">Timesheet Report Payload for filtering</param>
-            <param name="page">Page to display. Defaults to first page if not provided.</param>
-            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="payload">Report payload for filtering</param>
+            <param name="page">Page Number</param>
+            <param name="pageSize">Data count per page</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GenerateTimeoffReportAsync(System.Guid,Coengineer.Portal.Models.TimeoffReportDto,System.Int32,System.Int32)">
-            <summary>
-            Generate timeoff report base from report id and provided query information
-            </summary>
-            <param name="id">Report Id to generate</param>
-            <param name="payload">Timeoff Report Payload for filtering</param>
-            <param name="page">Page to display. Defaults to first page if not provided.</param>
-            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.ExportAsync(System.Guid,System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.ExportReportAsync(System.Guid,Coengineer.Portal.Models.ReportExportDto,System.Int32,System.Int32)">
             <summary>
             Generate and export report by id and provided query information
             </summary>
             <param name="id">Report Id to generate</param>
-            <param name="query">Filter query</param>
+            <param name="payload">Report payload for filtering and exporting information</param>
             <param name="page">Page Number</param>
             <param name="pageSize">Data count per page</param>
         </member>

@@ -12,7 +12,8 @@ namespace Coengineer.Portal.ApiClient
         ReportCreateDto, 
         ReportUpdateDto>
     {
-        Task<ServiceCollectionResponse<TimesheetReportDto>> GenerateTimesheetReport(Guid id, TimesheetReportDto payload, Paging paging);
-        Task<ServiceCollectionResponse<TimeoffReportDto>> GenerateTimeoffReport(Guid id, TimeoffReportDto payload, Paging paging);
+        Task<ServiceEntityResponse<GenerateReportResponseDto>> GenerateAsync(Guid id, GenerateReportRequestDto payload, Paging paging);
+
+        Task<ServiceEntityResponse<ExportReportResponseDto>> ExportAsync(Guid id, ExportReportRequestDto payload);
     }
 }

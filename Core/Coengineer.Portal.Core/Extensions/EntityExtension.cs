@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Core
 
             foreach (var property in entity.GetType().GetProperties())
             {
-                var postFilterProperties = new string[] { "TotalHours", "DurationInHours" };       // TODO: Make this dynamic, ignore post filtering properties
+                var postFilterProperties = new string[] { "totalHours", "durationInHours" };       // TODO: Make this dynamic, ignore post filtering properties
                 if (postFilterProperties.Contains(property.Name))
                     continue;
 
