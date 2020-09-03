@@ -5,9 +5,13 @@ namespace Coengineer.Portal.Shared
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum DataType
     {
-        String = 0,
-        Numeric = 1,
-        Guid = 2,
-        DateTime = 4
+        None = 0,
+        String = 1,
+        Numeric = 2,
+        Date = 3,
+        DateRange = 4,
+        Time = 5,
+        TimeRange = 6,
+        Guid = 8
     }
 }

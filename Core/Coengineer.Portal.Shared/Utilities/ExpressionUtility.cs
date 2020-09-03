@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Shared
         {
             var groupKeyProperties = typeof(TEntity).GetProperties()
                 .Where(prop => prop.GetCustomAttribute(typeof(ReportGroupKeyAttribute), false) != null
-                        && columnFieldNames.Any(displayProperty => displayProperty.Equals(prop.Name)))
+                        && columnFieldNames.Any(displayProperty => displayProperty.Equals(prop.Name, StringComparison.OrdinalIgnoreCase)))
                 .ToArray();
             if (Equals(groupKeyProperties, null) || !groupKeyProperties.Any()) return null;
 

@@ -125,11 +125,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithMany()
                 .HasForeignKey(reportTemplateColumn => reportTemplateColumn.ColumnId);
 
-            modelBuilder.Entity<Column>()
-                .HasOne(column => column.Module)
-                .WithMany()
-                .HasForeignKey(column => column.ModuleId);
-
             modelBuilder.Entity<UserModuleApprovalPath>()
                 .HasOne(userModuleApprovalPath => userModuleApprovalPath.Module)
                 .WithMany()

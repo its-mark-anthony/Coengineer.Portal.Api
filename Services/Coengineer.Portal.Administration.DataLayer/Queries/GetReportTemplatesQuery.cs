@@ -24,8 +24,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             return query.Include(report => report.Module)
                 .Include(report => report.ReportTemplateColumns)
-                    .ThenInclude(reportTemplateColumn => reportTemplateColumn.Column)
-                        .ThenInclude(column => column.Module);
+                    .ThenInclude(reportTemplateColumn => reportTemplateColumn.Column);
         }
     }
 }
