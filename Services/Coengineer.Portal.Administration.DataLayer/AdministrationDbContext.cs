@@ -212,7 +212,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             modelBuilder.Entity<ProjectManager>()
                 .HasMany(projectManager => projectManager.UserProjectManagers)
                 .WithOne()
-                .HasForeignKey(a => a.ProjectManagerId)
+                .HasForeignKey(userProjectManager => userProjectManager.ProjectManagerId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             base.OnModelCreating(modelBuilder);

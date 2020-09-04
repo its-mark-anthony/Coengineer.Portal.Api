@@ -24,7 +24,9 @@ namespace Coengineer.Portal.Core
 
             foreach (var entityColumn in entityColumns)
             {
-                var reportColumn = report.ReportColumns.FirstOrDefault(reportColumn => reportColumn.Column.Field.Equals(entityColumn.Name, StringComparison.OrdinalIgnoreCase));
+                var reportColumn = report.ReportColumns
+                    .FirstOrDefault(reportColumn =>
+                        reportColumn.Column.Field.Equals(entityColumn.Name, StringComparison.OrdinalIgnoreCase));
                 if (reportColumn == null) {
                     entityColumn.SetValue(reportEntity, null);
                 }

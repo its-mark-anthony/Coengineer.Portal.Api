@@ -80,6 +80,8 @@
         public const string DefaultDateFormat = "yyyy-MM-dd";
 
         public const string DefaultTimeFormat = "HH:mm:ss";
+
+        public const string DefaultDocumentDateTimeFormat = "yyyyMMdd_HHmmss";
         #endregion
 
         #region Date and Time Related
@@ -124,10 +126,23 @@
         public const string DocumentTitle = "Coengineer Portal API 1.0";
 
         public const string DocumentDescription = "Documentation for Coengineer Portal API.";
+
+        public const string DocumentAuthor = "Coengineer";
         #endregion
 
         #region Message
         public const string ErrorMessageSeparator = ";";
+
+        public const string NoDataToDisplay = "No data to display";
+        #endregion
+
+        #region Delimeters
+        public const string DelimeterComma = ",";
+        #endregion
+
+        #region Excel Related
+        public const string CsvProperFormat = "\"{0}\"";
+        public const string InitialRowAddress = "A1";
         #endregion
     }
 }

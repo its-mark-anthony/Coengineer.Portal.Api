@@ -117,7 +117,7 @@ namespace Coengineer.Portal.Core.UnitTest.Extensions
             // Arrange
             var index = 10;
             var data = GetTestList();
-            var orders = new OrderByCollection<ProjectTaskDto>(SortOrder.Descending, a => a.Name);
+            var orders = new OrderByCollection<ProjectTaskDto>(SortOrder.Descending, task => task.Name);
 
             // Act
             var orderedData = data.IncludeOrderByCollection(orders);
@@ -138,7 +138,7 @@ namespace Coengineer.Portal.Core.UnitTest.Extensions
             var data = GetTestList();
 
             // Act
-            var orderedData = data.ToOrderedHashset(a => a.Name);
+            var orderedData = data.ToOrderedHashset(task => task.Name);
 
             // Assert
             foreach (var oData in orderedData)

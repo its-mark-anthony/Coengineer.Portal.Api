@@ -4,6 +4,6 @@ namespace Coengineer.Portal.Models
 {
     public class GenerateReportResponseDto
     {
-        public IEnumerable<dynamic> Data { get; set; }
+        public IEnumerable<dynamic> Entities { get; set; }
     }
 }
