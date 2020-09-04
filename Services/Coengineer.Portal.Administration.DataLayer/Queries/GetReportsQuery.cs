@@ -21,13 +21,25 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<Report>> PerformQueryAsync()
         {
             var query = await FilterEntitiesAsync(_context, _request);
+            TotalCount = query.Count();
 
-            return query
-                .Include(report => report.User)
+            query = query.Include(report => report.User)
                 .Include(report => report.ReportTemplate)
                 .Include(report => report.Module)
                 .Include(report => report.ReportColumns)
                     .ThenInclude(reportColumn => reportColumn.Column);
+
+            query = query.AsEnumerable()
+                .Select(report =>
+                {
+                    report.ReportColumns = report.ReportColumns
+                        .AsQueryable()
+                        .ToOrderedHashset(reportColumn => reportColumn.DisplayOrder);
+                    return report;
+                })
+                .AsQueryable();
+
+            return query;
         }
     }
 }

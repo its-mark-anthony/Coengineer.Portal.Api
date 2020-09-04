@@ -54,12 +54,22 @@ namespace Coengineer.Portal.ApiClient
                 case ModuleCode.Timesheet:
                     var timesheetPayload = ConvertToEntity<TimesheetReportDto>(payload.Data);
                     ServiceCollectionResponse<TimesheetReportDto> timesheetReportResponse = await GenerateTimesheetReport(report, timesheetPayload, paging);
-                    return new ServiceEntityResponse<GenerateReportResponseDto>(new GenerateReportResponseDto() { Entities = timesheetReportResponse.Data });
+                    return new ServiceEntityResponse<GenerateReportResponseDto>(
+                        new GenerateReportResponseDto()
+                        {
+                            Entities = timesheetReportResponse.Data,
+                            TotalCount = timesheetReportResponse.TotalCount
+                        });
 
                 case ModuleCode.Timeoff:
                     var timeoffPayload = ConvertToEntity<TimeoffReportDto>(payload.Data);
                     ServiceCollectionResponse<TimeoffReportDto> timeoffReportResponse = await GenerateTimeoffReport(report, timeoffPayload, paging);
-                    return new ServiceEntityResponse<GenerateReportResponseDto>(new GenerateReportResponseDto() { Entities = timeoffReportResponse.Data });
+                    return new ServiceEntityResponse<GenerateReportResponseDto>(
+                        new GenerateReportResponseDto()
+                        {
+                            Entities = timeoffReportResponse.Data,
+                            TotalCount = timeoffReportResponse.TotalCount
+                        });
             }
 
             return new ServiceEntityResponse<GenerateReportResponseDto>();
