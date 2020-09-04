@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Net;
+using System.Net.Http;
+using System.Reflection.Metadata;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core;
@@ -133,7 +135,7 @@ namespace Coengineer.Portal.Api.Controllers
         {
             var paging = new Paging(page, pageSize);
             var response = await _apiReportService.GenerateAsync(id, payload, paging);
-            return Ok(response);
+            return ApiResponse(response);
         }
 
         /// <summary>
@@ -149,9 +151,8 @@ namespace Coengineer.Portal.Api.Controllers
             Guid id,
             [FromBody] ExportReportRequestDto payload)
         {
-            // TODO: Work Still on Progress
             var response = await _apiReportService.ExportAsync(id, payload);
-            return Ok();
+            return ApiResponse(response);
         }
     }
 }

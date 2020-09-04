@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data;
 using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
@@ -8,6 +9,7 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
+using NodaTime;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -36,7 +38,10 @@ namespace Coengineer.Portal.ApiClient
             _apiTimeoffService = apiTimeoffService;
         }
 
-        public async Task<ServiceEntityResponse<GenerateReportResponseDto>> GenerateAsync(Guid id, GenerateReportRequestDto payload, Paging paging)
+        public async Task<ServiceEntityResponse<GenerateReportResponseDto>> GenerateAsync(
+            Guid id,
+            GenerateReportRequestDto payload,
+            Paging paging)
         {
             // Get Report via Report ID
             var getReportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
@@ -49,44 +54,66 @@ namespace Coengineer.Portal.ApiClient
                 case ModuleCode.Timesheet:
                     var timesheetPayload = ConvertToEntity<TimesheetReportDto>(payload.Data);
                     ServiceCollectionResponse<TimesheetReportDto> timesheetReportResponse = await GenerateTimesheetReport(report, timesheetPayload, paging);
-                    return new ServiceEntityResponse<GenerateReportResponseDto>(new GenerateReportResponseDto() { Data = timesheetReportResponse.Data });
+                    return new ServiceEntityResponse<GenerateReportResponseDto>(new GenerateReportResponseDto() { Entities = timesheetReportResponse.Data });
 
                 case ModuleCode.Timeoff:
                     var timeoffPayload = ConvertToEntity<TimeoffReportDto>(payload.Data);
                     ServiceCollectionResponse<TimeoffReportDto> timeoffReportResponse = await GenerateTimeoffReport(report, timeoffPayload, paging);
-                    return new ServiceEntityResponse<GenerateReportResponseDto>(new GenerateReportResponseDto() { Data = timeoffReportResponse.Data });
+                    return new ServiceEntityResponse<GenerateReportResponseDto>(new GenerateReportResponseDto() { Entities = timeoffReportResponse.Data });
             }
 
             return new ServiceEntityResponse<GenerateReportResponseDto>();
         }
 
-        // TODO: Work Still in Progress
         public async Task<ServiceEntityResponse<ExportReportResponseDto>> ExportAsync(Guid id, ExportReportRequestDto payload)
         {
+            if (payload.FileType == FileType.None)
+                new ServiceEntityResponse<ExportReportResponseDto>(new ExportReportResponseDto());
+
             // Get Report via Report ID
             var getReportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
             if (!getReportResponse.IsSuccessStatusCode)
                 throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
 
+            DataTable reportTable = null;
             var report = MapApiEntityResponseAsync<ReportDetailsDto>(getReportResponse.Content).Result.Data;
             switch (report.Module.Code)
             {
                 case ModuleCode.Timesheet:
+                    var timesheetPayload = ConvertToEntity<TimesheetReportDto>(payload.Data);
+                    ServiceCollectionResponse<TimesheetReportDto> timesheetReportResponse = await GenerateTimesheetReport(
+                        report,
+                        timesheetPayload,
+                        new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumPageSize));
+                    reportTable = timesheetReportResponse.Data.ConvertReportToDataTable(report);
                     break;
 
                 case ModuleCode.Timeoff:
+                    var timeoffPayload = ConvertToEntity<TimeoffReportDto>(payload.Data);
+                    ServiceCollectionResponse<TimesheetReportDto> timeoffReportResponse = await GenerateTimeoffReport(
+                        report,
+                        timeoffPayload,
+                        new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumPageSize));
+                    reportTable = timeoffReportResponse.Data.ConvertReportToDataTable(report);
                     break;
             }
 
+            var fileBytes = ReportUtility.Export(payload.FileType, reportTable);
             var exportFileDto = new ExportReportResponseDto() {
                 FileType = payload.FileType,
-                FileName = $"{ "" }"
+                FileName = @$"{ report.Name.ToPascalCase() }_{
+                    Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+                    .InUtc().LocalDateTime.ToString(ApiConstants.DefaultDocumentDateTimeFormat, null) }",
+                FileBytes = Convert.ToBase64String(fileBytes)
             };
 
-            throw new NotImplementedException();
+            return new ServiceEntityResponse<ExportReportResponseDto>(exportFileDto);
         }
 
-        private async Task<ServiceCollectionResponse<TimesheetReportDto>> GenerateTimesheetReport(ReportDetailsDto report, TimesheetReportDto payload, Paging paging)
+        private async Task<ServiceCollectionResponse<TimesheetReportDto>> GenerateTimesheetReport(
+            ReportDetailsDto report,
+            TimesheetReportDto payload,
+            Paging paging)
         {
             try
             {
@@ -128,7 +155,8 @@ namespace Coengineer.Portal.ApiClient
                 var isGroupped = report.ReportColumns.Any(reportColumn => aggregateOperators.Contains(reportColumn.Operator));
                 if (isGroupped)
                 {
-                    var groupExpression = ExpressionUtility.BuildGroupByExpression<TimesheetReportDto>(report.ReportColumns.Select(reportColumn => reportColumn.Column.Field));
+                    var groupExpression = ExpressionUtility
+                        .BuildGroupByExpression<TimesheetReportDto>(report.ReportColumns.Select(reportColumn => reportColumn.Column.Field));
                     timesheetReports = timesheetReports
                         .GroupBy(groupExpression)
                         .Select(timesheetReport => (new ReportBuilder<TimesheetReportDto>(timesheetReport)).BuildReportEntity(report));
@@ -156,7 +184,10 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        private async Task<ServiceCollectionResponse<TimeoffReportDto>> GenerateTimeoffReport(ReportDetailsDto report, TimeoffReportDto payload, Paging paging)
+        private async Task<ServiceCollectionResponse<TimeoffReportDto>> GenerateTimeoffReport(
+            ReportDetailsDto report,
+            TimeoffReportDto payload,
+            Paging paging)
         {
             try
             {
@@ -197,7 +228,8 @@ namespace Coengineer.Portal.ApiClient
                 var isGroupped = report.ReportColumns.Any(reportColumn => aggregateOperators.Contains(reportColumn.Operator));
                 if (isGroupped)
                 {
-                    var groupExpression = ExpressionUtility.BuildGroupByExpression<TimeoffReportDto>(report.ReportColumns.Select(a => a.Column.Field));
+                    var groupExpression = ExpressionUtility
+                        .BuildGroupByExpression<TimeoffReportDto>(report.ReportColumns.Select(reportColumn => reportColumn.Column.Field));
                     timeoffReports = timeoffReports
                         .GroupBy(groupExpression)
                         .Select(timeoffReport => (new ReportBuilder<TimeoffReportDto>(timeoffReport)).BuildReportEntity(report));

@@ -224,14 +224,12 @@
             <param name="page">Page Number</param>
             <param name="pageSize">Data count per page</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.ExportReportAsync(System.Guid,Coengineer.Portal.Models.ReportExportDto,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.ExportReportAsync(System.Guid,Coengineer.Portal.Models.ExportReportRequestDto)">
             <summary>
             Generate and export report by id and provided query information
             </summary>
             <param name="id">Report Id to generate</param>
             <param name="payload">Report payload for filtering and exporting information</param>
-            <param name="page">Page Number</param>
-            <param name="pageSize">Data count per page</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ReportTemplatesController">
             <summary>

@@ -8,6 +8,6 @@ namespace Coengineer.Portal.Models
 
         public FileType FileType { get; set; }
 
-        public byte[] Content { get; set; }
+        public string FileBytes { get; set; }
     }
 }
