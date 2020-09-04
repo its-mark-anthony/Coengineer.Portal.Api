@@ -1,12 +1,15 @@
 ﻿using System;
+using System.Data;
 using System.Linq;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
+using NodaTime;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -35,15 +38,85 @@ namespace Coengineer.Portal.ApiClient
             _apiTimeoffService = apiTimeoffService;
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetReportDto>> GenerateTimesheetReport(Guid id, TimesheetReportDto payload, Paging paging)
+        public async Task<ServiceEntityResponse<GenerateReportResponseDto>> GenerateAsync(
+            Guid id,
+            GenerateReportRequestDto payload,
+            Paging paging)
+        {
+            // Get Report via Report ID
+            var getReportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
+            if (!getReportResponse.IsSuccessStatusCode)
+                throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
+
+            var report = MapApiEntityResponseAsync<ReportDetailsDto>(getReportResponse.Content).Result.Data;
+            switch (report.Module.Code)
+            {
+                case ModuleCode.Timesheet:
+                    var timesheetPayload = ConvertToEntity<TimesheetReportDto>(payload.Data);
+                    ServiceCollectionResponse<TimesheetReportDto> timesheetReportResponse = await GenerateTimesheetReport(report, timesheetPayload, paging);
+                    return new ServiceEntityResponse<GenerateReportResponseDto>(new GenerateReportResponseDto() { Entities = timesheetReportResponse.Data });
+
+                case ModuleCode.Timeoff:
+                    var timeoffPayload = ConvertToEntity<TimeoffReportDto>(payload.Data);
+                    ServiceCollectionResponse<TimeoffReportDto> timeoffReportResponse = await GenerateTimeoffReport(report, timeoffPayload, paging);
+                    return new ServiceEntityResponse<GenerateReportResponseDto>(new GenerateReportResponseDto() { Entities = timeoffReportResponse.Data });
+            }
+
+            return new ServiceEntityResponse<GenerateReportResponseDto>();
+        }
+
+        public async Task<ServiceEntityResponse<ExportReportResponseDto>> ExportAsync(Guid id, ExportReportRequestDto payload)
+        {
+            if (payload.FileType == FileType.None)
+                new ServiceEntityResponse<ExportReportResponseDto>(new ExportReportResponseDto());
+
+            // Get Report via Report ID
+            var getReportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
+            if (!getReportResponse.IsSuccessStatusCode)
+                throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
+
+            DataTable reportTable = null;
+            var report = MapApiEntityResponseAsync<ReportDetailsDto>(getReportResponse.Content).Result.Data;
+            switch (report.Module.Code)
+            {
+                case ModuleCode.Timesheet:
+                    var timesheetPayload = ConvertToEntity<TimesheetReportDto>(payload.Data);
+                    ServiceCollectionResponse<TimesheetReportDto> timesheetReportResponse = await GenerateTimesheetReport(
+                        report,
+                        timesheetPayload,
+                        new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumPageSize));
+                    reportTable = timesheetReportResponse.Data.ConvertReportToDataTable(report);
+                    break;
+
+                case ModuleCode.Timeoff:
+                    var timeoffPayload = ConvertToEntity<TimeoffReportDto>(payload.Data);
+                    ServiceCollectionResponse<TimesheetReportDto> timeoffReportResponse = await GenerateTimeoffReport(
+                        report,
+                        timeoffPayload,
+                        new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumPageSize));
+                    reportTable = timeoffReportResponse.Data.ConvertReportToDataTable(report);
+                    break;
+            }
+
+            var fileBytes = ReportUtility.Export(payload.FileType, reportTable);
+            var exportFileDto = new ExportReportResponseDto() {
+                FileType = payload.FileType,
+                FileName = @$"{ report.Name.ToPascalCase() }_{
+                    Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+                    .InUtc().LocalDateTime.ToString(ApiConstants.DefaultDocumentDateTimeFormat, null) }",
+                FileBytes = Convert.ToBase64String(fileBytes)
+            };
+
+            return new ServiceEntityResponse<ExportReportResponseDto>(exportFileDto);
+        }
+
+        private async Task<ServiceCollectionResponse<TimesheetReportDto>> GenerateTimesheetReport(
+            ReportDetailsDto report,
+            TimesheetReportDto payload,
+            Paging paging)
         {
             try
             {
-                // Get Report via Report ID
-                var getReportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
-                if (!getReportResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
-
                 // Get Timesheets via Request Query
                 var request = payload.CreateReportDbRequest();
                 var getTimesheetReportsResponse = await _apiTimesheetService.GetTimesheetReportsAsync(request);
@@ -60,7 +133,6 @@ namespace Coengineer.Portal.ApiClient
                     ApiRequester.Admin);
 
                 //  Retrieve Data
-                var report = MapApiEntityResponseAsync<ReportDetailsDto>(getReportResponse.Content).Result.Data;
                 var timesheetReports = getTimesheetReportsResponse.Data.AsQueryable();
                 var users = userReponse.Data;
 
@@ -83,7 +155,8 @@ namespace Coengineer.Portal.ApiClient
                 var isGroupped = report.ReportColumns.Any(reportColumn => aggregateOperators.Contains(reportColumn.Operator));
                 if (isGroupped)
                 {
-                    var groupExpression = ExpressionUtility.BuildGroupByExpression<TimesheetReportDto>(report.ReportColumns.Select(reportColumn => reportColumn.Column.Field));
+                    var groupExpression = ExpressionUtility
+                        .BuildGroupByExpression<TimesheetReportDto>(report.ReportColumns.Select(reportColumn => reportColumn.Column.Field));
                     timesheetReports = timesheetReports
                         .GroupBy(groupExpression)
                         .Select(timesheetReport => (new ReportBuilder<TimesheetReportDto>(timesheetReport)).BuildReportEntity(report));
@@ -111,71 +184,88 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffReportDto>> GenerateTimeoffReport(Guid id, TimeoffReportDto payload, Paging paging)
+        private async Task<ServiceCollectionResponse<TimeoffReportDto>> GenerateTimeoffReport(
+            ReportDetailsDto report,
+            TimeoffReportDto payload,
+            Paging paging)
         {
-            // Get Report via Report ID
-            var getReportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
-            if (!getReportResponse.IsSuccessStatusCode)
-                throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
-
-            // Get Timeoffs via Request Query
-            var request = payload.CreateReportDbRequest();
-            var getTimeoffReportsResponse = await _apiTimeoffService.GetTimeoffReportsAsync(request);
-            if (!getTimeoffReportsResponse.IsSuccessful)
-                throw new Exception(Resource.GetString(CoreResource.RetrieveAllErrorModule, "timeoffs/reports"));
-
-            // Get Users via Timeoff User Ids
-            var usersBuilder = new ExpressionQueryBuilder()
-                .AddOperator(ExpressionConstants.OrOperator);
-            foreach (var timeoff in getTimeoffReportsResponse.Data)
-                usersBuilder.SetProperty(nameof(UserDto.Id), timeoff.UserId);
-            var userReponse = await _apiUsersService.GetEntitiesAsync(
-                new DbRequest(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
-                ApiRequester.Admin);
-
-            //  Retrieve Data
-            var report = MapApiEntityResponseAsync<ReportDetailsDto>(getReportResponse.Content).Result.Data;
-            var timeoffReports = getTimeoffReportsResponse.Data.AsQueryable();
-            var users = userReponse.Data;
-
-            // Combine User and Timeoff
-            foreach (var timeoffReport in timeoffReports)
+            try
             {
-                var user = users.FirstOrDefault(user => user.Id.Equals(timeoffReport.UserId));
-                if (user != null)
+                // Get Timeoffs via Request Query
+                var request = payload.CreateReportDbRequest();
+                var getTimeoffReportsResponse = await _apiTimeoffService.GetTimeoffReportsAsync(request);
+                if (!getTimeoffReportsResponse.IsSuccessful)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllErrorModule, "timeoffs/reports"));
+
+                // Get Users via Timeoff User Ids
+                var usersBuilder = new ExpressionQueryBuilder()
+                    .AddOperator(ExpressionConstants.OrOperator);
+                foreach (var timeoff in getTimeoffReportsResponse.Data)
+                    usersBuilder.SetProperty(nameof(UserDto.Id), timeoff.UserId);
+                var userReponse = await _apiUsersService.GetEntitiesAsync(
+                    new DbRequest(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
+                    ApiRequester.Admin);
+
+                //  Retrieve Data
+                var timeoffReports = getTimeoffReportsResponse.Data.AsQueryable();
+                var users = userReponse.Data;
+
+                // Combine User and Timeoff
+                foreach (var timeoffReport in timeoffReports)
                 {
-                    timeoffReport.FirstName = user.FirstName;
-                    timeoffReport.LastName = user.LastName;
-                    timeoffReport.Email = user.Email;
-                    timeoffReport.MobilePhone = user.MobilePhone;
+                    var user = users.FirstOrDefault(user => user.Id.Equals(timeoffReport.UserId));
+                    if (user != null)
+                    {
+                        timeoffReport.FirstName = user.FirstName;
+                        timeoffReport.LastName = user.LastName;
+                        timeoffReport.Email = user.Email;
+                        timeoffReport.MobilePhone = user.MobilePhone;
+                    }
                 }
-            }
 
-            // Group data if necessary, and build the report
-            var aggregateOperators = CommonUtility.GetGroupRequiredOperators();
-            var isGroupped = report.ReportColumns.Any(reportColumn => aggregateOperators.Contains(reportColumn.Operator));
-            if (isGroupped)
-            {
-                var groupExpression = ExpressionUtility.BuildGroupByExpression<TimeoffReportDto>(report.ReportColumns.Select(a => a.Column.Field));
+                // Group data if necessary, and build the report
+                var aggregateOperators = CommonUtility.GetGroupRequiredOperators();
+                var isGroupped = report.ReportColumns.Any(reportColumn => aggregateOperators.Contains(reportColumn.Operator));
+                if (isGroupped)
+                {
+                    var groupExpression = ExpressionUtility
+                        .BuildGroupByExpression<TimeoffReportDto>(report.ReportColumns.Select(reportColumn => reportColumn.Column.Field));
+                    timeoffReports = timeoffReports
+                        .GroupBy(groupExpression)
+                        .Select(timeoffReport => (new ReportBuilder<TimeoffReportDto>(timeoffReport)).BuildReportEntity(report));
+                }
+                else
+                {
+                    timeoffReports = timeoffReports
+                        .Select(timeoffReport => (new ReportBuilder<TimeoffReportDto>(new[] { timeoffReport })).BuildReportEntity(report));
+                }
+
+                // Apply post filtering and paging
                 timeoffReports = timeoffReports
-                    .GroupBy(groupExpression)
-                    .Select(timeoffReport => (new ReportBuilder<TimeoffReportDto>(timeoffReport)).BuildReportEntity(report));
-            }
-            else
-            {
+                    .ConditionalWhere(() => payload.DurationInHours.HasValue,
+                        userTimeoff => userTimeoff.DurationInHours.Equals(payload.DurationInHours.Value));
+                var dataCount = timeoffReports.Count();
                 timeoffReports = timeoffReports
-                    .Select(timeoffReport => (new ReportBuilder<TimeoffReportDto>(new[] { timeoffReport })).BuildReportEntity(report));
+                    .ApplyPaging(paging);
+
+                return new ServiceCollectionResponse<TimeoffReportDto>(timeoffReports.ToList(), dataCount);
             }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<TimeoffReportDto>(exception.Message);
+            }
+        }
 
-            // Apply post filtering and paging
-            timeoffReports = timeoffReports
-                .ConditionalWhere(() => payload.DurationInHours.HasValue,
-                    userTimeoff => userTimeoff.DurationInHours.Equals(payload.DurationInHours.Value));
-            var dataCount = timeoffReports.Count();
-            timeoffReports = timeoffReports
-                .ApplyPaging(paging);
+        private TEntity ConvertToEntity<TEntity>(dynamic dynamicData)
+            where TEntity : new()
+        {
+            if (Object.ReferenceEquals(null, dynamicData)) return new TEntity();
 
-            return new ServiceCollectionResponse<TimeoffReportDto>(timeoffReports.ToList(), dataCount);
+            var options = SerializerUtility.GetJsonSerializerOptions();
+            string dynamicJson = JsonSerializer.Serialize(dynamicData, options);
+
+            return dynamicJson.DeserializeEntity<TEntity>();
         }
     }
 }

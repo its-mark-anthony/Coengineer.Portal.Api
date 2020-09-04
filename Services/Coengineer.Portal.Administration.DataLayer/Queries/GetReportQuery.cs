@@ -26,7 +26,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(report => report.Module)
                 .Include(report => report.ReportColumns)
                     .ThenInclude(reportColumn => reportColumn.Column)
-                        .ThenInclude(column => column.Module)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(report => report.Id == _id);
 
