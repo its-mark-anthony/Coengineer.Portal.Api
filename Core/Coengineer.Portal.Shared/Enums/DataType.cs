@@ -12,6 +12,7 @@ namespace Coengineer.Portal.Shared
         DateRange = 4,
         Time = 5,
         TimeRange = 6,
-        Guid = 8
+        Option = 7,
+        Guid = 8,
     }
 }

@@ -22,9 +22,23 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var query = await FilterEntitiesAsync(_context, _request);
 
-            return query.Include(report => report.Module)
+            query = query
+                .Include(report => report.Module)
                 .Include(report => report.ReportTemplateColumns)
                     .ThenInclude(reportTemplateColumn => reportTemplateColumn.Column);
+
+            query = query
+                .AsEnumerable()
+                .Select(reportTemplate =>
+                {
+                    reportTemplate.ReportTemplateColumns = reportTemplate.ReportTemplateColumns
+                        .AsQueryable()
+                        .ToOrderedHashset(reportTemplateColumn => reportTemplateColumn.DisplayOrder);
+                    return reportTemplate;
+                })
+                .AsQueryable();
+
+            return query;
         }
     }
 }

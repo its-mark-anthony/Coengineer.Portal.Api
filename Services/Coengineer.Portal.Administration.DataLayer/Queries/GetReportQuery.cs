@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +29,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(reportColumn => reportColumn.Column)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(report => report.Id == _id);
+            if (query == null) return query;
+
+            query.ReportColumns = query.ReportColumns
+                .AsQueryable()
+                .ToOrderedHashset(reportColumn => reportColumn.DisplayOrder);
 
             return query;
         }
