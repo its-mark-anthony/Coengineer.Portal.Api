@@ -46,6 +46,7 @@ namespace Coengineer.Portal.Core
             var itemList = new List<KeyValuePair<string, object>>();
             if (reader.TokenType != JsonTokenType.StartArray) { return itemList; }
 
+            var convertedKeyValuePairs = new List<KeyValuePair<string, object>>();
             while (reader.Read())
             {
                 if (reader.TokenType == JsonTokenType.EndArray)
@@ -54,7 +55,6 @@ namespace Coengineer.Portal.Core
                 }
 
                 // This part will read all the objects inside the array individually
-                var convertedKeyValuePairs = new List<KeyValuePair<string, object>>();
                 if (reader.TokenType == JsonTokenType.StartObject)
                 {
                     var propertyKey = string.Empty;
@@ -75,8 +75,9 @@ namespace Coengineer.Portal.Core
                         convertedKeyValuePairs.Add(new KeyValuePair<string, object>(propertyKey, propertyValue));
                     }
                 }
-                itemList.Add(new KeyValuePair<string, object>(propertyName, convertedKeyValuePairs));
             }
+
+            itemList.Add(new KeyValuePair<string, object>(propertyName, convertedKeyValuePairs));
             return itemList;
         }
 

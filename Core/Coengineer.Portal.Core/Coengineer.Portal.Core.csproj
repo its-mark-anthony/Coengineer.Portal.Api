@@ -6,8 +6,12 @@
 
   <ItemGroup>
     <Compile Remove="Mapper\**" />
+    <Compile Remove="Reports\Managers\**" />
     <EmbeddedResource Remove="Mapper\**" />
+    <EmbeddedResource Remove="Reports\Managers\**" />
+    <EntityDeploy Remove="Reports\Managers\**" />
     <None Remove="Mapper\**" />
+    <None Remove="Reports\Managers\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -91,8 +95,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Export\" />
-    <Folder Include="Reports\Managers\" />
+    <Folder Include="Reports\Context\" />
   </ItemGroup>
 
 </Project>

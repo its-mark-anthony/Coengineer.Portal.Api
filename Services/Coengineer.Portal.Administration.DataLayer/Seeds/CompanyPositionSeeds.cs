@@ -26,6 +26,5 @@ namespace Coengineer.Portal.Administration.DataLayer
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
             };
         }).ToArray();
-
     }
 }

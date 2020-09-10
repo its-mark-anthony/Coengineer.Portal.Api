@@ -61,6 +61,20 @@ namespace Coengineer.Portal.Core
         }
 
         /// <summary>
+        /// Sets the property of the operator when the condition was met
+        /// </summary>
+        /// <param name="predicateCondition">Condition before setting property</param>
+        /// <param name="propertyName">Property name of the entity</param>
+        /// <param name="propertyValue">Property value of to be compared</param>
+        public ExpressionQueryBuilder SetProperty(
+            Func<bool> predicateCondition,
+            string propertyName,
+            object propertyValue)
+        {
+            return predicateCondition() ? SetProperty(propertyName, propertyValue) : this;
+        }
+
+        /// <summary>
         /// Sets the property of the operator
         /// </summary>
         /// <param name="propertyName">Property name of the entity</param>
