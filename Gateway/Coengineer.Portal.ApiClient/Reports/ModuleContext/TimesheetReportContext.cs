@@ -42,7 +42,7 @@ namespace Coengineer.Portal.ApiClient
             Paging paging)
         {
             TimesheetReportDto timesheetPayload = ConvertToEntity<TimesheetReportDto>(payload);
-            var userPayload = (UserReportDto)timesheetPayload;
+            var userPayload = ReportConverter.ConvertToUserReport(timesheetPayload);
             var userRequest = ReportConverter.CreateReportDbRequest(userPayload);
             var userReponse = new ServiceCollectionResponse<UserDto>();
             if (userRequest != null)

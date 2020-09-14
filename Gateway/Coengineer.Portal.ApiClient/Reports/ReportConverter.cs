@@ -63,5 +63,22 @@ namespace Coengineer.Portal.ApiClient
 
             return new DbRequest(builder.BuildExpressionQuery());
         }
+
+        public static UserReportDto ConvertToUserReport<TEntity>(TEntity reportDto)
+        {
+            var userReport = new UserReportDto();
+
+            foreach (var entityProperty in reportDto.GetType().GetProperties())
+            {
+                var userProperty = typeof(UserReportDto).GetProperty(entityProperty.Name);
+                if (userProperty == null) continue;
+
+                var entityPropertyValue = entityProperty.GetValue(reportDto);
+                if (entityPropertyValue != null)
+                    userProperty.SetValue(userReport, entityPropertyValue);
+            }
+
+            return userReport;
+        }
     }
 }
