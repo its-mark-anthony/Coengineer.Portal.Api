@@ -157,8 +157,6 @@ namespace Coengineer.Portal.Timesheet.Domain
                     .ToList();
 
                 timesheet = MapTimesheet(payload, timesheet);
-                timesheet.ApprovalSequenceNumber = 0;
-                timesheet.Status = ApprovalStatus.NotSubmitted;
                 timesheet.DateFrom = timesheet.TimesheetDailies
                     .OrderBy(daily => daily.DateEntry)
                     .Select(daily => daily.DateEntry)
