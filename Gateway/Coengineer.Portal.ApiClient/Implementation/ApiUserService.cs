@@ -11,7 +11,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiUserService : ApiClientFactoryBase<
         UserDto,
-        UserDto,
+        UserDetailsDto,
         UserCreateDto,
         UserUpdateDto>, IApiUserService
     {

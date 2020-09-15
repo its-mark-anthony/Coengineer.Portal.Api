@@ -25,16 +25,16 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var projects = await _roleService.GetEntitiesAsync(dbRequest);
-            return Ok(projects);
+            var entities = await _roleService.GetEntitiesAsync(dbRequest);
+            return Ok(entities);
         }
 
         [HttpGet]
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var user = await _roleService.GetEntityAsync(id);
-            return Ok(user);
+            var entity = await _roleService.GetEntityAsync(id);
+            return Ok(entity);
         }
 
         [HttpPost]
@@ -58,6 +58,19 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         {
             var deletedEntity = await _roleService.DeleteEntityAsync(id);
             return Ok(deletedEntity);
+        }
+
+        [HttpGet]
+        [Route("{id}/permissions")]
+        public async Task<IActionResult> GetRolePermissionsAsync(
+            Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var entities = await _roleService.GetRolePermissionsAsync(id, dbRequest);
+            return Ok(entities);
         }
     }
 }

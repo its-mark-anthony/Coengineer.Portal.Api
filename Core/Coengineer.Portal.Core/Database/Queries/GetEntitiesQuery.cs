@@ -1,5 +1,8 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Core
 {
@@ -8,16 +11,28 @@ namespace Coengineer.Portal.Core
     {
         private readonly DbRequest _request;
         private readonly DbContextBase _context;
+        private readonly Expression<Func<TEntity, object>>[] _includeExpressions;
 
-        public GetEntitiesQuery(DbContextBase context, DbRequest request)
+        public GetEntitiesQuery(
+            DbContextBase context,
+            DbRequest request,
+            params Expression<Func<TEntity, object>>[] includeExpressions)
         {
             _context = context;
             _request = request ?? new DbRequest();
+            _includeExpressions = includeExpressions;
         }
 
         protected async override Task<IQueryable<TEntity>> PerformQueryAsync()
         {
-            return await FilterEntitiesAsync(_context, _request);
+            var entitiesResult = await FilterEntitiesAsync(_context, _request);
+
+            if (!_includeExpressions.IsNullOrEmpty())
+            {
+                Array.ForEach(_includeExpressions,
+                    expression => entitiesResult = entitiesResult.Include(expression));
+            }
+            return entitiesResult;
         }
     }
 }
