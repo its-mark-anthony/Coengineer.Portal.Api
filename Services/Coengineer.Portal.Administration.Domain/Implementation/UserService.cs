@@ -30,6 +30,42 @@ namespace Coengineer.Portal.Administration
         }
 
         /// <summary>
+        /// Gets the user entities
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        public async override Task<ServiceCollectionResponse<UserDto>> GetEntitiesAsync(DbRequest request)
+        {
+            try
+            {
+                var queryRequest = new GetEntitiesQuery<User>(DbContext, request, 
+                    user => user.Company, user => user.Position);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.RetrieveAllError)
+                    };
+                    return ResponseCollectionError<UserDto>(error);
+                }
+
+                var mappedEntities = Mapper.Map<List<UserDto>>(queryResult.Result);
+                return ResponseCollection(mappedEntities, queryResult.TotalCount);
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return ResponseCollectionError<UserDto>(error);
+            }
+        }
+
+        /// <summary>
         /// Gets user details based on id provided
         /// </summary>
         /// <param name="id">id to be obtained from database</param>

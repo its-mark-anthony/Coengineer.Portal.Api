@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -21,7 +22,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<UserRole>> PerformQueryAsync()
         {
             var query = _context.UserRoles
-                .Where(userRole => userRole.UserId.Equals(_userId));
+                .Where(userRole => userRole.UserId.Equals(_userId))
+                .Include(userRole => userRole.Role)
+                .Include(userRole => userRole.User);
 
             return await FilterEntitiesAsync(query, _request);
         }
