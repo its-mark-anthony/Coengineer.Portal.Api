@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 namespace Coengineer.Portal.Api.Controllers
 {
     /// <summary>
-    /// Project controller class
+    /// Roles controller class
     /// </summary>
     [Authorize]
     [ApiController]
@@ -114,6 +114,29 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             var response = await _apiRoleService.DeleteEntityAsync(id);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets the role permissions
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        [HttpGet]
+        [Route("{id}/permissions")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<RolePermissionDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<RolePermissionDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.RoleView)]
+        public async Task<IActionResult> GetRolePermissionsAsync(
+            Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var response = await _apiRoleService.GetRolePermissionsAsync(id, dbRequest);
             return ApiResponse(response);
         }
     }

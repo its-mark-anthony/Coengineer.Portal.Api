@@ -1,4 +1,7 @@
-﻿using Coengineer.Portal.Models;
+﻿using System;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -8,5 +11,6 @@ namespace Coengineer.Portal.ApiClient
         RoleCreateDto,
         RoleUpdateDto>
     {
+        Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(Guid roleId, DbRequest request);
     }
 }

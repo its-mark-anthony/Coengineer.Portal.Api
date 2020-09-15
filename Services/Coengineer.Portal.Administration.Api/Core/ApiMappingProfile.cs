@@ -10,8 +10,19 @@ namespace Coengineer.Portal.Administration.Api
     {
         public ApiMappingProfile()
         {
-            CreateMap<User, UserDto>(MemberList.Destination).ReverseMap();
-            CreateMap<User, UserDetailsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<User, UserDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.CompanyName,
+                    opt => opt.MapFrom(source => source.Company.Name))
+                .ForMember(
+                    destination => destination.PositionName,
+                    opt => opt.MapFrom(source => source.Position.Name))
+                .ReverseMap();
+            CreateMap<User, UserDetailsDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.Roles,
+                    opt => opt.MapFrom(source => source.UserRoles.Select(item => item.Role)))
+                .ReverseMap();
             CreateMap<User, UserCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<User, UserUpdateDto>(MemberList.Destination).ReverseMap();
             CreateMap<User, UserIdentityDto>(MemberList.Destination)
@@ -33,6 +44,7 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<Role, RoleCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Role, RoleUpdateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Permission, PermissionDto>(MemberList.Destination).ReverseMap();
+            CreateMap<RolePermission, RolePermissionDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Approver, ApproverDto>(MemberList.Destination).ReverseMap();
             CreateMap<Approver, ApproverCreateDto>(MemberList.Destination).ReverseMap();
