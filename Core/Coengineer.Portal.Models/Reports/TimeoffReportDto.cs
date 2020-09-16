@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -22,5 +24,8 @@ namespace Coengineer.Portal.Models
         public DayType? Range { get; set; }
 
         public decimal? DurationInHours { get; set; }
+
+        [NotMapped]
+        public IEnumerable<Guid> UserIds { get; set; }
     }
 }

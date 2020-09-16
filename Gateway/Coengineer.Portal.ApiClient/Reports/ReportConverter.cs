@@ -33,6 +33,13 @@ namespace Coengineer.Portal.ApiClient
                 .SetProperty(() => timesheetReport.UserId.HasValue, nameof(TimesheetDto.UserId), timesheetReport.UserId)
                 .SetProperty(() => timesheetReport.Status.HasValue, nameof(TimesheetDto.Status), timesheetReport.Status);
 
+            if (timesheetReport.UserIds != null && timesheetReport.UserIds.Any())
+            {
+                builder.AddSubOperator(ExpressionConstants.OrOperator);
+                foreach (var userId in timesheetReport.UserIds)
+                    builder = builder.SetProperty(nameof(TimesheetDto.UserId), userId);
+            }
+
             if (timesheetReport.DateFrom.HasValue && timesheetReport.DateTo.HasValue)
             {
                 builder.AddSubOperator(ExpressionConstants.DateRangeOperator)
@@ -50,9 +57,15 @@ namespace Coengineer.Portal.ApiClient
 
             var builder = new ExpressionQueryBuilder()
                 .AddOperator(ExpressionConstants.AndOperator)
-                .SetProperty(() => timeoffReport.UserId.HasValue, nameof(TimeoffDto.UserId), timeoffReport.UserId)
                 .SetProperty(() => timeoffReport.Type.HasValue, nameof(TimeoffDto.Type), timeoffReport.Type)
                 .SetProperty(() => timeoffReport.Range.HasValue, nameof(TimeoffDto.Range), timeoffReport.Range);
+
+            if (timeoffReport.UserIds != null && timeoffReport.UserIds.Any())
+            {
+                builder.AddSubOperator(ExpressionConstants.OrOperator);
+                foreach (var userId in timeoffReport.UserIds)
+                    builder = builder.SetProperty(nameof(TimeoffDto.UserId), userId);
+            }
 
             if (timeoffReport.DateFrom.HasValue && timeoffReport.DateTo.HasValue) 
             {

@@ -49,7 +49,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 userReponse = await _apiUsersService.GetEntitiesAsync(userRequest, ApiRequester.Admin);
                 if (userReponse.IsSuccessful && userReponse.Data.Any())
-                    timeoffPayload.UserId = userReponse.Data.FirstOrDefault().Id;
+                    timeoffPayload.UserIds = userReponse.Data.Select(user => user.Id);
                 else
                     return new GenerateReportResponseDto();
             }
