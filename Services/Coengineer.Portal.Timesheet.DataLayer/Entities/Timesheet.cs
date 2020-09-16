@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     {
         public Guid UserId { get; set; }
 
-        public ApprovalStatus Status { get; set; }
+        public ApprovalStatus Status { get; set; } = ApprovalStatus.NotSubmitted;
 
         public int ApprovalSequenceNumber { get; set; }
 

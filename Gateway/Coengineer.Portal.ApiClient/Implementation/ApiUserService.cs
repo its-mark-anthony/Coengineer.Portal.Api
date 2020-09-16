@@ -119,7 +119,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponseResult.Data.IsNullOrEmpty())
                 {
                     var projectQueryBuilder = new ExpressionQueryBuilder()
-                        .AddOperator(ExpressionConstants.EqualsOperator);
+                        .AddOperator(ExpressionConstants.OrOperator);
 
                     apiResponseResult.Data.ForEach(userProject =>
                         projectQueryBuilder.SetProperty(nameof(ProjectDto.Id), userProject.ProjectId));
