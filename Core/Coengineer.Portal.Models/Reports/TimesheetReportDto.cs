@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -18,5 +20,8 @@ namespace Coengineer.Portal.Models
         public ApprovalStatus? Status { get; set; }
 
         public decimal? TotalHours { get; set; }
+
+        [NotMapped]
+        public IEnumerable<Guid> UserIds { get; set; }
     }
 }
