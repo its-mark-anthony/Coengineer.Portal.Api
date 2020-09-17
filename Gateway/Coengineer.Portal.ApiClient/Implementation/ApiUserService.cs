@@ -28,6 +28,39 @@ namespace Coengineer.Portal.ApiClient
             _apiProjectService = apiProjectService;
         }
 
+        public override async Task<ServiceEntityResponse<UserDetailsDto>> GetEntityAsync(Guid id, ApiRequester requester = ApiRequester.Secured)
+        {
+            var userResponse = await base.GetEntityAsync(id, requester);
+            if (userResponse.Data == null) return userResponse;
+
+            var apiEndpoint = $"/{ ApiRoute }/{ userResponse.Data.Id }/projects";
+            var userProjectResponse = await ApiHttpClient()
+                .GetAsync((new DbRequest(string.Empty, pageSize: ApiConstants.MaximumDescendantsCount))
+                .ToParameterQueryString(apiEndpoint));
+            if (!userProjectResponse.IsSuccessStatusCode) return userResponse;
+
+            var apiProjectQuery = string.Empty;
+            var apiResponseResult = await MapApiCollectionResponseAsync<UserProjectDto>(userProjectResponse.Content);
+            if (!apiResponseResult.Data.IsNullOrEmpty())
+            {
+                var projectQueryBuilder = new ExpressionQueryBuilder()
+                    .AddOperator(ExpressionConstants.OrOperator);
+
+                apiResponseResult.Data.ForEach(userProject =>
+                    projectQueryBuilder.SetProperty(nameof(ProjectDto.Id), userProject.ProjectId));
+                apiProjectQuery = projectQueryBuilder.BuildExpressionQuery();
+
+                // Obtain the projects based on the query from microservice
+                var projectDbRequest = new DbRequest(apiProjectQuery);
+                var projectResults = await _apiProjectService.GetEntitiesAsync(projectDbRequest, ApiRequester.Admin);
+                if (!projectResults.IsSuccessful) return userResponse;
+
+                userResponse.Data.Projects = projectResults.Data;
+            }
+
+            return userResponse;
+        }
+
         /// <summary>
         /// Gets all the user roles from the given userid
         /// </summary>
