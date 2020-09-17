@@ -1,6 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -18,7 +20,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected async override Task<User> PerformQueryAsync()
         {
-            var query = await _context.Users
+            var user = await _context.Users
                 .Include(user => user.Company)
                 .Include(user => user.Department)
                 .Include(user => user.Position)
@@ -32,8 +34,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                     user => user.Email.Equals(_userCriteria.Email))
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
+            if (user == null) return user;
 
-            return query;
+            user.UserRoles = user.UserRoles
+                .Take(ApiConstants.MaximumDescendantsCount)
+                .ToHashSet();
+
+            return user;
         }
     }
 }
