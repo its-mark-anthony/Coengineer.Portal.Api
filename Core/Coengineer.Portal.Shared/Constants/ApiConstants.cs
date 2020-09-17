@@ -104,6 +104,8 @@
 
         public const int MaximumPageSize = 1000;
 
+        public const int MaximumDescendantsCount = 5;
+
         #endregion
 
         #region Authentication
