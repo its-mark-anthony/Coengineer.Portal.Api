@@ -50,6 +50,10 @@
         public const string ApiRouteProjectManagers = "project-managers";
 
         public const string ApiRouteCompanies = "companies";
+
+        public const string ApiRouteDepartments = "departments";
+
+        public const string ApiRoutePositions = "positions";
         #endregion
 
         #region Caching

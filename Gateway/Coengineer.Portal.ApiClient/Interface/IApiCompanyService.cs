@@ -5,7 +5,7 @@ namespace Coengineer.Portal.ApiClient
     public interface IApiCompanyService
         : IApiClientFactoryBase<
             CompanyDto,
-            CompanyDetailsDto,
+            CompanyDto,
             CompanyCreateDto, 
             CompanyUpdateDto>
     {

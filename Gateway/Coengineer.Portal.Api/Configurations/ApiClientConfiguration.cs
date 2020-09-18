@@ -33,6 +33,8 @@ namespace Coengineer.Portal.Api
             services.AddHttpClient<IApiTimeoffService, ApiTimeoffService>();
             services.AddHttpClient<IApiProjectManagerService, ApiProjectManagerService>();
             services.AddHttpClient<IApiCompanyService, ApiCompanyService>();
+            services.AddHttpClient<IApiDepartmentService, ApiDepartmentService>();
+            services.AddHttpClient<IApiPositionService, ApiPositionService>();
 
             return services;
         }

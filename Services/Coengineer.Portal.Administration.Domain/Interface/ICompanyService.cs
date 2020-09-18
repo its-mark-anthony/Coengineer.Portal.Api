@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Administration
         : IEntityServiceBase<AdministrationDbContext,
             Company,
             CompanyDto,
-            CompanyDetailsDto,
+            CompanyDto,
             CompanyCreateDto,
             CompanyUpdateDto>
     {

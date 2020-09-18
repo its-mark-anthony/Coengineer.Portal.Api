@@ -22,6 +22,9 @@ namespace Coengineer.Portal.Administration.Api
                 .ForMember(
                     destination => destination.Roles,
                     opt => opt.MapFrom(source => source.UserRoles.Select(item => item.Role)))
+                .ForMember(
+                    destination => destination.PositionName,
+                    opt => opt.MapFrom(source => source.Position.Name))
                 .ReverseMap();
             CreateMap<User, UserCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<User, UserUpdateDto>(MemberList.Destination).ReverseMap();
@@ -36,6 +39,10 @@ namespace Coengineer.Portal.Administration.Api
                             .Select(rolePermission => rolePermission.Permission))))
                .ReverseMap();
             CreateMap<User, IUserContext>(MemberList.Destination).ReverseMap();
+
+            CreateMap<Position, PositionDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Position, PositionCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Position, PositionUpdateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<UserRole, UserRoleDto>(MemberList.Destination).ReverseMap();
             CreateMap<UserProject, UserProjectDto>(MemberList.Destination).ReverseMap();
@@ -61,11 +68,12 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<Module, ModuleDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Company, CompanyDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Company, CompanyDetailsDto>(MemberList.Destination).ReverseMap();
             CreateMap<Company, CompanyCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Company, CompanyUpdateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Department, DepartmentDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Department, DepartmentCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Department, DepartmentUpdateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Report, ReportCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Report, ReportUpdateDto>(MemberList.Destination).ReverseMap();
