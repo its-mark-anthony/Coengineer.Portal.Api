@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public decimal TotalContractValue { get; set; }
 
-        public CompanyDetailsDto Company { get; set; }
+        public CompanyDto Company { get; set; }
 
         public ProjectManagerDetailsDto ProjectManager { get; set; }
 

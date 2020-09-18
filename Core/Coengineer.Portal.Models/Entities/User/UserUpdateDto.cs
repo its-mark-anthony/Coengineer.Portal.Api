@@ -1,9 +1,12 @@
-﻿using Coengineer.Portal.Shared;
+﻿using System;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
     public class UserUpdateDto
     {
+        public string EmployeeId { get; set; }
+
         public string FirstName { get; set; }
 
         public string MiddleName { get; set; }
@@ -15,6 +18,12 @@ namespace Coengineer.Portal.Models
         public string MobilePhone { get; set; }
 
         public string TimeZone { get; set; }
+
+        public Guid CompanyId { get; set; }
+
+        public Guid DepartmentId { get; set; }
+
+        public Guid PositionId { get; set; }
 
         public ActivationStatus Status { get; set; }
     }

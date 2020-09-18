@@ -8,6 +8,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 {
     public class User : DbEntityBase
     {
+        public string EmployeeId { get; set; }
+
         public string FirstName { get; set; }
 
         public string MiddleName { get; set; }

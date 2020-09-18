@@ -51,7 +51,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.ReportEdit),
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
-                        GetPermissionByCode(PermissionCode.CompanyView)
+                        GetPermissionByCode(PermissionCode.CompanyView),
+                        GetPermissionByCode(PermissionCode.DepartmentView),
+                        GetPermissionByCode(PermissionCode.PositionView)
                     }
                 },
 
@@ -67,7 +69,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
                         GetPermissionByCode(PermissionCode.ReportManage),
-                        GetPermissionByCode(PermissionCode.CompanyView)
+                        GetPermissionByCode(PermissionCode.CompanyView),
+                        GetPermissionByCode(PermissionCode.DepartmentView),
+                        GetPermissionByCode(PermissionCode.PositionView)
                     }
                 },
                 {
@@ -77,7 +81,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.UserEdit),
                         GetPermissionByCode(PermissionCode.TimesheetView),
                         GetPermissionByCode(PermissionCode.TimesheetEdit),
-                        GetPermissionByCode(PermissionCode.CompanyView)
+                        GetPermissionByCode(PermissionCode.CompanyView),
+                        GetPermissionByCode(PermissionCode.DepartmentView),
+                        GetPermissionByCode(PermissionCode.PositionView)
                     }
                 },
                 {
@@ -91,7 +97,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
                         GetPermissionByCode(PermissionCode.ReportManage),
-                        GetPermissionByCode(PermissionCode.CompanyView)
+                        GetPermissionByCode(PermissionCode.CompanyView),
+                        GetPermissionByCode(PermissionCode.DepartmentView),
+                        GetPermissionByCode(PermissionCode.PositionView)
                     }
                 },
 
@@ -107,7 +115,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
                         GetPermissionByCode(PermissionCode.TimeOffManage),
-                        GetPermissionByCode(PermissionCode.CompanyView)
+                        GetPermissionByCode(PermissionCode.CompanyView),
+                        GetPermissionByCode(PermissionCode.DepartmentView),
+                        GetPermissionByCode(PermissionCode.PositionView)
                     }
                 },
                 {
@@ -117,7 +127,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.UserEdit),
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
-                        GetPermissionByCode(PermissionCode.CompanyView)
+                        GetPermissionByCode(PermissionCode.CompanyView),
+                        GetPermissionByCode(PermissionCode.DepartmentView),
+                        GetPermissionByCode(PermissionCode.PositionView)
                     }
                 },
                 {
@@ -131,7 +143,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
                         GetPermissionByCode(PermissionCode.TimeOffManage),
-                        GetPermissionByCode(PermissionCode.CompanyView)
+                        GetPermissionByCode(PermissionCode.CompanyView),
+                        GetPermissionByCode(PermissionCode.DepartmentView),
+                        GetPermissionByCode(PermissionCode.PositionView)
                     }
                 }
             };
