@@ -5,6 +5,8 @@ namespace Coengineer.Portal.Models
 {
     public class UserDto : EntityBaseDto
     {
+        public string EmployeeId { get; set; }
+
         public string FirstName { get; set; }
 
         public string MiddleName { get; set; }

@@ -31,6 +31,14 @@ namespace Coengineer.Portal.Shared
 
         CompanyView,
         CompanyEdit,
-        CompanyManage
+        CompanyManage,
+
+        DepartmentView,
+        DepartmentEdit,
+        DepartmentManage,
+
+        PositionView,
+        PositionEdit,
+        PositionManage
     }
 }

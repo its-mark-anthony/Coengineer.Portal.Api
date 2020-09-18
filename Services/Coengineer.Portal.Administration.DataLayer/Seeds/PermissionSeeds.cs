@@ -182,7 +182,58 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Name = PermissionCode.CompanyManage.ToString(),
                 Description = "Can Manage Companies",
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-            }
+            },
+
+
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.DepartmentEdit,
+                Name = PermissionCode.DepartmentEdit.ToString(),
+                Description = "Can Edit Departments",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.DepartmentView,
+                Name = PermissionCode.DepartmentView.ToString(),
+                Description = "Can View Departments",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.DepartmentManage,
+                Name = PermissionCode.DepartmentManage.ToString(),
+                Description = "Can Manage Departments",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.PositionEdit,
+                Name = PermissionCode.PositionEdit.ToString(),
+                Description = "Can Edit Positions",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.PositionView,
+                Name = PermissionCode.PositionView.ToString(),
+                Description = "Can View Positions",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.PositionManage,
+                Name = PermissionCode.PositionManage.ToString(),
+                Description = "Can Manage Positions",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
         };
     }
 }
