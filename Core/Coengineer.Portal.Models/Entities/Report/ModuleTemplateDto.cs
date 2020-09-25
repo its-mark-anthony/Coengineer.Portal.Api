@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class ReportTemplateDto : EntityBaseDto
+    public class ModuleTemplateDto : EntityBaseDto
     {
         public string Name { get; set; }
 
@@ -13,6 +13,6 @@ namespace Coengineer.Portal.Models
 
         public ModuleDto Module { get; set; }
 
-        public IEnumerable<ReportTemplateColumnDto> ReportTemplateColumns { get; set; }
+        public IEnumerable<ModuleTemplateColumnDto> ModuleTemplateColumns { get; set; }
     }
 }

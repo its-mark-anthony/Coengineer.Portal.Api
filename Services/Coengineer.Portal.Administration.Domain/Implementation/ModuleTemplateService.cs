@@ -10,18 +10,18 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
-    public class ReportTemplateService
+    public class ModuleTemplateService
         : EntityServiceBase<AdministrationDbContext,
-            ReportTemplate,
-            ReportTemplateDto,
-            ReportTemplateDto,
-            ReportTemplateSaveDto,
-            ReportTemplateSaveDto>, IReportTemplateService
+            ModuleTemplate,
+            ModuleTemplateDto,
+            ModuleTemplateDto,
+            ModuleTemplateSaveDto,
+            ModuleTemplateSaveDto>, IModuleTemplateService
     {
         private readonly AdministrationDbContext _context;
         private readonly IMapper _mapper;
 
-        public ReportTemplateService(
+        public ModuleTemplateService(
             AdministrationDbContext context,
             IMapper mapper)
             : base(context, mapper)
@@ -30,11 +30,11 @@ namespace Coengineer.Portal.Administration
             _mapper = mapper;
         }
 
-        public override async Task<ServiceCollectionResponse<ReportTemplateDto>> GetEntitiesAsync(DbRequest request)
+        public override async Task<ServiceCollectionResponse<ModuleTemplateDto>> GetEntitiesAsync(DbRequest request)
         {
             try
             {
-                var query = new GetReportTemplatesQuery(_context, request);
+                var query = new GetModuleTemplatesQuery(_context, request);
                 var response = await query.ExecuteQueryAsync();
                 if (response.Failed)
                 {
@@ -43,15 +43,15 @@ namespace Coengineer.Portal.Administration
                         Code = ErrorCode.DatabaseError,
                         Message = Resource.GetString(CoreResource.DatabaseIssue)
                     };
-                    return ResponseCollectionError<ReportTemplateDto>(error);
+                    return ResponseCollectionError<ModuleTemplateDto>(error);
                 }
 
-                return ResponseCollection(_mapper.Map<List<ReportTemplateDto>>(response.Result), response.TotalCount);
+                return ResponseCollection(_mapper.Map<List<ModuleTemplateDto>>(response.Result), response.TotalCount);
             }
             catch (Exception ex)
             {
                 var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
-                return ResponseCollectionError<ReportTemplateDto>(error);
+                return ResponseCollectionError<ModuleTemplateDto>(error);
             }
         }
     }

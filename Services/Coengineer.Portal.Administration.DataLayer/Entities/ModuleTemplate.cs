@@ -4,7 +4,7 @@ using Coengineer.Portal.Core;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class ReportTemplate : DbEntityBase
+    public class ModuleTemplate : DbEntityBase
     {
         public string Name { get; set; }
 
@@ -14,6 +14,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual Module Module { get; set; }
 
-        public virtual IEnumerable<ReportTemplateColumn> ReportTemplateColumns { get; set; }
+        public virtual IEnumerable<ModuleTemplateColumnGroup> ModuleTemplateColumnGroups { get; set; }
     }
 }

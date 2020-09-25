@@ -3,14 +3,14 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class ReportTemplateColumnDto : EntityBaseDto
+    public class ModuleTemplateColumnSaveDto
     {
-        public Guid ReportTemplateId { get; set; }
+        public Guid Id { get; set; }
+
+        public Guid ModuleTemplateId { get; set; }
 
         public Guid ColumnId { get; set; }
 
         public DataOperator Operator { get; set; }
-
-        public ColumnDto Column { get; set; }
     }
 }

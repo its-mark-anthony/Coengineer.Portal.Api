@@ -13,7 +13,10 @@ namespace Coengineer.Portal.Core
         public static DataTable ConvertReportToDataTable(this IEnumerable<IReportBaseDto> entities, ReportDetailsDto report)
         {
             var dataTable = new DataTable(report.Name.ToPascalCase());
-            var orderedColumns = report.ReportColumns.OrderBy(reportColumn => reportColumn.DisplayOrder);
+            var orderedColumns = report.ReportColumnGroups
+                .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
+                .SelectMany(reportColumns => reportColumns)
+                .OrderBy(reportColumn => reportColumn.DisplayOrder);
             var columnFields = orderedColumns.Select(reportColumn => reportColumn.Column.Field.ToPascalCase());
 
             dataTable.Columns.AddRange(orderedColumns.Select(reportColumn => new DataColumn(reportColumn.Column.Name)).ToArray());

@@ -24,17 +24,40 @@ namespace Coengineer.Portal.Administration.DataLayer
             TotalCount = query.Count();
 
             query = query.Include(report => report.User)
-                .Include(report => report.ReportTemplate)
+                .Include(report => report.ModuleTemplate)
                 .Include(report => report.Module)
-                .Include(report => report.ReportColumns)
-                    .ThenInclude(reportColumn => reportColumn.Column);
+                .Include(report => report.ReportColumnGroups)
+                    .ThenInclude(reportColumnGroup => reportColumnGroup.ReportColumns)
+                        .ThenInclude(reportColumn => reportColumn.Column)
+                .Include(report => report.ReportFilterColumnGroups)
+                    .ThenInclude(reportFilterColumnGroup => reportFilterColumnGroup.ReportFilters)
+                        .ThenInclude(reportFilter => reportFilter.Column);
 
             query = query.AsEnumerable()
                 .Select(report =>
                 {
-                    report.ReportColumns = report.ReportColumns
+                    report.ReportColumnGroups = report.ReportColumnGroups
+                        .Select(reportColumnGroup =>
+                        {
+                            reportColumnGroup.ReportColumns = reportColumnGroup.ReportColumns
+                                .AsQueryable()
+                                .ToOrderedHashset(reportColumn => reportColumn.DisplayOrder);
+                            return reportColumnGroup;
+                        })
                         .AsQueryable()
-                        .ToOrderedHashset(reportColumn => reportColumn.DisplayOrder);
+                        .ToOrderedHashset(reportColumnGroup => reportColumnGroup.DisplayOrder);
+
+                    report.ReportFilterColumnGroups = report.ReportFilterColumnGroups
+                        .Select(reportFilterColumnGroup =>
+                        {
+                            reportFilterColumnGroup.ReportFilters = reportFilterColumnGroup.ReportFilters
+                                .AsQueryable()
+                                .ToOrderedHashset(reportFilter => reportFilter.DisplayOrder);
+                            return reportFilterColumnGroup;
+                        })
+                        .AsQueryable()
+                        .ToOrderedHashset(reportFilterColumnGroup => reportFilterColumnGroup.DisplayOrder);
+
                     return report;
                 })
                 .AsQueryable();

@@ -4,13 +4,13 @@ using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration
 {
-    public interface IReportTemplateService
+    public interface IReportFilterService
         : IEntityServiceBase<AdministrationDbContext,
-            ReportTemplate,
-            ReportTemplateDto,
-            ReportTemplateDto,
-            ReportTemplateSaveDto,
-            ReportTemplateSaveDto>
+            ReportFilter,
+            ReportFilterDto,
+            ReportFilterDto,
+            ReportFilterSaveDto,
+            ReportFilterSaveDto>
     {
     }
 }
