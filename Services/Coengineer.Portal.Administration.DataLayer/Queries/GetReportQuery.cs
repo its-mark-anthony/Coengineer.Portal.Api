@@ -1,21 +1,21 @@
-﻿using System;
-using System.Linq;
+﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public class GetReportQuery : DbQueryBase<Report>
     {
-        private readonly Guid _id;
+        private readonly ReportCriteria _criteria;
         private readonly AdministrationDbContext _context;
 
         public GetReportQuery(
             AdministrationDbContext context,
-            Guid id)
+            ReportCriteria criteria)
         {
-            _id = id;
+            _criteria = criteria;
             _context = context;
         }
 
@@ -23,17 +23,39 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var query = await _context.Reports
                 .Include(report => report.User)
-                .Include(report => report.ReportTemplate)
+                .Include(report => report.ModuleTemplate)
                 .Include(report => report.Module)
-                .Include(report => report.ReportColumns)
-                    .ThenInclude(reportColumn => reportColumn.Column)
+                .Include(report => report.ReportColumnGroups)
+                    .ThenInclude(reportColumnGroups => reportColumnGroups.ReportColumns)
+                        .ThenInclude(reportColumn => reportColumn.Column)
+                .Include(report => report.ReportFilterColumnGroups)
+                    .ThenInclude(reportFilterColumnGroup => reportFilterColumnGroup.ReportFilters)
+                        .ThenInclude(reportFilter => reportFilter.Column)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(report => report.Id == _id);
+                .FirstOrDefaultAsync(report => report.Id == _criteria.Id);
             if (query == null) return query;
 
-            query.ReportColumns = query.ReportColumns
+            query.ReportColumnGroups = query.ReportColumnGroups
+                .Select(reportColumnGroup =>
+                {
+                    reportColumnGroup.ReportColumns = reportColumnGroup.ReportColumns
+                        .AsQueryable()
+                        .ToOrderedHashset(reportColumn => reportColumn.DisplayOrder);
+                    return reportColumnGroup;
+                })
                 .AsQueryable()
-                .ToOrderedHashset(reportColumn => reportColumn.DisplayOrder);
+                .ToOrderedHashset(reportColumnGroup => reportColumnGroup.DisplayOrder);
+
+            query.ReportFilterColumnGroups = query.ReportFilterColumnGroups
+                .Select(reportFilterColumnGroup =>
+                {
+                    reportFilterColumnGroup.ReportFilters = reportFilterColumnGroup.ReportFilters
+                        .AsQueryable()
+                        .ToOrderedHashset(reportFilter => reportFilter.DisplayOrder);
+                    return reportFilterColumnGroup;
+                })
+                .AsQueryable()
+                .ToOrderedHashset(reportFilterColumnGroup => reportFilterColumnGroup.DisplayOrder);
 
             return query;
         }

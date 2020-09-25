@@ -90,11 +90,18 @@ namespace Coengineer.Portal.ApiClient
 
             // Group data if necessary, and build the report
             var aggregateOperators = CommonUtility.GetGroupRequiredOperators();
-            var isGroupped = report.ReportColumns.Any(reportColumn => aggregateOperators.Contains(reportColumn.Operator));
+            var isGroupped = report.ReportColumnGroups
+                .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
+                .SelectMany(reportColumns => reportColumns)
+                .Any(reportColumn => aggregateOperators.Contains(reportColumn.Operator));
             if (isGroupped)
             {
                 var groupExpression = ExpressionUtility
-                    .BuildGroupByExpression<TimeoffReportDto>(report.ReportColumns.Select(reportColumn => reportColumn.Column.Field));
+                    .BuildGroupByExpression<TimeoffReportDto>(
+                        report.ReportColumnGroups
+                            .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
+                            .SelectMany(reportColumns => reportColumns)
+                            .Select(reportColumn => reportColumn.Column.Field));
                 timeoffReports = timeoffReports
                     .GroupBy(groupExpression)
                     .Select(timeoffReport => (new ReportBuilder<TimeoffReportDto>(timeoffReport)).BuildReportEntity(report));

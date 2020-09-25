@@ -94,13 +94,26 @@ namespace Coengineer.Portal.Administration.Api
                     opt => opt.MapFrom(source => source.Module.Description))
                 .ReverseMap();
 
-            CreateMap<ReportColumnDto, ReportColumn>(MemberList.Destination).ReverseMap();
-            CreateMap<ReportColumnSaveDto, ReportColumn>(MemberList.Destination).ReverseMap();
+            CreateMap<ReportColumnGroup, ReportColumnGroupDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ReportColumnGroup, ReportColumnGroupSaveDto>(MemberList.Destination).ReverseMap();
 
-            CreateMap<ReportTemplateDto, ReportTemplate>(MemberList.Destination).ReverseMap();
-            CreateMap<ReportTemplateColumnDto, ReportTemplateColumn>(MemberList.Destination).ReverseMap();
+            CreateMap<ReportFilterColumnGroup, ReportFilterColumnGroupDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ReportFilterColumnGroup, ReportFilterColumnGroupSaveDto>(MemberList.Destination).ReverseMap();
 
-            CreateMap<ColumnDto, Column>(MemberList.Destination).ReverseMap();
+            CreateMap<ModuleTemplateColumnGroup, ModuleTemplateColumnGroupDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ModuleTemplateColumnGroup, ModuleTemplateColumnGroupSaveDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ReportColumn, ReportColumnDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ReportColumn, ReportColumnSaveDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ReportFilter, ReportFilterDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ReportFilter, ReportFilterSaveDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ModuleTemplate, ModuleTemplateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ModuleTemplateColumn, ModuleTemplateColumnDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ModuleTemplateColumn, ModuleTemplateColumnSaveDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<Column, ColumnDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<ProjectManager, ProjectManagerDto>(MemberList.Destination)
                 .ForMember(

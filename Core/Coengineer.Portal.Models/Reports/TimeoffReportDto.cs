@@ -25,6 +25,10 @@ namespace Coengineer.Portal.Models
 
         public decimal? DurationInHours { get; set; }
 
+        public ApprovalStatus? Status { get; set; }
+
+        public string Comment { get; set; }
+
         [NotMapped]
         public IEnumerable<Guid> UserIds { get; set; }
     }
