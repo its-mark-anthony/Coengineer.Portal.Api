@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +19,7 @@ namespace Coengineer.Portal.Project.DataLayer
 
         protected override async Task<Project> PerformQueryAsync()
         {
-            return await _context.Projects
+            var project = await _context.Projects
                 .Include(project => project.Tasks)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     project => project.Id.Equals(_criteria.Id.Value))
@@ -26,6 +27,13 @@ namespace Coengineer.Portal.Project.DataLayer
                     project => project.Name.Equals(_criteria.Name))
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
+
+            project.Tasks = project.Tasks
+                .AsQueryable()
+                .ToOrderedHashset(task => task.DisplayOrder)
+                .AsQueryable();
+
+            return project;
         }
     }
 }
