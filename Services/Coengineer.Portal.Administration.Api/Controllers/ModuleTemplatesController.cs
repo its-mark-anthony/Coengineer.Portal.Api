@@ -6,14 +6,14 @@ using Microsoft.AspNetCore.Mvc;
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
     [ApiController]
-    [Route("report-templates")]
-    public class ReportTemplatesController : ControllerBase
+    [Route("module-templates")]
+    public class ModuleTemplatesController : ControllerBase
     {
-        private readonly IReportTemplateService _reportTemplateService;
+        private readonly IModuleTemplateService _moduleTemplateService;
 
-        public ReportTemplatesController(IReportTemplateService reportTemplateService)
+        public ModuleTemplatesController(IModuleTemplateService moduleTemplateService)
         {
-            _reportTemplateService = reportTemplateService;
+            _moduleTemplateService = moduleTemplateService;
         }
 
         [HttpGet]
@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var approvers = await _reportTemplateService.GetEntitiesAsync(dbRequest);
+            var approvers = await _moduleTemplateService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }
     }

@@ -11,8 +11,10 @@ namespace Coengineer.Portal.Models
 
         public Guid ModuleId { get; set; }
 
-        public Guid ReportTemplateId { get; set; }
+        public Guid ModuleTemplateId { get; set; }
 
-        public IEnumerable<ReportColumnSaveDto> ReportColumns { get; set; }
+        public IEnumerable<ReportColumnGroupSaveDto> ReportColumnGroups { get; set; }
+
+        public IEnumerable<ReportFilterColumnGroupSaveDto> ReportFilterColumnGroups { get; set; }
     }
 }

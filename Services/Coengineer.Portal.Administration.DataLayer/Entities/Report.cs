@@ -14,14 +14,16 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid ModuleId { get; set; }
 
-        public Guid ReportTemplateId { get; set; }
+        public Guid ModuleTemplateId { get; set; }
 
         public virtual User User { get; set; }
 
         public virtual Module Module { get; set; }
 
-        public virtual ReportTemplate ReportTemplate { get; set; }
+        public virtual ModuleTemplate ModuleTemplate { get; set; }
 
-        public virtual IEnumerable<ReportColumn> ReportColumns { get; set; }
+        public virtual IEnumerable<ReportColumnGroup> ReportColumnGroups { get; set; }
+
+        public virtual IEnumerable<ReportFilterColumnGroup> ReportFilterColumnGroups { get; set; }
     }
 }

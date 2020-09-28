@@ -11,29 +11,29 @@ using Microsoft.Extensions.Logging;
 namespace Coengineer.Portal.Api.Controllers
 {
     /// <summary>
-    /// Report controller class
+    /// Module Template controller class
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteReportTemplates)]
+    [Route(ApiConstants.ApiRouteModuleTemplates)]
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.InternalServerError)]
-    public class ReportTemplatesController : ApiControllerBase
+    public class ModuleTemplatesController : ApiControllerBase
     {
-        private readonly IApiReportTemplateService _apiReportTemplateService;
+        private readonly IApiModuleTemplateService _apiModuleTemplateService;
 
         /// <summary>
         /// Constructor
         /// </summary>
         /// <param name="logger">Data logger</param>
-        /// <param name="apiReportTemplateService">API Report Template Service</param>
-        public ReportTemplatesController(
+        /// <param name="apiModuleTemplateService">API Module Template Service</param>
+        public ModuleTemplatesController(
             ILogger<ReportsController> logger,
-            IApiReportTemplateService apiReportTemplateService)
+            IApiModuleTemplateService apiModuleTemplateService)
             : base(logger)
         {
-            _apiReportTemplateService = apiReportTemplateService;
+            _apiModuleTemplateService = apiModuleTemplateService;
         }
 
         /// <summary>
@@ -44,14 +44,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [AuthorizePermission(PermissionCode.ReportView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<ReportTemplateDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<ModuleTemplateDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest(query, page, pageSize);
-            var response = await _apiReportTemplateService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
+            var response = await _apiModuleTemplateService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
             return ApiResponse(response);
         }
     }

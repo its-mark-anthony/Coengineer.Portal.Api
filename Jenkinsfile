@@ -21,6 +21,7 @@ def rabbitmq_credentials_id = env.RABBITMQ_CREDENTIALS_ID;
 
 // Parameters
 def target_branch = params.TARGET_BRANCH;
+def target_version = params.TARGET_VERSION;
 def helm_chart_namespace = params.HELM_CHART_NAMESPACE;
 def helm_chart_version = params.HELM_CHART_VERSION;
 def helm_chart_local_path = params.HELM_CHART_LOCAL_PATH;
@@ -31,7 +32,7 @@ def jenkins_slave_image_name = "${docker_hub_registry}/${build_slave_image_name}
 def build_target = "";
 def helm_chart_name = "portal-api";
 def image_namespace = "coengineer";
-def image_version = "latest";   // By default it is set to latest
+def image_version = "";
 def pod_template_label = "jenkins-slave-api";
 def docker_already_logged_in = false;
 
@@ -88,10 +89,13 @@ podTemplate(
                     doGenerateSubmoduleConfigurations: false,
                     extensions: [],
                     submoduleCfg: [],
-                    userRemoteConfigs: [[
-                        credentialsId: git_credentials_id,
-                        url: 'https://github.com/Coengineeer-Pty-Ltd/Coengineer.Portal.Api.git']
-                    ]])
+                    userRemoteConfigs: [
+                        [
+                            credentialsId: git_credentials_id,
+                            url: 'https://github.com/Coengineeer-Pty-Ltd/Coengineer.Portal.Api.git'
+                        ]
+                    ]
+                ])
 
                 commitSHA = sh(
                         returnStdout: true,
@@ -108,7 +112,9 @@ podTemplate(
                     ).trim()
 
                 build_target = target_branch.replaceAll( 'origin/', '' )
-                image_version = build_target + "-" + commitSHAShort + "-" + System.currentTimeMillis()
+                image_version = !target_version ?
+                    build_target + "-" + commitSHAShort + "-" + System.currentTimeMillis() :
+                    target_version
             }
 
             // Build and run unit test

@@ -33,7 +33,7 @@
 
         public const string ApiRouteReports = "reports";
 
-        public const string ApiRouteReportTemplates = "report-templates";
+        public const string ApiRouteModuleTemplates = "module-templates";
 
         public const string ApiRouteTimeOffs = "timeoffs";
 
