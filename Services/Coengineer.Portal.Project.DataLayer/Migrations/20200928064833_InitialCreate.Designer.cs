@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Coengineer.Portal.Project.DataLayer.Migrations
 {
     [DbContext(typeof(ProjectDbContext))]
-    [Migration("20200820070621_InitialCreate")]
+    [Migration("20200928064833_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -67,6 +67,10 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     b.Property<string>("Description")
                         .HasColumnName("description")
                         .HasColumnType("text");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnName("display_order")
+                        .HasColumnType("integer");
 
                     b.Property<DateTimeOffset?>("EndDate")
                         .HasColumnName("end_date")
@@ -140,6 +144,10 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     b.Property<Guid>("DepartmentId")
                         .HasColumnName("department_id")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnName("display_order")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Name")
                         .HasColumnName("name")

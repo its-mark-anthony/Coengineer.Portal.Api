@@ -7,6 +7,8 @@ namespace Coengineer.Portal.Project.DataLayer
     {
         public string Name { get; set; }
 
+        public int DisplayOrder { get; set; }
+
         public Guid ProjectId { get; set; }
 
         public Guid DepartmentId { get; set; }

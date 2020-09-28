@@ -205,6 +205,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to One or more timesheet entries contains zero duration.
+        /// </summary>
+        public static string TimesheetEntryZeroDuration {
+            get {
+                return ResourceManager.GetString("TimesheetEntryZeroDuration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving timesheet update error.
         /// </summary>
         public static string TimesheetUpdateError {

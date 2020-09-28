@@ -105,7 +105,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 ValidateProperties(payload);
-
+                ValidateTimesheetEntities(payload);
                 var requester = UserContext.GetInstance().HasPermission(PermissionCode.TimesheetManage)
                         ? ApiRequester.Admin : ApiRequester.Secured;
                 var apiResponse = await ApiHttpClient(requester).PostAsync($"/timesheets/save", SerializeRequestPayload(payload));
@@ -556,6 +556,18 @@ namespace Coengineer.Portal.ApiClient
             });
 
             return timesheetResponse;
+        }
+
+        private void ValidateTimesheetEntities(TimesheetSaveDto payload)
+        {
+            foreach (var timesheetDaily in payload.TimesheetDailies)
+            {
+                foreach (var timesheetEntry in timesheetDaily.TimesheetEntries)
+                {
+                    if (timesheetEntry.TimeIn == timesheetEntry.TimeOut)
+                        throw new Exception(Resource.GetString(TimesheetResource.TimesheetEntryZeroDuration));
+                }
+            }
         }
     }
 }

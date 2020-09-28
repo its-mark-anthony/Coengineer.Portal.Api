@@ -165,6 +165,9 @@
   <data name="TimesheetEntryUpdateError" xml:space="preserve">
     <value>Saving timesheet entry update error</value>
   </data>
+  <data name="TimesheetEntryZeroDuration" xml:space="preserve">
+    <value>One or more timesheet entries contains zero duration</value>
+  </data>
   <data name="TimesheetUpdateError" xml:space="preserve">
     <value>Saving timesheet update error</value>
   </data>

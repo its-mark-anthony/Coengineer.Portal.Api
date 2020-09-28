@@ -19,15 +19,30 @@ namespace Coengineer.Portal.Project.DataLayer
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
             return await System.Threading.Tasks.Task.Run(() => {
-                var query = _context.Projects.AsQueryable()
-                    .ApplyFiltering(_request.FilterQuery);
+                var projects = _context.Projects.AsQueryable()
+                    .ApplyFiltering(_request.FilterQuery)
+                    .OrderBy(project => project.DisplayOrder)
+                    .AsQueryable();
 
-                TotalCount = query.Count();
+                TotalCount = projects.Count();
 
-                return query
+                projects = projects
                     .ApplyPaging(_request.Paging)
                     .Include(project => project.Tasks)
                     .AsNoTracking();
+
+                projects = projects
+                    .AsEnumerable()
+                    .Select(project =>
+                    {
+                        project.Tasks = project.Tasks
+                            .AsQueryable()
+                            .ToOrderedHashset(task => task.DisplayOrder);
+                        return project;
+                    })
+                    .AsQueryable();
+
+                return projects;
             });
         }
     }
