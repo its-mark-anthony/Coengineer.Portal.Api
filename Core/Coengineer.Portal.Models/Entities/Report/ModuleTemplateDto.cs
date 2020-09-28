@@ -13,6 +13,6 @@ namespace Coengineer.Portal.Models
 
         public ModuleDto Module { get; set; }
 
-        public IEnumerable<ModuleTemplateColumnDto> ModuleTemplateColumns { get; set; }
+        public IEnumerable<ModuleTemplateColumnGroupDto> ModuleTemplateColumnGroups { get; set; }
     }
 }
