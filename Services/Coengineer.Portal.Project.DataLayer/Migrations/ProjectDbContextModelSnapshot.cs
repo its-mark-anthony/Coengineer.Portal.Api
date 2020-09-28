@@ -66,6 +66,10 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .HasColumnName("description")
                         .HasColumnType("text");
 
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnName("display_order")
+                        .HasColumnType("integer");
+
                     b.Property<DateTimeOffset?>("EndDate")
                         .HasColumnName("end_date")
                         .HasColumnType("timestamp with time zone");
@@ -138,6 +142,10 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     b.Property<Guid>("DepartmentId")
                         .HasColumnName("department_id")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnName("display_order")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Name")
                         .HasColumnName("name")

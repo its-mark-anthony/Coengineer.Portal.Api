@@ -32,7 +32,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(reportFilterColumnGroup => reportFilterColumnGroup.ReportFilters)
                         .ThenInclude(reportFilter => reportFilter.Column)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(report => report.Id == _criteria.Id);
+                .ConditionalWhere(() => _criteria.Id.HasValue,
+                    report => report.Id == _criteria.Id)
+                .FirstOrDefaultAsync();
+
             if (query == null) return query;
 
             query.ReportColumnGroups = query.ReportColumnGroups

@@ -32,7 +32,8 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     project_manager_id = table.Column<Guid>(nullable: true),
                     hours = table.Column<decimal>(nullable: false),
                     cost = table.Column<decimal>(nullable: false),
-                    billing = table.Column<decimal>(nullable: false)
+                    billing = table.Column<decimal>(nullable: false),
+                    display_order = table.Column<int>(nullable: false)
                 },
                 constraints: table =>
                 {
@@ -51,6 +52,7 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     updater_id = table.Column<Guid>(nullable: true),
                     updated_by = table.Column<string>(nullable: true),
                     name = table.Column<string>(nullable: true),
+                    display_order = table.Column<int>(nullable: false),
                     project_id = table.Column<Guid>(nullable: false),
                     department_id = table.Column<Guid>(nullable: false),
                     parent_task_id = table.Column<Guid>(nullable: true)

@@ -33,6 +33,8 @@ namespace Coengineer.Portal.Models
 
         public decimal Billing { get; set; }
 
+        public int DisplayOrder { get; set; }
+
         public IEnumerable<ProjectTaskDto> Tasks { get; set; }
     }
 }
