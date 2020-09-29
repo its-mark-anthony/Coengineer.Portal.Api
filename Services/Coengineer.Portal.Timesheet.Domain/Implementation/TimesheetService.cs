@@ -257,7 +257,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                var historyState = await CreateApprovalHistory(id, ApprovalStatus.Submitted, submitPayload.Comment);
+                var historyState = await CreateApprovalHistory(id, null, ApprovalStatus.Submitted, submitPayload.Comment);
                 if (!historyState.IsSuccessful)
                 {
                     var error = new ErrorBase()
@@ -318,7 +318,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                var historyResponse = await CreateApprovalHistory(id, ApprovalStatus.Reopened, reopenPayload.Comment);
+                var historyResponse = await CreateApprovalHistory(id, null, ApprovalStatus.Reopened, reopenPayload.Comment);
                 if (!historyResponse.IsSuccessful)
                 {
                     var error = new ErrorBase()
@@ -368,7 +368,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                var response = await CreateApprovalHistory(id, ApprovalStatus.Approved, approvePayload.StatusUpdate.Comment);
+                var response = await CreateApprovalHistory(id, approvePayload.ApproverId, ApprovalStatus.Approved, approvePayload.StatusUpdate.Comment);
                 if (!response.IsSuccessful)
                 {
                     var error = new ErrorBase()
@@ -417,7 +417,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                var response = await CreateApprovalHistory(id, ApprovalStatus.Rejected, rejectPayload.StatusUpdate.Comment);
+                var response = await CreateApprovalHistory(id, rejectPayload.ApproverId, ApprovalStatus.Rejected, rejectPayload.StatusUpdate.Comment);
                 if (!response.IsSuccessful)
                 {
                     var error = new ErrorBase() { Code = ErrorCode.DatabaseError, Message = Resource.GetString(TimesheetResource.TimesheetApprovalHistoryCreationError) };
@@ -525,11 +525,11 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
         }
 
-        private async Task<ServiceEntityResponse<TimesheetApprovalHistoryDto>> CreateApprovalHistory(Guid timesheetId, ApprovalStatus status, string comment)
+        private async Task<ServiceEntityResponse<TimesheetApprovalHistoryDto>> CreateApprovalHistory(Guid timesheetId, Guid? approverId, ApprovalStatus status, string comment)
         {
             var history = new TimesheetApprovalHistoryCreateDto()
             {
-                ApproverId = null,
+                ApproverId = approverId,
                 Comment = comment,
                 TimesheetId = timesheetId,
                 Status = status,
