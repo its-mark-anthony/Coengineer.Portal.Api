@@ -104,10 +104,10 @@ podTemplate(
                         sh("helm chart export ${docker_hub_registry}/${helm_chart_namespace}/${image_name}:${helm_chart_version} --destination ./${helm_chart_local_path}")
                         sh("helm upgrade ${image_name} ./${helm_chart_local_path}/${image_name} --install --force --wait \
                             --set image.tag='${target_version}' \
-                            --set secret.ingress.host='${target_host}' \
+                            --set ingress.host='${target_host}' \
+                            --set configmap.dbHost='${database_host}' \
                             --set secret.rabbitMqUser='$RABBITMQ_USERNAME' \
                             --set secret.rabbitMqPassword='$RABBITMQ_PASSWORD' \
-                            --set secret.dbHost='${database_host}' \
                             --set secret.dbUser='$DB_USERNAME' \
                             --set secret.dbPassword='$DB_PASSWORD' \
                             --set secret.jwtPublicKey='$PUBLIC_TOKEN' \
