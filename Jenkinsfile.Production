@@ -17,6 +17,7 @@ def database_credentials_id = env.DATABASE_CREDENTIALS_ID;
 def database_host = env.DATABASE_HOST;
 def public_token_credentials_id = env.PUBLIC_TOKEN_CREDENTIALS_ID;
 def private_token_credentials_id = env.PRIVATE_TOKEN_CREDENTIALS_ID;
+def rabbitmq_credentials_id = env.RABBITMQ_CREDENTIALS_ID;
 
 // Parameters
 def target_version = params.TARGET_VERSION; // This should be coming from git tags
@@ -80,6 +81,11 @@ podTemplate(
                         credentialsId: database_credentials_id,
                         usernameVariable: 'DB_USERNAME',
                         passwordVariable: 'DB_PASSWORD'
+                    ),
+                    usernamePassword(
+                        credentialsId: rabbitmq_credentials_id,
+                        usernameVariable: 'RABBITMQ_USERNAME',
+                        passwordVariable: 'RABBITMQ_PASSWORD'
                     ),
                     string(
                         credentialsId: public_token_credentials_id,
