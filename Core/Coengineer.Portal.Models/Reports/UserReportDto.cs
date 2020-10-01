@@ -1,4 +1,5 @@
 ﻿using System;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -17,5 +18,7 @@ namespace Coengineer.Portal.Models
         public string Email { get; set; }
 
         public string MobilePhone { get; set; }
+
+        public ActivationStatus? EmploymentStatus { get; set; }
     }
 }

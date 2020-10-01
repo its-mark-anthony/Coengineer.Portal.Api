@@ -79,13 +79,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var user = users.FirstOrDefault(user => user.Id.Equals(timesheetReport.UserId));
                 if (user != null)
-                {
-                    timesheetReport.UserId = user.Id;
-                    timesheetReport.FirstName = user.FirstName;
-                    timesheetReport.LastName = user.LastName;
-                    timesheetReport.Email = user.Email;
-                    timesheetReport.MobilePhone = user.MobilePhone;
-                }
+                    timesheetReport.MapUserDetails(user);
             }
 
             // Group data if necessary, and build the report
