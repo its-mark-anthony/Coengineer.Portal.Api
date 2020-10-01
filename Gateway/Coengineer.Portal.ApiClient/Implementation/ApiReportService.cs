@@ -69,8 +69,8 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<ServiceEntityResponse<ExportReportResponseDto>> ExportAsync(Guid id, ExportReportRequestDto payload)
         {
-            if ((new[] { FileType.None, FileType.Pdf, FileType.Xlsx }).Contains(payload.FileType))
-                new ServiceEntityResponse<ExportReportResponseDto>(new ExportReportResponseDto());
+            if ((new[] { FileType.None, FileType.Pdf }).Contains(payload.FileType))
+                return new ServiceEntityResponse<ExportReportResponseDto>(new ExportReportResponseDto());
 
             // Get Report via Report ID
             var getReportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");

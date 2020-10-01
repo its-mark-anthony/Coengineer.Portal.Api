@@ -1,11 +1,8 @@
 ﻿using System;
 using System.Data;
 using System.IO;
+using ClosedXML.Excel;
 using Coengineer.Portal.Shared;
-using NodaTime;
-using OfficeOpenXml;
-using PdfRpt.Core.Contracts;
-using PdfRpt.FluentInterface;
 
 namespace Coengineer.Portal.Core
 {
@@ -20,98 +17,20 @@ namespace Coengineer.Portal.Core
             if (type == FileType.Csv)
                 return ConvertToCsv(table);
 
-            using (var package = new ExcelPackage())
+            using (var wb = new XLWorkbook())
             {
-                var worksheet = package.Workbook.Worksheets.Add(table.TableName);
-                worksheet.Cells[ApiConstants.InitialRowAddress].LoadFromDataTable(table, true);
-                worksheet.Cells.AutoFitColumns();
-
-                using (var stream = new MemoryStream(package.GetAsByteArray()))
+                using (var memoryStream = new MemoryStream())
                 {
+                    var workSheet = wb.Worksheets.Add(table);
+                    workSheet.Columns().AdjustToContents();
+                    wb.SaveAs(memoryStream);
+
                     if (type == FileType.Xlsx)
-                        fileBytes = stream.ToArray();
-                    else if (type == FileType.Pdf)
-                        fileBytes = ConvertToPdf(table.TableName, stream, worksheet);
+                        fileBytes = memoryStream.ToArray();
                 }
             }
 
             return fileBytes;
-        }
-
-        public static byte[] ConvertToPdf(string tableName, MemoryStream stream, ExcelWorksheet excelWorksheet)
-        {
-            var columnList = ExcelUtility.GetColumns(stream, excelWorksheet);
-
-            return new PdfReport()
-                .DocumentPreferences(document =>
-                {
-                    document.RunDirection(PdfRunDirection.LeftToRight);
-                    document.Orientation(columnList.Count <= 5 ? PageOrientation.Portrait : PageOrientation.Landscape);
-                    document.PageSize(PdfPageSize.A4);
-                    document.DocumentMetadata(new DocumentMetadata
-                    {
-                        Author = ApiConstants.DocumentAuthor,
-                        Subject = tableName,
-                        Title = tableName
-                    });
-                    document.Compression(new CompressionSettings
-                    {
-                        EnableCompression = true,
-                        EnableFullCompression = true
-                    });
-                })
-                .DefaultFonts(fonts =>
-                {
-                    fonts.Size(9);
-                    fonts.Color(System.Drawing.Color.Black);
-                })
-                .PagesFooter(footer =>
-                {
-                    footer.DefaultFooter(Instant.FromDateTimeOffset(DateTimeOffset.UtcNow).ToString(ApiConstants.DefaultDateFormat, null));
-                })
-                .PagesHeader(header =>
-                {
-                    header.CacheHeader(cache: true);
-                    header.DefaultHeader(defaultHeader =>
-                    {
-                        defaultHeader.RunDirection(PdfRunDirection.LeftToRight);
-                        defaultHeader.Message(tableName);
-                    });
-                })
-                .MainTableTemplate(template =>
-                {
-                    template.BasicTemplate(BasicTemplate.ProfessionalTemplate);
-                })
-                .MainTablePreferences(table =>
-                {
-                    table.ColumnsWidthsType(TableColumnWidthType.Relative);
-                    table.SpacingBefore(10);
-                })
-                .MainTableDataSource(dataSource =>
-                {
-                    dataSource.CustomDataSource(() => new ExcelDataReaderDataSource(stream, excelWorksheet));
-                })
-                .MainTableColumns(columns =>
-                {
-                    var order = 1;
-                    foreach (var columnInfo in columnList)
-                    {
-                        columns.AddColumn(column =>
-                        {
-                            column.PropertyName(columnInfo);
-                            column.CellsHorizontalAlignment(HorizontalAlignment.Center);
-                            column.IsVisible(true);
-                            column.Order(order++);
-                            column.Width(1);
-                            column.HeaderCell(columnInfo);
-                        });
-                    }
-                })
-                .MainTableEvents(events =>
-                {
-                    events.DataSourceIsEmpty(message: ApiConstants.NoDataToDisplay);
-                })
-                .GenerateAsByteArray();
         }
 
         public static byte[] ConvertToCsv(DataTable table)
