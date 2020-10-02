@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -12,13 +13,16 @@ namespace Coengineer.Portal.ApiClient
 {
     public class TimesheetReportContext : ReportContextBase
     {
+        private readonly IMapper _mapper;
         private readonly IApiUserService _apiUsersService;
         private readonly IApiTimesheetService _apiTimesheetService;
 
         public TimesheetReportContext(
+            IMapper mapper,
             IApiUserService apiUsersService,
             IApiTimesheetService apiTimesheetService)
         {
+            _mapper = mapper;
             _apiUsersService = apiUsersService;
             _apiTimesheetService = apiTimesheetService;
         }
@@ -79,7 +83,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var user = users.FirstOrDefault(user => user.Id.Equals(timesheetReport.UserId));
                 if (user != null)
-                    timesheetReport.MapUserDetails(user);
+                    _mapper.Map(user, timesheetReport);
             }
 
             // Group data if necessary, and build the report
