@@ -5,12 +5,12 @@ using PdfRpt.Core.Contracts;
 
 namespace Coengineer.Portal.Core
 {
-    public class ExcelDataReaderDataSource : IDataSource
+    public class ExcelDataSource : IDataSource
     {
         private readonly ExcelWorksheet _worksheet;
         private readonly MemoryStream _memoryStream;
 
-        public ExcelDataReaderDataSource(MemoryStream memoryStream, ExcelWorksheet worksheet)
+        public ExcelDataSource(MemoryStream memoryStream, ExcelWorksheet worksheet)
         {
             _worksheet = worksheet;
             _memoryStream = memoryStream;

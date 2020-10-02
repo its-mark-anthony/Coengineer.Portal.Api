@@ -4,6 +4,7 @@ using System.Data;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -32,7 +33,8 @@ namespace Coengineer.Portal.ApiClient
             ILogger<ApiReportService> logger,
             IApiUserService apiUsersService,
             IApiTimesheetService apiTimesheetService,
-            IApiTimeoffService apiTimeoffService) :
+            IApiTimeoffService apiTimeoffService,
+            IMapper mapper) :
           base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteReports)
         {
             _apiUsersService = apiUsersService;
@@ -42,8 +44,8 @@ namespace Coengineer.Portal.ApiClient
             _reportGenerator = new ReportGenerator();
             _reportGenerator.AddRange(
                 new [] {
-                    new KeyValuePair<ModuleCode, ReportContextBase>(ModuleCode.Timesheet, new TimesheetReportContext(_apiUsersService, _apiTimesheetService)),
-                    new KeyValuePair<ModuleCode, ReportContextBase>(ModuleCode.Timeoff, new TimeoffReportContext(_apiUsersService, _apiTimeoffService))
+                    new KeyValuePair<ModuleCode, ReportContextBase>(ModuleCode.Timesheet, new TimesheetReportContext(mapper, _apiUsersService, _apiTimesheetService)),
+                    new KeyValuePair<ModuleCode, ReportContextBase>(ModuleCode.Timeoff, new TimeoffReportContext(mapper, _apiUsersService, _apiTimeoffService))
                 });
         }
 
@@ -69,7 +71,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<ServiceEntityResponse<ExportReportResponseDto>> ExportAsync(Guid id, ExportReportRequestDto payload)
         {
-            if (payload.FileType == FileType.Pdf)
+            if (payload.FileType == FileType.None)
                 return new ServiceEntityResponse<ExportReportResponseDto>(new ExportReportResponseDto());
 
             // Get Report via Report ID

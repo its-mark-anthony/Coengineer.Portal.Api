@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -12,13 +13,16 @@ namespace Coengineer.Portal.ApiClient
 {
     public class TimeoffReportContext : ReportContextBase
     {
+        private readonly IMapper _mapper;
         private readonly IApiUserService _apiUsersService;
         private readonly IApiTimeoffService _apiTimeoffService;
 
         public TimeoffReportContext(
+            IMapper mapper,
             IApiUserService apiUsersService,
             IApiTimeoffService apiTimeoffService)
         {
+            _mapper = mapper;
             _apiUsersService = apiUsersService;
             _apiTimeoffService = apiTimeoffService;
         }
@@ -79,7 +83,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var user = users.FirstOrDefault(user => user.Id.Equals(timeoffReport.UserId));
                 if (user != null)
-                    timeoffReport.MapUserDetails(user);
+                    _mapper.Map(user, timeoffReport);
             }
 
             // Group data if necessary, and build the report
