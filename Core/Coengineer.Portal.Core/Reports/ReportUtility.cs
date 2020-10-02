@@ -90,7 +90,6 @@ namespace Coengineer.Portal.Core
                 .DefaultFonts(fonts =>
                 {
                     fonts.Size(9);
-                    fonts.Color(System.Drawing.Color.Black);
                 })
                 .PagesFooter(footer =>
                 {

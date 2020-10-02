@@ -12,6 +12,7 @@ namespace Coengineer.Portal.Api
                     destination => destination.EmploymentStatus,
                     opt => opt.MapFrom(source => source.Status))
                 .ReverseMap();
+
             CreateMap<UserDto, TimesheetReportDto>(MemberList.Destination)
                 .ForMember(
                     destination => destination.EmploymentStatus,
@@ -23,6 +24,7 @@ namespace Coengineer.Portal.Api
                     destination => destination.Id,
                     opt => opt.Ignore())
                 .ReverseMap();
+
             CreateMap<UserDto, TimeoffReportDto>(MemberList.Destination)
                 .ForMember(
                     destination => destination.EmploymentStatus,
