@@ -43,9 +43,9 @@ namespace Coengineer.Portal.Core
                     {
                         range.Style.Fill.PatternType = ExcelFillStyle.Solid;
                         if (row % 2 == 0)
-                            range.Style.Fill.BackgroundColor.SetColor(1, 242, 242, 242);
-                        else
                             range.Style.Fill.BackgroundColor.SetColor(1, 255, 255, 255);
+                        else
+                            range.Style.Fill.BackgroundColor.SetColor(1, 242, 242, 242);
 
                         range.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
                         range.Style.Border.Left.Style = ExcelBorderStyle.Thin;
@@ -116,7 +116,7 @@ namespace Coengineer.Portal.Core
                 })
                 .MainTableDataSource(dataSource =>
                 {
-                    dataSource.CustomDataSource(() => new ExcelDataReaderDataSource(stream, excelWorksheet));
+                    dataSource.CustomDataSource(() => new ExcelDataSource(stream, excelWorksheet));
                 })
                 .MainTableColumns(columns =>
                 {

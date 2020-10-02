@@ -44,29 +44,5 @@ namespace Coengineer.Portal.Core
 
             return dataTable;
         }
-
-        public static void MapUserDetails(this TimesheetReportDto destination, UserDto source)
-        {
-            destination.UserId = source.Id;
-            destination.EmployeeId = source.EmployeeId;
-            destination.FirstName = source.FirstName;
-            destination.MiddleName = source.MiddleName;
-            destination.LastName = source.LastName;
-            destination.Email = source.Email;
-            destination.MobilePhone = source.MobilePhone;
-            destination.EmploymentStatus = source.Status;
-        }
-
-        public static void MapUserDetails(this TimeoffReportDto destination, UserDto source)
-        {
-            destination.UserId = source.Id;
-            destination.EmployeeId = source.EmployeeId;
-            destination.FirstName = source.FirstName;
-            destination.MiddleName = source.MiddleName;
-            destination.LastName = source.LastName;
-            destination.Email = source.Email;
-            destination.MobilePhone = source.MobilePhone;
-            destination.EmploymentStatus = source.Status;
-        }
     }
 }
