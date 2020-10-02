@@ -20,6 +20,7 @@ namespace Coengineer.Portal.ApiClient
         ReportCreateDto,
         ReportUpdateDto>, IApiReportService
     {
+        private readonly ILogger<ApiReportService> _logger;
         private readonly IApiUserService _apiUsersService;
         private readonly IApiTimesheetService _apiTimesheetService;
         private readonly IApiTimeoffService _apiTimeoffService;
@@ -37,6 +38,7 @@ namespace Coengineer.Portal.ApiClient
             IMapper mapper) :
           base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteReports)
         {
+            _logger = logger;
             _apiUsersService = apiUsersService;
             _apiTimesheetService = apiTimesheetService;
             _apiTimeoffService = apiTimeoffService;
@@ -86,15 +88,25 @@ namespace Coengineer.Portal.ApiClient
                 report);
 
             var fileBytes = ReportUtility.Export(payload.FileType, reportTable);
-            var exportFileDto = new ExportReportResponseDto() {
-                FileType = payload.FileType,
-                FileName = @$"{ report.Name.ToPascalCase() }_{
+
+            try
+            {
+                var exportFileDto = new ExportReportResponseDto()
+                {
+                    FileType = payload.FileType,
+                    FileName = @$"{ report.Name.ToPascalCase() }_{
                     Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                     .InUtc().LocalDateTime.ToString(ApiConstants.DefaultDocumentDateTimeFormat, null) }",
-                FileBytes = Convert.ToBase64String(fileBytes)
-            };
+                    FileBytes = Convert.ToBase64String(fileBytes)
+                };
 
-            return new ServiceEntityResponse<ExportReportResponseDto>(exportFileDto);
+                return new ServiceEntityResponse<ExportReportResponseDto>(exportFileDto);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return MapApiErrorEntityResponse<ExportReportResponseDto>(ex.Message);
+            }
         }
     }
 }
