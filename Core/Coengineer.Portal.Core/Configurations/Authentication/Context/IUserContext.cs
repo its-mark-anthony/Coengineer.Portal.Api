@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Core
 
         string FullName { get; }
 
-        IEnumerable<PermissionDto> Permissions { get; }
+        IEnumerable<PermissionCode> Permissions { get; }
 
         bool BypassSecurityQuery { get; }
 
@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Core
 
         void UpdateUserByClaims(ClaimsIdentity claimsIdentity);
 
-        void UpdatePermissions(IEnumerable<PermissionDto> permissions);
+        void UpdatePermissions(IEnumerable<PermissionCode> permissions);
 
         void UpdateUserId(Guid userId);
 

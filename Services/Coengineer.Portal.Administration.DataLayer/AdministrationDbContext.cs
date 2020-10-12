@@ -53,12 +53,14 @@ namespace Coengineer.Portal.Administration.DataLayer
             modelBuilder.Entity<User>()
                 .HasOne(user => user.Company)
                 .WithMany()
-                .HasForeignKey(user => user.CompanyId);
+                .HasForeignKey(user => user.CompanyId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<User>()
                 .HasOne(user => user.Department)
                 .WithMany()
-                .HasForeignKey(user => user.DepartmentId);
+                .HasForeignKey(user => user.DepartmentId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<ApprovalPath>()
                 .HasMany(approvalPath => approvalPath.ApprovalPathItems)
@@ -102,7 +104,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             modelBuilder.Entity<Report>()
                 .HasOne(report => report.ModuleTemplate)
                 .WithMany()
-                .HasForeignKey(report => report.ModuleTemplateId);
+                .HasForeignKey(report => report.ModuleTemplateId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             // Report <-> Report Column Groups
             modelBuilder.Entity<Report>()
@@ -136,13 +139,15 @@ namespace Coengineer.Portal.Administration.DataLayer
             modelBuilder.Entity<ReportColumn>()
                 .HasOne(reportColumn => reportColumn.Column)
                 .WithMany()
-                .HasForeignKey(reportColumn => reportColumn.ColumnId);
+                .HasForeignKey(reportColumn => reportColumn.ColumnId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             // Report Filter <-> Column
             modelBuilder.Entity<ReportFilter>()
                 .HasOne(reportFilter => reportFilter.Column)
                 .WithMany()
-                .HasForeignKey(reportFilter => reportFilter.ColumnId);
+                .HasForeignKey(reportFilter => reportFilter.ColumnId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             // Module Template <-> Module
             modelBuilder.Entity<ModuleTemplate>()
@@ -169,7 +174,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             modelBuilder.Entity<ModuleTemplateColumn>()
                 .HasOne(moduleTemplateColumn => moduleTemplateColumn.Column)
                 .WithMany()
-                .HasForeignKey(moduleTemplateColumn => moduleTemplateColumn.ColumnId);
+                .HasForeignKey(moduleTemplateColumn => moduleTemplateColumn.ColumnId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<UserModuleApprovalPath>()
                 .HasOne(userModuleApprovalPath => userModuleApprovalPath.Module)
@@ -190,12 +196,14 @@ namespace Coengineer.Portal.Administration.DataLayer
             modelBuilder.Entity<RolePermission>()
                 .HasOne(rolePermission => rolePermission.Role)
                 .WithMany(role => role.RolePermissions)
-                .HasForeignKey(rolePermission => rolePermission.RoleId);
+                .HasForeignKey(rolePermission => rolePermission.RoleId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<RolePermission>()
                 .HasOne(rolePermission => rolePermission.Permission)
                 .WithMany(permission => permission.RolePermissions)
-                .HasForeignKey(rolePermission => rolePermission.PermissionId);
+                .HasForeignKey(rolePermission => rolePermission.PermissionId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             // User <-> Role Relationship
             modelBuilder.Entity<UserRole>()
@@ -204,12 +212,14 @@ namespace Coengineer.Portal.Administration.DataLayer
             modelBuilder.Entity<UserRole>()
                 .HasOne(userRole => userRole.User)
                 .WithMany(user => user.UserRoles)
-                .HasForeignKey(userRole => userRole.UserId);
+                .HasForeignKey(userRole => userRole.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<UserRole>()
                 .HasOne(userRole => userRole.Role)
                 .WithMany(role => role.UserRoles)
-                .HasForeignKey(userRole => userRole.RoleId);
+                .HasForeignKey(userRole => userRole.RoleId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             // User <-> Project Relationship
             modelBuilder.Entity<UserProject>()
@@ -218,7 +228,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             modelBuilder.Entity<UserProject>()
                 .HasOne(userProject => userProject.User)
                 .WithMany(user => user.UserProjects)
-                .HasForeignKey(userProject => userProject.UserId);
+                .HasForeignKey(userProject => userProject.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             // Company <-> Department Relationship
             modelBuilder.Entity<CompanyDepartment>()
@@ -227,12 +238,14 @@ namespace Coengineer.Portal.Administration.DataLayer
             modelBuilder.Entity<CompanyDepartment>()
                 .HasOne(companyDepartment => companyDepartment.Company)
                 .WithMany(company => company.CompanyDepartments)
-                .HasForeignKey(companyDepartment => companyDepartment.CompanyId);
+                .HasForeignKey(companyDepartment => companyDepartment.CompanyId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<CompanyDepartment>()
                 .HasOne(companyDepartment => companyDepartment.Department)
                 .WithMany(department => department.CompanyDepartments)
-                .HasForeignKey(companyDepartment => companyDepartment.DepartmentId);
+                .HasForeignKey(companyDepartment => companyDepartment.DepartmentId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             // Company <-> Position Relationship
             modelBuilder.Entity<CompanyPosition>()
@@ -241,12 +254,14 @@ namespace Coengineer.Portal.Administration.DataLayer
             modelBuilder.Entity<CompanyPosition>()
                 .HasOne(companyPosition => companyPosition.Company)
                 .WithMany(company => company.CompanyPositions)
-                .HasForeignKey(companyPosition => companyPosition.CompanyId);
+                .HasForeignKey(companyPosition => companyPosition.CompanyId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<CompanyPosition>()
                 .HasOne(companyPosition => companyPosition.Position)
                 .WithMany(position => position.CompanyPositions)
-                .HasForeignKey(companyPosition => companyPosition.PositionId);
+                .HasForeignKey(companyPosition => companyPosition.PositionId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             // Projet Manager <-> User / User Project Manager
             modelBuilder.Entity<ProjectManager>()

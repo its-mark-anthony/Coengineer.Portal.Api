@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             // Return the whole db context for configuration
             DbContextOptionsBuilder<DbContextBase> _opt = new DbContextOptionsBuilder<DbContextBase>();
-            _opt.UseNpgsql(connectionString);
+            _opt.UseSqlServer(connectionString);
             return new AdministrationDbContext(_opt.Options);
         }
     }
