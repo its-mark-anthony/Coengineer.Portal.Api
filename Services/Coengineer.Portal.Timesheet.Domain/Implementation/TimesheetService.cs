@@ -358,7 +358,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                         Resource.GetString(TimesheetResource.ApproveError, queryResult.Result.Status));
 
                 queryResult.Result.ApprovalSequenceNumber = approvePayload.ApproverSequenceNumber + 1;
-                queryResult.Result.Status = approvePayload.IsFinalApprover ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
+                queryResult.Result.Status = (new[] { ApproverType.Final, ApproverType.Bypass }).Contains(approvePayload.ApproverType)
+                    ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
 
                 var updateRequest = new UpdateEntityCommand<DataLayer.Timesheet>(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
@@ -368,7 +369,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return ResponseEntityError<TimesheetDetailsDto>(error);
                 }
 
-                var response = await CreateApprovalHistory(id, approvePayload.ApproverId, ApprovalStatus.Approved, approvePayload.StatusUpdate.Comment);
+                var response = await CreateApprovalHistory(id,
+                    approvePayload.ApproverId,
+                    (approvePayload.ApproverType == ApproverType.Bypass) ? ApprovalStatus.ApprovedBypass : ApprovalStatus.Approved,
+                    approvePayload.StatusUpdate.Comment);
                 if (!response.IsSuccessful)
                 {
                     var error = new ErrorBase()

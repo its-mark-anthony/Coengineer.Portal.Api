@@ -1,12 +1,13 @@
 ﻿using System;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
     public class TimesheetApproveDto
     {
-        public bool IsFinalApprover { get; set; }
-
         public int ApproverSequenceNumber { get; set; }
+
+        public ApproverType ApproverType { get; set; }
 
         public Guid ApproverId { get; set; }
 
