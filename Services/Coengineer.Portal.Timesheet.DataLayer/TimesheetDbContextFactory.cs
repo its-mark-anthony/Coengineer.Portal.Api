@@ -8,12 +8,11 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     {
         public TimesheetDbContext CreateDbContext(string[] args)
         {
-            // Dummy connection string to generate the migration
             var connectionString = "Integrated Security=true;Pooling=true;";
 
             // Return the whole db context for configuration
             DbContextOptionsBuilder<DbContextBase> _opt = new DbContextOptionsBuilder<DbContextBase>();
-            _opt.UseNpgsql(connectionString);
+            _opt.UseSqlServer(connectionString);
             return new TimesheetDbContext(_opt.Options);
         }
     }

@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Core
 
         public string MobilePhone { get; set; }
 
-        public IEnumerable<PermissionDto> Permissions { get; set; }
+        public IEnumerable<PermissionCode> Permissions { get; set; }
 
         public bool BypassSecurityQuery { get; set; }
 
@@ -63,7 +63,7 @@ namespace Coengineer.Portal.Core
         /// Updates user permissions
         /// </summary>
         /// <param name="permissions">Permissions to be set</param>
-        public void UpdatePermissions(IEnumerable<PermissionDto> permissions)
+        public void UpdatePermissions(IEnumerable<PermissionCode> permissions)
         {
             Permissions = permissions;
         }
@@ -103,10 +103,8 @@ namespace Coengineer.Portal.Core
         {
             var hasPermissions = !Equals(Permissions, null) && Permissions.Any();
             if (hasPermissions)
-            {
-                return Permissions.Select(item => item.Code)
-                    .Intersect(requiredPermissions).Any();
-            }
+                return Permissions.Intersect(requiredPermissions).Any();
+
             return false;
         }
 

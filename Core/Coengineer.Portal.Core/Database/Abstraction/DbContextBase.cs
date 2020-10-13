@@ -17,14 +17,13 @@ namespace Coengineer.Portal.Core
         }
 
         public DbContextBase(IDbConfig dbConfig)
-            : base(new DbContextOptionsBuilder<DbContext>().UseNpgsql(dbConfig.ConnectionString).Options)
+            : base(new DbContextOptionsBuilder<DbContext>().UseSqlServer(dbConfig.ConnectionString).Options)
         {
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ConfigureNodaTime();
-            modelBuilder.UseSnakeCase();
             modelBuilder.ExecuteSeedInterfaces();
 
             base.OnModelCreating(modelBuilder);
