@@ -3,6 +3,7 @@ if (!env.DOCKER_HUB_REGISTRY ||
     !env.DOCKER_HUB_CREDENTIALS_ID ||
     !env.DOCKER_SOCK ||
     !env.DOCKER_BIN ||
+    !env.DATABASE_HOST ||
     !env.HELM_CHARTS_PATH ||
     !params.TARGET_BRANCH) {
   error("You must provide all build parameters to run this job.")
@@ -14,6 +15,7 @@ def docker_hub_credentials_id = env.DOCKER_HUB_CREDENTIALS_ID;
 def docker_sock = env.DOCKER_SOCK;
 def docker_bin = env.DOCKER_BIN;
 def database_credentials_id = env.DATABASE_CREDENTIALS_ID;
+def database_host = env.DATABASE_HOST;
 def public_token_credentials_id = env.PUBLIC_TOKEN_CREDENTIALS_ID;
 def private_token_credentials_id = env.PRIVATE_TOKEN_CREDENTIALS_ID;
 def git_credentials_id = env.GIT_CREDENTIALS_ID;
@@ -196,6 +198,7 @@ podTemplate(
                         sh("helm chart export ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}:${helm_chart_version} --destination ./${helm_chart_local_path}")
                         sh("helm upgrade ${helm_chart_name} ./${helm_chart_local_path}/${helm_chart_name} --install --force --wait \
                             --set image.tag=${image_version} \
+                            --set configmap.dbHost='${database_host}' \
                             --set secret.rabbitMqUser='$RABBITMQ_USERNAME' \
                             --set secret.rabbitMqPassword='$RABBITMQ_PASSWORD' \
                             --set secret.dbUser='$DB_USERNAME' \

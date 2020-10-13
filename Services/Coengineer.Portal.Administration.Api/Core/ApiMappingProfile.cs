@@ -36,7 +36,7 @@ namespace Coengineer.Portal.Administration.Api
                     destination => destination.Permissions,
                     opt => opt.MapFrom(source =>
                         source.UserRoles.SelectMany(item => item.Role.RolePermissions
-                            .Select(rolePermission => rolePermission.Permission))))
+                            .Select(rolePermission => rolePermission.Permission.Code))))
                .ReverseMap();
             CreateMap<User, IUserContext>(MemberList.Destination).ReverseMap();
 

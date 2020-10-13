@@ -315,7 +315,8 @@ namespace Coengineer.Portal.Timeoff.Service
                         Resource.GetString(TimeoffResource.TimeoffApprovalError, queryResult.Result.Status));
 
                 queryResult.Result.ApprovalSequenceNumber = approveDetails.ApproverSequenceNumber + 1;
-                queryResult.Result.Status = approveDetails.IsFinalApprover ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
+                queryResult.Result.Status = new [] { ApproverType.Bypass, ApproverType.Final }.Contains(approveDetails.ApproverType)
+                    ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
 
                 var updateRequest = new UpdateEntityCommand<DataLayer.Timeoff>(_context, queryResult.Result);
                 var updateResult = await updateRequest.ExecuteAsync();
@@ -333,7 +334,7 @@ namespace Coengineer.Portal.Timeoff.Service
                     ApproverId = approveDetails.ApproverId,
                     Comment = approveDetails.StatusUpdate.Comment,
                     TimeoffId = id,
-                    Status = ApprovalStatus.Approved,
+                    Status = (approveDetails.ApproverType == ApproverType.Bypass) ? ApprovalStatus.ApprovedBypass : ApprovalStatus.Approved,
                     ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
                 };
 

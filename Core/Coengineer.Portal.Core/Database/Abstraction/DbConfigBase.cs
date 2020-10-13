@@ -1,4 +1,6 @@
-﻿namespace Coengineer.Portal.Core
+﻿using System;
+
+namespace Coengineer.Portal.Core
 {
     public class DbConfigBase : IDbConfig
     {
@@ -19,13 +21,14 @@
             get
             {
                 return $"Server={this.Host};" +
-                        $"Port={this.Port};" +
-                        $"Database={this.Database};" +
+                        $"Initial Catalog={this.Database};" +
                         $"User ID={this.User};" +
                         $"Password={this.Password};" +
-                        $"Pooling={this.Pooling};" +
-                        "SslMode=Require;" +
-                        "CommandTimeout=0;";
+                        $"Persist Security Info=True;" +
+                        $"MultipleActiveResultSets=False;" +
+                        $"Encrypt = True;" +
+                        $"TrustServerCertificate={(this.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ? "True" : "False")};" +
+                        $"Connection Timeout = 30;";
             }
         }
     }

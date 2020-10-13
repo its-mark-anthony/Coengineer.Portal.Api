@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Core
                 Expression expressionMethod = default;
                 if (expressionProperty.PropertyInfo.PropertyType == typeof(string))
                 {
-                    var likeMethod = typeof(NpgsqlDbFunctionsExtensions).GetMethod("ILike", 
+                    var likeMethod = typeof(SqlServerDbFunctionsExtensions).GetMethod("ILike", 
                         new[] { typeof(DbFunctions), typeof(string), typeof(string) });
 
                     expressionMethod = Expression.Call(null,

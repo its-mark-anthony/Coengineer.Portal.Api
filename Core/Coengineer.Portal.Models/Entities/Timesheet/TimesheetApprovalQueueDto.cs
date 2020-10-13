@@ -9,8 +9,6 @@ namespace Coengineer.Portal.Models
 
         public decimal TimeoffDuration { get; set; }
 
-        public int ApprovalSequenceNumber { get; set; }
-
         public PendingApproverType PendingApprover { get; set; } = PendingApproverType.None;
 
         public decimal TotalWorkHours => Math.Max((TotalHours), 0);

@@ -7,7 +7,5 @@ namespace Coengineer.Portal.Models
         public string UserFullName { get; set; }
 
         public PendingApproverType PendingApprover { get; set; } = PendingApproverType.None;
-
-        public int ApprovalSequenceNumber { get; set; }
     }
 }
