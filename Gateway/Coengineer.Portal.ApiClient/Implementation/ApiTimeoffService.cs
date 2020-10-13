@@ -239,12 +239,22 @@ namespace Coengineer.Portal.ApiClient
                 if (approvalPathItem == null)
                     return MapApiUnprocessableEntityResponse<TimeoffDetailsDto>(Resource.GetString(CoreResource.RequestUnauthorized));
 
+                var approverType = ApproverType.Normal;
+                if (!approvalPathResponse.Data.ApprovalPathItems
+                    .Any(pathItem => pathItem.ApprovalOrderNumber == approvalPathItem.ApprovalOrderNumber + 1))
+                {
+                    approverType = ApproverType.Final;
+                }
+                else if (approvalPathItem.ApprovalOrderNumber > timeoff.Data.ApprovalSequenceNumber)
+                {
+                    approverType = ApproverType.Bypass;
+                }
+
                 var statusUpdateDetailed = new TimeoffApproveDto()
                 {
                     ApproverId = approvalPathItem.ApproverId,
                     ApproverSequenceNumber = approvalPathItem.ApprovalOrderNumber,
-                    IsFinalApprover = !approvalPathResponse.Data.ApprovalPathItems
-                        .Any(pathItem => pathItem.ApprovalOrderNumber == approvalPathItem.ApprovalOrderNumber + 1),
+                    ApproverType = approverType,
                     StatusUpdate = approveInfo
                 };
 
