@@ -42,6 +42,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     GetRoleByName(RolePermissionConstants.RoleInternalUser).Id,
                     new List<Permission> ()
                     {
+                        GetPermissionByCode(PermissionCode.UserView),
                         GetPermissionByCode(PermissionCode.UserEdit),
                         GetPermissionByCode(PermissionCode.TimesheetView),
                         GetPermissionByCode(PermissionCode.TimesheetEdit),
@@ -62,6 +63,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     GetRoleByName(RolePermissionConstants.RoleTimesheetAdministrator).Id,
                     new List<Permission> ()
                     {
+                        GetPermissionByCode(PermissionCode.UserView),
                         GetPermissionByCode(PermissionCode.UserEdit),
                         GetPermissionByCode(PermissionCode.TimesheetView),
                         GetPermissionByCode(PermissionCode.TimesheetEdit),
@@ -69,6 +71,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
                         GetPermissionByCode(PermissionCode.ReportManage),
+                        GetPermissionByCode(PermissionCode.ProjectView),
                         GetPermissionByCode(PermissionCode.CompanyView),
                         GetPermissionByCode(PermissionCode.DepartmentView),
                         GetPermissionByCode(PermissionCode.PositionView)
@@ -78,9 +81,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                     GetRoleByName(RolePermissionConstants.RoleTimesheetUser).Id,
                     new List<Permission> ()
                     {
-                        GetPermissionByCode(PermissionCode.UserEdit),
+                        GetPermissionByCode(PermissionCode.UserView),
                         GetPermissionByCode(PermissionCode.TimesheetView),
                         GetPermissionByCode(PermissionCode.TimesheetEdit),
+                        GetPermissionByCode(PermissionCode.ProjectView),
                         GetPermissionByCode(PermissionCode.CompanyView),
                         GetPermissionByCode(PermissionCode.DepartmentView),
                         GetPermissionByCode(PermissionCode.PositionView)
@@ -90,6 +94,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     GetRoleByName(RolePermissionConstants.RoleTimesheetApprover).Id,
                     new List<Permission> ()
                     {
+                        GetPermissionByCode(PermissionCode.UserView),
                         GetPermissionByCode(PermissionCode.UserEdit),
                         GetPermissionByCode(PermissionCode.TimesheetView),
                         GetPermissionByCode(PermissionCode.TimesheetEdit),
@@ -97,6 +102,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
                         GetPermissionByCode(PermissionCode.ReportManage),
+                        GetPermissionByCode(PermissionCode.ProjectView),
                         GetPermissionByCode(PermissionCode.CompanyView),
                         GetPermissionByCode(PermissionCode.DepartmentView),
                         GetPermissionByCode(PermissionCode.PositionView)
@@ -108,6 +114,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     GetRoleByName(RolePermissionConstants.RoleTimeoffApprover).Id,
                     new List<Permission> ()
                     {
+                        GetPermissionByCode(PermissionCode.UserView),
                         GetPermissionByCode(PermissionCode.UserEdit),
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
@@ -115,6 +122,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
                         GetPermissionByCode(PermissionCode.TimeOffManage),
+                        GetPermissionByCode(PermissionCode.ProjectView),
                         GetPermissionByCode(PermissionCode.CompanyView),
                         GetPermissionByCode(PermissionCode.DepartmentView),
                         GetPermissionByCode(PermissionCode.PositionView)
@@ -124,9 +132,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                     GetRoleByName(RolePermissionConstants.RoleTimeoffUser).Id,
                     new List<Permission> ()
                     {
-                        GetPermissionByCode(PermissionCode.UserEdit),
+                        GetPermissionByCode(PermissionCode.UserView),
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
+                        GetPermissionByCode(PermissionCode.ProjectView),
                         GetPermissionByCode(PermissionCode.CompanyView),
                         GetPermissionByCode(PermissionCode.DepartmentView),
                         GetPermissionByCode(PermissionCode.PositionView)
@@ -136,6 +145,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     GetRoleByName(RolePermissionConstants.RoleTimeoffAdministrator).Id,
                     new List<Permission> ()
                     {
+                        GetPermissionByCode(PermissionCode.UserView),
                         GetPermissionByCode(PermissionCode.UserEdit),
                         GetPermissionByCode(PermissionCode.ReportView),
                         GetPermissionByCode(PermissionCode.ReportEdit),
@@ -143,6 +153,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         GetPermissionByCode(PermissionCode.TimeOffView),
                         GetPermissionByCode(PermissionCode.TimeOffEdit),
                         GetPermissionByCode(PermissionCode.TimeOffManage),
+                        GetPermissionByCode(PermissionCode.ProjectView),
                         GetPermissionByCode(PermissionCode.CompanyView),
                         GetPermissionByCode(PermissionCode.DepartmentView),
                         GetPermissionByCode(PermissionCode.PositionView)

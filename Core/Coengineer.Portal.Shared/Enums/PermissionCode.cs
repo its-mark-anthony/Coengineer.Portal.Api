@@ -10,6 +10,7 @@ namespace Coengineer.Portal.Shared
         RoleEdit,
         RoleManage,
 
+        UserView,
         UserEdit,
         UserManage,
 
