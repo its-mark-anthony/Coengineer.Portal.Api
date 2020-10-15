@@ -21,6 +21,14 @@ namespace Coengineer.Portal.Administration.DataLayer
             new Permission()
             {
                 Id = Guid.NewGuid(),
+                Code = PermissionCode.UserView,
+                Name = PermissionCode.UserView.ToString(),
+                Description = "Can view its own user profile",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
                 Code = PermissionCode.UserEdit,
                 Name = PermissionCode.UserEdit.ToString(),
                 Description = "Can edit its own user profile",
