@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetSaveDailyDto
     {
-        public Guid Id { get; set; }
+        public Guid? Id { get; set; }
 
         [PropertyRequired]
         public Instant DateEntry { get; set; }

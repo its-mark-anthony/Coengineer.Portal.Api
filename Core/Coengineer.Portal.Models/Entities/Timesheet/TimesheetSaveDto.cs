@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetSaveDto
     {
-        public Guid Id { get; set; }
+        public Guid? Id { get; set; }
 
         [PropertyObject]
         public IEnumerable<TimesheetSaveDailyDto> TimesheetDailies { get; set; }
