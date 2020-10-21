@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetSaveEntryDto
     {
-        public Guid Id { get; set; }
+        public Guid? Id { get; set; }
 
         [PropertyRequired]
         public LocalTime TimeIn { get; set; }

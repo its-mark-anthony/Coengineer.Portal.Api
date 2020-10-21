@@ -125,9 +125,9 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var responseId = Guid.Empty;
                 var timesheet = new DataLayer.Timesheet();
 
-                if (!Equals(payload.Id, Guid.Empty))
+                if (payload.Id.HasValue && !Equals(payload.Id, Guid.Empty))
                 {
-                    var query = new GetTimesheetQuery(_context, payload.Id);
+                    var query = new GetTimesheetQuery(_context, payload.Id.Value);
                     var result = await query.ExecuteQueryAsync();
                     if (result.Failed)
                         return null;
@@ -545,15 +545,15 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         private DataLayer.Timesheet MapTimesheet(TimesheetSaveDto source, DataLayer.Timesheet destination)
         {
-            if (source.Id == Guid.Empty)
+            if (!source.Id.HasValue || source.Id == Guid.Empty)
                 return _mapper.Map(source, destination);
 
             // Map existing Timesheet Dailies
-            var dailies = source.TimesheetDailies.Where(daily => daily.Id != Guid.Empty).Select(dailyDto =>
+            var dailies = source.TimesheetDailies.Where(daily => daily.Id.HasValue && daily.Id != Guid.Empty).Select(dailyDto =>
             {
                 // Map existing Timesheet Entities
                 var daily = destination.TimesheetDailies.FirstOrDefault(loopDaily => loopDaily.Id == dailyDto.Id);
-                var entries = dailyDto.TimesheetEntries.Where(entry => entry.Id != Guid.Empty).Select(entryDto =>
+                var entries = dailyDto.TimesheetEntries.Where(entry => entry.Id.HasValue && entry.Id != Guid.Empty).Select(entryDto =>
                 {
                     var entry = daily.TimesheetEntries.FirstOrDefault(loopEntry => loopEntry.Id == entryDto.Id);
                     _mapper.Map(entryDto, entry);
@@ -562,7 +562,8 @@ namespace Coengineer.Portal.Timesheet.Domain
 
                 // Map Timesheet Daily - Add Mapped non-existing Timesheet Entities 
                 _mapper.Map(dailyDto, daily);
-                entries.AddRange(_mapper.Map<List<TimesheetEntry>>(dailyDto.TimesheetEntries.Where(entry => entry.Id == Guid.Empty)));
+                entries.AddRange(_mapper.Map<List<TimesheetEntry>>(
+                    dailyDto.TimesheetEntries.Where(entry => !entry.Id.HasValue || entry.Id == Guid.Empty)));
 
                 // Re-assign Timesheet Entities
                 daily.TimesheetEntries = entries;
@@ -571,7 +572,8 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             // Map Timesheet - Add Mapped non-existing Timesheet Dailies
             _mapper.Map(source, destination);
-            dailies.AddRange(_mapper.Map<List<TimesheetDaily>>(source.TimesheetDailies.Where(daily => daily.Id == Guid.Empty)));
+            dailies.AddRange(_mapper.Map<List<TimesheetDaily>>(
+                source.TimesheetDailies.Where(daily => !daily.Id.HasValue || daily.Id == Guid.Empty)));
 
             // Re-assign Timesheet Dailies
             destination.TimesheetDailies = dailies;
