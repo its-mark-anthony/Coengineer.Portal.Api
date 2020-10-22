@@ -26,6 +26,12 @@ namespace Coengineer.Portal.Project.DataLayer
                 .HasForeignKey(task => task.ProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<Task>()
+                .HasMany(task => task.Tasks)
+                .WithOne()
+                .HasForeignKey(task => task.ParentTaskId)
+                .OnDelete(DeleteBehavior.NoAction);
+
             base.OnModelCreating(modelBuilder);
         }
     }

@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 
@@ -10,6 +11,16 @@ namespace Coengineer.Portal.ApiClient
         ProjectCreateDto,
         ProjectUpdateDto>
     {
-        Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasks(DbRequest request);
+        Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(DbRequest request);
+
+        Task<ServiceCollectionResponse<ProjectTaskDto>> GetProjectTasksAsync(Guid id, DbRequest request);
+
+        Task<ServiceEntityResponse<ProjectTaskDto>> GetProjectTaskAsync(Guid id, Guid taskId);
+
+        Task<ServiceEntityResponse<ProjectTaskDto>> CreateProjectTaskAsync(Guid id, ProjectTaskCreateDto createPayload);
+
+        Task<ServiceEntityResponse<ProjectTaskDto>> UpdateProjectTaskAsync(Guid id, Guid taskId, ProjectTaskUpdateDto updatePayload);
+
+        Task<ServiceEntityResponse<ProjectTaskDto>> DeleteProjectTaskAsync(Guid id, Guid taskId);
     }
 }

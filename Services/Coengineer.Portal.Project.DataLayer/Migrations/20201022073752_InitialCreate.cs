@@ -52,14 +52,26 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     UpdaterId = table.Column<Guid>(nullable: true),
                     UpdatedBy = table.Column<string>(nullable: true),
                     Name = table.Column<string>(nullable: true),
+                    Code = table.Column<string>(nullable: true),
+                    Description = table.Column<string>(nullable: true),
+                    AllowTimeEntry = table.Column<bool>(nullable: false),
+                    StartDate = table.Column<DateTimeOffset>(nullable: false),
+                    EndDate = table.Column<DateTimeOffset>(nullable: true),
+                    Hours = table.Column<decimal>(nullable: false),
+                    Cost = table.Column<decimal>(nullable: false),
                     DisplayOrder = table.Column<int>(nullable: false),
-                    ProjectId = table.Column<Guid>(nullable: false),
-                    DepartmentId = table.Column<Guid>(nullable: false),
+                    Level = table.Column<int>(nullable: false),
+                    ProjectId = table.Column<Guid>(nullable: true),
                     ParentTaskId = table.Column<Guid>(nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Tasks", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Tasks_Tasks_ParentTaskId",
+                        column: x => x.ParentTaskId,
+                        principalTable: "Tasks",
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Tasks_Projects_ProjectId",
                         column: x => x.ProjectId,
@@ -67,6 +79,11 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Tasks_ParentTaskId",
+                table: "Tasks",
+                column: "ParentTaskId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Tasks_ProjectId",
