@@ -1,4 +1,6 @@
-﻿using System.Linq;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -21,8 +23,6 @@ namespace Coengineer.Portal.Project.DataLayer
         {
             var project = await _context.Projects
                 .Include(project => project.Tasks)
-                    .ThenInclude(task => task.Tasks)
-                        .ThenInclude(task => task.Tasks)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     project => project.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Name),
@@ -31,27 +31,26 @@ namespace Coengineer.Portal.Project.DataLayer
                 .FirstOrDefaultAsync();
             if (project == null) return project;
 
-            project.Tasks = project.Tasks
-                .Select(mainTask => {
-                    mainTask.Tasks = mainTask.Tasks
-                        .Select(lastTask =>
-                        {
-                            lastTask.Tasks = lastTask.Tasks
-                                .AsQueryable()
-                                .ToOrderedHashset(task => task.DisplayOrder);
-
-                            return lastTask;
-                        })
-                        .AsQueryable()
-                        .ToOrderedHashset(task => task.DisplayOrder);
-                     
-                    return mainTask;
-                })
-                .AsQueryable()
-                .ToOrderedHashset(task => task.DisplayOrder)
-                .AsQueryable();
+            project.Tasks = LoadTasks(project.Tasks);
 
             return project;
+        }
+
+        // TODO: Remove this once LoadTreeEntity() is completed
+        private IEnumerable<Task> LoadTasks(IEnumerable<Task> tasks)
+        {
+            var treeTask = tasks
+                .AsQueryable()
+                .ToOrderedHashset(a => a.DisplayOrder)
+                .AsQueryable();
+
+            foreach (var task in treeTask)
+            {
+                var subTasks = _context.Tasks.Where(a => a.ParentTaskId == task.Id);
+                task.Tasks = LoadTasks(subTasks);
+            }
+
+            return treeTask;
         }
     }
 }

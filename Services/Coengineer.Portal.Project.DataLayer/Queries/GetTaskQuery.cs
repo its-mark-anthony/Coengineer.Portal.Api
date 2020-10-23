@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -23,7 +24,6 @@ namespace Coengineer.Portal.Project.DataLayer
         {
             var task = await _context.Tasks
                 .Include(task => task.Tasks)
-                    .ThenInclude(task => task.Tasks)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     task => Equals(task.Id, _criteria.Id.Value))
                 .ConditionalWhere(() => _criteria.ProjectId.HasValue,
@@ -32,21 +32,26 @@ namespace Coengineer.Portal.Project.DataLayer
                 .FirstOrDefaultAsync();
             if (task == null) return task;
 
-            // TODO: Replace this with Tree
-            task.Tasks = task.Tasks
-                .Select(secondLevelTask =>
-                {
-                    secondLevelTask.Tasks = secondLevelTask.Tasks
-                        .AsQueryable()
-                        .ToOrderedHashset(thirdLevelTask => thirdLevelTask.DisplayOrder)
-                        .AsQueryable();
-                    return secondLevelTask;
-                })
-                .AsQueryable()
-                .ToOrderedHashset(secondLevelTask => secondLevelTask.DisplayOrder)
-                .AsQueryable();
+            task.Tasks = LoadTasks(task.Tasks);
 
             return task;
+        }
+
+        // TODO: Remove this once LoadTreeEntity() is completed
+        private IEnumerable<Task> LoadTasks(IEnumerable<Task> tasks)
+        {
+            var treeTask = tasks
+                .AsQueryable()
+                .ToOrderedHashset(a => a.DisplayOrder)
+                .AsQueryable();
+
+            foreach (var task in treeTask)
+            {
+                var subTasks = _context.Tasks.Where(a => a.ParentTaskId == task.Id);
+                task.Tasks = LoadTasks(subTasks);
+            }
+
+            return treeTask;
         }
     }
 }

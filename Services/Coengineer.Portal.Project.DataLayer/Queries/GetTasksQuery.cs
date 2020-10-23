@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -36,36 +37,30 @@ namespace Coengineer.Portal.Project.DataLayer
 
                 tasks = tasks
                     .ApplyPaging(_request.Paging)
-                    .Include(task => task.Tasks)
-                        .ThenInclude(task => task.Tasks)
                     .AsNoTracking();
 
-                // TODO: Replace this with Tree
-                tasks = tasks
-                    .AsEnumerable()
-                    .Select(secondLevelTask =>
-                    {
-                        secondLevelTask.Tasks = secondLevelTask.Tasks
-                            .AsEnumerable()
-                            .Select(thirdLevelTask =>
-                            {
-                                thirdLevelTask.Tasks = thirdLevelTask.Tasks
-                                    .AsQueryable()
-                                    .ToOrderedHashset(thirdLevelTask => thirdLevelTask.DisplayOrder)
-                                    .AsQueryable();
-                                return thirdLevelTask;
-                            })
-                            .AsQueryable()
-                            .ToOrderedHashset(secondLevelTask => secondLevelTask.DisplayOrder)
-                            .AsQueryable();
-                        return secondLevelTask;
-                    })
-                    .AsQueryable()
-                    .ToOrderedHashset(firstLevelTask => firstLevelTask.DisplayOrder)
+                tasks = LoadTasks(tasks)
                     .AsQueryable();
 
                 return tasks;
             });
+        }
+
+        // TODO: Remove this once LoadTreeEntity() is completed
+        private IEnumerable<Task> LoadTasks(IEnumerable<Task> tasks)
+        {
+            var treeTask = tasks
+                .AsQueryable()
+                .ToOrderedHashset(a => a.DisplayOrder)
+                .AsQueryable();
+
+            foreach (var task in treeTask)
+            {
+                var subTasks = _context.Tasks.Where(a => a.ParentTaskId == task.Id);
+                task.Tasks = LoadTasks(subTasks);
+            }
+
+            return treeTask;
         }
     }
 }

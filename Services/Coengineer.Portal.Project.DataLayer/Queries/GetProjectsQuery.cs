@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +20,7 @@ namespace Coengineer.Portal.Project.DataLayer
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
             return await System.Threading.Tasks.Task.Run(() => {
-                var projects = _context.Projects.AsQueryable()
+                var projects = _context.Projects
                     .ApplyFiltering(_request.FilterQuery)
                     .OrderBy(project => project.DisplayOrder)
                     .AsQueryable();
@@ -29,41 +30,37 @@ namespace Coengineer.Portal.Project.DataLayer
                 projects = projects
                     .ApplyPaging(_request.Paging)
                     .Include(project => project.Tasks)
-                        .ThenInclude(task => task.Tasks)
-                            .ThenInclude(task => task.Tasks)
                     .AsNoTracking();
 
                 projects = projects
-                    .AsEnumerable()
+                    .AsQueryable()
+                    .ToOrderedHashset(project => project.DisplayOrder)
                     .Select(project =>
                     {
-                        project.Tasks = project.Tasks
-                            .Select(mainTask =>
-                            {
-                                mainTask.Tasks = mainTask.Tasks
-                                    .Select(lastTask =>
-                                    {
-                                        lastTask.Tasks = lastTask.Tasks
-                                            .AsQueryable()
-                                            .ToOrderedHashset(task => task.DisplayOrder);
-
-                                        return lastTask;
-                                    })
-                                    .AsQueryable()
-                                    .ToOrderedHashset(task => task.DisplayOrder);
-
-                                return mainTask;
-                            })
-                            .AsQueryable()
-                            .ToOrderedHashset(task => task.DisplayOrder)
-                            .AsQueryable();
-
+                        project.Tasks = LoadTasks(project.Tasks);
                         return project;
                     })
                     .AsQueryable();
 
                 return projects;
             });
+        }
+
+        // TODO: Remove this once LoadTreeEntity() is completed
+        private IEnumerable<Task> LoadTasks(IEnumerable<Task> tasks)
+        {
+            var treeTask = tasks
+                .AsQueryable()
+                .ToOrderedHashset(a => a.DisplayOrder)
+                .AsQueryable();
+
+            foreach (var task in treeTask)
+            {
+                var subTasks = _context.Tasks.Where(a => a.ParentTaskId == task.Id);
+                task.Tasks = LoadTasks(subTasks);
+            }
+
+            return treeTask;
         }
     }
 }

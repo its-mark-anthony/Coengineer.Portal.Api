@@ -110,7 +110,7 @@ namespace Coengineer.Portal.Project.Domain
         {
             try
             {
-                var criteria = new ProjectTaskCriteria() { ProjectId = id, Id = taskId };
+                var criteria = new ProjectTaskCriteria() { Id = taskId };
                 var query = new GetTaskQuery(_context, criteria);
                 var response = await query.ExecuteQueryAsync();
                 if (response.Failed)
