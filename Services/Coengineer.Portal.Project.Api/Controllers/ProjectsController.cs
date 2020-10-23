@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Project.Domain;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -60,6 +61,60 @@ namespace Coengineer.Portal.Project.Api.Controllers
         {
             var deletedEntity = await _projectService.DeleteEntityAsync(id);
             return Ok(deletedEntity);
+        }
+
+        [HttpGet]
+        [Route("{id}/tasks")]
+        public async Task<IActionResult> GetTasksAsync(
+            Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var response = await _projectService.GetTasksAsync(id, dbRequest);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("{id}/tasks/{taskId}")]
+        public async Task<IActionResult> GetTaskAsync(
+            Guid id,
+            Guid taskId)
+        {
+            var response = await _projectService.GetTaskAsync(id, taskId);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("{id}/tasks")]
+        public async Task<IActionResult> CreateTaskAsync(
+            Guid id,
+            ProjectTaskCreateDto createPayload)
+        {
+            var response = await _projectService.CreateTaskAsync(id, createPayload);
+            return Ok(response);
+        }
+
+        [HttpPut]
+        [Route("{id}/tasks/{taskId}")]
+        public async Task<IActionResult> UpdateTaskAsync(
+            Guid id,
+            Guid taskId,
+            ProjectTaskUpdateDto updatePayload)
+        {
+            var response = await _projectService.UpdateTaskAsync(id, taskId, updatePayload);
+            return Ok(response);
+        }
+
+        [HttpDelete]
+        [Route("{id}/tasks/{taskId}")]
+        public async Task<IActionResult> DeleteTaskAsync(
+            Guid id,
+            Guid taskId)
+        {
+            var response = await _projectService.DeleteTaskAsync(id, taskId);
+            return Ok(response);
         }
     }
 }

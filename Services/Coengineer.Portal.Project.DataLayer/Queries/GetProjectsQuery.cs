@@ -29,6 +29,8 @@ namespace Coengineer.Portal.Project.DataLayer
                 projects = projects
                     .ApplyPaging(_request.Paging)
                     .Include(project => project.Tasks)
+                        .ThenInclude(task => task.Tasks)
+                            .ThenInclude(task => task.Tasks)
                     .AsNoTracking();
 
                 projects = projects
@@ -36,8 +38,26 @@ namespace Coengineer.Portal.Project.DataLayer
                     .Select(project =>
                     {
                         project.Tasks = project.Tasks
+                            .Select(mainTask =>
+                            {
+                                mainTask.Tasks = mainTask.Tasks
+                                    .Select(lastTask =>
+                                    {
+                                        lastTask.Tasks = lastTask.Tasks
+                                            .AsQueryable()
+                                            .ToOrderedHashset(task => task.DisplayOrder);
+
+                                        return lastTask;
+                                    })
+                                    .AsQueryable()
+                                    .ToOrderedHashset(task => task.DisplayOrder);
+
+                                return mainTask;
+                            })
                             .AsQueryable()
-                            .ToOrderedHashset(task => task.DisplayOrder);
+                            .ToOrderedHashset(task => task.DisplayOrder)
+                            .AsQueryable();
+
                         return project;
                     })
                     .AsQueryable();

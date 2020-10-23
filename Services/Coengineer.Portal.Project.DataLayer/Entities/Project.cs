@@ -40,6 +40,6 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public int DisplayOrder { get; set; }
 
-        public virtual IEnumerable<Task> Tasks { get; set; }
+        public IEnumerable<Task> Tasks { get; set; }
     }
 }
