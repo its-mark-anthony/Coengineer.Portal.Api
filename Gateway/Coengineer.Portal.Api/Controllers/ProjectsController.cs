@@ -125,7 +125,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/tasks")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> GetProjectTasks(
+        public async Task<IActionResult> GetProjectTasksAsync(
             Guid id,
             string query,
             int page = ApiConstants.DefaultPageIndex,
@@ -145,7 +145,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/tasks/{taskId}")]
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> GetProjectTask(Guid id, Guid taskId)
+        public async Task<IActionResult> GetProjectTaskAsync(Guid id, Guid taskId)
         {
             var response = await _apiProjectService.GetProjectTaskAsync(id, taskId);
             return ApiResponse(response);
@@ -160,7 +160,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/tasks")]
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> CreateProjectTask(Guid id, [FromBody] ProjectTaskCreateDto createPayload)
+        public async Task<IActionResult> CreateProjectTaskAsync(Guid id, [FromBody] ProjectTaskCreateDto createPayload)
         {
             var response = await _apiProjectService.CreateProjectTaskAsync(id, createPayload);
             return ApiResponse(response);
@@ -176,7 +176,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/tasks/{taskId}")]
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> UpdateProjectTask(Guid id, Guid taskId, [FromBody] ProjectTaskUpdateDto updatePayload)
+        public async Task<IActionResult> UpdateProjectTaskAsync(Guid id, Guid taskId, [FromBody] ProjectTaskUpdateDto updatePayload)
         {
             var response = await _apiProjectService.UpdateProjectTaskAsync(id, taskId, updatePayload);
             return ApiResponse(response);
@@ -191,7 +191,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/tasks/{taskId}")]
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> DeleteProjectTask(Guid id, Guid taskId)
+        public async Task<IActionResult> DeleteProjectTaskAsync(Guid id, Guid taskId)
         {
             var response = await _apiProjectService.DeleteProjectTaskAsync(id, taskId);
             return ApiResponse(response);
