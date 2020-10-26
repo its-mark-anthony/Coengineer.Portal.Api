@@ -27,6 +27,30 @@ namespace Coengineer.Portal.Core
             }
         }
 
+        // TODO: Complete this
+        //public virtual IEnumerable<TTreeEntity> LoadTreeEntity<TTreeEntity>(
+        //    IEnumerable<TTreeEntity> treeEntities,
+        //    string branchFieldName,
+        //    string parentIdFieldName,
+        //    string orderFieldName)
+        //    where TTreeEntity : DbEntityBase, new()
+        //{
+        //    var entityTable = _context.Set<TTreeEntity>();
+
+        //    treeEntities = treeEntities
+        //        .AsQueryable()
+        //        .ToOrderedHashset(a => a.GetType().GetProperty(orderFieldName))
+        //        .AsQueryable();
+
+        //    foreach (var treeEntity in treeEntities)
+        //    {
+        //        var branches = entityTable.Where(branch => (Guid)branch.GetType().GetProperty(parentIdFieldName).GetValue(branch) == treeEntity.Id);
+        //        treeEntity.GetType().GetProperty(branchFieldName).SetValue(treeEntity, branches);
+        //    }
+
+        //    return treeEntities;
+        //}
+
         protected abstract Task<TEntity> PerformQueryAsync();
     }
 }

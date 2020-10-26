@@ -138,6 +138,9 @@
   <data name="TimeoffDeletionError" xml:space="preserve">
     <value>Saving timeoff deletion error</value>
   </data>
+  <data name="TimeoffOverlap" xml:space="preserve">
+    <value>Timeoff dates provided overlaps on existing timeoff dates</value>
+  </data>
   <data name="TimeoffRejectError" xml:space="preserve">
     <value>Cannot reject timeoff with {0} status</value>
   </data>

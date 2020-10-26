@@ -121,7 +121,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasks(DbRequest request)
+        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(DbRequest request)
         {
             try
             {
@@ -135,6 +135,97 @@ namespace Coengineer.Portal.ApiClient
             {
                 logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<ProjectTaskDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetProjectTasksAsync(Guid id, DbRequest request)
+        {
+            try
+            {
+                var response = await ApiHttpClient().GetAsync(request.ToParameterQueryString($"/{ ApiRoute }/{ id }/tasks"));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
+
+                return await MapApiCollectionResponseAsync<ProjectTaskDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ProjectTaskDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ProjectTaskDto>> GetProjectTaskAsync(Guid id, Guid taskId)
+        {
+            try
+            {
+                var response = await ApiHttpClient().GetAsync($"/{ ApiRoute }/{ id }/tasks/{ taskId }");
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
+
+                return await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ProjectTaskDto>> CreateProjectTaskAsync(Guid id, ProjectTaskCreateDto createPayload)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/{ id }/tasks";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(route, SerializeRequestPayload(createPayload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
+
+                return await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ProjectTaskDto>> UpdateProjectTaskAsync(Guid id, Guid taskId, ProjectTaskUpdateDto updatePayload)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/{ id }/tasks/{ taskId }";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PutAsync(route, SerializeRequestPayload(updatePayload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, route));
+
+                return await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ProjectTaskDto>> DeleteProjectTaskAsync(Guid id, Guid taskId)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/{ id }/tasks/{ taskId }";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .DeleteAsync(route);
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, route));
+
+                return await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
             }
         }
     }

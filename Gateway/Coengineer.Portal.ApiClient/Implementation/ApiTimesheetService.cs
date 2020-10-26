@@ -554,7 +554,7 @@ namespace Coengineer.Portal.ApiClient
                 builder.SetProperty(nameof(Task.Id), taskId);
             }
 
-            var taskResponse = await _projectService.GetTasks(new DbRequest(builder.BuildExpressionQuery(), 1, int.MaxValue));
+            var taskResponse = await _projectService.GetTasksAsync(new DbRequest(builder.BuildExpressionQuery(), 1, int.MaxValue));
             timesheetResponse.Data.TimesheetDailies = timesheetResponse.Data.TimesheetDailies.Select(daily =>
             {
                 daily.TimesheetEntries = daily.TimesheetEntries.Select(entry =>

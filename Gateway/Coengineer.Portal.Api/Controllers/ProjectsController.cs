@@ -113,5 +113,88 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiProjectService.DeleteEntityAsync(id, ApiRequester.Admin);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Gets the list of project tasks
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        [HttpGet]
+        [Route("{id}/tasks")]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        public async Task<IActionResult> GetProjectTasksAsync(
+            Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var request = new DbRequest(query, page, pageSize);
+            var response = await _apiProjectService.GetProjectTasksAsync(id, request);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets the project task details by id
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="taskId">Project Task Id</param>
+        [HttpGet]
+        [Route("{id}/tasks/{taskId}")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        public async Task<IActionResult> GetProjectTaskAsync(Guid id, Guid taskId)
+        {
+            var response = await _apiProjectService.GetProjectTaskAsync(id, taskId);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates the project task
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="createPayload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("{id}/tasks")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> CreateProjectTaskAsync(Guid id, [FromBody] ProjectTaskCreateDto createPayload)
+        {
+            var response = await _apiProjectService.CreateProjectTaskAsync(id, createPayload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Updates the project by id
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="taskId">Task Id to be updated.</param>
+        /// <param name="updatePayload">Payload to update the Project Task.</param>
+        [HttpPut]
+        [Route("{id}/tasks/{taskId}")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> UpdateProjectTaskAsync(Guid id, Guid taskId, [FromBody] ProjectTaskUpdateDto updatePayload)
+        {
+            var response = await _apiProjectService.UpdateProjectTaskAsync(id, taskId, updatePayload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Deletes the project task by id
+        /// </summary>
+        /// <param name="id">Project Task</param>
+        /// <param name="taskId">Task Id to be Deleted</param>
+        [HttpDelete]
+        [Route("{id}/tasks/{taskId}")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> DeleteProjectTaskAsync(Guid id, Guid taskId)
+        {
+            var response = await _apiProjectService.DeleteProjectTaskAsync(id, taskId);
+            return ApiResponse(response);
+        }
     }
 }

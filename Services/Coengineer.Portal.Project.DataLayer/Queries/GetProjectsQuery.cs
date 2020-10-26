@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Microsoft.EntityFrameworkCore;
@@ -19,7 +20,7 @@ namespace Coengineer.Portal.Project.DataLayer
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
             return await System.Threading.Tasks.Task.Run(() => {
-                var projects = _context.Projects.AsQueryable()
+                var projects = _context.Projects
                     .ApplyFiltering(_request.FilterQuery)
                     .OrderBy(project => project.DisplayOrder)
                     .AsQueryable();
@@ -32,18 +33,34 @@ namespace Coengineer.Portal.Project.DataLayer
                     .AsNoTracking();
 
                 projects = projects
-                    .AsEnumerable()
+                    .AsQueryable()
+                    .ToOrderedHashset(project => project.DisplayOrder)
                     .Select(project =>
                     {
-                        project.Tasks = project.Tasks
-                            .AsQueryable()
-                            .ToOrderedHashset(task => task.DisplayOrder);
+                        project.Tasks = LoadTasks(project.Tasks);
                         return project;
                     })
                     .AsQueryable();
 
                 return projects;
             });
+        }
+
+        // TODO: Remove this once LoadTreeEntity() is completed
+        private IEnumerable<Task> LoadTasks(IEnumerable<Task> tasks)
+        {
+            var treeTasks = tasks
+                .AsQueryable()
+                .ToOrderedHashset(task => task.DisplayOrder)
+                .AsQueryable();
+
+            foreach (var treeTask in treeTasks)
+            {
+                var subTasks = _context.Tasks.Where(task => task.ParentTaskId == treeTask.Id);
+                treeTask.Tasks = LoadTasks(subTasks);
+            }
+
+            return treeTasks;
         }
     }
 }

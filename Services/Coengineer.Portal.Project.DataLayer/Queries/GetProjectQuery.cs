@@ -1,4 +1,6 @@
-﻿using System.Linq;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -27,13 +29,28 @@ namespace Coengineer.Portal.Project.DataLayer
                     project => project.Name.Equals(_criteria.Name))
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
+            if (project == null) return project;
 
-            project.Tasks = project.Tasks
+            project.Tasks = LoadTasks(project.Tasks);
+
+            return project;
+        }
+
+        // TODO: Remove this once LoadTreeEntity() is completed
+        private IEnumerable<Task> LoadTasks(IEnumerable<Task> tasks)
+        {
+            var treeTasks = tasks
                 .AsQueryable()
                 .ToOrderedHashset(task => task.DisplayOrder)
                 .AsQueryable();
 
-            return project;
+            foreach (var treeTask in treeTasks)
+            {
+                var subTasks = _context.Tasks.Where(task => task.ParentTaskId == treeTask.Id);
+                treeTask.Tasks = LoadTasks(subTasks);
+            }
+
+            return treeTasks;
         }
     }
 }
