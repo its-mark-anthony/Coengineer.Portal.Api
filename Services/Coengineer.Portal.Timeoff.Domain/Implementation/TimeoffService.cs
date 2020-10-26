@@ -39,7 +39,8 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffQuery(_context, id);
+                var criteria = new TimeoffCriteria() { Id = id };
+                var queryRequest = new GetTimeoffQuery(_context, criteria);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
 
                 if (queryResult.Failed)
@@ -90,10 +91,20 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
+                var isDateOverlap = await CheckTimeoffDateOverlap(Guid.NewGuid(), createEntity.DateFrom, createEntity.DateTo);
+                if (isDateOverlap)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffOverlap)
+                    };
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
+                }
+
                 var payload = PreProcessPayload(_mapper.Map<DataLayer.Timeoff>(createEntity));
                 var createRequest = new CreateEntityCommand<DataLayer.Timeoff>(_context, payload);
                 var createResult = await createRequest.ExecuteAsync();
-
                 if (createResult.Failed)
                 {
                     var error = new ErrorBase() {
@@ -135,7 +146,19 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffQuery(_context, id);
+                var isOverlap = await CheckTimeoffDateOverlap(id, updateEntity.DateFrom, updateEntity.DateTo);
+                if (isOverlap)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(TimeoffResource.TimeoffOverlap)
+                    };
+                    return ResponseEntityError<TimeoffDetailsDto>(error);
+                }
+
+                var criteria = new TimeoffCriteria() { Id = id };
+                var queryRequest = new GetTimeoffQuery(_context, criteria);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
@@ -195,7 +218,8 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffQuery(_context, id);
+                var criteria = new TimeoffCriteria() { Id = id };
+                var queryRequest = new GetTimeoffQuery(_context, criteria);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
@@ -255,7 +279,8 @@ namespace Coengineer.Portal.Timeoff.Service
         {
             try
             {
-                var queryRequest = new GetTimeoffQuery(_context, id);
+                var criteria = new TimeoffCriteria() { Id = id };
+                var queryRequest = new GetTimeoffQuery(_context, criteria);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
@@ -519,6 +544,23 @@ namespace Coengineer.Portal.Timeoff.Service
             timeoff.ApprovalSequenceNumber = 1;
 
             return timeoff;
+        }
+
+        private async Task<bool> CheckTimeoffDateOverlap(Guid id, Instant dateFrom, Instant dateTo)
+        {
+            var criteria = new TimeoffCriteria() {
+                NotId = id,
+                UserId = UserContext.GetInstance().UserId,
+                MinimumDate = dateFrom,
+                MaximumDate = dateTo
+            };
+            var queryRequest = new GetTimeoffQuery(_context, criteria);
+            var queryResponse = await queryRequest.ExecuteQueryAsync();
+            if (queryResponse.Failed)
+                throw new Exception(CoreResource.DatabaseIssue);
+
+            var isOverlap = !queryResponse.Failed && queryResponse.Result != null;
+            return isOverlap;
         }
     }
 }

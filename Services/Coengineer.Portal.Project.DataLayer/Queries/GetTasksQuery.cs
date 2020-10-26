@@ -49,18 +49,18 @@ namespace Coengineer.Portal.Project.DataLayer
         // TODO: Remove this once LoadTreeEntity() is completed
         private IEnumerable<Task> LoadTasks(IEnumerable<Task> tasks)
         {
-            var treeTask = tasks
+            var treeTasks = tasks
                 .AsQueryable()
-                .ToOrderedHashset(a => a.DisplayOrder)
+                .ToOrderedHashset(task => task.DisplayOrder)
                 .AsQueryable();
 
-            foreach (var task in treeTask)
+            foreach (var treeTask in treeTasks)
             {
-                var subTasks = _context.Tasks.Where(a => a.ParentTaskId == task.Id);
-                task.Tasks = LoadTasks(subTasks);
+                var subTasks = _context.Tasks.Where(task => task.ParentTaskId == treeTask.Id);
+                treeTask.Tasks = LoadTasks(subTasks);
             }
 
-            return treeTask;
+            return treeTasks;
         }
     }
 }

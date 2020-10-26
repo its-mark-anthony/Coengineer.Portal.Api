@@ -124,6 +124,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Timeoff dates provided overlaps on existing timeoff dates.
+        /// </summary>
+        public static string TimeoffOverlap {
+            get {
+                return ResourceManager.GetString("TimeoffOverlap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Cannot reject timeoff with {0} status.
         /// </summary>
         public static string TimeoffRejectError {

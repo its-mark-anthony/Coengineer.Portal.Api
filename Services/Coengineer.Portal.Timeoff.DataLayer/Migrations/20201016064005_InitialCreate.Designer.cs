@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
 {
     [DbContext(typeof(TimeoffDbContext))]
-    [Migration("20201008023729_InitialCreate")]
+    [Migration("20201016064005_InitialCreate")]
     partial class InitialCreate
     {
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
