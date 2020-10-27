@@ -36,6 +36,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entity);
         }
 
+        // TODO(apascual): This endpoint shouldn't be here, it should be in UsersController
         [HttpGet]
         [Route("users/{userId}/modules/{moduleId}")]
         public async Task<IActionResult> GetByUserModuleAsync(Guid userId, Guid moduleId)
@@ -43,5 +44,10 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var entities = await _approvalPathService.GetApprovalPathByUserModule(userId, moduleId);
             return Ok(entities);
         }
+        
+
+        // TODO(apascua):
+        // 1. Add endpoint to create the approval-path
+        // 2. 
     }
 }

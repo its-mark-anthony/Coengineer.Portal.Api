@@ -44,12 +44,12 @@ namespace Coengineer.Portal.Core
         {
             var query = databaseContext.Set<TEntity>()
                 .AsQueryable()
-                .ApplyFiltering(dbRequest.FilterQuery);
+                .ApplyFiltering(dbRequest?.FilterQuery);
 
             // Set the total count before pagination
             TotalCount = query.Count();
 
-            query = query.ApplyPaging(dbRequest.Paging);
+            query = query.ApplyPaging(dbRequest?.Paging);
             return await Task.Run(() => query.AsNoTracking());
         }
 
@@ -61,12 +61,12 @@ namespace Coengineer.Portal.Core
         /// <returns>Returns the filter result</returns>
         protected async Task<IQueryable<TEntity>> FilterEntitiesAsync(IQueryable<TEntity> existingQuery, DbRequest dbRequest)
         {
-            var query = existingQuery.ApplyFiltering(dbRequest.FilterQuery);
+            var query = existingQuery.ApplyFiltering(dbRequest?.FilterQuery);
 
             // Set the total count before pagination
             TotalCount = query.Count();
 
-            query = query.ApplyPaging(dbRequest.Paging);
+            query = query.ApplyPaging(dbRequest?.Paging);
             return await Task.Run(() => query.AsNoTracking());
         }
     }

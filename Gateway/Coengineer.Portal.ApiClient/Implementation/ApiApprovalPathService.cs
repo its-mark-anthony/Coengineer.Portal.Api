@@ -28,7 +28,10 @@ namespace Coengineer.Portal.ApiClient
         /// </summary>
         /// <param name="userId">User id of the user which to obtain the approval path</param>
         /// <param name="moduleId">Module id to be obtained</param>
-        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathAsync(Guid userId, Guid moduleId, ApiRequester requester = ApiRequester.Secured)
+        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathAsync(
+            Guid userId, 
+            Guid moduleId, 
+            ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
