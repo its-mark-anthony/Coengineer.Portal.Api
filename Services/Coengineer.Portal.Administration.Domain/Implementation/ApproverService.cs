@@ -60,7 +60,11 @@ namespace Coengineer.Portal.Administration
                 }
 
                 var approvalPathIds = approvalPathItemResult.Result.Select(approvalPathItem => approvalPathItem.ApprovalPathId);
-                var userModuleApprovalPathQuery = new GetUserModuleApprovalPathsByIdsQuery(_context, approvalPathIds);
+                var userModuleApprovalPathCriteria = new UserModuleApprovalPathsCriteria()
+                {
+                    ApprovalPathIds = approvalPathIds
+                };
+                var userModuleApprovalPathQuery = new GetUserModuleApprovalPathsQuery(_context, userModuleApprovalPathCriteria);
                 var userModuleApprovalPathResult = await userModuleApprovalPathQuery.ExecuteQueryAsync();
                 if (userModuleApprovalPathResult.Failed)
                 {
