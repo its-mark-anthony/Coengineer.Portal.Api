@@ -427,20 +427,7 @@ namespace Coengineer.Portal.Administration
         {
             try
             {
-                var queryRequest = new GetUserProjectsQuery(DbContext, userId, request);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
-                    };
-                    return ResponseCollectionError<UserProjectDto>(error);
-                }
-
-                var mappedEntities = Mapper.Map<List<UserProjectDto>>(queryResult.Result);
-                return ResponseCollection(mappedEntities, queryResult.TotalCount);
+                throw new NotImplementedException();
             }
             catch (Exception ex)
             {
@@ -460,7 +447,7 @@ namespace Coengineer.Portal.Administration
         {
             try
             {
-
+                throw new NotImplementedException();
             }
             catch (Exception ex)
             {
@@ -473,14 +460,14 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        public async Task<ServiceEntityResponse<UserProjectDto>> DeleteUserModuleApprovalPathAsync(
+        public async Task<ServiceEntityResponse<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
             Guid userId,
             Guid moduleId,
             Guid approvalPathId)
         {
             try
             {
-
+                throw new NotImplementedException();
             }
             catch (Exception ex)
             {
@@ -489,7 +476,7 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.GatewayTimeout,
                     Message = ex.Message
                 };
-                return ResponseEntityError<UserProjectDto>(error);
+                return ResponseEntityError<UserModuleApprovalPathDto>(error);
             }
         }
     }

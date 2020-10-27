@@ -242,7 +242,7 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectTasks(System.Guid,System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectTasksAsync(System.Guid,System.String,System.Int32,System.Int32)">
             <summary>
             Gets the list of project tasks
             </summary>
@@ -251,21 +251,21 @@
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectTask(System.Guid,System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectTaskAsync(System.Guid,System.Guid)">
             <summary>
             Gets the project task details by id
             </summary>
             <param name="id">Project Id</param>
             <param name="taskId">Project Task Id</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.CreateProjectTask(System.Guid,Coengineer.Portal.Models.ProjectTaskCreateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.CreateProjectTaskAsync(System.Guid,Coengineer.Portal.Models.ProjectTaskCreateDto)">
             <summary>
             Creates the project task
             </summary>
             <param name="id">Project Id</param>
             <param name="createPayload">Entity payload to create.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.UpdateProjectTask(System.Guid,System.Guid,Coengineer.Portal.Models.ProjectTaskUpdateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.UpdateProjectTaskAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProjectTaskUpdateDto)">
             <summary>
             Updates the project by id
             </summary>
@@ -273,7 +273,7 @@
             <param name="taskId">Task Id to be updated.</param>
             <param name="updatePayload">Payload to update the Project Task.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.DeleteProjectTask(System.Guid,System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.DeleteProjectTaskAsync(System.Guid,System.Guid)">
             <summary>
             Deletes the project task by id
             </summary>
