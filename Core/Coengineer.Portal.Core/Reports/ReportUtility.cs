@@ -5,8 +5,6 @@ using Coengineer.Portal.Shared;
 using NodaTime;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
-using PdfRpt.Core.Contracts;
-using PdfRpt.FluentInterface;
 
 namespace Coengineer.Portal.Core
 {
@@ -57,87 +55,10 @@ namespace Coengineer.Portal.Core
                 {
                     if (type == FileType.Xlsx)
                         fileBytes = stream.ToArray();
-                    else if (type == FileType.Pdf)
-                        fileBytes = ConvertToPdf(table.TableName, stream, worksheet);
                 }
             }
 
             return fileBytes;
-        }
-
-        public static byte[] ConvertToPdf(string tableName, MemoryStream stream, ExcelWorksheet excelWorksheet)
-        {
-            var columnList = ExcelUtility.GetColumns(stream, excelWorksheet);
-
-            return new PdfReport()
-                .DocumentPreferences(document =>
-                {
-                    document.RunDirection(PdfRunDirection.LeftToRight);
-                    document.Orientation(columnList.Count <= 5 ? PageOrientation.Portrait : PageOrientation.Landscape);
-                    document.PageSize(PdfPageSize.A4);
-                    document.DocumentMetadata(new DocumentMetadata
-                    {
-                        Author = ApiConstants.DocumentAuthor,
-                        Subject = tableName,
-                        Title = tableName
-                    });
-                    document.Compression(new CompressionSettings
-                    {
-                        EnableCompression = true,
-                        EnableFullCompression = true
-                    });
-                })
-                .DefaultFonts(fonts =>
-                {
-                    fonts.Size(9);
-                })
-                .PagesFooter(footer =>
-                {
-                    footer.DefaultFooter(Instant.FromDateTimeOffset(DateTimeOffset.UtcNow).ToString(ApiConstants.DefaultDateFormat, null));
-                })
-                .PagesHeader(header =>
-                {
-                    header.CacheHeader(cache: true);
-                    header.DefaultHeader(defaultHeader =>
-                    {
-                        defaultHeader.RunDirection(PdfRunDirection.LeftToRight);
-                        defaultHeader.Message(tableName);
-                    });
-                })
-                .MainTableTemplate(template =>
-                {
-                    template.BasicTemplate(BasicTemplate.ProfessionalTemplate);
-                })
-                .MainTablePreferences(table =>
-                {
-                    table.ColumnsWidthsType(TableColumnWidthType.Relative);
-                    table.SpacingBefore(10);
-                })
-                .MainTableDataSource(dataSource =>
-                {
-                    dataSource.CustomDataSource(() => new ExcelDataSource(stream, excelWorksheet));
-                })
-                .MainTableColumns(columns =>
-                {
-                    var order = 1;
-                    foreach (var columnInfo in columnList)
-                    {
-                        columns.AddColumn(column =>
-                        {
-                            column.PropertyName(columnInfo);
-                            column.CellsHorizontalAlignment(HorizontalAlignment.Center);
-                            column.IsVisible(true);
-                            column.Order(order++);
-                            column.Width(1);
-                            column.HeaderCell(columnInfo);
-                        });
-                    }
-                })
-                .MainTableEvents(events =>
-                {
-                    events.DataSourceIsEmpty(message: ApiConstants.NoDataToDisplay);
-                })
-                .GenerateAsByteArray();
         }
 
         public static byte[] ConvertToCsv(DataTable table)
