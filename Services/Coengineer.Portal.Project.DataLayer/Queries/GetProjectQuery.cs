@@ -46,7 +46,9 @@ namespace Coengineer.Portal.Project.DataLayer
 
             foreach (var treeTask in treeTasks)
             {
-                var subTasks = _context.Tasks.Where(task => task.ParentTaskId == treeTask.Id);
+                var subTasks = _context.Tasks
+                    .Where(task => task.ParentTaskId == treeTask.Id)
+                    .AsNoTracking();
                 treeTask.Tasks = LoadTasks(subTasks);
             }
 
