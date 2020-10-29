@@ -81,6 +81,47 @@ namespace Coengineer.Portal.Project.Domain
             }
         }
 
+        public override async Task<ServiceEntityResponse<ProjectDetailsDto>> DeleteEntityAsync(Guid id)
+        {
+            var criteria = new ProjectCriteria() { Id = id };
+            var getQuery = new GetProjectQuery(_context, criteria);
+            var getResponse = await getQuery.ExecuteQueryAsync();
+            if (getResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                };
+                return ResponseEntityError<ProjectDetailsDto>(error);
+            }
+
+            if (getResponse.Result == null)
+            {
+                return ResponseUnprocessableEntity<ProjectDetailsDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
+            }
+
+            foreach (var task in getResponse.Result.Tasks)
+                await DeleteTaskAsync(Guid.Empty, task.Id);
+
+            getResponse.Result.Tasks = null;
+            var deleteRequest = new DeleteEntityCommand<DataLayer.Project>(_context, getResponse.Result);
+            var deleteResult = await deleteRequest.ExecuteAsync();
+            if (deleteResult.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DeleteEntityError, id)
+                };
+                return ResponseEntityError<ProjectDetailsDto>(error);
+            }
+
+            var mappedEntity = Mapper.Map<DataLayer.Project, ProjectDetailsDto>(deleteResult.Result);
+            return ResponseEntity(mappedEntity);
+        }
+
         public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(Guid id, DbRequest request)
         {
             try
