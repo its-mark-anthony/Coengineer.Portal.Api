@@ -1,8 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Core
 {
@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Core
             var queryItems = filterQuery.DeserializeEntity<List<KeyValuePair<string, object>>>();
             if (Equals(queryItems, null)) return query.AsQueryable();
 
-            Expression<Func<TEntity, bool>> whereClause = default;
+            Expression<System.Func<TEntity, bool>> whereClause = default;
             whereClause = whereClause.BuildNestedQuery(queryItems.ToList());
 
             return Equals(whereClause, null) ?
@@ -86,7 +86,7 @@ namespace Coengineer.Portal.Core
         /// <param name="orderProperties">Properties to be ordered by</param>
         public static HashSet<TEntity> ToOrderedHashset<TEntity, TKey>(
             this IQueryable<TEntity> query,
-            params Expression<Func<TEntity, TKey>>[] orderProperties)
+            params Expression<System.Func<TEntity, TKey>>[] orderProperties)
         {
             if (Equals(orderProperties, null)) { return query.ToHashSet(); }
 
@@ -106,13 +106,28 @@ namespace Coengineer.Portal.Core
         /// </summary>
         /// <param name="query">Query where to append the where clause</param>
         /// <param name="predicateCondition">Predicate condition to be checked</param>
-        /// <param name="clause">Clause to be appended</param>
+        /// <param name="clause">Where Clause to be appended</param>
         public static IQueryable<TEntity> ConditionalWhere<TEntity>(
-            this IQueryable<TEntity> query, 
-            Func<bool> predicateCondition,
-            Expression<Func<TEntity, bool>> clause)
+            this IQueryable<TEntity> query,
+            System.Func<bool> predicateCondition,
+            Expression<System.Func<TEntity, bool>> clause)
         {
             return predicateCondition() ? query.Where(clause) : query;
+        }
+
+        /// <summary>
+        /// Adds the provided include clause when the predicate condition is true
+        /// </summary>
+        /// <param name="query">Query where to append the where clause</param>
+        /// <param name="predicateCondition">Predicate condition to be checked</param>
+        /// <param name="clause">Include Clause to be appended</param>
+        public static IQueryable<TEntity> ConditionalInclude<TEntity, TProperty>(
+            this IQueryable<TEntity> query,
+            System.Func<bool> predicateCondition,
+            Expression<System.Func<TEntity, TProperty>> clause)
+            where TEntity : class
+        {
+            return predicateCondition() ? query.Include(clause) : query;
         }
     }
 }

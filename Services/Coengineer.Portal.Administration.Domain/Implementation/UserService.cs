@@ -29,16 +29,11 @@ namespace Coengineer.Portal.Administration
             _roleService = roleService;
         }
 
-        /// <summary>
-        /// Gets the user entities
-        /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
         public async override Task<ServiceCollectionResponse<UserDto>> GetEntitiesAsync(DbRequest request)
         {
             try
             {
-                var queryRequest = new GetEntitiesQuery<User>(DbContext, request, 
+                var queryRequest = new GetEntitiesQuery<User>(DbContext, request,
                     user => user.Company, user => user.Position);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
@@ -65,10 +60,6 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        /// <summary>
-        /// Gets user details based on id provided
-        /// </summary>
-        /// <param name="id">id to be obtained from database</param>
         public async override Task<ServiceEntityResponse<UserDetailsDto>> GetEntityAsync(Guid id)
         {
             try
@@ -99,9 +90,6 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        /// <summary>
-        /// Gets the user identity information
-        /// </summary>
         public async Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync()
         {
             try
@@ -184,11 +172,6 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        /// <summary>
-        /// Gets all the user roles from the given userid
-        /// </summary>
-        /// <param name="userId">User id of the user where to get the roles</param>
-        /// <param name="request">Request details for querying the data</param>
         public async Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(Guid userId, DbRequest request)
         {
             try
@@ -219,11 +202,6 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        /// <summary>
-        /// Assigns the user to role based on specified id
-        /// </summary>
-        /// <param name="userId">User id of the user where the role will be assigned to</param>
-        /// <param name="roleId">Role id of the role to be assigned</param>
         public async Task<ServiceEntityResponse<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId)
         {
             try
@@ -274,11 +252,6 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        /// <summary>
-        /// Deletes user role relationship record
-        /// </summary>
-        /// <param name="userId">User id of the user to delete the role</param>
-        /// <param name="roleId">Role id to be deleted on the user role</param>
         public async Task<ServiceEntityResponse<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId)
         {
             try
@@ -323,11 +296,6 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        /// <summary>
-        /// Gets all the user projects from the given userid
-        /// </summary>
-        /// <param name="userId">User id of the user where to get the projects</param>
-        /// <param name="request">Request details for querying the data</param>
         public async Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(Guid userId, DbRequest request)
         {
             try
@@ -358,12 +326,6 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-
-        /// <summary>
-        /// Assign user to the project based on provided id
-        /// </summary>
-        /// <param name="userId">User id of the user where the project should be assigned</param>
-        /// <param name="projectId">Project id of the project to be attached</param>
         public async Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId)
         {
             try
@@ -415,11 +377,6 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        /// <summary>
-        /// Deletes user project relationship record
-        /// </summary>
-        /// <param name="userId">User id of the user to be deleted on the project</param>
-        /// <param name="projectId">Project if to be removed from the user</param>
         public async Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId)
         {
             try
@@ -461,6 +418,65 @@ namespace Coengineer.Portal.Administration
                     Message = ex.Message
                 };
                 return ResponseEntityError<UserProjectDto>(error);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<UserModuleApprovalPath>> GetUserModuleApprovalPathsAsync(
+            Guid userId,
+            DbRequest request)
+        {
+            try
+            {
+                throw new NotImplementedException();
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return ResponseCollectionError<UserModuleApprovalPath>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
+            Guid userId,
+            Guid moduleId,
+            Guid approvalPathId)
+        {
+            try
+            {
+                throw new NotImplementedException();
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return ResponseEntityError<UserModuleApprovalPathDto>(error);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
+            Guid userId,
+            Guid moduleId,
+            Guid approvalPathId)
+        {
+            try
+            {
+                throw new NotImplementedException();
+            }
+            catch (Exception ex)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return ResponseEntityError<UserModuleApprovalPathDto>(error);
             }
         }
     }
