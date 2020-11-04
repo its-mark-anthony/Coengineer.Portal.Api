@@ -9,28 +9,28 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiApprovalPathService : ApiClientBase, IApiApprovalPathService
+    public class ApiApprovalPathService : ApiClientFactoryBase<
+        ApprovalPathDto,
+        ApprovalPathDto,
+        ApprovalPathCreateDto,
+        ApprovalPathUpdateDto>, IApiApprovalPathService
     {
-        private readonly ILogger<ApiApproverService> _logger;
+        private readonly ILogger<ApiApprovalPathService> _logger;
 
         public ApiApprovalPathService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
-            ILogger<ApiApproverService> logger) :
-          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteApprovalPaths)
+            ILogger<ApiApprovalPathService> logger) :
+          base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteApprovalPaths)
         {
             _logger = logger;
         }
 
-        /// <summary>
-        /// Gets the approval paths
-        /// </summary>
-        /// <param name="userId">User id of the user which to obtain the approval path</param>
-        /// <param name="moduleId">Module id to be obtained</param>
+        [Obsolete("Move this to user service instead. And change the name accordingly")]
         public async Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathAsync(
-            Guid userId, 
-            Guid moduleId, 
+            Guid userId,
+            Guid moduleId,
             ApiRequester requester = ApiRequester.Secured)
         {
             try

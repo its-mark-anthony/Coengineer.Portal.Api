@@ -5,7 +5,11 @@ using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiApproverService
+    public interface IApiApproverService: IApiClientFactoryBase<
+        ApproverDto,
+        ApproverDto,
+        ApproverCreateDto,
+        ApproverUpdateDto>
     {
         Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetApproverPathSummaryAsync(Guid moduleId);
 

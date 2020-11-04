@@ -5,6 +5,10 @@ namespace Coengineer.Portal.Models
 {
     public class UserModuleApprovalPathsCriteria : EntityBaseCriteria
     {
+        public Guid? UserId { get; set; }
+
+        public Guid? ModuleId { get; set; }
+
         public IEnumerable<Guid> ApprovalPathIds { get; set; }
 
         public bool IncludeUser { get; set; }

@@ -26,6 +26,10 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = _context.UserModuleApprovalPaths
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     userApprovalPath => userApprovalPath.Id.Equals(_criteria.Id))
+                .ConditionalWhere(() => _criteria.ModuleId.HasValue,
+                    userApprovalPath => userApprovalPath.ModuleId.Equals(_criteria.ModuleId))
+                .ConditionalWhere(() => _criteria.UserId.HasValue,
+                    userApprovalPath => userApprovalPath.UserId.Equals(_criteria.UserId))
                 .ConditionalWhere(() => !_criteria.ApprovalPathIds.IsNullOrEmpty(),
                     userApprovalPath => _criteria.ApprovalPathIds.Contains(userApprovalPath.ApprovalPathId))
 

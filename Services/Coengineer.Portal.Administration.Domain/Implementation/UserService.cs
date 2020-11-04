@@ -117,7 +117,7 @@ namespace Coengineer.Portal.Administration
                     var error = new ErrorBase()
                     {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                        Message = createResult.ErrorMessage
                     };
                     return ResponseEntityError<UserIdentityDto>(error);
                 }
@@ -153,7 +153,7 @@ namespace Coengineer.Portal.Administration
                     var error = new ErrorBase()
                     {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                        Message = createUserRoleResult.ErrorMessage
                     };
                     return ResponseEntityError<UserIdentityDto>(error);
                 }
@@ -421,13 +421,30 @@ namespace Coengineer.Portal.Administration
             }
         }
 
-        public async Task<ServiceCollectionResponse<UserModuleApprovalPath>> GetUserModuleApprovalPathsAsync(
+        public async Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
             Guid userId,
             DbRequest request)
         {
             try
             {
-                throw new NotImplementedException();
+                var queryCriteria = new UserModuleApprovalPathsCriteria()
+                {
+                    UserId = userId
+                };
+                var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, queryCriteria, request);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseCollectionError<UserModuleApprovalPathDto>(error);
+                }
+
+                var mappedEntities = Mapper.Map<List<UserModuleApprovalPathDto>>(queryResult.Result);
+                return ResponseCollection(mappedEntities, queryResult.TotalCount);
             }
             catch (Exception ex)
             {
@@ -436,18 +453,54 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.GatewayTimeout,
                     Message = ex.Message
                 };
-                return ResponseCollectionError<UserModuleApprovalPath>(error);
+                return ResponseCollectionError<UserModuleApprovalPathDto>(error);
             }
         }
 
         public async Task<ServiceEntityResponse<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
-            Guid moduleId,
-            Guid approvalPathId)
+            Guid approvalPathId,
+            Guid moduleId)
         {
             try
             {
-                throw new NotImplementedException();
+                // Create the user module approval item
+                var commandEntity = new UserModuleApprovalPath()
+                {
+                    UserId = userId,
+                    ModuleId = moduleId,
+                    ApprovalPathId = approvalPathId
+                };
+                var commandRequest = new CreateEntityCommand<UserModuleApprovalPath>(DbContext, commandEntity);
+                var commandResult = await commandRequest.ExecuteAsync();
+                if (commandResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.CreateEntityError)
+                    };
+                    return ResponseEntityError<UserModuleApprovalPathDto>(error);
+                }
+
+                // Need to obtain the whole entity details in order for the 
+                // roles to be updated on the response
+                var queryCriteria = new UserModuleApprovalPathsCriteria() { UserId = userId };
+                var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, queryCriteria);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseEntityError<UserModuleApprovalPathDto>(error);
+                }
+
+                var userMappedEntity = Mapper.Map<UserModuleApprovalPath, UserModuleApprovalPathDto>(
+                    queryResult.Result.FirstOrDefault());
+                return ResponseEntity(userMappedEntity);
             }
             catch (Exception ex)
             {
@@ -462,12 +515,46 @@ namespace Coengineer.Portal.Administration
 
         public async Task<ServiceEntityResponse<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
             Guid userId,
-            Guid moduleId,
-            Guid approvalPathId)
+            Guid approvalPathId,
+            Guid moduleId)
         {
             try
             {
-                throw new NotImplementedException();
+                var queryCriteria = new UserModuleApprovalPathsCriteria()
+                {
+                    UserId = userId,
+                    ModuleId = moduleId,
+                    ApprovalPathIds = new List<Guid>() { approvalPathId }
+                };
+                var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, queryCriteria);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                if (queryResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    };
+                    return ResponseEntityError<UserModuleApprovalPathDto>(error);
+                }
+
+                // Execute entity deletion
+                var deleteRequest = new DeleteEntityCommand<UserModuleApprovalPath>(DbContext, 
+                    queryResult.Result?.FirstOrDefault());
+                var deleteResult = await deleteRequest.ExecuteAsync();
+                if (deleteResult.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = Resource.GetString(CoreResource.DeleteEntityError, userId)
+                    };
+                    return ResponseEntityError<UserModuleApprovalPathDto>(error);
+                }
+
+                var userMappedEntity = Mapper.Map<UserModuleApprovalPath, UserModuleApprovalPathDto>(
+                    queryResult.Result?.FirstOrDefault());
+                return ResponseEntity(userMappedEntity);
             }
             catch (Exception ex)
             {

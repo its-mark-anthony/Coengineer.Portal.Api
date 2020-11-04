@@ -1,0 +1,40 @@
+﻿using System.Linq;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+
+namespace Coengineer.Portal.Administration.DataLayer
+{
+    public class GetApprovalPathItemsQuery : DbQueryCollectionBase<ApprovalPathItem>
+    {
+        private readonly AdministrationDbContext _context;
+        private readonly DbRequest _dbRequest;
+        private readonly ApprovalPathItemsCriteria _criteria;
+
+        public GetApprovalPathItemsQuery(
+            AdministrationDbContext context,
+            ApprovalPathItemsCriteria criteria,
+            DbRequest dbRequest = null)
+        {
+            _context = context;
+            _dbRequest = dbRequest;
+            _criteria = criteria;
+        }
+
+        protected async override Task<IQueryable<ApprovalPathItem>> PerformQueryAsync()
+        {
+            var query = _context.ApprovalPathItems
+                .ConditionalWhere(() => _criteria.Id.HasValue,
+                    entity => entity.Id.Equals(_criteria.Id))
+                .ConditionalWhere(() => _criteria.ApproverId.HasValue,
+                    entity => entity.ApproverId.Equals(_criteria.ApproverId))
+                .ConditionalWhere(() => _criteria.ApprovalPathId.HasValue,
+                    entity => entity.ApprovalPathId.Equals(_criteria.ApprovalPathId))
+
+                .ConditionalInclude(() => _criteria.IncludeApprover,
+                    entity => entity.Approver);
+
+            return await FilterEntitiesAsync(query, _dbRequest);
+        }
+    }
+}

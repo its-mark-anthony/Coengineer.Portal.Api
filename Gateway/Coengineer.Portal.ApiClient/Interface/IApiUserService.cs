@@ -22,5 +22,19 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
 
         Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
+
+        Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
+            Guid userId,
+            DbRequest request);
+
+        Task<ServiceEntityResponse<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
+            Guid userId,
+            Guid approvalPathId,
+            Guid moduleId);
+
+        Task<ServiceEntityResponse<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
+            Guid userId,
+            Guid approvalPathId,
+            Guid moduleId);
     }
 }

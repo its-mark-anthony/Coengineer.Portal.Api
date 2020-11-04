@@ -9,7 +9,11 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiApproverService : ApiClientBase, IApiApproverService
+    public class ApiApproverService : ApiClientFactoryBase<
+        ApproverDto,
+        ApproverDto,
+        ApproverCreateDto,
+        ApproverUpdateDto>, IApiApproverService
     {
         private readonly ILogger<ApiApproverService> _logger;
 
@@ -18,15 +22,11 @@ namespace Coengineer.Portal.ApiClient
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
             ILogger<ApiApproverService> logger) :
-          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteApprovers)
+          base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteApprovers)
         {
             _logger = logger;
         }
 
-        /// <summary>
-        /// Gets the approver path summary
-        /// </summary>
-        /// <param name="moduleId">Module id</param>
         public async Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetApproverPathSummaryAsync(Guid moduleId)
         {
             try
@@ -45,11 +45,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        /// <summary>
-        /// Get Approver by User Id
-        /// </summary>
-        /// <param name="userId">User Id</param>
-        /// <returns></returns>
         public async Task<ServiceEntityResponse<ApproverDto>> GetApproverAsync(Guid userId)
         {
             try

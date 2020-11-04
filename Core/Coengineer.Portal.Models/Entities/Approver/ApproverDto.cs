@@ -7,8 +7,5 @@ namespace Coengineer.Portal.Models
         public Guid UserId { get; set; }
 
         public UserDto User { get; set; }
-
-        public ApprovalPathItemDto ApprovalPathItem { get; set; }
-
     }
 }
