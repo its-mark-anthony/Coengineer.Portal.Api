@@ -29,13 +29,60 @@ namespace Coengineer.Portal.Administration
             _mapper = mapper;
         }
 
+        public override async Task<ServiceCollectionResponse<ApproverDto>> GetEntitiesAsync(DbRequest request)
+        {
+            var approverCriteria = new ApproversCriteria()
+            {
+                IncludeUser = true
+            };
+            var approverQuery = new GetApproversQuery(_context, approverCriteria, request);
+            var approverResult = await approverQuery.ExecuteQueryAsync();
+            if (approverResult.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = approverResult.ErrorMessage
+                };
+                return ResponseCollectionError<ApproverDto>(error);
+            }
+
+            var mappedResult = _mapper.Map<List<ApproverDto>>(approverResult.Result);
+            return ResponseCollection(mappedResult, approverResult.TotalCount);
+        }
+
+        public override async Task<ServiceEntityResponse<ApproverDto>> GetEntityAsync(Guid id)
+        {
+            var approverCriteria = new ApproversCriteria()
+            {
+                Id = id,
+                IncludeUser = true
+            };
+            var approverQuery = new GetApproversQuery(_context, approverCriteria);
+            var approverResult = await approverQuery.ExecuteQueryAsync();
+            if (approverResult.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = approverResult.ErrorMessage
+                };
+                return ResponseEntityError<ApproverDto>(error);
+            }
+
+            var mappedResult = _mapper.Map<ApproverDto>(approverResult.Result);
+            return ResponseEntity(mappedResult);
+        }
+
+
         public async Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetPathSummaryAsync(Guid moduleId)
         {
             try
             {
                 var loggedUserId = UserContext.GetInstance().UserId;
 
-                var approverQuery = new GetApproverByUserIdQuery(_context, loggedUserId);
+                var approverCriteria = new ApproversCriteria() { UserId = loggedUserId };
+                var approverQuery = new GetApproversQuery(_context, approverCriteria);
                 var approverResult = await approverQuery.ExecuteQueryAsync();
                 if (approverResult.Failed)
                 {
@@ -46,9 +93,12 @@ namespace Coengineer.Portal.Administration
                     return ResponseCollectionError<ApprovalPathSummaryDto>(error);
                 }
                 if (approverResult.Result == null)
+                {
                     return ResponseEmptyCollection<ApprovalPathSummaryDto>();
+                }
+                var approver = approverResult.Result.FirstOrDefault();
 
-                var approvalPathItemQuery = new GetApprovalPathItemsByApproverIdQuery(_context, approverResult.Result.Id);
+                var approvalPathItemQuery = new GetApprovalPathItemsByApproverIdQuery(_context, approver.Id);
                 var approvalPathItemResult = await approvalPathItemQuery.ExecuteQueryAsync();
                 if (approvalPathItemResult.Failed)
                 {
@@ -106,7 +156,8 @@ namespace Coengineer.Portal.Administration
         {
             try
             {
-                var query = new GetApproverByUserIdQuery(_context, userId);
+                var queryCriteria = new ApproversCriteria() { UserId = userId };
+                var query = new GetApproversQuery(_context, queryCriteria);
                 var result = await query.ExecuteQueryAsync();
                 if (result.Failed)
                 {
@@ -118,7 +169,8 @@ namespace Coengineer.Portal.Administration
                     return ResponseEntityError<ApproverDto>(error);
                 }
 
-                return ResponseEntity(_mapper.Map<ApproverDto>(result.Result));
+                var mappedResult = _mapper.Map<ApproverDto>(result.Result.FirstOrDefault());
+                return ResponseEntity(mappedResult);
             }
             catch (Exception ex)
             {

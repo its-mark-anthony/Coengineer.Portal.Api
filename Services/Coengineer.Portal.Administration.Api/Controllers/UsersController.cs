@@ -104,7 +104,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpPost]
         [Route("{id}/projects/{projectId}")]
-        public async Task<IActionResult> AssingUserProjectAsync(Guid id, Guid projectId)
+        public async Task<IActionResult> AssignUserProjectAsync(Guid id, Guid projectId)
         {
             var assignedEntity = await _userService.AssignUserProjectAsync(id, projectId);
             return Ok(assignedEntity);
@@ -115,6 +115,35 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> DeleteUserProjectAsync(Guid id, Guid projectId)
         {
             var deletedEntity = await _userService.DeleteUserProjectAsync(id, projectId);
+            return Ok(deletedEntity);
+        }
+
+        [HttpGet]
+        [Route("{id}/approval-paths")]
+        public async Task<IActionResult> GetUserApprovalPathsAsync(
+            Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var userApprovalPaths = await _userService.GetUserModuleApprovalPathsAsync(id, dbRequest);
+            return Ok(userApprovalPaths);
+        }
+
+        [HttpPost]
+        [Route("{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
+        public async Task<IActionResult> AssignUserApprovalPathAsync(Guid id, Guid approvalPathId, Guid moduleId)
+        {
+            var assignedEntity = await _userService.AssignUserModuleApprovalPathAsync(id, approvalPathId, moduleId);
+            return Ok(assignedEntity);
+        }
+
+        [HttpDelete]
+        [Route("{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
+        public async Task<IActionResult> DeleteUserApprovalPathAsync(Guid id, Guid approvalPathId, Guid moduleId)
+        {
+            var deletedEntity = await _userService.DeleteUserModuleApprovalPathAsync(id, approvalPathId, moduleId);
             return Ok(deletedEntity);
         }
     }

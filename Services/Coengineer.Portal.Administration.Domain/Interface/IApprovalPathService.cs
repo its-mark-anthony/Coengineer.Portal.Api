@@ -11,8 +11,8 @@ namespace Coengineer.Portal.Administration
             ApprovalPath,
             ApprovalPathDto,
             ApprovalPathDto,
-            ApprovalPathSaveDto,
-            ApprovalPathSaveDto>
+            ApprovalPathCreateDto,
+            ApprovalPathUpdateDto>
     {
         Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathByUserModule(Guid userId, Guid moduleId);
     }

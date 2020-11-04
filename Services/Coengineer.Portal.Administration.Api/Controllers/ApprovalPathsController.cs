@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 
@@ -36,6 +37,29 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entity);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> CreateAsync([FromBody] ApprovalPathCreateDto createEntity)
+        {
+            var createdEntity = await _approvalPathService.CreateEntityAsync(createEntity);
+            return Ok(createdEntity);
+        }
+
+        [HttpPut]
+        [Route("{id}")]
+        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ApprovalPathUpdateDto updateEntity)
+        {
+            var updatedEntity = await _approvalPathService.UpdateEntityAsync(id, updateEntity);
+            return Ok(updatedEntity);
+        }
+
+        [HttpDelete]
+        [Route("{id}")]
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            var deletedEntity = await _approvalPathService.DeleteEntityAsync(id);
+            return Ok(deletedEntity);
+        }
+
         // TODO(apascual): This endpoint shouldn't be here, it should be in UsersController
         [HttpGet]
         [Route("users/{userId}/modules/{moduleId}")]
@@ -44,10 +68,5 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var entities = await _approvalPathService.GetApprovalPathByUserModule(userId, moduleId);
             return Ok(entities);
         }
-        
-
-        // TODO(apascua):
-        // 1. Add endpoint to create the approval-path
-        // 2. 
     }
 }
