@@ -348,21 +348,6 @@
             <param name="id">Project Id</param>
             <param name="taskId">Project Task Id</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.CreateProjectTaskAsync(System.Guid,Coengineer.Portal.Models.ProjectTaskCreateDto)">
-            <summary>
-            Creates the project task
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="createPayload">Entity payload to create.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.UpdateProjectTaskAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProjectTaskUpdateDto)">
-            <summary>
-            Updates the project by id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="taskId">Task Id to be updated.</param>
-            <param name="updatePayload">Payload to update the Project Task.</param>
-        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.DeleteProjectTaskAsync(System.Guid,System.Guid)">
             <summary>
             Deletes the project task by id

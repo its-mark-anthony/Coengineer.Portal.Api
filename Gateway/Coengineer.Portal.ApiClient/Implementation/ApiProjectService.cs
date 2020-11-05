@@ -172,41 +172,20 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ProjectTaskDto>> CreateProjectTaskAsync(Guid id, ProjectTaskCreateDto createPayload)
+        public async Task<ServiceCollectionResponse<ProjectTaskDto>> SaveProjectTasksAsync(Guid id, ProjectTaskSaveListDto tasksPayload)
         {
             try
             {
-                var route = $"/{ ApiRoute }/{ id }/tasks";
-                var response = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync(route, SerializeRequestPayload(createPayload));
+                var response = await ApiHttpClient().PostAsync($"/{ ApiRoute }/{ id }/tasks", SerializeRequestPayload(tasksPayload));
                 if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
 
-                return await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
+                return await MapApiCollectionResponseAsync<ProjectTaskDto>(response.Content);
             }
             catch (Exception exception)
             {
                 logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<ProjectTaskDto>> UpdateProjectTaskAsync(Guid id, Guid taskId, ProjectTaskUpdateDto updatePayload)
-        {
-            try
-            {
-                var route = $"/{ ApiRoute }/{ id }/tasks/{ taskId }";
-                var response = await ApiHttpClient(ApiRequester.Admin)
-                    .PutAsync(route, SerializeRequestPayload(updatePayload));
-                if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, route));
-
-                return await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
-            }
-            catch (Exception exception)
-            {
-                logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
+                return MapApiErrorCollectionResponse<ProjectTaskDto>(exception.Message);
             }
         }
 

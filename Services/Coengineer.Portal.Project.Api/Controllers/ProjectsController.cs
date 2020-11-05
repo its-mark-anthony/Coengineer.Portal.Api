@@ -88,22 +88,11 @@ namespace Coengineer.Portal.Project.Api.Controllers
 
         [HttpPost]
         [Route("{id}/tasks")]
-        public async Task<IActionResult> CreateTaskAsync(
+        public async Task<IActionResult> SaveTaskAsync(
             Guid id,
-            ProjectTaskCreateDto createPayload)
+            ProjectTaskSaveListDto tasksPayload)
         {
-            var response = await _projectService.CreateTaskAsync(id, createPayload);
-            return Ok(response);
-        }
-
-        [HttpPut]
-        [Route("{id}/tasks/{taskId}")]
-        public async Task<IActionResult> UpdateTaskAsync(
-            Guid id,
-            Guid taskId,
-            ProjectTaskUpdateDto updatePayload)
-        {
-            var response = await _projectService.UpdateTaskAsync(id, taskId, updatePayload);
+            var response = await _projectService.SaveTaskAsync(id, tasksPayload);
             return Ok(response);
         }
 
