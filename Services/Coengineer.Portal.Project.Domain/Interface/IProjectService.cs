@@ -18,10 +18,8 @@ namespace Coengineer.Portal.Project.Domain
 
         Task<ServiceEntityResponse<ProjectTaskDto>> GetTaskAsync(Guid id, Guid taskId);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> CreateTaskAsync(Guid id, ProjectTaskCreateDto createPayload);
-
-        Task<ServiceEntityResponse<ProjectTaskDto>> UpdateTaskAsync(Guid id, Guid taskId, ProjectTaskUpdateDto updatePayload);
-
         Task<ServiceEntityResponse<ProjectTaskDto>> DeleteTaskAsync(Guid id, Guid taskId);
+
+        Task<ServiceCollectionResponse<ProjectTaskDto>> SaveTaskAsync(Guid id, ProjectTaskSaveListDto tasksPayload);
     }
 }

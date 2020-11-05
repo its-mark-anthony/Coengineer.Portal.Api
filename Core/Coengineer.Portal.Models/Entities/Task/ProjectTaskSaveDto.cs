@@ -1,9 +1,9 @@
-﻿using System;
+﻿using System.Collections.Generic;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProjectTaskUpdateDto
+    public class ProjectTaskSaveDto
     {
         public string Name { get; set; }
 
@@ -21,12 +21,6 @@ namespace Coengineer.Portal.Models
 
         public decimal Cost { get; set; }
 
-        public int DisplayOrder { get; set; }
-
-        public int Level { get; set; }
-
-        public Guid? ProjectId { get; set; }
-
-        public Guid? ParentTaskId { get; set; }
+        public IEnumerable<ProjectTaskSaveDto> Tasks { get; set; }
     }
 }

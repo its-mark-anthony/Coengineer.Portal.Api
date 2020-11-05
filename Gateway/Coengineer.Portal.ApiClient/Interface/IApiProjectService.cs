@@ -17,9 +17,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceEntityResponse<ProjectTaskDto>> GetProjectTaskAsync(Guid id, Guid taskId);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> CreateProjectTaskAsync(Guid id, ProjectTaskCreateDto createPayload);
-
-        Task<ServiceEntityResponse<ProjectTaskDto>> UpdateProjectTaskAsync(Guid id, Guid taskId, ProjectTaskUpdateDto updatePayload);
+        Task<ServiceCollectionResponse<ProjectTaskDto>> SaveProjectTasksAsync(Guid id, ProjectTaskSaveListDto tasksPayload);
 
         Task<ServiceEntityResponse<ProjectTaskDto>> DeleteProjectTaskAsync(Guid id, Guid taskId);
     }
