@@ -32,7 +32,9 @@ namespace Coengineer.Portal.ApiClient
             _apiProjectManagerService = apiProjectManagerService;
         }
 
-        public override async Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesAsync(DbRequest request, ApiRequester requester = ApiRequester.Secured)
+        public override async Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesAsync(
+            DbRequest request,
+            ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
@@ -84,7 +86,9 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public override async Task<ServiceEntityResponse<ProjectDetailsDto>> GetEntityAsync(Guid id, ApiRequester requester = ApiRequester.Secured)
+        public override async Task<ServiceEntityResponse<ProjectDetailsDto>> GetEntityAsync(
+            Guid id,
+            ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
@@ -94,7 +98,9 @@ namespace Coengineer.Portal.ApiClient
 
                 if (baseResponse.Data.CompanyId.HasValue)
                 {
-                    var companyResponse = await _apiCompanyService.GetEntityAsync(baseResponse.Data.CompanyId.Value, ApiRequester.Admin);
+                    var companyResponse = await _apiCompanyService.GetEntityAsync(
+                        baseResponse.Data.CompanyId.Value,
+                        ApiRequester.Admin);
                     if (companyResponse.IsSuccessful && companyResponse.Data != null)
                     {
                         baseResponse.Data.Company = companyResponse.Data;
@@ -104,7 +110,9 @@ namespace Coengineer.Portal.ApiClient
 
                 if (baseResponse.Data.ProjectManagerId.HasValue)
                 {
-                    var projectManagerResponse = await _apiProjectManagerService.GetEntityAsync(baseResponse.Data.ProjectManagerId.Value, ApiRequester.Admin);
+                    var projectManagerResponse = await _apiProjectManagerService.GetEntityAsync(
+                        baseResponse.Data.ProjectManagerId.Value,
+                        ApiRequester.Admin);
                     if (projectManagerResponse.IsSuccessful && projectManagerResponse.Data != null)
                     {
                         baseResponse.Data.ProjectManager = projectManagerResponse.Data;
@@ -125,7 +133,8 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(request.ToParameterQueryString("/tasks"));
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .GetAsync(request.ToParameterQueryString("/tasks"));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
 
@@ -142,7 +151,8 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var response = await ApiHttpClient(ApiRequester.Admin).GetAsync(request.ToParameterQueryString($"/{ ApiRoute }/{ id }/tasks"));
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .GetAsync(request.ToParameterQueryString($"/{ ApiRoute }/{ id }/tasks"));
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
 
@@ -159,7 +169,8 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var response = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }/tasks/{ taskId }");
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .GetAsync($"/{ ApiRoute }/{ id }/tasks/{ taskId }");
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
 
@@ -172,11 +183,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ProjectTaskDto>> SaveProjectTasksAsync(Guid id, ProjectTaskSaveListDto tasksPayload)
+        public async Task<ServiceCollectionResponse<ProjectTaskDto>> SaveProjectTasksAsync(
+            Guid id,
+            ProjectTaskSaveListDto tasksPayload)
         {
             try
             {
-                var response = await ApiHttpClient(ApiRequester.Admin).PostAsync($"/{ ApiRoute }/{ id }/tasks", SerializeRequestPayload(tasksPayload));
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync($"/{ ApiRoute }/{ id }/tasks", SerializeRequestPayload(tasksPayload));
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
 
@@ -186,6 +200,49 @@ namespace Coengineer.Portal.ApiClient
             {
                 logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<ProjectTaskDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ProjectTaskDto>> CreateProjectTaskAsync(
+            Guid id,
+            ProjectTaskCreateDto createPayload)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/{ id }/tasks";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(route, SerializeRequestPayload(createPayload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
+
+                return await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ProjectTaskDto>> UpdateProjectTaskAsync(
+            Guid id,
+            Guid taskId,
+            ProjectTaskUpdateDto updatePayload)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/{ id }/tasks/{ taskId }";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PutAsync(route, SerializeRequestPayload(updatePayload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, route));
+
+                return await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
             }
         }
 

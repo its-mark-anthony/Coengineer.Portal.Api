@@ -152,17 +152,38 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Saves the project task details
+        /// Creates the project task
         /// </summary>
         /// <param name="id">Project Id</param>
-        /// <param name="tasksPayload">Nested Project Tasks</param>
+        /// <param name="createPayload">Entity payload to create.</param>
         [HttpPost]
         [Route("{id}/tasks")]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> SaveProjectTasksAsync(Guid id, [FromBody] ProjectTaskSaveListDto tasksPayload)
+        public async Task<IActionResult> CreateProjectTaskAsync(
+            Guid id,
+            [FromBody] ProjectTaskCreateDto createPayload)
         {
-            var response = await _apiProjectService.SaveProjectTasksAsync(id, tasksPayload);
+            var response = await _apiProjectService.CreateProjectTaskAsync(id, createPayload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Updates the project by id
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="taskId">Task Id to be updated.</param>
+        /// <param name="updatePayload">Payload to update the Project Task.</param>
+        [HttpPut]
+        [Route("{id}/tasks/{taskId}")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> UpdateProjectTaskAsync(
+            Guid id,
+            Guid taskId,
+            [FromBody] ProjectTaskUpdateDto updatePayload)
+        {
+            var response = await _apiProjectService.UpdateProjectTaskAsync(id, taskId, updatePayload);
             return ApiResponse(response);
         }
 
