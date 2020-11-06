@@ -4,6 +4,7 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Core
@@ -205,7 +206,7 @@ namespace Coengineer.Portal.Core
             {
                 // Execute creation
                 var createPayload = Mapper.Map<TDbEntity>(createEntity);
-                var createRequest = new CreateEntityCommand<TDbEntity>(DbContext, createPayload);
+                var createRequest = new CreateEntitiesCommand<TDbEntity>(DbContext, createPayload);
                 var createResult = await createRequest.ExecuteAsync();
                 if (createResult.Failed)
                 {
@@ -217,7 +218,7 @@ namespace Coengineer.Portal.Core
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }
 
-                var mappedEntity = Mapper.Map<TDbEntity, TEntityDetailsDto>(createResult.Result);
+                var mappedEntity = Mapper.Map<TDbEntity, TEntityDetailsDto>(createResult.Result.FirstOrDefault());
                 return ResponseEntity(mappedEntity);
             }
             catch (Exception ex)
@@ -258,7 +259,7 @@ namespace Coengineer.Portal.Core
 
                 // Execute update entity
                 var dbEntity = Mapper.Map(updateEntity, queryResult.Result);
-                var updateRequest = new UpdateEntityCommand<TDbEntity>(DbContext, dbEntity);
+                var updateRequest = new UpdateEntitiesCommand<TDbEntity>(DbContext, dbEntity);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
@@ -309,7 +310,7 @@ namespace Coengineer.Portal.Core
                     return ResponseUnprocessableEntity<TEntityDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
 
                 // Execute deletion
-                var deleteRequest = new DeleteEntityCommand<TDbEntity>(DbContext, queryResult.Result);
+                var deleteRequest = new DeleteEntitiesCommand<TDbEntity>(DbContext, queryResult.Result);
                 var deleteResult = await deleteRequest.ExecuteAsync();
                 if (deleteResult.Failed)
                 {

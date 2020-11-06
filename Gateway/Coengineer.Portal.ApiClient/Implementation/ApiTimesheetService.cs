@@ -17,9 +17,8 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiProjectService _projectService;
         private readonly IApiModuleService _apiModuleService;
         private readonly IApiApproverService _apiApproverService;
-        private readonly IApiApprovalPathService _apiApprovalPathService;
         private readonly IApiTimeoffService _apiTimeoffService;
-        private readonly IApiUserService _apiUsersService;
+        private readonly IApiUserService _apiUserService;
 
         public ApiTimesheetService(
             HttpClient httpClient,
@@ -29,18 +28,16 @@ namespace Coengineer.Portal.ApiClient
             IApiProjectService projectService,
             IApiModuleService apiModuleService,
             IApiApproverService apiApproverService,
-            IApiApprovalPathService apiApprovalPathService,
             IApiTimeoffService apiTimeoffService,
-            IApiUserService apiUsersService) :
+            IApiUserService apiUserService) :
           base(httpClient, httpClientOptions, apiConfig.TimesheetUrl, ApiConstants.ApiRouteTimesheets)
         {
             _logger = logger;
             _projectService = projectService;
             _apiModuleService = apiModuleService;
             _apiApproverService = apiApproverService;
-            _apiApprovalPathService = apiApprovalPathService;
             _apiTimeoffService = apiTimeoffService;
-            _apiUsersService = apiUsersService;
+            _apiUserService = apiUserService;
         }
 
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAsync(Guid id)
@@ -177,7 +174,10 @@ namespace Coengineer.Portal.ApiClient
                 
                 var user = UserContext.GetInstance();
                 var requester = user.HasPermission(PermissionCode.TimesheetManage) ? ApiRequester.Admin : ApiRequester.Secured;
-                var approversResponse = await _apiApprovalPathService.GetApprovalPathAsync(user.UserId, moduleResponse.Data.Id, requester);
+                var approversResponse = await _apiUserService.GetUserModuleApprovalPathAsync(
+                    user.UserId,
+                    moduleResponse.Data.Id,
+                    requester);
                 if (!approversResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
                         $"approvers/user={ user.UserId }&moduleId={ moduleResponse.Data.Id }"));
@@ -322,7 +322,7 @@ namespace Coengineer.Portal.ApiClient
                 var timeoffs = await _apiTimeoffService.GetEntitiesAsync(
                     new DbRequest(builder.BuildExpressionQuery(), pageSize: int.MaxValue),
                     ApiRequester.Admin);
-                var users = await _apiUsersService.GetEntitiesAsync(
+                var users = await _apiUserService.GetEntitiesAsync(
                     new DbRequest(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
                     ApiRequester.Admin);
 
@@ -386,7 +386,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
 
                 var timesheet = await MapApiEntityResponseAsync<TimesheetDetailsDto>(timesheetByIdResponse.Content);
-                var approvalPathResponse = await _apiApprovalPathService.GetApprovalPathAsync(
+                var approvalPathResponse = await _apiUserService.GetUserModuleApprovalPathAsync(
                     timesheet.Data.UserId,
                     moduleResponse.Data.Id,
                     ApiRequester.Admin);
@@ -446,7 +446,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
 
                 var timesheet = await MapApiEntityResponseAsync<TimesheetDetailsDto>(timesheetByIdResponse.Content);
-                var approvalPathResponse = await _apiApprovalPathService.GetApprovalPathAsync(
+                var approvalPathResponse = await _apiUserService.GetUserModuleApprovalPathAsync(
                     timesheet.Data.UserId,
                     moduleResponse.Data.Id,
                     ApiRequester.Admin);

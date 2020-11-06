@@ -1,5 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
@@ -17,41 +16,26 @@ namespace Coengineer.Portal.Administration
             ModuleCreateDto,
             ModuleUpdateDto>, IModuleService
     {
-        private readonly AdministrationDbContext _context;
-        private readonly IMapper _mapper;
-
         public ModuleService(
             AdministrationDbContext context,
             IMapper mapper)
-                : base(context, mapper)
-        {
-            _context = context;
-            _mapper = mapper;
-        }
+                : base(context, mapper) { }
 
         public async Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(ModuleCode code)
         {
-            try
-            {
-                var queryRequest = new GetModuleByCodeQuery(_context, code);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
+            var queryRequest = new GetModuleByCodeQuery(DbContext, code);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
 
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase() {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
-                    };
-                    return ResponseEntityError<ModuleDto>(error);
-                }
-
-                return ResponseEntity(_mapper.Map<ModuleDto>(queryResult.Result));
-            }
-            catch (Exception ex)
+            if (queryResult.Failed)
             {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                var error = new ErrorBase() {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                };
                 return ResponseEntityError<ModuleDto>(error);
             }
+
+            return ResponseEntity(Mapper.Map<ModuleDto>(queryResult.Result));
         }
     }
 }

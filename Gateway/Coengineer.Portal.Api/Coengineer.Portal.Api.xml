@@ -348,6 +348,13 @@
             <param name="id">Project Id</param>
             <param name="taskId">Project Task Id</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.SaveProjectTasksAsync(System.Guid,Coengineer.Portal.Models.ProjectTaskSaveListDto)">
+            <summary>
+            Saves the project task details
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="tasksPayload">Nested Project Tasks</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.DeleteProjectTaskAsync(System.Guid,System.Guid)">
             <summary>
             Deletes the project task by id

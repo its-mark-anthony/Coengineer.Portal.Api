@@ -125,7 +125,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString("/tasks"));
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(request.ToParameterQueryString("/tasks"));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
 
@@ -142,7 +142,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var response = await ApiHttpClient().GetAsync(request.ToParameterQueryString($"/{ ApiRoute }/{ id }/tasks"));
+                var response = await ApiHttpClient(ApiRequester.Admin).GetAsync(request.ToParameterQueryString($"/{ ApiRoute }/{ id }/tasks"));
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
 
@@ -159,7 +159,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var response = await ApiHttpClient().GetAsync($"/{ ApiRoute }/{ id }/tasks/{ taskId }");
+                var response = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }/tasks/{ taskId }");
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
 
@@ -176,7 +176,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var response = await ApiHttpClient().PostAsync($"/{ ApiRoute }/{ id }/tasks", SerializeRequestPayload(tasksPayload));
+                var response = await ApiHttpClient(ApiRequester.Admin).PostAsync($"/{ ApiRoute }/{ id }/tasks", SerializeRequestPayload(tasksPayload));
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
 

@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -21,7 +20,6 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiUserService _apiUserService;
         private readonly IApiModuleService _apiModuleService;
         private readonly IApiApproverService _apiApproverService;
-        private readonly IApiApprovalPathService _apiApprovalPathService;
 
         public ApiTimeoffService(
             HttpClient httpClient,
@@ -29,7 +27,6 @@ namespace Coengineer.Portal.ApiClient
             IApiClientConfig apiConfig,
             IApiModuleService apiModuleService,
             IApiApproverService apiApproverService,
-            IApiApprovalPathService apiApprovalPathService,
             IApiUserService apiUserService,
             ILogger<ApiTimeoffService> logger) :
           base(httpClient, httpClientOptions, logger, apiConfig.TimeoffUrl, ApiConstants.ApiRouteTimeOffs)
@@ -38,7 +35,6 @@ namespace Coengineer.Portal.ApiClient
             _apiUserService = apiUserService;
             _apiModuleService = apiModuleService;
             _apiApproverService = apiApproverService;
-            _apiApprovalPathService = apiApprovalPathService;
         }
 
         /// <summary>
@@ -75,7 +71,7 @@ namespace Coengineer.Portal.ApiClient
 
                 var user = UserContext.GetInstance();
                 var requester = user.HasPermission(PermissionCode.TimeOffManage) ? ApiRequester.Admin : ApiRequester.Secured;
-                var approversResponse = await _apiApprovalPathService.GetApprovalPathAsync(
+                var approversResponse = await _apiUserService.GetUserModuleApprovalPathAsync(
                     user.UserId,
                     moduleResponse.Data.Id,
                     requester);
@@ -225,7 +221,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
 
                 var timeoff = await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffByIdResponse.Content);
-                var approvalPathResponse = await _apiApprovalPathService.GetApprovalPathAsync(
+                var approvalPathResponse = await _apiUserService.GetUserModuleApprovalPathAsync(
                     timeoff.Data.UserId,
                     moduleResponse.Data.Id,
                     ApiRequester.Admin);
@@ -290,7 +286,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
 
                 var timeoff = await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffByIdResponse.Content);
-                var approvalPathResponse = await _apiApprovalPathService.GetApprovalPathAsync(
+                var approvalPathResponse = await _apiUserService.GetUserModuleApprovalPathAsync(
                     timeoff.Data.UserId,
                     moduleResponse.Data.Id,
                     ApiRequester.Admin);
