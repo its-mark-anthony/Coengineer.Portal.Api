@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
@@ -18,41 +17,26 @@ namespace Coengineer.Portal.Administration
             ModuleTemplateSaveDto,
             ModuleTemplateSaveDto>, IModuleTemplateService
     {
-        private readonly AdministrationDbContext _context;
-        private readonly IMapper _mapper;
-
         public ModuleTemplateService(
             AdministrationDbContext context,
             IMapper mapper)
-            : base(context, mapper)
-        {
-            _context = context;
-            _mapper = mapper;
-        }
+            : base(context, mapper) { }
 
         public override async Task<ServiceCollectionResponse<ModuleTemplateDto>> GetEntitiesAsync(DbRequest request)
         {
-            try
+            var query = new GetModuleTemplatesQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
             {
-                var query = new GetModuleTemplatesQuery(_context, request);
-                var response = await query.ExecuteQueryAsync();
-                if (response.Failed)
+                var error = new ErrorBase()
                 {
-                    var error = new ErrorBase()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
-                    };
-                    return ResponseCollectionError<ModuleTemplateDto>(error);
-                }
-
-                return ResponseCollection(_mapper.Map<List<ModuleTemplateDto>>(response.Result), response.TotalCount);
-            }
-            catch (Exception ex)
-            {
-                var error = new ErrorBase() { Code = ErrorCode.GatewayTimeout, Message = ex.Message };
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                };
                 return ResponseCollectionError<ModuleTemplateDto>(error);
             }
+
+            return ResponseCollection(Mapper.Map<List<ModuleTemplateDto>>(response.Result), response.TotalCount);
         }
     }
 }

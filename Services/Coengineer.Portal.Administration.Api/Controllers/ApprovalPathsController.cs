@@ -59,14 +59,5 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var deletedEntity = await _approvalPathService.DeleteEntityAsync(id);
             return Ok(deletedEntity);
         }
-
-        // TODO(apascual): This endpoint shouldn't be here, it should be in UsersController
-        [HttpGet]
-        [Route("users/{userId}/modules/{moduleId}")]
-        public async Task<IActionResult> GetByUserModuleAsync(Guid userId, Guid moduleId)
-        {
-            var entities = await _approvalPathService.GetApprovalPathByUserModule(userId, moduleId);
-            return Ok(entities);
-        }
     }
 }

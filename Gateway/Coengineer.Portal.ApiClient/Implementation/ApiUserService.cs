@@ -3,6 +3,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -270,6 +271,28 @@ namespace Coengineer.Portal.ApiClient
             {
                 logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<UserModuleApprovalPathDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetUserModuleApprovalPathAsync(
+            Guid userId,
+            Guid moduleId,
+            ApiRequester requester = ApiRequester.Secured)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{userId}/modules/{moduleId}";
+                var apiResponse = await ApiHttpClient(requester).GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
+                        $"/approval-paths/users/{ userId }/modules/{ moduleId }"));
+
+                return await MapApiEntityResponseAsync<ApprovalPathDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalPathDto>(exception.Message);
             }
         }
     }

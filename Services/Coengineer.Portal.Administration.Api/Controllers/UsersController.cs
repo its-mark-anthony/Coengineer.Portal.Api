@@ -146,5 +146,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var deletedEntity = await _userService.DeleteUserModuleApprovalPathAsync(id, approvalPathId, moduleId);
             return Ok(deletedEntity);
         }
+
+        [HttpGet]
+        [Route("{id}/modules/{moduleId}")]
+        public async Task<IActionResult> GetByUserModuleAsync(Guid id, Guid moduleId)
+        {
+            var entities = await _userService.GetUserModuleApprovalPathAsync(id, moduleId);
+            return Ok(entities);
+        }
     }
 }

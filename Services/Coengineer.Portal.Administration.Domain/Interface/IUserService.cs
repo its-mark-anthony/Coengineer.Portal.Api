@@ -41,5 +41,9 @@ namespace Coengineer.Portal.Administration
             Guid userId,
             Guid approvalPathId,
             Guid moduleId);
+
+        Task<ServiceEntityResponse<ApprovalPathDto>> GetUserModuleApprovalPathAsync(
+            Guid id,
+            Guid moduleId);
     }
 }
