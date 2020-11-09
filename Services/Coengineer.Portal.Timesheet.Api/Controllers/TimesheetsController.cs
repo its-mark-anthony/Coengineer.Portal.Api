@@ -122,15 +122,12 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             return Ok(response);
         }
 
-        [HttpGet]
-        [Route("reports")]
-        public async Task<IActionResult> GetTimesheetReportsAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("searchReports")]
+        public async Task<IActionResult> SearchTimesheetReportsAsync(
+            [FromBody] TimesheetCriteria criteria)
         {
-            var request = new DbRequest(query, page, pageSize);
-            var response = await _timesheetService.GetTimesheetReportsAsync(request);
+            var response = await _timesheetService.GetTimesheetReportsAsync(criteria);
             return Ok(response);
         }
     }

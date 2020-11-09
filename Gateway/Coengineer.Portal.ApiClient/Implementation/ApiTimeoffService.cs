@@ -103,7 +103,7 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
-                if (approvalPathSummaryResponse.Data.Count() == 0)
+                if (approvalPathSummaryResponse.Data.IsNullOrEmpty())
                     return new ServiceCollectionResponse<TimeoffApprovalQueueDto>();
 
                 var timeoffResponse = await ApiHttpClient(ApiRequester.Admin)
@@ -115,7 +115,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timeoffs"));
 
                 var timeoffs = await MapApiCollectionResponseAsync<TimeoffApprovalQueueDto>(timeoffResponse.Content);
-                if (timeoffs.Data.Count() == 0) return timeoffs;
+                if (timeoffs.Data.IsNullOrEmpty()) return timeoffs;
 
                 var usersBuilder = new ExpressionQueryBuilder()
                     .AddOperator(ExpressionConstants.OrOperator);
@@ -159,7 +159,7 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
-                if (approvalPathSummaryResponse.Data.Count() == 0)
+                if (approvalPathSummaryResponse.Data.IsNullOrEmpty())
                     return new ServiceCollectionResponse<TimeoffApprovalQueueDto>();
 
                 var timeoffResponse = await ApiHttpClient(ApiRequester.Admin)
@@ -171,7 +171,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timeoffs"));
 
                 var timeoffs = await MapApiCollectionResponseAsync<TimeoffApprovalQueueDto>(timeoffResponse.Content);
-                if (timeoffs.Data.Count() == 0) return timeoffs;
+                if (timeoffs.Data.IsNullOrEmpty()) return timeoffs;
 
                 var usersBuilder = new ExpressionQueryBuilder()
                     .AddOperator(ExpressionConstants.OrOperator);

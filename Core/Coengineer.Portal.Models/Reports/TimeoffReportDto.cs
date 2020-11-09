@@ -29,7 +29,6 @@ namespace Coengineer.Portal.Models
 
         public string Comment { get; set; }
 
-        [NotMapped]
         public IEnumerable<Guid> UserIds { get; set; }
     }
 }

@@ -21,7 +21,9 @@ namespace Coengineer.Portal.Models
 
         public decimal? TotalHours { get; set; }
 
-        [NotMapped]
+        public IEnumerable<Guid> ProjectIds { get; set; }
+
         public IEnumerable<Guid> UserIds { get; set; }
+        public IEnumerable<Guid> TaskIds { get; set; }
     }
 }

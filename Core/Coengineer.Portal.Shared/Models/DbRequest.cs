@@ -1,7 +1,6 @@
 ﻿using System.Text;
-using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.Core
+namespace Coengineer.Portal.Shared
 {
     public class DbRequest
     {
