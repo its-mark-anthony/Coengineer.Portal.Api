@@ -1,8 +1,9 @@
-﻿using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
-using Coengineer.Portal.Timesheet.DataLayer;
-using System;
+﻿using System;
 using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Coengineer.Portal.Timesheet.DataLayer;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
@@ -14,24 +15,42 @@ namespace Coengineer.Portal.Timesheet.Domain
         TimesheetSaveDto,
         TimesheetSaveDto>
     {
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(string date);
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(
+            string date);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload);
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(
+            TimesheetSaveDto payload);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> SubmitTimesheetAsync(Guid id, TimesheetStatusUpdateDto submitPayload);
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> SubmitTimesheetAsync(
+            Guid id,
+            TimesheetStatusUpdateDto submitPayload);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> ReopenTimesheetAsync(Guid id, TimesheetStatusUpdateDto reopenPayload);
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> ReopenTimesheetAsync(
+            Guid id,
+            TimesheetStatusUpdateDto reopenPayload);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetApproveDto approvePayload);
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(
+            Guid id,
+            TimesheetApproveDto approvePayload);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> RejectTimesheetAsync(Guid id, TimesheetRejectDto rejectPayload);
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> RejectTimesheetAsync(
+            Guid id,
+            TimesheetRejectDto rejectPayload);
 
-        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueSummaryAsync(DbRequest request, ApprovalPathSummaryListDto payload);
+        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueSummaryAsync(
+            DbRequest request,
+            ApprovalPathSummaryListDto payload);
 
-        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueAsync(DbRequest request, ApprovalPathSummaryListDto payload);
+        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueAsync(
+            DbRequest request,
+            ApprovalPathSummaryListDto payload);
 
-        Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(Guid approverId, DbRequest request, ApprovalPathSummaryListDto pathSummaryList);
+        Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(
+            Guid approverId,
+            DbRequest request,
+            ApprovalPathSummaryListDto pathSummaryList);
 
-        Task<ServiceCollectionResponse<TimesheetReportDto>> GetTimesheetReportsAsync(DbRequest request);
+        Task<ServiceCollectionResponse<TimesheetReportDto>> GetTimesheetReportsAsync(
+            TimesheetCriteria request);
     }
 }

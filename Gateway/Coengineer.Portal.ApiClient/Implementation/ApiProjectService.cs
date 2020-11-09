@@ -39,7 +39,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var baseResponse = await base.GetEntitiesAsync(request, requester);
-                if (!baseResponse.IsSuccessful || baseResponse.Data == null || baseResponse.Data.Count == 0)
+                if (!baseResponse.IsSuccessful || baseResponse.Data.IsNullOrEmpty())
                     return baseResponse;
 
                 var projectManagerIds = baseResponse.Data.Select(project => project.ProjectManagerId).Distinct();

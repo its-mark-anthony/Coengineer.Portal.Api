@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -11,5 +12,7 @@ namespace Coengineer.Portal.Models
         public int DisplayOrder { get; set; }
 
         public ColumnDto Column { get; set; }
+
+        public IEnumerable<OptionItemDto> Options { get; set; }
     }
 }

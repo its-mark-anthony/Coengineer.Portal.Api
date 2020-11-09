@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Project.DataLayer;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Project.Domain
 {

@@ -106,6 +106,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Field &apos;{0}&apos; does not exist in {1} model.
+        /// </summary>
+        public static string FieldNotExistError {
+            get {
+                return ResourceManager.GetString("FieldNotExistError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} field should be numeric..
         /// </summary>
         public static string PropertyNumericError {
