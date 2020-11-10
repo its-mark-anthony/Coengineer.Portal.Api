@@ -52,7 +52,7 @@ namespace Coengineer.Portal.ApiClient
             var userPayload = ReportConverter.ConvertToUserReport(timesheetPayload);
             var userRequest = ReportConverter.CreateReportDbRequest(userPayload);
             var userReponse = new ServiceCollectionResponse<UserDto>();
-            if (userRequest != null)
+            if (!string.IsNullOrWhiteSpace(userRequest.FilterQuery))
             {
                 userReponse = await _apiUsersService.GetEntitiesAsync(userRequest, ApiRequester.Admin);
                 if (userReponse.IsSuccessful && userReponse.Data.Any())
@@ -97,7 +97,7 @@ namespace Coengineer.Portal.ApiClient
 
             //  Retrieve Data
             var timesheetReports = timesheetResponse.Data.AsQueryable();
-            if (userRequest == null)
+            if (string.IsNullOrWhiteSpace(userRequest.FilterQuery))
             {
                 // Get Users via Timesheet User Ids
                 var usersBuilder = new ExpressionQueryBuilder()
