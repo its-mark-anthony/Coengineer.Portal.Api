@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Data.Entity;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -32,8 +33,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => _criteria.ApprovalPathId.HasValue,
                     entity => entity.ApprovalPathId.Equals(_criteria.ApprovalPathId))
 
-                .ConditionalInclude(() => _criteria.IncludeApprover,
-                    entity => entity.Approver);
+                .ConditionalInclude(() => _criteria.IncludeApprover && !_criteria.IncludeUser,
+                    entity => entity.Approver)
+                .ConditionalInclude(() => _criteria.IncludeApprover && _criteria.IncludeUser,
+                    entity => entity.Approver, data => data.User);
 
             return await FilterEntitiesAsync(query, _dbRequest);
         }

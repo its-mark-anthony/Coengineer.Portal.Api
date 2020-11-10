@@ -181,7 +181,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetTimesheetApprovalPathAsync()
+        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetTimesheetApprovalPathAsync()
         {
             try
             {
@@ -210,7 +210,7 @@ namespace Coengineer.Portal.ApiClient
             catch (Exception exception)
             {
                 _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ApprovalPathDto>(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalPathDetailsDto>(exception.Message);
             }
         }
 

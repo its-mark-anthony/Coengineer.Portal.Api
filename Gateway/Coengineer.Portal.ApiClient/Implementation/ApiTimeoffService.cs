@@ -61,7 +61,7 @@ namespace Coengineer.Portal.ApiClient
         /// <summary>
         /// Gets timeoff approval paths
         /// </summary>
-        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetTimeoffApprovalPathAsync()
+        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetTimeoffApprovalPathAsync()
         {
             try
             {
@@ -84,7 +84,7 @@ namespace Coengineer.Portal.ApiClient
             catch (Exception exception)
             {
                 _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ApprovalPathDto>(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalPathDetailsDto>(exception.Message);
             }
         }
 

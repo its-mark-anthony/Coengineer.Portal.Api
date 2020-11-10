@@ -53,7 +53,7 @@ namespace Coengineer.Portal.Core
         /// <param name="query">Query to be extended</param>
         /// <param name="orderByCollection">Orderby collection details</param>
         public static IQueryable<TEntity> IncludeOrderByCollection<TEntity>(
-            this IQueryable<TEntity> query, 
+            this IQueryable<TEntity> query,
             OrderByCollection<TEntity> orderByCollection)
         {
             if (Equals(orderByCollection, null)) { return query; }
@@ -120,14 +120,98 @@ namespace Coengineer.Portal.Core
         /// </summary>
         /// <param name="query">Query where to append the where clause</param>
         /// <param name="predicateCondition">Predicate condition to be checked</param>
-        /// <param name="clause">Include Clause to be appended</param>
+        /// <param name="includeClause">Include Clause to be appended</param>
         public static IQueryable<TEntity> ConditionalInclude<TEntity, TProperty>(
             this IQueryable<TEntity> query,
             System.Func<bool> predicateCondition,
-            Expression<System.Func<TEntity, TProperty>> clause)
+            Expression<System.Func<TEntity, TProperty>> includeClause)
             where TEntity : class
         {
-            return predicateCondition() ? query.Include(clause) : query;
+            if (!predicateCondition()) { return query; }
+            return query.Include(includeClause);
+        }
+
+        /// <summary>
+        /// Adds the provided single include clause when the predicate condition is true 
+        /// together with its thenInclude clause
+        /// </summary>
+        /// <param name="query">Query where to append the where clause</param>
+        /// <param name="predicateCondition">Predicate condition to be checked</param>
+        /// <param name="includeClause">Include Clause to be appended</param>
+        /// <param name="thenClause">Then Include Clause to be appended</param>
+        public static IQueryable<TEntity> ConditionalInclude<TEntity, TPreviousProperty, TProperty>(
+            this IQueryable<TEntity> query,
+            System.Func<bool> predicateCondition,
+            Expression<System.Func<TEntity, TPreviousProperty>> includeClause,
+            Expression<System.Func<TPreviousProperty, TProperty>> thenClause)
+            where TEntity : class
+        {
+            if (!predicateCondition()) { return query; }
+            return query.Include(includeClause).ThenInclude(thenClause);
+        }
+
+        /// <summary>
+        /// Adds the provided single include clause when the predicate condition is true
+        /// together with its thenInclude clauses
+        /// </summary>
+        /// <param name="query">Query where to append the where clause</param>
+        /// <param name="predicateCondition">Predicate condition to be checked</param>
+        /// <param name="includeClause">Enumerable Include Clause to be appended</param>
+        /// <param name="firstThenClause">First then include clause to be added</param>
+        /// <param name="secondThenClause">Second then include clause to be added</param>
+        public static IQueryable<TEntity> ConditionalInclude<TEntity, TPreviousProperty, TProperty, TNextProperty>(
+            this IQueryable<TEntity> query,
+            System.Func<bool> predicateCondition,
+            Expression<System.Func<TEntity, TPreviousProperty>> includeClause,
+            Expression<System.Func<TPreviousProperty, TProperty>> firstThenClause,
+            Expression<System.Func<TProperty, TNextProperty>> secondThenClause)
+            where TEntity : class
+        {
+            if (!predicateCondition()) { return query; }
+            return query.Include(includeClause)
+                .ThenInclude(firstThenClause)
+                .ThenInclude(secondThenClause);
+        }
+
+        /// <summary>
+        /// Adds the provided enumerable include clause when the predicate condition is true together with its thenInclude clause
+        /// </summary>
+        /// <param name="query">Query where to append the where clause</param>
+        /// <param name="predicateCondition">Predicate condition to be checked</param>
+        /// <param name="includeClause">Enumerable Include Clause to be appended</param>
+        /// <param name="thenClause">Then Include Clause to be appended</param>
+        public static IQueryable<TEntity> ConditionalInclude<TEntity, TPreviousProperty, TProperty>(
+            this IQueryable<TEntity> query,
+            System.Func<bool> predicateCondition,
+            Expression<System.Func<TEntity, IEnumerable<TPreviousProperty>>> includeClause,
+            Expression<System.Func<TPreviousProperty, TProperty>> thenClause)
+            where TEntity : class
+        {
+            if (!predicateCondition()) { return query; }
+            return query.Include(includeClause).ThenInclude(thenClause);
+        }
+
+        /// <summary>
+        /// Adds the provided enumerable include clause when the predicate condition is true
+        /// together with its thenInclude clauses
+        /// </summary>
+        /// <param name="query">Query where to append the where clause</param>
+        /// <param name="predicateCondition">Predicate condition to be checked</param>
+        /// <param name="includeClause">Enumerable Include Clause to be appended</param>
+        /// <param name="firstThenClause">First then include clause to be added</param>
+        /// <param name="secondThenClause">Second then include clause to be added</param>
+        public static IQueryable<TEntity> ConditionalInclude<TEntity, TPreviousProperty, TProperty, TNextProperty>(
+            this IQueryable<TEntity> query,
+            System.Func<bool> predicateCondition,
+            Expression<System.Func<TEntity, IEnumerable<TPreviousProperty>>> includeClause,
+            Expression<System.Func<TPreviousProperty, TProperty>> firstThenClause,
+            Expression<System.Func<TProperty, TNextProperty>> secondThenClause)
+            where TEntity : class
+        {
+            if (!predicateCondition()) { return query; }
+            return query.Include(includeClause)
+                .ThenInclude(firstThenClause)
+                .ThenInclude(secondThenClause);
         }
     }
 }

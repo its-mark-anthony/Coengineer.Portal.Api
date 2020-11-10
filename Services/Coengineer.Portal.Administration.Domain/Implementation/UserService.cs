@@ -317,7 +317,10 @@ namespace Coengineer.Portal.Administration
         {
             var queryCriteria = new UserModuleApprovalPathsCriteria()
             {
-                UserId = userId
+                UserId = userId,
+                IncludeUser = true,
+                IncludeApprovalPath = true,
+                IncludeModule = true
             };
             var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, queryCriteria, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -361,7 +364,13 @@ namespace Coengineer.Portal.Administration
 
             // Need to obtain the whole entity details in order for the 
             // roles to be updated on the response
-            var queryCriteria = new UserModuleApprovalPathsCriteria() { UserId = userId };
+            var queryCriteria = new UserModuleApprovalPathsCriteria()
+            {
+                UserId = userId,
+                IncludeUser = true,
+                IncludeModule = true,
+                IncludeApprovalPath = true
+            };
             var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, queryCriteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
@@ -388,7 +397,10 @@ namespace Coengineer.Portal.Administration
             {
                 UserId = userId,
                 ModuleId = moduleId,
-                ApprovalPathIds = new List<Guid>() { approvalPathId }
+                ApprovalPathIds = new List<Guid>() { approvalPathId },
+                IncludeUser = true,
+                IncludeApprovalPath = true,
+                IncludeModule = true
             };
             var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, queryCriteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -403,7 +415,7 @@ namespace Coengineer.Portal.Administration
             }
 
             // Execute entity deletion
-            var deleteRequest = new DeleteEntitiesCommand<UserModuleApprovalPath>(DbContext, 
+            var deleteRequest = new DeleteEntitiesCommand<UserModuleApprovalPath>(DbContext,
                 queryResult.Result?.FirstOrDefault());
             var deleteResult = await deleteRequest.ExecuteAsync();
             if (deleteResult.Failed)

@@ -149,7 +149,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpGet]
         [Route("{id}/modules/{moduleId}")]
-        public async Task<IActionResult> GetByUserModuleAsync(Guid id, Guid moduleId)
+        public async Task<IActionResult> GetUserModuleApprovalPathAsync(Guid id, Guid moduleId)
         {
             var entities = await _userService.GetUserModuleApprovalPathAsync(id, moduleId);
             return Ok(entities);
