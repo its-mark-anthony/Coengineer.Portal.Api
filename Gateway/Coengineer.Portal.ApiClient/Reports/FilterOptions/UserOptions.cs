@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -16,7 +17,7 @@ namespace Coengineer.Portal.ApiClient
             _apiUserService = apiUserService;
         }
 
-        protected override async Task<IEnumerable<OptionItemDto>> GetEntityFilterOptionsAsync(string fieldName)
+        protected override async Task<IEnumerable<OptionItemDto>> GetEntityFilterOptionsAsync(string fieldName, Type reportType)
         {
             if (fieldName.Equals("userName"))
             {
@@ -26,7 +27,7 @@ namespace Coengineer.Portal.ApiClient
                         Value = user.Id.ToString()
                     });
             }
-            return await RetrieveFilterOptionAsync(fieldName);
+            return await RetrieveFilterOptionAsync(fieldName, reportType);
         }
 
         protected override async Task<IEnumerable<UserDto>> GetEntitiesAsync()

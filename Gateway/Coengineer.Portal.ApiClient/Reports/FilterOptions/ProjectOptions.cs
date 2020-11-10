@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -15,12 +16,12 @@ namespace Coengineer.Portal.ApiClient
             _apiProjectService = apiProjectService;
         }
 
-        protected override async Task<IEnumerable<OptionItemDto>> GetEntityFilterOptionsAsync(string fieldName)
+        protected override async Task<IEnumerable<OptionItemDto>> GetEntityFilterOptionsAsync(string fieldName, Type reportType)
         {
             if (fieldName.Equals("projectName"))
-                return await RetrieveFilterOptionAsync(nameof(ProjectDto.Name));
+                return await RetrieveFilterOptionAsync(nameof(ProjectDto.Name), reportType);
 
-            return await RetrieveFilterOptionAsync(fieldName);
+            return await RetrieveFilterOptionAsync(fieldName, reportType);
         }
 
         protected override async Task<IEnumerable<ProjectDto>> GetEntitiesAsync()

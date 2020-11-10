@@ -23,8 +23,6 @@ namespace Coengineer.Portal.ApiClient
 
         public void AddRange(IEnumerable<KeyValuePair<ModuleCode, ReportContextBase>> keyValuePairs)
         {
-            var xx = new List<string>();
-            xx.AddRange(new[] { "", "" });
             keyValuePairs.ToList().ForEach(keyValuePair => Add(keyValuePair));
         }
 
