@@ -20,7 +20,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> ReopenTimesheetAsync(Guid id, TimesheetStatusUpdateDto reopenPayload);
 
-        Task<ServiceEntityResponse<ApprovalPathDto>> GetTimesheetApprovalPathAsync();
+        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetTimesheetApprovalPathAsync();
 
         Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueSummaryAsync(DbRequest request);
 

@@ -38,7 +38,7 @@ namespace Coengineer.Portal.ApiClient
             Guid approvalPathId,
             Guid moduleId);
 
-        Task<ServiceEntityResponse<ApprovalPathDto>> GetUserModuleApprovalPathAsync(
+        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
             Guid userId,
             Guid moduleId,
             ApiRequester requester = ApiRequester.Secured);

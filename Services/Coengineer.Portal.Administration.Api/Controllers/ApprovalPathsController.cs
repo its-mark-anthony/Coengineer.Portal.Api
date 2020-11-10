@@ -59,5 +59,36 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var deletedEntity = await _approvalPathService.DeleteEntityAsync(id);
             return Ok(deletedEntity);
         }
+
+        [HttpGet]
+        [Route("{id}/items")]
+        public async Task<IActionResult> GetApprovalPathItemsAsync(
+            Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var projects = await _approvalPathService.GetApprovalPathItemsAsync(id, dbRequest);
+            return Ok(projects);
+        }
+
+        [HttpPost]
+        [Route("{id}/items")]
+        public async Task<IActionResult> CreateApprovalPathItemAsync(
+            Guid id, 
+            [FromBody] ApprovalPathItemCreateDto createDto)
+        {
+            var assignedEntity = await _approvalPathService.CreateApprovalPathItemAsync(id, createDto);
+            return Ok(assignedEntity);
+        }
+
+        [HttpDelete]
+        [Route("{id}/items/{approvalPathItemId}")]
+        public async Task<IActionResult> DeleteApprovalPathItemAsync(Guid id, Guid approvalPathItemId)
+        {
+            var deletedEntity = await _approvalPathService.DeleteApprovalPathItemAsync(id, approvalPathItemId);
+            return Ok(deletedEntity);
+        }
     }
 }

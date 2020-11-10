@@ -274,7 +274,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetUserModuleApprovalPathAsync(
+        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
             Guid userId,
             Guid moduleId,
             ApiRequester requester = ApiRequester.Secured)
@@ -287,12 +287,12 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
                         $"/approval-paths/users/{ userId }/modules/{ moduleId }"));
 
-                return await MapApiEntityResponseAsync<ApprovalPathDto>(apiResponse.Content);
+                return await MapApiEntityResponseAsync<ApprovalPathDetailsDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ApprovalPathDto>(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalPathDetailsDto>(exception.Message);
             }
         }
     }
