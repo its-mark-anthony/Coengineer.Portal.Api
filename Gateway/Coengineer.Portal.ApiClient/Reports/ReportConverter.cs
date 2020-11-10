@@ -11,7 +11,7 @@ namespace Coengineer.Portal.ApiClient
         public static DbRequest CreateReportDbRequest(UserReportDto userReport)
         {
             if (!userReport.GetType().GetProperties().Select(property => property.GetValue(userReport)).Any(value => !Object.ReferenceEquals(null, value)))
-                return null;
+                return new DbRequest();
 
             var builder = new ExpressionQueryBuilder()
                 .AddOperator(ExpressionConstants.AndOperator)
@@ -26,7 +26,7 @@ namespace Coengineer.Portal.ApiClient
         public static DbRequest CreateReportDbRequest(TimesheetReportDto timesheetReport)
         {
             if (!timesheetReport.GetType().GetProperties().Select(property => property.GetValue(timesheetReport)).Any(value => !Object.ReferenceEquals(null, value)))
-                return null;
+                return new DbRequest();
 
             var builder = new ExpressionQueryBuilder()
                 .AddOperator(ExpressionConstants.AndOperator)
@@ -53,7 +53,7 @@ namespace Coengineer.Portal.ApiClient
         public static DbRequest CreateReportDbRequest(TimeoffReportDto timeoffReport)
         {
             if (!timeoffReport.GetType().GetProperties().Select(property => property.GetValue(timeoffReport)).Any(value => !Object.ReferenceEquals(null, value)))
-                return null;
+                return new DbRequest();
 
             var builder = new ExpressionQueryBuilder()
                 .AddOperator(ExpressionConstants.AndOperator)
