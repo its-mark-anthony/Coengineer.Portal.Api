@@ -7,6 +7,8 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public ModuleCode Code { get; set; }
 
+        public string Name { get; set; }
+
         public string Description { get; set; }
     }
 }
