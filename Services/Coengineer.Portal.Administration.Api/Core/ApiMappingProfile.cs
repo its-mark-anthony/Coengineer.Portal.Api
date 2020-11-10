@@ -89,7 +89,7 @@ namespace Coengineer.Portal.Administration.Api
                     opt => opt.MapFrom(source => $"{ source.User.FirstName } { source.User.LastName }"))
                 .ForMember(
                     destination => destination.ModuleName,
-                    opt => opt.MapFrom(source => source.Module.Description))
+                    opt => opt.MapFrom(source => source.Module.Name))
                 .ReverseMap();
             CreateMap<Report, ReportDto>(MemberList.Destination)
                 .ForMember(
@@ -97,7 +97,7 @@ namespace Coengineer.Portal.Administration.Api
                     opt => opt.MapFrom(source => $"{ source.User.FirstName } { source.User.LastName }"))
                 .ForMember(
                     destination => destination.ModuleName,
-                    opt => opt.MapFrom(source => source.Module.Description))
+                    opt => opt.MapFrom(source => source.Module.Name))
                 .ReverseMap();
 
             CreateMap<ReportColumnGroup, ReportColumnGroupDto>(MemberList.Destination).ReverseMap();
