@@ -77,11 +77,13 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
 
                 var report = await MapApiEntityResponseAsync<ReportDetailsDto>(apiResponse.Content);
+                var reportModuleCode = report.Data.Module.Code;
                 var reportFilters = report.Data.ReportFilterColumnGroups
                     .SelectMany(filterGroup => filterGroup.ReportFilters)
                     .Where(filter => filter.Column.Type == DataType.Option);
 
                 var optionGenerator = new OptionGenerator(
+                    reportModuleCode,
                     _apiUsersService,
                     _apiProjectService,
                     _apiTimeoffService,
@@ -89,7 +91,8 @@ namespace Coengineer.Portal.ApiClient
                 foreach (var reportFilter in reportFilters)
                 {
                     reportFilter.Options = await optionGenerator.GetOptionsAsync(
-                        reportFilter.Column.EntityType, reportFilter.Column.Field);
+                        reportFilter.Column.EntityType,
+                        reportFilter.Column.Field);
                 }
 
                 return report;

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -15,9 +16,9 @@ namespace Coengineer.Portal.ApiClient
             _apiTimesheetService = apiTimesheetService;
         }
 
-        protected override async Task<IEnumerable<OptionItemDto>> GetEntityFilterOptionsAsync(string fieldName)
+        protected override async Task<IEnumerable<OptionItemDto>> GetEntityFilterOptionsAsync(string fieldName, Type reportType)
         {
-            return await RetrieveFilterOptionAsync(fieldName);
+            return await RetrieveFilterOptionAsync(fieldName, reportType);
         }
 
         protected async override Task<IEnumerable<TimesheetDto>> GetEntitiesAsync()
