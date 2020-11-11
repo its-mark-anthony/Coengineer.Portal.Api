@@ -40,6 +40,13 @@ namespace Coengineer.Portal.ApiClient
                     builder = builder.SetProperty(nameof(TimesheetDto.UserId), userId);
             }
 
+            if (timesheetReport.UserName != null && timesheetReport.UserName.Any())
+            {
+                builder.AddSubOperator(ExpressionConstants.OrOperator);
+                foreach (var userId in timesheetReport.UserName)
+                    builder.SetProperty(nameof(TimesheetDto.UserId), userId);
+            }
+
             if (timesheetReport.DateFrom.HasValue && timesheetReport.DateTo.HasValue)
             {
                 builder.AddSubOperator(ExpressionConstants.DateRangeOperator)
@@ -65,6 +72,13 @@ namespace Coengineer.Portal.ApiClient
                 builder.AddSubOperator(ExpressionConstants.OrOperator);
                 foreach (var userId in timeoffReport.UserIds)
                     builder = builder.SetProperty(nameof(TimeoffDto.UserId), userId);
+            }
+
+            if (timeoffReport.UserName != null && timeoffReport.UserName.Any())
+            {
+                builder.AddSubOperator(ExpressionConstants.OrOperator);
+                foreach(var userId in timeoffReport.UserName)
+                    builder.SetProperty(nameof(TimesheetDto.UserId), userId);
             }
 
             if (timeoffReport.DateFrom.HasValue && timeoffReport.DateTo.HasValue) 
