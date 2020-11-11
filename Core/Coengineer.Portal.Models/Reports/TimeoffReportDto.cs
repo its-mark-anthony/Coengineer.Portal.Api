@@ -29,6 +29,8 @@ namespace Coengineer.Portal.Models
 
         public string Comment { get; set; }
 
+        public IEnumerable<Guid> UserName { get; set; }
+
         public IEnumerable<Guid> UserIds { get; set; }
     }
 }
