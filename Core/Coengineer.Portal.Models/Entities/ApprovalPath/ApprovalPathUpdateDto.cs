@@ -1,11 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class ApprovalPathSaveDto
+    public class ApprovalPathUpdateDto
     {
-        public Guid Id { get; set; }
+        public string Name { get; set; }
 
         public string Description { get; set; }
 

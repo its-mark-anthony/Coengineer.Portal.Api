@@ -14,16 +14,9 @@ namespace Coengineer.Portal.Administration
             PositionUpdateDto>,
         IPositionService
     {
-        private readonly AdministrationDbContext _context;
-        private readonly IMapper _mapper;
-
         public PositionService(
             AdministrationDbContext context,
             IMapper mapper)
-                : base(context, mapper)
-        {
-            _context = context;
-            _mapper = mapper;
-        }
+                : base(context, mapper) { }
     }
 }

@@ -19,9 +19,7 @@ namespace Coengineer.Portal.Administration.Domain
         RoleUpdateDto>, IRoleService
     {
         public RoleService(AdministrationDbContext context, IMapper mapper)
-            : base(context, mapper)
-        {
-        }
+            : base(context, mapper) { }
 
         /// <summary>
         /// Gets role based on its name provided
@@ -51,32 +49,20 @@ namespace Coengineer.Portal.Administration.Domain
         /// <param name="request">Request details for querying the data</param>
         public async Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(Guid roleId, DbRequest request)
         {
-            try
-            {
-                var queryRequest = new GetRolePermissionsQuery(DbContext, roleId, request);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.DatabaseIssue)
-                    };
-                    return ResponseCollectionError<RolePermissionDto>(error);
-                }
-
-                var mappedEntities = Mapper.Map<List<RolePermissionDto>>(queryResult.Result);
-                return ResponseCollection(mappedEntities, queryResult.TotalCount);
-            }
-            catch (Exception ex)
+            var queryRequest = new GetRolePermissionsQuery(DbContext, roleId, request);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (queryResult.Failed)
             {
                 var error = new ErrorBase()
                 {
-                    Code = ErrorCode.GatewayTimeout,
-                    Message = ex.Message
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
                 return ResponseCollectionError<RolePermissionDto>(error);
             }
+
+            var mappedEntities = Mapper.Map<List<RolePermissionDto>>(queryResult.Result);
+            return ResponseCollection(mappedEntities, queryResult.TotalCount);
         }
     }
 }

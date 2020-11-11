@@ -160,7 +160,9 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/tasks")]
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> CreateProjectTaskAsync(Guid id, [FromBody] ProjectTaskCreateDto createPayload)
+        public async Task<IActionResult> CreateProjectTaskAsync(
+            Guid id,
+            [FromBody] ProjectTaskCreateDto createPayload)
         {
             var response = await _apiProjectService.CreateProjectTaskAsync(id, createPayload);
             return ApiResponse(response);
@@ -176,7 +178,10 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/tasks/{taskId}")]
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> UpdateProjectTaskAsync(Guid id, Guid taskId, [FromBody] ProjectTaskUpdateDto updatePayload)
+        public async Task<IActionResult> UpdateProjectTaskAsync(
+            Guid id,
+            Guid taskId,
+            [FromBody] ProjectTaskUpdateDto updatePayload)
         {
             var response = await _apiProjectService.UpdateProjectTaskAsync(id, taskId, updatePayload);
             return ApiResponse(response);

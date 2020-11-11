@@ -132,6 +132,9 @@
   <data name="EntityNotFound" xml:space="preserve">
     <value>Entity with ID {0} could not be found</value>
   </data>
+  <data name="FieldNotExistError" xml:space="preserve">
+    <value>Field '{0}' does not exist in {1} model</value>
+  </data>
   <data name="PropertyNumericError" xml:space="preserve">
     <value>{0} field should be numeric.</value>
   </data>

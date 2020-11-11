@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -22,5 +23,24 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
 
         Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
+
+        Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
+            Guid userId,
+            DbRequest request);
+
+        Task<ServiceEntityResponse<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
+            Guid userId,
+            Guid approvalPathId,
+            Guid moduleId);
+
+        Task<ServiceEntityResponse<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
+            Guid userId,
+            Guid approvalPathId,
+            Guid moduleId);
+
+        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
+            Guid userId,
+            Guid moduleId,
+            ApiRequester requester = ApiRequester.Secured);
     }
 }

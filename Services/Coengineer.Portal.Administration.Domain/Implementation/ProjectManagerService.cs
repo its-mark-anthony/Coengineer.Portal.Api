@@ -18,77 +18,46 @@ namespace Coengineer.Portal.Administration.Domain
             ProjectManagerCreateDto,
             ProjectManagerUpdateDto>, IProjectManagerService
     {
-        private readonly AdministrationDbContext _context;
-        private readonly IMapper _mapper;
-
         public ProjectManagerService(
             AdministrationDbContext context,
             IMapper mapper)
-                : base(context, mapper)
-        {
-            _context = context;
-            _mapper = mapper;
-        }
+                : base(context, mapper) { }
 
         public override async Task<ServiceCollectionResponse<ProjectManagerDto>> GetEntitiesAsync(DbRequest request)
         {
-            try
-            {
-                var queryRequest = new GetProjectManagersQuery(DbContext, request);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.RetrieveAllError)
-                    };
-                    return ResponseCollectionError<ProjectManagerDto>(error);
-                }
-
-                var mappedEntities = Mapper.Map<List<ProjectManagerDto>>(queryResult.Result);
-                return ResponseCollection(mappedEntities, queryResult.TotalCount);
-            }
-            catch (Exception ex)
+            var queryRequest = new GetProjectManagersQuery(DbContext, request);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (queryResult.Failed)
             {
                 var error = new ErrorBase()
                 {
-                    Code = ErrorCode.GatewayTimeout,
-                    Message = ex.Message
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.RetrieveAllError)
                 };
                 return ResponseCollectionError<ProjectManagerDto>(error);
             }
+
+            var mappedEntities = Mapper.Map<List<ProjectManagerDto>>(queryResult.Result);
+            return ResponseCollection(mappedEntities, queryResult.TotalCount);
         }
 
         public override async Task<ServiceEntityResponse<ProjectManagerDetailsDto>> GetEntityAsync(Guid id)
         {
-            try
-            {
-                var criteria = new ProjectManagerCriteria() { Id = id };
-                var queryRequest = new GetProjectManagerQuery(DbContext, criteria);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-                if (queryResult.Failed)
-                {
-                    var error = new ErrorBase()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(CoreResource.RetrieveByIdError, id)
-                    };
-                    return ResponseEntityError<ProjectManagerDetailsDto>(error);
-                }
-
-                var mappedEntity = Mapper.Map<ProjectManager, ProjectManagerDetailsDto>(queryResult.Result);
-                return ResponseEntity(mappedEntity);
-            }
-            catch (Exception ex)
+            var criteria = new ProjectManagerCriteria() { Id = id };
+            var queryRequest = new GetProjectManagerQuery(DbContext, criteria);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (queryResult.Failed)
             {
                 var error = new ErrorBase()
                 {
-                    Code = ErrorCode.GatewayTimeout,
-                    Message = ex.Message
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.RetrieveByIdError, id)
                 };
                 return ResponseEntityError<ProjectManagerDetailsDto>(error);
             }
+
+            var mappedEntity = Mapper.Map<ProjectManager, ProjectManagerDetailsDto>(queryResult.Result);
+            return ResponseEntity(mappedEntity);
         }
     }
 }

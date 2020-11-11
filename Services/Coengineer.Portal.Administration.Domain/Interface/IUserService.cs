@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
@@ -28,18 +29,22 @@ namespace Coengineer.Portal.Administration
 
         Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
 
-        Task<ServiceCollectionResponse<UserModuleApprovalPath>> GetUserModuleApprovalPathsAsync(
+        Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
             Guid userId, 
             DbRequest request);
 
         Task<ServiceEntityResponse<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
-            Guid userId, 
-            Guid moduleId, 
-            Guid approvalPathId);
+            Guid userId,
+            Guid approvalPathId,
+            Guid moduleId);
 
         Task<ServiceEntityResponse<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
             Guid userId,
-            Guid moduleId,
-            Guid approvalPathId);
+            Guid approvalPathId,
+            Guid moduleId);
+
+        Task<ServiceEntityResponse<ApprovalPathDto>> GetUserModuleApprovalPathAsync(
+            Guid id,
+            Guid moduleId);
     }
 }

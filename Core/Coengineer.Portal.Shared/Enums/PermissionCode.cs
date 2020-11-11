@@ -6,6 +6,13 @@ namespace Coengineer.Portal.Shared
     public enum PermissionCode
     {
         None = 0,
+
+        ApproverView,
+        ApproverEdit,
+
+        ApprovalPathView,
+        ApprovalPathEdit,
+
         RoleView,
         RoleEdit,
         RoleManage,

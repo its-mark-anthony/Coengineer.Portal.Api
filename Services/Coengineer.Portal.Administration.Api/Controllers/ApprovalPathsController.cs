@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 
@@ -36,18 +37,58 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entity);
         }
 
-        // TODO(apascual): This endpoint shouldn't be here, it should be in UsersController
-        [HttpGet]
-        [Route("users/{userId}/modules/{moduleId}")]
-        public async Task<IActionResult> GetByUserModuleAsync(Guid userId, Guid moduleId)
+        [HttpPost]
+        public async Task<IActionResult> CreateAsync([FromBody] ApprovalPathCreateDto createEntity)
         {
-            var entities = await _approvalPathService.GetApprovalPathByUserModule(userId, moduleId);
-            return Ok(entities);
+            var createdEntity = await _approvalPathService.CreateEntityAsync(createEntity);
+            return Ok(createdEntity);
         }
-        
 
-        // TODO(apascua):
-        // 1. Add endpoint to create the approval-path
-        // 2. 
+        [HttpPut]
+        [Route("{id}")]
+        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ApprovalPathUpdateDto updateEntity)
+        {
+            var updatedEntity = await _approvalPathService.UpdateEntityAsync(id, updateEntity);
+            return Ok(updatedEntity);
+        }
+
+        [HttpDelete]
+        [Route("{id}")]
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            var deletedEntity = await _approvalPathService.DeleteEntityAsync(id);
+            return Ok(deletedEntity);
+        }
+
+        [HttpGet]
+        [Route("{id}/items")]
+        public async Task<IActionResult> GetApprovalPathItemsAsync(
+            Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var projects = await _approvalPathService.GetApprovalPathItemsAsync(id, dbRequest);
+            return Ok(projects);
+        }
+
+        [HttpPost]
+        [Route("{id}/items")]
+        public async Task<IActionResult> CreateApprovalPathItemAsync(
+            Guid id, 
+            [FromBody] ApprovalPathItemCreateDto createDto)
+        {
+            var assignedEntity = await _approvalPathService.CreateApprovalPathItemAsync(id, createDto);
+            return Ok(assignedEntity);
+        }
+
+        [HttpDelete]
+        [Route("{id}/items/{approvalPathItemId}")]
+        public async Task<IActionResult> DeleteApprovalPathItemAsync(Guid id, Guid approvalPathItemId)
+        {
+            var deletedEntity = await _approvalPathService.DeleteApprovalPathItemAsync(id, approvalPathItemId);
+            return Ok(deletedEntity);
+        }
     }
 }

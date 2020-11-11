@@ -21,6 +21,40 @@ namespace Coengineer.Portal.Administration.DataLayer
             new Permission()
             {
                 Id = Guid.NewGuid(),
+                Code = PermissionCode.ApproverView,
+                Name = PermissionCode.ApproverView.ToString(),
+                Description = "Can view the approval-path list",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.ApproverEdit,
+                Name = PermissionCode.ApproverEdit.ToString(),
+                Description = "Can edit approval-path list",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.ApprovalPathView,
+                Name = PermissionCode.ApprovalPathView.ToString(),
+                Description = "Can view the approval-path list",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.ApprovalPathEdit,
+                Name = PermissionCode.ApprovalPathEdit.ToString(),
+                Description = "Can edit approval-path list",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
                 Code = PermissionCode.UserView,
                 Name = PermissionCode.UserView.ToString(),
                 Description = "Can view its own user profile",

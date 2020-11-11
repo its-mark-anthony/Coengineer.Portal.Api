@@ -2,51 +2,84 @@
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiApprovalPathService : ApiClientBase, IApiApprovalPathService
+    public class ApiApprovalPathService : ApiClientFactoryBase<
+        ApprovalPathDto,
+        ApprovalPathDetailsDto,
+        ApprovalPathCreateDto,
+        ApprovalPathUpdateDto>, IApiApprovalPathService
     {
-        private readonly ILogger<ApiApproverService> _logger;
-
         public ApiApprovalPathService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
-            ILogger<ApiApproverService> logger) :
-          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteApprovalPaths)
+            ILogger<ApiApprovalPathService> logger) :
+          base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteApprovalPaths)
         {
-            _logger = logger;
         }
 
-        /// <summary>
-        /// Gets the approval paths
-        /// </summary>
-        /// <param name="userId">User id of the user which to obtain the approval path</param>
-        /// <param name="moduleId">Module id to be obtained</param>
-        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathAsync(
-            Guid userId, 
-            Guid moduleId, 
-            ApiRequester requester = ApiRequester.Secured)
+        public async Task<ServiceCollectionResponse<ApprovalPathItemDto>> GetApprovalPathItemsAsync(
+            Guid approvalPathId,
+            DbRequest request)
         {
             try
             {
-                var apiEndPoint = $"/{ApiRoute}/users/{userId}/modules/{moduleId}";
-                var apiResponse = await ApiHttpClient(requester).GetAsync(apiEndPoint);
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
-                        $"/approval-paths/users/{ userId }/modules/{ moduleId }"));
+                var apiEndpoint = $"/{ApiRoute}/{approvalPathId}/items";
+                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString(apiEndpoint));
 
-                return await MapApiEntityResponseAsync<ApprovalPathDto>(apiResponse.Content);
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiCollectionResponseAsync<ApprovalPathItemDto>(apiResponse.Content) :
+                    MapApiErrorCollectionResponse<ApprovalPathItemDto>(apiResponse.ReasonPhrase);
             }
             catch (Exception exception)
             {
-                _logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ApprovalPathDto>(exception.Message);
+                logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ApprovalPathItemDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
+            Guid approvalPathId, 
+            ApprovalPathItemCreateDto payload)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{approvalPathId}/items";
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(payload));
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiEntityResponseAsync<ApprovalPathItemDto>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<ApprovalPathItemDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalPathItemDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
+            Guid approvalPathId, 
+            Guid approvalPathItemId)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{approvalPathId}/items/{approvalPathItemId}";
+                var apiResponse = await ApiHttpClient().DeleteAsync(apiEndpoint);
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiEntityResponseAsync<ApprovalPathItemDto>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<ApprovalPathItemDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalPathItemDto>(exception.Message);
             }
         }
     }

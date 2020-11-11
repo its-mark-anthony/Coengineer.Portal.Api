@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [ProducesResponseType(typeof(ServiceCollectionResponse<UserDto>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.UserEdit)]
+        [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
@@ -114,7 +114,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/roles")]
         [ProducesResponseType(typeof(ServiceEntityResponse<UserRoleDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ServiceEntityResponse<UserRoleDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.UserEdit)]
+        [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> GetUserRolesAsync(
             Guid id,
             string query,
@@ -134,7 +134,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("{id}/roles/{roleId}")]
         [ProducesResponseType(typeof(ServiceEntityResponse<UserRoleDto>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.UserEdit)]
+        [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> AssignUserRoleAsync(Guid id, Guid roleId)
         {
             var response = await _apiUserService.AssignUserRoleAsync(id, roleId);
@@ -149,7 +149,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpDelete]
         [Route("{id}/roles/{roleId}")]
         [ProducesResponseType(typeof(ServiceEntityResponse<UserRoleDto>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.UserEdit)]
+        [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> DeleteUserRoleAsync(Guid id, Guid roleId)
         {
             var response = await _apiUserService.DeleteUserRoleAsync(id, roleId);
@@ -167,7 +167,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/projects")]
         [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.UserEdit)]
+        [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> GetUserProjectsAsync(
             Guid id,
             string query,
@@ -187,7 +187,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("{id}/projects/{projectId}")]
         [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.UserEdit)]
+        [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> AssignUserProjectAsync(Guid id, Guid projectId)
         {
             var response = await _apiUserService.AssignUserProjectAsync(id, projectId);
@@ -202,10 +202,71 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpDelete]
         [Route("{id}/projects/{projectId}")]
         [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.UserEdit)]
+        [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> DeleteUserProjectAsync(Guid id, Guid projectId)
         {
             var response = await _apiUserService.DeleteUserProjectAsync(id, projectId);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets the user associated approval paths
+        /// </summary>
+        /// <param name="id">Id of the user where to obtain the approval-paths</param>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        [HttpGet]
+        [Route("{id}/approval-paths")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<UserModuleApprovalPathDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<UserModuleApprovalPathDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.UserManage)]
+        public async Task<IActionResult> GetUserModuleApprovalPathsAsync(
+            Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest(query, page, pageSize);
+            var response = await _apiUserService.GetUserModuleApprovalPathsAsync(id, dbRequest);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Assign the user to specified approval path
+        /// </summary>
+        /// <param name="id">Id of the user to assign</param>
+        /// <param name="approvalPathId">Approval path to be assigned on the user</param>
+        /// <param name="moduleId">Module of the approval path to be assigned on the user</param>
+        [HttpPost]
+        [Route("{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<UserModuleApprovalPathDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.UserManage)]
+        public async Task<IActionResult> AssignUserModuleApprovalPathAsync(
+            Guid id,
+            Guid approvalPathId,
+            Guid moduleId)
+        {
+            var response = await _apiUserService.AssignUserModuleApprovalPathAsync(id, approvalPathId, moduleId);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Deletes the user specified approval path
+        /// </summary>
+        /// <param name="id">Id of the user to delete</param>
+        /// <param name="approvalPathId">Approval path id to be deleted on the user</param>
+        /// <param name="moduleId">Module id to be deleted on the user</param>
+        [HttpDelete]
+        [Route("{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<UserModuleApprovalPathDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.UserManage)]
+        public async Task<IActionResult> DeleteUserModuleApprovalPathAsync(
+            Guid id,
+            Guid approvalPathId,
+            Guid moduleId)
+        {
+            var response = await _apiUserService.DeleteUserModuleApprovalPathAsync(id, approvalPathId, moduleId);
             return ApiResponse(response);
         }
     }

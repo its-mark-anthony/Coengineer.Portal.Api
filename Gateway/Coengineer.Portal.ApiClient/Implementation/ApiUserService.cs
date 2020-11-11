@@ -3,6 +3,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -61,11 +62,6 @@ namespace Coengineer.Portal.ApiClient
             return userResponse;
         }
 
-        /// <summary>
-        /// Gets all the user roles from the given userid
-        /// </summary>
-        /// <param name="userId">User id of the user where to get the roles</param>
-        /// <param name="request">Request details for querying the data</param>
         public async Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(Guid userId, DbRequest request)
         {
             try
@@ -84,11 +80,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        /// <summary>
-        /// Assign user to the role
-        /// </summary>
-        /// <param name="userId">User id of the user to be assigend on the role</param>
-        /// <param name="roleId">Role id to be assigned</param>
         public async Task<ServiceEntityResponse<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId)
         {
             try
@@ -107,11 +98,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        /// <summary>
-        /// Delets the role from the user
-        /// </summary>
-        /// <param name="userId">User id where to remove the role</param>
-        /// <param name="roleId">Role id to be reassigned</param>
         public async Task<ServiceEntityResponse<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId)
         {
             try
@@ -130,11 +116,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        /// <summary>
-        /// Gets all the user projects from the given userid
-        /// </summary>
-        /// <param name="userId">User id of the user where to get the projects</param>
-        /// <param name="request">Request details for querying the data</param>
         public async Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(Guid userId, DbRequest request)
         {
             try
@@ -185,11 +166,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        /// <summary>
-        /// Assign user to the project
-        /// </summary>
-        /// <param name="userId">User id of the user to be assigend on the project</param>
-        /// <param name="projectId">Poject id to be assigned</param>
         public async Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId)
         {
             try
@@ -218,11 +194,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        /// <summary>
-        /// Deletes the user to project
-        /// </summary>
-        /// <param name="userId">User id where to delete the project</param>
-        /// <param name="projectId">Project to be assigned to the user</param>
         public async Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId)
         {
             try
@@ -238,6 +209,90 @@ namespace Coengineer.Portal.ApiClient
             {
                 logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<UserProjectDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
+            Guid userId,
+            DbRequest request)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{userId}/approval-paths";
+                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString(apiEndpoint));
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiCollectionResponseAsync<UserModuleApprovalPathDto>(apiResponse.Content) :
+                    MapApiErrorCollectionResponse<UserModuleApprovalPathDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<UserModuleApprovalPathDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
+            Guid userId,
+            Guid approvalPathId,
+            Guid moduleId)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{userId}/approval-paths/{approvalPathId}/modules/{moduleId}";
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, null);
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiEntityResponseAsync<UserModuleApprovalPathDto>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<UserModuleApprovalPathDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<UserModuleApprovalPathDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
+            Guid userId,
+            Guid approvalPathId,
+            Guid moduleId)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{userId}/approval-paths/{approvalPathId}/modules/{moduleId}";
+                var apiResponse = await ApiHttpClient().DeleteAsync(apiEndpoint);
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiEntityResponseAsync<UserModuleApprovalPathDto>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<UserModuleApprovalPathDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<UserModuleApprovalPathDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
+            Guid userId,
+            Guid moduleId,
+            ApiRequester requester = ApiRequester.Secured)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{userId}/modules/{moduleId}";
+                var apiResponse = await ApiHttpClient(requester).GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
+                        $"/approval-paths/users/{ userId }/modules/{ moduleId }"));
+
+                return await MapApiEntityResponseAsync<ApprovalPathDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalPathDetailsDto>(exception.Message);
             }
         }
     }

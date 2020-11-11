@@ -1,8 +1,10 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Coengineer.Portal.Core.Properties;
 
 namespace Coengineer.Portal.Core
 {
+    [Obsolete("Use the generic UpdateEntitiesCommand instead")]
     public class UpdateEntityCommand<TEntity> : DbCommandBase<TEntity>
         where TEntity : class, new()
     {

@@ -8,7 +8,6 @@ namespace Coengineer.Portal.Project.Api
         public static IServiceCollection ConfigureServices(this IServiceCollection services)
         {
             services.AddScoped<IProjectService, ProjectService>();
-            services.AddScoped<ITaskService, TaskService>();
 
             return services;
         }

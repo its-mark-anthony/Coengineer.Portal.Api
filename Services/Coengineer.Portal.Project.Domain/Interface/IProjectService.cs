@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Project.DataLayer;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Project.Domain
 {
@@ -14,14 +15,29 @@ namespace Coengineer.Portal.Project.Domain
             ProjectCreateDto,
             ProjectUpdateDto>
     {
-        Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(Guid id, DbRequest request);
+        Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(
+            Guid id,
+            DbRequest request);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> GetTaskAsync(Guid id, Guid taskId);
+        Task<ServiceEntityResponse<ProjectTaskDto>> GetTaskAsync(
+            Guid id,
+            Guid taskId);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> CreateTaskAsync(Guid id, ProjectTaskCreateDto createPayload);
+        Task<ServiceEntityResponse<ProjectTaskDto>> DeleteTaskAsync(
+            Guid id,
+            Guid taskId);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> UpdateTaskAsync(Guid id, Guid taskId, ProjectTaskUpdateDto updatePayload);
+        Task<ServiceCollectionResponse<ProjectTaskDto>> SaveTaskAsync(
+            Guid id,
+            ProjectTaskSaveListDto tasksPayload);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> DeleteTaskAsync(Guid id, Guid taskId);
+        Task<ServiceEntityResponse<ProjectTaskDto>> CreateTaskAsync(
+            Guid id,
+            ProjectTaskCreateDto createPayload);
+
+        Task<ServiceEntityResponse<ProjectTaskDto>> UpdateTaskAsync(
+            Guid id,
+            Guid taskId,
+            ProjectTaskUpdateDto updatePayload);
     }
 }

@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
@@ -10,10 +11,20 @@ namespace Coengineer.Portal.Administration
         : IEntityServiceBase<AdministrationDbContext,
             ApprovalPath,
             ApprovalPathDto,
-            ApprovalPathDto,
-            ApprovalPathSaveDto,
-            ApprovalPathSaveDto>
+            ApprovalPathDetailsDto,
+            ApprovalPathCreateDto,
+            ApprovalPathUpdateDto>
     {
-        Task<ServiceEntityResponse<ApprovalPathDto>> GetApprovalPathByUserModule(Guid userId, Guid moduleId);
+        Task<ServiceCollectionResponse<ApprovalPathItemDto>> GetApprovalPathItemsAsync(
+            Guid approvalPathId, 
+            DbRequest request);
+
+        Task<ServiceEntityResponse<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
+            Guid approvalPathId,
+            ApprovalPathItemCreateDto payload);
+
+        Task<ServiceEntityResponse<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
+            Guid approvalPathId, 
+            Guid approvalPathItemId);
     }
 }
