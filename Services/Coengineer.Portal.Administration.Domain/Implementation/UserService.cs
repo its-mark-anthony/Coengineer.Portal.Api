@@ -433,7 +433,7 @@ namespace Coengineer.Portal.Administration
             return ResponseEntity(userMappedEntity);
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathDto>> GetUserModuleApprovalPathAsync(Guid id, Guid moduleId)
+        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(Guid id, Guid moduleId)
         {
             var approverQuery = new GetApprovalPathOfUserQuery(DbContext, id, moduleId);
             var approverResult = await approverQuery.ExecuteQueryAsync();
@@ -444,12 +444,12 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseEntityError<ApprovalPathDto>(error);
+                return ResponseEntityError<ApprovalPathDetailsDto>(error);
             }
             if (approverResult.Result == null)
-                return ResponseEntity<ApprovalPathDto>(null);
+                return ResponseEntity<ApprovalPathDetailsDto>(null);
 
-            return ResponseEntity(Mapper.Map<ApprovalPathDto>(approverResult.Result));
+            return ResponseEntity(Mapper.Map<ApprovalPathDetailsDto>(approverResult.Result));
         }
     }
 }
