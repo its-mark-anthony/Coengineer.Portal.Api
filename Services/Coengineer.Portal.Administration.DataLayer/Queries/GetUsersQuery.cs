@@ -1,7 +1,7 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
+using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -9,20 +9,42 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class GetUsersQuery : DbQueryCollectionBase<User>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest _request;
+        private readonly UsersCriteria _criteria;
 
-        public GetUsersQuery(AdministrationDbContext context, DbRequest request)
+        public GetUsersQuery(
+            AdministrationDbContext context,
+            UsersCriteria criteria)
         {
             _context = context;
-            _request = request;
+            _criteria = criteria;
         }
 
         protected async override Task<IQueryable<User>> PerformQueryAsync()
         {
-            var query = (await FilterEntitiesAsync(_context, _request))
-                .Include(user => user.Company)
-                .Include(user => user.Position);
-            return query;
+            var userQuery = _context.Users
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Email),
+                    user => user.Email.Equals(_criteria.Email))
+
+                .ConditionalInclude(() => _criteria.IncludeCompany,
+                    user => user.Company)
+                .ConditionalInclude(() => _criteria.IncludeDepartment,
+                    user => user.Department)
+                .ConditionalInclude(() => _criteria.IncludePosition,
+                    user => user.Position)
+                .ConditionalInclude(() => _criteria.IncludeProjects,
+                    user => user.UserProjects)
+                .ConditionalInclude(() => _criteria.IncludeRoles,
+                    user => user.UserRoles);
+
+            // Obtain only those available for approvers
+            if (_criteria.AvailableForApprover)
+            {
+                var approverUserIdsQuery = _context.Approvers
+                    .Select(approver => approver.UserId);
+                userQuery = userQuery.Where(user => !approverUserIdsQuery.Contains(user.Id));
+            }
+
+            return await FilterEntitiesAsync(userQuery, _criteria.Request);
         }
     }
 }
