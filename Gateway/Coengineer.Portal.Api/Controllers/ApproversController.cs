@@ -116,5 +116,18 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiApproverService.DeleteEntityAsync(id);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Gets the available users for approver
+        /// </summary>
+        [HttpGet]
+        [Route("available-users")]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<UserDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ApproverEdit)]
+        public async Task<IActionResult> GetAvailableUsersAsync()
+        {
+            var response = await _apiApproverService.GetAvailableUsersAsync();
+            return ApiResponse(response);
+        }
     }
 }

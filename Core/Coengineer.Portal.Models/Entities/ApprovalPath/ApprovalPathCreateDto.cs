@@ -8,6 +8,6 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
-        public IEnumerable<ApprovalPathItemSaveDto> ApprovalPathItems { get; set; }
+        public IEnumerable<ApprovalPathItemCreateDto> ApprovalPathItems { get; set; }
     }
 }

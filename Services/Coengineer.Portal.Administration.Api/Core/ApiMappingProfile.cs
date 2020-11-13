@@ -66,7 +66,6 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<ApprovalPath, ApprovalPathUpdateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<ApprovalPathItem, ApprovalPathItemDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ApprovalPathItem, ApprovalPathItemSaveDto>(MemberList.Destination).ReverseMap();
             CreateMap<ApprovalPathItem, ApprovalPathItemCreateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<UserModuleApprovalPath, UserModuleApprovalPathDto>(MemberList.Destination).ReverseMap();

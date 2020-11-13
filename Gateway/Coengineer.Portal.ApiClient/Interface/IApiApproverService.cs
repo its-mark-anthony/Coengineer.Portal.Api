@@ -14,5 +14,7 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetApproverPathSummaryAsync(Guid moduleId);
 
         Task<ServiceEntityResponse<ApproverDto>> GetApproverAsync(Guid id);
+
+        Task<ServiceCollectionResponse<UserDto>> GetAvailableUsersAsync();
     }
 }
