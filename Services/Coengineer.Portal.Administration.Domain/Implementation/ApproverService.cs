@@ -77,7 +77,8 @@ namespace Coengineer.Portal.Administration
             var approverResult = await approverQuery.ExecuteQueryAsync();
             if (approverResult.Failed)
             {
-                var error = new ErrorBase() {
+                var error = new ErrorBase()
+                {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(AdministrationResource.ApproverRetrieveByUserIdError)
                 };
@@ -93,7 +94,8 @@ namespace Coengineer.Portal.Administration
             var approvalPathItemResult = await approvalPathItemQuery.ExecuteQueryAsync();
             if (approvalPathItemResult.Failed)
             {
-                var error = new ErrorBase() {
+                var error = new ErrorBase()
+                {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(AdministrationResource.ApprovalPathItemRetrieveByApproverIdError)
                 };
@@ -109,7 +111,8 @@ namespace Coengineer.Portal.Administration
             var userModuleApprovalPathResult = await userModuleApprovalPathQuery.ExecuteQueryAsync();
             if (userModuleApprovalPathResult.Failed)
             {
-                var error = new ErrorBase() {
+                var error = new ErrorBase()
+                {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(AdministrationResource.UserModuleApprovalPathRetrieveByApproverPathIdError)
                 };
@@ -127,7 +130,8 @@ namespace Coengineer.Portal.Administration
                 .Contains(approvalPathItem.ApprovalPathId));
 
             var summaryList = approvalPathItems
-                .Select(approvalPathItem => new ApprovalPathSummaryDto() {
+                .Select(approvalPathItem => new ApprovalPathSummaryDto()
+                {
                     ApprovalOrderNumber = approvalPathItem.ApprovalOrderNumber,
                     UserIds = userModuleApprovalPaths
                         .Where(userModuleApprovalPath => userModuleApprovalPath.ApprovalPathId == approvalPathItem.ApprovalPathId)
@@ -154,6 +158,28 @@ namespace Coengineer.Portal.Administration
 
             var mappedResult = Mapper.Map<ApproverDto>(result.Result.FirstOrDefault());
             return ResponseEntity(mappedResult);
+        }
+
+        public async Task<ServiceCollectionResponse<UserDto>> GetAvailableUsersAsync()
+        {
+            var queryCriteria = new UsersCriteria()
+            {
+                AvailableForApprover = true
+            };
+            var query = new GetUsersQuery(DbContext, queryCriteria);
+            var queryResult = await query.ExecuteQueryAsync();
+            if (queryResult.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = queryResult.ErrorMessage
+                };
+                return ResponseCollectionError<UserDto>(error);
+            }
+
+            var mappedResult = Mapper.Map<IEnumerable<UserDto>>(queryResult.Result);
+            return ResponseCollection(mappedResult.ToList(), queryResult.TotalCount);
         }
     }
 }

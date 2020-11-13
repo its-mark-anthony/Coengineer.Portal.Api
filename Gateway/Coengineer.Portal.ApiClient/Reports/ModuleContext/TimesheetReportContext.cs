@@ -61,7 +61,7 @@ namespace Coengineer.Portal.ApiClient
                     return new GenerateReportResponseDto();
             }
 
-            if (timesheetPayload.ProjectIds != null && timesheetPayload.ProjectIds.Count() > 0)
+            if (timesheetPayload.ProjectName != null && timesheetPayload.ProjectName.Any())
             {
                 IEnumerable<Guid> GetTasks(IEnumerable<ProjectTaskDto> tasks)
                 {
@@ -75,13 +75,17 @@ namespace Coengineer.Portal.ApiClient
 
                 var builder = new ExpressionQueryBuilder()
                     .AddOperator(ExpressionConstants.OrOperator);
-                foreach (var projectId in timesheetPayload.ProjectIds)
+                foreach (var projectId in timesheetPayload.ProjectName)
                     builder.SetProperty(nameof(ProjectDto.Id), projectId);
                 var request = await _apiProjectService.GetEntitiesAsync(
                     new DbRequest(builder.BuildExpressionQuery()),
                     ApiRequester.Admin);
+                var taskIds = new List<Guid>();
                 foreach (var project in request.Data)
-                    timesheetPayload.TaskIds = GetTasks(project.Tasks);
+                    taskIds.AddRange(GetTasks(project.Tasks).ToArray());
+                if (!taskIds.Any()) taskIds.Add(Guid.Empty);
+
+                timesheetPayload.TaskIds = taskIds;
             }
 
             // Get Timesheets via Request Query

@@ -61,6 +61,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
+        [Route("available-users")]
+        public async Task<IActionResult> GetAvailableUsersAsync()
+        {
+            var response = await _approverService.GetAvailableUsersAsync();
+            return Ok(response);
+        }
+
+        [HttpGet]
         [Route("path-summary/{moduleId}")]
         public async Task<IActionResult> GetPathSummaryAsync(Guid moduleId)
         {

@@ -62,5 +62,23 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<ApproverDto>(exception.Message);
             }
         }
+
+        public async Task<ServiceCollectionResponse<UserDto>> GetAvailableUsersAsync()
+        {
+            try
+            {
+                var apiEndPoint = $"/{ ApiRoute }/available-users";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
+
+                return await MapApiCollectionResponseAsync<UserDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<UserDto>(exception.Message);
+            }
+        }
     }
 }
