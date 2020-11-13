@@ -71,7 +71,6 @@ namespace Coengineer.Portal.Administration
         public async Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetPathSummaryAsync(Guid moduleId)
         {
             var loggedUserId = UserContext.GetInstance().UserId;
-
             var approverCriteria = new ApproversCriteria() { UserId = loggedUserId };
             var approverQuery = new GetApproversQuery(DbContext, approverCriteria);
             var approverResult = await approverQuery.ExecuteQueryAsync();
@@ -84,11 +83,10 @@ namespace Coengineer.Portal.Administration
                 };
                 return ResponseCollectionError<ApprovalPathSummaryDto>(error);
             }
-            if (approverResult.Result == null)
-            {
-                return ResponseEmptyCollection<ApprovalPathSummaryDto>();
-            }
+
             var approver = approverResult.Result.FirstOrDefault();
+            if (approver == null)
+                return ResponseEmptyCollection<ApprovalPathSummaryDto>();
 
             var approvalPathItemQuery = new GetApprovalPathItemsByApproverIdQuery(DbContext, approver.Id);
             var approvalPathItemResult = await approvalPathItemQuery.ExecuteQueryAsync();
