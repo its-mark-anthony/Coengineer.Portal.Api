@@ -38,6 +38,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalInclude(() => _criteria.IncludeApprover && _criteria.IncludeUser,
                     entity => entity.Approver, data => data.User);
 
+            if (_criteria.SortByOrderNo)
+            {
+                query = query.IncludeOrderByCollection(
+                    new OrderByCollection<ApprovalPathItem>(
+                        SortOrder.Ascending, 
+                        entity => entity.ApprovalOrderNumber));
+            }
+
             return await FilterEntitiesAsync(query, _dbRequest);
         }
     }

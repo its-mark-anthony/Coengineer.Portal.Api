@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using Coengineer.Portal.Shared;
@@ -48,13 +49,64 @@ namespace Coengineer.Portal.Core
         }
 
         /// <summary>
-        /// Includes the orderby collection to sort the items in ascending or descending order
+        /// Includes the orderby collection to sort the items in ascending or descending order by its property
+        /// </summary>
+        /// <param name="query">Query to be extended</param>
+        /// <param name="orderByCollection">Orderby collection details</param>
+        public static IQueryable<TEntity> IncludeOrderByCollection<TEntity, TProperty>(
+            this IQueryable<TEntity> query,
+            OrderByCollection<TEntity, TProperty> orderByCollection)
+            where TEntity : class
+        {
+            if (Equals(orderByCollection, null)) { return query; }
+
+            IOrderedQueryable<TProperty> orderedQuery = null;
+            var sortOrder = orderByCollection.SortOrder;
+            var childQuery = query.SelectMany(orderByCollection.ChildProperty);
+
+            foreach (var includeProp in orderByCollection)
+            {
+                if (includeProp == orderByCollection.First())
+                {
+                    orderedQuery = sortOrder == SortOrder.Ascending ?
+                        childQuery.OrderBy(includeProp) :
+                        childQuery.OrderByDescending(includeProp);
+                }
+                else
+                {
+                    orderedQuery = sortOrder == SortOrder.Ascending ?
+                        orderedQuery.ThenBy(includeProp) :
+                        orderedQuery.ThenByDescending(includeProp);
+                }
+            }
+
+            // Need to update the list of the child entities
+            var orderedList = orderedQuery.ToList();
+            query = query.AsEnumerable().Select(entity =>
+            {
+                var expressionBody = orderByCollection.ChildProperty.Body as MemberExpression;
+                var propertyName = expressionBody.Member?.Name;
+
+                var targetProperty = entity.GetType().GetProperty(propertyName);
+                if (!Equals(targetProperty, null))
+                {
+                    targetProperty.SetValue(entity, orderedList);
+                }
+                return entity;
+            }).AsQueryable();
+
+            return query.AsQueryable();
+        }
+
+        /// <summary>
+        /// Includes the orderby collection to sort the items in ascending or descending order with its own instance
         /// </summary>
         /// <param name="query">Query to be extended</param>
         /// <param name="orderByCollection">Orderby collection details</param>
         public static IQueryable<TEntity> IncludeOrderByCollection<TEntity>(
             this IQueryable<TEntity> query,
             OrderByCollection<TEntity> orderByCollection)
+            where TEntity : class
         {
             if (Equals(orderByCollection, null)) { return query; }
 
@@ -84,6 +136,7 @@ namespace Coengineer.Portal.Core
         /// </summary>
         /// <param name="query">Query to be sorted and converted</param>
         /// <param name="orderProperties">Properties to be ordered by</param>
+        [Obsolete("Use the IncludeOrderByCollection instead. and If not possible do the sorting in Domain Level")]
         public static HashSet<TEntity> ToOrderedHashset<TEntity, TKey>(
             this IQueryable<TEntity> query,
             params Expression<System.Func<TEntity, TKey>>[] orderProperties)
@@ -109,8 +162,8 @@ namespace Coengineer.Portal.Core
         /// <param name="clause">Where Clause to be appended</param>
         public static IQueryable<TEntity> ConditionalWhere<TEntity>(
             this IQueryable<TEntity> query,
-            System.Func<bool> predicateCondition,
-            Expression<System.Func<TEntity, bool>> clause)
+            Func<bool> predicateCondition,
+            Expression<Func<TEntity, bool>> clause)
         {
             return predicateCondition() ? query.Where(clause) : query;
         }
@@ -123,8 +176,8 @@ namespace Coengineer.Portal.Core
         /// <param name="includeClause">Include Clause to be appended</param>
         public static IQueryable<TEntity> ConditionalInclude<TEntity, TProperty>(
             this IQueryable<TEntity> query,
-            System.Func<bool> predicateCondition,
-            Expression<System.Func<TEntity, TProperty>> includeClause)
+            Func<bool> predicateCondition,
+            Expression<Func<TEntity, TProperty>> includeClause)
             where TEntity : class
         {
             if (!predicateCondition()) { return query; }
@@ -141,9 +194,9 @@ namespace Coengineer.Portal.Core
         /// <param name="thenClause">Then Include Clause to be appended</param>
         public static IQueryable<TEntity> ConditionalInclude<TEntity, TPreviousProperty, TProperty>(
             this IQueryable<TEntity> query,
-            System.Func<bool> predicateCondition,
-            Expression<System.Func<TEntity, TPreviousProperty>> includeClause,
-            Expression<System.Func<TPreviousProperty, TProperty>> thenClause)
+            Func<bool> predicateCondition,
+            Expression<Func<TEntity, TPreviousProperty>> includeClause,
+            Expression<Func<TPreviousProperty, TProperty>> thenClause)
             where TEntity : class
         {
             if (!predicateCondition()) { return query; }
@@ -161,10 +214,10 @@ namespace Coengineer.Portal.Core
         /// <param name="secondThenClause">Second then include clause to be added</param>
         public static IQueryable<TEntity> ConditionalInclude<TEntity, TPreviousProperty, TProperty, TNextProperty>(
             this IQueryable<TEntity> query,
-            System.Func<bool> predicateCondition,
-            Expression<System.Func<TEntity, TPreviousProperty>> includeClause,
-            Expression<System.Func<TPreviousProperty, TProperty>> firstThenClause,
-            Expression<System.Func<TProperty, TNextProperty>> secondThenClause)
+            Func<bool> predicateCondition,
+            Expression<Func<TEntity, TPreviousProperty>> includeClause,
+            Expression<Func<TPreviousProperty, TProperty>> firstThenClause,
+            Expression<Func<TProperty, TNextProperty>> secondThenClause)
             where TEntity : class
         {
             if (!predicateCondition()) { return query; }
@@ -182,9 +235,9 @@ namespace Coengineer.Portal.Core
         /// <param name="thenClause">Then Include Clause to be appended</param>
         public static IQueryable<TEntity> ConditionalInclude<TEntity, TPreviousProperty, TProperty>(
             this IQueryable<TEntity> query,
-            System.Func<bool> predicateCondition,
-            Expression<System.Func<TEntity, IEnumerable<TPreviousProperty>>> includeClause,
-            Expression<System.Func<TPreviousProperty, TProperty>> thenClause)
+            Func<bool> predicateCondition,
+            Expression<Func<TEntity, IEnumerable<TPreviousProperty>>> includeClause,
+            Expression<Func<TPreviousProperty, TProperty>> thenClause)
             where TEntity : class
         {
             if (!predicateCondition()) { return query; }
@@ -202,10 +255,10 @@ namespace Coengineer.Portal.Core
         /// <param name="secondThenClause">Second then include clause to be added</param>
         public static IQueryable<TEntity> ConditionalInclude<TEntity, TPreviousProperty, TProperty, TNextProperty>(
             this IQueryable<TEntity> query,
-            System.Func<bool> predicateCondition,
-            Expression<System.Func<TEntity, IEnumerable<TPreviousProperty>>> includeClause,
-            Expression<System.Func<TPreviousProperty, TProperty>> firstThenClause,
-            Expression<System.Func<TProperty, TNextProperty>> secondThenClause)
+            Func<bool> predicateCondition,
+            Expression<Func<TEntity, IEnumerable<TPreviousProperty>>> includeClause,
+            Expression<Func<TPreviousProperty, TProperty>> firstThenClause,
+            Expression<Func<TProperty, TNextProperty>> secondThenClause)
             where TEntity : class
         {
             if (!predicateCondition()) { return query; }
