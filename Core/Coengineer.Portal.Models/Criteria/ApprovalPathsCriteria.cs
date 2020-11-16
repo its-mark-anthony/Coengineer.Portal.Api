@@ -5,5 +5,7 @@
         public bool IncludeApprovalPathItems { get; set; }
 
         public bool IncludeUser { get; set; }
+
+        public bool SortApprovalItems { get; set; }
     }
 }
