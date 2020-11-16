@@ -1,5 +1,4 @@
-﻿using System.Data.Entity;
-using System.Linq;
+﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -33,6 +32,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                     approvalPath => approvalPath.ApprovalPathItems)
                 .ConditionalInclude(() => _criteria.IncludeApprovalPathItems && _criteria.IncludeUser,
                     approvalPath => approvalPath.ApprovalPathItems, item => item.Approver, item => item.User);
+
+            if (_criteria.SortApprovalItems && _criteria.IncludeApprovalPathItems)
+            {
+                query = query.IncludeOrderByCollection(
+                    new OrderByCollection<ApprovalPath, ApprovalPathItem>(
+                        SortOrder.Ascending,
+                        entity => entity.ApprovalPathItems,
+                        item => item.ApprovalOrderNumber));
+            }
 
             return await FilterEntitiesAsync(query, _dbRequest);
         }

@@ -30,7 +30,8 @@ namespace Coengineer.Portal.Administration
             {
                 Id = id,
                 IncludeApprovalPathItems = true,
-                IncludeUser = true
+                IncludeUser = true,
+                SortApprovalItems = true
             };
             var approvalPathsQuery = new GetApprovalPathsQuery(DbContext, approvalPathsCriteria);
             var approvalPathsResult = await approvalPathsQuery.ExecuteQueryAsync();
@@ -130,7 +131,8 @@ namespace Coengineer.Portal.Administration
             {
                 ApprovalPathId = approvalPathId,
                 IncludeApprover = true,
-                IncludeUser = true
+                IncludeUser = true,
+                SortByOrderNo = true
             };
             var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, approvalItemCriteria, request);
             var approvalItemsResult = await approvalItemsQuery.ExecuteQueryAsync();
