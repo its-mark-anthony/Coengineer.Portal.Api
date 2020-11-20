@@ -32,6 +32,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 var timesheets = _context.Timesheets
                     .ApplyFiltering(_request.FilterQuery)
                     .Where(timesheet => userIds.Contains(timesheet.UserId))
+                    .ConditionalWhere(() => _summaries.Status.HasValue,
+                        timesheet => timesheet.Status == _summaries.Status.Value)
                     .AsNoTracking();
                 TotalCount = timesheets.Count();
 

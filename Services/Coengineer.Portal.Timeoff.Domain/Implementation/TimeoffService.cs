@@ -420,6 +420,7 @@ namespace Coengineer.Portal.Timeoff.Service
             var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
             result.Pendings = myPending.TotalCount;
 
+            pathSummaryList.Status = ApprovalStatus.WaitingForApproval;
             var allPending = await GetApprovalQueueAsync(request, pathSummaryList);
             result.PendingOthers = allPending.Data
                 .Count(allPendingTimeoff =>
