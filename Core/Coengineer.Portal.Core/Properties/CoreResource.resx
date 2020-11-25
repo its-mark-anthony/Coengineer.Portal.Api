@@ -177,6 +177,9 @@
   <data name="SubmitEntityError" xml:space="preserve">
     <value>Sorry, something went wrong. Unable to submit your request.</value>
   </data>
+  <data name="UnprocessableEntityError" xml:space="preserve">
+    <value>Unable to process provided payload.</value>
+  </data>
   <data name="UpdateEntityError" xml:space="preserve">
     <value>Sorry, something went wrong. Unable to update record with id {0}.</value>
   </data>

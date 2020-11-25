@@ -72,12 +72,8 @@ namespace Coengineer.Portal.Timeoff.Service
             var isDateOverlap = await CheckTimeoffDateOverlap(Guid.NewGuid(), createEntity.DateFrom, createEntity.DateTo);
             if (isDateOverlap)
             {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(TimeoffResource.TimeoffOverlap)
-                };
-                return ResponseEntityError<TimeoffDetailsDto>(error);
+                return ResponseUnprocessableEntity<TimeoffDetailsDto>(
+                    Resource.GetString(CoreResource.UnprocessableEntityError));
             }
 
             var payload = PreProcessPayload(Mapper.Map<DataLayer.Timeoff>(createEntity));
@@ -116,15 +112,11 @@ namespace Coengineer.Portal.Timeoff.Service
 
         public override async Task<ServiceEntityResponse<TimeoffDetailsDto>> UpdateEntityAsync(Guid id, TimeoffUpdateDto updateEntity)
         {
-            var isOverlap = await CheckTimeoffDateOverlap(id, updateEntity.DateFrom, updateEntity.DateTo);
-            if (isOverlap)
+            var isDateOverlap = await CheckTimeoffDateOverlap(id, updateEntity.DateFrom, updateEntity.DateTo);
+            if (isDateOverlap)
             {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(TimeoffResource.TimeoffOverlap)
-                };
-                return ResponseEntityError<TimeoffDetailsDto>(error);
+                return ResponseUnprocessableEntity<TimeoffDetailsDto>(
+                    Resource.GetString(CoreResource.UnprocessableEntityError));
             }
 
             var criteria = new TimeoffCriteria() { Id = id };

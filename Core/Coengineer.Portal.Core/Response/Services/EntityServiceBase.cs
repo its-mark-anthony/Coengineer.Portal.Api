@@ -5,6 +5,7 @@ using Coengineer.Portal.Shared;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Core
@@ -96,7 +97,7 @@ namespace Coengineer.Portal.Core
                 Code = ErrorCode.UnprocessableEntity,
                 Message = errorMessage
             };
-            return ResponseEntityError<TEntity>(error);
+            return ResponseEntityError<TEntity>(ResponseStatusCode.UnprocessableEntity, error);
         }
 
         /// <summary>
@@ -204,6 +205,13 @@ namespace Coengineer.Portal.Core
         {
             try
             {
+                var validationErrors = ValidateProperties(createEntity);
+                if (!validationErrors.IsNullOrEmpty())
+                {
+                    return ResponseUnprocessableEntity<TEntityDetailsDto>(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+                }
+
                 // Execute creation
                 var createPayload = Mapper.Map<TDbEntity>(createEntity);
                 var createRequest = new CreateEntitiesCommand<TDbEntity>(DbContext, createPayload);
@@ -241,6 +249,13 @@ namespace Coengineer.Portal.Core
         {
             try
             {
+                var validationErrors = ValidateProperties(updateEntity);
+                if (!validationErrors.IsNullOrEmpty())
+                {
+                    return ResponseUnprocessableEntity<TEntityDetailsDto>(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+                }
+
                 // Get the entity details first
                 var queryRequest = new GetEntityQuery<TDbEntity>(DbContext, id);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -334,6 +349,73 @@ namespace Coengineer.Portal.Core
                 };
                 return ResponseEntityError<TEntityDetailsDto>(error);
             }
+        }
+
+        /// <summary>
+        /// Validates all the properties accross entity and throws UnProcessableException when failed
+        /// </summary>
+        /// <typeparam name="TEntity">Entity type to be checked</typeparam>
+        /// <param name="entity">Entity to be validated</param>
+        protected IList<string> ValidateProperties<TEntity>(TEntity entity)
+        {
+            if (Equals(entity, null)) return null;
+
+            var validationResults = ValidateEntityProperties(entity);
+            var hasValidationError = !Equals(validationResults, null) && validationResults.Any();
+            if (hasValidationError)
+                return validationResults.Select(item => item.ErrorMessage).ToList();
+
+            return null;
+        }
+
+        /// <summary>
+        /// Validates Entity Properties and return the validation results
+        /// </summary>
+        /// <typeparam name="TEntity">Entity type to be checked</typeparam>
+        /// <param name="entity">Entity to be validated</param>
+        private IList<ApiValidationResult> ValidateEntityProperties<TEntity>(TEntity entity)
+        {
+            if (Equals(entity, null)) return null;
+
+            var consolidatedValidationResults = new List<ApiValidationResult>();
+            var entityProperties = entity.GetType().GetProperties();
+
+            foreach (var propertyInfo in entityProperties)
+            {
+                // Recursion for object types properties
+                var propertyObjectAttribute = propertyInfo.GetCustomAttribute(typeof(PropertyObjectAttribute));
+                if (!Equals(propertyObjectAttribute, null))
+                {
+                    var propertyValue = propertyInfo.GetValue(entity);
+                    var isPropertyArray = typeof(IEnumerable<object>).IsAssignableFrom(propertyInfo.PropertyType) ||
+                        typeof(ICollection<object>).IsAssignableFrom(propertyInfo.PropertyType);
+                    if (isPropertyArray)
+                    {
+                        var propertyValues = new List<object>(propertyValue as IEnumerable<object>);
+                        propertyValues.ForEach(objectData =>
+                        {
+                            var objectValidationResults = ValidateEntityProperties(objectData);
+                            if (!Equals(objectValidationResults, null))
+                            {
+                                consolidatedValidationResults.AddRange(objectValidationResults);
+                            }
+                        });
+                    }
+                    else
+                    {
+                        var objectValidationResults = ValidateEntityProperties(propertyValue);
+                        if (!Equals(objectValidationResults, null))
+                        {
+                            consolidatedValidationResults.AddRange(objectValidationResults);
+                        }
+                    }
+                    continue;
+                }
+
+                var validationResults = ApiValidationManager.InitializeFactories().ValidateProperty(entity, propertyInfo);
+                consolidatedValidationResults.AddRange(validationResults);
+            }
+            return consolidatedValidationResults;
         }
     }
 }

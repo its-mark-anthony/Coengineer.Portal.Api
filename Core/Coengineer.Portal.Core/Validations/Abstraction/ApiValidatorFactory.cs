@@ -1,4 +1,4 @@
-﻿namespace Coengineer.Portal.ApiClient
+﻿namespace Coengineer.Portal.Core
 {
     public abstract class ApiValidatorFactory
     {
