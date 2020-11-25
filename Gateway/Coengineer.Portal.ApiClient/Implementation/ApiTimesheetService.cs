@@ -105,7 +105,6 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                ValidateProperties(payload);
                 ValidateTimesheetEntities(payload);
                 var requester = UserContext.GetInstance().HasPermission(PermissionCode.TimesheetManage)
                         ? ApiRequester.Admin : ApiRequester.Secured;
@@ -116,11 +115,6 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.SaveEntityError));
 
                 return await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
-            }
-            catch (UnprocessableEntityException exception)
-            {
-                _logger.LogError(exception.ErrorMessage);
-                return MapApiUnprocessableEntityResponse<TimesheetDetailsDto>(exception.ErrorMessage);
             }
             catch (Exception exception)
             {

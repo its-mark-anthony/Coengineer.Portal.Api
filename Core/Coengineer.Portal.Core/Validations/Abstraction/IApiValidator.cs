@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 
-namespace Coengineer.Portal.ApiClient
+namespace Coengineer.Portal.Core
 {
     public interface IApiValidator
     {

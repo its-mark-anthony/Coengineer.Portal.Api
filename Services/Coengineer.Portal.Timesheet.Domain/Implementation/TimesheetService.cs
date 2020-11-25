@@ -93,6 +93,13 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
         {
+            var validationErrors = ValidateProperties(payload);
+            if (!validationErrors.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
+                    Resource.GetString(CoreResource.UnprocessableEntityError));
+            }
+
             var responseId = Guid.Empty;
             var timesheet = new DataLayer.Timesheet();
 

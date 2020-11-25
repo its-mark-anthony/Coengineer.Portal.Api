@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.ApiClient
+namespace Coengineer.Portal.Core
 {
     public class ApiValidationManager
     {

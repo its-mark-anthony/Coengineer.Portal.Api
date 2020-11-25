@@ -241,6 +241,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to process provided payload..
+        /// </summary>
+        public static string UnprocessableEntityError {
+            get {
+                return ResourceManager.GetString("UnprocessableEntityError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sorry, something went wrong. Unable to update record with id {0}..
         /// </summary>
         public static string UpdateEntityError {
