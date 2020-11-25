@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Shared
     public enum BillingType
     {
         None = 0,
-        FixedBid = 1,
+        LoanSome = 1,
         TimeAndMaterial = 2,
         NonBillable = 3
     }
