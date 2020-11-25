@@ -7,7 +7,6 @@ namespace Coengineer.Portal.Shared
     {
         None = 0,
         Hourly = 1,
-        Daily = 2,
-        MonthlyFixed = 3
+        Daily = 2
     }
 }
