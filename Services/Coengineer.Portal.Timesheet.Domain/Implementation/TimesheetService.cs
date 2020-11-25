@@ -93,6 +93,13 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
         {
+            var validationErrors = ValidateProperties(payload);
+            if (!validationErrors.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
+                    Resource.GetString(CoreResource.UnprocessableEntityError));
+            }
+
             var responseId = Guid.Empty;
             var timesheet = new DataLayer.Timesheet();
 
@@ -465,6 +472,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
             result.Pendings = myPending.TotalCount;
 
+            pathSummaryList.Status = ApprovalStatus.WaitingForApproval;
             var allPending = await GetApprovalQueueAsync(request, pathSummaryList);
             result.PendingOthers = allPending.Data
                 .Count(allPendingTimesheet =>
