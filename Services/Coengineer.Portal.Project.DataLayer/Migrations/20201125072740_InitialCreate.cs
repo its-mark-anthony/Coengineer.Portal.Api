@@ -26,14 +26,14 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     EndDate = table.Column<DateTimeOffset>(nullable: true),
                     Status = table.Column<int>(nullable: false),
                     BillingType = table.Column<int>(nullable: false),
-                    BillingRate = table.Column<int>(nullable: false),
-                    TimeExpense = table.Column<int>(nullable: false),
-                    TotalContractValue = table.Column<decimal>(nullable: false),
+                    BillingRate = table.Column<int>(nullable: true),
+                    TimeExpense = table.Column<int>(nullable: true),
+                    TotalContractValue = table.Column<decimal>(nullable: true),
                     ProjectManagerId = table.Column<Guid>(nullable: true),
-                    Hours = table.Column<decimal>(nullable: false),
-                    Cost = table.Column<decimal>(nullable: false),
-                    Billing = table.Column<decimal>(nullable: false),
-                    DisplayOrder = table.Column<int>(nullable: false)
+                    Hours = table.Column<decimal>(nullable: true),
+                    Cost = table.Column<decimal>(nullable: true),
+                    Billing = table.Column<decimal>(nullable: true),
+                    DisplayOrder = table.Column<int>(nullable: true)
                 },
                 constraints: table =>
                 {

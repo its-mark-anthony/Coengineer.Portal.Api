@@ -27,13 +27,13 @@ namespace Coengineer.Portal.Models
 
         public Instant? EndDate { get; set; }
 
-        public decimal Hours { get; set; }
+        public decimal? Hours { get; set; }
 
-        public decimal Cost { get; set; }
+        public decimal? Cost { get; set; }
 
-        public decimal Billing { get; set; }
+        public decimal? Billing { get; set; }
 
-        public int DisplayOrder { get; set; }
+        public int? DisplayOrder { get; set; }
 
         public IEnumerable<ProjectTaskDto> Tasks { get; set; }
     }

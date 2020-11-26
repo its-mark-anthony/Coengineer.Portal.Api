@@ -24,21 +24,21 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public BillingType BillingType { get; set; }
 
-        public BillingRate BillingRate { get; set; }
+        public BillingRate? BillingRate { get; set; }
 
-        public TimeExpense TimeExpense { get; set; }
+        public TimeExpense? TimeExpense { get; set; }
 
-        public decimal TotalContractValue { get; set; }
+        public decimal? TotalContractValue { get; set; }
 
         public Guid? ProjectManagerId { get; set; }
 
-        public decimal Hours { get; set; }
+        public decimal? Hours { get; set; }
 
-        public decimal Cost { get; set; }
+        public decimal? Cost { get; set; }
 
-        public decimal Billing { get; set; }
+        public decimal? Billing { get; set; }
 
-        public int DisplayOrder { get; set; }
+        public int? DisplayOrder { get; set; }
 
         public IEnumerable<Task> Tasks { get; set; }
     }
