@@ -9,11 +9,8 @@ namespace Coengineer.Portal.Shared
         String = 1,
         Numeric = 2,
         Date = 3,
-        DateRange = 4,
-        Time = 5,
-        TimeRange = 6,
-        Option = 7,
-        Guid = 8,
-        Custom = 9
+        Time = 4,
+        Option = 5,
+        Guid = 6,
     }
 }

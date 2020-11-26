@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public string Name { get; set; }
 
-        public DataType Type { get; set; }
+        public GroupType Type { get; set; }
 
         public IEnumerable<ModuleTemplateColumnDto> ModuleTemplateColumns { get; set; }
     }
