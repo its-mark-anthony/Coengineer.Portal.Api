@@ -150,5 +150,9 @@
         public const string CsvProperFormat = "\"{0}\"";
         public const string InitialRowAddress = "A1";
         #endregion
+
+        #region Enumeration
+        public const string EnumNone = "None";
+        #endregion
     }
 }

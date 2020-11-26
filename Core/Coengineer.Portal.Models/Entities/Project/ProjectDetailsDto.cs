@@ -6,11 +6,11 @@ namespace Coengineer.Portal.Models
     {
         public BillingType BillingType { get; set; }
 
-        public BillingRate BillingRate { get; set; }
+        public BillingRate? BillingRate { get; set; }
 
-        public TimeExpense TimeExpense { get; set; }
+        public TimeExpense? TimeExpense { get; set; }
 
-        public decimal TotalContractValue { get; set; }
+        public decimal? TotalContractValue { get; set; }
 
         public CompanyDto Company { get; set; }
 
