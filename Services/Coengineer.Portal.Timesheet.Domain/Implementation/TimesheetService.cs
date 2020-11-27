@@ -394,6 +394,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Resource.GetString(TimesheetResource.RejectError, queryResult.Result.Status));
             }
 
+            queryResult.Result.ApprovalSequenceNumber = 0;
             queryResult.Result.Status = ApprovalStatus.Rejected;
             var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, queryResult.Result);
             var updateResult = await updateRequest.ExecuteAsync();

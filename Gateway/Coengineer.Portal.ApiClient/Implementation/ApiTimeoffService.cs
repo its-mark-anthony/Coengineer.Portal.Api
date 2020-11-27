@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -192,6 +193,11 @@ namespace Coengineer.Portal.ApiClient
                     timeoff.PendingApprover = approvalPathSummaryResponse.Data
                         .FirstOrDefault(pathSummary => pathSummary.UserIds.Contains(timeoff.UserId)).ApprovalOrderNumber == timeoff.ApprovalSequenceNumber ?
                             PendingApproverType.Mine : PendingApproverType.Unknown;
+
+                    timeoff.ApproverName = ApprovalUtility.GetNextApproverName(
+                        timeoff.ApprovalSequenceNumber,
+                        timeoff.UserId,
+                        approvalPathSummaryResponse.Data);
                 }
 
                 return timeoffs;

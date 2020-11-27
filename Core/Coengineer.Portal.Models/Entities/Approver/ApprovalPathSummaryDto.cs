@@ -8,5 +8,7 @@ namespace Coengineer.Portal.Models
         public int ApprovalOrderNumber { get; set; }
 
         public IEnumerable<Guid> UserIds { get; set; }
+
+        public IEnumerable<ApprovalPathItemDto> ApprovalPaths { get; set; }
     }
 }
