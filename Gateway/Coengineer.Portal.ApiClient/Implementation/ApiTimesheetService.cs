@@ -378,7 +378,8 @@ namespace Coengineer.Portal.ApiClient
                             && ((timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
                             || (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo))));
                     var exactTimeoffs = userTimeoffs
-                        .Where(timeoff => (timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
+                        .Where(timeoff => (timeoff.DateFrom >= timesheet.DateFrom
+                                && timeoff.DateFrom <= timesheet.DateTo)
                             && (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo));
 
                     var duration = 0m;
@@ -405,8 +406,13 @@ namespace Coengineer.Portal.ApiClient
                     timesheet.TimeoffDuration = duration;
                     timesheet.PendingApprover = approvalPathSummaryResponse.Data
                         .FirstOrDefault(pathSummary =>
-                            pathSummary.UserIds.Contains(timesheet.UserId)).ApprovalOrderNumber == timesheet.ApprovalSequenceNumber ?
-                                PendingApproverType.Mine : PendingApproverType.Unknown;
+                            pathSummary.UserIds
+                                .Contains(timesheet.UserId)).ApprovalOrderNumber == timesheet.ApprovalSequenceNumber ?
+                                    PendingApproverType.Mine : PendingApproverType.Unknown;
+                    timesheet.ApproverName = ApprovalUtility.GetNextApproverName(
+                        timesheet.ApprovalSequenceNumber,
+                        timesheet.UserId,
+                        approvalPathSummaryResponse.Data);
                 }
 
                 return timesheets;

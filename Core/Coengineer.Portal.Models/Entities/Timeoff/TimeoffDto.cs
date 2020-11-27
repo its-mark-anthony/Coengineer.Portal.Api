@@ -4,7 +4,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffDto : EntityBaseDto
+    public class TimeoffDto : EntityBaseDto, IApprovable
     {
         public Guid UserId { get; set; }
 
@@ -23,5 +23,7 @@ namespace Coengineer.Portal.Models
         public string Comment { get; set; }
 
         public decimal DurationInHours { get; set; }
+
+        public string ApproverName { get; set; }
     }
 }
