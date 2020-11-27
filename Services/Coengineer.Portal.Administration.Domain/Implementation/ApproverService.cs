@@ -128,15 +128,35 @@ namespace Coengineer.Portal.Administration
                 .Contains(approvalPathItem.ApprovalPathId));
 
             var summaryList = approvalPathItems
-                .Select(approvalPathItem => new ApprovalPathSummaryDto()
+                .OrderBy(a => a.ApprovalOrderNumber)
+                .Select(async approvalPathItem =>
                 {
-                    ApprovalOrderNumber = approvalPathItem.ApprovalOrderNumber,
-                    UserIds = userModuleApprovalPaths
-                        .Where(userModuleApprovalPath => userModuleApprovalPath.ApprovalPathId == approvalPathItem.ApprovalPathId)
-                        .Select(userModuleApprovalPath => userModuleApprovalPath.UserId)
-                });
+                    var approvers = new List<ApprovalPathItemDto>();
+                    var criteria = new ApprovalPathItemsCriteria()
+                    {
+                        ApprovalPathId = approvalPathItem.ApprovalPathId,
+                        IncludeApprover = true,
+                        IncludeUser = true
+                    };
+                    var query = new GetApprovalPathItemsQuery(DbContext, criteria);
+                    var response = await query.ExecuteQueryAsync();
+                    if (!response.Failed && !response.Result.IsNullOrEmpty())
+                        approvers.AddRange(Mapper.Map<IEnumerable<ApprovalPathItemDto>>(response.Result));
 
-            return ResponseCollection(summaryList.ToList(), summaryList.Count());
+                    return new ApprovalPathSummaryDto()
+                    {
+                        ApprovalOrderNumber = approvalPathItem.ApprovalOrderNumber,
+                        UserIds = userModuleApprovalPaths
+                            .Where(userModuleApprovalPath =>
+                                userModuleApprovalPath.ApprovalPathId == approvalPathItem.ApprovalPathId)
+                            .Select(userModuleApprovalPath => userModuleApprovalPath.UserId),
+                        ApprovalPaths = approvers
+                    };
+                })
+                .Select(approvalPathItemAsync => approvalPathItemAsync.Result)
+                .ToList();
+
+            return ResponseCollection(summaryList, summaryList.Count());
         }
 
         public async Task<ServiceEntityResponse<ApproverDto>> GetApproverByUserIdAsync(Guid userId)
