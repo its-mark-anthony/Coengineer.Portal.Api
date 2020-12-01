@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
@@ -15,10 +16,10 @@ namespace Coengineer.Portal.Models
 
         public string LastName { get; set; }
 
-        public string Email { get; set; }
+        public IEnumerable<string> Emails { get; set; }
 
         public string MobilePhone { get; set; }
 
-        public ActivationStatus? EmploymentStatus { get; set; }
+        public IEnumerable<ActivationStatus> EmploymentStatuses { get; set; }
     }
 }

@@ -61,7 +61,7 @@ namespace Coengineer.Portal.ApiClient
                     return new GenerateReportResponseDto();
             }
 
-            if (timesheetPayload.ProjectName != null && timesheetPayload.ProjectName.Any())
+            if (!timesheetPayload.ProjectNames.IsNullOrEmpty())
             {
                 IEnumerable<Guid> GetTasks(IEnumerable<ProjectTaskDto> tasks)
                 {
@@ -75,7 +75,7 @@ namespace Coengineer.Portal.ApiClient
 
                 var builder = new ExpressionQueryBuilder()
                     .AddOperator(ExpressionConstants.OrOperator);
-                foreach (var projectId in timesheetPayload.ProjectName)
+                foreach (var projectId in timesheetPayload.ProjectNames)
                     builder.SetProperty(nameof(ProjectDto.Id), projectId);
                 var request = await _apiProjectService.GetEntitiesAsync(
                     new DbRequest(builder.BuildExpressionQuery()),
@@ -132,20 +132,20 @@ namespace Coengineer.Portal.ApiClient
             if (isGroupped)
             {
                 var groupExpression = ExpressionUtility
-                    .BuildGroupByExpression<TimesheetReportDto>(
+                    .BuildGroupByExpression<TimesheetReportResponseDto>(
                         report.ReportColumnGroups
                             .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
                             .SelectMany(reportColumns => reportColumns)
                             .Select(reportColumn => reportColumn.Column.Field));
                 timesheetReports = timesheetReports
                     .GroupBy(groupExpression)
-                    .Select(timesheetReport => (new ReportBuilder<TimesheetReportDto>(timesheetReport))
+                    .Select(timesheetReport => (new ReportBuilder<TimesheetReportResponseDto>(timesheetReport))
                         .BuildReportEntity(report));
             }
             else
             {
                 timesheetReports = timesheetReports
-                    .Select(timesheetReport => (new ReportBuilder<TimesheetReportDto>(new[] { timesheetReport }))
+                    .Select(timesheetReport => (new ReportBuilder<TimesheetReportResponseDto>(new[] { timesheetReport }))
                         .BuildReportEntity(report));
             }
 

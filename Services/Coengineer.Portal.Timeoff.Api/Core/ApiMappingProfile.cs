@@ -14,6 +14,7 @@ namespace Coengineer.Portal.Timeoff.Api
             CreateMap<DataLayer.Timeoff, TimeoffDetailsDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Timeoff, TimeoffApprovalQueueDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Timeoff, TimeoffReportDto>(MemberList.Destination).ReverseMap();
+            CreateMap<DataLayer.Timeoff, TimeoffReportResponseDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<TimeoffApprovalHistory, TimeoffApprovalHistory>(MemberList.Destination).ReverseMap();
             CreateMap<TimeoffApprovalHistory, TimeoffApprovalHistoryDto>(MemberList.Destination).ReverseMap();
