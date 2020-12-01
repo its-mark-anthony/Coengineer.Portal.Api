@@ -662,8 +662,16 @@ namespace Coengineer.Portal.ApiClient
 
         private void ValidateTimesheetEntities(TimesheetSaveDto payload)
         {
+            if (payload.TimesheetDailies.IsNullOrEmpty()) { return; }
+
             foreach (var timesheetDaily in payload.TimesheetDailies)
             {
+                if (timesheetDaily.TimesheetEntries.IsNullOrEmpty())
+                {
+                    timesheetDaily.TimesheetEntries = new List<TimesheetSaveEntryDto>();
+                    continue;
+                }
+
                 foreach (var timesheetEntry in timesheetDaily.TimesheetEntries)
                 {
                     if (timesheetEntry.TimeIn == timesheetEntry.TimeOut)
