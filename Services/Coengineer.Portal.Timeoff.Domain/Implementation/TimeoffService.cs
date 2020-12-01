@@ -421,7 +421,7 @@ namespace Coengineer.Portal.Timeoff.Service
             return ResponseEntity(result);
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffReportDto>> GetTimeoffReportsAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(DbRequest request)
         {
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -433,10 +433,10 @@ namespace Coengineer.Portal.Timeoff.Service
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseCollectionError<TimeoffReportDto>(error);
+                return ResponseCollectionError<TimeoffReportResponseDto>(error);
             }
 
-            return ResponseCollection(Mapper.Map<List<TimeoffReportDto>>(queryResult.Result), queryResult.TotalCount);
+            return ResponseCollection(Mapper.Map<List<TimeoffReportResponseDto>>(queryResult.Result), queryResult.TotalCount);
         }
 
         private DataLayer.Timeoff PreProcessPayload(DataLayer.Timeoff timeoff)

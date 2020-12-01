@@ -9,11 +9,41 @@ namespace Coengineer.Portal.Api
         {
             CreateMap<UserDto, UserReportDto>(MemberList.Destination)
                 .ForMember(
-                    destination => destination.EmploymentStatus,
+                    destination => destination.EmploymentStatuses,
                     opt => opt.MapFrom(source => source.Status))
                 .ReverseMap();
 
             CreateMap<UserDto, TimesheetReportDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.EmploymentStatuses,
+                    opt => opt.MapFrom(source => source.Status))
+                .ForMember(
+                    destination => destination.UserId,
+                    opt => opt.MapFrom(source => source.Id))
+                .ForMember(
+                    destination => destination.Id,
+                    opt => opt.Ignore())
+                .ReverseMap();
+
+            CreateMap<UserDto, TimeoffReportDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.EmploymentStatuses,
+                    opt => opt.MapFrom(source => source.Status))
+                .ForMember(
+                    destination => destination.UserId,
+                    opt => opt.MapFrom(source => source.Id))
+                .ForMember(
+                    destination => destination.Id,
+                    opt => opt.Ignore())
+                .ReverseMap();
+
+            CreateMap<UserDto, UserReportResponseDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.EmploymentStatus,
+                    opt => opt.MapFrom(source => source.Status))
+                .ReverseMap();
+
+            CreateMap<UserDto, TimesheetReportResponseDto>(MemberList.Destination)
                 .ForMember(
                     destination => destination.EmploymentStatus,
                     opt => opt.MapFrom(source => source.Status))
@@ -25,7 +55,7 @@ namespace Coengineer.Portal.Api
                     opt => opt.Ignore())
                 .ReverseMap();
 
-            CreateMap<UserDto, TimeoffReportDto>(MemberList.Destination)
+            CreateMap<UserDto, TimeoffReportResponseDto>(MemberList.Destination)
                 .ForMember(
                     destination => destination.EmploymentStatus,
                     opt => opt.MapFrom(source => source.Status))

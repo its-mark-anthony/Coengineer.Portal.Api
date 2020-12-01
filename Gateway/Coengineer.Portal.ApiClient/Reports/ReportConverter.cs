@@ -16,9 +16,16 @@ namespace Coengineer.Portal.ApiClient
             var builder = new ExpressionQueryBuilder()
                 .AddOperator(ExpressionConstants.AndOperator)
                 .SetProperty(() => !string.IsNullOrWhiteSpace(userReport.FirstName), nameof(UserDto.FirstName), userReport.FirstName)
+                .SetProperty(() => !string.IsNullOrWhiteSpace(userReport.MiddleName), nameof(UserDto.MiddleName), userReport.MiddleName)
                 .SetProperty(() => !string.IsNullOrWhiteSpace(userReport.LastName), nameof(UserDto.LastName), userReport.LastName)
-                .SetProperty(() => !string.IsNullOrWhiteSpace(userReport.Email), nameof(UserDto.Email), userReport.Email)
-                .SetProperty(() => !string.IsNullOrWhiteSpace(userReport.MobilePhone), nameof(UserDto), userReport.MobilePhone);
+                .SetProperty(() => !string.IsNullOrWhiteSpace(userReport.MobilePhone), nameof(UserDto.MobilePhone), userReport.MobilePhone);
+
+            if (!userReport.Emails.IsNullOrEmpty())
+            {
+                builder.AddSubOperator(ExpressionConstants.OrOperator);
+                foreach (var email in userReport.Emails)
+                    builder = builder.SetProperty(nameof(UserDto.Email), email);
+            }
 
             return new DbRequest(builder.BuildExpressionQuery());
         }
@@ -29,21 +36,25 @@ namespace Coengineer.Portal.ApiClient
                 return new DbRequest();
 
             var builder = new ExpressionQueryBuilder()
-                .AddOperator(ExpressionConstants.AndOperator)
-                .SetProperty(() => timesheetReport.UserId.HasValue, nameof(TimesheetDto.UserId), timesheetReport.UserId)
-                .SetProperty(() => timesheetReport.Status.HasValue, nameof(TimesheetDto.Status), timesheetReport.Status);
+                .AddOperator(ExpressionConstants.AndOperator);
 
-            if (timesheetReport.UserIds != null && timesheetReport.UserIds.Any())
+            if (!timesheetReport.Status.IsNullOrEmpty()) {
+                builder.AddSubOperator(ExpressionConstants.OrOperator);
+                foreach (var status in timesheetReport.Status)
+                    builder = builder.SetProperty(nameof(TimesheetDto.Status), status);
+            }
+
+            if (!timesheetReport.UserIds.IsNullOrEmpty())
             {
                 builder.AddSubOperator(ExpressionConstants.OrOperator);
                 foreach (var userId in timesheetReport.UserIds)
                     builder = builder.SetProperty(nameof(TimesheetDto.UserId), userId);
             }
 
-            if (timesheetReport.UserName != null && timesheetReport.UserName.Any())
+            if (!timesheetReport.UserNames.IsNullOrEmpty())
             {
                 builder.AddSubOperator(ExpressionConstants.OrOperator);
-                foreach (var userId in timesheetReport.UserName)
+                foreach (var userId in timesheetReport.UserNames)
                     builder.SetProperty(nameof(TimesheetDto.UserId), userId);
             }
 
@@ -63,22 +74,33 @@ namespace Coengineer.Portal.ApiClient
                 return new DbRequest();
 
             var builder = new ExpressionQueryBuilder()
-                .AddOperator(ExpressionConstants.AndOperator)
-                .SetProperty(() => timeoffReport.Type.HasValue, nameof(TimeoffDto.Type), timeoffReport.Type)
-                .SetProperty(() => timeoffReport.Range.HasValue, nameof(TimeoffDto.Range), timeoffReport.Range);
+                .AddOperator(ExpressionConstants.AndOperator);
 
-            if (timeoffReport.UserIds != null && timeoffReport.UserIds.Any())
+            if (!timeoffReport.Types.IsNullOrEmpty())
             {
                 builder.AddSubOperator(ExpressionConstants.OrOperator);
-                foreach (var userId in timeoffReport.UserIds)
-                    builder = builder.SetProperty(nameof(TimeoffDto.UserId), userId);
+                foreach (var type in timeoffReport.Types)
+                    builder = builder.SetProperty(nameof(TimeoffDto.Type), type);
             }
 
-            if (timeoffReport.UserName != null && timeoffReport.UserName.Any())
+            if (!timeoffReport.Ranges.IsNullOrEmpty()) {
+                builder.AddSubOperator(ExpressionConstants.OrOperator);
+                foreach (var range in timeoffReport.Ranges)
+                    builder = builder.SetProperty(nameof(TimeoffDto.Range), range);
+            }
+
+            if (!timeoffReport.UserNames.IsNullOrEmpty())
             {
                 builder.AddSubOperator(ExpressionConstants.OrOperator);
-                foreach(var userId in timeoffReport.UserName)
+                foreach(var userId in timeoffReport.UserNames)
                     builder.SetProperty(nameof(TimesheetDto.UserId), userId);
+            }
+
+            if (!timeoffReport.Statuses.IsNullOrEmpty())
+            {
+                builder.AddSubOperator(ExpressionConstants.OrOperator);
+                foreach (var status in timeoffReport.Statuses)
+                    builder = builder.SetProperty(nameof(TimeoffDto.Status), status);
             }
 
             if (timeoffReport.DateFrom.HasValue && timeoffReport.DateTo.HasValue) 
@@ -86,6 +108,11 @@ namespace Coengineer.Portal.ApiClient
                 builder.AddSubOperator(ExpressionConstants.DateRangeOperator)
                     .SetProperty(nameof(TimeoffDto.DateFrom), timeoffReport.DateFrom)
                     .SetProperty(nameof(TimeoffDto.DateTo), timeoffReport.DateTo);
+            }
+
+            if (!string.IsNullOrWhiteSpace(timeoffReport.Comment)) {
+                builder.AddSubOperator(ExpressionConstants.ContainsOperator);
+                builder.SetProperty(nameof(TimeoffDto.Comment), timeoffReport.Comment);
             }
 
             return new DbRequest(builder.BuildExpressionQuery());

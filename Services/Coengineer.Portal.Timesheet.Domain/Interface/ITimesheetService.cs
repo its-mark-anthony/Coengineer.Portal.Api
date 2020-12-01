@@ -50,7 +50,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             DbRequest request,
             ApprovalPathSummaryListDto pathSummaryList);
 
-        Task<ServiceCollectionResponse<TimesheetReportDto>> GetTimesheetReportsAsync(
+        Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(
             TimesheetCriteria request);
     }
 }

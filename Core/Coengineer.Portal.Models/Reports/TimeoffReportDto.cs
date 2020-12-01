@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -17,20 +16,18 @@ namespace Coengineer.Portal.Models
         [ReportGroupKey]
         public Instant? DateTo { get; set; }
 
-        [ReportGroupKey]
-        public TimeoffType? Type { get; set; }
-
-        [ReportGroupKey]
-        public DayType? Range { get; set; }
-
         public decimal? DurationInHours { get; set; }
-
-        public ApprovalStatus? Status { get; set; }
 
         public string Comment { get; set; }
 
-        public IEnumerable<Guid> UserName { get; set; }
-
         public IEnumerable<Guid> UserIds { get; set; }
+
+        public IEnumerable<Guid> UserNames { get; set; }
+
+        public IEnumerable<TimeoffType> Types { get; set; }
+
+        public IEnumerable<DayType> Ranges { get; set; }
+
+        public IEnumerable<ApprovalStatus> Statuses { get; set; }
     }
 }
