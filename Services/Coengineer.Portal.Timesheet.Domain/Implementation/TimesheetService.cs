@@ -482,26 +482,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return ResponseEntity(result);
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetReportDto>> GetTimesheetReportsAsync(DbRequest request)
-        {
-            var criteria = new TimesheetCriteria { Request = request };
-            var queryRequest = new GetTimesheetsQuery(DbContext, criteria);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-
-            if (queryResult.Failed)
-            {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return ResponseCollectionError<TimesheetReportDto>(error);
-            }
-
-            return ResponseCollection(Mapper.Map<List<TimesheetReportDto>>(queryResult.Result), queryResult.TotalCount);
-        }
-
-        public async Task<ServiceCollectionResponse<TimesheetReportDto>> GetTimesheetReportsAsync(
+        public async Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(
             TimesheetCriteria criteria)
         {
             var queryRequest = new GetTimesheetsQuery(DbContext, criteria);
@@ -514,12 +495,23 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Code = ErrorCode.DatabaseError,
                     Message = queryResult.ErrorMessage
                 };
-                return ResponseCollectionError<TimesheetReportDto>(error);
+                return ResponseCollectionError<TimesheetReportResponseDto>(error);
+            }
+
+            try
+            {
+                return ResponseCollection(
+                    Mapper.Map<List<TimesheetReportResponseDto>>(queryResult.Result),
+                    queryResult.TotalCount);
+            }
+            catch(Exception ex)
+            {
+                
             }
 
             return ResponseCollection(
-                Mapper.Map<List<TimesheetReportDto>>(queryResult.Result),
-                queryResult.TotalCount);
+                    Mapper.Map<List<TimesheetReportResponseDto>>(queryResult.Result),
+                    queryResult.TotalCount);
         }
 
         private async Task<ServiceEntityResponse<TimesheetApprovalHistoryDto>> CreateApprovalHistory(

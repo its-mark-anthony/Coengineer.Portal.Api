@@ -366,7 +366,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffReportDto>> GetTimeoffReportsAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(DbRequest request)
         {
             try
             {
@@ -374,12 +374,12 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/reports"));
 
-                return await MapApiCollectionResponseAsync<TimeoffReportDto>(apiResponse.Content);
+                return await MapApiCollectionResponseAsync<TimeoffReportResponseDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 _logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<TimeoffReportDto>(exception.Message);
+                return MapApiErrorCollectionResponse<TimeoffReportResponseDto>(exception.Message);
             }
         }
     }

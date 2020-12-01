@@ -95,19 +95,19 @@ namespace Coengineer.Portal.ApiClient
             if (isGroupped)
             {
                 var groupExpression = ExpressionUtility
-                    .BuildGroupByExpression<TimeoffReportDto>(
+                    .BuildGroupByExpression<TimeoffReportResponseDto>(
                         report.ReportColumnGroups
                             .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
                             .SelectMany(reportColumns => reportColumns)
                             .Select(reportColumn => reportColumn.Column.Field));
                 timeoffReports = timeoffReports
                     .GroupBy(groupExpression)
-                    .Select(timeoffReport => (new ReportBuilder<TimeoffReportDto>(timeoffReport)).BuildReportEntity(report));
+                    .Select(timeoffReport => (new ReportBuilder<TimeoffReportResponseDto>(timeoffReport)).BuildReportEntity(report));
             }
             else
             {
                 timeoffReports = timeoffReports
-                    .Select(timeoffReport => (new ReportBuilder<TimeoffReportDto>(new[] { timeoffReport })).BuildReportEntity(report));
+                    .Select(timeoffReport => (new ReportBuilder<TimeoffReportResponseDto>(new[] { timeoffReport })).BuildReportEntity(report));
             }
 
             // Apply post filtering and paging

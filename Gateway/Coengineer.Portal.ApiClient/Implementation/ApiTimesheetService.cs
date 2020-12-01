@@ -602,7 +602,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetReportDto>> GetTimesheetReportsAsync(TimesheetCriteria criteria)
+        public async Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(TimesheetCriteria criteria)
         {
             try
             {
@@ -616,12 +616,12 @@ namespace Coengineer.Portal.ApiClient
                         $"{ ApiRoute }/searchReports"));
                 }
 
-                return await MapApiCollectionResponseAsync<TimesheetReportDto>(apiResponse.Content);
+                return await MapApiCollectionResponseAsync<TimesheetReportResponseDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 _logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<TimesheetReportDto>(exception.Message);
+                return MapApiErrorCollectionResponse<TimesheetReportResponseDto>(exception.Message);
             }
         }
 
