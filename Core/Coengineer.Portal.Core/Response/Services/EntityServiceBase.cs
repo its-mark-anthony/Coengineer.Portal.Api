@@ -389,7 +389,7 @@ namespace Coengineer.Portal.Core
                     var propertyValue = propertyInfo.GetValue(entity);
                     var isPropertyArray = typeof(IEnumerable<object>).IsAssignableFrom(propertyInfo.PropertyType) ||
                         typeof(ICollection<object>).IsAssignableFrom(propertyInfo.PropertyType);
-                    if (isPropertyArray)
+                    if (isPropertyArray && propertyValue != null)
                     {
                         var propertyValues = new List<object>(propertyValue as IEnumerable<object>);
                         propertyValues.ForEach(objectData =>
