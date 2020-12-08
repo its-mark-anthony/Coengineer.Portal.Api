@@ -498,20 +498,9 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseCollectionError<TimesheetReportResponseDto>(error);
             }
 
-            try
-            {
-                return ResponseCollection(
-                    Mapper.Map<List<TimesheetReportResponseDto>>(queryResult.Result),
-                    queryResult.TotalCount);
-            }
-            catch(Exception ex)
-            {
-                
-            }
-
             return ResponseCollection(
-                    Mapper.Map<List<TimesheetReportResponseDto>>(queryResult.Result),
-                    queryResult.TotalCount);
+                Mapper.Map<List<TimesheetReportResponseDto>>(queryResult.Result),
+                queryResult.TotalCount);
         }
 
         private async Task<ServiceEntityResponse<TimesheetApprovalHistoryDto>> CreateApprovalHistory(

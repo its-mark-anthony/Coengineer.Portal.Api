@@ -38,9 +38,9 @@ namespace Coengineer.Portal.ApiClient
             var builder = new ExpressionQueryBuilder()
                 .AddOperator(ExpressionConstants.AndOperator);
 
-            if (!timesheetReport.Status.IsNullOrEmpty()) {
+            if (!timesheetReport.Statuses.IsNullOrEmpty()) {
                 builder.AddSubOperator(ExpressionConstants.OrOperator);
-                foreach (var status in timesheetReport.Status)
+                foreach (var status in timesheetReport.Statuses)
                     builder = builder.SetProperty(nameof(TimesheetDto.Status), status);
             }
 
@@ -125,7 +125,11 @@ namespace Coengineer.Portal.ApiClient
             foreach (var entityProperty in reportDto.GetType().GetProperties())
             {
                 var userProperty = typeof(UserReportDto).GetProperty(entityProperty.Name);
-                if (userProperty == null) continue;
+                if (userProperty == null)
+                {
+                    userProperty = typeof(UserReportDto).GetProperty(entityProperty.Name.ToPlural());
+                    if (userProperty == null) { continue; }
+                }
 
                 var entityPropertyValue = entityProperty.GetValue(reportDto);
                 if (entityPropertyValue != null)

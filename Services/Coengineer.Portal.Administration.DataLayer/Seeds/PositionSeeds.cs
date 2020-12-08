@@ -21,6 +21,14 @@ namespace Coengineer.Portal.Administration.DataLayer
             new Position()
             {
                 Id = Guid.NewGuid(),
+                Name = "Administrator",
+                Type = PositionType.Template,
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            },
+
+            new Position()
+            {
+                Id = Guid.NewGuid(),
                 Name = "Manager",
                 Type = PositionType.Template,
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
