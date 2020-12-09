@@ -60,6 +60,12 @@ namespace Coengineer.Portal.ApiClient
                     .Select(entity => {
                         var property = reportType
                             .GetProperty(fieldName.ToPascalCase());
+                        if (property == null)
+                        {
+                            property = reportType
+                                .GetProperty(fieldName.ToPlural().ToPascalCase());
+                        }
+
                         var text = entity
                             .GetType()
                             .GetProperty(fieldName.ToPascalCase())

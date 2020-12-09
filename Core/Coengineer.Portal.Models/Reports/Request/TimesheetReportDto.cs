@@ -26,6 +26,6 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<Guid> TaskIds { get; set; }
 
-        public IEnumerable<ApprovalStatus> Status { get; set; }
+        public IEnumerable<ApprovalStatus> Statuses { get; set; }
     }
 }

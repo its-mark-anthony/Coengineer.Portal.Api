@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Core
@@ -25,14 +26,11 @@ namespace Coengineer.Portal.Core
                 Expression expressionMethod = default;
                 if (expressionProperty.PropertyInfo.PropertyType == typeof(string))
                 {
-                    var likeMethod = typeof(SqlServerDbFunctionsExtensions).GetMethod("ILike", 
-                        new[] { typeof(DbFunctions), typeof(string), typeof(string) });
-
-                    expressionMethod = Expression.Call(null,
-                        likeMethod,
-                        Expression.Constant(EF.Functions),
-                        expressionProperty.ExpressionMember,
-                        Expression.Constant($"%{expressionProperty.PropertyValue}"));
+                    expressionMethod = Expression.Call(
+                            expressionProperty.ExpressionMember,
+                            "Contains",
+                            Type.EmptyTypes,
+                            Expression.Constant(expressionProperty.PropertyValue, expressionProperty.PropertyInfo.PropertyType));
                 }
                 else
                 {
