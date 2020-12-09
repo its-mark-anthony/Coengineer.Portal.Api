@@ -25,5 +25,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual IEnumerable<ReportColumnGroup> ReportColumnGroups { get; set; }
 
         public virtual IEnumerable<ReportFilterColumnGroup> ReportFilterColumnGroups { get; set; }
+
+        public virtual IEnumerable<ReportRowGroup> ReportRowGroups { get; set; }
     }
 }

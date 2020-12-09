@@ -8,6 +8,8 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public int DisplayOrder { get; set; }
 
+        public string FieldName { get; set; }
+
         public Guid ModuleTemplateGroupId { get; set; }
 
         public Guid ColumnId { get; set; }

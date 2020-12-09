@@ -7,6 +7,8 @@ namespace Coengineer.Portal.Models
     {
         public Guid ModuleTemplateGroupId { get; set; }
 
+        public string FieldName { get; set; }
+
         public Guid ColumnId { get; set; }
 
         public DataOperator Operator { get; set; }

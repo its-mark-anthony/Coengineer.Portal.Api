@@ -2,6 +2,10 @@
 {
     public class GenerateReportRequestDto
     {
-        public dynamic Data { get; set; }           // TimesheetReportDto / TimeoffReportDto
+        /// <summary>
+        /// Data for Filtering
+        /// </summary>
+        /// <example>TimesheetReportDto</example>
+        public dynamic Data { get; set; }
     }
 }

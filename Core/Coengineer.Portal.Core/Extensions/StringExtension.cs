@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using Coengineer.Portal.Shared;
+using Humanizer;
 
 namespace Coengineer.Portal.Core
 {
@@ -53,6 +54,16 @@ namespace Coengineer.Portal.Core
             }
 
             return builder.ToString();
+        }
+
+        /// <summary>
+        /// Convert string to Plural
+        /// </summary>
+        /// <param name="singularWord"></param>
+        /// <param name="input">Input string to pluralized</param>
+        public static string ToPlural(this string singularWord)
+        {
+            return singularWord.Pluralize();
         }
 
         /// <summary>
