@@ -120,6 +120,13 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<Column, ColumnDto>(MemberList.Destination).ReverseMap();
 
+            CreateMap<ReportRowGroup, ReportRowGroupDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.ColumnName,
+                    opt => opt.MapFrom(source => source.ReportColumn.Column.Name))
+                .ReverseMap();
+            CreateMap<ReportRowGroup, ReportRowGroupSaveDto>(MemberList.Destination).ReverseMap();
+
             CreateMap<ProjectManager, ProjectManagerDto>(MemberList.Destination)
                 .ForMember(
                     destination => destination.UserFullName,
