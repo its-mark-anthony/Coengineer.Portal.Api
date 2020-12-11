@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -14,5 +13,7 @@ namespace Coengineer.Portal.Models
         public IEnumerable<ReportColumnGroupDto> ReportColumnGroups { get; set; }
 
         public IEnumerable<ReportFilterColumnGroupDto> ReportFilterColumnGroups { get; set; }
+
+        public IEnumerable<ReportRowGroupDto> ReportRowGroups { get; set; }
     }
 }

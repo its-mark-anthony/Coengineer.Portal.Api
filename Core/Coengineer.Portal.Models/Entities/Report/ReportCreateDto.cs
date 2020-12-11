@@ -16,5 +16,7 @@ namespace Coengineer.Portal.Models
         public IEnumerable<ReportColumnGroupSaveDto> ReportColumnGroups { get; set; }
 
         public IEnumerable<ReportFilterColumnGroupSaveDto> ReportFilterColumnGroups { get; set; }
+
+        public IEnumerable<ReportRowGroupSaveDto> ReportRowGroups { get; set; }
     }
 }
