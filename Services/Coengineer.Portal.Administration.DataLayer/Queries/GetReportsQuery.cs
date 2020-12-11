@@ -32,7 +32,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                         .ThenInclude(reportColumn => reportColumn.Column)
                 .Include(report => report.ReportFilterColumnGroups)
                     .ThenInclude(reportFilterColumnGroup => reportFilterColumnGroup.ReportFilters)
-                        .ThenInclude(reportFilter => reportFilter.Column);
+                        .ThenInclude(reportFilter => reportFilter.Column)
+                .Include(report => report.ReportRowGroups)
+                    .ThenInclude(reportRowGroup => reportRowGroup.ReportColumn)
+                        .ThenInclude(reportColumn => reportColumn.Column)
+                .AsNoTracking();
 
             query = query.AsEnumerable()
                 .Select(report =>
