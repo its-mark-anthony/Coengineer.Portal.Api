@@ -7,13 +7,10 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetReportDto : UserReportDto
     {
-        [ReportGroupKey]
         public Guid? UserId { get; set; }
 
-        [ReportGroupKey]
         public Instant? DateFrom { get; set; }
 
-        [ReportGroupKey]
         public Instant? DateTo { get; set; }
 
         public decimal? TotalHours { get; set; }

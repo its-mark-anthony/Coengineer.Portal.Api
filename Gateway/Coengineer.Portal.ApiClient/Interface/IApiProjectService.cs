@@ -39,5 +39,8 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceEntityResponse<ProjectTaskDto>> DeleteProjectTaskAsync(
             Guid id,
             Guid taskId);
+
+        Task<ServiceCollectionResponse<ProjectDto>> SearchProject(
+            ProjectCriteria criteria);
     }
 }

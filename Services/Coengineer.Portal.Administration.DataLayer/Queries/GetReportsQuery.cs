@@ -63,6 +63,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                         .AsQueryable()
                         .ToOrderedHashset(reportFilterColumnGroup => reportFilterColumnGroup.DisplayOrder);
 
+                    report.ReportRowGroups = report.ReportRowGroups
+                        .AsQueryable()
+                        .ToOrderedHashset(reportRowGroup => reportRowGroup.DisplayOrder);
+
                     return report;
                 })
                 .AsQueryable();

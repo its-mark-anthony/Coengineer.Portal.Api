@@ -11,6 +11,7 @@ namespace Coengineer.Portal.Shared
         Average = 3,
         Percentage = 4,
         Minimum = 5,
-        Maximum = 6
+        Maximum = 6,
+        Group = 99
     }
 }

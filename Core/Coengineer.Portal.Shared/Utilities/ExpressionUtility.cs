@@ -30,5 +30,17 @@ namespace Coengineer.Portal.Shared
             var groupExpression = Expression.Lambda<Func<TEntity, object>>(expressionBody, expressionEntity);
             return groupExpression;
         }
+
+        public static Expression<Func<TEntity, object>> BuildGroupByExpression<TEntity>(string columnFieldName)
+        {
+            var parameter = Expression.Parameter(typeof(TEntity), "gb");
+            var property = Expression.Property(parameter, columnFieldName);
+            var convertedProperty = Expression.Convert(property, typeof(object));
+            var expression = Expression.Lambda<Func<TEntity, object>>(
+                convertedProperty,
+                new ParameterExpression[] { parameter });
+
+            return expression;
+        }
     }
 }

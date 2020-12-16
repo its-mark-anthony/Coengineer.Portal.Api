@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
@@ -38,6 +39,25 @@ namespace Coengineer.Portal.Core
                         reportEntity,
                         reportManager.GetFactory(reportColumn.Operator).GetValue(entityColumn.Name));
                 }
+            }
+
+            return reportEntity;
+        }
+
+        public TEntity BuildReportEntity(IEnumerable<KeyValuePair<string, DataOperator>> fields)
+        {
+            TEntity reportEntity = new TEntity();
+
+            var reportManager = new ReportsManager<TEntity>(_entities);
+            foreach (var field in fields)
+            {
+                var property = typeof(TEntity).GetProperty(field.Key.ToPascalCase());
+                if (property == null)
+                    continue;
+
+                property.SetValue(
+                    reportEntity,
+                    reportManager.GetFactory(field.Value).GetValue(field.Key.ToPascalCase()));
             }
 
             return reportEntity;
