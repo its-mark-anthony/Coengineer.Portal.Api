@@ -15,6 +15,9 @@ namespace Coengineer.Portal.Project.Domain
             ProjectCreateDto,
             ProjectUpdateDto>
     {
+        Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesFromChild(
+            ProjectCriteria criteria);
+
         Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(
             Guid id,
             DbRequest request);

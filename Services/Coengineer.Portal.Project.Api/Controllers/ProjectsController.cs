@@ -41,6 +41,14 @@ namespace Coengineer.Portal.Project.Api.Controllers
         }
 
         [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchProject([FromBody] ProjectCriteria criteria)
+        {
+            var projects = await _projectService.GetEntitiesFromChild(criteria);
+            return Ok(projects);
+        }
+
+        [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto createEntity)
         {
             var createdEntity = await _projectService.CreateEntityAsync(createEntity);

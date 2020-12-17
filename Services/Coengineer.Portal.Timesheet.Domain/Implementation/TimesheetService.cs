@@ -498,9 +498,21 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseCollectionError<TimesheetReportResponseDto>(error);
             }
 
-            return ResponseCollection(
-                Mapper.Map<List<TimesheetReportResponseDto>>(queryResult.Result),
-                queryResult.TotalCount);
+            var timesheets = queryResult.Result;
+            var timesheetReports = new List<TimesheetReportResponseDto>();
+            foreach (var timesheet in timesheets)
+            {
+                var entries = timesheet.TimesheetDailies
+                    .SelectMany(timesheetDaily => timesheetDaily.TimesheetEntries);
+                foreach (var entry in entries)
+                {
+                    var timesheetReport = Mapper.Map<TimesheetReportResponseDto>(timesheet);
+                    Mapper.Map(entry, timesheetReport);
+                    timesheetReports.Add(timesheetReport);
+                }
+            }
+
+            return ResponseCollection(timesheetReports, timesheetReports.Count);
         }
 
         private async Task<ServiceEntityResponse<TimesheetApprovalHistoryDto>> CreateApprovalHistory(

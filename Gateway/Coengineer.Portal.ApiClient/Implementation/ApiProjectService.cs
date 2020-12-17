@@ -264,5 +264,24 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
             }
         }
+
+        public async Task<ServiceCollectionResponse<ProjectDto>> SearchProject(ProjectCriteria criteria)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/search";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(route, SerializeRequestPayload(criteria));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
+
+                return await MapApiCollectionResponseAsync<ProjectDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ProjectDto>(exception.Message);
+            }
+        }
     }
 }

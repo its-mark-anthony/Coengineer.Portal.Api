@@ -86,37 +86,27 @@ namespace Coengineer.Portal.ApiClient
                     _mapper.Map(user, timeoffReport);
             }
 
-            // Group data if necessary, and build the report
-            var aggregateOperators = CommonUtility.GetGroupRequiredOperators();
-            var isGroupped = report.ReportColumnGroups
-                .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
-                .SelectMany(reportColumns => reportColumns)
-                .Any(reportColumn => aggregateOperators.Contains(reportColumn.Operator));
-            if (isGroupped)
-            {
-                var groupExpression = ExpressionUtility
-                    .BuildGroupByExpression<TimeoffReportResponseDto>(
-                        report.ReportColumnGroups
-                            .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
-                            .SelectMany(reportColumns => reportColumns)
-                            .Select(reportColumn => reportColumn.Column.Field));
-                timeoffReports = timeoffReports
-                    .GroupBy(groupExpression)
-                    .Select(timeoffReport => (new ReportBuilder<TimeoffReportResponseDto>(timeoffReport)).BuildReportEntity(report));
-            }
-            else
-            {
-                timeoffReports = timeoffReports
-                    .Select(timeoffReport => (new ReportBuilder<TimeoffReportResponseDto>(new[] { timeoffReport })).BuildReportEntity(report));
-            }
-
             // Apply post filtering and paging
             timeoffReports = timeoffReports
                 .ConditionalWhere(() => timeoffPayload.DurationInHours.HasValue,
                     userTimeoff => userTimeoff.DurationInHours.Equals(timeoffPayload.DurationInHours.Value));
             var dataCount = timeoffReports.Count();
-            timeoffReports = timeoffReports
-                .ApplyPaging(paging);
+
+            var fields = new List<KeyValuePair<string, DataOperator>>();
+            var groupFields = report.ReportRowGroups.Select(rowGroup => rowGroup.ReportColumn.Column.Field);
+            fields.AddRange(groupFields
+                .Select(groupField => new KeyValuePair<string, DataOperator>(groupField, DataOperator.Group)));
+            fields.AddRange(report.ReportColumnGroups
+                .SelectMany(columnGroup => columnGroup.ReportColumns)
+                .Where(reportColumn => !groupFields.Contains(reportColumn.Column.Field))
+                .Select(reportColumn => new KeyValuePair<string, DataOperator>(
+                    reportColumn.Column.Field, reportColumn.Operator)));
+
+            timeoffReports = GroupReport(fields, timeoffReports)
+                .AsQueryable();
+
+            // timeoffReports = timeoffReports
+            //     .ApplyPaging(paging);
 
             return new GenerateReportResponseDto()
             {

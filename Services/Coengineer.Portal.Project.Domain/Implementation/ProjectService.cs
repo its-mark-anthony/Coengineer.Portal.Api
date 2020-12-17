@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Project.Domain
 
         public override async Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesAsync(DbRequest request)
         {
-            var queryRequest = new GetProjectsQuery(DbContext, request);
+            var queryRequest = new GetProjectsQuery(DbContext, request, new ProjectCriteria());
             var queryResult = await queryRequest.ExecuteQueryAsync();
 
             if (queryResult.Failed)
@@ -56,6 +56,36 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             return ResponseCollection(Mapper.Map<List<ProjectDto>>(queryResult.Result), queryResult.TotalCount);
+        }
+
+        public async Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesFromChild(ProjectCriteria criteria)
+        {
+            var projectIds = new List<Guid>();
+            if (criteria.TaskIds.IsNullOrEmpty())
+                return ResponseCollection(new List<ProjectDto>(), 0);
+
+            foreach (var taskId in criteria.TaskIds)
+            {
+                var parentId = await GetParentId(taskId);
+                if (parentId.HasValue)
+                    projectIds.Add(parentId.Value);
+            }
+
+            var projectCriteria = new ProjectCriteria() { Ids = projectIds.Distinct() };
+            var request = new GetProjectsQuery(DbContext, null, projectCriteria);
+            var response = await request.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                };
+                return ResponseCollectionError<ProjectDto>(error);
+            }
+
+            var projectDtos = Mapper.Map<List<ProjectDto>>(response.Result);
+            return ResponseCollection(projectDtos, projectDtos.Count);
         }
 
         public override async Task<ServiceEntityResponse<ProjectDetailsDto>> DeleteEntityAsync(Guid id)
@@ -383,6 +413,26 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             return task;
+        }
+
+        private async Task<Guid?> GetParentId(Guid childId)
+        {
+            var taskCriteria = new ProjectTaskCriteria() { Id = childId };
+            var request = new GetTaskQuery(DbContext, taskCriteria);
+            var response = await request.ExecuteQueryAsync();
+            if (!response.Failed)
+            {
+                var childEntity = response.Result;
+                if (childEntity == null)
+                    return null;
+
+                if (!childEntity.ProjectId.HasValue)
+                    return await GetParentId(childEntity.ParentTaskId.Value);
+                else
+                    return childEntity.ProjectId;
+            }
+
+            return null;
         }
     }
 }

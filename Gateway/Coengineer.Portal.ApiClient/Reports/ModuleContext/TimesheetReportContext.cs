@@ -61,28 +61,21 @@ namespace Coengineer.Portal.ApiClient
                     return new GenerateReportResponseDto();
             }
 
+            var projectRequest = new DbRequest();
+            var projectResponse = new ServiceCollectionResponse<ProjectDto>();
             if (!timesheetPayload.ProjectNames.IsNullOrEmpty())
             {
-                IEnumerable<Guid> GetTasks(IEnumerable<ProjectTaskDto> tasks)
-                {
-                    var taskIds = new List<Guid>();
-                    taskIds.AddRange(tasks.Select(task => task.Id));
-                    var tasksWithSubTasks = tasks.Where(task => task.Tasks != null && task.Tasks.Count() > 0);
-                    foreach (var task in tasksWithSubTasks)
-                        taskIds.AddRange(GetTasks(task.Tasks));
-                    return taskIds;
-                }
-
                 var builder = new ExpressionQueryBuilder()
                     .AddOperator(ExpressionConstants.OrOperator);
                 foreach (var projectId in timesheetPayload.ProjectNames)
                     builder.SetProperty(nameof(ProjectDto.Id), projectId);
-                var request = await _apiProjectService.GetEntitiesAsync(
-                    new DbRequest(builder.BuildExpressionQuery()),
+                projectRequest = new DbRequest(builder.BuildExpressionQuery());
+                projectResponse = await _apiProjectService.GetEntitiesAsync(
+                    projectRequest,
                     ApiRequester.Admin);
                 var taskIds = new List<Guid>();
-                foreach (var project in request.Data)
-                    taskIds.AddRange(GetTasks(project.Tasks).ToArray());
+                foreach (var project in projectResponse.Data)
+                    taskIds.AddRange(GetTasks(project.Tasks).Select(task => task.Id).ToArray());
                 if (!taskIds.Any()) taskIds.Add(Guid.Empty);
 
                 timesheetPayload.TaskIds = taskIds;
@@ -112,8 +105,26 @@ namespace Coengineer.Portal.ApiClient
                     new DbRequest(usersBuilder.BuildExpressionQuery()),
                     ApiRequester.Admin);
             }
+            if (string.IsNullOrWhiteSpace(projectRequest.FilterQuery))
+            {
+                var projectCriteria = new ProjectCriteria()
+                {
+                    TaskIds = timesheetReports
+                        .Select(report => report.TaskId.Value)
+                        .Distinct()
+                };
+                projectResponse = await _apiProjectService.SearchProject(projectCriteria);
+                if (!projectResponse.IsSuccessful)
+                    return new GenerateReportResponseDto();
+            }
 
             var users = userReponse.Data;
+            var projects = projectResponse.Data.Select(project => {
+                var summary = _mapper.Map<ProjectSummaryDto>(project);
+                summary.AllTasks = GetTasks(project.Tasks);
+
+                return summary;
+            });
 
             // Combine User and Timesheet
             foreach (var timesheetReport in timesheetReports)
@@ -121,32 +132,19 @@ namespace Coengineer.Portal.ApiClient
                 var user = users.FirstOrDefault(user => user.Id.Equals(timesheetReport.UserId));
                 if (user != null)
                     _mapper.Map(user, timesheetReport);
-            }
 
-            // Group data if necessary, and build the report
-            var aggregateOperators = CommonUtility.GetGroupRequiredOperators();
-            var isGroupped = report.ReportColumnGroups
-                .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
-                .SelectMany(reportColumns => reportColumns)
-                .Any(reportColumn => aggregateOperators.Contains(reportColumn.Operator));
-            if (isGroupped)
-            {
-                var groupExpression = ExpressionUtility
-                    .BuildGroupByExpression<TimesheetReportResponseDto>(
-                        report.ReportColumnGroups
-                            .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
-                            .SelectMany(reportColumns => reportColumns)
-                            .Select(reportColumn => reportColumn.Column.Field));
-                timesheetReports = timesheetReports
-                    .GroupBy(groupExpression)
-                    .Select(timesheetReport => (new ReportBuilder<TimesheetReportResponseDto>(timesheetReport))
-                        .BuildReportEntity(report));
-            }
-            else
-            {
-                timesheetReports = timesheetReports
-                    .Select(timesheetReport => (new ReportBuilder<TimesheetReportResponseDto>(new[] { timesheetReport }))
-                        .BuildReportEntity(report));
+                if (!timesheetReport.TaskId.HasValue)
+                    continue;
+
+                var project = projects
+                    .FirstOrDefault(project => project.AllTasks.Any(task => task.Id == timesheetReport.TaskId));
+                if (project == null)
+                    continue;
+
+                _mapper.Map(project, timesheetReport);
+                var task = project.AllTasks.FirstOrDefault(task => task.Id == timesheetReport.TaskId);
+                if (task != null)
+                    _mapper.Map(task, timesheetReport);
             }
 
             // Apply post filtering and paging
@@ -154,14 +152,38 @@ namespace Coengineer.Portal.ApiClient
                 .ConditionalWhere(() => timesheetPayload.TotalHours.HasValue,
                     userTimesheet => userTimesheet.TotalHours.Equals(timesheetPayload.TotalHours.Value));
             var dataCount = timesheetReports.Count();
-            timesheetReports = timesheetReports
-                .ApplyPaging(paging);
+
+            var fields = new List<KeyValuePair<string, DataOperator>>();
+            var groupFields = report.ReportRowGroups.Select(rowGroup => rowGroup.ReportColumn.Column.Field);
+            fields.AddRange(groupFields
+                .Select(groupField => new KeyValuePair<string, DataOperator>(groupField,DataOperator.Group)));
+            fields.AddRange(report.ReportColumnGroups
+                .SelectMany(columnGroup => columnGroup.ReportColumns)
+                .Where(reportColumn => !groupFields.Contains(reportColumn.Column.Field))
+                .Select(reportColumn => new KeyValuePair<string, DataOperator>(
+                    reportColumn.Column.Field, reportColumn.Operator)));
+
+            timesheetReports = GroupReport(fields, timesheetReports)
+                .AsQueryable();
+
+            //            timesheetReports = timesheetReports
+            //                .ApplyPaging(paging);
 
             return new GenerateReportResponseDto()
             {
                 Entities = timesheetReports.ToList(),
                 TotalCount = dataCount
             };
+        }
+
+        IEnumerable<ProjectTaskDto> GetTasks(IEnumerable<ProjectTaskDto> tasks)
+        {
+            var allTasks = new List<ProjectTaskDto>();
+            allTasks.AddRange(tasks);
+            var tasksWithSubTasks = tasks.Where(task => task.Tasks != null && task.Tasks.Count() > 0);
+            foreach (var task in tasksWithSubTasks)
+                allTasks.AddRange(GetTasks(task.Tasks));
+            return allTasks;
         }
     }
 }
