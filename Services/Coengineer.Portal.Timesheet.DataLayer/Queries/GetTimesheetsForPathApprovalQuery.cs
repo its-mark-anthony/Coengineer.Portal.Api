@@ -11,12 +11,12 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     public class GetTimesheetsForPathApprovalQuery : DbQueryCollectionBase<Timesheet>
     {
         private readonly ApprovalPathSummaryListDto _summaries;
-        private readonly DbRequest _request;
+        private readonly DbRequest<TimesheetsCriteria> _request;
         private readonly TimesheetDbContext _context;
 
         public GetTimesheetsForPathApprovalQuery(
             TimesheetDbContext context,
-            DbRequest request,
+            DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto summaries)
         {
             _context = context;
@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             {
                 var userIds = _summaries.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
                 var timesheets = _context.Timesheets
-                    .ApplyFiltering(_request.FilterQuery)
+                    .ApplyFiltering(_request.QueryCriteria)
                     .Where(timesheet => userIds.Contains(timesheet.UserId))
                     .ConditionalWhere(() => _summaries.Status.HasValue,
                         timesheet => timesheet.Status == _summaries.Status.Value)

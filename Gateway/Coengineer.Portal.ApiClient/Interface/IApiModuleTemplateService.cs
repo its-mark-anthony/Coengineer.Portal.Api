@@ -6,7 +6,8 @@ namespace Coengineer.Portal.ApiClient
         : IApiClientFactoryBase<ModuleTemplateDto,
             ModuleTemplateDto,
             ModuleTemplateSaveDto,
-            ModuleTemplateSaveDto>
+            ModuleTemplateSaveDto,
+            ModuleTemplatesCriteria>
     {
     }
 }

@@ -10,10 +10,16 @@ namespace Coengineer.Portal.ApiClient
         ReportDto, 
         ReportDetailsDto, 
         ReportCreateDto, 
-        ReportUpdateDto>
+        ReportUpdateDto,
+        ReportsCriteria>
     {
-        Task<ServiceEntityResponse<GenerateReportResponseDto>> GenerateAsync(Guid id, GenerateReportRequestDto payload, Paging paging);
+        Task<ServiceEntityResponse<GenerateReportResponseDto>> GenerateAsync(
+            Guid id, 
+            GenerateReportRequestDto payload, 
+            Paging paging);
 
-        Task<ServiceEntityResponse<ExportReportResponseDto>> ExportAsync(Guid id, ExportReportRequestDto payload);
+        Task<ServiceEntityResponse<ExportReportResponseDto>> ExportAsync(
+            Guid id, 
+            ExportReportRequestDto payload);
     }
 }

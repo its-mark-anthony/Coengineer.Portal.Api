@@ -1,22 +1,36 @@
-﻿using System.Text;
+﻿using System;
+using System.Text;
+using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.Shared
+namespace Coengineer.Portal.Core
 {
-    public class DbRequest
+    public class DbRequest<TCriteria> : IDbRequest<TCriteria>
+        where TCriteria: ISearchCriteria
     {
-        public Paging Paging { get; set; }
-
-        public string FilterQuery { get; set; }
+        public IPaging Paging { get; set; }
+        public TCriteria Criteria { get; set; }
+        public string QueryCriteria { get; set; }
 
         public DbRequest() { }
 
         public DbRequest(
-            string query, 
-            int pageIndex = ApiConstants.DefaultPageIndex, 
+            string query,
+            int pageIndex = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
             Paging = new Paging(pageIndex, pageSize);
-            FilterQuery = query;
+            QueryCriteria = query;
+            Criteria = query.DeserializeEntity<TCriteria>() ?? Activator.CreateInstance<TCriteria>();
+        }
+
+        public DbRequest(
+            TCriteria criteria,
+            int pageIndex = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            Paging = new Paging(pageIndex, pageSize);
+            QueryCriteria = criteria?.SerializeEntity();
+            Criteria = criteria;
         }
 
         /// <summary>
@@ -38,9 +52,9 @@ namespace Coengineer.Portal.Shared
             var queryParameter = new StringBuilder();
 
             // Add query
-            if (!string.IsNullOrWhiteSpace(FilterQuery))
+            if (!string.IsNullOrWhiteSpace(QueryCriteria))
             {
-                queryParameter.Append($"query={FilterQuery}&");
+                queryParameter.Append($"query={QueryCriteria}&");
             }
 
             // Add paging

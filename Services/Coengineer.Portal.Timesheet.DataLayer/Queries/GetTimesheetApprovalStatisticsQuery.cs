@@ -12,13 +12,13 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     {
         private readonly TimesheetDbContext _context;
         private readonly Guid _approverId;
-        private readonly DbRequest _request;
+        private readonly DbRequest<TimesheetsCriteria> _request;
         private readonly ApprovalPathSummaryListDto _summaryList;
 
         public GetTimesheetApprovalStatisticsQuery(
             TimesheetDbContext context,
             Guid approverId,
-            DbRequest request,
+            DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto summaryList)
         {
             _context = context;
@@ -34,7 +34,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 var statistics = new TimesheetStatisticsDto();
 
                 var timesheets = _context.Timesheets
-                    .ApplyFiltering(_request.FilterQuery)
+                    .ApplyFiltering(_request.QueryCriteria)
                     .Include(timesheet => timesheet.TimesheetApprovalHistories);
 
                 statistics.Approvals = timesheets

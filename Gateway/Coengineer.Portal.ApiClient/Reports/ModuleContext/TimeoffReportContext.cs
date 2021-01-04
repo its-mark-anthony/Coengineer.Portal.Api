@@ -60,7 +60,8 @@ namespace Coengineer.Portal.ApiClient
 
             // Get Timeoffs via Request Query
             var timeoffRequest = ReportConverter.CreateReportDbRequest(timeoffPayload);
-            var timeoffResponse = await _apiTimeoffService.GetTimeoffReportsAsync(timeoffRequest == null ? new DbRequest() : timeoffRequest);
+            var timeoffResponse = await _apiTimeoffService.GetTimeoffReportsAsync(
+                timeoffRequest == null ? new DbRequest<TimeoffsCriteria>() : timeoffRequest);
             if (!timeoffResponse.IsSuccessful)
                 throw new Exception(Resource.GetString(CoreResource.RetrieveAllErrorModule, "timeoffs"));
 
@@ -71,9 +72,13 @@ namespace Coengineer.Portal.ApiClient
                 // Get Users via Timeoff User Ids
                 var usersBuilder = new ExpressionQueryBuilder()
                     .AddOperator(ExpressionConstants.OrOperator);
+
                 foreach (var timeoff in timeoffResponse.Data)
                     usersBuilder.SetProperty(nameof(UserDto.Id), timeoff.UserId);
-                userReponse = await _apiUsersService.GetEntitiesAsync(new DbRequest(usersBuilder.BuildExpressionQuery()), ApiRequester.Admin);
+
+                userReponse = await _apiUsersService.GetEntitiesAsync(
+                    new DbRequest<UsersCriteria>(usersBuilder.BuildExpressionQuery()),
+                    ApiRequester.Admin);
             }
 
             var users = userReponse.Data;

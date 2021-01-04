@@ -3,25 +3,24 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
+using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
     public class GetTasksQuery : DbQueryCollectionBase<Task>
     {
-        private readonly Guid _projectId;
-        private readonly DbRequest _request;
+        private readonly DbRequest<TasksCriteria> _request;
         private readonly ProjectDbContext _context;
+        private readonly TasksCriteria _criteria;
 
         public GetTasksQuery(
             ProjectDbContext context,
-            DbRequest request,
-            Guid projectId)
+            DbRequest<TasksCriteria> request)
         {
-            _projectId = projectId;
-            _request = request;
             _context = context;
+            _request = request;
+            _criteria = request?.Criteria ?? new TasksCriteria();
         }
 
         protected override async Task<IQueryable<Task>> PerformQueryAsync()
@@ -29,8 +28,9 @@ namespace Coengineer.Portal.Project.DataLayer
             return await System.Threading.Tasks.Task.Run(() =>
             {
                 var tasks = _context.Tasks
-                    .Where(task => Equals(task.ProjectId, _projectId))
-                    .ApplyFiltering(_request.FilterQuery)
+                    .ConditionalWhere(() => _criteria.ProjectId.HasValue,
+                        task => Equals(task.ProjectId, _criteria.ProjectId))
+                    .ApplyFiltering(_request.QueryCriteria)
                     .OrderBy(task => task.DisplayOrder)
                     .AsQueryable();
 

@@ -9,7 +9,8 @@ namespace Coengineer.Portal.ApiClient
         ApproverDto,
         ApproverDto,
         ApproverCreateDto,
-        ApproverUpdateDto>
+        ApproverUpdateDto,
+        ApproversCriteria>
     {
         Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetApproverPathSummaryAsync(Guid moduleId);
 

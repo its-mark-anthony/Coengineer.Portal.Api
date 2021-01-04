@@ -13,7 +13,8 @@ namespace Coengineer.Portal.Timeoff.Service
             TimeoffDto,
             TimeoffDetailsDto,
             TimeoffCreateDto,
-            TimeoffUpdateDto>
+            TimeoffUpdateDto,
+            TimeoffsCriteria>
     {
         Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id);
 
@@ -21,12 +22,20 @@ namespace Coengineer.Portal.Timeoff.Service
 
         Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails);
 
-        Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueSummaryAsync(DbRequest request, ApprovalPathSummaryListDto payload);
+        Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueSummaryAsync(
+            DbRequest<TimeoffsCriteria> request, 
+            ApprovalPathSummaryListDto payload);
 
-        Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueAsync(DbRequest request, ApprovalPathSummaryListDto payload);
+        Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueAsync(
+            DbRequest<TimeoffsCriteria> request, 
+            ApprovalPathSummaryListDto payload);
 
-        Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(Guid approverId, DbRequest request, ApprovalPathSummaryListDto pathSummaryList);
+        Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(
+            Guid approverId, 
+            DbRequest<TimeoffsCriteria> request, 
+            ApprovalPathSummaryListDto pathSummaryList);
 
-        Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(DbRequest request);
+        Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(
+            DbRequest<TimeoffsCriteria> request);
     }
 }

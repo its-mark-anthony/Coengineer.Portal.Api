@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<RolesCriteria>(query, page, pageSize);
             var response = await _apiRoleService.GetEntitiesAsync(dbRequest);
             return ApiResponse(response);
         }
@@ -135,7 +135,7 @@ namespace Coengineer.Portal.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<PermissionsCriteria>(query, page, pageSize);
             var response = await _apiRoleService.GetRolePermissionsAsync(id, dbRequest);
             return ApiResponse(response);
         }

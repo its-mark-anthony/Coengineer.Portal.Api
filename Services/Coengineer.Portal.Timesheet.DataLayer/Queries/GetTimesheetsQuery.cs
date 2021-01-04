@@ -8,13 +8,17 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class GetTimesheetsQuery : DbQueryCollectionBase<Timesheet>
     {
-        private readonly TimesheetCriteria _criteria;
+        private readonly TimesheetsCriteria _criteria;
         private readonly TimesheetDbContext _context;
+        private readonly DbRequest<TimesheetsCriteria> _request;
 
-        public GetTimesheetsQuery(TimesheetDbContext context, TimesheetCriteria criteria)
+        public GetTimesheetsQuery(
+            TimesheetDbContext context,
+            DbRequest<TimesheetsCriteria> request)
         {
             _context = context;
-            _criteria = criteria ?? new TimesheetCriteria();
+            _request = request;
+            _criteria = request?.Criteria ?? new TimesheetsCriteria();
         }
 
         protected override async Task<IQueryable<Timesheet>> PerformQueryAsync()
@@ -22,7 +26,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             return await Task.Run(() => {
                 var timesheets = _context.Timesheets
                     .AsNoTracking()
-                    .ApplyFiltering(_criteria.Request.FilterQuery);
+                    .ApplyFiltering(_request.QueryCriteria);
                 TotalCount = timesheets.Count();
 
                 timesheets = timesheets
@@ -31,7 +35,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         .ThenInclude(daily => daily.TimesheetEntries)
                     .OrderBy(timesheet => timesheet.DateFrom)
                     .ThenBy(timesheet => timesheet.CreatedOn)
-                    .ApplyPaging(_criteria.Request.Paging);
+                    .ApplyPaging(_request.Paging);
 
                 timesheets = timesheets.AsEnumerable()
                     .Select(timesheet => {
@@ -53,12 +57,12 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     .AsQueryable();
 
                 // Post Filtering
-                if (_criteria.TaskId != null && _criteria.TaskId.Count() > 0)
+                if (!_criteria.TaskIds.IsNullOrEmpty())
                 {
                     timesheets = timesheets.Where(timesheet => timesheet.TimesheetDailies
                         .Any(timesheetDaily => timesheetDaily.TimesheetEntries
                             .Any(timesheetEntry => 
-                                _criteria.TaskId.Contains(timesheetEntry.TaskId)
+                                _criteria.TaskIds.Contains(timesheetEntry.TaskId)
                             )
                         ));
                 }

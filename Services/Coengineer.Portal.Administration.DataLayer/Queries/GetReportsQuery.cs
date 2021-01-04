@@ -1,19 +1,19 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
+using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public class GetReportsQuery : DbQueryCollectionBase<Report>
     {
-        private readonly DbRequest _request;
+        private readonly DbRequest<ReportsCriteria> _request;
         private readonly AdministrationDbContext _context;
 
         public GetReportsQuery(
             AdministrationDbContext context,
-            DbRequest request)
+            DbRequest<ReportsCriteria> request)
         {
             _request = request;
             _context = context;

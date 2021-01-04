@@ -9,17 +9,16 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class GetApproversQuery : DbQueryCollectionBase<Approver>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest _dbRequest;
+        private readonly DbRequest<ApproversCriteria> _dbRequest;
         private readonly ApproversCriteria _criteria;
 
         public GetApproversQuery(
             AdministrationDbContext context,
-            ApproversCriteria criteria,
-            DbRequest dbRequest = null)
+            DbRequest<ApproversCriteria> dbRequest = null)
         {
             _context = context;
             _dbRequest = dbRequest;
-            _criteria = criteria;
+            _criteria = _dbRequest?.Criteria ?? new ApproversCriteria();
         }
 
         protected async override Task<IQueryable<Approver>> PerformQueryAsync()

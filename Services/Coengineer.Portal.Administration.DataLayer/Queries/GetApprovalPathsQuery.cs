@@ -9,17 +9,16 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class GetApprovalPathsQuery : DbQueryCollectionBase<ApprovalPath>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest _dbRequest;
+        private readonly DbRequest<ApprovalPathsCriteria> _dbRequest;
         private readonly ApprovalPathsCriteria _criteria;
 
         public GetApprovalPathsQuery(
             AdministrationDbContext context,
-            ApprovalPathsCriteria criteria,
-            DbRequest dbRequest = null)
+            DbRequest<ApprovalPathsCriteria> dbRequest = null)
         {
             _context = context;
             _dbRequest = dbRequest;
-            _criteria = criteria;
+            _criteria = _dbRequest?.Criteria ?? new ApprovalPathsCriteria();
         }
 
         protected async override Task<IQueryable<ApprovalPath>> PerformQueryAsync()

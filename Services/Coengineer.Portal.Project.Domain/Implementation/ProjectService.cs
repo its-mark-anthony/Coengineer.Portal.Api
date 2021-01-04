@@ -17,7 +17,8 @@ namespace Coengineer.Portal.Project.Domain
             ProjectDto,
             ProjectDetailsDto,
             ProjectCreateDto,
-            ProjectUpdateDto>, IProjectService
+            ProjectUpdateDto,
+            ProjectsCriteria>, IProjectService
     {
         public ProjectService(
             ProjectDbContext context,
@@ -26,12 +27,13 @@ namespace Coengineer.Portal.Project.Domain
 
         public override async Task<ServiceEntityResponse<ProjectDetailsDto>> GetEntityAsync(Guid id)
         {
-            var criteria = new ProjectCriteria() { Id = id };
+            var criteria = new ProjectsCriteria() { Id = id };
             var queryRequest = new GetProjectQuery(DbContext, criteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new ErrorBase() {
+                var error = new ErrorBase()
+                {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
@@ -41,14 +43,17 @@ namespace Coengineer.Portal.Project.Domain
             return ResponseEntity(Mapper.Map<ProjectDetailsDto>(queryResult.Result));
         }
 
-        public override async Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesAsync(DbRequest request)
+        public override async Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesAsync(
+            DbRequest<ProjectsCriteria> request)
         {
-            var queryRequest = new GetProjectsQuery(DbContext, request, new ProjectCriteria());
+            request.Criteria.IncludeTasks = true;
+            var queryRequest = new GetProjectsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
 
             if (queryResult.Failed)
             {
-                var error = new ErrorBase() {
+                var error = new ErrorBase()
+                {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
@@ -71,8 +76,13 @@ namespace Coengineer.Portal.Project.Domain
                     projectIds.Add(parentId.Value);
             }
 
-            var projectCriteria = new ProjectCriteria() { Ids = projectIds.Distinct() };
-            var request = new GetProjectsQuery(DbContext, null, projectCriteria);
+            var projectCriteria = new ProjectsCriteria()
+            {
+                Ids = projectIds.Distinct(),
+                IncludeTasks = true
+            };
+            var dbRequest = new DbRequest<ProjectsCriteria>(projectCriteria);
+            var request = new GetProjectsQuery(DbContext, dbRequest);
             var response = await request.ExecuteQueryAsync();
             if (response.Failed)
             {
@@ -90,7 +100,7 @@ namespace Coengineer.Portal.Project.Domain
 
         public override async Task<ServiceEntityResponse<ProjectDetailsDto>> DeleteEntityAsync(Guid id)
         {
-            var criteria = new ProjectCriteria() { Id = id };
+            var criteria = new ProjectsCriteria() { Id = id };
             var getQuery = new GetProjectQuery(DbContext, criteria);
             var getResponse = await getQuery.ExecuteQueryAsync();
             if (getResponse.Failed)
@@ -129,9 +139,10 @@ namespace Coengineer.Portal.Project.Domain
             return ResponseEntity(mappedEntity);
         }
 
-        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(Guid id, DbRequest request)
+        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(
+            DbRequest<TasksCriteria> request)
         {
-            var query = new GetTasksQuery(DbContext, request, id);
+            var query = new GetTasksQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
@@ -168,7 +179,7 @@ namespace Coengineer.Portal.Project.Domain
             Guid id,
             ProjectTaskSaveListDto tasksPayload)
         {
-            var criteria = new ProjectCriteria() { Id = id };
+            var criteria = new ProjectsCriteria() { Id = id };
             var queryRequest = new GetProjectQuery(DbContext, criteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed || queryResult.Result == null)
@@ -198,7 +209,8 @@ namespace Coengineer.Portal.Project.Domain
                 }
             }
 
-            void setupTasksProperties(int level, Guid? projectId, IEnumerable< DataLayer.Task> tasks) {
+            void setupTasksProperties(int level, Guid? projectId, IEnumerable<DataLayer.Task> tasks)
+            {
                 var displayOrder = 0;
                 foreach (var task in tasks)
                 {
@@ -385,7 +397,7 @@ namespace Coengineer.Portal.Project.Domain
             var siblingTasks = new List<DataLayer.Task>();
             if (task.ProjectId.HasValue)
             {
-                var criteria = new ProjectCriteria() { Id = task.ProjectId.Value };
+                var criteria = new ProjectsCriteria() { Id = task.ProjectId.Value };
                 var queryRequest = new GetProjectQuery(DbContext, criteria);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (!queryResult.Failed && queryResult.Result != null)
@@ -407,7 +419,8 @@ namespace Coengineer.Portal.Project.Domain
             var lastDisplayOrder = siblingTasks.Any() ? siblingTasks.Max(siblingTask => siblingTask.DisplayOrder) : 0;
 
             if (setDisplayOrder) { task.DisplayOrder = ++lastDisplayOrder; }
-            if (setLevel) {
+            if (setLevel)
+            {
                 task.Level = level;
                 SetSubTasksLevel(task);
             }

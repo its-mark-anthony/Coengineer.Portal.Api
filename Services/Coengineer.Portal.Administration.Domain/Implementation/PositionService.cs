@@ -11,8 +11,8 @@ namespace Coengineer.Portal.Administration
             PositionDto,
             PositionDto,
             PositionCreateDto,
-            PositionUpdateDto>,
-        IPositionService
+            PositionUpdateDto,
+            PositionsCriteria>, IPositionService
     {
         public PositionService(
             AdministrationDbContext context,

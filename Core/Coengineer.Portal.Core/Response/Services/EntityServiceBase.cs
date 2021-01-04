@@ -10,14 +10,15 @@ using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Core
 {
-    public abstract class EntityServiceBase<TDbContext, TDbEntity, TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto> :
-        IEntityServiceBase<TDbContext, TDbEntity, TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto>
-        where TDbContext: DbContextBase
+    public abstract class EntityServiceBase<TDbContext, TDbEntity, TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto, TCriteria> :
+        IEntityServiceBase<TDbContext, TDbEntity, TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto, TCriteria>
+        where TDbContext : DbContextBase
         where TDbEntity : DbEntityBase, new()
         where TEntityDto : EntityBaseDto, new()
         where TEntityDetailsDto : EntityBaseDto, new()
         where TCreateDto : class, new()
         where TUpdateDto : class, new()
+        where TCriteria : ISearchCriteria
     {
         protected TDbContext DbContext { get; }
         protected IMapper Mapper { get; }
@@ -133,11 +134,11 @@ namespace Coengineer.Portal.Core
         /// Gets the entities based on request provided
         /// </summary>
         /// <param name="request">Request of the entity to be obtained</param>
-        public virtual async Task<ServiceCollectionResponse<TEntityDto>> GetEntitiesAsync(DbRequest request)
+        public virtual async Task<ServiceCollectionResponse<TEntityDto>> GetEntitiesAsync(DbRequest<TCriteria> request)
         {
             try
             {
-                var queryRequest = new GetEntitiesQuery<TDbEntity>(DbContext, request);
+                var queryRequest = new GetEntitiesQuery<TDbEntity, TCriteria>(DbContext, request);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {

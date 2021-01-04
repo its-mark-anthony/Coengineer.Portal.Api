@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,11 +10,11 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class GetModuleTemplatesQuery : DbQueryCollectionBase<ModuleTemplate>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest _request;
+        private readonly DbRequest<ModuleTemplatesCriteria> _request;
 
         public GetModuleTemplatesQuery(
             AdministrationDbContext context,
-            DbRequest request)
+            DbRequest<ModuleTemplatesCriteria> request)
         {
             _context = context;
             _request = request;

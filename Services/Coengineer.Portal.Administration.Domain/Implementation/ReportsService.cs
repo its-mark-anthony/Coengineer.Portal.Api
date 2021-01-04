@@ -17,7 +17,8 @@ namespace Coengineer.Portal.Administration
             ReportDto,
             ReportDetailsDto,
             ReportCreateDto,
-            ReportUpdateDto>, IReportsService
+            ReportUpdateDto,
+            ReportsCriteria>, IReportsService
     {
         private readonly IReportColumnGroupService _reportColumnGroupService;
         private readonly IReportColumnsService _reportColumnsService;
@@ -57,7 +58,8 @@ namespace Coengineer.Portal.Administration
             return ResponseEntity(Mapper.Map<ReportDetailsDto>(queryResult.Result));
         }
 
-        public override async Task<ServiceCollectionResponse<ReportDto>> GetEntitiesAsync(DbRequest request)
+        public override async Task<ServiceCollectionResponse<ReportDto>> GetEntitiesAsync(
+            DbRequest<ReportsCriteria> request)
         {
             var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();

@@ -11,7 +11,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             TimesheetDailyDto,
             TimesheetDailyDto,
             TimesheetSaveDailyDto,
-            TimesheetSaveDailyDto>, ITimesheetDailyService
+            TimesheetSaveDailyDto,
+            TimesheetsCriteria>, ITimesheetDailyService
     {
         public TimesheetDailyService(TimesheetDbContext context, IMapper mapper)
             : base(context, mapper) { }

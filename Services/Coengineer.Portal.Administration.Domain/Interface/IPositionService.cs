@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Administration
             PositionDto,
             PositionDto,
             PositionCreateDto,
-            PositionUpdateDto>
+            PositionUpdateDto,
+            PositionsCriteria>
     {
     }
 }

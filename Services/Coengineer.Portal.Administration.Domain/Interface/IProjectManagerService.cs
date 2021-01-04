@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Administration.Domain
             ProjectManagerDto,
             ProjectManagerDetailsDto,
             ProjectManagerCreateDto,
-            ProjectManagerUpdateDto>
+            ProjectManagerUpdateDto,
+            ProjectManagersCriteria>
     {
 
     }

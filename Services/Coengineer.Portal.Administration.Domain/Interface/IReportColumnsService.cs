@@ -1,6 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
-using Coengineer.Portal.Administration.DataLayer;
+﻿using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 
@@ -12,7 +10,8 @@ namespace Coengineer.Portal.Administration
             ReportColumnDto,
             ReportColumnDto,
             ReportColumnSaveDto,
-            ReportColumnSaveDto>
+            ReportColumnSaveDto,
+            ReportColumnsCriteria>
     {
     }
 }

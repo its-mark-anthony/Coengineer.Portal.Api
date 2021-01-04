@@ -13,7 +13,8 @@ namespace Coengineer.Portal.ApiClient
         ApproverDto,
         ApproverDto,
         ApproverCreateDto,
-        ApproverUpdateDto>, IApiApproverService
+        ApproverUpdateDto,
+        ApproversCriteria>, IApiApproverService
     {
         private readonly ILogger<ApiApproverService> _logger;
 

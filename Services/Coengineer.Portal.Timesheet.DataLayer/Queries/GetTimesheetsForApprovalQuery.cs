@@ -11,12 +11,12 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     public class GetTimesheetsForApprovalQuery : DbQueryCollectionBase<Timesheet>
     {
         private readonly ApprovalPathSummaryListDto _summaries;
-        private readonly DbRequest _request;
+        private readonly DbRequest<TimesheetsCriteria> _request;
         private readonly TimesheetDbContext _context;
 
         public GetTimesheetsForApprovalQuery(
             TimesheetDbContext context,
-            DbRequest request,
+            DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto summaries)
         {
             _context = context;

@@ -12,7 +12,8 @@ namespace Coengineer.Portal.ApiClient
         ApprovalPathDto,
         ApprovalPathDetailsDto,
         ApprovalPathCreateDto,
-        ApprovalPathUpdateDto>, IApiApprovalPathService
+        ApprovalPathUpdateDto,
+        ApprovalPathsCriteria>, IApiApprovalPathService
     {
         public ApiApprovalPathService(
             HttpClient httpClient,
@@ -25,7 +26,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<ServiceCollectionResponse<ApprovalPathItemDto>> GetApprovalPathItemsAsync(
             Guid approvalPathId,
-            DbRequest request)
+            DbRequest<ApprovalPathItemsCriteria> request)
         {
             try
             {

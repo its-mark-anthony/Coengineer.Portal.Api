@@ -12,7 +12,8 @@ namespace Coengineer.Portal.ApiClient
         : ApiClientFactoryBase<ModuleDto,
             ModuleDto,
             ModuleCreateDto,
-            ModuleUpdateDto>, IApiModuleService
+            ModuleUpdateDto,
+            ModulesCriteria>, IApiModuleService
     {
         private readonly ILogger<ApiModuleService> _logger;
 

@@ -9,14 +9,16 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class GetUsersQuery : DbQueryCollectionBase<User>
     {
         private readonly AdministrationDbContext _context;
+        private readonly DbRequest<UsersCriteria> _request;
         private readonly UsersCriteria _criteria;
 
         public GetUsersQuery(
             AdministrationDbContext context,
-            UsersCriteria criteria)
+            DbRequest<UsersCriteria> request)
         {
             _context = context;
-            _criteria = criteria;
+            _request = request;
+            _criteria = _request?.Criteria ?? new UsersCriteria();
         }
 
         protected async override Task<IQueryable<User>> PerformQueryAsync()
@@ -44,7 +46,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 userQuery = userQuery.Where(user => !approverUserIdsQuery.Contains(user.Id));
             }
 
-            return await FilterEntitiesAsync(userQuery, _criteria.Request);
+            return await FilterEntitiesAsync(userQuery, _request);
         }
     }
 }

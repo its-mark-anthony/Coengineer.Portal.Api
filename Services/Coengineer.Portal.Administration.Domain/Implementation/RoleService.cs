@@ -16,7 +16,8 @@ namespace Coengineer.Portal.Administration.Domain
         RoleDto, 
         RoleDto, 
         RoleCreateDto, 
-        RoleUpdateDto>, IRoleService
+        RoleUpdateDto,
+        RolesCriteria>, IRoleService
     {
         public RoleService(AdministrationDbContext context, IMapper mapper)
             : base(context, mapper) { }
@@ -47,9 +48,12 @@ namespace Coengineer.Portal.Administration.Domain
         /// </summary>
         /// <param name="roleId">Role id where to get the permissions</param>
         /// <param name="request">Request details for querying the data</param>
-        public async Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(Guid roleId, DbRequest request)
+        public async Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(
+            Guid roleId,
+            DbRequest<RolePermissionsCriteria> request)
         {
-            var queryRequest = new GetRolePermissionsQuery(DbContext, roleId, request);
+            request.Criteria.RoleId = roleId;
+            var queryRequest = new GetRolePermissionsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {

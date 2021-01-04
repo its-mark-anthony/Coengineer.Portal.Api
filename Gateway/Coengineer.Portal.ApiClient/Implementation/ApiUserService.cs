@@ -14,7 +14,8 @@ namespace Coengineer.Portal.ApiClient
         UserDto,
         UserDetailsDto,
         UserCreateDto,
-        UserUpdateDto>, IApiUserService
+        UserUpdateDto,
+        UsersCriteria>, IApiUserService
     {
         private readonly IApiProjectService _apiProjectService;
 
@@ -29,14 +30,16 @@ namespace Coengineer.Portal.ApiClient
             _apiProjectService = apiProjectService;
         }
 
-        public override async Task<ServiceEntityResponse<UserDetailsDto>> GetEntityAsync(Guid id, ApiRequester requester = ApiRequester.Secured)
+        public override async Task<ServiceEntityResponse<UserDetailsDto>> GetEntityAsync(
+            Guid id, 
+            ApiRequester requester = ApiRequester.Secured)
         {
             var userResponse = await base.GetEntityAsync(id, requester);
             if (userResponse.Data == null) return userResponse;
 
             var apiEndpoint = $"/{ ApiRoute }/{ userResponse.Data.Id }/projects";
             var userProjectResponse = await ApiHttpClient()
-                .GetAsync((new DbRequest(string.Empty, pageSize: ApiConstants.MaximumDescendantsCount))
+                .GetAsync((new DbRequest<UserProjectsCriteria>(string.Empty, pageSize: ApiConstants.MaximumDescendantsCount))
                 .ToParameterQueryString(apiEndpoint));
             if (!userProjectResponse.IsSuccessStatusCode) return userResponse;
 
@@ -52,7 +55,7 @@ namespace Coengineer.Portal.ApiClient
                 apiProjectQuery = projectQueryBuilder.BuildExpressionQuery();
 
                 // Obtain the projects based on the query from microservice
-                var projectDbRequest = new DbRequest(apiProjectQuery);
+                var projectDbRequest = new DbRequest<ProjectsCriteria>(apiProjectQuery);
                 var projectResults = await _apiProjectService.GetEntitiesAsync(projectDbRequest, ApiRequester.Admin);
                 if (!projectResults.IsSuccessful) return userResponse;
 
@@ -62,7 +65,9 @@ namespace Coengineer.Portal.ApiClient
             return userResponse;
         }
 
-        public async Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(Guid userId, DbRequest request)
+        public async Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(
+            Guid userId,
+            DbRequest<UserRolesCriteria> request)
         {
             try
             {
@@ -116,7 +121,9 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(Guid userId, DbRequest request)
+        public async Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(
+            Guid userId,
+            DbRequest<UserProjectsCriteria> request)
         {
             try
             {
@@ -141,7 +148,7 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 // Obtain the projects based on the query from microservice
-                var projectDbRequest = new DbRequest(apiProjectQuery);
+                var projectDbRequest = new DbRequest<ProjectsCriteria>(apiProjectQuery);
                 var projectResults = await _apiProjectService.GetEntitiesAsync(projectDbRequest, ApiRequester.Admin);
                 if (!projectResults.IsSuccessful)
                 {
@@ -214,7 +221,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
             Guid userId,
-            DbRequest request)
+            DbRequest<UserModuleApprovalPathsCriteria> request)
         {
             try
             {

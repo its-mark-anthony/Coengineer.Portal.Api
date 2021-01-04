@@ -45,13 +45,13 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [AuthorizePermission(PermissionCode.TimesheetView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
             var response = await _apiTimesheetService.GetTimesheetsAsync(dbRequest);
             return ApiResponse(response);
         }
@@ -152,13 +152,13 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("approval-queue-summary")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetApprovalQueueDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetApprovalQueueSummaryAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(query, page, pageSize);
+            var request = new DbRequest<TimesheetApprovalQueueCriteria>(query, page, pageSize);
             var response = await _apiTimesheetService.GetTimesheetApprovalQueueSummaryAsync(request);
             return ApiResponse(response);
         }
@@ -172,13 +172,13 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("approval-queue")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetApprovalQueueDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetApprovalQueueAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(query, page, pageSize);
+            var request = new DbRequest<TimesheetApprovalQueueCriteria>(query, page, pageSize);
             var response = await _apiTimesheetService.GetTimesheetApprovalQueueAsync(request);
             return ApiResponse(response);
         }

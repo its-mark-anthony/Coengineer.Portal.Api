@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Administration
             DepartmentDto,
             DepartmentDto,
             DepartmentCreateDto,
-            DepartmentUpdateDto>
+            DepartmentUpdateDto,
+            DepartmentsCriteria>
     {
     }
 }

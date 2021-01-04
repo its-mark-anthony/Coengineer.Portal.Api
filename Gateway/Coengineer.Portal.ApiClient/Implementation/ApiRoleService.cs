@@ -12,7 +12,8 @@ namespace Coengineer.Portal.ApiClient
         RoleDto,
         RoleDto,
         RoleCreateDto,
-        RoleUpdateDto>, IApiRoleService
+        RoleUpdateDto,
+        RolesCriteria>, IApiRoleService
     {
         public ApiRoleService(
             HttpClient httpClient,
@@ -23,7 +24,9 @@ namespace Coengineer.Portal.ApiClient
         {
         }
 
-        public async Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(Guid roleId, DbRequest request)
+        public async Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(
+            Guid roleId,
+            DbRequest<RolePermissionsCriteria> request)
         {
             try
             {
