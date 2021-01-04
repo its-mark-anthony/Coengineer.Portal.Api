@@ -6,7 +6,7 @@
 
         TCriteria Criteria { get; set; }
 
-        string QueryCriteria { get; set; }
+        string QueryCriteria { get; }
 
         string ToParameterQueryString(string endpoint);
 
