@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
             var response = await _timeoffService.GetEntitiesAsync(dbRequest);
             return Ok(response);
         }
@@ -95,7 +95,7 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(query, page, pageSize);
+            var request = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
             var response = await _timeoffService.GetApprovalQueueSummaryAsync(request, payload);
             return Ok(response);
         }
@@ -108,16 +108,19 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(query, page, pageSize);
+            var request = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
             var response = await _timeoffService.GetApprovalQueueAsync(request, payload);
             return Ok(response);
         }
 
         [HttpPost]
         [Route("approval-statistics")]
-        public async Task<IActionResult> GetApprovalStatisticsAsync(Guid approverId, string query, [FromBody] ApprovalPathSummaryListDto pathSummaryList)
+        public async Task<IActionResult> GetApprovalStatisticsAsync(
+            Guid approverId, 
+            string query,
+            [FromBody] ApprovalPathSummaryListDto pathSummaryList)
         {
-            var request = new DbRequest(query, 1, int.MaxValue);
+            var request = new DbRequest<TimeoffsCriteria>(query, 1, int.MaxValue);
             var response = await _timeoffService.GetApprovalStatisticsAsync(approverId, request, pathSummaryList);
             return Ok(response);
         }
@@ -129,7 +132,7 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(query, page, pageSize);
+            var request = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
             var response = await _timeoffService.GetTimeoffReportsAsync(request);
             return Ok(response);
         }

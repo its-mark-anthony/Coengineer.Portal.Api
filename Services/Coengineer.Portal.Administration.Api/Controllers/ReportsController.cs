@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<ReportsCriteria>(query, page, pageSize);
             var approvers = await _reportsService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }

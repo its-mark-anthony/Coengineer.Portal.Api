@@ -15,14 +15,16 @@ namespace Coengineer.Portal.Administration
             ModuleTemplateDto,
             ModuleTemplateDto,
             ModuleTemplateSaveDto,
-            ModuleTemplateSaveDto>, IModuleTemplateService
+            ModuleTemplateSaveDto,
+            ModuleTemplatesCriteria>, IModuleTemplateService
     {
         public ModuleTemplateService(
             AdministrationDbContext context,
             IMapper mapper)
             : base(context, mapper) { }
 
-        public override async Task<ServiceCollectionResponse<ModuleTemplateDto>> GetEntitiesAsync(DbRequest request)
+        public override async Task<ServiceCollectionResponse<ModuleTemplateDto>> GetEntitiesAsync(
+            DbRequest<ModuleTemplatesCriteria> request)
         {
             var query = new GetModuleTemplatesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();

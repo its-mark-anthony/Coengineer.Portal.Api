@@ -12,7 +12,8 @@ namespace Coengineer.Portal.Administration
             ApproverDto,
             ApproverDto,
             ApproverCreateDto,
-            ApproverUpdateDto>
+            ApproverUpdateDto,
+            ApproversCriteria>
     {
         [Obsolete("Move this method to approval-path controller.")]
         Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetPathSummaryAsync(Guid moduleId);

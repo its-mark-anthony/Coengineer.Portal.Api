@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Administration
             CompanyDto,
             CompanyDto,
             CompanyCreateDto,
-            CompanyUpdateDto>
+            CompanyUpdateDto,
+            CompaniesCriteria>
     {
     }
 }

@@ -14,7 +14,8 @@ namespace Coengineer.Portal.Administration
             ModuleDto,
             ModuleDto,
             ModuleCreateDto,
-            ModuleUpdateDto>, IModuleService
+            ModuleUpdateDto,
+            ModulesCriteria>, IModuleService
     {
         public ModuleService(
             AdministrationDbContext context,

@@ -42,7 +42,7 @@ namespace Coengineer.Portal.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<ModulesCriteria>(query, page, pageSize);
             var response = await _apiModuleService.GetEntitiesAsync(dbRequest);
             return ApiResponse(response);
         }

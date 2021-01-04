@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Administration
             ReportDto,
             ReportDetailsDto,
             ReportCreateDto,
-            ReportUpdateDto>
+            ReportUpdateDto,
+            ReportsCriteria>
     {
     }
 }

@@ -11,8 +11,8 @@ namespace Coengineer.Portal.Administration
             ReportFilterColumnGroupDto,
             ReportFilterColumnGroupDto,
             ReportFilterColumnGroupSaveDto,
-            ReportFilterColumnGroupSaveDto>,
-        IReportFilterColumnGroupService
+            ReportFilterColumnGroupSaveDto,
+            ReportFilterColumnGroupCriteria>, IReportFilterColumnGroupService
     {
         public ReportFilterColumnGroupService(
             AdministrationDbContext context,

@@ -10,46 +10,43 @@ namespace Coengineer.Portal.Project.DataLayer
 {
     public class GetProjectsQuery : DbQueryCollectionBase<Project>
     {
-        private readonly DbRequest _request;
-        private readonly ProjectCriteria _criteria;
         private readonly ProjectDbContext _context;
+        private readonly DbRequest<ProjectsCriteria> _request;
 
-        public GetProjectsQuery(ProjectDbContext context, DbRequest request, ProjectCriteria criteria)
+        public GetProjectsQuery(ProjectDbContext context, DbRequest<ProjectsCriteria> request)
         {
             _context = context;
-            _request = request ?? new DbRequest();
-            _criteria = criteria;
+            _request = request ?? new DbRequest<ProjectsCriteria>();
         }
 
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
-            return await System.Threading.Tasks.Task.Run(() => {
-                var projects = _context.Projects
-                    .ApplyFiltering(_request.FilterQuery)
-                    .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
-                        project => _criteria.Ids.Contains(project.Id))
-                    .OrderBy(project => project.DisplayOrder)
-                    .AsQueryable();
+            var query = _context.Projects
+                .ConditionalWhere(() => _request.Criteria.Id.HasValue,
+                    entity => entity.Id.Equals(_request.Criteria.Id))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_request.Criteria.Name),
+                    entity => entity.Name.Contains(_request.Criteria.Name));
 
-                TotalCount = projects.Count();
+            TotalCount = query.Count();
+            query = query
+                .ApplyPaging(_request.Paging)
+                .IncludeOrderByCollection(
+                    new OrderByCollection<Project>(
+                        SortOrder.Ascending,
+                        entity => entity.DisplayOrder))
+                .AsNoTracking();
 
-                projects = projects
-                    .ApplyPaging(_request.Paging)
-                    .Include(project => project.Tasks)
-                    .AsNoTracking();
+            // Load all the tasks tree
+            if (_request.Criteria.IncludeTasks)
+            {
+                query = query.AsEnumerable().Select(project =>
+                {
+                    project.Tasks = LoadTasks(project.Tasks);
+                    return project;
+                }).AsQueryable();
+            }
 
-                projects = projects
-                    .AsQueryable()
-                    .ToOrderedHashset(project => project.DisplayOrder)
-                    .Select(project =>
-                    {
-                        project.Tasks = LoadTasks(project.Tasks);
-                        return project;
-                    })
-                    .AsQueryable();
-
-                return projects;
-            });
+            return await System.Threading.Tasks.Task.Run(() => query);
         }
 
         // TODO: Remove this once LoadTreeEntity() is completed

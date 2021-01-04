@@ -9,7 +9,8 @@ namespace Coengineer.Portal.ApiClient
         : ApiClientFactoryBase<ModuleTemplateDto,
             ModuleTemplateDto,
             ModuleTemplateSaveDto,
-            ModuleTemplateSaveDto>, IApiModuleTemplateService
+            ModuleTemplateSaveDto,
+            ModuleTemplatesCriteria>, IApiModuleTemplateService
     {
         public ApiModuleTemplateService(
             HttpClient httpClient,

@@ -1,22 +1,22 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
+using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timeoff.DataLayer
 {
     public class GetTimeoffsQuery : DbQueryCollectionBase<Timeoff>
     {
-        private readonly DbRequest _request;
+        private readonly DbRequest<TimeoffsCriteria> _request;
         private readonly TimeoffDbContext _context;
 
         public GetTimeoffsQuery(
             TimeoffDbContext context,
-            DbRequest request)
+            DbRequest<TimeoffsCriteria> request)
         {
             _context = context;
-            _request = request ?? new DbRequest();
+            _request = request ?? new DbRequest<TimeoffsCriteria>();
         }
 
         protected override async Task<IQueryable<Timeoff>> PerformQueryAsync()
@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
             {
                 var timeoffs = _context.Timeoffs
                     .AsNoTracking()
-                    .ApplyFiltering(_request.FilterQuery);
+                    .ApplyFiltering(_request.QueryCriteria);
 
                 TotalCount = timeoffs.Count();
 

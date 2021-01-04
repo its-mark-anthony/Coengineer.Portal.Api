@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Timeoff.Service
         TimeoffApprovalHistoryDto,
         TimeoffApprovalHistoryDetailsDto,
         TimeoffApprovalHistoryCreateDto,
-        TimeoffApprovalHistoryUpdateDto>, ITimeoffApprovalHistoryService
+        TimeoffApprovalHistoryUpdateDto,
+        TimeoffApprovalHistoriesCriteria>, ITimeoffApprovalHistoryService
     {
         public TimeoffApprovalHistoryService(
             TimeoffDbContext context,

@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Administration
             ReportFilterDto,
             ReportFilterDto,
             ReportFilterSaveDto,
-            ReportFilterSaveDto>
+            ReportFilterSaveDto,
+            ReportFiltersCriteria>
     {
     }
 }

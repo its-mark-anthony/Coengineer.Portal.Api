@@ -12,13 +12,13 @@ namespace Coengineer.Portal.Timeoff.DataLayer
     {
         private readonly TimeoffDbContext _context;
         private readonly Guid _approverId;
-        private readonly DbRequest _request;
+        private readonly DbRequest<TimeoffsCriteria> _request;
         private readonly ApprovalPathSummaryListDto _summaryList;
 
         public GetTimeoffApprovalStatisticsQuery(
             TimeoffDbContext context,
             Guid approverId,
-            DbRequest request,
+            DbRequest<TimeoffsCriteria> request,
             ApprovalPathSummaryListDto summaryList)
         {
             _context = context;
@@ -34,7 +34,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
                 var statistics = new TimeoffStatisticsDto();
 
                 var timeoffs = _context.Timeoffs
-                    .ApplyFiltering(_request.FilterQuery)
+                    .ApplyFiltering(_request.QueryCriteria)
                     .Include(timeoff => timeoff.TimeoffApprovalHistories);
 
                 statistics.Approvals = timeoffs

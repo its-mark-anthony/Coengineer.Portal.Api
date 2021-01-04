@@ -14,7 +14,8 @@ namespace Coengineer.Portal.ApiClient
         ProjectDto,
         ProjectDetailsDto,
         ProjectCreateDto,
-        ProjectUpdateDto>, IApiProjectService
+        ProjectUpdateDto,
+        ProjectsCriteria>, IApiProjectService
     {
         private IApiCompanyService _apiCompanyService;
         private IApiProjectManagerService _apiProjectManagerService;
@@ -33,7 +34,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public override async Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesAsync(
-            DbRequest request,
+            DbRequest<ProjectsCriteria> request,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
@@ -59,11 +60,17 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 var companies = await _apiCompanyService.GetEntitiesAsync(
-                    new DbRequest(companyBuilder.BuildExpressionQuery(), pageSize: ApiConstants.MaximumPageSize),
+                    new DbRequest<CompaniesCriteria>(
+                        companyBuilder.BuildExpressionQuery(), 
+                        pageSize: ApiConstants.MaximumPageSize),
                     ApiRequester.Admin);
+
                 var projectManagers = await _apiProjectManagerService.GetEntitiesAsync(
-                    new DbRequest(projectManagerBuilder.BuildExpressionQuery(), pageSize: ApiConstants.MaximumPageSize),
+                    new DbRequest<ProjectsCriteria>(
+                        projectManagerBuilder.BuildExpressionQuery(), 
+                        pageSize: ApiConstants.MaximumPageSize),
                     ApiRequester.Admin);
+
                 foreach (var project in baseResponse.Data)
                 {
                     var companyData = companies.Data
@@ -129,7 +136,8 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetAllTasksAsync(
+            DbRequest<TasksCriteria> request)
         {
             try
             {
@@ -147,7 +155,9 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetProjectTasksAsync(Guid id, DbRequest request)
+        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetProjectTasksAsync(
+            Guid id, 
+            DbRequest<TasksCriteria> request)
         {
             try
             {

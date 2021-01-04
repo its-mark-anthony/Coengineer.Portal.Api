@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             TimesheetEntryDto,
             TimesheetEntryDto,
             TimesheetSaveEntryDto,
-            TimesheetSaveEntryDto>
+            TimesheetSaveEntryDto,
+            TimesheetsCriteria>
     {
     }
 }

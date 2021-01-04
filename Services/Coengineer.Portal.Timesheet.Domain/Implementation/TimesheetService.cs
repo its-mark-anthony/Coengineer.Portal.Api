@@ -17,7 +17,8 @@ namespace Coengineer.Portal.Timesheet.Domain
         TimesheetDto,
         TimesheetDetailsDto,
         TimesheetSaveDto,
-        TimesheetSaveDto>, ITimesheetService
+        TimesheetSaveDto,
+        TimesheetsCriteria>, ITimesheetService
     {
         private readonly ITimesheetDailyService _timesheetDailyService;
         private readonly ITimesheetEntryService _timesheetEntryService;
@@ -54,10 +55,10 @@ namespace Coengineer.Portal.Timesheet.Domain
             return ResponseEntity(Mapper.Map<TimesheetDetailsDto>(queryResult.Result));
         }
 
-        public override async Task<ServiceCollectionResponse<TimesheetDto>> GetEntitiesAsync(DbRequest request)
+        public override async Task<ServiceCollectionResponse<TimesheetDto>> GetEntitiesAsync(
+            DbRequest<TimesheetsCriteria> request)
         {
-            var criteria = new TimesheetCriteria() { Request = request };
-            var queryRequest = new GetTimesheetsQuery(DbContext, criteria);
+            var queryRequest = new GetTimesheetsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
 
             if (queryResult.Failed)
@@ -425,7 +426,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         }
 
         public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueSummaryAsync(
-            DbRequest request,
+            DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto payload)
         {
             var query = new GetTimesheetsForApprovalQuery(DbContext, request, payload);
@@ -444,7 +445,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         }
 
         public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueAsync(
-            DbRequest request,
+            DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto payload)
         {
             var query = new GetTimesheetsForPathApprovalQuery(DbContext, request, payload);
@@ -464,7 +465,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         public async Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(
             Guid approverId,
-            DbRequest request,
+            DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto pathSummaryList)
         {
             var query = new GetTimesheetApprovalStatisticsQuery(DbContext, approverId, request, pathSummaryList);
@@ -483,7 +484,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         }
 
         public async Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(
-            TimesheetCriteria criteria)
+            DbRequest<TimesheetsCriteria> criteria)
         {
             var queryRequest = new GetTimesheetsQuery(DbContext, criteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();

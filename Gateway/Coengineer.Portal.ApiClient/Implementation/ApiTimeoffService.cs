@@ -15,7 +15,8 @@ namespace Coengineer.Portal.ApiClient
         TimeoffDto,
         TimeoffDetailsDto,
         TimeoffCreateDto,
-        TimeoffUpdateDto>, IApiTimeoffService
+        TimeoffUpdateDto,
+        TimeoffsCriteria>, IApiTimeoffService
     {
         private readonly ILogger<ApiTimeoffService> _logger;
         private readonly IApiUserService _apiUserService;
@@ -93,7 +94,8 @@ namespace Coengineer.Portal.ApiClient
         /// Gets the timeoff approval queue summary information
         /// </summary>
         /// <param name="request">Request payload to be obtained</param>
-        public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetTimeoffApprovalQueueSummaryAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetTimeoffApprovalQueueSummaryAsync(
+            DbRequest<TimeoffApprovalQueuesCriteria> request)
         {
             try
             {
@@ -126,7 +128,7 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 var users = await _apiUserService.GetEntitiesAsync(
-                    new DbRequest(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
+                    new DbRequest<UsersCriteria>(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
                     ApiRequester.Admin);
 
                 foreach (var timeoff in timeoffs.Data)
@@ -149,7 +151,8 @@ namespace Coengineer.Portal.ApiClient
         /// Gets time off approval queue based on request payload
         /// </summary>
         /// <param name="request">Request payload to be obtained</param>
-        public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetTimeoffApprovalQueueAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetTimeoffApprovalQueueAsync(
+            DbRequest<TimeoffApprovalQueuesCriteria> request)
         {
             try
             {
@@ -182,7 +185,7 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 var users = await _apiUserService.GetEntitiesAsync(
-                    new DbRequest(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
+                    new DbRequest<UsersCriteria>(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
                     ApiRequester.Admin);
 
                 foreach (var timeoff in timeoffs.Data)
@@ -366,11 +369,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(
+            DbRequest<TimeoffsCriteria> request)
         {
             try
             {
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(request.ToParameterQueryString($"/{ApiRoute}/reports"));
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .GetAsync(request.ToParameterQueryString($"/{ApiRoute}/reports"));
+
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/reports"));
 

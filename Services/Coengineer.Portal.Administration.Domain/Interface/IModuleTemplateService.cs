@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Administration
             ModuleTemplateDto,
             ModuleTemplateDto,
             ModuleTemplateSaveDto,
-            ModuleTemplateSaveDto>
+            ModuleTemplateSaveDto,
+            ModuleTemplatesCriteria>
     {
     }
 }

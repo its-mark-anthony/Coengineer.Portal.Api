@@ -9,7 +9,8 @@ namespace Coengineer.Portal.ApiClient
         : IApiClientFactoryBase<ModuleDto,
             ModuleDto,
             ModuleCreateDto,
-            ModuleUpdateDto>
+            ModuleUpdateDto,
+            ModulesCriteria>
     {
         Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(ModuleCode code);
     }

@@ -17,7 +17,8 @@ namespace Coengineer.Portal.Administration
         UserDto,
         UserDetailsDto,
         UserCreateDto,
-        UserUpdateDto>, IUserService
+        UserUpdateDto,
+        UsersCriteria>, IUserService
     {
         private readonly IUserContext _userContext;
         private readonly IRoleService _roleService;
@@ -29,9 +30,10 @@ namespace Coengineer.Portal.Administration
             _roleService = roleService;
         }
 
-        public async override Task<ServiceCollectionResponse<UserDto>> GetEntitiesAsync(DbRequest request)
+        public async override Task<ServiceCollectionResponse<UserDto>> GetEntitiesAsync(
+            DbRequest<UsersCriteria> request)
         {
-            var queryRequest = new GetEntitiesQuery<User>(DbContext, request,
+            var queryRequest = new GetEntitiesQuery<User, UsersCriteria>(DbContext, request,
                 user => user.Company, user => user.Position);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
@@ -134,9 +136,12 @@ namespace Coengineer.Portal.Administration
             return await queryUserFunc();
         }
 
-        public async Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(Guid userId, DbRequest request)
+        public async Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(
+            Guid userId,
+            DbRequest<UserRolesCriteria> request)
         {
-            var queryRequest = new GetUserRolesQuery(DbContext, userId, request);
+            request.Criteria.UserId = userId;
+            var queryRequest = new GetUserRolesQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -222,9 +227,12 @@ namespace Coengineer.Portal.Administration
             return ResponseEntity(mappedEntity);
         }
 
-        public async Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(Guid userId, DbRequest request)
+        public async Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(
+            Guid userId,
+            DbRequest<UserProjectsCriteria> request)
         {
-            var queryRequest = new GetUserProjectsQuery(DbContext, userId, request);
+            request.Criteria.UserId = userId;
+            var queryRequest = new GetUserProjectsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -313,16 +321,13 @@ namespace Coengineer.Portal.Administration
 
         public async Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
             Guid userId,
-            DbRequest request)
+            DbRequest<UserModuleApprovalPathsCriteria> request)
         {
-            var queryCriteria = new UserModuleApprovalPathsCriteria()
-            {
-                UserId = userId,
-                IncludeUser = true,
-                IncludeApprovalPath = true,
-                IncludeModule = true
-            };
-            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, queryCriteria, request);
+            request.Criteria.UserId = userId;
+            request.Criteria.IncludeUser = true;
+            request.Criteria.IncludeApprovalPath = true;
+            request.Criteria.IncludeModule = true;
+            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -371,7 +376,8 @@ namespace Coengineer.Portal.Administration
                 IncludeModule = true,
                 IncludeApprovalPath = true
             };
-            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, queryCriteria);
+            var requestPayload = new DbRequest<UserModuleApprovalPathsCriteria>(queryCriteria);
+            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, requestPayload);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -402,7 +408,8 @@ namespace Coengineer.Portal.Administration
                 IncludeApprovalPath = true,
                 IncludeModule = true
             };
-            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, queryCriteria);
+            var dbRequest = new DbRequest<UserModuleApprovalPathsCriteria>(queryCriteria);
+            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, dbRequest);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {

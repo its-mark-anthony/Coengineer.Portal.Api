@@ -18,7 +18,8 @@ namespace Coengineer.Portal.ApiClient
         ReportDto,
         ReportDetailsDto,
         ReportCreateDto,
-        ReportUpdateDto>, IApiReportService
+        ReportUpdateDto,
+        ReportsCriteria>, IApiReportService
     {
         private readonly ILogger<ApiReportService> _logger;
         private readonly IApiUserService _apiUsersService;
@@ -26,7 +27,6 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiTimesheetService _apiTimesheetService;
         private readonly IApiTimeoffService _apiTimeoffService;
         private readonly ReportGenerator _reportGenerator;
-
 
         public ApiReportService(
             HttpClient httpClient,

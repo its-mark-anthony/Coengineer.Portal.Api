@@ -16,14 +16,16 @@ namespace Coengineer.Portal.Administration.Domain
             ProjectManagerDto,
             ProjectManagerDetailsDto,
             ProjectManagerCreateDto,
-            ProjectManagerUpdateDto>, IProjectManagerService
+            ProjectManagerUpdateDto,
+            ProjectManagersCriteria>, IProjectManagerService
     {
         public ProjectManagerService(
             AdministrationDbContext context,
             IMapper mapper)
                 : base(context, mapper) { }
 
-        public override async Task<ServiceCollectionResponse<ProjectManagerDto>> GetEntitiesAsync(DbRequest request)
+        public override async Task<ServiceCollectionResponse<ProjectManagerDto>> GetEntitiesAsync(
+            DbRequest<ProjectManagersCriteria> request)
         {
             var queryRequest = new GetProjectManagersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();

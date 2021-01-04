@@ -11,12 +11,12 @@ namespace Coengineer.Portal.Timeoff.DataLayer
     public class GetTimeoffsForPathApprovalQuery : DbQueryCollectionBase<Timeoff>
     {
         private readonly ApprovalPathSummaryListDto _summaryList;
-        private readonly DbRequest _request;
+        private readonly DbRequest<TimeoffsCriteria> _request;
         private readonly TimeoffDbContext _context;
 
         public GetTimeoffsForPathApprovalQuery(
             TimeoffDbContext context,
-            DbRequest request,
+            DbRequest<TimeoffsCriteria> request,
             ApprovalPathSummaryListDto summaryList)
         {
             _context = context;
@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Timeoff.DataLayer
             {
                 var userIds = _summaryList.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
                 var timeoffs = _context.Timeoffs
-                    .ApplyFiltering(_request.FilterQuery)
+                    .ApplyFiltering(_request.QueryCriteria)
                     .Where(timeoff => userIds.Contains(timeoff.UserId))
                     .ConditionalWhere(() => _summaryList.Status.HasValue,
                         timeoff => timeoff.Status == _summaryList.Status.Value)

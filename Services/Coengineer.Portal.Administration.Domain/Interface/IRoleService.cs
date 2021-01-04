@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
@@ -13,10 +12,13 @@ namespace Coengineer.Portal.Administration
         RoleDto, 
         RoleDto, 
         RoleCreateDto, 
-        RoleUpdateDto>
+        RoleUpdateDto,
+        RolesCriteria>
     {
         Task<ServiceEntityResponse<RoleDto>> GetRoleByNameAsync(string roleName);
 
-        Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(Guid roleId, DbRequest request);
+        Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(
+            Guid roleId,
+            DbRequest<RolePermissionsCriteria> request);
     }
 }

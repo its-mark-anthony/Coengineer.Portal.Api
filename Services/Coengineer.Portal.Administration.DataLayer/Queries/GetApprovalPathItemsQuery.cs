@@ -1,5 +1,4 @@
-﻿using System.Data.Entity;
-using System.Linq;
+﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -10,17 +9,16 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class GetApprovalPathItemsQuery : DbQueryCollectionBase<ApprovalPathItem>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest _dbRequest;
+        private readonly DbRequest<ApprovalPathItemsCriteria> _dbRequest;
         private readonly ApprovalPathItemsCriteria _criteria;
 
         public GetApprovalPathItemsQuery(
             AdministrationDbContext context,
-            ApprovalPathItemsCriteria criteria,
-            DbRequest dbRequest = null)
+            DbRequest<ApprovalPathItemsCriteria> dbRequest = null)
         {
             _context = context;
             _dbRequest = dbRequest;
-            _criteria = criteria;
+            _criteria = _dbRequest?.Criteria ?? new ApprovalPathItemsCriteria();
         }
 
         protected async override Task<IQueryable<ApprovalPathItem>> PerformQueryAsync()

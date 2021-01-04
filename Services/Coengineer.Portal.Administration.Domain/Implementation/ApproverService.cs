@@ -17,18 +17,18 @@ namespace Coengineer.Portal.Administration
             ApproverDto,
             ApproverDto,
             ApproverCreateDto,
-            ApproverUpdateDto>, IApproverService
+            ApproverUpdateDto,
+            ApproversCriteria>, IApproverService
     {
         public ApproverService(AdministrationDbContext context, IMapper mapper)
             : base(context, mapper) { }
 
-        public override async Task<ServiceCollectionResponse<ApproverDto>> GetEntitiesAsync(DbRequest request)
+
+        public override async Task<ServiceCollectionResponse<ApproverDto>> GetEntitiesAsync(
+            DbRequest<ApproversCriteria> request)
         {
-            var approverCriteria = new ApproversCriteria()
-            {
-                IncludeUser = true
-            };
-            var approverQuery = new GetApproversQuery(DbContext, approverCriteria, request);
+            request.Criteria.IncludeUser = true;
+            var approverQuery = new GetApproversQuery(DbContext, request);
             var approverResult = await approverQuery.ExecuteQueryAsync();
             if (approverResult.Failed)
             {
@@ -51,7 +51,8 @@ namespace Coengineer.Portal.Administration
                 Id = id,
                 IncludeUser = true
             };
-            var approverQuery = new GetApproversQuery(DbContext, approverCriteria);
+            var request = new DbRequest<ApproversCriteria>(approverCriteria);
+            var approverQuery = new GetApproversQuery(DbContext, request);
             var approverResult = await approverQuery.ExecuteQueryAsync();
             if (approverResult.Failed)
             {
@@ -72,7 +73,9 @@ namespace Coengineer.Portal.Administration
         {
             var loggedUserId = UserContext.GetInstance().UserId;
             var approverCriteria = new ApproversCriteria() { UserId = loggedUserId };
-            var approverQuery = new GetApproversQuery(DbContext, approverCriteria);
+            var approverRequest = new DbRequest<ApproversCriteria>(approverCriteria);
+
+            var approverQuery = new GetApproversQuery(DbContext, approverRequest);
             var approverResult = await approverQuery.ExecuteQueryAsync();
             if (approverResult.Failed)
             {
@@ -105,7 +108,9 @@ namespace Coengineer.Portal.Administration
             {
                 ApprovalPathIds = approvalPathIds
             };
-            var userModuleApprovalPathQuery = new GetUserModuleApprovalPathsQuery(DbContext, userModuleApprovalPathCriteria);
+            var userModuleApprovalPathRequest = new DbRequest<UserModuleApprovalPathsCriteria>(userModuleApprovalPathCriteria);
+
+            var userModuleApprovalPathQuery = new GetUserModuleApprovalPathsQuery(DbContext, userModuleApprovalPathRequest);
             var userModuleApprovalPathResult = await userModuleApprovalPathQuery.ExecuteQueryAsync();
             if (userModuleApprovalPathResult.Failed)
             {
@@ -138,7 +143,9 @@ namespace Coengineer.Portal.Administration
                         IncludeApprover = true,
                         IncludeUser = true
                     };
-                    var query = new GetApprovalPathItemsQuery(DbContext, criteria);
+                    var dbRequest = new DbRequest<ApprovalPathItemsCriteria>(criteria);
+
+                    var query = new GetApprovalPathItemsQuery(DbContext, dbRequest);
                     var response = await query.ExecuteQueryAsync();
                     if (!response.Failed && !response.Result.IsNullOrEmpty())
                         approvers.AddRange(Mapper.Map<IEnumerable<ApprovalPathItemDto>>(response.Result));
@@ -162,7 +169,8 @@ namespace Coengineer.Portal.Administration
         public async Task<ServiceEntityResponse<ApproverDto>> GetApproverByUserIdAsync(Guid userId)
         {
             var queryCriteria = new ApproversCriteria() { UserId = userId };
-            var query = new GetApproversQuery(DbContext, queryCriteria);
+            var queryRequest = new DbRequest<ApproversCriteria>(queryCriteria);
+            var query = new GetApproversQuery(DbContext, queryRequest);
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
             {
@@ -184,7 +192,8 @@ namespace Coengineer.Portal.Administration
             {
                 AvailableForApprover = true
             };
-            var query = new GetUsersQuery(DbContext, queryCriteria);
+            var queryRequest = new DbRequest<UsersCriteria>(queryCriteria);
+            var query = new GetUsersQuery(DbContext, queryRequest);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)
             {

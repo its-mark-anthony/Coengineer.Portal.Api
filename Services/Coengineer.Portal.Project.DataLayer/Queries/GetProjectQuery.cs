@@ -10,10 +10,10 @@ namespace Coengineer.Portal.Project.DataLayer
 {
     public class GetProjectQuery : DbQueryBase<Project>
     {
-        private readonly ProjectCriteria _criteria;
+        private readonly ProjectsCriteria _criteria;
         private readonly ProjectDbContext _context;
 
-        public GetProjectQuery(ProjectDbContext context, ProjectCriteria criteria)
+        public GetProjectQuery(ProjectDbContext context, ProjectsCriteria criteria)
         {
             _criteria = criteria;
             _context = context;

@@ -11,8 +11,8 @@ namespace Coengineer.Portal.Administration
             DepartmentDto,
             DepartmentDto,
             DepartmentCreateDto,
-            DepartmentUpdateDto>,
-        IDepartmentService
+            DepartmentUpdateDto,
+            DepartmentsCriteria>, IDepartmentService
     {
         public DepartmentService(
             AdministrationDbContext context,

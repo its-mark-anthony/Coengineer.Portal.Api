@@ -643,10 +643,11 @@ namespace Coengineer.Portal.ApiClient
                 builder.SetProperty(nameof(Task.Id), taskId);
             }
 
-            var taskResponse = await _projectService.GetTasksAsync(new DbRequest(
+            var taskResponse = await _projectService.GetAllTasksAsync(new DbRequest<TasksCriteria>(
                 builder.BuildExpressionQuery(),
-                1,
-                int.MaxValue));
+                ApiConstants.DefaultPageIndex,
+                ApiConstants.MaximumPageSize));
+
             timesheetResponse.Data.TimesheetDailies = timesheetResponse.Data.TimesheetDailies.Select(daily =>
             {
                 daily.TimesheetEntries = daily.TimesheetEntries.Select(entry =>

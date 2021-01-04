@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -17,16 +16,18 @@ namespace Coengineer.Portal.ApiClient
     /// <typeparam name="TEntityDetailsDto">Entity Details DTO Model</typeparam>
     /// <typeparam name="TCreateDto">Entity Create DTO Model</typeparam>
     /// <typeparam name="TUpdateDto">Entity Update DTO Model</typeparam>
-    public abstract class ApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto> :
+    /// <typeparam name="TCriteria">Entity Criteria Search Model</typeparam>
+    public abstract class ApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto, TCriteria> :
         ApiClientBase,
-        IApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto>
+        IApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto, TCriteria>
+        where TCriteria : ISearchCriteria
     {
-        protected readonly ILogger<ApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto>> logger;
+        protected readonly ILogger<ApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto, TCriteria>> logger;
 
         public ApiClientFactoryBase(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
-            ILogger<ApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto>> logger,
+            ILogger<ApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto, TCriteria>> logger,
             string baseUrl,
             string baseRoute)
             : base(httpClient, httpClientOptions, baseUrl, baseRoute)
@@ -39,7 +40,7 @@ namespace Coengineer.Portal.ApiClient
         /// </summary>
         /// <param name="request">Request payload to be obtained in the database</param>
         public virtual async Task<ServiceCollectionResponse<TEntityDto>> GetEntitiesAsync(
-            DbRequest request,
+            DbRequest<TCriteria> request,
             ApiRequester requester = ApiRequester.Secured)
         {
             try

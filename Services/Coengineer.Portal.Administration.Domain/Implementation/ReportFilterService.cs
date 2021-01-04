@@ -11,7 +11,8 @@ namespace Coengineer.Portal.Administration
             ReportFilterDto,
             ReportFilterDto,
             ReportFilterSaveDto,
-            ReportFilterSaveDto>, IReportFilterService
+            ReportFilterSaveDto,
+            ReportFiltersCriteria>, IReportFilterService
     {
         public ReportFilterService(
             AdministrationDbContext context,

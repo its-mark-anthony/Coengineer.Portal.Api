@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -10,14 +9,15 @@ namespace Coengineer.Portal.ApiClient
         ProjectDto,
         ProjectDetailsDto,
         ProjectCreateDto,
-        ProjectUpdateDto>
+        ProjectUpdateDto,
+        ProjectsCriteria>
     {
-        Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(
-            DbRequest request);
+        Task<ServiceCollectionResponse<ProjectTaskDto>> GetAllTasksAsync(
+            DbRequest<TasksCriteria> request);
 
         Task<ServiceCollectionResponse<ProjectTaskDto>> GetProjectTasksAsync(
             Guid id,
-            DbRequest request);
+            DbRequest<TasksCriteria> request);
 
         Task<ServiceEntityResponse<ProjectTaskDto>> GetProjectTaskAsync(
             Guid id,

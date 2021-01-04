@@ -18,7 +18,8 @@ namespace Coengineer.Portal.Timeoff.Service
             TimeoffDto,
             TimeoffDetailsDto,
             TimeoffCreateDto,
-            TimeoffUpdateDto>, ITimeoffService
+            TimeoffUpdateDto,
+            TimeoffsCriteria>, ITimeoffService
     {
         private readonly ITimeoffApprovalHistoryService _approvalHistoryService;
 
@@ -50,7 +51,8 @@ namespace Coengineer.Portal.Timeoff.Service
             return ResponseEntity(Mapper.Map<TimeoffDetailsDto>(queryResult.Result));
         }
 
-        public override async Task<ServiceCollectionResponse<TimeoffDto>> GetEntitiesAsync(DbRequest request)
+        public override async Task<ServiceCollectionResponse<TimeoffDto>> GetEntitiesAsync(
+            DbRequest<TimeoffsCriteria> request)
         {
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -369,7 +371,7 @@ namespace Coengineer.Portal.Timeoff.Service
         }
 
         public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueSummaryAsync(
-            DbRequest request,
+            DbRequest<TimeoffsCriteria> request,
             ApprovalPathSummaryListDto payload)
         {
             var query = new GetTimeoffsForApprovalQuery(DbContext, request, payload);
@@ -387,7 +389,7 @@ namespace Coengineer.Portal.Timeoff.Service
         }
 
         public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueAsync(
-            DbRequest request,
+            DbRequest<TimeoffsCriteria> request,
             ApprovalPathSummaryListDto payload)
         {
             var query = new GetTimeoffsForPathApprovalQuery(DbContext, request, payload);
@@ -404,7 +406,10 @@ namespace Coengineer.Portal.Timeoff.Service
             return ResponseCollection(Mapper.Map<List<TimeoffApprovalQueueDto>>(response.Result), response.TotalCount);
         }
 
-        public async Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(Guid approverId, DbRequest request, ApprovalPathSummaryListDto pathSummaryList)
+        public async Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(
+            Guid approverId, 
+            DbRequest<TimeoffsCriteria> request, 
+            ApprovalPathSummaryListDto pathSummaryList)
         {
             var query = new GetTimeoffApprovalStatisticsQuery(DbContext, approverId, request, pathSummaryList);
             var result = await query.PerformQueryAsync();
@@ -421,7 +426,8 @@ namespace Coengineer.Portal.Timeoff.Service
             return ResponseEntity(result);
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(
+            DbRequest<TimeoffsCriteria> request)
         {
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();

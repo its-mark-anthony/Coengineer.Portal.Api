@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
             var response = await _apiTimeoffService.GetEntitiesAsync(dbRequest);
             return ApiResponse(response);
         }
@@ -152,13 +152,13 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("approval-queue-summary")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffApprovalQueueDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetApprovalQueueSummaryAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(query, page, pageSize);
+            var request = new DbRequest<TimeoffApprovalQueuesCriteria>(query, page, pageSize);
             var response = await _apiTimeoffService.GetTimeoffApprovalQueueSummaryAsync(request);
             return ApiResponse(response);
         }
@@ -172,13 +172,13 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("approval-queue")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffApprovalQueueDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetApprovalQueueAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(query, page, pageSize);
+            var request = new DbRequest<TimeoffApprovalQueuesCriteria>(query, page, pageSize);
             var response = await _apiTimeoffService.GetTimeoffApprovalQueueAsync(request);
             return ApiResponse(response);
         }
