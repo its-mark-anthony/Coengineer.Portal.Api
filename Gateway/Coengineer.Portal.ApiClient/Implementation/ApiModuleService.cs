@@ -8,12 +8,11 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiModuleService
-        : ApiClientFactoryBase<ModuleDto,
-            ModuleDto,
-            ModuleCreateDto,
-            ModuleUpdateDto,
-            ModulesCriteria>, IApiModuleService
+    public class ApiModuleService : ApiClientFactoryBase<ModuleDto,
+        ModuleDto,
+        ModuleCreateDto,
+        ModuleUpdateDto,
+        ModulesCriteria>, IApiModuleService
     {
         private readonly ILogger<ApiModuleService> _logger;
 

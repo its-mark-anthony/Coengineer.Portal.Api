@@ -5,12 +5,11 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiPositionService
-        : ApiClientFactoryBase<PositionDto,
-            PositionDto,
-            PositionCreateDto,
-            PositionUpdateDto>,
-        IApiPositionService
+    public class ApiPositionService : ApiClientFactoryBase<PositionDto,
+        PositionDto,
+        PositionCreateDto,
+        PositionUpdateDto,
+        PositionsCriteria>, IApiPositionService
     {
         private readonly ILogger<ApiPositionService> _logger;
 

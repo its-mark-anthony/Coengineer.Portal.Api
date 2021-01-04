@@ -6,7 +6,8 @@
 
         TCriteria Criteria { get; set; }
 
-        string QueryCriteria { get; }
+        // TODO(apascual): This should be readonly, remove the set once everything is working
+        string QueryCriteria { get; set; }
 
         string ToParameterQueryString(string endpoint);
 

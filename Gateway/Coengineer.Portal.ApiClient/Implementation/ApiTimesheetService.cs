@@ -82,7 +82,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(
-            DbRequest request,
+            DbRequest<TimesheetsCriteria> request,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
@@ -209,7 +209,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueSummaryAsync(
-            DbRequest request)
+            DbRequest<TimesheetApprovalQueueCriteria> request)
         {
             try
             {
@@ -262,9 +262,9 @@ namespace Coengineer.Portal.ApiClient
                     builder.SetProperty(nameof(TimesheetApprovalQueueDto.UserId), timesheet.Id);
                 }
 
-                var dbRequest = new DbRequest()
+                var dbRequest = new DbRequest<TimeoffsCriteria>()
                 {
-                    FilterQuery = builder.BuildExpressionQuery(),
+                    QueryCriteria = builder.BuildExpressionQuery(),
                     Paging = new Paging(1, int.MaxValue)
                 };
                 var timeoffs = await _apiTimeoffService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
@@ -310,7 +310,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueAsync(
-            DbRequest request)
+            DbRequest<TimesheetApprovalQueueCriteria> request)
         {
             try
             {
@@ -365,10 +365,10 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 var timeoffs = await _apiTimeoffService.GetEntitiesAsync(
-                    new DbRequest(builder.BuildExpressionQuery(), pageSize: int.MaxValue),
+                    new DbRequest<TimeoffsCriteria>(builder.BuildExpressionQuery(), pageSize: int.MaxValue),
                     ApiRequester.Admin);
                 var users = await _apiUserService.GetEntitiesAsync(
-                    new DbRequest(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
+                    new DbRequest<UsersCriteria>(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
                     ApiRequester.Admin);
 
                 foreach (var timesheet in timesheets.Data)

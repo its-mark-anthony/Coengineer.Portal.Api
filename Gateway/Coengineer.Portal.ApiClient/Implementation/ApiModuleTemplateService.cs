@@ -5,12 +5,11 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiModuleTemplateService
-        : ApiClientFactoryBase<ModuleTemplateDto,
-            ModuleTemplateDto,
-            ModuleTemplateSaveDto,
-            ModuleTemplateSaveDto,
-            ModuleTemplatesCriteria>, IApiModuleTemplateService
+    public class ApiModuleTemplateService : ApiClientFactoryBase<ModuleTemplateDto,
+        ModuleTemplateDto,
+        ModuleTemplateSaveDto,
+        ModuleTemplateSaveDto,
+        ModuleTemplatesCriteria>, IApiModuleTemplateService
     {
         public ApiModuleTemplateService(
             HttpClient httpClient,
