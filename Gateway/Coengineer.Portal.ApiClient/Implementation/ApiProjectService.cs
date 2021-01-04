@@ -66,7 +66,7 @@ namespace Coengineer.Portal.ApiClient
                     ApiRequester.Admin);
 
                 var projectManagers = await _apiProjectManagerService.GetEntitiesAsync(
-                    new DbRequest<ProjectsCriteria>(
+                    new DbRequest<ProjectManagersCriteria>(
                         projectManagerBuilder.BuildExpressionQuery(), 
                         pageSize: ApiConstants.MaximumPageSize),
                     ApiRequester.Admin);

@@ -5,12 +5,11 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiCompanyService
-        : ApiClientFactoryBase<CompanyDto,
-            CompanyDto,
-            CompanyCreateDto,
-            CompanyUpdateDto>,
-        IApiCompanyService
+    public class ApiCompanyService : ApiClientFactoryBase<CompanyDto,
+        CompanyDto,
+        CompanyCreateDto,
+        CompanyUpdateDto,
+        CompaniesCriteria>, IApiCompanyService
     {
         private readonly ILogger<ApiCompanyService> _logger;
 

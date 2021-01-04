@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Core
     {
         public IPaging Paging { get; set; }
         public TCriteria Criteria { get; set; }
-        public string QueryCriteria { get; }
+        public string QueryCriteria { get; set; }
 
         public DbRequest() { }
 

@@ -2,12 +2,12 @@
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiDepartmentService
-        : IApiClientFactoryBase<
-            DepartmentDto,
-            DepartmentDto,
-            DepartmentCreateDto, 
-            DepartmentUpdateDto>
+    public interface IApiDepartmentService : IApiClientFactoryBase<
+        DepartmentDto,
+        DepartmentDto,
+        DepartmentCreateDto, 
+        DepartmentUpdateDto,
+        DepartmentsCriteria>
     {
     }
 }

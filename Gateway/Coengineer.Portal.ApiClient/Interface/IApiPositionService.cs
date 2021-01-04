@@ -2,12 +2,12 @@
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiPositionService
-        : IApiClientFactoryBase<
-            PositionDto,
-            PositionDto,
-            PositionCreateDto, 
-            PositionUpdateDto>
+    public interface IApiPositionService : IApiClientFactoryBase<
+        PositionDto,
+        PositionDto,
+        PositionCreateDto, 
+        PositionUpdateDto,
+        PositionsCriteria>
     {
     }
 }
