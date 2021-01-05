@@ -273,7 +273,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ProjectDto>> SearchProject(DbRequest<ProjectsCriteria> criteria)
+        public async Task<ServiceCollectionResponse<ProjectDto>> SearchProject(ProjectsCriteria criteria)
         {
             try
             {

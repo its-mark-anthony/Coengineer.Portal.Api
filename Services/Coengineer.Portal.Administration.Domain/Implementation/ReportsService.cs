@@ -50,10 +50,12 @@ namespace Coengineer.Portal.Administration
                 IncludeModuleTemplate = true,
                 IncludeColumns = true,
                 IncludeFilterColumns = true,
+                IncludeRowGroups = true,
                 SortColumnGroups = true,
                 SortColumnFilterGroups = true,
                 SortColumns = true,
-                SortFilterColumns = true
+                SortFilterColumns = true,
+                SortRowGroups = true
             });
             var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -78,10 +80,12 @@ namespace Coengineer.Portal.Administration
             request.Criteria.IncludeModuleTemplate = true;
             request.Criteria.IncludeColumns = true;
             request.Criteria.IncludeFilterColumns = true;
+            request.Criteria.IncludeRowGroups = true;
             request.Criteria.SortColumnGroups = true;
             request.Criteria.SortColumnFilterGroups = true;
             request.Criteria.SortColumns = true;
             request.Criteria.SortFilterColumns = true;
+            request.Criteria.SortRowGroups = true;
 
             var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -134,7 +138,8 @@ namespace Coengineer.Portal.Administration
             {
                 Id = id,
                 IncludeColumns = true,
-                IncludeFilterColumns = true
+                IncludeFilterColumns = true,
+                IncludeRowGroups = true
             });
             var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -232,7 +237,12 @@ namespace Coengineer.Portal.Administration
 
         private async Task<IEnumerable<ReportRowGroup>> SaveReportRowGroup(Guid reportId, IEnumerable<ReportRowGroupSaveDto> rowGroupPayloads)
         {
-            var request = new DbRequest<ReportsCriteria>(new ReportsCriteria() { Id = reportId });
+            var request = new DbRequest<ReportsCriteria>(new ReportsCriteria() {
+                Id = reportId,
+                IncludeColumns = true,
+                IncludeFilterColumns = true,
+                IncludeRowGroups = true
+            });
             var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)

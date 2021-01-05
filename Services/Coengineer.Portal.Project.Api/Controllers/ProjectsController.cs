@@ -42,9 +42,10 @@ namespace Coengineer.Portal.Project.Api.Controllers
 
         [HttpPost]
         [Route("search")]
-        public async Task<IActionResult> SearchProject([FromBody] DbRequest<ProjectsCriteria> criteria)
+        public async Task<IActionResult> SearchProject([FromBody] ProjectsCriteria criteria)
         {
-            var projects = await _projectService.GetEntitiesFromChild(criteria);
+            var request = new DbRequest<ProjectsCriteria>(criteria);
+            var projects = await _projectService.GetEntitiesFromChild(request);
             return Ok(projects);
         }
 

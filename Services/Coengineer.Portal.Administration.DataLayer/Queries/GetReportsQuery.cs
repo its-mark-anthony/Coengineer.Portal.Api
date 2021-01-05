@@ -24,6 +24,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = await FilterEntitiesAsync(_context, _request);
 
             query = query
+                .ConditionalWhere(() => _request.Criteria.Id.HasValue,
+                    report => report.Id.Equals(_request.Criteria.Id.Value))
+
                 .ConditionalInclude(() => _request.Criteria.IncludeUser,
                     report => report.User)
                 .ConditionalInclude(() => _request.Criteria.IncludeModuleTemplate,

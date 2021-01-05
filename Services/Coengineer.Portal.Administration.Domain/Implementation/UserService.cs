@@ -33,8 +33,13 @@ namespace Coengineer.Portal.Administration
         public async override Task<ServiceCollectionResponse<UserDto>> GetEntitiesAsync(
             DbRequest<UsersCriteria> request)
         {
-            var queryRequest = new GetEntitiesQuery<User, UsersCriteria>(DbContext, request,
-                user => user.Company, user => user.Position);
+            request.Criteria.IncludeCompany = true;
+            request.Criteria.IncludeDepartment = true;
+            request.Criteria.IncludePosition = true;
+            request.Criteria.IncludeRoles = true;
+            request.Criteria.IncludePermissions = true;
+
+            var queryRequest = new GetUsersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {

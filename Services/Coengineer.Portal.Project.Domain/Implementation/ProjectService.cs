@@ -87,7 +87,8 @@ namespace Coengineer.Portal.Project.Domain
             var projectCriteria = new ProjectsCriteria()
             {
                 Ids = projectIds.Distinct(),
-                IncludeTasks = true
+                IncludeTasks = true,
+                SortTasks = true
             };
             var dbRequest = new DbRequest<ProjectsCriteria>(projectCriteria);
             var query = new GetProjectsQuery(DbContext, dbRequest);

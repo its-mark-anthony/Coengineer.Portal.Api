@@ -47,11 +47,12 @@ namespace Coengineer.Portal.ApiClient
         {
             TimeoffReportDto timeoffPayload = ConvertToEntity<TimeoffReportDto>(payload);
             var userPayload = ReportConverter.ConvertToUserReport(timeoffPayload);
-            var userRequest = ReportConverter.CreateReportDbRequest(userPayload);
+            var userCriteria = ReportConverter.CreateReportDbRequest(userPayload);
             var userReponse = new ServiceCollectionResponse<UserDto>();
-            if (!string.IsNullOrWhiteSpace(userRequest.QueryCriteria))
+            if (userCriteria != null)
             {
-                userReponse = await _apiUsersService.GetEntitiesAsync(userRequest, ApiRequester.Admin);
+                userReponse = await _apiUsersService.GetEntitiesAsync(
+                    new DbRequest<UsersCriteria>(userCriteria), ApiRequester.Admin);
                 if (userReponse.IsSuccessful && userReponse.Data.Any())
                     timeoffPayload.UserIds = userReponse.Data.Select(user => user.Id);
                 else
@@ -61,23 +62,23 @@ namespace Coengineer.Portal.ApiClient
             // Get Timeoffs via Request Query
             var timeoffRequest = ReportConverter.CreateReportDbRequest(timeoffPayload);
             var timeoffResponse = await _apiTimeoffService.GetTimeoffReportsAsync(
-                timeoffRequest == null ? new DbRequest<TimeoffsCriteria>() : timeoffRequest);
+                new DbRequest<TimeoffsCriteria>(timeoffRequest));
             if (!timeoffResponse.IsSuccessful)
                 throw new Exception(Resource.GetString(CoreResource.RetrieveAllErrorModule, "timeoffs"));
 
             //  Retrieve Data
             var timeoffReports = timeoffResponse.Data.AsQueryable();
-            if (string.IsNullOrWhiteSpace(userRequest.QueryCriteria))
+            if (userCriteria == null)
             {
-                // Get Users via Timeoff User Ids
-                var usersBuilder = new ExpressionQueryBuilder()
-                    .AddOperator(ExpressionConstants.OrOperator);
-
-                foreach (var timeoff in timeoffResponse.Data)
-                    usersBuilder.SetProperty(nameof(UserDto.Id), timeoff.UserId);
-
+                userCriteria = new UsersCriteria()
+                {
+                    Ids = timeoffResponse.Data
+                        .Select(timeoff => timeoff.UserId.Value)
+                        .Distinct()
+                        .AsEnumerable()
+                };
                 userReponse = await _apiUsersService.GetEntitiesAsync(
-                    new DbRequest<UsersCriteria>(usersBuilder.BuildExpressionQuery()),
+                    new DbRequest<UsersCriteria>(userCriteria),
                     ApiRequester.Admin);
             }
 

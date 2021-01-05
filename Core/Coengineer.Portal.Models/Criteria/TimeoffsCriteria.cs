@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
@@ -17,7 +19,17 @@ namespace Coengineer.Portal.Models
 
         public Guid? NotId { get; set; }
 
-        
+        public string Comment { get; set; }
+
+        public IEnumerable<TimeoffType> Types { get; set; }
+
+        public IEnumerable<DayType> Ranges { get; set; }
+
+        public IEnumerable<Guid> UserIds { get; set; }
+
+        public IEnumerable<ApprovalStatus> Statuses { get; set; }
+
+
         public bool IncludeHistory { get; set; }
     }
 }
