@@ -28,25 +28,7 @@ namespace Coengineer.Portal.ApiClient
             _logger = logger;
         }
 
-        public async Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetApproverPathSummaryAsync(Guid moduleId)
-        {
-            try
-            {
-                var apiEndPoint = $"/{ApiRoute}/path-summary/{moduleId}";
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndPoint);
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
-
-                return await MapApiCollectionResponseAsync<ApprovalPathSummaryDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                _logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<ApprovalPathSummaryDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceEntityResponse<ApproverDto>> GetApproverAsync(Guid userId)
+        public async Task<ServiceEntityResponse<ApproverDto>> GetApproverByUserAsync(Guid userId)
         {
             try
             {

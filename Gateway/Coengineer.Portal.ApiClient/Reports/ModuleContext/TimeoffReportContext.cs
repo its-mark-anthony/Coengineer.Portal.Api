@@ -49,7 +49,7 @@ namespace Coengineer.Portal.ApiClient
             var userPayload = ReportConverter.ConvertToUserReport(timeoffPayload);
             var userRequest = ReportConverter.CreateReportDbRequest(userPayload);
             var userReponse = new ServiceCollectionResponse<UserDto>();
-            if (!string.IsNullOrWhiteSpace(userRequest.FilterQuery))
+            if (!string.IsNullOrWhiteSpace(userRequest.QueryCriteria))
             {
                 userReponse = await _apiUsersService.GetEntitiesAsync(userRequest, ApiRequester.Admin);
                 if (userReponse.IsSuccessful && userReponse.Data.Any())
@@ -67,7 +67,7 @@ namespace Coengineer.Portal.ApiClient
 
             //  Retrieve Data
             var timeoffReports = timeoffResponse.Data.AsQueryable();
-            if (string.IsNullOrWhiteSpace(userRequest.FilterQuery))
+            if (string.IsNullOrWhiteSpace(userRequest.QueryCriteria))
             {
                 // Get Users via Timeoff User Ids
                 var usersBuilder = new ExpressionQueryBuilder()

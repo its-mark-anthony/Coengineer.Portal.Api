@@ -66,9 +66,7 @@ namespace Coengineer.Portal.ApiClient
                     ApiRequester.Admin);
 
                 var projectManagers = await _apiProjectManagerService.GetEntitiesAsync(
-                    new DbRequest<ProjectManagersCriteria>(
-                        projectManagerBuilder.BuildExpressionQuery(), 
-                        pageSize: ApiConstants.MaximumPageSize),
+                    new DbRequest<ProjectManagersCriteria>(projectManagerBuilder.BuildExpressionQuery()),
                     ApiRequester.Admin);
 
                 foreach (var project in baseResponse.Data)
@@ -275,7 +273,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ProjectDto>> SearchProject(ProjectCriteria criteria)
+        public async Task<ServiceCollectionResponse<ProjectDto>> SearchProject(DbRequest<ProjectsCriteria> criteria)
         {
             try
             {

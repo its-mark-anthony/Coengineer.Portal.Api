@@ -35,6 +35,8 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(string query);
 
-        Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(TimesheetCriteria criteria);
+        Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(DbRequest<TimesheetsCriteria> request);
+
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetAsync(Guid id, Guid userId);
     }
 }

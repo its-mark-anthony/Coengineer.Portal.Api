@@ -24,6 +24,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<User>> PerformQueryAsync()
         {
             var userQuery = _context.Users
+                .ConditionalWhere(() => _criteria.Id.HasValue,
+                    user => user.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Email),
                     user => user.Email.Equals(_criteria.Email))
 
@@ -35,8 +37,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                     user => user.Position)
                 .ConditionalInclude(() => _criteria.IncludeProjects,
                     user => user.UserProjects)
-                .ConditionalInclude(() => _criteria.IncludeRoles,
-                    user => user.UserRoles);
+                .ConditionalInclude(() => _criteria.IncludeRoles && !_criteria.IncludePermissions,
+                    user => user.UserRoles)
+                .ConditionalInclude(() => _criteria.IncludeRoles && _criteria.IncludePermissions,
+                    user => user.UserRoles,
+                    userRole => userRole.Role,
+                    role => role.RolePermissions,
+                    rolePermission => rolePermission.Permission)
+
+                .AsNoTracking();
 
             // Obtain only those available for approvers
             if (_criteria.AvailableForApprover)

@@ -41,6 +41,6 @@ namespace Coengineer.Portal.ApiClient
             Guid taskId);
 
         Task<ServiceCollectionResponse<ProjectDto>> SearchProject(
-            ProjectCriteria criteria);
+            DbRequest<ProjectsCriteria> criteria);
     }
 }

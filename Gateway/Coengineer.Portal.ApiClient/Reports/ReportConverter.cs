@@ -8,10 +8,10 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ReportConverter
     {
-        public static DbRequest CreateReportDbRequest(UserReportDto userReport)
+        public static DbRequest<UsersCriteria> CreateReportDbRequest(UserReportDto userReport)
         {
             if (!userReport.GetType().GetProperties().Select(property => property.GetValue(userReport)).Any(value => !Object.ReferenceEquals(null, value)))
-                return new DbRequest();
+                return new DbRequest<UsersCriteria>();
 
             var builder = new ExpressionQueryBuilder()
                 .AddOperator(ExpressionConstants.AndOperator)
@@ -27,13 +27,13 @@ namespace Coengineer.Portal.ApiClient
                     builder = builder.SetProperty(nameof(UserDto.Email), email);
             }
 
-            return new DbRequest(builder.BuildExpressionQuery());
+            return new DbRequest<UsersCriteria>(builder.BuildExpressionQuery());
         }
 
-        public static DbRequest CreateReportDbRequest(TimesheetReportDto timesheetReport)
+        public static DbRequest<TimesheetsCriteria> CreateReportDbRequest(TimesheetReportDto timesheetReport)
         {
             if (!timesheetReport.GetType().GetProperties().Select(property => property.GetValue(timesheetReport)).Any(value => !Object.ReferenceEquals(null, value)))
-                return new DbRequest();
+                return new DbRequest<TimesheetsCriteria>();
 
             var builder = new ExpressionQueryBuilder()
                 .AddOperator(ExpressionConstants.AndOperator);
@@ -65,13 +65,13 @@ namespace Coengineer.Portal.ApiClient
                     .SetProperty(nameof(TimesheetDto.DateTo), timesheetReport.DateTo);
             }
 
-            return new DbRequest(builder.BuildExpressionQuery());
+            return new DbRequest<TimesheetsCriteria>(builder.BuildExpressionQuery());
         }
 
-        public static DbRequest CreateReportDbRequest(TimeoffReportDto timeoffReport)
+        public static DbRequest<TimeoffsCriteria> CreateReportDbRequest(TimeoffReportDto timeoffReport)
         {
             if (!timeoffReport.GetType().GetProperties().Select(property => property.GetValue(timeoffReport)).Any(value => !Object.ReferenceEquals(null, value)))
-                return new DbRequest();
+                return new DbRequest<TimeoffsCriteria>();
 
             var builder = new ExpressionQueryBuilder()
                 .AddOperator(ExpressionConstants.AndOperator);
@@ -115,7 +115,7 @@ namespace Coengineer.Portal.ApiClient
                 builder.SetProperty(nameof(TimeoffDto.Comment), timeoffReport.Comment);
             }
 
-            return new DbRequest(builder.BuildExpressionQuery());
+            return new DbRequest<TimeoffsCriteria>(builder.BuildExpressionQuery());
         }
 
         public static UserReportDto ConvertToUserReport<TEntity>(TEntity reportDto)

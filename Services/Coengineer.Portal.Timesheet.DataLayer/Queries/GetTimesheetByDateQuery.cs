@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
@@ -31,18 +32,36 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
             timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories
                 .AsQueryable()
-                .ToOrderedHashset(history => history.ApprovedOn);
+                .IncludeOrderByCollection(
+                    new OrderByCollection<TimesheetApprovalHistory>(
+                        SortOrder.Ascending,
+                        property => property.ApprovedOn));
+
+            var x = timesheet.TimesheetDailies
+                .AsQueryable()
+                .IncludeOrderByCollection(
+                    new OrderByCollection<TimesheetDaily, TimesheetEntry>(
+                        SortOrder.Ascending,
+                        entity => entity.TimesheetEntries,
+                        property => property.TimeIn));
+            var y = timesheet.TimesheetDailies
+                .AsQueryable()
+                .IncludeOrderByCollection(
+                    new OrderByCollection<TimesheetDaily>(
+                        SortOrder.Ascending,
+                        property => property.DateEntry));
 
             timesheet.TimesheetDailies = timesheet.TimesheetDailies
-                .Select(daily =>
-                {
-                    daily.TimesheetEntries = daily.TimesheetEntries
-                        .AsQueryable()
-                        .ToOrderedHashset(entry => entry.TimeIn);
-                    return daily;
-                })
                 .AsQueryable()
-                .ToOrderedHashset(daily => daily.DateEntry);
+                .IncludeOrderByCollection(
+                    new OrderByCollection<TimesheetDaily, TimesheetEntry>(
+                        SortOrder.Ascending,
+                        entity => entity.TimesheetEntries,
+                        property => property.TimeIn))
+                .IncludeOrderByCollection(
+                    new OrderByCollection<TimesheetDaily>(
+                        SortOrder.Ascending,
+                        property => property.DateEntry));
 
             return timesheet;
         }

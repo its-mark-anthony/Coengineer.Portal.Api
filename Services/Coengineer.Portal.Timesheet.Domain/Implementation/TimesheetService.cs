@@ -516,6 +516,27 @@ namespace Coengineer.Portal.Timesheet.Domain
             return ResponseCollection(timesheetReports, timesheetReports.Count);
         }
 
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetAsync(
+            Guid id,
+            Guid userId)
+        {
+            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() { Id = id, UserId = userId });
+            var queryRequest = new GetTimesheetsQuery(DbContext, request);
+            var queryResponse = await queryRequest.ExecuteQueryAsync();
+            if (queryResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = queryResponse.ErrorMessage
+                };
+                return ResponseEntityError<TimesheetDetailsDto>(error);
+            }
+
+            var timesheet = Mapper.Map<TimesheetDetailsDto>(queryResponse.Result.FirstOrDefault());
+            return ResponseEntity(timesheet);
+        }
+
         private async Task<ServiceEntityResponse<TimesheetApprovalHistoryDto>> CreateApprovalHistory(
             Guid timesheetId,
             Guid? approverId,

@@ -42,14 +42,12 @@ namespace Coengineer.Portal.Timeoff.DataLayer
                     .OrderBy(timeoff => timeoff.DateFrom)
                     .ApplyPaging(_request.Paging);
 
-                timeoffs = timeoffs.AsEnumerable()
-                    .Select(timeoff => {
-                        timeoff.TimeoffApprovalHistories = timeoff.TimeoffApprovalHistories
-                            .AsQueryable()
-                            .ToOrderedHashset(history => history.ApprovedOn);
-                        return timeoff;
-                    })
-                .AsQueryable();
+                timeoffs = timeoffs
+                    .IncludeOrderByCollection(
+                        new OrderByCollection<Timeoff, TimeoffApprovalHistory>(
+                            SortOrder.Ascending,
+                            entity => entity.TimeoffApprovalHistories,
+                            property => property.ApprovedOn));
 
                 return timeoffs;
             });

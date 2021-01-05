@@ -229,5 +229,15 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiTimesheetService.GetApprovalStatisticsAsync(query);
             return ApiResponse(response);
         }
+
+        [HttpGet]
+        [Route("{id}/users/{userId}")]
+        [AuthorizePermission(PermissionCode.TimesheetManage)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetUserTimesheetAsync(Guid id, Guid userId)
+        {
+            var response = await _apiTimesheetService.GetUserTimesheetAsync(id, userId);
+            return ApiResponse(response);
+        }
     }
 }

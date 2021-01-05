@@ -134,5 +134,13 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             var response = await _timesheetService.GetTimesheetReportsAsync(dbRequest);
             return Ok(response);
         }
+
+        [HttpGet]
+        [Route("{id}/users/{userId}")]
+        public async Task<IActionResult> GetUserTimesheetAsync(Guid id, Guid userId)
+        {
+            var response = await _timesheetService.GetUserTimesheetAsync(id, userId);
+            return Ok(response);
+        }
     }
 }

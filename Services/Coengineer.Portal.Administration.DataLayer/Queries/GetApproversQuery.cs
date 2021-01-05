@@ -2,37 +2,34 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public class GetApproversQuery : DbQueryCollectionBase<Approver>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest<ApproversCriteria> _dbRequest;
-        private readonly ApproversCriteria _criteria;
+        private readonly DbRequest<ApproversCriteria> _request;
 
         public GetApproversQuery(
             AdministrationDbContext context,
-            DbRequest<ApproversCriteria> dbRequest = null)
+            DbRequest<ApproversCriteria> request)
         {
             _context = context;
-            _dbRequest = dbRequest;
-            _criteria = _dbRequest?.Criteria ?? new ApproversCriteria();
+            _request = request;
         }
 
         protected async override Task<IQueryable<Approver>> PerformQueryAsync()
         {
             var query = _context.Approvers
-                .ConditionalWhere(() => _criteria.Id.HasValue,
-                    approver => approver.Id.Equals(_criteria.Id))
-                .ConditionalWhere(() => _criteria.UserId.HasValue,
-                    approver => approver.UserId.Equals(_criteria.UserId))
+                .ConditionalWhere(() => _request.Criteria.Id.HasValue,
+                    approver => approver.Id.Equals(_request.Criteria.Id))
+                .ConditionalWhere(() => _request.Criteria.UserId.HasValue,
+                    approver => approver.UserId.Equals(_request.Criteria.UserId))
 
-                .ConditionalInclude(() => _criteria.IncludeUser,
+                .ConditionalInclude(() => _request.Criteria.IncludeUser,
                     approver => approver.User);
 
-            return await FilterEntitiesAsync(query, _dbRequest);
+            return await FilterEntitiesAsync(query, _request);
         }
     }
 }
