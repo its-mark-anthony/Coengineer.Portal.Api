@@ -9,7 +9,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class GetUserRolesQuery : DbQueryCollectionBase<UserRole>
     {
         private readonly AdministrationDbContext _context;
-        private readonly UserRolesCriteria _criteria;
         private readonly DbRequest<UserRolesCriteria> _request;
 
         public GetUserRolesQuery(
@@ -18,18 +17,26 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             _context = context;
             _request = request;
-            _criteria = request?.Criteria ?? new UserRolesCriteria();
         }
 
         protected async override Task<IQueryable<UserRole>> PerformQueryAsync()
         {
             var query = _context.UserRoles
-                .ConditionalWhere(() => _criteria.UserId.HasValue,
-                    entity => entity.UserId.Equals(_criteria.UserId))
-                .Include(userRole => userRole.Role)
-                .Include(userRole => userRole.User);
+                .ConditionalWhere(() => _request.Criteria.UserId.HasValue,
+                    entity => entity.UserId.Equals(_request.Criteria.UserId))
+                .ConditionalWhere(() => _request.Criteria.RoleId.HasValue,
+                    entity => entity.RoleId.Equals(_request.Criteria.RoleId))
 
-            return await FilterEntitiesAsync(query, _request);
+                .ConditionalInclude(() => _request.Criteria.IncludeRole,
+                    userRole => userRole.Role)
+                .ConditionalInclude(() => _request.Criteria.IncludeUser,
+                    userRole => userRole.User)
+
+                .AsNoTracking();
+
+            query = await FilterEntitiesAsync(query, _request);
+
+            return query;
         }
     }
 }

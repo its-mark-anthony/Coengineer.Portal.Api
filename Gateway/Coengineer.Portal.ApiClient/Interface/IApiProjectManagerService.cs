@@ -2,12 +2,13 @@
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiProjectManagerService : IApiClientFactoryBase<
-        ProjectManagerDto,
-        ProjectManagerDetailsDto,
-        ProjectManagerCreateDto, 
-        ProjectManagerUpdateDto,
-        ProjectManagersCriteria>
+    public interface IApiProjectManagerService
+        : IApiClientFactoryBase<
+            ProjectManagerDto,
+            ProjectManagerDetailsDto,
+            ProjectManagerCreateDto, 
+            ProjectManagerUpdateDto,
+            ProjectManagersCriteria>
     {
     }
 }

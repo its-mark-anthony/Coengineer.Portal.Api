@@ -23,5 +23,8 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceEntityResponse<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
             Guid approvalPathId,
             Guid approvalPathItemId);
+
+        Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetPathSummaryByModuleAsync(
+            Guid moduleId);
     }
 }

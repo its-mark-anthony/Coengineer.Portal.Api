@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Project.Domain
             ProjectsCriteria>
     {
         Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesFromChild(
-            ProjectCriteria criteria);
+            DbRequest<ProjectsCriteria> criteria);
 
         Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(
             DbRequest<TasksCriteria> request);

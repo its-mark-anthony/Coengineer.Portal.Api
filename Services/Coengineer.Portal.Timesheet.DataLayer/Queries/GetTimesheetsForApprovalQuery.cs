@@ -49,24 +49,30 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     .ThenBy(timesheet => timesheet.CreatedOn)
                     .ApplyPaging(_request.Paging);
 
-                timesheets = timesheets.AsEnumerable()
-                    .Select(timesheet => {
-                        timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories
-                            .AsQueryable()
-                            .ToOrderedHashset(approvalHistory => approvalHistory.ApprovedOn);
+                timesheets = timesheets
+                    .AsEnumerable()
+                    .Select(timesheet =>
+                    {
                         timesheet.TimesheetDailies = timesheet.TimesheetDailies
-                            .Select(daily =>
-                            {
-                                daily.TimesheetEntries = daily.TimesheetEntries
-                                    .AsQueryable()
-                                    .ToOrderedHashset(entry => entry.TimeIn);
-                                return daily;
-                            })
                             .AsQueryable()
-                            .ToOrderedHashset(daily => daily.DateEntry);
+                            .IncludeOrderByCollection(
+                                new OrderByCollection<TimesheetDaily, TimesheetEntry>(
+                                    SortOrder.Ascending,
+                                    entity => entity.TimesheetEntries,
+                                    property => property.TimeIn));
                         return timesheet;
                     })
-                    .AsQueryable();
+                    .AsQueryable()
+                    .IncludeOrderByCollection(
+                        new OrderByCollection<Timesheet, TimesheetDaily>(
+                            SortOrder.Ascending,
+                            entity => entity.TimesheetDailies,
+                            property => property.DateEntry))
+                    .IncludeOrderByCollection(
+                        new OrderByCollection<Timesheet, TimesheetApprovalHistory>(
+                            SortOrder.Ascending,
+                            entity => entity.TimesheetApprovalHistories,
+                            property => property.ApprovedOn));
 
                 return timesheets;
             });

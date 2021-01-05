@@ -10,7 +10,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         private readonly AdministrationDbContext _context;
         private readonly DbRequest<UserProjectsCriteria> _request;
-        private readonly UserProjectsCriteria _criteria;
 
         public GetUserProjectsQuery(
             AdministrationDbContext context, 
@@ -18,17 +17,27 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             _context = context;
             _request = request;
-            _criteria = request?.Criteria;
         }
 
         protected async override Task<IQueryable<UserProject>> PerformQueryAsync()
         {
             var query = _context.UserProjects
-                .ConditionalWhere(() => _criteria.UserId.HasValue,
-                    entity => entity.UserId.Equals(_criteria.UserId))
-                .Include(userProject => userProject.User);
+                .ConditionalWhere(() => _request.Criteria.UserId.HasValue,
+                    entity => entity.UserId.Equals(_request.Criteria.UserId))
+                .ConditionalWhere(() => _request.Criteria.ProjectId.HasValue,
+                    entity => entity.ProjectId.Equals(_request.Criteria.ProjectId))
 
-            return await FilterEntitiesAsync(query, _request);
+                .ConditionalInclude(() => _request.Criteria.IncludeUser,
+                    userProject => userProject.User)
+
+                .AsNoTracking();
+
+            query = await FilterEntitiesAsync(query, _request);
+
+            // Project dependency of this one
+            // should be obtained from API gateway 
+            // because it is a separate microservice
+            return query;
         }
     }
 }

@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -10,7 +9,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         private readonly AdministrationDbContext _context;
         private readonly DbRequest<RolePermissionsCriteria> _request;
-        private readonly RolePermissionsCriteria _criteria;
 
         public GetRolePermissionsQuery(
             AdministrationDbContext context, 
@@ -18,18 +16,21 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             _context = context;
             _request = request;
-            _criteria = request?.Criteria ?? new RolePermissionsCriteria();
         }
 
         protected async override Task<IQueryable<RolePermission>> PerformQueryAsync()
         {
             var query = _context.RolePermissions
-                .Include(rolePermission => rolePermission.Role)
-                .Include(rolePermission => rolePermission.Permission)
-                .ConditionalWhere(() => _criteria.RoleId.HasValue,
-                    entity => entity.RoleId.Equals(_criteria.RoleId));
+                .ConditionalInclude(() => _request.Criteria.IncludeRole,
+                    rolePermission => rolePermission.Role)
+                .ConditionalInclude(() => _request.Criteria.IncludePermissions,
+                    rolePermission => rolePermission.Permission)
+                .ConditionalWhere(() => _request.Criteria.RoleId.HasValue,
+                    rolePermission => rolePermission.RoleId.Equals(_request.Criteria.RoleId));
 
-            return await FilterEntitiesAsync(query, _request);
+            query = await FilterEntitiesAsync(query, _request);
+
+            return query;
         }
     }
 }

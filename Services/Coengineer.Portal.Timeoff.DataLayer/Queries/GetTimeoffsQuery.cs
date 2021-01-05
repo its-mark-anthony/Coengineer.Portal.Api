@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timeoff.DataLayer
@@ -30,18 +31,20 @@ namespace Coengineer.Portal.Timeoff.DataLayer
                 TotalCount = timeoffs.Count();
 
                 timeoffs = timeoffs
-                    .Include(timeoff => timeoff.TimeoffApprovalHistories)
+                    .ConditionalInclude(() => _request.Criteria.IncludeHistory,
+                        timeoff => timeoff.TimeoffApprovalHistories)
                     .OrderBy(timeoff => timeoff.DateFrom)
                     .ApplyPaging(_request.Paging);
 
-                timeoffs = timeoffs.AsEnumerable()
-                    .Select(timeoff => {
-                        timeoff.TimeoffApprovalHistories = timeoff.TimeoffApprovalHistories
-                            .AsQueryable()
-                            .ToOrderedHashset(history => history.ApprovedOn);
-                        return timeoff;
-                    })
-                .AsQueryable();
+                if (_request.Criteria.IncludeHistory)
+                {
+                    timeoffs = timeoffs
+                    .IncludeOrderByCollection(
+                        new OrderByCollection<Timeoff, TimeoffApprovalHistory>(
+                            SortOrder.Ascending,
+                            entity => entity.TimeoffApprovalHistories,
+                            property => property.ApprovedOn));
+                }
 
                 return timeoffs;
             });

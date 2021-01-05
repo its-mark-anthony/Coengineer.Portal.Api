@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
@@ -28,10 +29,13 @@ namespace Coengineer.Portal.Administration.Domain
         /// <param name="roleName">Role name to be obtained</param>
         public async Task<ServiceEntityResponse<RoleDto>> GetRoleByNameAsync(string roleName)
         {
-            var queryCriteria = new RoleCriteria() { Name = roleName };
-            var queryRequest = new GetRoleByCriteriaQuery(DbContext, queryCriteria);
+            var request = new DbRequest<RolesCriteria>(new RolesCriteria()
+            {
+                Name = roleName
+            });
+            var queryRequest = new GetRolesQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            if (queryResult.Failed || queryResult.Result.IsNullOrEmpty())
             {
                 var error = new ErrorBase()
                 {
@@ -40,7 +44,9 @@ namespace Coengineer.Portal.Administration.Domain
                 };
                 return ResponseEntityError<RoleDto>(error);
             }
-            return ResponseEntity(Mapper.Map<RoleDto>(queryResult.Result));
+
+            var role = queryResult.Result.FirstOrDefault();
+            return ResponseEntity(Mapper.Map<RoleDto>(role));
         }
 
         /// <summary>
@@ -53,6 +59,9 @@ namespace Coengineer.Portal.Administration.Domain
             DbRequest<RolePermissionsCriteria> request)
         {
             request.Criteria.RoleId = roleId;
+            request.Criteria.IncludeRole = true;
+            request.Criteria.IncludePermissions = true;
+
             var queryRequest = new GetRolePermissionsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)

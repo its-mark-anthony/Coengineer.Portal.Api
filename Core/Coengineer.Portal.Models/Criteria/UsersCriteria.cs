@@ -14,6 +14,8 @@
 
         public bool IncludeProjects { get; set; }
 
+        public bool IncludePermissions { get; set; }
+
         public bool AvailableForApprover { get; set; }
     }
 }

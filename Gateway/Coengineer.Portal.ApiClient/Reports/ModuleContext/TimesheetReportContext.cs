@@ -52,7 +52,7 @@ namespace Coengineer.Portal.ApiClient
             var userPayload = ReportConverter.ConvertToUserReport(timesheetPayload);
             var userRequest = ReportConverter.CreateReportDbRequest(userPayload);
             var userReponse = new ServiceCollectionResponse<UserDto>();
-            if (!string.IsNullOrWhiteSpace(userRequest.FilterQuery))
+            if (!string.IsNullOrWhiteSpace(userRequest.QueryCriteria))
             {
                 userReponse = await _apiUsersService.GetEntitiesAsync(userRequest, ApiRequester.Admin);
                 if (userReponse.IsSuccessful && userReponse.Data.Any())
@@ -61,7 +61,7 @@ namespace Coengineer.Portal.ApiClient
                     return new GenerateReportResponseDto();
             }
 
-            var projectRequest = new DbRequest();
+            var projectRequest = new DbRequest<ProjectsCriteria>();
             var projectResponse = new ServiceCollectionResponse<ProjectDto>();
             if (!timesheetPayload.ProjectNames.IsNullOrEmpty())
             {
@@ -69,7 +69,7 @@ namespace Coengineer.Portal.ApiClient
                     .AddOperator(ExpressionConstants.OrOperator);
                 foreach (var projectId in timesheetPayload.ProjectNames)
                     builder.SetProperty(nameof(ProjectDto.Id), projectId);
-                projectRequest = new DbRequest(builder.BuildExpressionQuery());
+                projectRequest = new DbRequest<ProjectsCriteria>(builder.BuildExpressionQuery());
                 projectResponse = await _apiProjectService.GetEntitiesAsync(
                     projectRequest,
                     ApiRequester.Admin);
@@ -83,18 +83,16 @@ namespace Coengineer.Portal.ApiClient
 
             // Get Timesheets via Request Query
             var timesheetRequest = ReportConverter.CreateReportDbRequest(timesheetPayload);
-            var criteria = new TimesheetCriteria()
-            {
-                Request = timesheetRequest,
-                TaskId = timesheetPayload.TaskIds
-            };
-            var timesheetResponse = await _apiTimesheetService.GetTimesheetReportsAsync(criteria);
+            var request = new DbRequest<TimesheetsCriteria>(timesheetRequest.QueryCriteria);
+            request.Criteria.TaskIds = timesheetPayload.TaskIds;
+
+            var timesheetResponse = await _apiTimesheetService.GetTimesheetReportsAsync(request);
             if (!timesheetResponse.IsSuccessful)
                 throw new Exception(Resource.GetString(CoreResource.RetrieveAllErrorModule, "timesheets"));
 
             //  Retrieve Data
             var timesheetReports = timesheetResponse.Data.AsQueryable();
-            if (string.IsNullOrWhiteSpace(userRequest.FilterQuery))
+            if (string.IsNullOrWhiteSpace(userRequest.QueryCriteria))
             {
                 // Get Users via Timesheet User Ids
                 var usersBuilder = new ExpressionQueryBuilder()
@@ -102,18 +100,18 @@ namespace Coengineer.Portal.ApiClient
                 foreach (var timesheet in timesheetResponse.Data)
                     usersBuilder.SetProperty(nameof(UserDto.Id), timesheet.UserId);
                 userReponse = await _apiUsersService.GetEntitiesAsync(
-                    new DbRequest(usersBuilder.BuildExpressionQuery()),
+                    new DbRequest<UsersCriteria>(usersBuilder.BuildExpressionQuery()),
                     ApiRequester.Admin);
             }
-            if (string.IsNullOrWhiteSpace(projectRequest.FilterQuery))
+            if (string.IsNullOrWhiteSpace(projectRequest.QueryCriteria))
             {
-                var projectCriteria = new ProjectCriteria()
+                projectRequest = new DbRequest<ProjectsCriteria>(new ProjectsCriteria()
                 {
                     TaskIds = timesheetReports
                         .Select(report => report.TaskId.Value)
                         .Distinct()
-                };
-                projectResponse = await _apiProjectService.SearchProject(projectCriteria);
+                });
+                projectResponse = await _apiProjectService.SearchProject(projectRequest);
                 if (!projectResponse.IsSuccessful)
                     return new GenerateReportResponseDto();
             }

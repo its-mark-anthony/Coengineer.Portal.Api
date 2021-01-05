@@ -2,5 +2,6 @@
 {
     public class RolesCriteria : EntityBaseCriteria
     {
+        public string Name { get; set; }
     }
 }

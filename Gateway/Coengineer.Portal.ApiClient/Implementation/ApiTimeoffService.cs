@@ -22,6 +22,7 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiUserService _apiUserService;
         private readonly IApiModuleService _apiModuleService;
         private readonly IApiApproverService _apiApproverService;
+        private readonly IApiApprovalPathService _apiApprovalPathService;
 
         public ApiTimeoffService(
             HttpClient httpClient,
@@ -29,6 +30,7 @@ namespace Coengineer.Portal.ApiClient
             IApiClientConfig apiConfig,
             IApiModuleService apiModuleService,
             IApiApproverService apiApproverService,
+            IApiApprovalPathService apiApprovalPathService,
             IApiUserService apiUserService,
             ILogger<ApiTimeoffService> logger) :
           base(httpClient, httpClientOptions, logger, apiConfig.TimeoffUrl, ApiConstants.ApiRouteTimeOffs)
@@ -37,6 +39,7 @@ namespace Coengineer.Portal.ApiClient
             _apiUserService = apiUserService;
             _apiModuleService = apiModuleService;
             _apiApproverService = apiApproverService;
+            _apiApprovalPathService = apiApprovalPathService;
         }
 
         /// <summary>
@@ -103,7 +106,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
-                var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
+                var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
                 if (approvalPathSummaryResponse.Data.IsNullOrEmpty())
@@ -160,7 +163,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
-                var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
+                var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
                 if (approvalPathSummaryResponse.Data.IsNullOrEmpty())
@@ -339,7 +342,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var userId = UserContext.GetInstance().UserId;
-                var approver = await _apiApproverService.GetApproverAsync(userId);
+                var approver = await _apiApproverService.GetApproverByUserAsync(userId);
                 if (!approver.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.DatabaseIssue));
                 else if (approver.Data == null)
@@ -349,7 +352,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
-                var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
+                var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
 

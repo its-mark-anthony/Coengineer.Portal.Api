@@ -34,8 +34,11 @@ namespace Coengineer.Portal.Timeoff.Service
 
         public override async Task<ServiceEntityResponse<TimeoffDetailsDto>> GetEntityAsync(Guid id)
         {
-            var criteria = new TimeoffCriteria() { Id = id };
-            var queryRequest = new GetTimeoffQuery(DbContext, criteria);
+            var request = new DbRequest<TimeoffsCriteria>()
+            {
+                Criteria = new TimeoffsCriteria() { Id = id }
+            };
+            var queryRequest = new GetTimeoffQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
 
             if (queryResult.Failed)
@@ -54,6 +57,8 @@ namespace Coengineer.Portal.Timeoff.Service
         public override async Task<ServiceCollectionResponse<TimeoffDto>> GetEntitiesAsync(
             DbRequest<TimeoffsCriteria> request)
         {
+            request.Criteria.IncludeHistory = true;
+
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
 
@@ -121,8 +126,11 @@ namespace Coengineer.Portal.Timeoff.Service
                     Resource.GetString(CoreResource.UnprocessableEntityError));
             }
 
-            var criteria = new TimeoffCriteria() { Id = id };
-            var queryRequest = new GetTimeoffQuery(DbContext, criteria);
+            var request = new DbRequest<TimeoffsCriteria>()
+            {
+                Criteria = new TimeoffsCriteria() { Id = id }
+            };
+            var queryRequest = new GetTimeoffQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -174,8 +182,11 @@ namespace Coengineer.Portal.Timeoff.Service
 
         public async Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id)
         {
-            var criteria = new TimeoffCriteria() { Id = id };
-            var queryRequest = new GetTimeoffQuery(DbContext, criteria);
+            var request = new DbRequest<TimeoffsCriteria>()
+            {
+                Criteria = new TimeoffsCriteria() { Id = id }
+            };
+            var queryRequest = new GetTimeoffQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -227,8 +238,11 @@ namespace Coengineer.Portal.Timeoff.Service
 
         public override async Task<ServiceEntityResponse<TimeoffDetailsDto>> DeleteEntityAsync(Guid id)
         {
-            var criteria = new TimeoffCriteria() { Id = id };
-            var queryRequest = new GetTimeoffQuery(DbContext, criteria);
+            var request = new DbRequest<TimeoffsCriteria>()
+            {
+                Criteria = new TimeoffsCriteria() { Id = id }
+            };
+            var queryRequest = new GetTimeoffQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -429,6 +443,8 @@ namespace Coengineer.Portal.Timeoff.Service
         public async Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(
             DbRequest<TimeoffsCriteria> request)
         {
+            request.Criteria.IncludeHistory = true;
+
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
 
@@ -455,13 +471,17 @@ namespace Coengineer.Portal.Timeoff.Service
 
         private async Task<bool> CheckTimeoffDateOverlap(Guid id, Instant dateFrom, Instant dateTo)
         {
-            var criteria = new TimeoffCriteria() {
-                NotId = id,
-                UserId = UserContext.GetInstance().UserId,
-                MinimumDate = dateFrom,
-                MaximumDate = dateTo
+            var request = new DbRequest<TimeoffsCriteria>()
+            {
+                Criteria = new TimeoffsCriteria()
+                {
+                    NotId = id,
+                    UserId = UserContext.GetInstance().UserId,
+                    MinimumDate = dateFrom,
+                    MaximumDate = dateTo
+                }
             };
-            var queryRequest = new GetTimeoffQuery(DbContext, criteria);
+            var queryRequest = new GetTimeoffQuery(DbContext, request);
             var queryResponse = await queryRequest.ExecuteQueryAsync();
             if (queryResponse.Failed)
                 throw new Exception(CoreResource.DatabaseIssue);

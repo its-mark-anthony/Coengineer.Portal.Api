@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     approvalPath => approvalPath.Id.Equals(_criteria.Id))
 
-                .ConditionalInclude(() => _criteria.IncludeApprovalPathItems && !_criteria.IncludeUser,
+                .ConditionalInclude(() => _criteria.IncludeApprovalPathItems && !_criteria.IncludeApprovalPathItems,
                     approvalPath => approvalPath.ApprovalPathItems)
                 .ConditionalInclude(() => _criteria.IncludeApprovalPathItems && _criteria.IncludeUser,
                     approvalPath => approvalPath.ApprovalPathItems, item => item.Approver, item => item.User);

@@ -22,31 +22,37 @@ namespace Coengineer.Portal.Project.DataLayer
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
             var query = _context.Projects
+                .ConditionalInclude(() => _request.Criteria.IncludeTasks,
+                    project => project.Tasks)
+                
                 .ConditionalWhere(() => _request.Criteria.Id.HasValue,
-                    entity => entity.Id.Equals(_request.Criteria.Id))
+                    project => project.Id.Equals(_request.Criteria.Id.Value))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_request.Criteria.Name),
-                    entity => entity.Name.Contains(_request.Criteria.Name));
+                    project => project.Name.Equals(_request.Criteria.Name))
 
-            TotalCount = query.Count();
-            query = query
-                .ApplyPaging(_request.Paging)
-                .IncludeOrderByCollection(
-                    new OrderByCollection<Project>(
-                        SortOrder.Ascending,
-                        entity => entity.DisplayOrder))
                 .AsNoTracking();
 
-            // Load all the tasks tree
-            if (_request.Criteria.IncludeTasks)
+            if (_request.Criteria.SortProjects)
             {
-                query = query.AsEnumerable().Select(project =>
-                {
-                    project.Tasks = LoadTasks(project.Tasks);
-                    return project;
-                }).AsQueryable();
+                query = query
+                    .OrderBy(project => project.DisplayOrder)
+                    .ToHashSet()
+                    .AsQueryable();
             }
 
-            return await System.Threading.Tasks.Task.Run(() => query);
+            if (_request.Criteria.IncludeTasks && _request.Criteria.SortTasks)
+            {
+                query = query
+                    .AsEnumerable()
+                    .Select(project =>
+                    {
+                        project.Tasks = LoadTasks(project.Tasks);
+                        return project;
+                    })
+                    .AsQueryable();
+            }
+
+            return await System.Threading.Tasks.Task.Run(() => { return query; });
         }
 
         // TODO: Remove this once LoadTreeEntity() is completed
@@ -54,8 +60,11 @@ namespace Coengineer.Portal.Project.DataLayer
         {
             var treeTasks = tasks
                 .AsQueryable()
-                .ToOrderedHashset(task => task.DisplayOrder)
-                .AsQueryable();
+                .IncludeOrderByCollection(
+                    new OrderByCollection<Task>(
+                        SortOrder.Ascending,
+                        property => property.DisplayOrder))
+                .ToHashSet();
 
             foreach (var treeTask in treeTasks)
             {

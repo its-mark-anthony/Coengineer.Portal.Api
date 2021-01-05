@@ -7,6 +7,7 @@ using System;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Core.Properties;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -27,6 +28,9 @@ namespace Coengineer.Portal.Administration.Domain
         public override async Task<ServiceCollectionResponse<ProjectManagerDto>> GetEntitiesAsync(
             DbRequest<ProjectManagersCriteria> request)
         {
+            request.Criteria.IncludeUser = true;
+            request.Criteria.IncludeUserProjectManagers = true;
+
             var queryRequest = new GetProjectManagersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
@@ -45,10 +49,12 @@ namespace Coengineer.Portal.Administration.Domain
 
         public override async Task<ServiceEntityResponse<ProjectManagerDetailsDto>> GetEntityAsync(Guid id)
         {
-            var criteria = new ProjectManagerCriteria() { Id = id };
-            var queryRequest = new GetProjectManagerQuery(DbContext, criteria);
+            var request = new DbRequest<ProjectManagersCriteria>(new ProjectManagersCriteria() {
+                Id = id
+            });
+            var queryRequest = new GetProjectManagersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            if (queryResult.Failed || queryResult.Result.IsNullOrEmpty())
             {
                 var error = new ErrorBase()
                 {
@@ -58,7 +64,8 @@ namespace Coengineer.Portal.Administration.Domain
                 return ResponseEntityError<ProjectManagerDetailsDto>(error);
             }
 
-            var mappedEntity = Mapper.Map<ProjectManager, ProjectManagerDetailsDto>(queryResult.Result);
+            var projectManager = queryResult.Result.FirstOrDefault();
+            var mappedEntity = Mapper.Map<ProjectManager, ProjectManagerDetailsDto>(projectManager);
             return ResponseEntity(mappedEntity);
         }
     }

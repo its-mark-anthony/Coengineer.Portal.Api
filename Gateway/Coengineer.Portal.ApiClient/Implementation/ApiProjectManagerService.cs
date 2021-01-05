@@ -5,11 +5,12 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiProjectManagerService : ApiClientFactoryBase<ProjectManagerDto,
-        ProjectManagerDetailsDto,
-        ProjectManagerCreateDto,
-        ProjectManagerUpdateDto,
-        ProjectManagersCriteria>, IApiProjectManagerService
+    public class ApiProjectManagerService
+        : ApiClientFactoryBase<ProjectManagerDto,
+            ProjectManagerDetailsDto,
+            ProjectManagerCreateDto,
+            ProjectManagerUpdateDto,
+            ProjectManagersCriteria>, IApiProjectManagerService
     {
         public ApiProjectManagerService(
             HttpClient httpClient,

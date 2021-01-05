@@ -60,42 +60,43 @@ namespace Coengineer.Portal.Core
         {
             if (Equals(orderByCollection, null)) { return query; }
 
-            IOrderedQueryable<TProperty> orderedQuery = null;
             var sortOrder = orderByCollection.SortOrder;
-            var childQuery = query.SelectMany(orderByCollection.ChildProperty);
-
-            foreach (var includeProp in orderByCollection)
-            {
-                if (includeProp == orderByCollection.First())
-                {
-                    orderedQuery = sortOrder == SortOrder.Ascending ?
-                        childQuery.OrderBy(includeProp) :
-                        childQuery.OrderByDescending(includeProp);
-                }
-                else
-                {
-                    orderedQuery = sortOrder == SortOrder.Ascending ?
-                        orderedQuery.ThenBy(includeProp) :
-                        orderedQuery.ThenByDescending(includeProp);
-                }
-            }
-
-            // Need to update the list of the child entities
-            var orderedList = orderedQuery.ToList();
             query = query.AsEnumerable().Select(entity =>
             {
                 var expressionBody = orderByCollection.ChildProperty.Body as MemberExpression;
                 var propertyName = expressionBody.Member?.Name;
-
                 var targetProperty = entity.GetType().GetProperty(propertyName);
+
                 if (!Equals(targetProperty, null))
                 {
-                    targetProperty.SetValue(entity, orderedList);
+                    IOrderedQueryable<TProperty> orderedQuery = null;
+                    var childList = targetProperty.GetValue(entity) as IEnumerable<TProperty>;
+                    if (childList.IsNullOrEmpty())
+                        childList = targetProperty.GetValue(entity) as ICollection<TProperty>;
+
+                    var childQuery = childList.AsQueryable();
+                    foreach (var includeProp in orderByCollection)
+                    {
+                        if (includeProp == orderByCollection.First())
+                        {
+                            orderedQuery = sortOrder == SortOrder.Ascending ?
+                                childQuery.OrderBy(includeProp) :
+                                childQuery.OrderByDescending(includeProp);
+                        }
+                        else
+                        {
+                            orderedQuery = sortOrder == SortOrder.Ascending ?
+                                orderedQuery.ThenBy(includeProp) :
+                                orderedQuery.ThenByDescending(includeProp);
+                        }
+                    }
+                    targetProperty.SetValue(entity, orderedQuery.ToList());
                 }
+
                 return entity;
             }).AsQueryable();
 
-            return query.AsQueryable();
+            return query;
         }
 
         /// <summary>
@@ -265,6 +266,58 @@ namespace Coengineer.Portal.Core
             return query.Include(includeClause)
                 .ThenInclude(firstThenClause)
                 .ThenInclude(secondThenClause);
+        }
+
+        /// <summary>
+        /// Adds the provided enumerable include clause when the predicate condition is true
+        /// together with its thenInclude clauses
+        /// </summary>
+        /// <param name="query">Query where to append the where clause</param>
+        /// <param name="predicateCondition">Predicate condition to be checked</param>
+        /// <param name="includeClause">Enumerable Include Clause to be appended</param>
+        /// <param name="firstThenClause">First then include clause to be added</param>
+        /// <param name="secondThenClause">Second then include clause to be added</param>
+        public static IQueryable<TEntity> ConditionalInclude<TEntity, TPreviousProperty, TProperty, TNextProperty>(
+            this IQueryable<TEntity> query,
+            Func<bool> predicateCondition,
+            Expression<Func<TEntity, IEnumerable<TPreviousProperty>>> includeClause,
+            Expression<Func<TPreviousProperty, IEnumerable<TProperty>>> firstThenClause,
+            Expression<Func<TProperty, TNextProperty>> secondThenClause)
+            where TEntity : class
+        {
+            if (!predicateCondition()) { return query; }
+            return query.Include(includeClause)
+                .ThenInclude(firstThenClause)
+                .ThenInclude(secondThenClause);
+        }
+
+        /// <summary>
+        /// Adds the provided enumerable include clause when the predicate condition is true
+        /// together with its thenInclude clauses
+        /// </summary>
+        /// <param name="query">Query where to append the where clause</param>
+        /// <param name="predicateCondition">Predicate condition to be checked</param>
+        /// <param name="includeClause">Enumerable Include Clause to be appended</param>
+        /// <param name="firstThenClause">First then include clause to be added</param>
+        /// <param name="secondThenClause">Second then include clause to be added</param>
+        public static IQueryable<TEntity> ConditionalInclude<TEntity,
+                TIncludeProperty,
+                TFirstThenIncludeProperty,
+                TSecondThenIncludeProperty,
+                TThirdThenIncludeProperty>(
+            this IQueryable<TEntity> query,
+            Func<bool> predicateCondition,
+            Expression<Func<TEntity, IEnumerable<TIncludeProperty>>> includeClause,
+            Expression<Func<TIncludeProperty, TFirstThenIncludeProperty>> firstThenClause,
+            Expression<Func<TFirstThenIncludeProperty, IEnumerable<TSecondThenIncludeProperty>>> secondThenClause,
+            Expression<Func<TSecondThenIncludeProperty, TThirdThenIncludeProperty>> thirdThenClause)
+            where TEntity : class
+        {
+            if (!predicateCondition()) { return query; }
+            return query.Include(includeClause)
+                .ThenInclude(firstThenClause)
+                .ThenInclude(secondThenClause)
+                .ThenInclude(thirdThenClause);
         }
     }
 }

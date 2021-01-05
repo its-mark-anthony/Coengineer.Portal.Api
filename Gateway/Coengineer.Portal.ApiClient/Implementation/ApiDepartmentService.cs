@@ -5,11 +5,13 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiDepartmentService : ApiClientFactoryBase<DepartmentDto,
-        DepartmentDto,
-        DepartmentCreateDto,
-        DepartmentUpdateDto,
-        DepartmentsCriteria>, IApiDepartmentService
+    public class ApiDepartmentService
+        : ApiClientFactoryBase<DepartmentDto,
+            DepartmentDto,
+            DepartmentCreateDto,
+            DepartmentUpdateDto,
+            DepartmentsCriteria>,
+        IApiDepartmentService
     {
         private readonly ILogger<ApiDepartmentService> _logger;
 

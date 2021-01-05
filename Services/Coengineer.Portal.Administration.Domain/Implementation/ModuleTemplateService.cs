@@ -26,6 +26,11 @@ namespace Coengineer.Portal.Administration
         public override async Task<ServiceCollectionResponse<ModuleTemplateDto>> GetEntitiesAsync(
             DbRequest<ModuleTemplatesCriteria> request)
         {
+            request.Criteria.IncludeModule = true;
+            request.Criteria.IncludeColumns = true;
+            request.Criteria.SortTemplates = true;
+            request.Criteria.SortColumns = true;
+
             var query = new GetModuleTemplatesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
