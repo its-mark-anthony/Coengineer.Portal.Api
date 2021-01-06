@@ -53,6 +53,7 @@ namespace Coengineer.Portal.Project.DataLayer
                     new OrderByCollection<Task>(
                         SortOrder.Ascending,
                         property => property.DisplayOrder))
+                .AsNoTracking()
                 .ToHashSet();
 
             foreach (var treeTask in treeTasks)

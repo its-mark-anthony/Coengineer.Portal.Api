@@ -29,7 +29,17 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     .ConditionalWhere(() => _request.Criteria.Id.HasValue,
                         timesheet => timesheet.Id == _request.Criteria.Id)
                     .ConditionalWhere(() => _request.Criteria.UserId.HasValue,
-                        timesheet => timesheet.UserId == _request.Criteria.UserId);
+                        timesheet => timesheet.UserId == _request.Criteria.UserId)
+                    .ConditionalInclude(() => !_request.Criteria.Statuses.IsNullOrEmpty(),
+                        timesheet => _request.Criteria.Statuses.Contains(timesheet.Status))
+                    .ConditionalInclude(() => !_request.Criteria.UserIds.IsNullOrEmpty(),
+                        timesheet => _request.Criteria.UserIds.Contains(timesheet.UserId))
+                    .ConditionalInclude(() => _request.Criteria.DateFrom.HasValue && _request.Criteria.DateTo.HasValue,
+                        timesheet => ((timesheet.DateFrom >= _request.Criteria.DateFrom.Value
+                            && timesheet.DateFrom <= _request.Criteria.DateTo.Value)
+                                || (timesheet.DateTo >= _request.Criteria.DateFrom.Value
+                                    && timesheet.DateTo <= _request.Criteria.DateTo.Value)));
+
                 TotalCount = timesheets.Count();
 
                 timesheets = timesheets

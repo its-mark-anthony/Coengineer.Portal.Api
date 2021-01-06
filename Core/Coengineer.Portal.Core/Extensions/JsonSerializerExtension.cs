@@ -23,6 +23,9 @@ namespace Coengineer.Portal.Core
         /// <param name="entity">Entity to be deserialized</param>
         public static TEntity DeserializeEntity<TEntity>(this string jsonString)
         {
+            if (string.IsNullOrWhiteSpace(jsonString))
+                return Activator.CreateInstance<TEntity>();
+
             var options = SerializerUtility.GetJsonSerializerOptions();
             return JsonSerializer.Deserialize<TEntity>(jsonString, options);
         }

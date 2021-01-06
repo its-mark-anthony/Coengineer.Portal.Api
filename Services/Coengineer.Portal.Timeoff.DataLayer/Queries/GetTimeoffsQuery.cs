@@ -26,7 +26,24 @@ namespace Coengineer.Portal.Timeoff.DataLayer
             {
                 var timeoffs = _context.Timeoffs
                     .AsNoTracking()
-                    .ApplyFiltering(_request.QueryCriteria);
+                    .ConditionalWhere(() => _request.Criteria.Id.HasValue,
+                        timeoff => timeoff.Id.Equals(_request.Criteria.Id.Value))
+                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_request.Criteria.Comment),
+                        timeoff => timeoff.Comment.Contains(_request.Criteria.Comment))
+                    .ConditionalInclude(() => _request.Criteria.DateFrom.HasValue && _request.Criteria.DateTo.HasValue,
+                        timeoff => ((timeoff.DateFrom >= _request.Criteria.DateFrom.Value
+                            && timeoff.DateFrom <= _request.Criteria.DateTo.Value)
+                                || (timeoff.DateTo >= _request.Criteria.DateFrom.Value
+                                    && timeoff.DateTo <= _request.Criteria.DateTo.Value)))
+                    .ConditionalWhere(() => !_request.Criteria.Types.IsNullOrEmpty(),
+                        timeoff => _request.Criteria.Types.Contains(timeoff.Type))
+                    .ConditionalWhere(() => !_request.Criteria.Ranges.IsNullOrEmpty(),
+                        timeoff => _request.Criteria.Ranges.Contains(timeoff.Range))
+                    .ConditionalWhere(() => !_request.Criteria.UserIds.IsNullOrEmpty(),
+                        timeoff => _request.Criteria.UserIds.Contains(timeoff.UserId))
+                    .ConditionalWhere(() => !_request.Criteria.Statuses.IsNullOrEmpty(),
+                        timeoff => _request.Criteria.Statuses.Contains(timeoff.Status))
+                    ;
 
                 TotalCount = timeoffs.Count();
 

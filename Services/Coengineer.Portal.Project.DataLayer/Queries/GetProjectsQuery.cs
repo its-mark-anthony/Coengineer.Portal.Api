@@ -21,38 +21,43 @@ namespace Coengineer.Portal.Project.DataLayer
 
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
-            var query = _context.Projects
-                .ConditionalInclude(() => _request.Criteria.IncludeTasks,
-                    project => project.Tasks)
-                
-                .ConditionalWhere(() => _request.Criteria.Id.HasValue,
-                    project => project.Id.Equals(_request.Criteria.Id.Value))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_request.Criteria.Name),
-                    project => project.Name.Equals(_request.Criteria.Name))
-
-                .AsNoTracking();
-
-            if (_request.Criteria.SortProjects)
+            return await System.Threading.Tasks.Task.Run(() =>
             {
-                query = query
-                    .OrderBy(project => project.DisplayOrder)
-                    .ToHashSet()
-                    .AsQueryable();
-            }
+                var query = _context.Projects
+                    .ConditionalInclude(() => _request.Criteria.IncludeTasks,
+                        project => project.Tasks)
 
-            if (_request.Criteria.IncludeTasks && _request.Criteria.SortTasks)
-            {
-                query = query
-                    .AsEnumerable()
-                    .Select(project =>
-                    {
-                        project.Tasks = LoadTasks(project.Tasks);
-                        return project;
-                    })
-                    .AsQueryable();
-            }
+                    .ConditionalWhere(() => _request.Criteria.Id.HasValue,
+                        project => project.Id.Equals(_request.Criteria.Id.Value))
+                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_request.Criteria.Name),
+                        project => project.Name.Equals(_request.Criteria.Name))
+                    .ApplyPaging(_request.Paging)
+                    .AsNoTracking();
 
-            return await System.Threading.Tasks.Task.Run(() => { return query; });
+                if (_request.Criteria.SortProjects)
+                {
+                    query = query
+                        .IncludeOrderByCollection(
+                            new OrderByCollection<Project>(
+                                SortOrder.Ascending,
+                                entity => entity.DisplayOrder))
+                        .AsNoTracking();
+                }
+
+                if (_request.Criteria.IncludeTasks && _request.Criteria.SortTasks)
+                {
+                    query = query
+                        .ToHashSet()
+                        .Select(project =>
+                        {
+                            project.Tasks = LoadTasks(project.Tasks);
+                            return project;
+                        })
+                        .AsQueryable();
+                }
+
+                return query;
+            });
         }
 
         // TODO: Remove this once LoadTreeEntity() is completed
@@ -64,6 +69,7 @@ namespace Coengineer.Portal.Project.DataLayer
                     new OrderByCollection<Task>(
                         SortOrder.Ascending,
                         property => property.DisplayOrder))
+                .AsNoTracking()
                 .ToHashSet();
 
             foreach (var treeTask in treeTasks)
@@ -71,6 +77,7 @@ namespace Coengineer.Portal.Project.DataLayer
                 var subTasks = _context.Tasks
                     .Where(task => task.ParentTaskId == treeTask.Id)
                     .AsNoTracking();
+
                 treeTask.Tasks = LoadTasks(subTasks);
             }
 

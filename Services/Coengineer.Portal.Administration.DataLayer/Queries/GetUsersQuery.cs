@@ -28,6 +28,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                     user => user.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Email),
                     user => user.Email.Equals(_criteria.Email))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.FirstName),
+                    user => user.FirstName.Equals(_criteria.FirstName))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.MiddleName),
+                    user => user.MiddleName.Equals(_criteria.MiddleName))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.LastName),
+                    user => user.LastName.Equals(_criteria.LastName))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.MobilePhone),
+                    user => user.MobilePhone.Equals(_criteria.MobilePhone))
+                .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
+                    user => _criteria.Ids.Contains(user.Id))
+                .ConditionalWhere(() => !_criteria.Emails.IsNullOrEmpty(),
+                    user => _criteria.Emails.Contains(user.Email))
 
                 .ConditionalInclude(() => _criteria.IncludeCompany,
                     user => user.Company)
@@ -55,7 +67,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 userQuery = userQuery.Where(user => !approverUserIdsQuery.Contains(user.Id));
             }
 
-            return await FilterEntitiesAsync(userQuery, _request);
+            TotalCount = userQuery.Count();
+            userQuery = userQuery.ApplyPaging(_request.Paging);
+
+            return await Task.Run(() => userQuery);
         }
     }
 }

@@ -29,6 +29,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                     group => group.ModuleTemplateColumns,
                     template => template.Column);
 
+            TotalCount = query.Count();
+            query = query.ApplyPaging(_request.Paging);
+
             if (_request.Criteria.SortTemplates)
             {
                 query = query
@@ -56,8 +59,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     })
                     .AsQueryable();
             }
-
-            query = await FilterEntitiesAsync(query, _request);
 
             return query;
         }
