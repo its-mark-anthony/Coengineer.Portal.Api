@@ -302,7 +302,8 @@ namespace Coengineer.Portal.Administration
                     {
                         ApprovalPathId = approvalPathItem.ApprovalPathId,
                         IncludeApprover = true,
-                        IncludeUser = true
+                        IncludeUser = true,
+                        SortByOrderNo = true
                     });
                     var query = new GetApprovalPathItemsQuery(DbContext, request);
                     var response = await query.ExecuteQueryAsync();

@@ -566,13 +566,13 @@ namespace Coengineer.Portal.ApiClient
                 else if (approver.Data == null)
                     return new ServiceEntityResponse<TimesheetStatisticsDto>(new TimesheetStatisticsDto());
 
-                var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timeoff);
+                var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timesheet);
                 if (!moduleResponse.IsSuccessful)
                 {
                     throw new Exception(Resource.GetString(
                         CoreResource.RetrieveByIdError,
                         "modules",
-                        ModuleCode.Timeoff));
+                        ModuleCode.Timesheet));
                 }
 
                 var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(

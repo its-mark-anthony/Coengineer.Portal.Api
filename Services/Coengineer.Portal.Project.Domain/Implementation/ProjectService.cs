@@ -344,7 +344,7 @@ namespace Coengineer.Portal.Project.Domain
             Guid taskId,
             ProjectTaskUpdateDto updatePayload)
         {
-            var criteria = new TasksCriteria() { Id = taskId };
+            var criteria = new TasksCriteria() { Id = taskId, IncludeTasks = true, SortTasks = true };
             var getQuery = new GetTasksQuery(DbContext, new DbRequest<TasksCriteria>(criteria));
             var getResponse = await getQuery.ExecuteQueryAsync();
             if (getResponse.Failed)
@@ -395,6 +395,9 @@ namespace Coengineer.Portal.Project.Domain
         private IEnumerable<DataLayer.Task> GetAllTasks(IEnumerable<DataLayer.Task> tasks)
         {
             var allTasks = new List<DataLayer.Task>();
+            if (tasks.IsNullOrEmpty())
+                return allTasks;
+
             foreach (var task in tasks)
             {
                 var subTasks = GetAllTasks(task.Tasks);
