@@ -11,6 +11,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     {
         private readonly TimesheetDbContext _context;
         private readonly DbRequest<TimesheetsCriteria> _request;
+        private readonly TimesheetsCriteria _criteria;
         private readonly ApprovalPathSummaryListDto _approvalSummaries;
 
         public GetTimesheetsQuery(
@@ -19,7 +20,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             ApprovalPathSummaryListDto approvalSummaries = null)
         {
             _context = context;
-            _request = request;
+            _request = request ?? new DbRequest<TimesheetsCriteria>();
+            _criteria = _request.Criteria;
             _approvalSummaries = approvalSummaries;
         }
 
@@ -28,42 +30,41 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             var timesheets = _context.Timesheets
                 .AsNoTracking()
 
-                .ConditionalInclude(() => _request.Criteria.IncludeHistory,
+                .ConditionalInclude(() => _criteria.IncludeHistory,
                     timesheet => timesheet.TimesheetApprovalHistories)
-                .ConditionalInclude(() => _request.Criteria.IncludeDaily,
+                .ConditionalInclude(() => _criteria.IncludeDaily,
                     timesheet => timesheet.TimesheetDailies)
-                .ConditionalInclude(() => _request.Criteria.IncludeEntry,
+                .ConditionalInclude(() => _criteria.IncludeEntry,
                     timesheet => timesheet.TimesheetDailies,
                     daily => daily.TimesheetEntries)
 
-                .ConditionalWhere(() => _request.Criteria.Id.HasValue,
-                    timesheet => timesheet.Id == _request.Criteria.Id)
-                .ConditionalWhere(() => _request.Criteria.UserId.HasValue,
-                    timesheet => timesheet.UserId == _request.Criteria.UserId)
-                .ConditionalWhere(() => !_request.Criteria.Statuses.IsNullOrEmpty(),
-                    timesheet => _request.Criteria.Statuses.Contains(timesheet.Status))
-                .ConditionalWhere(() => !_request.Criteria.UserIds.IsNullOrEmpty(),
-                    timesheet => _request.Criteria.UserIds.Contains(timesheet.UserId))
-                .ConditionalWhere(() => _request.Criteria.DateEntry.HasValue,
-                    timesheet => _request.Criteria.DateEntry.Value >= timesheet.DateFrom
-                        && _request.Criteria.DateEntry.Value <= timesheet.DateTo)
-                .ConditionalWhere(() => _request.Criteria.DateFrom.HasValue && _request.Criteria.DateTo.HasValue,
-                    timesheet => ((timesheet.DateFrom >= _request.Criteria.DateFrom.Value
-                        && timesheet.DateFrom <= _request.Criteria.DateTo.Value)
-                            || (timesheet.DateTo >= _request.Criteria.DateFrom.Value
-                                && timesheet.DateTo <= _request.Criteria.DateTo.Value)))
-                .ConditionalWhere(() => !_request.Criteria.TaskIds.IsNullOrEmpty(),
+                .ConditionalWhere(() => _criteria.Id.HasValue,
+                    timesheet => timesheet.Id == _criteria.Id)
+                .ConditionalWhere(() => _criteria.UserId.HasValue,
+                    timesheet => timesheet.UserId == _criteria.UserId)
+                .ConditionalWhere(() => !_criteria.Statuses.IsNullOrEmpty(),
+                    timesheet => _criteria.Statuses.Contains(timesheet.Status))
+                .ConditionalWhere(() => !_criteria.UserIds.IsNullOrEmpty(),
+                    timesheet => _criteria.UserIds.Contains(timesheet.UserId))
+                .ConditionalWhere(() => _criteria.DateFrom.HasValue,
+                    project => project.DateFrom >= _criteria.DateFrom)
+                .ConditionalWhere(() => _criteria.DateTo.HasValue,
+                    project => project.DateTo <= _criteria.DateTo)
+                .ConditionalWhere(() => _criteria.DateEntry.HasValue,
+                    timesheet => _criteria.DateEntry.Value >= timesheet.DateFrom
+                        && _criteria.DateEntry.Value <= timesheet.DateTo)
+                .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
                     timesheet => timesheet.TimesheetDailies
                     .Any(timesheetDaily => timesheetDaily.TimesheetEntries
                         .Any(timesheetEntry =>
-                            _request.Criteria.TaskIds.Contains(timesheetEntry.TaskId)
+                            _criteria.TaskIds.Contains(timesheetEntry.TaskId)
                         )
                     ))
-                .ConditionalWhere(() => _request.Criteria.ApproverId.HasValue && _request.Criteria.IncludeHistory,
+                .ConditionalWhere(() => _criteria.ApproverId.HasValue && _criteria.IncludeHistory,
                     timesheets => timesheets.TimesheetApprovalHistories
-                        .Any(history => history.ApproverId.Equals(_request.Criteria.ApproverId.Value)));
+                        .Any(history => history.ApproverId.Equals(_criteria.ApproverId.Value)));
 
-            if (_request.Criteria.SortHistory)
+            if (_criteria.SortHistory)
             {
                 timesheets = timesheets.IncludeOrderByCollection(
                     new OrderByCollection<Timesheet, TimesheetApprovalHistory>(
@@ -72,7 +73,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         property => property.ApprovedOn));
             }
 
-            if (_request.Criteria.SortDaily)
+            if (_criteria.SortDaily)
             {
                 timesheets = timesheets.IncludeOrderByCollection(
                     new OrderByCollection<Timesheet, TimesheetDaily>(
@@ -81,7 +82,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         entity => entity.DateEntry));
             }
 
-            if (_request.Criteria.SortEntry)
+            if (_criteria.SortEntry)
             {
                 timesheets = timesheets
                     .AsEnumerable()

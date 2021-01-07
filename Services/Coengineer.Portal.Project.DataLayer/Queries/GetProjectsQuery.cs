@@ -12,52 +12,59 @@ namespace Coengineer.Portal.Project.DataLayer
     {
         private readonly ProjectDbContext _context;
         private readonly DbRequest<ProjectsCriteria> _request;
+        private readonly ProjectsCriteria _criteria;
 
         public GetProjectsQuery(ProjectDbContext context, DbRequest<ProjectsCriteria> request)
         {
             _context = context;
             _request = request ?? new DbRequest<ProjectsCriteria>();
+            _criteria = _request.Criteria;
         }
 
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
-            return await System.Threading.Tasks.Task.Run(() =>
-            {
-                var query = _context.Projects
-                    .ConditionalInclude(() => _request.Criteria.IncludeTasks,
+
+            var query = _context.Projects
+                    .ConditionalInclude(() => _criteria.IncludeTasks,
                         project => project.Tasks)
 
-                    .ConditionalWhere(() => _request.Criteria.Id.HasValue,
-                        project => project.Id.Equals(_request.Criteria.Id.Value))
-                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_request.Criteria.Name),
-                        project => project.Name.Equals(_request.Criteria.Name))
-                    .ApplyPaging(_request.Paging)
-                    .AsNoTracking();
+                    .ConditionalWhere(() => _criteria.Id.HasValue,
+                        project => project.Id.Equals(_criteria.Id.Value))
+                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Name),
+                        project => project.Name.Contains(_criteria.Name))
+                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Code),
+                        project => project.Code.Contains(_criteria.Code))
+                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Description),
+                        project => project.Description.Contains(_criteria.Description))
+                    .ConditionalWhere(() => _criteria.Status.HasValue,
+                        project => project.Status.Equals(_criteria.Status))
+                    .ConditionalWhere(() => _criteria.StartDate.HasValue,
+                        project => project.StartDate >= _criteria.StartDate)
+                    .ConditionalWhere(() => _criteria.EndDate.HasValue,
+                        project => project.EndDate <= _criteria.EndDate);
 
-                if (_request.Criteria.SortProjects)
-                {
-                    query = query
-                        .IncludeOrderByCollection(
-                            new OrderByCollection<Project>(
-                                SortOrder.Ascending,
-                                entity => entity.DisplayOrder))
-                        .AsNoTracking();
-                }
+            if (_criteria.SortProjects)
+            {
+                query = query
+                    .IncludeOrderByCollection(
+                        new OrderByCollection<Project>(
+                            SortOrder.Ascending,
+                            entity => entity.DisplayOrder));
+            }
 
-                if (_request.Criteria.IncludeTasks && _request.Criteria.SortTasks)
-                {
-                    query = query
-                        .ToHashSet()
-                        .Select(project =>
-                        {
-                            project.Tasks = LoadTasks(project.Tasks);
-                            return project;
-                        })
-                        .AsQueryable();
-                }
+            if (_criteria.IncludeTasks && _criteria.SortTasks)
+            {
+                query = query
+                    .ToHashSet()
+                    .Select(project =>
+                    {
+                        project.Tasks = LoadTasks(project.Tasks);
+                        return project;
+                    })
+                    .AsQueryable();
+            }
 
-                return query;
-            });
+            return await FilterEntitiesAsync(query, _request);
         }
 
         // TODO: Remove this once LoadTreeEntity() is completed
