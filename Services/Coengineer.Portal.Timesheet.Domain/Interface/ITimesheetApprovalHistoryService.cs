@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             TimesheetApprovalHistoryDto,
             TimesheetApprovalHistoryDto,
             TimesheetApprovalHistoryCreateDto,
-            TimesheetApprovalHistoryCreateDto>
+            TimesheetApprovalHistoryCreateDto,
+            TimesheetApprovalHistoriesCriteria>
     {
     }
 }

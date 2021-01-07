@@ -47,11 +47,12 @@ namespace Coengineer.Portal.ApiClient
         {
             TimeoffReportDto timeoffPayload = ConvertToEntity<TimeoffReportDto>(payload);
             var userPayload = ReportConverter.ConvertToUserReport(timeoffPayload);
-            var userRequest = ReportConverter.CreateReportDbRequest(userPayload);
+            var userCriteria = ReportConverter.CreateReportDbRequest(userPayload);
             var userReponse = new ServiceCollectionResponse<UserDto>();
-            if (!string.IsNullOrWhiteSpace(userRequest.FilterQuery))
+            if (userCriteria != null)
             {
-                userReponse = await _apiUsersService.GetEntitiesAsync(userRequest, ApiRequester.Admin);
+                userReponse = await _apiUsersService.GetEntitiesAsync(
+                    new DbRequest<UsersCriteria>(userCriteria), ApiRequester.Admin);
                 if (userReponse.IsSuccessful && userReponse.Data.Any())
                     timeoffPayload.UserIds = userReponse.Data.Select(user => user.Id);
                 else
@@ -60,20 +61,25 @@ namespace Coengineer.Portal.ApiClient
 
             // Get Timeoffs via Request Query
             var timeoffRequest = ReportConverter.CreateReportDbRequest(timeoffPayload);
-            var timeoffResponse = await _apiTimeoffService.GetTimeoffReportsAsync(timeoffRequest == null ? new DbRequest() : timeoffRequest);
+            var timeoffResponse = await _apiTimeoffService.GetTimeoffReportsAsync(
+                new DbRequest<TimeoffsCriteria>(timeoffRequest));
             if (!timeoffResponse.IsSuccessful)
                 throw new Exception(Resource.GetString(CoreResource.RetrieveAllErrorModule, "timeoffs"));
 
             //  Retrieve Data
             var timeoffReports = timeoffResponse.Data.AsQueryable();
-            if (string.IsNullOrWhiteSpace(userRequest.FilterQuery))
+            if (userCriteria == null)
             {
-                // Get Users via Timeoff User Ids
-                var usersBuilder = new ExpressionQueryBuilder()
-                    .AddOperator(ExpressionConstants.OrOperator);
-                foreach (var timeoff in timeoffResponse.Data)
-                    usersBuilder.SetProperty(nameof(UserDto.Id), timeoff.UserId);
-                userReponse = await _apiUsersService.GetEntitiesAsync(new DbRequest(usersBuilder.BuildExpressionQuery()), ApiRequester.Admin);
+                userCriteria = new UsersCriteria()
+                {
+                    Ids = timeoffResponse.Data
+                        .Select(timeoff => timeoff.UserId.Value)
+                        .Distinct()
+                        .AsEnumerable()
+                };
+                userReponse = await _apiUsersService.GetEntitiesAsync(
+                    new DbRequest<UsersCriteria>(userCriteria),
+                    ApiRequester.Admin);
             }
 
             var users = userReponse.Data;
@@ -86,37 +92,27 @@ namespace Coengineer.Portal.ApiClient
                     _mapper.Map(user, timeoffReport);
             }
 
-            // Group data if necessary, and build the report
-            var aggregateOperators = CommonUtility.GetGroupRequiredOperators();
-            var isGroupped = report.ReportColumnGroups
-                .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
-                .SelectMany(reportColumns => reportColumns)
-                .Any(reportColumn => aggregateOperators.Contains(reportColumn.Operator));
-            if (isGroupped)
-            {
-                var groupExpression = ExpressionUtility
-                    .BuildGroupByExpression<TimeoffReportResponseDto>(
-                        report.ReportColumnGroups
-                            .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
-                            .SelectMany(reportColumns => reportColumns)
-                            .Select(reportColumn => reportColumn.Column.Field));
-                timeoffReports = timeoffReports
-                    .GroupBy(groupExpression)
-                    .Select(timeoffReport => (new ReportBuilder<TimeoffReportResponseDto>(timeoffReport)).BuildReportEntity(report));
-            }
-            else
-            {
-                timeoffReports = timeoffReports
-                    .Select(timeoffReport => (new ReportBuilder<TimeoffReportResponseDto>(new[] { timeoffReport })).BuildReportEntity(report));
-            }
-
             // Apply post filtering and paging
             timeoffReports = timeoffReports
                 .ConditionalWhere(() => timeoffPayload.DurationInHours.HasValue,
                     userTimeoff => userTimeoff.DurationInHours.Equals(timeoffPayload.DurationInHours.Value));
             var dataCount = timeoffReports.Count();
-            timeoffReports = timeoffReports
-                .ApplyPaging(paging);
+
+            var fields = new List<KeyValuePair<string, DataOperator>>();
+            var groupFields = report.ReportRowGroups.Select(rowGroup => rowGroup.ReportColumn.Column.Field);
+            fields.AddRange(groupFields
+                .Select(groupField => new KeyValuePair<string, DataOperator>(groupField, DataOperator.Group)));
+            fields.AddRange(report.ReportColumnGroups
+                .SelectMany(columnGroup => columnGroup.ReportColumns)
+                .Where(reportColumn => !groupFields.Contains(reportColumn.Column.Field))
+                .Select(reportColumn => new KeyValuePair<string, DataOperator>(
+                    reportColumn.Column.Field, reportColumn.Operator)));
+
+            timeoffReports = GroupReport(fields, timeoffReports)
+                .AsQueryable();
+
+            // timeoffReports = timeoffReports
+            //     .ApplyPaging(paging);
 
             return new GenerateReportResponseDto()
             {

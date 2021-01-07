@@ -9,7 +9,8 @@ namespace Coengineer.Portal.ApiClient
         : ApiClientFactoryBase<DepartmentDto,
             DepartmentDto,
             DepartmentCreateDto,
-            DepartmentUpdateDto>,
+            DepartmentUpdateDto,
+            DepartmentsCriteria>,
         IApiDepartmentService
     {
         private readonly ILogger<ApiDepartmentService> _logger;

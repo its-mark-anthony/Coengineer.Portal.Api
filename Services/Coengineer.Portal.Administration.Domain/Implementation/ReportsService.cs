@@ -17,7 +17,8 @@ namespace Coengineer.Portal.Administration
             ReportDto,
             ReportDetailsDto,
             ReportCreateDto,
-            ReportUpdateDto>, IReportsService
+            ReportUpdateDto,
+            ReportsCriteria>, IReportsService
     {
         private readonly IReportColumnGroupService _reportColumnGroupService;
         private readonly IReportColumnsService _reportColumnsService;
@@ -41,11 +42,24 @@ namespace Coengineer.Portal.Administration
 
         public override async Task<ServiceEntityResponse<ReportDetailsDto>> GetEntityAsync(Guid id)
         {
-            var criteria = new ReportCriteria() { Id = id };
-            var queryRequest = new GetReportQuery(DbContext, criteria);
+            var request = new DbRequest<ReportsCriteria>(new ReportsCriteria()
+            {
+                Id = id,
+                IncludeUser = true,
+                IncludeModule = true,
+                IncludeModuleTemplate = true,
+                IncludeColumns = true,
+                IncludeFilterColumns = true,
+                IncludeRowGroups = true,
+                SortColumnGroups = true,
+                SortColumnFilterGroups = true,
+                SortColumns = true,
+                SortFilterColumns = true,
+                SortRowGroups = true
+            });
+            var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
-
-            if (queryResult.Failed)
+            if (queryResult.Failed || queryResult.Result.IsNullOrEmpty())
             {
                 var error = new ErrorBase() {
                     Code = ErrorCode.DatabaseError,
@@ -54,11 +68,25 @@ namespace Coengineer.Portal.Administration
                 return ResponseEntityError<ReportDetailsDto>(error);
             }
 
-            return ResponseEntity(Mapper.Map<ReportDetailsDto>(queryResult.Result));
+            var report = queryResult.Result.FirstOrDefault();
+            return ResponseEntity(Mapper.Map<ReportDetailsDto>(report));
         }
 
-        public override async Task<ServiceCollectionResponse<ReportDto>> GetEntitiesAsync(DbRequest request)
+        public override async Task<ServiceCollectionResponse<ReportDto>> GetEntitiesAsync(
+            DbRequest<ReportsCriteria> request)
         {
+            request.Criteria.IncludeUser = true;
+            request.Criteria.IncludeModule = true;
+            request.Criteria.IncludeModuleTemplate = true;
+            request.Criteria.IncludeColumns = true;
+            request.Criteria.IncludeFilterColumns = true;
+            request.Criteria.IncludeRowGroups = true;
+            request.Criteria.SortColumnGroups = true;
+            request.Criteria.SortColumnFilterGroups = true;
+            request.Criteria.SortColumns = true;
+            request.Criteria.SortFilterColumns = true;
+            request.Criteria.SortRowGroups = true;
+
             var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
@@ -106,7 +134,14 @@ namespace Coengineer.Portal.Administration
 
         public override async Task<ServiceEntityResponse<ReportDetailsDto>> UpdateEntityAsync(Guid id, ReportUpdateDto payload)
         {
-            var queryRequest = new GetReportQuery(DbContext, new ReportCriteria() { Id = id });
+            var request = new DbRequest<ReportsCriteria>(new ReportsCriteria()
+            {
+                Id = id,
+                IncludeColumns = true,
+                IncludeFilterColumns = true,
+                IncludeRowGroups = true
+            });
+            var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -117,17 +152,18 @@ namespace Coengineer.Portal.Administration
                 return ResponseEntityError<ReportDetailsDto>(error);
             }
 
-            if (queryResult.Result == null)
+            if (queryResult.Result.IsNullOrEmpty())
                 return ResponseUnprocessableEntity<ReportDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
 
-            var forDeletionReportColumnGroupIds = queryResult.Result.ReportColumnGroups
+            var queryReport = queryResult.Result.FirstOrDefault();
+            var forDeletionReportColumnGroupIds = queryReport.ReportColumnGroups
                 .Where(reportColumnGroup => !payload.ReportColumnGroups
                     .Any(payloadReportColumnGroup => payloadReportColumnGroup.Id == reportColumnGroup.Id))
                 .Select(reportColumnGroup => reportColumnGroup.Id)
                 .ToList();
 
             var forDeletionReportColumnIds = new List<Guid>();
-            foreach (var reportColumnGroup in queryResult.Result.ReportColumnGroups)
+            foreach (var reportColumnGroup in queryReport.ReportColumnGroups)
             {
                 if (forDeletionReportColumnGroupIds.Contains(reportColumnGroup.Id))
                     continue;
@@ -143,14 +179,14 @@ namespace Coengineer.Portal.Administration
                     .Select(reportColumn => reportColumn.Id));
             }
 
-            var forDeletionReportFilterColumnGroupIds = queryResult.Result.ReportFilterColumnGroups
+            var forDeletionReportFilterColumnGroupIds = queryReport.ReportFilterColumnGroups
                 .Where(reportFilterColumnGroup => !payload.ReportFilterColumnGroups
                     .Any(payloadReportFilterColumnGroup => payloadReportFilterColumnGroup.Id == reportFilterColumnGroup.Id))
                 .Select(reportFilterColumnGroup => reportFilterColumnGroup.Id)
                 .ToList();
 
             var forDeletionReportFilterIds = new List<Guid>();
-            foreach (var reportFilterColumnGroup in queryResult.Result.ReportFilterColumnGroups)
+            foreach (var reportFilterColumnGroup in queryReport.ReportFilterColumnGroups)
             {
                 if (forDeletionReportFilterIds.Contains(reportFilterColumnGroup.Id))
                     continue;
@@ -166,18 +202,12 @@ namespace Coengineer.Portal.Administration
                     .Select(reportFilter => reportFilter.Id));
             }
 
-            queryResult.Result.Module = null;
-            queryResult.Result.ModuleTemplate = null;
-
             // TODO: Replace ToList()
-            queryResult.Result.ReportColumnGroups = queryResult.Result.ReportColumnGroups.ToList();
-            queryResult.Result.ReportFilterColumnGroups = queryResult.Result.ReportFilterColumnGroups.ToList();
-            queryResult.Result.ReportRowGroups = queryResult.Result.ReportRowGroups.ToList();
-
-            var report = Mapper.Map(payload, queryResult.Result);
+            queryReport.ReportColumnGroups = queryReport.ReportColumnGroups.ToList();
+            queryReport.ReportFilterColumnGroups = queryReport.ReportFilterColumnGroups.ToList();
+            queryReport.ReportRowGroups = queryReport.ReportRowGroups.ToList();
+            var report = Mapper.Map(payload, queryReport);
             var updateRequest = new UpdateEntitiesCommand<Report>(DbContext, report);
-            report.ReportRowGroups = null;
-
             var updateResult = await updateRequest.ExecuteAsync();
             if (updateResult.Failed)
             {
@@ -208,12 +238,17 @@ namespace Coengineer.Portal.Administration
 
         private async Task<IEnumerable<ReportRowGroup>> SaveReportRowGroup(Guid reportId, IEnumerable<ReportRowGroupSaveDto> rowGroupPayloads)
         {
-            var criteria = new ReportCriteria() { Id = reportId };
-            var queryRequest = new GetReportQuery(DbContext, criteria);
+            var request = new DbRequest<ReportsCriteria>(new ReportsCriteria() {
+                Id = reportId,
+                IncludeColumns = true,
+                IncludeFilterColumns = true,
+                IncludeRowGroups = true
+            });
+            var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
                 return null;
-            var report = queryResult.Result;
+            var report = queryResult.Result.FirstOrDefault();
 
             var displayOrder = 0;
             var allReportColumns = report.ReportColumnGroups

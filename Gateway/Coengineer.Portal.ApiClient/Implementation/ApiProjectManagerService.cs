@@ -9,7 +9,8 @@ namespace Coengineer.Portal.ApiClient
         : ApiClientFactoryBase<ProjectManagerDto,
             ProjectManagerDetailsDto,
             ProjectManagerCreateDto,
-            ProjectManagerUpdateDto>, IApiProjectManagerService
+            ProjectManagerUpdateDto,
+            ProjectManagersCriteria>, IApiProjectManagerService
     {
         public ApiProjectManagerService(
             HttpClient httpClient,

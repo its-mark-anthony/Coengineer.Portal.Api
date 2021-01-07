@@ -35,7 +35,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
             var timesheets = await _timesheetService.GetEntitiesAsync(dbRequest);
             return Ok(timesheets);
         }
@@ -95,7 +95,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(query, page, pageSize);
+            var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
             var response = await _timesheetService.GetApprovalQueueSummaryAsync(request, payload);
             return Ok(response);
         }
@@ -108,26 +108,36 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(query, page, pageSize);
+            var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
             var response = await _timesheetService.GetApprovalQueueAsync(request, payload);
             return Ok(response);
         }
 
         [HttpPost]
         [Route("approval-statistics")]
-        public async Task<IActionResult> GetApprovalStatisticsAsync(Guid approverId, string query, [FromBody] ApprovalPathSummaryListDto pathSummaryList)
+        public async Task<IActionResult> GetApprovalStatisticsAsync(
+            Guid approverId, 
+            [FromBody] ApprovalPathSummaryListDto pathSummaryList)
         {
-            var request = new DbRequest(query, 1, int.MaxValue);
-            var response = await _timesheetService.GetApprovalStatisticsAsync(approverId, request, pathSummaryList);
+            var response = await _timesheetService.GetApprovalStatisticsAsync(approverId, pathSummaryList);
             return Ok(response);
         }
 
         [HttpPost]
         [Route("searchReports")]
         public async Task<IActionResult> SearchTimesheetReportsAsync(
-            [FromBody] TimesheetCriteria criteria)
+            [FromBody] TimesheetsCriteria criteria)
         {
-            var response = await _timesheetService.GetTimesheetReportsAsync(criteria);
+            var dbRequest = new DbRequest<TimesheetsCriteria>(criteria);
+            var response = await _timesheetService.GetTimesheetReportsAsync(dbRequest);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("{id}/users/{userId}")]
+        public async Task<IActionResult> GetUserTimesheetAsync(Guid id, Guid userId)
+        {
+            var response = await _timesheetService.GetUserTimesheetAsync(id, userId);
             return Ok(response);
         }
     }

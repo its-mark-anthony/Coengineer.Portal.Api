@@ -5,6 +5,7 @@ using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
@@ -26,7 +27,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<ProjectManagersCriteria>(query, page, pageSize);
             var managers = await _projectManagerService.GetEntitiesAsync(dbRequest);
             return Ok(managers);
         }

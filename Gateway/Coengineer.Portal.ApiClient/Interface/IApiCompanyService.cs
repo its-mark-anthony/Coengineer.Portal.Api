@@ -7,7 +7,8 @@ namespace Coengineer.Portal.ApiClient
             CompanyDto,
             CompanyDto,
             CompanyCreateDto, 
-            CompanyUpdateDto>
+            CompanyUpdateDto,
+            CompaniesCriteria>
     {
     }
 }

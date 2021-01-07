@@ -9,7 +9,8 @@ namespace Coengineer.Portal.ApiClient
         : ApiClientFactoryBase<PositionDto,
             PositionDto,
             PositionCreateDto,
-            PositionUpdateDto>,
+            PositionUpdateDto,
+            PositionsCriteria>,
         IApiPositionService
     {
         private readonly ILogger<ApiPositionService> _logger;

@@ -11,8 +11,8 @@ namespace Coengineer.Portal.Administration
             CompanyDto,
             CompanyDto,
             CompanyCreateDto,
-            CompanyUpdateDto>,
-        ICompanyService
+            CompanyUpdateDto,
+            CompaniesCriteria>, ICompanyService
     {
         public CompanyService(
             AdministrationDbContext context,

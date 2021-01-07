@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
@@ -14,7 +15,8 @@ namespace Coengineer.Portal.Administration
             ModuleDto,
             ModuleDto,
             ModuleCreateDto,
-            ModuleUpdateDto>, IModuleService
+            ModuleUpdateDto,
+            ModulesCriteria>, IModuleService
     {
         public ModuleService(
             AdministrationDbContext context,
@@ -23,9 +25,9 @@ namespace Coengineer.Portal.Administration
 
         public async Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(ModuleCode code)
         {
-            var queryRequest = new GetModuleByCodeQuery(DbContext, code);
+            var criteria = new ModulesCriteria() { Code = code };
+            var queryRequest = new GetModulesQuery(DbContext, criteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();
-
             if (queryResult.Failed)
             {
                 var error = new ErrorBase() {
@@ -35,7 +37,8 @@ namespace Coengineer.Portal.Administration
                 return ResponseEntityError<ModuleDto>(error);
             }
 
-            return ResponseEntity(Mapper.Map<ModuleDto>(queryResult.Result));
+            var module = queryResult.Result.FirstOrDefault();
+            return ResponseEntity(Mapper.Map<ModuleDto>(module));
         }
     }
 }

@@ -1,19 +1,19 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public class GetModuleTemplatesQuery : DbQueryCollectionBase<ModuleTemplate>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest _request;
+        private readonly DbRequest<ModuleTemplatesCriteria> _request;
 
         public GetModuleTemplatesQuery(
             AdministrationDbContext context,
-            DbRequest request)
+            DbRequest<ModuleTemplatesCriteria> request)
         {
             _context = context;
             _request = request;
@@ -21,33 +21,44 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected async override Task<IQueryable<ModuleTemplate>> PerformQueryAsync()
         {
-            var query = await FilterEntitiesAsync(_context, _request);
+            var query = _context.ModuleTemplates
+                .ConditionalInclude(() => _request.Criteria.IncludeModule,
+                    moduleTemplate => moduleTemplate.Module)
+                .ConditionalInclude(() => _request.Criteria.IncludeColumns,
+                    moduleTemplate => moduleTemplate.ModuleTemplateColumnGroups,
+                    group => group.ModuleTemplateColumns,
+                    template => template.Column);
 
-            query = query
-                .Include(moduleTemplate => moduleTemplate.Module)
-                .Include(moduleTemplate => moduleTemplate.ModuleTemplateColumnGroups)
-                    .ThenInclude(moduleTemplateColumnGroups => moduleTemplateColumnGroups.ModuleTemplateColumns)
-                        .ThenInclude(moduleTemplateColumn => moduleTemplateColumn.Column);
+            if (_request.Criteria.SortTemplates)
+            {
+                query = query
+                    .IncludeOrderByCollection(
+                        new OrderByCollection<ModuleTemplate, ModuleTemplateColumnGroup>(
+                            SortOrder.Ascending,
+                            entity => entity.ModuleTemplateColumnGroups,
+                            property => property.DisplayOrder));
+            }
 
-            query = query
-                .AsEnumerable()
-                .Select(moduleTemplate =>
-                {
-                    moduleTemplate.ModuleTemplateColumnGroups = moduleTemplate.ModuleTemplateColumnGroups
-                        .Select(moduleTemplateColumnGroups => {
-                            moduleTemplateColumnGroups.ModuleTemplateColumns = moduleTemplateColumnGroups.ModuleTemplateColumns
-                                .AsQueryable()
-                                .ToOrderedHashset(moduleTemplateColumn => moduleTemplateColumn.DisplayOrder);
+            if (_request.Criteria.SortColumns)
+            {
+                query = query
+                    .AsEnumerable()
+                    .Select(module =>
+                    {
+                        module.ModuleTemplateColumnGroups = module.ModuleTemplateColumnGroups
+                            .AsQueryable()
+                            .IncludeOrderByCollection(
+                                new OrderByCollection<ModuleTemplateColumnGroup, ModuleTemplateColumn>(
+                                    SortOrder.Ascending,
+                                    entity => entity.ModuleTemplateColumns,
+                                    property => property.DisplayOrder))
+                            .ToHashSet();
+                        return module;
+                    })
+                    .AsQueryable();
+            }
 
-                            return moduleTemplateColumnGroups;
-                        })
-                        .AsQueryable()
-                        .ToOrderedHashset(moduleTemplateColumnGroup => moduleTemplateColumnGroup.DisplayOrder);
-                    return moduleTemplate;
-                })
-                .AsQueryable();
-
-            return query;
+            return await FilterEntitiesAsync(query, _request);
         }
     }
 }

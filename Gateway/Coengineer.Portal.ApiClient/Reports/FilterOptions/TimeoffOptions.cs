@@ -23,7 +23,9 @@ namespace Coengineer.Portal.ApiClient
 
         protected async override Task<IEnumerable<TimeoffDto>> GetEntitiesAsync()
         {
-            var timeoffsResponse = await _apiTimeoff.GetEntitiesAsync(new DbRequest(), ApiRequester.Admin);
+            var timeoffsResponse = await _apiTimeoff.GetEntitiesAsync(
+                new DbRequest<TimeoffsCriteria>(), 
+                ApiRequester.Admin);
             if (!timeoffsResponse.IsSuccessful || timeoffsResponse.Data.IsNullOrEmpty())
                 return new List<TimeoffDto>();
             return timeoffsResponse.Data;

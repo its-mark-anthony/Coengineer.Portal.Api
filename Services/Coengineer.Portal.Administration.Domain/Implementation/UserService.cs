@@ -17,7 +17,8 @@ namespace Coengineer.Portal.Administration
         UserDto,
         UserDetailsDto,
         UserCreateDto,
-        UserUpdateDto>, IUserService
+        UserUpdateDto,
+        UsersCriteria>, IUserService
     {
         private readonly IUserContext _userContext;
         private readonly IRoleService _roleService;
@@ -29,10 +30,16 @@ namespace Coengineer.Portal.Administration
             _roleService = roleService;
         }
 
-        public async override Task<ServiceCollectionResponse<UserDto>> GetEntitiesAsync(DbRequest request)
+        public async override Task<ServiceCollectionResponse<UserDto>> GetEntitiesAsync(
+            DbRequest<UsersCriteria> request)
         {
-            var queryRequest = new GetEntitiesQuery<User>(DbContext, request,
-                user => user.Company, user => user.Position);
+            request.Criteria.IncludeCompany = true;
+            request.Criteria.IncludeDepartment = true;
+            request.Criteria.IncludePosition = true;
+            request.Criteria.IncludeRoles = true;
+            request.Criteria.IncludePermissions = true;
+
+            var queryRequest = new GetUsersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -50,10 +57,18 @@ namespace Coengineer.Portal.Administration
 
         public async override Task<ServiceEntityResponse<UserDetailsDto>> GetEntityAsync(Guid id)
         {
-            var queryCriteria = new UserCriteria() { Id = id };
-            var queryRequest = new GetUserByCriteriaQuery(DbContext, queryCriteria);
+            var request = new DbRequest<UsersCriteria>(new UsersCriteria()
+            {
+                Id = id,
+                IncludeCompany = true,
+                IncludeDepartment = true,
+                IncludePosition = true,
+                IncludeRoles = true,
+                IncludePermissions = true,
+            });
+            var queryRequest = new GetUsersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            if (queryResult.Failed || queryResult.Result.IsNullOrEmpty())
             {
                 var error = new ErrorBase()
                 {
@@ -63,7 +78,12 @@ namespace Coengineer.Portal.Administration
                 return ResponseEntityError<UserDetailsDto>(error);
             }
 
-            return ResponseEntity(Mapper.Map<UserDetailsDto>(queryResult.Result));
+            var userDetail = queryResult.Result.FirstOrDefault();
+            userDetail.UserRoles = userDetail.UserRoles
+                .Take(ApiConstants.MaximumDescendantsCount)
+                .ToHashSet();
+
+            return ResponseEntity(Mapper.Map<UserDetailsDto>(userDetail));
         }
 
         public async Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync()
@@ -71,10 +91,18 @@ namespace Coengineer.Portal.Administration
             // Get the user identity and return immediately once it was found
             async Task<ServiceEntityResponse<UserIdentityDto>> queryUserFunc()
             {
-                var queryCriteria = new UserCriteria() { Email = _userContext.Email };
-                var queryRequest = new GetUserByCriteriaQuery(DbContext, queryCriteria);
+                var request = new DbRequest<UsersCriteria>(new UsersCriteria()
+                {
+                    Email = _userContext.Email,
+                    IncludeCompany = true,
+                    IncludeDepartment = true,
+                    IncludePosition = true,
+                    IncludeRoles = true,
+                    IncludePermissions = true,
+                });
+                var queryRequest = new GetUsersQuery(DbContext, request);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
-                return ResponseEntity(Mapper.Map<UserIdentityDto>(queryResult.Result));
+                return ResponseEntity(Mapper.Map<UserIdentityDto>(queryResult.Result.FirstOrDefault()));
             }
             var queryResult = await queryUserFunc();
             if (queryResult.IsSuccessful && !Equals(queryResult.Data, null))
@@ -134,9 +162,15 @@ namespace Coengineer.Portal.Administration
             return await queryUserFunc();
         }
 
-        public async Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(Guid userId, DbRequest request)
+        public async Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(
+            Guid userId,
+            DbRequest<UserRolesCriteria> request)
         {
-            var queryRequest = new GetUserRolesQuery(DbContext, userId, request);
+            request.Criteria.UserId = userId;
+            request.Criteria.IncludeRole = true;
+            request.Criteria.IncludeUser = true;
+
+            var queryRequest = new GetUserRolesQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -173,10 +207,13 @@ namespace Coengineer.Portal.Administration
 
             // Need to obtain the whole user role in order for the 
             // roles to be updated on the response
-            var queryCriteria = new UserRoleCriteria() { UserId = userId, RoleId = roleId };
-            var queryRequest = new GetUserRoleByCriteriaQuery(DbContext, queryCriteria);
+            var request = new DbRequest<UserRolesCriteria>(new UserRolesCriteria() {
+                UserId = userId,
+                RoleId = roleId
+            });
+            var queryRequest = new GetUserRolesQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            if (queryResult.Failed || queryResult.Result.IsNullOrEmpty())
             {
                 var error = new ErrorBase()
                 {
@@ -186,16 +223,20 @@ namespace Coengineer.Portal.Administration
                 return ResponseEntityError<UserRoleDto>(error);
             }
 
-            var userMappedEntity = Mapper.Map<UserRole, UserRoleDto>(queryResult.Result);
+            var userMappedEntity = Mapper.Map<UserRole, UserRoleDto>(queryResult.Result.FirstOrDefault());
             return ResponseEntity(userMappedEntity);
         }
 
         public async Task<ServiceEntityResponse<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId)
         {
-            var userRoleCriteria = new UserRoleCriteria() { UserId = userId, RoleId = roleId };
-            var userRoleRequest = new GetUserRoleByCriteriaQuery(DbContext, userRoleCriteria);
+            var request = new DbRequest<UserRolesCriteria>(new UserRolesCriteria()
+            {
+                UserId = userId,
+                RoleId = roleId
+            });
+            var userRoleRequest = new GetUserRolesQuery(DbContext, request);
             var userRoleResult = await userRoleRequest.ExecuteQueryAsync();
-            if (userRoleResult.Failed)
+            if (userRoleResult.Failed || userRoleResult.Result.IsNullOrEmpty())
             {
                 var error = new ErrorBase()
                 {
@@ -206,7 +247,8 @@ namespace Coengineer.Portal.Administration
             }
 
             // Execute entity deletion
-            var deleteRequest = new DeleteEntitiesCommand<UserRole>(DbContext, userRoleResult.Result);
+            var requestEntity = userRoleResult.Result.FirstOrDefault();
+            var deleteRequest = new DeleteEntitiesCommand<UserRole>(DbContext, requestEntity);
             var deleteResult = await deleteRequest.ExecuteAsync();
             if (deleteResult.Failed)
             {
@@ -218,13 +260,18 @@ namespace Coengineer.Portal.Administration
                 return ResponseEntityError<UserRoleDto>(error);
             }
 
-            var mappedEntity = Mapper.Map<UserRole, UserRoleDto>(userRoleResult.Result);
+            var mappedEntity = Mapper.Map<UserRole, UserRoleDto>(deleteResult.Result.FirstOrDefault());
             return ResponseEntity(mappedEntity);
         }
 
-        public async Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(Guid userId, DbRequest request)
+        public async Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(
+            Guid userId,
+            DbRequest<UserProjectsCriteria> request)
         {
-            var queryRequest = new GetUserProjectsQuery(DbContext, userId, request);
+            request.Criteria.UserId = userId;
+            request.Criteria.IncludeUser = true;
+
+            var queryRequest = new GetUserProjectsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -262,8 +309,13 @@ namespace Coengineer.Portal.Administration
 
             // Need to obtain the whole user project in order for the 
             // roles to be updated on the response
-            var queryCriteria = new UserProjectCriteria() { UserId = userId, ProjectId = projectId };
-            var queryRequest = new GetUserProjectByCriteriaQuery(DbContext, queryCriteria);
+            var request = new DbRequest<UserProjectsCriteria>(new UserProjectsCriteria()
+            {
+                UserId = userId,
+                ProjectId = projectId,
+                IncludeUser = true
+            });
+            var queryRequest = new GetUserProjectsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -275,16 +327,20 @@ namespace Coengineer.Portal.Administration
                 return ResponseEntityError<UserProjectDto>(error);
             }
 
-            var userMappedEntity = Mapper.Map<UserProject, UserProjectDto>(queryResult.Result);
+            var queryUserProject = queryResult.Result.FirstOrDefault();
+            var userMappedEntity = Mapper.Map<UserProject, UserProjectDto>(queryUserProject);
             return ResponseEntity(userMappedEntity);
         }
 
         public async Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId)
         {
-            var userProjectCriteria = new UserProjectCriteria() { UserId = userId, ProjectId = projectId };
-            var userProjectRequest = new GetUserProjectByCriteriaQuery(DbContext, userProjectCriteria);
+            var request = new DbRequest<UserProjectsCriteria>(new UserProjectsCriteria() {
+                UserId = userId,
+                ProjectId = projectId
+            });
+            var userProjectRequest = new GetUserProjectsQuery(DbContext, request);
             var userProjectResult = await userProjectRequest.ExecuteQueryAsync();
-            if (userProjectResult.Failed)
+            if (userProjectResult.Failed || userProjectResult.Result.IsNullOrEmpty())
             {
                 var error = new ErrorBase()
                 {
@@ -295,7 +351,8 @@ namespace Coengineer.Portal.Administration
             }
 
             // Execute entity deletion
-            var deleteRequest = new DeleteEntitiesCommand<UserProject>(DbContext, userProjectResult.Result);
+            var userProject = userProjectResult.Result.FirstOrDefault();
+            var deleteRequest = new DeleteEntitiesCommand<UserProject>(DbContext, userProject);
             var deleteResult = await deleteRequest.ExecuteAsync();
             if (deleteResult.Failed)
             {
@@ -307,22 +364,20 @@ namespace Coengineer.Portal.Administration
                 return ResponseEntityError<UserProjectDto>(error);
             }
 
-            var userMappedEntity = Mapper.Map<UserProject, UserProjectDto>(userProjectResult.Result);
+            var userMappedEntity = Mapper.Map<UserProject, UserProjectDto>(deleteResult.Result.FirstOrDefault());
             return ResponseEntity(userMappedEntity);
         }
 
         public async Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
             Guid userId,
-            DbRequest request)
+            DbRequest<UserModuleApprovalPathsCriteria> request)
         {
-            var queryCriteria = new UserModuleApprovalPathsCriteria()
-            {
-                UserId = userId,
-                IncludeUser = true,
-                IncludeApprovalPath = true,
-                IncludeModule = true
-            };
-            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, queryCriteria, request);
+            request.Criteria.UserId = userId;
+            request.Criteria.IncludeUser = true;
+            request.Criteria.IncludeApprovalPath = true;
+            request.Criteria.IncludeModule = true;
+
+            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -364,14 +419,14 @@ namespace Coengineer.Portal.Administration
 
             // Need to obtain the whole entity details in order for the 
             // roles to be updated on the response
-            var queryCriteria = new UserModuleApprovalPathsCriteria()
+            var request = new DbRequest<UserModuleApprovalPathsCriteria>(new UserModuleApprovalPathsCriteria()
             {
                 UserId = userId,
                 IncludeUser = true,
                 IncludeModule = true,
                 IncludeApprovalPath = true
-            };
-            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, queryCriteria);
+            });
+            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -393,7 +448,7 @@ namespace Coengineer.Portal.Administration
             Guid approvalPathId,
             Guid moduleId)
         {
-            var queryCriteria = new UserModuleApprovalPathsCriteria()
+            var request = new DbRequest<UserModuleApprovalPathsCriteria>(new UserModuleApprovalPathsCriteria()
             {
                 UserId = userId,
                 ModuleId = moduleId,
@@ -401,8 +456,8 @@ namespace Coengineer.Portal.Administration
                 IncludeUser = true,
                 IncludeApprovalPath = true,
                 IncludeModule = true
-            };
-            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, queryCriteria);
+            });
+            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -435,7 +490,23 @@ namespace Coengineer.Portal.Administration
 
         public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(Guid id, Guid moduleId)
         {
-            var approverQuery = new GetApprovalPathOfUserQuery(DbContext, id, moduleId);
+            var request = new DbRequest<UserModuleApprovalPathsCriteria>(new UserModuleApprovalPathsCriteria() {
+                UserId = id,
+                ModuleId = moduleId
+            });
+            var userModuleApprovalPathQuery = new GetUserModuleApprovalPathsQuery(DbContext, request);
+            var userModuleApprovalPathResponse = await userModuleApprovalPathQuery.ExecuteQueryAsync();
+            if (userModuleApprovalPathResponse.Failed || userModuleApprovalPathResponse.Result.IsNullOrEmpty())
+                return ResponseEntity<ApprovalPathDetailsDto>(null);
+
+            var approvalPathId = userModuleApprovalPathResponse.Result.FirstOrDefault().ApprovalPathId;
+            var pathRequest = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria() {
+                Id = approvalPathId,
+                IncludeApprovalPathItems = true,
+                IncludeUser = true,
+                SortApprovalItems = true
+            });
+            var approverQuery = new GetApprovalPathsQuery(DbContext, pathRequest);
             var approverResult = await approverQuery.ExecuteQueryAsync();
             if (approverResult.Failed)
             {
@@ -449,7 +520,8 @@ namespace Coengineer.Portal.Administration
             if (approverResult.Result == null)
                 return ResponseEntity<ApprovalPathDetailsDto>(null);
 
-            return ResponseEntity(Mapper.Map<ApprovalPathDetailsDto>(approverResult.Result));
+            var approvalPath = approverResult.Result.FirstOrDefault();
+            return ResponseEntity(Mapper.Map<ApprovalPathDetailsDto>(approvalPath));
         }
     }
 }

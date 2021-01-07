@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,7 +24,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(query, page, pageSize);
+            var request = new DbRequest<DepartmentsCriteria>(query, page, pageSize);
             var entities = await _departmentService.GetEntitiesAsync(request);
             return Ok(entities);
         }

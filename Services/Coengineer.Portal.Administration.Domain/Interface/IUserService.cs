@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
@@ -13,25 +12,30 @@ namespace Coengineer.Portal.Administration
         UserDto, 
         UserDetailsDto, 
         UserCreateDto, 
-        UserUpdateDto>
+        UserUpdateDto,
+        UsersCriteria>
     {
         Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync();
 
-        Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(Guid userId, DbRequest request);
+        Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(
+            Guid userId,
+            DbRequest<UserRolesCriteria> request);
 
         Task<ServiceEntityResponse<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
 
         Task<ServiceEntityResponse<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId);
 
-        Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(Guid userId, DbRequest request);
+        Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(
+            Guid userId,
+            DbRequest<UserProjectsCriteria> request);
 
         Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
 
         Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
 
         Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
-            Guid userId, 
-            DbRequest request);
+            Guid userId,
+            DbRequest<UserModuleApprovalPathsCriteria> request);
 
         Task<ServiceEntityResponse<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,

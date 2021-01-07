@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,42 +10,61 @@ namespace Coengineer.Portal.Project.DataLayer
 {
     public class GetProjectsQuery : DbQueryCollectionBase<Project>
     {
-        private readonly DbRequest _request;
         private readonly ProjectDbContext _context;
+        private readonly DbRequest<ProjectsCriteria> _request;
+        private readonly ProjectsCriteria _criteria;
 
-        public GetProjectsQuery(ProjectDbContext context, DbRequest request)
+        public GetProjectsQuery(ProjectDbContext context, DbRequest<ProjectsCriteria> request)
         {
             _context = context;
-            _request = request ?? new DbRequest();
+            _request = request ?? new DbRequest<ProjectsCriteria>();
+            _criteria = _request.Criteria;
         }
 
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
-            return await System.Threading.Tasks.Task.Run(() => {
-                var projects = _context.Projects
-                    .ApplyFiltering(_request.FilterQuery)
-                    .OrderBy(project => project.DisplayOrder)
-                    .AsQueryable();
 
-                TotalCount = projects.Count();
+            var query = _context.Projects
+                    .ConditionalInclude(() => _criteria.IncludeTasks,
+                        project => project.Tasks)
 
-                projects = projects
-                    .ApplyPaging(_request.Paging)
-                    .Include(project => project.Tasks)
-                    .AsNoTracking();
+                    .ConditionalWhere(() => _criteria.Id.HasValue,
+                        project => project.Id.Equals(_criteria.Id.Value))
+                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Name),
+                        project => project.Name.Contains(_criteria.Name))
+                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Code),
+                        project => project.Code.Contains(_criteria.Code))
+                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Description),
+                        project => project.Description.Contains(_criteria.Description))
+                    .ConditionalWhere(() => _criteria.Status.HasValue,
+                        project => project.Status.Equals(_criteria.Status))
+                    .ConditionalWhere(() => _criteria.StartDate.HasValue,
+                        project => project.StartDate >= _criteria.StartDate)
+                    .ConditionalWhere(() => _criteria.EndDate.HasValue,
+                        project => project.EndDate <= _criteria.EndDate);
 
-                projects = projects
-                    .AsQueryable()
-                    .ToOrderedHashset(project => project.DisplayOrder)
+            if (_criteria.SortProjects)
+            {
+                query = query
+                    .IncludeOrderByCollection(
+                        new OrderByCollection<Project>(
+                            SortOrder.Ascending,
+                            entity => entity.DisplayOrder));
+            }
+
+            if (_criteria.IncludeTasks && _criteria.SortTasks)
+            {
+                query = query
+                    .ToHashSet()
                     .Select(project =>
                     {
                         project.Tasks = LoadTasks(project.Tasks);
                         return project;
                     })
                     .AsQueryable();
+            }
 
-                return projects;
-            });
+            return await FilterEntitiesAsync(query, _request);
         }
 
         // TODO: Remove this once LoadTreeEntity() is completed
@@ -52,14 +72,19 @@ namespace Coengineer.Portal.Project.DataLayer
         {
             var treeTasks = tasks
                 .AsQueryable()
-                .ToOrderedHashset(task => task.DisplayOrder)
-                .AsQueryable();
+                .IncludeOrderByCollection(
+                    new OrderByCollection<Task>(
+                        SortOrder.Ascending,
+                        property => property.DisplayOrder))
+                .AsNoTracking()
+                .ToHashSet();
 
             foreach (var treeTask in treeTasks)
             {
                 var subTasks = _context.Tasks
                     .Where(task => task.ParentTaskId == treeTask.Id)
                     .AsNoTracking();
+
                 treeTask.Tasks = LoadTasks(subTasks);
             }
 

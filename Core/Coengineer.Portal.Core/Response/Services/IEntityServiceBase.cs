@@ -6,13 +6,14 @@ using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Core
 {
-    public interface IEntityServiceBase<TDbContext, TDbEntity, TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto>
+    public interface IEntityServiceBase<TDbContext, TDbEntity, TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto, TCriteria>
         where TDbContext: DbContextBase
         where TDbEntity: DbEntityBase, new()
         where TEntityDto: EntityBaseDto, new()
         where TEntityDetailsDto: EntityBaseDto, new()
         where TCreateDto: class, new()
         where TUpdateDto: class, new()
+        where TCriteria: ISearchCriteria
     {
         // Single entity
         ServiceEntityResponse<TEntity> ResponseEntity<TEntity>(TEntity data);
@@ -29,7 +30,7 @@ namespace Coengineer.Portal.Core
         ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(ResponseStatusCode statusCode, params ErrorBase[] errors);
 
         // Common database operations
-        Task<ServiceCollectionResponse<TEntityDto>> GetEntitiesAsync(DbRequest request);
+        Task<ServiceCollectionResponse<TEntityDto>> GetEntitiesAsync(DbRequest<TCriteria> request);
         Task<ServiceEntityResponse<TEntityDetailsDto>> GetEntityAsync(Guid id);
         Task<ServiceEntityResponse<TEntityDetailsDto>> CreateEntityAsync(TCreateDto createEntity);
         Task<ServiceEntityResponse<TEntityDetailsDto>> UpdateEntityAsync(Guid id, TUpdateDto updateEntity);

@@ -15,12 +15,14 @@ namespace Coengineer.Portal.ApiClient
         TimeoffDto,
         TimeoffDetailsDto,
         TimeoffCreateDto,
-        TimeoffUpdateDto>, IApiTimeoffService
+        TimeoffUpdateDto,
+        TimeoffsCriteria>, IApiTimeoffService
     {
         private readonly ILogger<ApiTimeoffService> _logger;
         private readonly IApiUserService _apiUserService;
         private readonly IApiModuleService _apiModuleService;
         private readonly IApiApproverService _apiApproverService;
+        private readonly IApiApprovalPathService _apiApprovalPathService;
 
         public ApiTimeoffService(
             HttpClient httpClient,
@@ -28,6 +30,7 @@ namespace Coengineer.Portal.ApiClient
             IApiClientConfig apiConfig,
             IApiModuleService apiModuleService,
             IApiApproverService apiApproverService,
+            IApiApprovalPathService apiApprovalPathService,
             IApiUserService apiUserService,
             ILogger<ApiTimeoffService> logger) :
           base(httpClient, httpClientOptions, logger, apiConfig.TimeoffUrl, ApiConstants.ApiRouteTimeOffs)
@@ -36,6 +39,7 @@ namespace Coengineer.Portal.ApiClient
             _apiUserService = apiUserService;
             _apiModuleService = apiModuleService;
             _apiApproverService = apiApproverService;
+            _apiApprovalPathService = apiApprovalPathService;
         }
 
         /// <summary>
@@ -93,7 +97,8 @@ namespace Coengineer.Portal.ApiClient
         /// Gets the timeoff approval queue summary information
         /// </summary>
         /// <param name="request">Request payload to be obtained</param>
-        public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetTimeoffApprovalQueueSummaryAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetTimeoffApprovalQueueSummaryAsync(
+            DbRequest<TimeoffApprovalQueuesCriteria> request)
         {
             try
             {
@@ -101,7 +106,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
-                var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
+                var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
                 if (approvalPathSummaryResponse.Data.IsNullOrEmpty())
@@ -126,7 +131,7 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 var users = await _apiUserService.GetEntitiesAsync(
-                    new DbRequest(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
+                    new DbRequest<UsersCriteria>(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
                     ApiRequester.Admin);
 
                 foreach (var timeoff in timeoffs.Data)
@@ -149,7 +154,8 @@ namespace Coengineer.Portal.ApiClient
         /// Gets time off approval queue based on request payload
         /// </summary>
         /// <param name="request">Request payload to be obtained</param>
-        public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetTimeoffApprovalQueueAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetTimeoffApprovalQueueAsync(
+            DbRequest<TimeoffApprovalQueuesCriteria> request)
         {
             try
             {
@@ -157,7 +163,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
-                var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
+                var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
                 if (approvalPathSummaryResponse.Data.IsNullOrEmpty())
@@ -182,7 +188,7 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 var users = await _apiUserService.GetEntitiesAsync(
-                    new DbRequest(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
+                    new DbRequest<UsersCriteria>(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
                     ApiRequester.Admin);
 
                 foreach (var timeoff in timeoffs.Data)
@@ -331,12 +337,12 @@ namespace Coengineer.Portal.ApiClient
         /// Gets the approver's timeoff statistics based on the provided query
         /// </summary>
         /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        public async Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(string query)
+        public async Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync()
         {
             try
             {
                 var userId = UserContext.GetInstance().UserId;
-                var approver = await _apiApproverService.GetApproverAsync(userId);
+                var approver = await _apiApproverService.GetApproverByUserAsync(userId);
                 if (!approver.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.DatabaseIssue));
                 else if (approver.Data == null)
@@ -346,12 +352,12 @@ namespace Coengineer.Portal.ApiClient
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
 
-                var approvalPathSummaryResponse = await _apiApproverService.GetApproverPathSummaryAsync(moduleResponse.Data.Id);
+                var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
 
                 var response = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync($"/timeoffs/approval-statistics?approverId={ approver.Data.Id }&query={ query }",
+                    .PostAsync($"/timeoffs/approval-statistics?approverId={ approver.Data.Id }",
                         SerializeRequestPayload(new ApprovalPathSummaryListDto()
                         {
                             ApprovalPathSummaries = approvalPathSummaryResponse.Data
@@ -366,11 +372,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(DbRequest request)
+        public async Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(
+            DbRequest<TimeoffsCriteria> request)
         {
             try
             {
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(request.ToParameterQueryString($"/{ApiRoute}/reports"));
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .GetAsync(request.ToParameterQueryString($"/{ApiRoute}/reports"));
+
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/reports"));
 

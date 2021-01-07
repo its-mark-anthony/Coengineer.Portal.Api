@@ -12,7 +12,8 @@ namespace Coengineer.Portal.Core.UnitTest
         TimesheetDto,
         TimesheetDto,
         TimesheetSaveDto,
-        TimesheetSaveDto>
+        TimesheetSaveDto,
+        TimesheetsCriteria>
     {
         public EntityServiceBaseTest()
             : base(null, null)

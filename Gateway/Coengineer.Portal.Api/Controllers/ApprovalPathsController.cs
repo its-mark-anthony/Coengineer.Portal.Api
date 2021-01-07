@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<ApprovalPathsCriteria>(query, page, pageSize);
             var response = await _apiApprovalPathService.GetEntitiesAsync(dbRequest);
             return ApiResponse(response);
         }
@@ -135,7 +135,7 @@ namespace Coengineer.Portal.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<ApprovalPathItemsCriteria>(query, page, pageSize);
             var response = await _apiApprovalPathService.GetApprovalPathItemsAsync(id, dbRequest);
             return ApiResponse(response);
         }

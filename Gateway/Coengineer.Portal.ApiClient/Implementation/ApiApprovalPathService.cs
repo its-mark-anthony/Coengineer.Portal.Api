@@ -2,6 +2,7 @@
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -12,7 +13,8 @@ namespace Coengineer.Portal.ApiClient
         ApprovalPathDto,
         ApprovalPathDetailsDto,
         ApprovalPathCreateDto,
-        ApprovalPathUpdateDto>, IApiApprovalPathService
+        ApprovalPathUpdateDto,
+        ApprovalPathsCriteria>, IApiApprovalPathService
     {
         public ApiApprovalPathService(
             HttpClient httpClient,
@@ -25,7 +27,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<ServiceCollectionResponse<ApprovalPathItemDto>> GetApprovalPathItemsAsync(
             Guid approvalPathId,
-            DbRequest request)
+            DbRequest<ApprovalPathItemsCriteria> request)
         {
             try
             {
@@ -80,6 +82,26 @@ namespace Coengineer.Portal.ApiClient
             {
                 logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<ApprovalPathItemDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetPathSummaryByModuleAsync(
+            Guid moduleId)
+        {
+            try
+            {
+                // approval-path/summary/{moduleId}
+                var apiEndPoint = $"/{ ApiRoute }/summary/{moduleId}";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
+
+                return await MapApiCollectionResponseAsync<ApprovalPathSummaryDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ApprovalPathSummaryDto>(exception.Message);
             }
         }
     }

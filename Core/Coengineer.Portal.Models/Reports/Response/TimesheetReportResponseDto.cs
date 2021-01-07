@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -6,13 +7,10 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetReportResponseDto : UserReportResponseDto
     {
-        [ReportGroupKey]
         public Guid? UserId { get; set; }
 
-        [ReportGroupKey]
         public Instant? DateFrom { get; set; }
 
-        [ReportGroupKey]
         public Instant? DateTo { get; set; }
 
         public decimal? TotalHours { get; set; }
@@ -24,5 +22,13 @@ namespace Coengineer.Portal.Models
         public string TaskName { get; set; }
 
         public ApprovalStatus? Status { get; set; }
+
+        public string Comment { get; set; }
+
+        public LocalTime? TimeIn { get; set; }
+
+        public LocalTime? TimeOut { get; set; }
+
+        public Guid? TaskId { get; set; }
     }
 }

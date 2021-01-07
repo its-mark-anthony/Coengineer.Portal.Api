@@ -11,7 +11,8 @@ namespace Coengineer.Portal.Administration
             ReportColumnDto,
             ReportColumnDto,
             ReportColumnSaveDto,
-            ReportColumnSaveDto>, IReportColumnsService
+            ReportColumnSaveDto,
+            ReportColumnsCriteria>, IReportColumnsService
     {
         public ReportColumnsService(
             AdministrationDbContext context,

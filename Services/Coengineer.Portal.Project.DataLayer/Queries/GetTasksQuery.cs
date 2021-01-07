@@ -1,8 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,41 +10,38 @@ namespace Coengineer.Portal.Project.DataLayer
 {
     public class GetTasksQuery : DbQueryCollectionBase<Task>
     {
-        private readonly Guid _projectId;
-        private readonly DbRequest _request;
+        private readonly DbRequest<TasksCriteria> _request;
         private readonly ProjectDbContext _context;
 
         public GetTasksQuery(
             ProjectDbContext context,
-            DbRequest request,
-            Guid projectId)
+            DbRequest<TasksCriteria> request)
         {
-            _projectId = projectId;
-            _request = request;
             _context = context;
+            _request = request;
         }
 
         protected override async Task<IQueryable<Task>> PerformQueryAsync()
         {
-            return await System.Threading.Tasks.Task.Run(() =>
+            var tasks = _context.Tasks
+                .ConditionalInclude(() => _request.Criteria.IncludeTasks,
+                    task => task.Tasks)
+
+                .ConditionalWhere(() => _request.Criteria.Id.HasValue,
+                    task => task.Id.Equals(_request.Criteria.Id.Value))
+                .ConditionalWhere(() => _request.Criteria.ProjectId.HasValue,
+                    task => task.ProjectId.Equals(_request.Criteria.ProjectId.Value))
+                .AsNoTracking();
+
+            tasks = await FilterEntitiesAsync(tasks, _request);
+
+            if (_request.Criteria.IncludeTasks && _request.Criteria.SortTasks)
             {
-                var tasks = _context.Tasks
-                    .Where(task => Equals(task.ProjectId, _projectId))
-                    .ApplyFiltering(_request.FilterQuery)
-                    .OrderBy(task => task.DisplayOrder)
-                    .AsQueryable();
-
-                TotalCount = tasks.Count();
-
-                tasks = tasks
-                    .ApplyPaging(_request.Paging)
-                    .AsNoTracking();
-
                 tasks = LoadTasks(tasks)
                     .AsQueryable();
+            }
 
-                return tasks;
-            });
+            return tasks;
         }
 
         // TODO: Remove this once LoadTreeEntity() is completed
@@ -52,8 +49,12 @@ namespace Coengineer.Portal.Project.DataLayer
         {
             var treeTasks = tasks
                 .AsQueryable()
-                .ToOrderedHashset(task => task.DisplayOrder)
-                .AsQueryable();
+                .IncludeOrderByCollection(
+                    new OrderByCollection<Task>(
+                        SortOrder.Ascending,
+                        property => property.DisplayOrder))
+                .AsNoTracking()
+                .ToHashSet();
 
             foreach (var treeTask in treeTasks)
             {

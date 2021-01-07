@@ -9,7 +9,8 @@ namespace Coengineer.Portal.ApiClient
         : ApiClientFactoryBase<CompanyDto,
             CompanyDto,
             CompanyCreateDto,
-            CompanyUpdateDto>,
+            CompanyUpdateDto,
+            CompaniesCriteria>,
         IApiCompanyService
     {
         private readonly ILogger<ApiCompanyService> _logger;

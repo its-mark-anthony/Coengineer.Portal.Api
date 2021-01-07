@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<UsersCriteria>(query, page, pageSize);
             var projects = await _userService.GetEntitiesAsync(dbRequest);
             return Ok(projects);
         }
@@ -68,7 +68,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<UserRolesCriteria>(query, page, pageSize);
             var projects = await _userService.GetUserRolesAsync(id, dbRequest);
             return Ok(projects);
         }
@@ -97,7 +97,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<UserProjectsCriteria>(query, page, pageSize);
             var projects = await _userService.GetUserProjectsAsync(id, dbRequest);
             return Ok(projects);
         }
@@ -126,7 +126,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<UserModuleApprovalPathsCriteria>(query, page, pageSize);
             var userApprovalPaths = await _userService.GetUserModuleApprovalPathsAsync(id, dbRequest);
             return Ok(userApprovalPaths);
         }

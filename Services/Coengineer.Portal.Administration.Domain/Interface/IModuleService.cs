@@ -12,7 +12,8 @@ namespace Coengineer.Portal.Administration
             ModuleDto,
             ModuleDto,
             ModuleCreateDto,
-            ModuleUpdateDto>
+            ModuleUpdateDto,
+            ModulesCriteria>
     {
         Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(ModuleCode code);
     }

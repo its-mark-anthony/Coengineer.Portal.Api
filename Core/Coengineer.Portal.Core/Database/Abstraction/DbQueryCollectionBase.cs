@@ -1,4 +1,5 @@
-﻿using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -40,11 +41,14 @@ namespace Coengineer.Portal.Core
         /// <param name="databaseContext">Database context where to query the data from</param>
         /// <param name="dbRequest">Database request for filtering results</param>
         /// <returns>Returns the filter result</returns>
-        protected async Task<IQueryable<TEntity>> FilterEntitiesAsync(DbContextBase databaseContext, DbRequest dbRequest)
+        protected async Task<IQueryable<TEntity>> FilterEntitiesAsync<TCriteria>(
+            DbContextBase databaseContext, 
+            DbRequest<TCriteria> dbRequest)
+            where TCriteria : ISearchCriteria
         {
             var query = databaseContext.Set<TEntity>()
                 .AsQueryable()
-                .ApplyFiltering(dbRequest?.FilterQuery);
+                .ApplyFiltering(dbRequest?.QueryCriteria);
 
             // Set the total count before pagination
             TotalCount = query.Count();
@@ -59,15 +63,30 @@ namespace Coengineer.Portal.Core
         /// <param name="existingQuery">Existing query where to filter</param>
         /// <param name="dbRequest">Database request for filtering results</param>
         /// <returns>Returns the filter result</returns>
-        protected async Task<IQueryable<TEntity>> FilterEntitiesAsync(IQueryable<TEntity> existingQuery, DbRequest dbRequest)
+        protected async Task<IQueryable<TEntity>> FilterEntitiesAsync<TCriteria>(
+            IQueryable<TEntity> existingQuery, 
+            DbRequest<TCriteria> dbRequest)
+            where TCriteria : ISearchCriteria
         {
-            var query = existingQuery.ApplyFiltering(dbRequest?.FilterQuery);
+            // TODO(apascual): Remove the QueryCriteria because it doesn't need anymore.
+            //var query = existingQuery.ApplyFiltering(dbRequest?.QueryCriteria);
 
             // Set the total count before pagination
-            TotalCount = query.Count();
+            TotalCount = existingQuery.Count();
 
-            query = query.ApplyPaging(dbRequest?.Paging);
+            var query = existingQuery.ApplyPaging(dbRequest?.Paging);
             return await Task.Run(() => query.AsNoTracking());
         }
+
+        //protected async Task<IQueryable<TEntity>> FilterEntitiesAsync<TCriteria>(
+        //    IQueryable<TEntity> existingQuery, 
+        //    DbRequest<TCriteria> dbRequest)
+        //    where TCriteria : ISearchCriteria
+        //{
+        //    TotalCount = existingQuery.Count();
+
+        //    var pagedQuery = existingQuery.ApplyPaging(dbRequest?.Paging);
+        //    return await Task.Run(() => pagedQuery.AsNoTracking());
+        //}
     }
 }

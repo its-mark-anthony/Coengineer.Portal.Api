@@ -131,24 +131,6 @@ namespace Coengineer.Portal.Core.UnitTest.Extensions
         }
 
         [Fact]
-        public void ToOrderedHashset_WhenDataIsProper_ShouldReturnSortedConvertedData()
-        {
-            // Arrange
-            var index = 0;
-            var data = GetTestList();
-
-            // Act
-            var orderedData = data.ToOrderedHashset(task => task.Name);
-
-            // Assert
-            foreach (var oData in orderedData)
-            {
-                index++;
-                Assert.Contains($"#{ index.ToString().PadLeft(2, '0') }", oData.Name);
-            }
-        }
-
-        [Fact]
         public void ConditionalWhere_When_Should()
         {
 

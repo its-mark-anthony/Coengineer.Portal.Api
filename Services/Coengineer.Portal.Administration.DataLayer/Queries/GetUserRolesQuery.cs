@@ -1,8 +1,7 @@
-﻿using System;
-using System.Linq;
+﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
+using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -10,24 +9,34 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class GetUserRolesQuery : DbQueryCollectionBase<UserRole>
     {
         private readonly AdministrationDbContext _context;
-        private readonly Guid _userId;
-        private readonly DbRequest _request;
+        private readonly DbRequest<UserRolesCriteria> _request;
 
-        public GetUserRolesQuery(AdministrationDbContext context, Guid userId, DbRequest request)
+        public GetUserRolesQuery(
+            AdministrationDbContext context, 
+            DbRequest<UserRolesCriteria> request)
         {
             _context = context;
-            _userId = userId;
             _request = request;
         }
 
         protected async override Task<IQueryable<UserRole>> PerformQueryAsync()
         {
             var query = _context.UserRoles
-                .Where(userRole => userRole.UserId.Equals(_userId))
-                .Include(userRole => userRole.Role)
-                .Include(userRole => userRole.User);
+                .ConditionalWhere(() => _request.Criteria.UserId.HasValue,
+                    entity => entity.UserId.Equals(_request.Criteria.UserId))
+                .ConditionalWhere(() => _request.Criteria.RoleId.HasValue,
+                    entity => entity.RoleId.Equals(_request.Criteria.RoleId))
 
-            return await FilterEntitiesAsync(query, _request);
+                .ConditionalInclude(() => _request.Criteria.IncludeRole,
+                    userRole => userRole.Role)
+                .ConditionalInclude(() => _request.Criteria.IncludeUser,
+                    userRole => userRole.User)
+
+                .AsNoTracking();
+
+            query = await FilterEntitiesAsync(query, _request);
+
+            return query;
         }
     }
 }

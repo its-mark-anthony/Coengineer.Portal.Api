@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Administration
             ReportColumnGroupDto,
             ReportColumnGroupDto,
             ReportColumnGroupSaveDto,
-            ReportColumnGroupSaveDto>
+            ReportColumnGroupSaveDto,
+            ReportColumnGroupsCriteria>
     {
     }
 }

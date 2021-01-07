@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -8,114 +9,77 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ReportConverter
     {
-        public static DbRequest CreateReportDbRequest(UserReportDto userReport)
+        public static UsersCriteria CreateReportDbRequest(UserReportDto userReport)
         {
-            if (!userReport.GetType().GetProperties().Select(property => property.GetValue(userReport)).Any(value => !Object.ReferenceEquals(null, value)))
-                return new DbRequest();
+            var criteria = new UsersCriteria();
 
-            var builder = new ExpressionQueryBuilder()
-                .AddOperator(ExpressionConstants.AndOperator)
-                .SetProperty(() => !string.IsNullOrWhiteSpace(userReport.FirstName), nameof(UserDto.FirstName), userReport.FirstName)
-                .SetProperty(() => !string.IsNullOrWhiteSpace(userReport.MiddleName), nameof(UserDto.MiddleName), userReport.MiddleName)
-                .SetProperty(() => !string.IsNullOrWhiteSpace(userReport.LastName), nameof(UserDto.LastName), userReport.LastName)
-                .SetProperty(() => !string.IsNullOrWhiteSpace(userReport.MobilePhone), nameof(UserDto.MobilePhone), userReport.MobilePhone);
-
-            if (!userReport.Emails.IsNullOrEmpty())
+            if (!userReport
+                .GetType()
+                .GetProperties()
+                .Select(property => property.GetValue(userReport))
+                .Any(value => !Object.ReferenceEquals(null, value)))
             {
-                builder.AddSubOperator(ExpressionConstants.OrOperator);
-                foreach (var email in userReport.Emails)
-                    builder = builder.SetProperty(nameof(UserDto.Email), email);
+                return null;
             }
 
-            return new DbRequest(builder.BuildExpressionQuery());
+            criteria.FirstName = userReport.FirstName;
+            criteria.MiddleName = userReport.MiddleName;
+            criteria.LastName = userReport.LastName;
+            criteria.MobilePhone = userReport.MobilePhone;
+            criteria.Emails = userReport.Emails;
+
+            return criteria;
         }
 
-        public static DbRequest CreateReportDbRequest(TimesheetReportDto timesheetReport)
+        public static TimesheetsCriteria CreateReportDbRequest(TimesheetReportDto timesheetReport)
         {
-            if (!timesheetReport.GetType().GetProperties().Select(property => property.GetValue(timesheetReport)).Any(value => !Object.ReferenceEquals(null, value)))
-                return new DbRequest();
+            var timesheetCriteria = new TimesheetsCriteria();
 
-            var builder = new ExpressionQueryBuilder()
-                .AddOperator(ExpressionConstants.AndOperator);
-
-            if (!timesheetReport.Statuses.IsNullOrEmpty()) {
-                builder.AddSubOperator(ExpressionConstants.OrOperator);
-                foreach (var status in timesheetReport.Statuses)
-                    builder = builder.SetProperty(nameof(TimesheetDto.Status), status);
-            }
-
-            if (!timesheetReport.UserIds.IsNullOrEmpty())
+            if (!timesheetReport
+                .GetType()
+                .GetProperties()
+                .Select(property => property.GetValue(timesheetReport))
+                .Any(value => !Object.ReferenceEquals(null, value)))
             {
-                builder.AddSubOperator(ExpressionConstants.OrOperator);
-                foreach (var userId in timesheetReport.UserIds)
-                    builder = builder.SetProperty(nameof(TimesheetDto.UserId), userId);
+                return timesheetCriteria;
             }
 
+            timesheetCriteria.Statuses = timesheetReport.Statuses;
+            timesheetCriteria.UserIds = timesheetReport.UserIds;
+            timesheetCriteria.DateFrom = timesheetReport.DateFrom;
+            timesheetCriteria.DateTo = timesheetReport.DateTo;
             if (!timesheetReport.UserNames.IsNullOrEmpty())
             {
-                builder.AddSubOperator(ExpressionConstants.OrOperator);
-                foreach (var userId in timesheetReport.UserNames)
-                    builder.SetProperty(nameof(TimesheetDto.UserId), userId);
+                var userIds = new List<Guid>(timesheetCriteria.UserIds);
+                userIds.AddRange(timesheetReport.UserNames);
+                timesheetCriteria.UserIds = userIds.Distinct();
             }
 
-            if (timesheetReport.DateFrom.HasValue && timesheetReport.DateTo.HasValue)
-            {
-                builder.AddSubOperator(ExpressionConstants.DateRangeOperator)
-                    .SetProperty(nameof(TimesheetDto.DateFrom), timesheetReport.DateFrom)
-                    .SetProperty(nameof(TimesheetDto.DateTo), timesheetReport.DateTo);
-            }
-
-            return new DbRequest(builder.BuildExpressionQuery());
+            return timesheetCriteria;
         }
 
-        public static DbRequest CreateReportDbRequest(TimeoffReportDto timeoffReport)
+        public static TimeoffsCriteria CreateReportDbRequest(TimeoffReportDto timeoffReport)
         {
-            if (!timeoffReport.GetType().GetProperties().Select(property => property.GetValue(timeoffReport)).Any(value => !Object.ReferenceEquals(null, value)))
-                return new DbRequest();
+            var criteria = new TimeoffsCriteria();
 
-            var builder = new ExpressionQueryBuilder()
-                .AddOperator(ExpressionConstants.AndOperator);
-
-            if (!timeoffReport.Types.IsNullOrEmpty())
+            if (!timeoffReport
+                .GetType()
+                .GetProperties()
+                .Select(property => property.GetValue(timeoffReport))
+                .Any(value => !Object.ReferenceEquals(null, value)))
             {
-                builder.AddSubOperator(ExpressionConstants.OrOperator);
-                foreach (var type in timeoffReport.Types)
-                    builder = builder.SetProperty(nameof(TimeoffDto.Type), type);
+                return criteria;
             }
 
-            if (!timeoffReport.Ranges.IsNullOrEmpty()) {
-                builder.AddSubOperator(ExpressionConstants.OrOperator);
-                foreach (var range in timeoffReport.Ranges)
-                    builder = builder.SetProperty(nameof(TimeoffDto.Range), range);
-            }
+            criteria.Types = timeoffReport.Types;
+            criteria.Ranges = timeoffReport.Ranges;
+            criteria.UserIds = timeoffReport.UserNames;
+            criteria.Statuses = timeoffReport.Statuses;
+            criteria.DateFrom = timeoffReport.DateFrom;
+            criteria.DateTo = timeoffReport.DateTo;
+            criteria.Comment = timeoffReport.Comment;
 
-            if (!timeoffReport.UserNames.IsNullOrEmpty())
-            {
-                builder.AddSubOperator(ExpressionConstants.OrOperator);
-                foreach(var userId in timeoffReport.UserNames)
-                    builder.SetProperty(nameof(TimesheetDto.UserId), userId);
-            }
-
-            if (!timeoffReport.Statuses.IsNullOrEmpty())
-            {
-                builder.AddSubOperator(ExpressionConstants.OrOperator);
-                foreach (var status in timeoffReport.Statuses)
-                    builder = builder.SetProperty(nameof(TimeoffDto.Status), status);
-            }
-
-            if (timeoffReport.DateFrom.HasValue && timeoffReport.DateTo.HasValue) 
-            {
-                builder.AddSubOperator(ExpressionConstants.DateRangeOperator)
-                    .SetProperty(nameof(TimeoffDto.DateFrom), timeoffReport.DateFrom)
-                    .SetProperty(nameof(TimeoffDto.DateTo), timeoffReport.DateTo);
-            }
-
-            if (!string.IsNullOrWhiteSpace(timeoffReport.Comment)) {
-                builder.AddSubOperator(ExpressionConstants.ContainsOperator);
-                builder.SetProperty(nameof(TimeoffDto.Comment), timeoffReport.Comment);
-            }
-
-            return new DbRequest(builder.BuildExpressionQuery());
+            return criteria;
         }
 
         public static UserReportDto ConvertToUserReport<TEntity>(TEntity reportDto)

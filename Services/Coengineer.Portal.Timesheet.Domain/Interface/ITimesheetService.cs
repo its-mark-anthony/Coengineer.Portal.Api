@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.DataLayer;
 
 namespace Coengineer.Portal.Timesheet.Domain
@@ -13,7 +12,8 @@ namespace Coengineer.Portal.Timesheet.Domain
         TimesheetDto,
         TimesheetDetailsDto,
         TimesheetSaveDto,
-        TimesheetSaveDto>
+        TimesheetSaveDto,
+        TimesheetsCriteria>
     {
         Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(
             string date);
@@ -37,20 +37,25 @@ namespace Coengineer.Portal.Timesheet.Domain
             Guid id,
             TimesheetRejectDto rejectPayload);
 
+        // TODO(apascual): I think you can adjust all of this by using the criteria given on the timesheets
+        // try to leverage it so we will only be using 1 lists
         Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueSummaryAsync(
-            DbRequest request,
+            DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto payload);
 
         Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueAsync(
-            DbRequest request,
+            DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto payload);
 
         Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(
             Guid approverId,
-            DbRequest request,
             ApprovalPathSummaryListDto pathSummaryList);
 
         Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(
-            TimesheetCriteria request);
+            DbRequest<TimesheetsCriteria> request);
+
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetAsync(
+            Guid id,
+            Guid userId);
     }
 }

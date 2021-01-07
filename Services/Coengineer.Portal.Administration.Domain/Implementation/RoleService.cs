@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
@@ -16,7 +17,8 @@ namespace Coengineer.Portal.Administration.Domain
         RoleDto, 
         RoleDto, 
         RoleCreateDto, 
-        RoleUpdateDto>, IRoleService
+        RoleUpdateDto,
+        RolesCriteria>, IRoleService
     {
         public RoleService(AdministrationDbContext context, IMapper mapper)
             : base(context, mapper) { }
@@ -27,10 +29,13 @@ namespace Coengineer.Portal.Administration.Domain
         /// <param name="roleName">Role name to be obtained</param>
         public async Task<ServiceEntityResponse<RoleDto>> GetRoleByNameAsync(string roleName)
         {
-            var queryCriteria = new RoleCriteria() { Name = roleName };
-            var queryRequest = new GetRoleByCriteriaQuery(DbContext, queryCriteria);
+            var request = new DbRequest<RolesCriteria>(new RolesCriteria()
+            {
+                Name = roleName
+            });
+            var queryRequest = new GetRolesQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            if (queryResult.Failed || queryResult.Result.IsNullOrEmpty())
             {
                 var error = new ErrorBase()
                 {
@@ -39,7 +44,9 @@ namespace Coengineer.Portal.Administration.Domain
                 };
                 return ResponseEntityError<RoleDto>(error);
             }
-            return ResponseEntity(Mapper.Map<RoleDto>(queryResult.Result));
+
+            var role = queryResult.Result.FirstOrDefault();
+            return ResponseEntity(Mapper.Map<RoleDto>(role));
         }
 
         /// <summary>
@@ -47,9 +54,15 @@ namespace Coengineer.Portal.Administration.Domain
         /// </summary>
         /// <param name="roleId">Role id where to get the permissions</param>
         /// <param name="request">Request details for querying the data</param>
-        public async Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(Guid roleId, DbRequest request)
+        public async Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(
+            Guid roleId,
+            DbRequest<RolePermissionsCriteria> request)
         {
-            var queryRequest = new GetRolePermissionsQuery(DbContext, roleId, request);
+            request.Criteria.RoleId = roleId;
+            request.Criteria.IncludeRole = true;
+            request.Criteria.IncludePermissions = true;
+
+            var queryRequest = new GetRolePermissionsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {

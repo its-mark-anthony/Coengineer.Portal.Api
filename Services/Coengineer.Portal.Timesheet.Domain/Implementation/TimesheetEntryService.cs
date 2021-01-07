@@ -11,8 +11,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             TimesheetEntryDto,
             TimesheetEntryDto,
             TimesheetSaveEntryDto,
-            TimesheetSaveEntryDto>, ITimesheetEntryService
-
+            TimesheetSaveEntryDto,
+            TimesheetsCriteria>, ITimesheetEntryService
     {
         public TimesheetEntryService(TimesheetDbContext context, IMapper mapper)
             : base(context, mapper) { }

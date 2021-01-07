@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<ProjectsCriteria>(query, page, pageSize);
             var response = await _apiProjectService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
             return ApiResponse(response);
         }
@@ -131,7 +131,7 @@ namespace Coengineer.Portal.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest(query, page, pageSize);
+            var request = new DbRequest<TasksCriteria>(query, page, pageSize);
             var response = await _apiProjectService.GetProjectTasksAsync(id, request);
             return ApiResponse(response);
         }

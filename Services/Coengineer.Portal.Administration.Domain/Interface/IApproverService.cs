@@ -12,13 +12,10 @@ namespace Coengineer.Portal.Administration
             ApproverDto,
             ApproverDto,
             ApproverCreateDto,
-            ApproverUpdateDto>
+            ApproverUpdateDto,
+            ApproversCriteria>
     {
-        [Obsolete("Move this method to approval-path controller.")]
-        Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetPathSummaryAsync(Guid moduleId);
-
-        [Obsolete("Move this method to users controller.")]
-        Task<ServiceEntityResponse<ApproverDto>> GetApproverByUserIdAsync(Guid userId);
+        Task<ServiceEntityResponse<ApproverDto>> GetApproverByUserAsync(Guid userId);
 
         Task<ServiceCollectionResponse<UserDto>> GetAvailableUsersAsync();
     }

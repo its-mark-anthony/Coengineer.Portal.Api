@@ -3,10 +3,8 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public abstract class EntityBaseCriteria
+    public abstract class EntityBaseCriteria : ISearchCriteria
     {
         public Guid? Id { get; set; }
-
-        public DbRequest Request { get; set; }
     }
 }

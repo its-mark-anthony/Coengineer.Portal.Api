@@ -7,7 +7,8 @@ namespace Coengineer.Portal.ApiClient
             ProjectManagerDto,
             ProjectManagerDetailsDto,
             ProjectManagerCreateDto, 
-            ProjectManagerUpdateDto>
+            ProjectManagerUpdateDto,
+            ProjectManagersCriteria>
     {
     }
 }

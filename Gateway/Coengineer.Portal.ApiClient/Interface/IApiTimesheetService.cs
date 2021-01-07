@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -12,7 +11,9 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(string date);
 
-        Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(DbRequest request, ApiRequester requester = ApiRequester.Secured);
+        Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(
+            DbRequest<TimesheetsCriteria> request, 
+            ApiRequester requester = ApiRequester.Secured);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload);
 
@@ -22,16 +23,20 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetTimesheetApprovalPathAsync();
 
-        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueSummaryAsync(DbRequest request);
+        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueSummaryAsync(
+            DbRequest<TimesheetApprovalQueueCriteria> request);
 
-        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueAsync(DbRequest request);
+        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueAsync(
+            DbRequest<TimesheetApprovalQueueCriteria> request);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetStatusUpdateDto approveInfo);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> RejectTimesheetAsync(Guid id, TimesheetStatusUpdateDto rejectInfo);
 
-        Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(string query);
+        Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync();
 
-        Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(TimesheetCriteria criteria);
+        Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(DbRequest<TimesheetsCriteria> request);
+
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetAsync(Guid id, Guid userId);
     }
 }

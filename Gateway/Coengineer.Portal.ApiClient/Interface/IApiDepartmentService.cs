@@ -7,7 +7,8 @@ namespace Coengineer.Portal.ApiClient
             DepartmentDto,
             DepartmentDto,
             DepartmentCreateDto, 
-            DepartmentUpdateDto>
+            DepartmentUpdateDto,
+            DepartmentsCriteria>
     {
     }
 }

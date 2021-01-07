@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
             int page = ApiConstants.DefaultPageIndex, 
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<ProjectsCriteria>(query, page, pageSize);
             var projects = await _projectService.GetEntitiesAsync(dbRequest);
             return Ok(projects);
         }
@@ -38,6 +38,15 @@ namespace Coengineer.Portal.Project.Api.Controllers
         {
             var project = await _projectService.GetEntityAsync(id);
             return Ok(project);
+        }
+
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchProject([FromBody] ProjectsCriteria criteria)
+        {
+            var request = new DbRequest<ProjectsCriteria>(criteria);
+            var projects = await _projectService.GetEntitiesFromChild(request);
+            return Ok(projects);
         }
 
         [HttpPost]
@@ -71,8 +80,9 @@ namespace Coengineer.Portal.Project.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
-            var response = await _projectService.GetTasksAsync(id, dbRequest);
+            var dbRequest = new DbRequest<TasksCriteria>(query, page, pageSize);
+            dbRequest.Criteria.ProjectId = id;
+            var response = await _projectService.GetTasksAsync(dbRequest);
             return Ok(response);
         }
 

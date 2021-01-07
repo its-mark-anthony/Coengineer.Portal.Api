@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest(query, page, pageSize);
+            var dbRequest = new DbRequest<ApproversCriteria>(query, page, pageSize);
             var approvers = await _approverService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }
@@ -69,18 +69,10 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("path-summary/{moduleId}")]
-        public async Task<IActionResult> GetPathSummaryAsync(Guid moduleId)
-        {
-            var response = await _approverService.GetPathSummaryAsync(moduleId);
-            return Ok(response);
-        }
-
-        [HttpGet]
         [Route("users/{userId}")]
-        public async Task<IActionResult> GetApproverByUserIdAsync(Guid userId)
+        public async Task<IActionResult> GetApproverByUserAsync(Guid userId)
         {
-            var response = await _approverService.GetApproverByUserIdAsync(userId);
+            var response = await _approverService.GetApproverByUserAsync(userId);
             return Ok(response);
         }
     }

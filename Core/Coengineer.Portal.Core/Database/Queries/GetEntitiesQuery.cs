@@ -7,20 +7,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Core
 {
-    public class GetEntitiesQuery<TEntity> : DbQueryCollectionBase<TEntity>
+    public class GetEntitiesQuery<TEntity, TCriteria> : DbQueryCollectionBase<TEntity>
         where TEntity : DbEntityBase, new()
+        where TCriteria : ISearchCriteria
     {
-        private readonly DbRequest _request;
+        private readonly DbRequest<TCriteria> _request;
         private readonly DbContextBase _context;
         private readonly Expression<Func<TEntity, object>>[] _includeExpressions;
 
         public GetEntitiesQuery(
             DbContextBase context,
-            DbRequest request,
+            DbRequest<TCriteria> request,
             params Expression<Func<TEntity, object>>[] includeExpressions)
         {
             _context = context;
-            _request = request ?? new DbRequest();
+            _request = request ?? new DbRequest<TCriteria>();
             _includeExpressions = includeExpressions;
         }
 

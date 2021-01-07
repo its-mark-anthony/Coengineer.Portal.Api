@@ -17,7 +17,8 @@ namespace Coengineer.Portal.Administration
             ApprovalPathDto,
             ApprovalPathDetailsDto,
             ApprovalPathCreateDto,
-            ApprovalPathUpdateDto>, IApprovalPathService
+            ApprovalPathUpdateDto,
+            ApprovalPathsCriteria>, IApprovalPathService
     {
         public ApprovalPathService(
             AdministrationDbContext context,
@@ -26,14 +27,15 @@ namespace Coengineer.Portal.Administration
 
         public override async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetEntityAsync(Guid id)
         {
-            var approvalPathsCriteria= new ApprovalPathsCriteria()
+            var approvalPathsCriteria = new ApprovalPathsCriteria()
             {
                 Id = id,
                 IncludeApprovalPathItems = true,
                 IncludeUser = true,
                 SortApprovalItems = true
             };
-            var approvalPathsQuery = new GetApprovalPathsQuery(DbContext, approvalPathsCriteria);
+            var dbRequest = new DbRequest<ApprovalPathsCriteria>(approvalPathsCriteria);
+            var approvalPathsQuery = new GetApprovalPathsQuery(DbContext, dbRequest);
             var approvalPathsResult = await approvalPathsQuery.ExecuteQueryAsync();
             if (approvalPathsResult.Failed)
             {
@@ -74,7 +76,9 @@ namespace Coengineer.Portal.Administration
         {
             // Clear the approval path items first before we update the entity
             var approvalItemCriteria = new ApprovalPathItemsCriteria() { ApprovalPathId = id };
-            var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, approvalItemCriteria);
+            var dbRequest = new DbRequest<ApprovalPathItemsCriteria>(approvalItemCriteria);
+
+            var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, dbRequest);
             var approvalItemsResult = await approvalItemsQuery.ExecuteQueryAsync();
             if (approvalItemsResult.Failed)
             {
@@ -125,16 +129,14 @@ namespace Coengineer.Portal.Administration
 
         public async Task<ServiceCollectionResponse<ApprovalPathItemDto>> GetApprovalPathItemsAsync(
             Guid approvalPathId,
-            DbRequest request)
+            DbRequest<ApprovalPathItemsCriteria> request)
         {
-            var approvalItemCriteria = new ApprovalPathItemsCriteria()
-            {
-                ApprovalPathId = approvalPathId,
-                IncludeApprover = true,
-                IncludeUser = true,
-                SortByOrderNo = true
-            };
-            var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, approvalItemCriteria, request);
+            request.Criteria.ApprovalPathId = approvalPathId;
+            request.Criteria.IncludeApprover = true;
+            request.Criteria.IncludeUser = true;
+            request.Criteria.SortByOrderNo = true;
+
+            var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, request);
             var approvalItemsResult = await approvalItemsQuery.ExecuteQueryAsync();
             if (approvalItemsResult.Failed)
             {
@@ -147,7 +149,7 @@ namespace Coengineer.Portal.Administration
             }
 
             var mappedResult = Mapper.Map<IEnumerable<ApprovalPathItemDto>>(approvalItemsResult.Result);
-            return ResponseCollection<ApprovalPathItemDto>(mappedResult.ToList(), approvalItemsResult.TotalCount);
+            return ResponseCollection(mappedResult.ToList(), approvalItemsResult.TotalCount);
         }
 
         public async Task<ServiceEntityResponse<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
@@ -192,7 +194,9 @@ namespace Coengineer.Portal.Administration
                 Id = approvalPathItemId,
                 ApprovalPathId = approvalPathId
             };
-            var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, approvalItemCriteria);
+            var dbRequest = new DbRequest<ApprovalPathItemsCriteria>(approvalItemCriteria);
+
+            var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, dbRequest);
             var approvalItemsResult = await approvalItemsQuery.ExecuteQueryAsync();
             if (approvalItemsResult.Failed)
             {
@@ -220,6 +224,106 @@ namespace Coengineer.Portal.Administration
 
             var mappedResult = Mapper.Map<ApprovalPathItemDto>(approvalItemsResult.Result?.FirstOrDefault());
             return ResponseEntity(mappedResult);
+        }
+
+        public async Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetSummaryByModuleAsync(Guid moduleId)
+        {
+            var loggedUserId = UserContext.GetInstance().UserId;
+            var approverRequest = new DbRequest<ApproversCriteria>(new ApproversCriteria() { UserId = loggedUserId });
+            var approverQuery = new GetApproversQuery(DbContext, approverRequest);
+            var approverResult = await approverQuery.ExecuteQueryAsync();
+            if (approverResult.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(AdministrationResource.ApproverRetrieveByUserIdError)
+                };
+                return ResponseCollectionError<ApprovalPathSummaryDto>(error);
+            }
+
+            var approver = approverResult.Result.FirstOrDefault();
+            if (approver == null)
+                return ResponseEmptyCollection<ApprovalPathSummaryDto>();
+
+            var approvalPathItemRequest = new DbRequest<ApprovalPathItemsCriteria>(new ApprovalPathItemsCriteria() {
+                ApproverId = approver.Id
+            });
+            var approvalPathItemQuery = new GetApprovalPathItemsQuery(DbContext, approvalPathItemRequest);
+            var approvalPathItemResult = await approvalPathItemQuery.ExecuteQueryAsync();
+            if (approvalPathItemResult.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(AdministrationResource.ApprovalPathItemRetrieveByApproverIdError)
+                };
+                return ResponseCollectionError<ApprovalPathSummaryDto>(error);
+            }
+
+            var approvalPathIds = approvalPathItemResult.Result
+                .Select(approvalPathItem => approvalPathItem.ApprovalPathId);
+            var userModuleApprovalPathRequest = new DbRequest<UserModuleApprovalPathsCriteria>(
+                new UserModuleApprovalPathsCriteria()
+                {
+                    ApprovalPathIds = approvalPathIds
+                });
+            var userModuleApprovalPathQuery = new GetUserModuleApprovalPathsQuery(
+                DbContext,
+                userModuleApprovalPathRequest);
+            var userModuleApprovalPathResult = await userModuleApprovalPathQuery.ExecuteQueryAsync();
+            if (userModuleApprovalPathResult.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(
+                        AdministrationResource.UserModuleApprovalPathRetrieveByApproverPathIdError)
+                };
+                return ResponseCollectionError<ApprovalPathSummaryDto>(error);
+            }
+
+            var userModuleApprovalPaths = userModuleApprovalPathResult.Result
+                .Where(userModuleApprovalPath => userModuleApprovalPath.ModuleId == moduleId);
+            var moduledApprovalPath = userModuleApprovalPaths
+                .Select(userModuleApprovalPath => userModuleApprovalPath.ApprovalPathId)
+                .Distinct()
+                .ToList();
+            var approvalPathItems = approvalPathItemResult.Result
+                .Where(approvalPathItem => moduledApprovalPath
+                .Contains(approvalPathItem.ApprovalPathId));
+
+            var summaryList = approvalPathItems
+                .OrderBy(a => a.ApprovalOrderNumber)
+                .Select(async approvalPathItem =>
+                {
+                    var approvers = new List<ApprovalPathItemDto>();
+                    var request = new DbRequest<ApprovalPathItemsCriteria>(new ApprovalPathItemsCriteria()
+                    {
+                        ApprovalPathId = approvalPathItem.ApprovalPathId,
+                        IncludeApprover = true,
+                        IncludeUser = true,
+                        SortByOrderNo = true
+                    });
+                    var query = new GetApprovalPathItemsQuery(DbContext, request);
+                    var response = await query.ExecuteQueryAsync();
+                    if (!response.Failed && !response.Result.IsNullOrEmpty())
+                        approvers.AddRange(Mapper.Map<IEnumerable<ApprovalPathItemDto>>(response.Result));
+
+                    return new ApprovalPathSummaryDto()
+                    {
+                        ApprovalOrderNumber = approvalPathItem.ApprovalOrderNumber,
+                        UserIds = userModuleApprovalPaths
+                            .Where(userModuleApprovalPath =>
+                                userModuleApprovalPath.ApprovalPathId == approvalPathItem.ApprovalPathId)
+                            .Select(userModuleApprovalPath => userModuleApprovalPath.UserId),
+                        ApprovalPaths = approvers
+                    };
+                })
+                .Select(approvalPathItemAsync => approvalPathItemAsync.Result)
+                .ToList();
+
+            return ResponseCollection(summaryList, summaryList.Count());
         }
     }
 }

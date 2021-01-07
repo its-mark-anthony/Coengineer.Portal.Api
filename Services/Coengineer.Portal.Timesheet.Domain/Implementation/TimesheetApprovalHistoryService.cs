@@ -11,7 +11,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             TimesheetApprovalHistoryDto,
             TimesheetApprovalHistoryDto,
             TimesheetApprovalHistoryCreateDto,
-            TimesheetApprovalHistoryCreateDto>, ITimesheetApprovalHistoryService
+            TimesheetApprovalHistoryCreateDto,
+            TimesheetApprovalHistoriesCriteria>, ITimesheetApprovalHistoryService
     {
         public TimesheetApprovalHistoryService(TimesheetDbContext context, IMapper mapper)
             : base(context, mapper)

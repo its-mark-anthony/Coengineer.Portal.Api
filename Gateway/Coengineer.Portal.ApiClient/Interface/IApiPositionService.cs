@@ -7,7 +7,8 @@ namespace Coengineer.Portal.ApiClient
             PositionDto,
             PositionDto,
             PositionCreateDto, 
-            PositionUpdateDto>
+            PositionUpdateDto,
+            PositionsCriteria>
     {
     }
 }

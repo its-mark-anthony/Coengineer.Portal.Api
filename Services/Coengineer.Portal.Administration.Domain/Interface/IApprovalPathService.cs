@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
@@ -13,11 +12,12 @@ namespace Coengineer.Portal.Administration
             ApprovalPathDto,
             ApprovalPathDetailsDto,
             ApprovalPathCreateDto,
-            ApprovalPathUpdateDto>
+            ApprovalPathUpdateDto,
+            ApprovalPathsCriteria>
     {
         Task<ServiceCollectionResponse<ApprovalPathItemDto>> GetApprovalPathItemsAsync(
-            Guid approvalPathId, 
-            DbRequest request);
+            Guid approvalPathId,
+            DbRequest<ApprovalPathItemsCriteria> request);
 
         Task<ServiceEntityResponse<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
             Guid approvalPathId,
@@ -26,5 +26,8 @@ namespace Coengineer.Portal.Administration
         Task<ServiceEntityResponse<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
             Guid approvalPathId, 
             Guid approvalPathItemId);
+
+        Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetSummaryByModuleAsync(
+            Guid moduleId);
     }
 }
