@@ -32,7 +32,6 @@ namespace Coengineer.Portal.Timeoff.Service
 
         Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(
             Guid approverId, 
-            DbRequest<TimeoffsCriteria> request, 
             ApprovalPathSummaryListDto pathSummaryList);
 
         Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(

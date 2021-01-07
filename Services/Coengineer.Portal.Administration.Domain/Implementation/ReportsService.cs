@@ -205,6 +205,7 @@ namespace Coengineer.Portal.Administration
             // TODO: Replace ToList()
             queryReport.ReportColumnGroups = queryReport.ReportColumnGroups.ToList();
             queryReport.ReportFilterColumnGroups = queryReport.ReportFilterColumnGroups.ToList();
+            queryReport.ReportRowGroups = queryReport.ReportRowGroups.ToList();
             var report = Mapper.Map(payload, queryReport);
             var updateRequest = new UpdateEntitiesCommand<Report>(DbContext, report);
             var updateResult = await updateRequest.ExecuteAsync();

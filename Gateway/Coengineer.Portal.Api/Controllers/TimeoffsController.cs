@@ -218,14 +218,13 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Gets the approver's timeoff statistics based on the provided query
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         [HttpGet]
         [Route("approval-statistics")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
         [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffStatisticsDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetApprovalStatisticsAsync(string query)
+        public async Task<IActionResult> GetApprovalStatisticsAsync()
         {
-            var response = await _apiTimeoffService.GetApprovalStatisticsAsync(query);
+            var response = await _apiTimeoffService.GetApprovalStatisticsAsync();
             return ApiResponse(response);
         }
     }

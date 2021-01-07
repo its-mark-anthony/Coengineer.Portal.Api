@@ -11,13 +11,16 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     {
         private readonly TimesheetDbContext _context;
         private readonly DbRequest<TimesheetsCriteria> _request;
+        private readonly ApprovalPathSummaryListDto _approvalSummaries;
 
         public GetTimesheetsQuery(
             TimesheetDbContext context,
-            DbRequest<TimesheetsCriteria> request)
+            DbRequest<TimesheetsCriteria> request,
+            ApprovalPathSummaryListDto approvalSummaries = null)
         {
             _context = context;
             _request = request;
+            _approvalSummaries = approvalSummaries;
         }
 
         protected override async Task<IQueryable<Timesheet>> PerformQueryAsync()
@@ -94,6 +97,22 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         return timesheet;
                     })
                     .AsQueryable();
+            }
+
+            if (_approvalSummaries != null)
+            {
+                var summaryTimesheet = _context.Timesheets.Where(timesheet => false).AsNoTracking();
+                foreach (var summary in _approvalSummaries.ApprovalPathSummaries)
+                {
+                    var subQuery = timesheets
+                        .Where(timesheet => timesheet.Status == ApprovalStatus.WaitingForApproval
+                            && timesheet.ApprovalSequenceNumber == summary.ApprovalOrderNumber
+                            && summary.UserIds.Contains(timesheet.UserId))
+                        .AsNoTracking();
+
+                    summaryTimesheet = summaryTimesheet.Union(subQuery);
+                }
+                timesheets = summaryTimesheet;
             }
 
             return await FilterEntitiesAsync(timesheets, _request);

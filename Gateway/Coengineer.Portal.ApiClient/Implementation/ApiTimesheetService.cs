@@ -554,8 +554,7 @@ namespace Coengineer.Portal.ApiClient
         /// <summary>
         /// Gets the approver's timesheet statistics based on the provided query
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        public async Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(string query)
+        public async Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync()
         {
             try
             {
@@ -586,7 +585,7 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 var response = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync($"/timesheets/approval-statistics?approverId={ approver.Data.Id }&query={ query }",
+                    .PostAsync($"/timesheets/approval-statistics?approverId={ approver.Data.Id }",
                         SerializeRequestPayload(new ApprovalPathSummaryListDto()
                         {
                             ApprovalPathSummaries = approvalPathSummaryResponse.Data

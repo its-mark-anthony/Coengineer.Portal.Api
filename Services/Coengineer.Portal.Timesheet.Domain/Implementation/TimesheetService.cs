@@ -475,7 +475,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto payload)
         {
-            var query = new GetTimesheetsForApprovalQuery(DbContext, request, payload);
+            var query = new GetTimesheetsQuery(DbContext, request, payload);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
@@ -521,12 +521,13 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         public async Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(
             Guid approverId,
-            DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto pathSummaryList)
         {
-            request.Criteria.ApproverId = approverId;
-            request.Criteria.IncludeHistory = true;
-
+            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria()
+            {
+                ApproverId = approverId,
+                IncludeHistory = true
+            });
             var query = new GetTimesheetsQuery(DbContext, request);
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
@@ -550,12 +551,11 @@ namespace Coengineer.Portal.Timesheet.Domain
                 .Count(timesheet => timesheet.TimesheetApprovalHistories
                     .Any(history => history.Status == ApprovalStatus.Rejected));
 
-            request.Criteria.ApproverId = null;
-            request.Criteria.Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval };
+            request.Criteria = new TimesheetsCriteria();
+            pathSummaryList.Status = ApprovalStatus.WaitingForApproval;
             var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
             statistics.Pendings = myPending.TotalCount;
 
-            pathSummaryList.Status = ApprovalStatus.WaitingForApproval;
             var allPending = await GetApprovalQueueAsync(request, pathSummaryList);
             statistics.PendingOthers = allPending.Data
                 .Count(allPendingTimesheet =>
@@ -567,6 +567,10 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(
             DbRequest<TimesheetsCriteria> criteria)
         {
+            criteria.Criteria.IncludeDaily = true;
+            criteria.Criteria.IncludeEntry = true;
+            criteria.Criteria.IncludeHistory = true;
+
             var queryRequest = new GetTimesheetsQuery(DbContext, criteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)

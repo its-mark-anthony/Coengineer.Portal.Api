@@ -34,13 +34,14 @@ namespace Coengineer.Portal.Timeoff.Service
 
         public override async Task<ServiceEntityResponse<TimeoffDetailsDto>> GetEntityAsync(Guid id)
         {
-            var request = new DbRequest<TimeoffsCriteria>()
+            var request = new DbRequest<TimeoffsCriteria>(new TimeoffsCriteria()
             {
-                Criteria = new TimeoffsCriteria() { Id = id }
-            };
-            var queryRequest = new GetTimeoffQuery(DbContext, request);
+                Id = id,
+                IncludeHistory = true,
+                SortHistory = true
+            });
+            var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
-
             if (queryResult.Failed)
             {
                 var error = new ErrorBase()
@@ -51,13 +52,15 @@ namespace Coengineer.Portal.Timeoff.Service
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
-            return ResponseEntity(Mapper.Map<TimeoffDetailsDto>(queryResult.Result));
+            return ResponseEntity(Mapper.Map<TimeoffDetailsDto>(queryResult.Result.FirstOrDefault()));
         }
 
         public override async Task<ServiceCollectionResponse<TimeoffDto>> GetEntitiesAsync(
             DbRequest<TimeoffsCriteria> request)
         {
             request.Criteria.IncludeHistory = true;
+            request.Criteria.SortTimeoff = true;
+            request.Criteria.SortHistory = true;
 
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -126,11 +129,8 @@ namespace Coengineer.Portal.Timeoff.Service
                     Resource.GetString(CoreResource.UnprocessableEntityError));
             }
 
-            var request = new DbRequest<TimeoffsCriteria>()
-            {
-                Criteria = new TimeoffsCriteria() { Id = id }
-            };
-            var queryRequest = new GetTimeoffQuery(DbContext, request);
+            var request = new DbRequest<TimeoffsCriteria>(new TimeoffsCriteria() { Id = id });
+            var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -141,12 +141,13 @@ namespace Coengineer.Portal.Timeoff.Service
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
-            if (queryResult.Result == null)
+            if (queryResult.Result.IsNullOrEmpty())
                 return ResponseUnprocessableEntity<TimeoffDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
 
-            Mapper.Map(updateEntity, queryResult.Result);
-            queryResult.Result = PreProcessPayload(queryResult.Result);
-            var updateRequest = new UpdateEntitiesCommand<DataLayer.Timeoff>(DbContext, queryResult.Result);
+            var timeoff = queryResult.Result.FirstOrDefault();
+            Mapper.Map(updateEntity, timeoff);
+            timeoff = PreProcessPayload(timeoff);
+            var updateRequest = new UpdateEntitiesCommand<DataLayer.Timeoff>(DbContext, timeoff);
             var updateResult = await updateRequest.ExecuteAsync();
 
             if (updateResult.Failed)
@@ -161,7 +162,7 @@ namespace Coengineer.Portal.Timeoff.Service
             var history = new TimeoffApprovalHistoryCreateDto()
             {
                 ApproverId = null,
-                TimeoffId = queryResult.Result.Id,
+                TimeoffId = timeoff.Id,
                 Status = ApprovalStatus.Submitted,
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 Comment = string.Empty
@@ -182,11 +183,8 @@ namespace Coengineer.Portal.Timeoff.Service
 
         public async Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id)
         {
-            var request = new DbRequest<TimeoffsCriteria>()
-            {
-                Criteria = new TimeoffsCriteria() { Id = id }
-            };
-            var queryRequest = new GetTimeoffQuery(DbContext, request);
+            var request = new DbRequest<TimeoffsCriteria>(new TimeoffsCriteria() { Id = id });
+            var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -197,13 +195,14 @@ namespace Coengineer.Portal.Timeoff.Service
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
-            if (queryResult.Result == null)
+            if (queryResult.Result.IsNullOrEmpty())
                 return ResponseUnprocessableEntity<TimeoffDetailsDto>(
                     Resource.GetString(CoreResource.EntityNotFound, id));
 
-            queryResult.Result.Status = ApprovalStatus.Cancelled;
+            var timeoff = queryResult.Result.FirstOrDefault();
+            timeoff.Status = ApprovalStatus.Cancelled;
 
-            var updateRequest = new UpdateEntitiesCommand<DataLayer.Timeoff>(DbContext, queryResult.Result);
+            var updateRequest = new UpdateEntitiesCommand<DataLayer.Timeoff>(DbContext, timeoff);
             var updateResult = await updateRequest.ExecuteAsync();
             if (updateResult.Failed)
             {
@@ -217,7 +216,7 @@ namespace Coengineer.Portal.Timeoff.Service
             var history = new TimeoffApprovalHistoryCreateDto()
             {
                 ApproverId = null,
-                TimeoffId = queryResult.Result.Id,
+                TimeoffId = timeoff.Id,
                 Status = ApprovalStatus.Cancelled,
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 Comment = string.Empty
@@ -238,11 +237,8 @@ namespace Coengineer.Portal.Timeoff.Service
 
         public override async Task<ServiceEntityResponse<TimeoffDetailsDto>> DeleteEntityAsync(Guid id)
         {
-            var request = new DbRequest<TimeoffsCriteria>()
-            {
-                Criteria = new TimeoffsCriteria() { Id = id }
-            };
-            var queryRequest = new GetTimeoffQuery(DbContext, request);
+            var request = new DbRequest<TimeoffsCriteria>(new TimeoffsCriteria() { Id = id });
+            var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -253,11 +249,12 @@ namespace Coengineer.Portal.Timeoff.Service
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
-            if (queryResult.Result == null)
+            if (queryResult.Result.IsNullOrEmpty())
                 return ResponseUnprocessableEntity<TimeoffDetailsDto>(
                     Resource.GetString(CoreResource.EntityNotFound, id));
 
-            var deleteRequest = new DeleteEntitiesCommand<DataLayer.Timeoff>(DbContext, queryResult.Result);
+            var timeoff = queryResult.Result.FirstOrDefault();
+            var deleteRequest = new DeleteEntitiesCommand<DataLayer.Timeoff>(DbContext, timeoff);
             var deleteResult = await deleteRequest.ExecuteAsync();
 
             if (deleteResult.Failed)
@@ -274,9 +271,14 @@ namespace Coengineer.Portal.Timeoff.Service
 
         public async Task<ServiceEntityResponse<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails)
         {
-            var queryRequest = new GetTimeoffForApprovalQuery(DbContext, id);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            var request = new DbRequest<TimeoffsCriteria>(new TimeoffsCriteria()
+            {
+                Id = id,
+                Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval }
+            });
+            var query = new GetTimeoffsQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
             {
                 var error = new ErrorBase() {
                     Code = ErrorCode.DatabaseError,
@@ -284,20 +286,22 @@ namespace Coengineer.Portal.Timeoff.Service
                 };
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
-
-            if (queryResult.Result == null)
+            if (response.Result.IsNullOrEmpty())
+            {
                 return ResponseUnprocessableEntity<TimeoffDetailsDto>(
                     Resource.GetString(CoreResource.EntityNotFound, id));
+            }
 
-            if (queryResult.Result.Status != ApprovalStatus.WaitingForApproval)
+            var timeoff = response.Result.FirstOrDefault();
+            if (timeoff.Status != ApprovalStatus.WaitingForApproval)
                 return ResponseUnprocessableEntity<TimeoffDetailsDto>(
-                    Resource.GetString(TimeoffResource.TimeoffApprovalError, queryResult.Result.Status));
+                    Resource.GetString(TimeoffResource.TimeoffApprovalError, timeoff.Status));
 
-            queryResult.Result.ApprovalSequenceNumber = approveDetails.ApproverSequenceNumber + 1;
-            queryResult.Result.Status = new [] { ApproverType.Bypass, ApproverType.Final }.Contains(approveDetails.ApproverType)
+            timeoff.ApprovalSequenceNumber = approveDetails.ApproverSequenceNumber + 1;
+            timeoff.Status = new [] { ApproverType.Bypass, ApproverType.Final }.Contains(approveDetails.ApproverType)
                 ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
 
-            var updateRequest = new UpdateEntitiesCommand<DataLayer.Timeoff>(DbContext, queryResult.Result);
+            var updateRequest = new UpdateEntitiesCommand<DataLayer.Timeoff>(DbContext, timeoff);
             var updateResult = await updateRequest.ExecuteAsync();
             if (updateResult.Failed)
             {
@@ -317,8 +321,8 @@ namespace Coengineer.Portal.Timeoff.Service
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
             };
 
-            var response = await _approvalHistoryService.CreateEntityAsync(history);
-            if (!response.IsSuccessful)
+            var historyResponse = await _approvalHistoryService.CreateEntityAsync(history);
+            if (!historyResponse.IsSuccessful)
             {
                 var error = new ErrorBase() {
                     Code = ErrorCode.DatabaseError,
@@ -332,9 +336,14 @@ namespace Coengineer.Portal.Timeoff.Service
 
         public async Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails)
         {
-            var queryRequest = new GetTimeoffForApprovalQuery(DbContext, id);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            var request = new DbRequest<TimeoffsCriteria>(new TimeoffsCriteria()
+            {
+                Id = id,
+                Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval }
+            });
+            var query = new GetTimeoffsQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
             {
                 var error = new ErrorBase() {
                     Code = ErrorCode.DatabaseError,
@@ -342,16 +351,17 @@ namespace Coengineer.Portal.Timeoff.Service
                 };
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
-            if (queryResult.Result == null)
-                return ResponseEntity(Mapper.Map<TimeoffDetailsDto>(queryResult.Result));
+            if (response.Result.IsNullOrEmpty())
+                return ResponseEntity(Mapper.Map<TimeoffDetailsDto>(response.Result));
 
-            if (queryResult.Result.Status != ApprovalStatus.WaitingForApproval)
+            var timeoff = response.Result.FirstOrDefault();
+            if (timeoff.Status != ApprovalStatus.WaitingForApproval)
                 return ResponseUnprocessableEntity<TimeoffDetailsDto>(
-                    Resource.GetString(TimeoffResource.TimeoffRejectError, queryResult.Result.Status));
+                    Resource.GetString(TimeoffResource.TimeoffRejectError, timeoff.Status));
 
-            queryResult.Result.Status = ApprovalStatus.Rejected;
+            timeoff.Status = ApprovalStatus.Rejected;
 
-            var updateRequest = new UpdateEntitiesCommand<DataLayer.Timeoff>(DbContext, queryResult.Result);
+            var updateRequest = new UpdateEntitiesCommand<DataLayer.Timeoff>(DbContext, timeoff);
             var updateResult = await updateRequest.ExecuteAsync();
             if (updateResult.Failed)
             {
@@ -371,8 +381,8 @@ namespace Coengineer.Portal.Timeoff.Service
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
             };
 
-            var response = await _approvalHistoryService.CreateEntityAsync(history);
-            if (!response.IsSuccessful)
+            var historyResponse = await _approvalHistoryService.CreateEntityAsync(history);
+            if (!historyResponse.IsSuccessful)
             {
                 var error = new ErrorBase() {
                     Code = ErrorCode.DatabaseError,
@@ -388,7 +398,7 @@ namespace Coengineer.Portal.Timeoff.Service
             DbRequest<TimeoffsCriteria> request,
             ApprovalPathSummaryListDto payload)
         {
-            var query = new GetTimeoffsForApprovalQuery(DbContext, request, payload);
+            var query = new GetTimeoffsQuery(DbContext, request, payload);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
@@ -406,7 +416,13 @@ namespace Coengineer.Portal.Timeoff.Service
             DbRequest<TimeoffsCriteria> request,
             ApprovalPathSummaryListDto payload)
         {
-            var query = new GetTimeoffsForPathApprovalQuery(DbContext, request, payload);
+            request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
+            request.Criteria.IncludeHistory = true;
+            request.Criteria.SortHistory = true;
+            if (payload.Status.HasValue)
+                request.Criteria.Statuses = new List<ApprovalStatus>() { payload.Status.Value };
+
+            var query = new GetTimeoffsQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
@@ -422,28 +438,55 @@ namespace Coengineer.Portal.Timeoff.Service
 
         public async Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(
             Guid approverId, 
-            DbRequest<TimeoffsCriteria> request, 
             ApprovalPathSummaryListDto pathSummaryList)
         {
-            var query = new GetTimeoffApprovalStatisticsQuery(DbContext, approverId, request, pathSummaryList);
-            var result = await query.PerformQueryAsync();
+            var request = new DbRequest<TimeoffsCriteria>(new TimeoffsCriteria()
+            {
+                ApproverId = approverId,
+                IncludeHistory = true
+            });
+            var query = new GetTimeoffsQuery(DbContext, request);
+            var result = await query.ExecuteQueryAsync();
+            if (result.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = result.ErrorMessage
+                };
+                return ResponseEntityError<TimeoffStatisticsDto>(error);
+            }
 
-            var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
-            result.Pendings = myPending.TotalCount;
+            var statistics = new TimeoffStatisticsDto();
 
+            statistics.Approvals = result.Result
+                .Count(timeoff => timeoff.TimeoffApprovalHistories
+                    .Any(history => history.Status == ApprovalStatus.Approved
+                        || history.Status == ApprovalStatus.ApprovedBypass));
+
+            statistics.Rejections = result.Result
+                .Count(timesheet => timesheet.TimeoffApprovalHistories
+                    .Any(history => history.Status == ApprovalStatus.Rejected));
+
+            request.Criteria = new TimeoffsCriteria();
             pathSummaryList.Status = ApprovalStatus.WaitingForApproval;
+            var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
+            statistics.Pendings = myPending.TotalCount;
+
             var allPending = await GetApprovalQueueAsync(request, pathSummaryList);
-            result.PendingOthers = allPending.Data
-                .Count(allPendingTimeoff =>
+            statistics.PendingOthers = allPending.Data
+                .Count(allPendingTimeoff => 
                 !myPending.Data.Any(myPendingTimeoff => myPendingTimeoff.Id == allPendingTimeoff.Id));
 
-            return ResponseEntity(result);
+            return ResponseEntity(statistics);
         }
 
         public async Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(
             DbRequest<TimeoffsCriteria> request)
         {
             request.Criteria.IncludeHistory = true;
+            request.Criteria.SortTimeoff = true;
+            request.Criteria.SortHistory = true;
 
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -471,22 +514,19 @@ namespace Coengineer.Portal.Timeoff.Service
 
         private async Task<bool> CheckTimeoffDateOverlap(Guid id, Instant dateFrom, Instant dateTo)
         {
-            var request = new DbRequest<TimeoffsCriteria>()
+            var request = new DbRequest<TimeoffsCriteria>(new TimeoffsCriteria()
             {
-                Criteria = new TimeoffsCriteria()
-                {
-                    NotId = id,
-                    UserId = UserContext.GetInstance().UserId,
-                    MinimumDate = dateFrom,
-                    MaximumDate = dateTo
-                }
-            };
-            var queryRequest = new GetTimeoffQuery(DbContext, request);
+                NotId = id,
+                UserId = UserContext.GetInstance().UserId,
+                MinimumDate = dateFrom,
+                MaximumDate = dateTo
+            });
+            var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResponse = await queryRequest.ExecuteQueryAsync();
             if (queryResponse.Failed)
                 throw new Exception(CoreResource.DatabaseIssue);
 
-            var isOverlap = !queryResponse.Failed && queryResponse.Result != null;
+            var isOverlap = !queryResponse.Failed && !queryResponse.Result.IsNullOrEmpty();
             return isOverlap;
         }
     }

@@ -337,7 +337,7 @@ namespace Coengineer.Portal.ApiClient
         /// Gets the approver's timeoff statistics based on the provided query
         /// </summary>
         /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        public async Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(string query)
+        public async Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync()
         {
             try
             {
@@ -357,7 +357,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
 
                 var response = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync($"/timeoffs/approval-statistics?approverId={ approver.Data.Id }&query={ query }",
+                    .PostAsync($"/timeoffs/approval-statistics?approverId={ approver.Data.Id }",
                         SerializeRequestPayload(new ApprovalPathSummaryListDto()
                         {
                             ApprovalPathSummaries = approvalPathSummaryResponse.Data

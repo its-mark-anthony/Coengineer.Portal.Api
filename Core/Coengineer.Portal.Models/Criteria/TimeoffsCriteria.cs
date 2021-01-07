@@ -9,6 +9,8 @@ namespace Coengineer.Portal.Models
     {
         public Guid? UserId { get; set; }
 
+        public Guid? ApproverId { get; set; }
+
         public Instant? DateFrom { get; set; }
 
         public Instant? DateTo { get; set; }
@@ -31,5 +33,9 @@ namespace Coengineer.Portal.Models
 
 
         public bool IncludeHistory { get; set; }
+
+        public bool SortTimeoff { get; set; }
+
+        public bool SortHistory { get; set; }
     }
 }
