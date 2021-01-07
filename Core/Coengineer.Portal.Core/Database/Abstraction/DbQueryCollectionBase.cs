@@ -69,12 +69,12 @@ namespace Coengineer.Portal.Core
             where TCriteria : ISearchCriteria
         {
             // TODO(apascual): Remove the QueryCriteria because it doesn't need anymore.
-            var query = existingQuery.ApplyFiltering(dbRequest?.QueryCriteria);
+            //var query = existingQuery.ApplyFiltering(dbRequest?.QueryCriteria);
 
             // Set the total count before pagination
-            TotalCount = query.Count();
+            TotalCount = existingQuery.Count();
 
-            query = query.ApplyPaging(dbRequest?.Paging);
+            var query = existingQuery.ApplyPaging(dbRequest?.Paging);
             return await Task.Run(() => query.AsNoTracking());
         }
 
