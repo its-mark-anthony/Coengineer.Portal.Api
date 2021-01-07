@@ -26,7 +26,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffStatusUpdate rejectInfo);
 
-        Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(string query);
+        Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync();
 
         Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(
             DbRequest<TimeoffsCriteria> request);

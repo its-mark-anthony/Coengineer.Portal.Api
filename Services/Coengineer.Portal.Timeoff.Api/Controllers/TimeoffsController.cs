@@ -117,11 +117,9 @@ namespace Coengineer.Portal.Timeoff.Api.Controllers
         [Route("approval-statistics")]
         public async Task<IActionResult> GetApprovalStatisticsAsync(
             Guid approverId, 
-            string query,
             [FromBody] ApprovalPathSummaryListDto pathSummaryList)
         {
-            var request = new DbRequest<TimeoffsCriteria>(query, 1, int.MaxValue);
-            var response = await _timeoffService.GetApprovalStatisticsAsync(approverId, request, pathSummaryList);
+            var response = await _timeoffService.GetApprovalStatisticsAsync(approverId, pathSummaryList);
             return Ok(response);
         }
 

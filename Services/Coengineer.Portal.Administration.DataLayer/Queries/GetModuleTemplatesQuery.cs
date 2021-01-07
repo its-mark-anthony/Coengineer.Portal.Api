@@ -51,7 +51,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                                 new OrderByCollection<ModuleTemplateColumnGroup, ModuleTemplateColumn>(
                                     SortOrder.Ascending,
                                     entity => entity.ModuleTemplateColumns,
-                                    property => property.DisplayOrder));
+                                    property => property.DisplayOrder))
+                            .ToHashSet();
                         return module;
                     })
                     .AsQueryable();

@@ -117,11 +117,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [Route("approval-statistics")]
         public async Task<IActionResult> GetApprovalStatisticsAsync(
             Guid approverId, 
-            string query, 
             [FromBody] ApprovalPathSummaryListDto pathSummaryList)
         {
-            var request = new DbRequest<TimesheetsCriteria>(query, 1, int.MaxValue);
-            var response = await _timesheetService.GetApprovalStatisticsAsync(approverId, request, pathSummaryList);
+            var response = await _timesheetService.GetApprovalStatisticsAsync(approverId, pathSummaryList);
             return Ok(response);
         }
 
