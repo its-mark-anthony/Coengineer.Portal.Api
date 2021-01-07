@@ -205,8 +205,26 @@ namespace Coengineer.Portal.Administration
             // TODO: Replace ToList()
             queryReport.ReportColumnGroups = queryReport.ReportColumnGroups.ToList();
             queryReport.ReportFilterColumnGroups = queryReport.ReportFilterColumnGroups.ToList();
+            if (!queryReport.ReportRowGroups.IsNullOrEmpty())
+            {
+                var oldEntities = queryReport.ReportRowGroups
+                    .Select(rowGroup =>
+                    {
+                        rowGroup.ReportColumn = null;
+                        return rowGroup;
+                    })
+                    .ToArray();
+                var deleteRowGroupsCommand = new DeleteEntitiesCommand<ReportRowGroup>(
+                    DbContext,
+                    oldEntities);
+                var deleteRowGroupsResponse = await deleteRowGroupsCommand.ExecuteAsync();
+                if (deleteRowGroupsResponse.Failed)
+                    return null;
+            }
+
             queryReport.ReportRowGroups = queryReport.ReportRowGroups.ToList();
             var report = Mapper.Map(payload, queryReport);
+            report.ReportRowGroups = null;
             var updateRequest = new UpdateEntitiesCommand<Report>(DbContext, report);
             var updateResult = await updateRequest.ExecuteAsync();
             if (updateResult.Failed)
@@ -253,22 +271,6 @@ namespace Coengineer.Portal.Administration
             var displayOrder = 0;
             var allReportColumns = report.ReportColumnGroups
                 .SelectMany(reportColumnGroup => reportColumnGroup.ReportColumns);
-
-            if (!report.ReportRowGroups.IsNullOrEmpty())
-            {
-                var oldEntities = report.ReportRowGroups
-                    .Select(rowGroup => {
-                        rowGroup.ReportColumn = null;
-                        return rowGroup;
-                    })
-                    .ToArray();
-                var deleteRowGroupsCommand = new DeleteEntitiesCommand<ReportRowGroup>(
-                    DbContext,
-                    oldEntities);
-                var deleteRowGroupsResponse = await deleteRowGroupsCommand.ExecuteAsync();
-                if (deleteRowGroupsResponse.Failed)
-                    return null;
-            }
 
             var forCreationRowGroups = new List<ReportRowGroup>();
             foreach (var rowGroup in rowGroupPayloads)
