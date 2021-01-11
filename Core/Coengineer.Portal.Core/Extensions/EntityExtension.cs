@@ -10,19 +10,26 @@ namespace Coengineer.Portal.Core
 {
     public static class EntityExtension
     {
-        public static DataTable ConvertReportToDataTable(this IEnumerable<IReportBaseDto> entities, ReportDetailsDto report)
+        public static DataTable ConvertReportToDataTable(this IEnumerable<IReportResponseBaseDto> entities, ReportDetailsDto report)
         {
             var dataTable = new DataTable(report.Name.ToPascalCase());
-            var orderedColumns = report.ReportColumnGroups
+
+            var orderColumns = report.ReportRowGroups
+                .Select(a => a.ReportColumn)
+                .OrderBy(a => a.DisplayOrder)
+                .ToList();
+            orderColumns.AddRange(report.ReportColumnGroups
                 .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
                 .SelectMany(reportColumns => reportColumns)
-                .OrderBy(reportColumn => reportColumn.DisplayOrder);
-            dataTable.Columns.AddRange(orderedColumns.Select(reportColumn => new DataColumn(reportColumn.Column.Name)).ToArray());
+                .Where(reportColumn => !orderColumns.Any(orderColumn => orderColumn.Id == reportColumn.Id))
+                .OrderBy(reportColumn => reportColumn.DisplayOrder));
+
+            dataTable.Columns.AddRange(orderColumns.Select(reportColumn => new DataColumn(reportColumn.Column.Name)).ToArray());
 
             foreach (var entity in entities)
             {
                 var rowData = new List<object>();
-                foreach (var column in orderedColumns)
+                foreach (var column in orderColumns)
                 {
                     var property = entity.GetType().GetProperty(column.Column.Field.ToPascalCase());
                     if (property == null)

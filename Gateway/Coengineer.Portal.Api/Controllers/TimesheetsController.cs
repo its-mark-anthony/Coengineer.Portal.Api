@@ -158,7 +158,7 @@ namespace Coengineer.Portal.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<TimesheetApprovalQueueCriteria>(query, page, pageSize);
+            var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
             var response = await _apiTimesheetService.GetTimesheetApprovalQueueSummaryAsync(request);
             return ApiResponse(response);
         }
@@ -178,7 +178,7 @@ namespace Coengineer.Portal.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<TimesheetApprovalQueueCriteria>(query, page, pageSize);
+            var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
             var response = await _apiTimesheetService.GetTimesheetApprovalQueueAsync(request);
             return ApiResponse(response);
         }
