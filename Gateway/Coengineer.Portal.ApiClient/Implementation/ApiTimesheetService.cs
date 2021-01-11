@@ -212,7 +212,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueSummaryAsync(
-            DbRequest<TimesheetApprovalQueueCriteria> request)
+            DbRequest<TimesheetsCriteria> request)
         {
             try
             {
@@ -309,7 +309,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueAsync(
-            DbRequest<TimesheetApprovalQueueCriteria> request)
+            DbRequest<TimesheetsCriteria> request)
         {
             try
             {

@@ -37,8 +37,8 @@ namespace Coengineer.Portal.ApiClient
             var paging = new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumPageSize);
             GenerateReportResponseDto generatedReport = await GenerateAsync(payload, report, paging);
 
-            IEnumerable<TimesheetReportDto> timesheetReports = generatedReport.Entities
-                .Select(timesheetReport => (TimesheetReportDto)ConvertToEntity<TimesheetReportDto>(timesheetReport));
+            IEnumerable<TimesheetReportResponseDto> timesheetReports = generatedReport.Entities
+                .Select(timesheetReport => (TimesheetReportResponseDto)ConvertToEntity<TimesheetReportResponseDto>(timesheetReport));
 
             return timesheetReports.ConvertReportToDataTable(report);
         }
@@ -72,11 +72,14 @@ namespace Coengineer.Portal.ApiClient
                     new DbRequest<ProjectsCriteria>(projectRequest),
                     ApiRequester.Admin);
                 var taskIds = new List<Guid>();
+                if (!timesheetPayload.TaskNames.IsNullOrEmpty())
+                    taskIds = new List<Guid>(timesheetPayload.TaskNames);
+
                 foreach (var project in projectResponse.Data)
                     taskIds.AddRange(GetTasks(project.Tasks).Select(task => task.Id).ToArray());
                 if (!taskIds.Any()) taskIds.Add(Guid.Empty);
 
-                timesheetPayload.TaskIds = taskIds;
+                timesheetPayload.TaskIds = taskIds.Distinct();
             }
 
             // Get Timesheets via Request Query

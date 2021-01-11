@@ -24,10 +24,10 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetTimesheetApprovalPathAsync();
 
         Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueSummaryAsync(
-            DbRequest<TimesheetApprovalQueueCriteria> request);
+            DbRequest<TimesheetsCriteria> request);
 
         Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueAsync(
-            DbRequest<TimesheetApprovalQueueCriteria> request);
+            DbRequest<TimesheetsCriteria> request);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetStatusUpdateDto approveInfo);
 

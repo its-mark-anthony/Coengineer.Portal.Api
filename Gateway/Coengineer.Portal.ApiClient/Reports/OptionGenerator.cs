@@ -34,6 +34,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 { EntityType.User, new UserOptions(_apiUsersService) },
                 { EntityType.Project, new ProjectOptions(_apiProjectService) },
+                { EntityType.Task, new ProjectOptions(_apiProjectService) },
                 { EntityType.Timeoff, new TimeoffOptions(_apiTimeoffService) },
                 { EntityType.Timesheet, new TimesheetOptions(_apiTimesheetService) }
             };

@@ -19,6 +19,8 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<Guid> ProjectNames { get; set; }
 
+        public IEnumerable<Guid> TaskNames { get; set; }
+
         public IEnumerable<Guid> UserIds { get; set; }
 
         public IEnumerable<Guid> TaskIds { get; set; }
