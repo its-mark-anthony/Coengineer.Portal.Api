@@ -15,8 +15,8 @@ namespace Coengineer.Portal.Core
             var dataTable = new DataTable(report.Name.ToPascalCase());
 
             var orderColumns = report.ReportRowGroups
-                .Select(a => a.ReportColumn)
-                .OrderBy(a => a.DisplayOrder)
+                .OrderBy(rowGroup => rowGroup.DisplayOrder)
+                .Select(rowGroup => rowGroup.ReportColumn)
                 .ToList();
             orderColumns.AddRange(report.ReportColumnGroups
                 .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
