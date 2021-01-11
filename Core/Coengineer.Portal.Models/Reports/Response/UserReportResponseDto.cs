@@ -3,7 +3,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class UserReportResponseDto
+    public class UserReportResponseDto : IReportResponseBaseDto
     {
         public Guid? Id { get; set; }
 

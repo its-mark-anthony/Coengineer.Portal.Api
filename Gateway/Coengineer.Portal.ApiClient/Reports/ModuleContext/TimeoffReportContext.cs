@@ -34,8 +34,8 @@ namespace Coengineer.Portal.ApiClient
             var paging = new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumPageSize);
             GenerateReportResponseDto generatedReport = await GenerateAsync(payload, report, paging);
 
-            IEnumerable<TimeoffReportDto> timeoffReports = generatedReport.Entities
-                .Select(timeoffReport => (TimeoffReportDto)ConvertToEntity<TimeoffReportDto>(timeoffReport));
+            IEnumerable<TimeoffReportResponseDto> timeoffReports = generatedReport.Entities
+                .Select(timeoffReport => (TimeoffReportResponseDto)ConvertToEntity<TimeoffReportResponseDto>(timeoffReport));
 
             return timeoffReports.ConvertReportToDataTable(report);
         }
