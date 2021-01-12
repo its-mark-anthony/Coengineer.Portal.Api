@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
-        public ProjectStatus? Status { get; set; }
+        public IEnumerable<ProjectStatus> Statuses { get; set; }
 
         public Instant? StartDate { get; set; }
 
