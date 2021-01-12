@@ -36,8 +36,8 @@ namespace Coengineer.Portal.Project.DataLayer
                         project => project.Code.Contains(_criteria.Code))
                     .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Description),
                         project => project.Description.Contains(_criteria.Description))
-                    .ConditionalWhere(() => _criteria.Status.HasValue,
-                        project => project.Status.Equals(_criteria.Status))
+                    .ConditionalWhere(() => !_criteria.Statuses.IsNullOrEmpty(),
+                        project => _criteria.Statuses.Contains(project.Status))
                     .ConditionalWhere(() => _criteria.StartDate.HasValue,
                         project => project.StartDate >= _criteria.StartDate)
                     .ConditionalWhere(() => _criteria.EndDate.HasValue,
