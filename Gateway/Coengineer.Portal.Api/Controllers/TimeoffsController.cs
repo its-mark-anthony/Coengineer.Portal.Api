@@ -158,7 +158,7 @@ namespace Coengineer.Portal.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<TimeoffApprovalQueuesCriteria>(query, page, pageSize);
+            var request = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
             var response = await _apiTimeoffService.GetTimeoffApprovalQueueSummaryAsync(request);
             return ApiResponse(response);
         }
@@ -178,7 +178,7 @@ namespace Coengineer.Portal.Api.Controllers
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<TimeoffApprovalQueuesCriteria>(query, page, pageSize);
+            var request = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
             var response = await _apiTimeoffService.GetTimeoffApprovalQueueAsync(request);
             return ApiResponse(response);
         }

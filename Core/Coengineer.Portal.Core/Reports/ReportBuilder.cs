@@ -15,6 +15,10 @@ namespace Coengineer.Portal.Core
         {
             _entities = entities;
         }
+        public ReportBuilder(TEntity entity)
+        {
+            _entities = new List<TEntity>() { entity };
+        }
 
         public TEntity BuildReportEntity(ReportDetailsDto report)
         {

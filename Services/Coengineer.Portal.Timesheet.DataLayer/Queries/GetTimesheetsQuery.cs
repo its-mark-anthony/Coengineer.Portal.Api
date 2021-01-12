@@ -50,9 +50,9 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     project => project.DateFrom >= _criteria.DateFrom)
                 .ConditionalWhere(() => _criteria.DateTo.HasValue,
                     project => project.DateTo <= _criteria.DateTo)
-                .ConditionalWhere(() => _criteria.DateEntry.HasValue,
-                    timesheet => _criteria.DateEntry.Value >= timesheet.DateFrom
-                        && _criteria.DateEntry.Value <= timesheet.DateTo)
+                .ConditionalWhere(() => _criteria.WeekStartEntry.HasValue,
+                    timesheet => _criteria.WeekStartEntry.Value >= timesheet.DateFrom
+                        && _criteria.WeekStartEntry.Value <= timesheet.DateTo)
                 .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
                     timesheet => timesheet.TimesheetDailies
                     .Any(timesheetDaily => timesheetDaily.TimesheetEntries
@@ -63,6 +63,38 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .ConditionalWhere(() => _criteria.ApproverId.HasValue && _criteria.IncludeHistory,
                     timesheets => timesheets.TimesheetApprovalHistories
                         .Any(history => history.ApproverId.Equals(_criteria.ApproverId.Value)));
+
+            if (_criteria.IncludeDaily)
+            {
+                timesheets = timesheets
+                    .AsEnumerable()
+                    .Select(timesheet =>
+                    {
+                        timesheet.TimesheetDailies = timesheet.TimesheetDailies
+                            .AsQueryable()
+                            .ConditionalWhere(() => _criteria.DateEntry.HasValue,
+                                daily => daily.DateEntry == _criteria.DateEntry.Value)
+                            .ToHashSet();
+                        if (_criteria.IncludeEntry)
+                        {
+                            timesheet.TimesheetDailies = timesheet.TimesheetDailies
+                                .Select(daily =>
+                                {
+                                    daily.TimesheetEntries = daily.TimesheetEntries
+                                        .AsQueryable()
+                                        .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
+                                            entry => _criteria.TaskIds.Contains(entry.TaskId))
+                                        .ToHashSet();
+
+                                    return daily;
+                                })
+                                .ToHashSet();
+                        }
+
+                        return timesheet;
+                    })
+                    .AsQueryable();
+            }
 
             if (_criteria.SortHistory)
             {

@@ -13,6 +13,8 @@ namespace Coengineer.Portal.Models
 
         public Instant? DateTo { get; set; }
 
+        public Instant? DateEntry { get; set; }
+
         public decimal? DurationInHours { get; set; }
 
         public string Comment { get; set; }

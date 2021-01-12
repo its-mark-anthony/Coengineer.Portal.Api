@@ -96,17 +96,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "dateFrom",
-                Name = "Date From",
-                Type = DataType.Date,
-                EntityType = EntityType.Timeoff
-            },
-            new Column()
-            {
-                Id = Guid.NewGuid(),
-                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "dateTo",
-                Name = "Date To",
+                Field = "dateEntry",
+                Name = "Date Entry",
                 Type = DataType.Date,
                 EntityType = EntityType.Timeoff
             },
@@ -160,17 +151,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "dateFrom",
-                Name = "Date From",
-                Type = DataType.Date,
-                EntityType = EntityType.Timesheet
-            },
-            new Column()
-            {
-                Id = Guid.NewGuid(),
-                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "dateTo",
-                Name = "Date To",
+                Field = "dateEntry",
+                Name = "Date Entry",
                 Type = DataType.Date,
                 EntityType = EntityType.Timesheet
             },

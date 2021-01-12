@@ -98,7 +98,7 @@ namespace Coengineer.Portal.ApiClient
         /// </summary>
         /// <param name="request">Request payload to be obtained</param>
         public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetTimeoffApprovalQueueSummaryAsync(
-            DbRequest<TimeoffApprovalQueuesCriteria> request)
+            DbRequest<TimeoffsCriteria> request)
         {
             try
             {
@@ -155,7 +155,7 @@ namespace Coengineer.Portal.ApiClient
         /// </summary>
         /// <param name="request">Request payload to be obtained</param>
         public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetTimeoffApprovalQueueAsync(
-            DbRequest<TimeoffApprovalQueuesCriteria> request)
+            DbRequest<TimeoffsCriteria> request)
         {
             try
             {
