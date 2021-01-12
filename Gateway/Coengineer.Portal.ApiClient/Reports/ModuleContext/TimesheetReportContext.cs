@@ -84,10 +84,9 @@ namespace Coengineer.Portal.ApiClient
 
             // Get Timesheets via Request Query
             var timesheetCriteria = ReportConverter.CreateReportDbRequest(timesheetPayload);
-            var request = new DbRequest<TimesheetsCriteria>(timesheetCriteria);
-            request.Criteria.TaskIds = timesheetPayload.TaskIds;
+            timesheetCriteria.TaskIds = timesheetPayload.TaskIds;
 
-            var timesheetResponse = await _apiTimesheetService.GetTimesheetReportsAsync(request);
+            var timesheetResponse = await _apiTimesheetService.GetTimesheetReportsAsync(timesheetCriteria);
             if (!timesheetResponse.IsSuccessful)
                 throw new Exception(Resource.GetString(CoreResource.RetrieveAllErrorModule, "timesheets"));
 

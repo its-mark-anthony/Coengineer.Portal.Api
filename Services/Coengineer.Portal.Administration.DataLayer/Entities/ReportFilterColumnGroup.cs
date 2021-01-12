@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string Name { get; set; }
 
-        public DataType Type { get; set; }
+        public GroupType Type { get; set; }
 
         public IEnumerable<ReportFilter> ReportFilters { get; set; }
     }

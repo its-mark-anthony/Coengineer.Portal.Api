@@ -22,6 +22,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ReportColumnGroup> ReportColumnGroups { get; set; }
         public DbSet<ModuleTemplateColumn> ModuleTemplateColumns { get; set; }
         public DbSet<ModuleTemplateColumnGroup> ModuleTemplateColumnGroups { get; set; }
+        public DbSet<ModuleTemplateFilter> ModuleTemplateFilters { get; set; }
+        public DbSet<ModuleTemplateFilterGroup> ModuleTemplateFilterGroups { get; set; }
+
         public DbSet<ReportFilter> ReportFilters { get; set; }
         public DbSet<ReportFilterColumnGroup> ReportFilterColumnGroups { get; set; }
 
@@ -177,18 +180,39 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasForeignKey(ModuleTemplateColumnGroup => ModuleTemplateColumnGroup.ModuleTemplateId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Module Template Column Group <-> Module Template Group
+            // Module Template <-> Module Template Filter Group
+            modelBuilder.Entity<ModuleTemplate>()
+                .HasMany(moduleTemplate => moduleTemplate.ModuleTemplateFilterGroups)
+                .WithOne()
+                .HasForeignKey(moduleTemplateFilterGroup => moduleTemplateFilterGroup.ModuleTemplateId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Module Template Column Group <-> Module Template Column
             modelBuilder.Entity<ModuleTemplateColumnGroup>()
                 .HasMany(moduleTemplateColumnGroup => moduleTemplateColumnGroup.ModuleTemplateColumns)
                 .WithOne()
                 .HasForeignKey(moduleTemplateColumn => moduleTemplateColumn.ModuleTemplateGroupId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Module Template Group <-> Column
+            //Module Template Filter Group <-> Module Template Filter
+            modelBuilder.Entity<ModuleTemplateFilterGroup>()
+                .HasMany(moduleTemplateFilterGroup => moduleTemplateFilterGroup.ModuleTemplateFilters)
+                .WithOne()
+                .HasForeignKey(moduleTemplateFilter => moduleTemplateFilter.ModuleTemplateFilterGroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Module Template Column <-> Column
             modelBuilder.Entity<ModuleTemplateColumn>()
                 .HasOne(moduleTemplateColumn => moduleTemplateColumn.Column)
                 .WithMany()
                 .HasForeignKey(moduleTemplateColumn => moduleTemplateColumn.ColumnId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            // Module Template Filter <-> Column
+            modelBuilder.Entity<ModuleTemplateFilter>()
+                .HasOne(moduleTemplateFilter => moduleTemplateFilter.Column)
+                .WithMany()
+                .HasForeignKey(moduleTemplateFilter => moduleTemplateFilter.ColumnId)
                 .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<UserModuleApprovalPath>()

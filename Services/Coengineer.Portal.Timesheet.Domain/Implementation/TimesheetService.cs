@@ -88,7 +88,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(string dateString)
         {
             var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() {
-                DateEntry = NodatimeUtility.ConvertDateStringToInstant(dateString),
+                WeekStartEntry = NodatimeUtility.ConvertDateStringToInstant(dateString),
                 UserId = UserContext.GetInstance().UserId,
                 IncludeDaily = true,
                 IncludeEntry = true,
@@ -570,6 +570,9 @@ namespace Coengineer.Portal.Timesheet.Domain
             criteria.Criteria.IncludeDaily = true;
             criteria.Criteria.IncludeEntry = true;
             criteria.Criteria.IncludeHistory = true;
+            criteria.Criteria.SortDaily = true;
+            criteria.Criteria.SortEntry = true;
+            criteria.Criteria.SortHistory = true;
 
             var queryRequest = new GetTimesheetsQuery(DbContext, criteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -587,13 +590,16 @@ namespace Coengineer.Portal.Timesheet.Domain
             var timesheetReports = new List<TimesheetReportResponseDto>();
             foreach (var timesheet in timesheets)
             {
-                var entries = timesheet.TimesheetDailies
-                    .SelectMany(timesheetDaily => timesheetDaily.TimesheetEntries);
-                foreach (var entry in entries)
+                foreach (var daily in timesheet.TimesheetDailies)
                 {
-                    var timesheetReport = Mapper.Map<TimesheetReportResponseDto>(timesheet);
-                    Mapper.Map(entry, timesheetReport);
-                    timesheetReports.Add(timesheetReport);
+                    foreach (var entry in daily.TimesheetEntries)
+                    {
+                        var timesheetReport = Mapper.Map<TimesheetReportResponseDto>(timesheet);
+                        timesheetReport.DateEntry = daily.DateEntry;
+
+                        Mapper.Map(entry, timesheetReport);
+                        timesheetReports.Add(timesheetReport);
+                    }
                 }
             }
 

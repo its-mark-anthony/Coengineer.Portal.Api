@@ -30,6 +30,8 @@ namespace Coengineer.Portal.Project.DataLayer
 
                     .ConditionalWhere(() => _criteria.Id.HasValue,
                         project => project.Id.Equals(_criteria.Id.Value))
+                    .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
+                        project => _criteria.Ids.Contains(project.Id))
                     .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Name),
                         project => project.Name.Contains(_criteria.Name))
                     .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Code),
