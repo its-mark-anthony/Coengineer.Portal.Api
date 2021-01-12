@@ -311,22 +311,22 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                 columns: new[] { "Id", "CreatedBy", "CreatedOn", "CreatorId", "EntityType", "Field", "Name", "Type", "UpdatedBy", "UpdatedOn", "UpdaterId" },
                 values: new object[,]
                 {
-                    { new Guid("8024c66c-2d22-49e6-8c4a-d800f747b2c1"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 489, DateTimeKind.Unspecified).AddTicks(6895), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "employeeId", "Employee Id", 1, null, null, null },
-                    { new Guid("ecf475ac-c96b-454b-a923-f02ce1c029c2"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7524), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "dateEntry", "Date Entry", 3, null, null, null },
-                    { new Guid("1658dc29-7508-4ca5-b905-f088500293b2"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7521), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "comment", "Comment", 1, null, null, null },
-                    { new Guid("b8a1fdd0-9f5d-4a31-bb3f-4830a2e7c1d5"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7519), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "timeOut", "Time Out", 4, null, null, null },
-                    { new Guid("6f4c6a5e-bea7-4f9c-a0c8-464b879958e3"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7516), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "timeIn", "Time In", 4, null, null, null },
-                    { new Guid("6439657c-8018-4494-8ef5-772347afd598"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7513), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "comment", "Comment", 1, null, null, null },
-                    { new Guid("da416cb7-80b4-4eea-a977-4fd38cd294be"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7510), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "durationInHours", "Duration (Hours)", 2, null, null, null },
-                    { new Guid("e2a35e46-e193-4259-b466-67ec26c2ce65"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7527), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "totalHours", "Total Hours", 2, null, null, null },
-                    { new Guid("efd96d80-ee14-4da2-a740-85c57ac7b4ea"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7507), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "dateEntry", "Date Entry", 3, null, null, null },
-                    { new Guid("12c48aac-92f3-4929-b481-77e586b357f0"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7492), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "type", "Type", 5, null, null, null },
-                    { new Guid("8c9b7a77-7cfe-4e98-82e6-7fb3d8fa076a"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7489), new TimeSpan(0, 0, 0, 0, 0)), null, 3, "taskName", "Task Name", 5, null, null, null },
-                    { new Guid("b847ba89-dbf8-446e-9553-9dd338c91a4f"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7486), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "projectName", "Project Name", 5, null, null, null },
-                    { new Guid("3032553d-0756-41d5-8b36-8793b902c4d5"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7482), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "mobilePhone", "Mobile Phone", 1, null, null, null },
-                    { new Guid("2526b550-7882-4e51-9eb2-66b3f829ccce"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7477), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "email", "Email", 5, null, null, null },
-                    { new Guid("78687f82-b6af-410b-875e-c8bf855d0f93"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7390), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "userName", "User Name", 5, null, null, null },
-                    { new Guid("b14b0969-7aba-4464-b427-9e27ae83cb3e"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 494, DateTimeKind.Unspecified).AddTicks(7495), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "range", "Range", 5, null, null, null }
+                    { new Guid("58b57b47-f987-45f4-8168-5ffb2f9e9cba"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 247, DateTimeKind.Unspecified).AddTicks(129), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "employeeId", "Employee Id", 1, null, null, null },
+                    { new Guid("994af357-5336-48b2-933c-046c9bcd99b2"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1844), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "dateEntry", "Date Entry", 3, null, null, null },
+                    { new Guid("b9581813-0c12-4092-8e31-8fbf231ec1e1"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1837), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "comment", "Comment", 1, null, null, null },
+                    { new Guid("182c5b58-2aa5-45ca-a6e8-604ecb70b6a6"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1828), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "timeOut", "Time Out", 4, null, null, null },
+                    { new Guid("27443afb-ce32-4162-b5e5-3f4053e5cedb"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1822), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "timeIn", "Time In", 4, null, null, null },
+                    { new Guid("b1ddb094-557b-4165-b3f5-379027de6d04"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1815), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "comment", "Comment", 1, null, null, null },
+                    { new Guid("f0152cc1-f260-474c-ae47-620db47942dd"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1807), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "durationInHours", "Duration (Hours)", 2, null, null, null },
+                    { new Guid("30f8c526-32a9-4c10-827f-c8b45034d0dd"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1850), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "totalHours", "Total Hours", 2, null, null, null },
+                    { new Guid("90fedb66-3e49-45b6-8a3b-fd95fe6c47e2"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1800), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "dateEntry", "Date Entry", 3, null, null, null },
+                    { new Guid("6e561c3c-06e5-433f-8877-94eabdcb7a51"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1786), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "type", "Type", 5, null, null, null },
+                    { new Guid("b90d8494-be8b-43f9-866b-9f4e4443d258"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1770), new TimeSpan(0, 0, 0, 0, 0)), null, 3, "taskName", "Task Name", 5, null, null, null },
+                    { new Guid("0791c4c0-e914-4a0d-a93e-184a1711d9a7"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1754), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "projectName", "Project Name", 5, null, null, null },
+                    { new Guid("f2ca9394-2eec-41c5-a9d6-97fd32309b64"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1745), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "mobilePhone", "Mobile Phone", 1, null, null, null },
+                    { new Guid("0c6cf748-6ab3-425e-bb2a-624639ea2d97"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1735), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "email", "Email", 5, null, null, null },
+                    { new Guid("5cb47201-a47f-44d6-90cd-80161541e099"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1634), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "userName", "User Name", 5, null, null, null },
+                    { new Guid("2d17b376-4f58-4daf-ba4a-ee7ab814f4a7"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 251, DateTimeKind.Unspecified).AddTicks(1793), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "range", "Range", 5, null, null, null }
                 });
 
             migrationBuilder.InsertData(
@@ -334,8 +334,8 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                 columns: new[] { "Id", "CreatedBy", "CreatedOn", "CreatorId", "Description", "ModuleId", "Name", "UpdatedBy", "UpdatedOn", "UpdaterId" },
                 values: new object[,]
                 {
-                    { new Guid("e33bf32b-0f63-43ca-9160-5603fe628eba"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 499, DateTimeKind.Unspecified).AddTicks(4812), new TimeSpan(0, 0, 0, 0, 0)), null, "This template is used to output timesheet reports", new Guid("13bab239-8de0-4485-80ae-81b1c3e14eb0"), "Timesheet", null, null, null },
-                    { new Guid("0d4c44fb-e63b-42fd-b6f4-81ec38bfabbe"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 499, DateTimeKind.Unspecified).AddTicks(9665), new TimeSpan(0, 0, 0, 0, 0)), null, "This template is used to output timeoff reports", new Guid("e126df6f-ff3c-4487-bd75-84b9112a9cf3"), "Timeoff", null, null, null }
+                    { new Guid("79ea9103-bdab-426e-a692-28327fa13167"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 256, DateTimeKind.Unspecified).AddTicks(1268), new TimeSpan(0, 0, 0, 0, 0)), null, "This template is used to output timesheet reports", new Guid("13bab239-8de0-4485-80ae-81b1c3e14eb0"), "Timesheet", null, null, null },
+                    { new Guid("9b54b97d-c18f-40c5-9a59-b36e72f19675"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 256, DateTimeKind.Unspecified).AddTicks(6584), new TimeSpan(0, 0, 0, 0, 0)), null, "This template is used to output timeoff reports", new Guid("e126df6f-ff3c-4487-bd75-84b9112a9cf3"), "Timeoff", null, null, null }
                 });
 
             migrationBuilder.InsertData(
@@ -343,12 +343,12 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                 columns: new[] { "Id", "CreatedBy", "CreatedOn", "CreatorId", "DisplayOrder", "ModuleTemplateId", "Name", "Type", "UpdatedBy", "UpdatedOn", "UpdaterId" },
                 values: new object[,]
                 {
-                    { new Guid("a71cb206-fef3-4cda-9c00-441eb3f8bb82"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 500, DateTimeKind.Unspecified).AddTicks(4526), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new Guid("0d4c44fb-e63b-42fd-b6f4-81ec38bfabbe"), "Timeoff Period", 2, null, null, null },
-                    { new Guid("71659f2d-cf16-4d93-868f-4e96df7f8b5b"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 500, DateTimeKind.Unspecified).AddTicks(4515), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new Guid("0d4c44fb-e63b-42fd-b6f4-81ec38bfabbe"), "Timeoff Details", 3, null, null, null },
-                    { new Guid("f582ac24-c567-493b-8265-9c54fcd4c9de"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 499, DateTimeKind.Unspecified).AddTicks(152), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new Guid("e33bf32b-0f63-43ca-9160-5603fe628eba"), "User Details", 3, null, null, null },
-                    { new Guid("c396dd87-bc9d-4049-9494-3897f7e0af63"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 500, DateTimeKind.Unspecified).AddTicks(4367), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new Guid("e33bf32b-0f63-43ca-9160-5603fe628eba"), "Timesheet Details", 3, null, null, null },
-                    { new Guid("19626dd0-b86c-48fc-bc10-eb638be481cb"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 500, DateTimeKind.Unspecified).AddTicks(4497), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new Guid("0d4c44fb-e63b-42fd-b6f4-81ec38bfabbe"), "User Details", 3, null, null, null },
-                    { new Guid("eeb8d483-fb22-4d5e-af69-26c01a5ac0e9"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 500, DateTimeKind.Unspecified).AddTicks(4486), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new Guid("e33bf32b-0f63-43ca-9160-5603fe628eba"), "Timesheet Period", 2, null, null, null }
+                    { new Guid("ba9b11cc-946c-4207-8d7f-facdb02cc198"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 257, DateTimeKind.Unspecified).AddTicks(1811), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new Guid("9b54b97d-c18f-40c5-9a59-b36e72f19675"), "Timeoff Period", 2, null, null, null },
+                    { new Guid("75c0ea57-cc5d-4df0-94ca-00fb87d3a811"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 257, DateTimeKind.Unspecified).AddTicks(1802), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new Guid("9b54b97d-c18f-40c5-9a59-b36e72f19675"), "Timeoff Details", 3, null, null, null },
+                    { new Guid("e62b08a1-bb96-4c8b-b370-8b69dffe90d5"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 255, DateTimeKind.Unspecified).AddTicks(6163), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new Guid("79ea9103-bdab-426e-a692-28327fa13167"), "User Details", 3, null, null, null },
+                    { new Guid("713622ab-c8c3-4592-b174-4892ba564f0c"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 257, DateTimeKind.Unspecified).AddTicks(1669), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new Guid("79ea9103-bdab-426e-a692-28327fa13167"), "Timesheet Details", 3, null, null, null },
+                    { new Guid("b4905b7f-59d5-4074-a40a-c48764107873"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 257, DateTimeKind.Unspecified).AddTicks(1791), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new Guid("9b54b97d-c18f-40c5-9a59-b36e72f19675"), "User Details", 3, null, null, null },
+                    { new Guid("1d7d3a59-7a44-42d8-9ceb-e440ac2156a0"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 257, DateTimeKind.Unspecified).AddTicks(1780), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new Guid("79ea9103-bdab-426e-a692-28327fa13167"), "Timesheet Period", 2, null, null, null }
                 });
 
             migrationBuilder.InsertData(
@@ -356,12 +356,12 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                 columns: new[] { "Id", "CreatedBy", "CreatedOn", "CreatorId", "DisplayOrder", "ModuleTemplateId", "Name", "Type", "UpdatedBy", "UpdatedOn", "UpdaterId" },
                 values: new object[,]
                 {
-                    { new Guid("7b6fdd2b-958b-4dce-b5ae-5eb59547daaf"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 504, DateTimeKind.Unspecified).AddTicks(3389), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new Guid("e33bf32b-0f63-43ca-9160-5603fe628eba"), "User Details", 3, null, null, null },
-                    { new Guid("7e38f0c9-77d9-4563-9b1d-e0045d435ced"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 504, DateTimeKind.Unspecified).AddTicks(8306), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new Guid("e33bf32b-0f63-43ca-9160-5603fe628eba"), "Timesheet Details", 3, null, null, null },
-                    { new Guid("bc8f4339-2939-486e-966c-7afe104fe1ab"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 504, DateTimeKind.Unspecified).AddTicks(8445), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new Guid("e33bf32b-0f63-43ca-9160-5603fe628eba"), "Timesheet Period", 2, null, null, null },
-                    { new Guid("1f7fa9e2-a618-4881-b7c8-574e711737ab"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 504, DateTimeKind.Unspecified).AddTicks(8480), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new Guid("0d4c44fb-e63b-42fd-b6f4-81ec38bfabbe"), "Timeoff Period", 2, null, null, null },
-                    { new Guid("ad77967d-0a7a-4a82-9f9f-42252c89765b"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 504, DateTimeKind.Unspecified).AddTicks(8470), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new Guid("0d4c44fb-e63b-42fd-b6f4-81ec38bfabbe"), "Timeoff Details", 3, null, null, null },
-                    { new Guid("d0245c30-b004-4637-8aa0-667312d6712f"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 504, DateTimeKind.Unspecified).AddTicks(8458), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new Guid("0d4c44fb-e63b-42fd-b6f4-81ec38bfabbe"), "User Details", 3, null, null, null }
+                    { new Guid("e2aea913-32d6-4e2b-887c-9c31d77b4e1a"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 261, DateTimeKind.Unspecified).AddTicks(2096), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new Guid("79ea9103-bdab-426e-a692-28327fa13167"), "User Details", 3, null, null, null },
+                    { new Guid("6f51a0e3-0f66-47b8-ae67-281fccbe8ec6"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 261, DateTimeKind.Unspecified).AddTicks(6786), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new Guid("79ea9103-bdab-426e-a692-28327fa13167"), "Timesheet Details", 3, null, null, null },
+                    { new Guid("d6c2bbb4-8f5a-4131-9d4a-52c60448cc10"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 261, DateTimeKind.Unspecified).AddTicks(6894), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new Guid("79ea9103-bdab-426e-a692-28327fa13167"), "Timesheet Period", 2, null, null, null },
+                    { new Guid("1619550a-18b5-477b-980b-053d3f0fa941"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 261, DateTimeKind.Unspecified).AddTicks(6923), new TimeSpan(0, 0, 0, 0, 0)), null, 3, new Guid("9b54b97d-c18f-40c5-9a59-b36e72f19675"), "Timeoff Period", 2, null, null, null },
+                    { new Guid("e8177c28-fd0d-42b6-98e9-79011b7fd535"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 261, DateTimeKind.Unspecified).AddTicks(6914), new TimeSpan(0, 0, 0, 0, 0)), null, 2, new Guid("9b54b97d-c18f-40c5-9a59-b36e72f19675"), "Timeoff Details", 3, null, null, null },
+                    { new Guid("0e23f8ec-7f24-4712-988e-0db8f890193d"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 261, DateTimeKind.Unspecified).AddTicks(6905), new TimeSpan(0, 0, 0, 0, 0)), null, 1, new Guid("9b54b97d-c18f-40c5-9a59-b36e72f19675"), "User Details", 3, null, null, null }
                 });
 
             migrationBuilder.InsertData(
@@ -369,26 +369,26 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                 columns: new[] { "Id", "ColumnId", "CreatedBy", "CreatedOn", "CreatorId", "DisplayOrder", "FieldName", "ModuleTemplateGroupId", "Operator", "UpdatedBy", "UpdatedOn", "UpdaterId" },
                 values: new object[,]
                 {
-                    { new Guid("91e7065a-6e1f-4719-9e2b-5a6cb51750e8"), new Guid("8024c66c-2d22-49e6-8c4a-d800f747b2c1"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 502, DateTimeKind.Unspecified).AddTicks(3054), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "employeeId", new Guid("f582ac24-c567-493b-8265-9c54fcd4c9de"), 0, null, null, null },
-                    { new Guid("6224d241-57c4-4dc3-8d12-8753d213efe1"), new Guid("2526b550-7882-4e51-9eb2-66b3f829ccce"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6745), new TimeSpan(0, 0, 0, 0, 0)), null, 3, "emails", new Guid("19626dd0-b86c-48fc-bc10-eb638be481cb"), 0, null, null, null },
-                    { new Guid("eb9fd281-af23-439f-bb7d-6da0aed40530"), new Guid("78687f82-b6af-410b-875e-c8bf855d0f93"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6718), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "userNames", new Guid("19626dd0-b86c-48fc-bc10-eb638be481cb"), 0, null, null, null },
-                    { new Guid("2d675222-ead6-4a12-877a-22c9eb18c077"), new Guid("8024c66c-2d22-49e6-8c4a-d800f747b2c1"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6694), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "employeeId", new Guid("19626dd0-b86c-48fc-bc10-eb638be481cb"), 0, null, null, null },
-                    { new Guid("1250fe38-bd6f-42ce-b454-993e175edd69"), new Guid("b14b0969-7aba-4464-b427-9e27ae83cb3e"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6832), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "ranges", new Guid("71659f2d-cf16-4d93-868f-4e96df7f8b5b"), 0, null, null, null },
-                    { new Guid("067ea7c1-2baa-4383-a603-a669bfd316aa"), new Guid("da416cb7-80b4-4eea-a977-4fd38cd294be"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6850), new TimeSpan(0, 0, 0, 0, 0)), null, 8, "durationInHours", new Guid("71659f2d-cf16-4d93-868f-4e96df7f8b5b"), 2, null, null, null },
-                    { new Guid("426a455f-bc04-4eaa-9bf6-0d2daadd715f"), new Guid("6439657c-8018-4494-8ef5-772347afd598"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6867), new TimeSpan(0, 0, 0, 0, 0)), null, 9, "comment", new Guid("71659f2d-cf16-4d93-868f-4e96df7f8b5b"), 0, null, null, null },
-                    { new Guid("ca150469-a999-47c3-89d9-7f0a25acf233"), new Guid("efd96d80-ee14-4da2-a740-85c57ac7b4ea"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6795), new TimeSpan(0, 0, 0, 0, 0)), null, 5, "dateEntry", new Guid("a71cb206-fef3-4cda-9c00-441eb3f8bb82"), 0, null, null, null },
-                    { new Guid("cdb9d377-b831-4dcd-b36b-c51b2542e988"), new Guid("3032553d-0756-41d5-8b36-8793b902c4d5"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6771), new TimeSpan(0, 0, 0, 0, 0)), null, 4, "mobilePhone", new Guid("19626dd0-b86c-48fc-bc10-eb638be481cb"), 0, null, null, null },
-                    { new Guid("b813271b-5725-4479-ba12-967f003d7526"), new Guid("ecf475ac-c96b-454b-a923-f02ce1c029c2"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6568), new TimeSpan(0, 0, 0, 0, 0)), null, 5, "dateEntry", new Guid("eeb8d483-fb22-4d5e-af69-26c01a5ac0e9"), 0, null, null, null },
-                    { new Guid("d71d42c4-8ec2-4355-b357-bd016b939976"), new Guid("12c48aac-92f3-4929-b481-77e586b357f0"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6814), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "types", new Guid("71659f2d-cf16-4d93-868f-4e96df7f8b5b"), 0, null, null, null },
-                    { new Guid("e1455a73-9c4c-43b2-b86f-7fe1e1b96d66"), new Guid("8c9b7a77-7cfe-4e98-82e6-7fb3d8fa076a"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6664), new TimeSpan(0, 0, 0, 0, 0)), null, 10, "taskNames", new Guid("c396dd87-bc9d-4049-9494-3897f7e0af63"), 0, null, null, null },
-                    { new Guid("04d55955-a371-4511-8dcc-e58d5a85e488"), new Guid("b847ba89-dbf8-446e-9553-9dd338c91a4f"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6648), new TimeSpan(0, 0, 0, 0, 0)), null, 9, "projectNames", new Guid("c396dd87-bc9d-4049-9494-3897f7e0af63"), 0, null, null, null },
-                    { new Guid("46d81116-59fd-49ad-b1d9-27118e206416"), new Guid("e2a35e46-e193-4259-b466-67ec26c2ce65"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6632), new TimeSpan(0, 0, 0, 0, 0)), null, 8, "totalHours", new Guid("c396dd87-bc9d-4049-9494-3897f7e0af63"), 2, null, null, null },
-                    { new Guid("08347583-1fcc-4958-8caf-fec1f49c7be6"), new Guid("b8a1fdd0-9f5d-4a31-bb3f-4830a2e7c1d5"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6614), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "timeOut", new Guid("c396dd87-bc9d-4049-9494-3897f7e0af63"), 0, null, null, null },
-                    { new Guid("c09d6cde-667b-46f2-8ed2-e373af9fee2f"), new Guid("6f4c6a5e-bea7-4f9c-a0c8-464b879958e3"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6591), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "timeIn", new Guid("c396dd87-bc9d-4049-9494-3897f7e0af63"), 0, null, null, null },
-                    { new Guid("0e80c594-37a4-4547-aeb1-718309824c91"), new Guid("3032553d-0756-41d5-8b36-8793b902c4d5"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6545), new TimeSpan(0, 0, 0, 0, 0)), null, 4, "mobilePhone", new Guid("f582ac24-c567-493b-8265-9c54fcd4c9de"), 0, null, null, null },
-                    { new Guid("f6ba5825-698b-4f85-a37e-5679348a1848"), new Guid("2526b550-7882-4e51-9eb2-66b3f829ccce"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6525), new TimeSpan(0, 0, 0, 0, 0)), null, 3, "emails", new Guid("f582ac24-c567-493b-8265-9c54fcd4c9de"), 0, null, null, null },
-                    { new Guid("22dbe047-cb3e-4205-9b27-3fe27d16e599"), new Guid("78687f82-b6af-410b-875e-c8bf855d0f93"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6310), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "userNames", new Guid("f582ac24-c567-493b-8265-9c54fcd4c9de"), 0, null, null, null },
-                    { new Guid("8f03add6-6a38-42e8-9461-6f0ce7ead6b0"), new Guid("1658dc29-7508-4ca5-b905-f088500293b2"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 503, DateTimeKind.Unspecified).AddTicks(6678), new TimeSpan(0, 0, 0, 0, 0)), null, 11, "comment", new Guid("c396dd87-bc9d-4049-9494-3897f7e0af63"), 0, null, null, null }
+                    { new Guid("323aad65-5e57-4524-99df-95e675868df0"), new Guid("58b57b47-f987-45f4-8168-5ffb2f9e9cba"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 259, DateTimeKind.Unspecified).AddTicks(262), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "employeeId", new Guid("e62b08a1-bb96-4c8b-b370-8b69dffe90d5"), 0, null, null, null },
+                    { new Guid("3c90b60b-03df-4fa8-aa80-0d2ec8851bb4"), new Guid("0c6cf748-6ab3-425e-bb2a-624639ea2d97"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5734), new TimeSpan(0, 0, 0, 0, 0)), null, 3, "emails", new Guid("b4905b7f-59d5-4074-a40a-c48764107873"), 0, null, null, null },
+                    { new Guid("750ab405-28c1-4be4-a201-516376a7b2de"), new Guid("5cb47201-a47f-44d6-90cd-80161541e099"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5705), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "userNames", new Guid("b4905b7f-59d5-4074-a40a-c48764107873"), 0, null, null, null },
+                    { new Guid("3e7049fa-89ed-441c-bce2-9f3eecd50dda"), new Guid("58b57b47-f987-45f4-8168-5ffb2f9e9cba"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5676), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "employeeId", new Guid("b4905b7f-59d5-4074-a40a-c48764107873"), 0, null, null, null },
+                    { new Guid("1f64cd53-e678-4d85-aeaf-9d2c1ed3ab3a"), new Guid("2d17b376-4f58-4daf-ba4a-ee7ab814f4a7"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5845), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "ranges", new Guid("75c0ea57-cc5d-4df0-94ca-00fb87d3a811"), 0, null, null, null },
+                    { new Guid("d0184c51-1f3a-4283-9920-d29dce77dc54"), new Guid("f0152cc1-f260-474c-ae47-620db47942dd"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5868), new TimeSpan(0, 0, 0, 0, 0)), null, 8, "durationInHours", new Guid("75c0ea57-cc5d-4df0-94ca-00fb87d3a811"), 2, null, null, null },
+                    { new Guid("43106a3b-4f81-4f4e-bc50-8ea5b2662c43"), new Guid("b1ddb094-557b-4165-b3f5-379027de6d04"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5897), new TimeSpan(0, 0, 0, 0, 0)), null, 9, "comment", new Guid("75c0ea57-cc5d-4df0-94ca-00fb87d3a811"), 0, null, null, null },
+                    { new Guid("444d05b3-36ee-4d6d-9bd6-f21927e279ec"), new Guid("90fedb66-3e49-45b6-8a3b-fd95fe6c47e2"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5795), new TimeSpan(0, 0, 0, 0, 0)), null, 5, "dateEntry", new Guid("ba9b11cc-946c-4207-8d7f-facdb02cc198"), 0, null, null, null },
+                    { new Guid("61665cf1-8c2e-4448-9787-8f32dcce6102"), new Guid("f2ca9394-2eec-41c5-a9d6-97fd32309b64"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5766), new TimeSpan(0, 0, 0, 0, 0)), null, 4, "mobilePhone", new Guid("b4905b7f-59d5-4074-a40a-c48764107873"), 0, null, null, null },
+                    { new Guid("5017acec-e660-49f0-96d5-17e3425f11ae"), new Guid("994af357-5336-48b2-933c-046c9bcd99b2"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5494), new TimeSpan(0, 0, 0, 0, 0)), null, 5, "dateEntry", new Guid("1d7d3a59-7a44-42d8-9ceb-e440ac2156a0"), 0, null, null, null },
+                    { new Guid("f86716d6-c5f3-48f7-8f73-85da456ac3c7"), new Guid("6e561c3c-06e5-433f-8877-94eabdcb7a51"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5821), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "types", new Guid("75c0ea57-cc5d-4df0-94ca-00fb87d3a811"), 0, null, null, null },
+                    { new Guid("c045aebc-b705-41a2-bc79-61f052de631c"), new Guid("b90d8494-be8b-43f9-866b-9f4e4443d258"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5623), new TimeSpan(0, 0, 0, 0, 0)), null, 10, "taskNames", new Guid("713622ab-c8c3-4592-b174-4892ba564f0c"), 0, null, null, null },
+                    { new Guid("f000e3aa-2532-4ef1-8334-9f67f999f6ea"), new Guid("0791c4c0-e914-4a0d-a93e-184a1711d9a7"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5603), new TimeSpan(0, 0, 0, 0, 0)), null, 9, "projectNames", new Guid("713622ab-c8c3-4592-b174-4892ba564f0c"), 0, null, null, null },
+                    { new Guid("e9fab9bb-21b3-462b-b58f-90d22dd388a3"), new Guid("30f8c526-32a9-4c10-827f-c8b45034d0dd"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5579), new TimeSpan(0, 0, 0, 0, 0)), null, 8, "totalHours", new Guid("713622ab-c8c3-4592-b174-4892ba564f0c"), 2, null, null, null },
+                    { new Guid("fee0f044-88cd-4ee4-9c6b-c1cb5765e802"), new Guid("182c5b58-2aa5-45ca-a6e8-604ecb70b6a6"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5557), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "timeOut", new Guid("713622ab-c8c3-4592-b174-4892ba564f0c"), 0, null, null, null },
+                    { new Guid("aeea3a01-9627-40c3-ba2e-edc5f597cfa8"), new Guid("27443afb-ce32-4162-b5e5-3f4053e5cedb"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5525), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "timeIn", new Guid("713622ab-c8c3-4592-b174-4892ba564f0c"), 0, null, null, null },
+                    { new Guid("dff00e40-ed8a-436e-a069-76b8d996c762"), new Guid("f2ca9394-2eec-41c5-a9d6-97fd32309b64"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5471), new TimeSpan(0, 0, 0, 0, 0)), null, 4, "mobilePhone", new Guid("e62b08a1-bb96-4c8b-b370-8b69dffe90d5"), 0, null, null, null },
+                    { new Guid("45c1e925-5987-47c2-b497-d49577460abc"), new Guid("0c6cf748-6ab3-425e-bb2a-624639ea2d97"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5434), new TimeSpan(0, 0, 0, 0, 0)), null, 3, "emails", new Guid("e62b08a1-bb96-4c8b-b370-8b69dffe90d5"), 0, null, null, null },
+                    { new Guid("8ebdc832-0b64-448b-9143-8c6049e09d9b"), new Guid("5cb47201-a47f-44d6-90cd-80161541e099"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5234), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "userNames", new Guid("e62b08a1-bb96-4c8b-b370-8b69dffe90d5"), 0, null, null, null },
+                    { new Guid("a1fa0609-c13b-4306-b528-2c4e91cab075"), new Guid("b9581813-0c12-4092-8e31-8fbf231ec1e1"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 260, DateTimeKind.Unspecified).AddTicks(5650), new TimeSpan(0, 0, 0, 0, 0)), null, 11, "comment", new Guid("713622ab-c8c3-4592-b174-4892ba564f0c"), 0, null, null, null }
                 });
 
             migrationBuilder.InsertData(
@@ -396,26 +396,26 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
                 columns: new[] { "Id", "ColumnId", "CreatedBy", "CreatedOn", "CreatorId", "DisplayOrder", "FieldName", "ModuleTemplateFilterGroupId", "UpdatedBy", "UpdatedOn", "UpdaterId" },
                 values: new object[,]
                 {
-                    { new Guid("0b65b735-df6d-456a-a37b-936ddfb16ed1"), new Guid("da416cb7-80b4-4eea-a977-4fd38cd294be"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(7150), new TimeSpan(0, 0, 0, 0, 0)), null, 8, "durationInHours", new Guid("ad77967d-0a7a-4a82-9f9f-42252c89765b"), null, null, null },
-                    { new Guid("a93270ce-8ba2-4fbb-94db-cd97792a7157"), new Guid("b14b0969-7aba-4464-b427-9e27ae83cb3e"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(7133), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "ranges", new Guid("ad77967d-0a7a-4a82-9f9f-42252c89765b"), null, null, null },
-                    { new Guid("8021d309-3622-42ad-a8eb-a391a3ddede6"), new Guid("3032553d-0756-41d5-8b36-8793b902c4d5"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(7071), new TimeSpan(0, 0, 0, 0, 0)), null, 4, "mobilePhone", new Guid("d0245c30-b004-4637-8aa0-667312d6712f"), null, null, null },
-                    { new Guid("822e4237-a461-4d86-a158-98fe27d59017"), new Guid("2526b550-7882-4e51-9eb2-66b3f829ccce"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(7047), new TimeSpan(0, 0, 0, 0, 0)), null, 3, "emails", new Guid("d0245c30-b004-4637-8aa0-667312d6712f"), null, null, null },
-                    { new Guid("22fac59d-65a8-4628-a652-565e78a6a902"), new Guid("78687f82-b6af-410b-875e-c8bf855d0f93"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(7017), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "userNames", new Guid("d0245c30-b004-4637-8aa0-667312d6712f"), null, null, null },
-                    { new Guid("326f3895-1f46-41f0-82b2-e197a1b7536c"), new Guid("8024c66c-2d22-49e6-8c4a-d800f747b2c1"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(6988), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "employeeId", new Guid("d0245c30-b004-4637-8aa0-667312d6712f"), null, null, null },
-                    { new Guid("c45a54db-1430-4e2b-be9e-128693caa08a"), new Guid("12c48aac-92f3-4929-b481-77e586b357f0"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(7114), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "types", new Guid("ad77967d-0a7a-4a82-9f9f-42252c89765b"), null, null, null },
-                    { new Guid("afe6ba85-b8f9-4012-89c1-37cb784dbca4"), new Guid("8c9b7a77-7cfe-4e98-82e6-7fb3d8fa076a"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(6956), new TimeSpan(0, 0, 0, 0, 0)), null, 10, "taskNames", new Guid("7e38f0c9-77d9-4563-9b1d-e0045d435ced"), null, null, null },
-                    { new Guid("ebd585a0-f800-4d36-a200-c9965f6238b8"), new Guid("1658dc29-7508-4ca5-b905-f088500293b2"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(6971), new TimeSpan(0, 0, 0, 0, 0)), null, 11, "comment", new Guid("7e38f0c9-77d9-4563-9b1d-e0045d435ced"), null, null, null },
-                    { new Guid("0bc4ff61-c4d7-4a54-a309-0570a3e2508f"), new Guid("6439657c-8018-4494-8ef5-772347afd598"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(7168), new TimeSpan(0, 0, 0, 0, 0)), null, 9, "comment", new Guid("ad77967d-0a7a-4a82-9f9f-42252c89765b"), null, null, null },
-                    { new Guid("e02ce6a4-2a02-4048-a395-dd65dfc83ed2"), new Guid("b847ba89-dbf8-446e-9553-9dd338c91a4f"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(6941), new TimeSpan(0, 0, 0, 0, 0)), null, 9, "projectNames", new Guid("7e38f0c9-77d9-4563-9b1d-e0045d435ced"), null, null, null },
-                    { new Guid("ffbbd57d-9c91-4b0e-b658-80cf57f4b9aa"), new Guid("e2a35e46-e193-4259-b466-67ec26c2ce65"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(6924), new TimeSpan(0, 0, 0, 0, 0)), null, 8, "totalHours", new Guid("7e38f0c9-77d9-4563-9b1d-e0045d435ced"), null, null, null },
-                    { new Guid("97e9e5a3-77e2-425b-9180-1c0d9078b203"), new Guid("b8a1fdd0-9f5d-4a31-bb3f-4830a2e7c1d5"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(6906), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "timeOut", new Guid("7e38f0c9-77d9-4563-9b1d-e0045d435ced"), null, null, null },
-                    { new Guid("7bc9e17f-4f20-4df3-9c90-b825f15373cb"), new Guid("6f4c6a5e-bea7-4f9c-a0c8-464b879958e3"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(6889), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "timeIn", new Guid("7e38f0c9-77d9-4563-9b1d-e0045d435ced"), null, null, null },
-                    { new Guid("93e7e0bd-8d6c-4d3d-be4d-a06b2c8b592f"), new Guid("3032553d-0756-41d5-8b36-8793b902c4d5"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(6841), new TimeSpan(0, 0, 0, 0, 0)), null, 4, "mobilePhone", new Guid("7b6fdd2b-958b-4dce-b5ae-5eb59547daaf"), null, null, null },
-                    { new Guid("d731e80b-718e-4e8d-9248-08ed351cc567"), new Guid("2526b550-7882-4e51-9eb2-66b3f829ccce"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(6820), new TimeSpan(0, 0, 0, 0, 0)), null, 3, "emails", new Guid("7b6fdd2b-958b-4dce-b5ae-5eb59547daaf"), null, null, null },
-                    { new Guid("3546606c-d4a2-402a-8dd4-4443d2bd7220"), new Guid("78687f82-b6af-410b-875e-c8bf855d0f93"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(6651), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "userNames", new Guid("7b6fdd2b-958b-4dce-b5ae-5eb59547daaf"), null, null, null },
-                    { new Guid("c4805ddc-509d-4fb1-bffb-65f8b41bf039"), new Guid("8024c66c-2d22-49e6-8c4a-d800f747b2c1"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 506, DateTimeKind.Unspecified).AddTicks(5514), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "employeeId", new Guid("7b6fdd2b-958b-4dce-b5ae-5eb59547daaf"), null, null, null },
-                    { new Guid("5d607b91-3881-47d9-919c-431933b99c28"), new Guid("ecf475ac-c96b-454b-a923-f02ce1c029c2"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(6869), new TimeSpan(0, 0, 0, 0, 0)), null, 5, "dateEntry", new Guid("bc8f4339-2939-486e-966c-7afe104fe1ab"), null, null, null },
-                    { new Guid("1601de6a-64eb-4a46-b305-f55595c806af"), new Guid("efd96d80-ee14-4da2-a740-85c57ac7b4ea"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 3, 37, 39, 507, DateTimeKind.Unspecified).AddTicks(7095), new TimeSpan(0, 0, 0, 0, 0)), null, 5, "dateEntry", new Guid("1f7fa9e2-a618-4881-b7c8-574e711737ab"), null, null, null }
+                    { new Guid("32353b8e-98e1-4b9b-b1c6-e6778879c3ee"), new Guid("f0152cc1-f260-474c-ae47-620db47942dd"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(6291), new TimeSpan(0, 0, 0, 0, 0)), null, 8, "durationInHours", new Guid("e8177c28-fd0d-42b6-98e9-79011b7fd535"), null, null, null },
+                    { new Guid("64bd37b4-cc3e-4bef-9a7a-b13b5f567eb3"), new Guid("2d17b376-4f58-4daf-ba4a-ee7ab814f4a7"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(6261), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "ranges", new Guid("e8177c28-fd0d-42b6-98e9-79011b7fd535"), null, null, null },
+                    { new Guid("271b2cc3-66e0-462d-adad-8e56ddd5aaed"), new Guid("f2ca9394-2eec-41c5-a9d6-97fd32309b64"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(6175), new TimeSpan(0, 0, 0, 0, 0)), null, 4, "mobilePhone", new Guid("0e23f8ec-7f24-4712-988e-0db8f890193d"), null, null, null },
+                    { new Guid("0a9b74bf-092b-44e1-a917-7145402fed05"), new Guid("0c6cf748-6ab3-425e-bb2a-624639ea2d97"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(6144), new TimeSpan(0, 0, 0, 0, 0)), null, 3, "emails", new Guid("0e23f8ec-7f24-4712-988e-0db8f890193d"), null, null, null },
+                    { new Guid("fae0f2ba-8dd2-460d-938d-3082b95f228d"), new Guid("5cb47201-a47f-44d6-90cd-80161541e099"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(6109), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "userNames", new Guid("0e23f8ec-7f24-4712-988e-0db8f890193d"), null, null, null },
+                    { new Guid("2237b950-256d-4cca-bfcd-ae7a688cf186"), new Guid("58b57b47-f987-45f4-8168-5ffb2f9e9cba"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(6077), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "employeeId", new Guid("0e23f8ec-7f24-4712-988e-0db8f890193d"), null, null, null },
+                    { new Guid("c452532a-68db-440c-ac76-738785f59f60"), new Guid("6e561c3c-06e5-433f-8877-94eabdcb7a51"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(6232), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "types", new Guid("e8177c28-fd0d-42b6-98e9-79011b7fd535"), null, null, null },
+                    { new Guid("a3dac622-7422-43f1-8d5a-c8f325f2a263"), new Guid("b90d8494-be8b-43f9-866b-9f4e4443d258"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(6030), new TimeSpan(0, 0, 0, 0, 0)), null, 10, "taskNames", new Guid("6f51a0e3-0f66-47b8-ae67-281fccbe8ec6"), null, null, null },
+                    { new Guid("09c8446d-a1a9-4105-9121-56af9d9f2385"), new Guid("b9581813-0c12-4092-8e31-8fbf231ec1e1"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(6054), new TimeSpan(0, 0, 0, 0, 0)), null, 11, "comment", new Guid("6f51a0e3-0f66-47b8-ae67-281fccbe8ec6"), null, null, null },
+                    { new Guid("2920bbe9-d2ff-4dd6-baa6-c83e8801abd8"), new Guid("b1ddb094-557b-4165-b3f5-379027de6d04"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(6317), new TimeSpan(0, 0, 0, 0, 0)), null, 9, "comment", new Guid("e8177c28-fd0d-42b6-98e9-79011b7fd535"), null, null, null },
+                    { new Guid("5c66c725-581b-4a1e-b0e1-199af4b24457"), new Guid("0791c4c0-e914-4a0d-a93e-184a1711d9a7"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(5998), new TimeSpan(0, 0, 0, 0, 0)), null, 9, "projectNames", new Guid("6f51a0e3-0f66-47b8-ae67-281fccbe8ec6"), null, null, null },
+                    { new Guid("bd656d50-6786-44fe-92ab-9256fa4afcfe"), new Guid("30f8c526-32a9-4c10-827f-c8b45034d0dd"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(5973), new TimeSpan(0, 0, 0, 0, 0)), null, 8, "totalHours", new Guid("6f51a0e3-0f66-47b8-ae67-281fccbe8ec6"), null, null, null },
+                    { new Guid("165d69b9-dffc-4454-a460-aec2655b3f99"), new Guid("182c5b58-2aa5-45ca-a6e8-604ecb70b6a6"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(5951), new TimeSpan(0, 0, 0, 0, 0)), null, 7, "timeOut", new Guid("6f51a0e3-0f66-47b8-ae67-281fccbe8ec6"), null, null, null },
+                    { new Guid("5b3113e8-ee15-4389-b869-6b34ccd5a41d"), new Guid("27443afb-ce32-4162-b5e5-3f4053e5cedb"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(5928), new TimeSpan(0, 0, 0, 0, 0)), null, 6, "timeIn", new Guid("6f51a0e3-0f66-47b8-ae67-281fccbe8ec6"), null, null, null },
+                    { new Guid("3bbf61c7-7678-4575-80b5-5a946ab58eec"), new Guid("f2ca9394-2eec-41c5-a9d6-97fd32309b64"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(5867), new TimeSpan(0, 0, 0, 0, 0)), null, 4, "mobilePhone", new Guid("e2aea913-32d6-4e2b-887c-9c31d77b4e1a"), null, null, null },
+                    { new Guid("45b75f75-6352-4b14-9d49-0ed98951a4f9"), new Guid("0c6cf748-6ab3-425e-bb2a-624639ea2d97"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(5835), new TimeSpan(0, 0, 0, 0, 0)), null, 3, "emails", new Guid("e2aea913-32d6-4e2b-887c-9c31d77b4e1a"), null, null, null },
+                    { new Guid("c1a9fcd5-093b-4e0b-955a-d04d227ff55d"), new Guid("5cb47201-a47f-44d6-90cd-80161541e099"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(5529), new TimeSpan(0, 0, 0, 0, 0)), null, 2, "userNames", new Guid("e2aea913-32d6-4e2b-887c-9c31d77b4e1a"), null, null, null },
+                    { new Guid("85abfa77-17fb-4970-b15c-33917288a3b7"), new Guid("58b57b47-f987-45f4-8168-5ffb2f9e9cba"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 263, DateTimeKind.Unspecified).AddTicks(5077), new TimeSpan(0, 0, 0, 0, 0)), null, 1, "employeeId", new Guid("e2aea913-32d6-4e2b-887c-9c31d77b4e1a"), null, null, null },
+                    { new Guid("e988e6e5-f42f-4fe1-8d8a-b580e89103ea"), new Guid("994af357-5336-48b2-933c-046c9bcd99b2"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(5897), new TimeSpan(0, 0, 0, 0, 0)), null, 5, "dateEntry", new Guid("d6c2bbb4-8f5a-4131-9d4a-52c60448cc10"), null, null, null },
+                    { new Guid("e3f67d3c-f865-427d-ad38-72b4ac5b02b8"), new Guid("90fedb66-3e49-45b6-8a3b-fd95fe6c47e2"), null, new DateTimeOffset(new DateTime(2021, 1, 12, 8, 27, 7, 264, DateTimeKind.Unspecified).AddTicks(6206), new TimeSpan(0, 0, 0, 0, 0)), null, 5, "dateEntry", new Guid("1619550a-18b5-477b-980b-053d3f0fa941"), null, null, null }
                 });
 
             migrationBuilder.CreateIndex(
@@ -445,222 +445,222 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("04d55955-a371-4511-8dcc-e58d5a85e488"));
+                keyValue: new Guid("1f64cd53-e678-4d85-aeaf-9d2c1ed3ab3a"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("067ea7c1-2baa-4383-a603-a669bfd316aa"));
+                keyValue: new Guid("323aad65-5e57-4524-99df-95e675868df0"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("08347583-1fcc-4958-8caf-fec1f49c7be6"));
+                keyValue: new Guid("3c90b60b-03df-4fa8-aa80-0d2ec8851bb4"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("0e80c594-37a4-4547-aeb1-718309824c91"));
+                keyValue: new Guid("3e7049fa-89ed-441c-bce2-9f3eecd50dda"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("1250fe38-bd6f-42ce-b454-993e175edd69"));
+                keyValue: new Guid("43106a3b-4f81-4f4e-bc50-8ea5b2662c43"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("22dbe047-cb3e-4205-9b27-3fe27d16e599"));
+                keyValue: new Guid("444d05b3-36ee-4d6d-9bd6-f21927e279ec"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("2d675222-ead6-4a12-877a-22c9eb18c077"));
+                keyValue: new Guid("45c1e925-5987-47c2-b497-d49577460abc"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("426a455f-bc04-4eaa-9bf6-0d2daadd715f"));
+                keyValue: new Guid("5017acec-e660-49f0-96d5-17e3425f11ae"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("46d81116-59fd-49ad-b1d9-27118e206416"));
+                keyValue: new Guid("61665cf1-8c2e-4448-9787-8f32dcce6102"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("6224d241-57c4-4dc3-8d12-8753d213efe1"));
+                keyValue: new Guid("750ab405-28c1-4be4-a201-516376a7b2de"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("8f03add6-6a38-42e8-9461-6f0ce7ead6b0"));
+                keyValue: new Guid("8ebdc832-0b64-448b-9143-8c6049e09d9b"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("91e7065a-6e1f-4719-9e2b-5a6cb51750e8"));
+                keyValue: new Guid("a1fa0609-c13b-4306-b528-2c4e91cab075"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("b813271b-5725-4479-ba12-967f003d7526"));
+                keyValue: new Guid("aeea3a01-9627-40c3-ba2e-edc5f597cfa8"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("c09d6cde-667b-46f2-8ed2-e373af9fee2f"));
+                keyValue: new Guid("c045aebc-b705-41a2-bc79-61f052de631c"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("ca150469-a999-47c3-89d9-7f0a25acf233"));
+                keyValue: new Guid("d0184c51-1f3a-4283-9920-d29dce77dc54"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("cdb9d377-b831-4dcd-b36b-c51b2542e988"));
+                keyValue: new Guid("dff00e40-ed8a-436e-a069-76b8d996c762"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("d71d42c4-8ec2-4355-b357-bd016b939976"));
+                keyValue: new Guid("e9fab9bb-21b3-462b-b58f-90d22dd388a3"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("e1455a73-9c4c-43b2-b86f-7fe1e1b96d66"));
+                keyValue: new Guid("f000e3aa-2532-4ef1-8334-9f67f999f6ea"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("eb9fd281-af23-439f-bb7d-6da0aed40530"));
+                keyValue: new Guid("f86716d6-c5f3-48f7-8f73-85da456ac3c7"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumns",
                 keyColumn: "Id",
-                keyValue: new Guid("f6ba5825-698b-4f85-a37e-5679348a1848"));
+                keyValue: new Guid("fee0f044-88cd-4ee4-9c6b-c1cb5765e802"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("12c48aac-92f3-4929-b481-77e586b357f0"));
+                keyValue: new Guid("0791c4c0-e914-4a0d-a93e-184a1711d9a7"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("1658dc29-7508-4ca5-b905-f088500293b2"));
+                keyValue: new Guid("0c6cf748-6ab3-425e-bb2a-624639ea2d97"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("2526b550-7882-4e51-9eb2-66b3f829ccce"));
+                keyValue: new Guid("182c5b58-2aa5-45ca-a6e8-604ecb70b6a6"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("3032553d-0756-41d5-8b36-8793b902c4d5"));
+                keyValue: new Guid("27443afb-ce32-4162-b5e5-3f4053e5cedb"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("6439657c-8018-4494-8ef5-772347afd598"));
+                keyValue: new Guid("2d17b376-4f58-4daf-ba4a-ee7ab814f4a7"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("6f4c6a5e-bea7-4f9c-a0c8-464b879958e3"));
+                keyValue: new Guid("30f8c526-32a9-4c10-827f-c8b45034d0dd"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("78687f82-b6af-410b-875e-c8bf855d0f93"));
+                keyValue: new Guid("58b57b47-f987-45f4-8168-5ffb2f9e9cba"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("8024c66c-2d22-49e6-8c4a-d800f747b2c1"));
+                keyValue: new Guid("5cb47201-a47f-44d6-90cd-80161541e099"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("8c9b7a77-7cfe-4e98-82e6-7fb3d8fa076a"));
+                keyValue: new Guid("6e561c3c-06e5-433f-8877-94eabdcb7a51"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("b14b0969-7aba-4464-b427-9e27ae83cb3e"));
+                keyValue: new Guid("90fedb66-3e49-45b6-8a3b-fd95fe6c47e2"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("b847ba89-dbf8-446e-9553-9dd338c91a4f"));
+                keyValue: new Guid("994af357-5336-48b2-933c-046c9bcd99b2"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("b8a1fdd0-9f5d-4a31-bb3f-4830a2e7c1d5"));
+                keyValue: new Guid("b1ddb094-557b-4165-b3f5-379027de6d04"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("da416cb7-80b4-4eea-a977-4fd38cd294be"));
+                keyValue: new Guid("b90d8494-be8b-43f9-866b-9f4e4443d258"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("e2a35e46-e193-4259-b466-67ec26c2ce65"));
+                keyValue: new Guid("b9581813-0c12-4092-8e31-8fbf231ec1e1"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("ecf475ac-c96b-454b-a923-f02ce1c029c2"));
+                keyValue: new Guid("f0152cc1-f260-474c-ae47-620db47942dd"));
 
             migrationBuilder.DeleteData(
                 table: "Columns",
                 keyColumn: "Id",
-                keyValue: new Guid("efd96d80-ee14-4da2-a740-85c57ac7b4ea"));
+                keyValue: new Guid("f2ca9394-2eec-41c5-a9d6-97fd32309b64"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumnGroups",
                 keyColumn: "Id",
-                keyValue: new Guid("19626dd0-b86c-48fc-bc10-eb638be481cb"));
+                keyValue: new Guid("1d7d3a59-7a44-42d8-9ceb-e440ac2156a0"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumnGroups",
                 keyColumn: "Id",
-                keyValue: new Guid("71659f2d-cf16-4d93-868f-4e96df7f8b5b"));
+                keyValue: new Guid("713622ab-c8c3-4592-b174-4892ba564f0c"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumnGroups",
                 keyColumn: "Id",
-                keyValue: new Guid("a71cb206-fef3-4cda-9c00-441eb3f8bb82"));
+                keyValue: new Guid("75c0ea57-cc5d-4df0-94ca-00fb87d3a811"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumnGroups",
                 keyColumn: "Id",
-                keyValue: new Guid("c396dd87-bc9d-4049-9494-3897f7e0af63"));
+                keyValue: new Guid("b4905b7f-59d5-4074-a40a-c48764107873"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumnGroups",
                 keyColumn: "Id",
-                keyValue: new Guid("eeb8d483-fb22-4d5e-af69-26c01a5ac0e9"));
+                keyValue: new Guid("ba9b11cc-946c-4207-8d7f-facdb02cc198"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplateColumnGroups",
                 keyColumn: "Id",
-                keyValue: new Guid("f582ac24-c567-493b-8265-9c54fcd4c9de"));
+                keyValue: new Guid("e62b08a1-bb96-4c8b-b370-8b69dffe90d5"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplates",
                 keyColumn: "Id",
-                keyValue: new Guid("0d4c44fb-e63b-42fd-b6f4-81ec38bfabbe"));
+                keyValue: new Guid("79ea9103-bdab-426e-a692-28327fa13167"));
 
             migrationBuilder.DeleteData(
                 table: "ModuleTemplates",
                 keyColumn: "Id",
-                keyValue: new Guid("e33bf32b-0f63-43ca-9160-5603fe628eba"));
+                keyValue: new Guid("9b54b97d-c18f-40c5-9a59-b36e72f19675"));
 
             migrationBuilder.InsertData(
                 table: "Columns",
