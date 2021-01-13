@@ -74,6 +74,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                             .AsQueryable()
                             .ConditionalWhere(() => _criteria.DateEntry.HasValue,
                                 daily => daily.DateEntry == _criteria.DateEntry.Value)
+                            .ConditionalWhere(() => _criteria.DateFrom.HasValue,
+                                daily => daily.DateEntry >= _criteria.DateFrom)
+                            .ConditionalWhere(() => _criteria.DateTo.HasValue,
+                                daily => daily.DateEntry <= _criteria.DateTo)
                             .ToHashSet();
                         if (_criteria.IncludeEntry)
                         {
