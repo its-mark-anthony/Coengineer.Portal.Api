@@ -62,11 +62,24 @@ namespace Coengineer.Portal.Core
                 {
                     Debug.WriteLine($"{GetType().Name} Database is up to date.");
                 }
+
+                StartDbUpMigration();
             }
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.Message);
             }
+        }
+
+        /// <summary>
+        /// Start DbUp Migrations
+        /// </summary>
+        private void StartDbUpMigration()
+        {
+            var connectionString = Database.GetDbConnection().ConnectionString;
+            var assembly = GetType().Assembly;
+
+            DbUpMigration.Start(connectionString, assembly);
         }
 
         /// <summary>
