@@ -18,7 +18,7 @@ VALUES (
   NEWID(),
   CONVERT(DATETIME2, '2021-01-13 08:27:07.2511844', 126),
   7,
-  'dateFrom',
+  'dateTo',
   (SELECT [Id] FROM [dbo].[ModuleTemplateFilterGroups] WHERE [Name] = 'Timesheet Period'),
   (SELECT [Id] FROM [dbo].[Columns] WHERE [Field] = 'dateTo' AND [EntityType] = 6)
 );
@@ -36,7 +36,7 @@ VALUES (
   NEWID(),
   CONVERT(DATETIME2, '2021-01-13 08:27:07.2511844', 126),
   7,
-  'dateFrom',
+  'dateTo',
   (SELECT [Id] FROM [dbo].[ModuleTemplateFilterGroups] WHERE [Name] = 'Timeoff Period'),
   (SELECT [Id] FROM [dbo].[Columns] WHERE [Field] = 'dateTo' AND [EntityType] = 7)
 );

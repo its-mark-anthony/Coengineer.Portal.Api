@@ -48,6 +48,7 @@ namespace Coengineer.Portal.ApiClient
             timesheetCriteria.UserIds = timesheetReport.UserIds;
             timesheetCriteria.DateFrom = timesheetReport.DateFrom;
             timesheetCriteria.DateTo = timesheetReport.DateTo;
+            timesheetCriteria.DateEntry = timesheetReport.DateEntry;
             if (!timesheetReport.UserNames.IsNullOrEmpty())
             {
                 var userIds = new List<Guid>(timesheetCriteria.UserIds);
