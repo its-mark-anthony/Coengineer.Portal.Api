@@ -5,6 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Scripts\000001_-_ResetReportsData.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\Core\Coengineer.Portal.Core\Coengineer.Portal.Core.csproj" />
     <ProjectReference Include="..\..\Core\Coengineer.Portal.Shared\Coengineer.Portal.Shared.csproj" />
   </ItemGroup>
@@ -14,6 +18,10 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="DbUp\" />
   </ItemGroup>
 
 </Project>

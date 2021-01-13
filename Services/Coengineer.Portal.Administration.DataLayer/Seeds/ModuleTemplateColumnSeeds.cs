@@ -2,13 +2,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class ModuteTemplateColumnSeeds : IDbSeed<ModuleTemplateColumn>
+    public class ModuleTemplateColumnSeeds : IDbSeed<ModuleTemplateColumn>
     {
         public void SeedData(ModelBuilder modelBuilder)
         {
@@ -25,7 +26,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("User Details", ModuleCode.Timesheet).Id,
-                ColumnId = GetColumn("employeeId", EntityType.User).Id,
+                ColumnId = GetColumn(nameof(UserReportResponseDto.EmployeeId).ToCamelCase(), EntityType.User).Id,
+                FieldName = nameof(UserReportDto.EmployeeId).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 1
             },
@@ -34,7 +36,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("User Details", ModuleCode.Timesheet).Id,
-                ColumnId = GetColumn("userName", EntityType.User).Id,
+                ColumnId = GetColumn(nameof(TimesheetReportResponseDto.UserName).ToCamelCase(), EntityType.User).Id,
+                FieldName = nameof(TimesheetReportDto.UserNames).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 2
             },
@@ -43,7 +46,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("User Details", ModuleCode.Timesheet).Id,
-                ColumnId = GetColumn("email", EntityType.User).Id,
+                ColumnId = GetColumn(nameof(UserReportResponseDto.Email).ToCamelCase(), EntityType.User).Id,
+                FieldName = nameof(UserReportDto.Emails).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 3
             },
@@ -52,7 +56,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("User Details", ModuleCode.Timesheet).Id,
-                ColumnId = GetColumn("mobilePhone", EntityType.User).Id,
+                ColumnId = GetColumn(nameof(UserReportResponseDto.MobilePhone).ToCamelCase(), EntityType.User).Id,
+                FieldName = nameof(UserReportDto.MobilePhone).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 4
             },
@@ -61,7 +66,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("Timesheet Period", ModuleCode.Timesheet).Id,
-                ColumnId = GetColumn("dateFrom", EntityType.Timesheet).Id,
+                ColumnId = GetColumn(nameof(TimesheetReportResponseDto.DateEntry).ToCamelCase(), EntityType.Timesheet).Id,
+                FieldName = nameof(TimesheetReportDto.DateEntry).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 5
             },
@@ -69,8 +75,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleTemplateGroupId = GetModuleTemplateGroup("Timesheet Period", ModuleCode.Timesheet).Id,
-                ColumnId = GetColumn("dateTo", EntityType.Timesheet).Id,
+                ModuleTemplateGroupId = GetModuleTemplateGroup("Timesheet Details", ModuleCode.Timesheet).Id,
+                ColumnId = GetColumn(nameof(TimesheetReportResponseDto.TimeIn).ToCamelCase(), EntityType.Timesheet).Id,
+                FieldName = nameof(TimesheetReportDto.TimeIn).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 6
             },
@@ -79,7 +86,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("Timesheet Details", ModuleCode.Timesheet).Id,
-                ColumnId = GetColumn("timeIn", EntityType.Timesheet).Id,
+                ColumnId = GetColumn(nameof(TimesheetReportResponseDto.TimeOut).ToCamelCase(), EntityType.Timesheet).Id,
+                FieldName = nameof(TimesheetReportDto.TimeOut).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 7
             },
@@ -88,8 +96,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("Timesheet Details", ModuleCode.Timesheet).Id,
-                ColumnId = GetColumn("timeOut", EntityType.Timesheet).Id,
-                Operator = DataOperator.None,
+                ColumnId = GetColumn(nameof(TimesheetReportResponseDto.TotalHours).ToCamelCase(), EntityType.Timesheet).Id,
+                FieldName = nameof(TimesheetReportDto.TotalHours).ToCamelCase(),
+                Operator = DataOperator.Sum,
                 DisplayOrder = 8
             },
             new ModuleTemplateColumn()
@@ -97,8 +106,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("Timesheet Details", ModuleCode.Timesheet).Id,
-                ColumnId = GetColumn("totalHours", EntityType.Timesheet).Id,
-                Operator = DataOperator.Sum,
+                ColumnId = GetColumn(nameof(TimesheetReportResponseDto.ProjectName).ToCamelCase(), EntityType.Project).Id,
+                FieldName = nameof(TimesheetReportDto.ProjectNames).ToCamelCase(),
+                Operator = DataOperator.None,
                 DisplayOrder = 9
             },
             new ModuleTemplateColumn()
@@ -106,7 +116,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("Timesheet Details", ModuleCode.Timesheet).Id,
-                ColumnId = GetColumn("projectName", EntityType.Project).Id,
+                ColumnId = GetColumn(nameof(TimesheetReportResponseDto.TaskName).ToCamelCase(), EntityType.Task).Id,
+                FieldName = nameof(TimesheetReportDto.TaskNames).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 10
             },
@@ -115,18 +126,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("Timesheet Details", ModuleCode.Timesheet).Id,
-                ColumnId = GetColumn("taskName", EntityType.Task).Id,
+                ColumnId = GetColumn(nameof(TimesheetReportResponseDto.Comment).ToCamelCase(), EntityType.Timesheet).Id,
+                FieldName = nameof(TimesheetReportDto.Comment).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 11
-            },
-            new ModuleTemplateColumn()
-            {
-                Id = Guid.NewGuid(),
-                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleTemplateGroupId = GetModuleTemplateGroup("Timesheet Details", ModuleCode.Timesheet).Id,
-                ColumnId = GetColumn("comment", EntityType.Timesheet).Id,
-                Operator = DataOperator.None,
-                DisplayOrder = 12
             },
 
             // Time off
@@ -135,7 +138,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("User Details", ModuleCode.Timeoff).Id,
-                ColumnId = GetColumn("employeeId", EntityType.User).Id,
+                ColumnId = GetColumn(nameof(UserReportResponseDto.EmployeeId).ToCamelCase(), EntityType.User).Id,
+                FieldName = nameof(UserReportDto.EmployeeId).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 1
             },
@@ -144,7 +148,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("User Details", ModuleCode.Timeoff).Id,
-                ColumnId = GetColumn("userName", EntityType.User).Id,
+                ColumnId = GetColumn(nameof(TimeoffReportResponseDto.UserName).ToCamelCase(), EntityType.User).Id,
+                FieldName = nameof(TimeoffReportDto.UserNames).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 2
             },
@@ -153,7 +158,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("User Details", ModuleCode.Timeoff).Id,
-                ColumnId = GetColumn("email", EntityType.User).Id,
+                ColumnId = GetColumn(nameof(UserReportResponseDto.Email).ToCamelCase(), EntityType.User).Id,
+                FieldName = nameof(UserReportDto.Emails).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 3
             },
@@ -162,7 +168,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("User Details", ModuleCode.Timeoff).Id,
-                ColumnId = GetColumn("mobilePhone", EntityType.User).Id,
+                ColumnId = GetColumn(nameof(UserReportResponseDto.MobilePhone).ToCamelCase(), EntityType.User).Id,
+                FieldName = nameof(UserReportDto.MobilePhone).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 4
             },
@@ -171,7 +178,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("Timeoff Period", ModuleCode.Timeoff).Id,
-                ColumnId = GetColumn("dateFrom", EntityType.Timeoff).Id,
+                ColumnId = GetColumn(nameof(TimeoffReportResponseDto.DateEntry).ToCamelCase(), EntityType.Timeoff).Id,
+                FieldName = nameof(TimeoffReportDto.DateEntry).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 5
             },
@@ -179,8 +187,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleTemplateGroupId = GetModuleTemplateGroup("Timeoff Period", ModuleCode.Timeoff).Id,
-                ColumnId = GetColumn("dateTo", EntityType.Timeoff).Id,
+                ModuleTemplateGroupId = GetModuleTemplateGroup("Timeoff Details", ModuleCode.Timeoff).Id,
+                ColumnId = GetColumn(nameof(TimeoffReportResponseDto.Type).ToCamelCase(), EntityType.Timeoff).Id,
+                FieldName = nameof(TimeoffReportDto.Types).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 6
             },
@@ -189,7 +198,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("Timeoff Details", ModuleCode.Timeoff).Id,
-                ColumnId = GetColumn("type", EntityType.Timeoff).Id,
+                ColumnId = GetColumn(nameof(TimeoffReportResponseDto.Range).ToCamelCase(), EntityType.Timeoff).Id,
+                FieldName = nameof(TimeoffReportDto.Ranges).ToCamelCase(),
                 Operator = DataOperator.None,
                 DisplayOrder = 7
             },
@@ -198,8 +208,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("Timeoff Details", ModuleCode.Timeoff).Id,
-                ColumnId = GetColumn("range", EntityType.Timeoff).Id,
-                Operator = DataOperator.None,
+                ColumnId = GetColumn(nameof(TimeoffReportResponseDto.DurationInHours).ToCamelCase(), EntityType.Timeoff).Id,
+                FieldName = nameof(TimeoffReportDto.DurationInHours).ToCamelCase(),
+                Operator = DataOperator.Sum,
                 DisplayOrder = 8
             },
             new ModuleTemplateColumn()
@@ -207,18 +218,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateGroupId = GetModuleTemplateGroup("Timeoff Details", ModuleCode.Timeoff).Id,
-                ColumnId = GetColumn("durationInHours", EntityType.Timeoff).Id,
-                Operator = DataOperator.Sum,
-                DisplayOrder = 9
-            },
-            new ModuleTemplateColumn()
-            {
-                Id = Guid.NewGuid(),
-                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleTemplateGroupId = GetModuleTemplateGroup("Timeoff Details", ModuleCode.Timeoff).Id,
-                ColumnId = GetColumn("comment", EntityType.Timeoff).Id,
+                ColumnId = GetColumn(nameof(TimeoffReportResponseDto.Comment).ToCamelCase(), EntityType.Timeoff).Id,
+                FieldName = nameof(TimeoffReportDto.Comment).ToCamelCase(),
                 Operator = DataOperator.None,
-                DisplayOrder = 10
+                DisplayOrder = 9
             },
         };
 

@@ -13,6 +13,8 @@ namespace Coengineer.Portal.Models
 
         public Instant? DateEntry { get; set; }
 
+        public Instant? WeekStartEntry { get; set; }
+
         public Instant? DateFrom { get; set; }
 
         public Instant? DateTo { get; set; }

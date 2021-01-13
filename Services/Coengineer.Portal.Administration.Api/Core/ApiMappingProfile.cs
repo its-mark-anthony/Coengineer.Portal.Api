@@ -107,6 +107,7 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<ModuleTemplateColumnGroup, ModuleTemplateColumnGroupDto>(MemberList.Destination).ReverseMap();
             CreateMap<ModuleTemplateColumnGroup, ModuleTemplateColumnGroupSaveDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ModuleTemplateFilterGroup, ModuleTemplateFilterGroupDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<ReportColumn, ReportColumnDto>(MemberList.Destination).ReverseMap();
             CreateMap<ReportColumn, ReportColumnSaveDto>(MemberList.Destination).ReverseMap();
@@ -117,6 +118,7 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<ModuleTemplate, ModuleTemplateDto>(MemberList.Destination).ReverseMap();
             CreateMap<ModuleTemplateColumn, ModuleTemplateColumnDto>(MemberList.Destination).ReverseMap();
             CreateMap<ModuleTemplateColumn, ModuleTemplateColumnSaveDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ModuleTemplateFilter, ModuleTemplateFilterDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Column, ColumnDto>(MemberList.Destination).ReverseMap();
 

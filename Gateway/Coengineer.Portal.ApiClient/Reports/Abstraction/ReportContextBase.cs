@@ -71,11 +71,12 @@ namespace Coengineer.Portal.ApiClient
             else
             {
                 var remainingFields = fields.Where(perField => !perField.Equals(DataOperator.Group));
-                var reportBuilder = new ReportBuilder<TReportResponse>(reportData);
-
-                var data = new TReportResponse();
-                data = reportBuilder.BuildReportEntity(remainingFields);
-                groupReportData.Add(data);
+                foreach (var reportDatum in reportData)
+                {
+                    var reportBuilder = new ReportBuilder<TReportResponse>(reportDatum);
+                    var data = reportBuilder.BuildReportEntity(remainingFields);
+                    groupReportData.Add(data);
+                }
             }
 
             return groupReportData;

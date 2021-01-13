@@ -10,8 +10,12 @@ namespace Coengineer.Portal.Models
 
         public bool IncludeColumns { get; set; }
 
+        public bool IncludeFilters { get; set; }
+
         public bool SortTemplates { get; set; }
 
         public bool SortColumns { get; set; }
+
+        public bool SortFilters { get; set; }
     }
 }

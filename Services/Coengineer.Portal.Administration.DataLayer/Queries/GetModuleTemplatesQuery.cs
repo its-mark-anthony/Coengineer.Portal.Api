@@ -27,6 +27,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalInclude(() => _request.Criteria.IncludeColumns,
                     moduleTemplate => moduleTemplate.ModuleTemplateColumnGroups,
                     group => group.ModuleTemplateColumns,
+                    template => template.Column)
+                .ConditionalInclude(() => _request.Criteria.IncludeFilters,
+                    moduleTemplate => moduleTemplate.ModuleTemplateFilterGroups,
+                    group => group.ModuleTemplateFilters,
                     template => template.Column);
 
             if (_request.Criteria.SortTemplates)
@@ -52,6 +56,25 @@ namespace Coengineer.Portal.Administration.DataLayer
                                     SortOrder.Ascending,
                                     entity => entity.ModuleTemplateColumns,
                                     property => property.DisplayOrder))
+                            .ToHashSet();
+                        return module;
+                    })
+                    .AsQueryable();
+            }
+
+            if (_request.Criteria.SortFilters)
+            {
+                query = query
+                    .AsEnumerable()
+                    .Select(module =>
+                    {
+                        module.ModuleTemplateFilterGroups = module.ModuleTemplateFilterGroups
+                            .AsQueryable()
+                            .IncludeOrderByCollection(
+                                new OrderByCollection<ModuleTemplateFilterGroup, ModuleTemplateFilter>(
+                                        SortOrder.Ascending,
+                                        entity => entity.ModuleTemplateFilters,
+                                        property => property.DisplayOrder))
                             .ToHashSet();
                         return module;
                     })

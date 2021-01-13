@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -12,6 +11,8 @@ namespace Coengineer.Portal.Models
         public Instant? DateFrom { get; set; }
 
         public Instant? DateTo { get; set; }
+
+        public Instant? DateEntry { get; set; }
 
         public decimal? TotalHours { get; set; }
 

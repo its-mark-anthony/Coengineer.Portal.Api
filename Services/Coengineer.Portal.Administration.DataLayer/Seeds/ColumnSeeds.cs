@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using NodaTime;
@@ -22,7 +23,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "employeeId",
+                Field = nameof(UserReportResponseDto.EmployeeId).ToCamelCase(),
                 Name = "Employee Id",
                 Type = DataType.String,
                 EntityType = EntityType.User
@@ -31,7 +32,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "userName",
+                Field = nameof(TimesheetReportResponseDto.UserName).ToCamelCase(),
                 Name = "User Name",
                 Type = DataType.Option,
                 EntityType = EntityType.User
@@ -40,7 +41,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "email",
+                Field = nameof(UserReportResponseDto.Email).ToCamelCase(),
                 Name = "Email",
                 Type = DataType.Option,
                 EntityType = EntityType.User
@@ -49,7 +50,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "mobilePhone",
+                Field = nameof(UserReportResponseDto.MobilePhone).ToCamelCase(),
                 Name = "Mobile Phone",
                 Type = DataType.String,
                 EntityType = EntityType.User
@@ -59,7 +60,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "projectName",
+                Field = nameof(TimesheetReportResponseDto.ProjectName).ToCamelCase(),
                 Name = "Project Name",
                 Type = DataType.Option,
                 EntityType = EntityType.Project
@@ -68,7 +69,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "taskName",
+                Field = nameof(TimesheetReportResponseDto.TaskName).ToCamelCase(),
                 Name = "Task Name",
                 Type = DataType.Option,
                 EntityType = EntityType.Task
@@ -78,7 +79,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "type",
+                Field = nameof(TimeoffReportResponseDto.Type).ToCamelCase(),
                 Name = "Type",
                 Type = DataType.Option,
                 EntityType = EntityType.Timeoff
@@ -87,7 +88,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "range",
+                Field = nameof(TimeoffReportResponseDto.Range).ToCamelCase(),
                 Name = "Range",
                 Type = DataType.Option,
                 EntityType = EntityType.Timeoff
@@ -96,8 +97,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "dateFrom",
-                Name = "Date From",
+                Field = nameof(TimeoffReportResponseDto.DateEntry).ToCamelCase(),
+                Name = "Date Entry",
                 Type = DataType.Date,
                 EntityType = EntityType.Timeoff
             },
@@ -105,16 +106,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "dateTo",
-                Name = "Date To",
-                Type = DataType.Date,
-                EntityType = EntityType.Timeoff
-            },
-            new Column()
-            {
-                Id = Guid.NewGuid(),
-                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "durationInHours",
+                Field = nameof(TimeoffReportResponseDto.DurationInHours).ToCamelCase(),
                 Name = "Duration (Hours)",
                 Type = DataType.Numeric,
                 EntityType = EntityType.Timeoff
@@ -123,7 +115,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "comment",
+                Field = nameof(TimeoffReportResponseDto.Comment).ToCamelCase(),
                 Name = "Comment",
                 Type = DataType.String,
                 EntityType = EntityType.Timeoff
@@ -133,7 +125,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "timeIn",
+                Field = nameof(TimesheetReportResponseDto.TimeIn).ToCamelCase(),
                 Name = "Time In",
                 Type = DataType.Time,
                 EntityType = EntityType.Timesheet
@@ -142,7 +134,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "timeOut",
+                Field = nameof(TimesheetReportResponseDto.TimeOut).ToCamelCase(),
                 Name = "Time Out",
                 Type = DataType.Time,
                 EntityType = EntityType.Timesheet
@@ -151,7 +143,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "comment",
+                Field = nameof(TimesheetReportResponseDto.Comment).ToCamelCase(),
                 Name = "Comment",
                 Type = DataType.String,
                 EntityType = EntityType.Timesheet
@@ -160,8 +152,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "dateFrom",
-                Name = "Date From",
+                Field = nameof(TimesheetReportResponseDto.DateEntry).ToCamelCase(),
+                Name = "Date Entry",
                 Type = DataType.Date,
                 EntityType = EntityType.Timesheet
             },
@@ -169,16 +161,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = Guid.NewGuid(),
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "dateTo",
-                Name = "Date To",
-                Type = DataType.Date,
-                EntityType = EntityType.Timesheet
-            },
-            new Column()
-            {
-                Id = Guid.NewGuid(),
-                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                Field = "totalHours",
+                Field = nameof(TimesheetReportResponseDto.TotalHours).ToCamelCase(),
                 Name = "Total Hours",
                 Type = DataType.Numeric,
                 EntityType = EntityType.Timesheet
