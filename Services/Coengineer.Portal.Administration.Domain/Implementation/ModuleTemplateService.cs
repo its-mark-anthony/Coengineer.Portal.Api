@@ -28,8 +28,10 @@ namespace Coengineer.Portal.Administration
         {
             request.Criteria.IncludeModule = true;
             request.Criteria.IncludeColumns = true;
+            request.Criteria.IncludeFilters = true;
             request.Criteria.SortTemplates = true;
             request.Criteria.SortColumns = true;
+            request.Criteria.SortFilters = true;
 
             var query = new GetModuleTemplatesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
