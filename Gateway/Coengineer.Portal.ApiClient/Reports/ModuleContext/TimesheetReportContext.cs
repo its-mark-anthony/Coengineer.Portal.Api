@@ -63,6 +63,10 @@ namespace Coengineer.Portal.ApiClient
                     return new GenerateReportResponseDto();
             }
 
+            var taskIds = new List<Guid>();
+            if (!timesheetPayload.TaskNames.IsNullOrEmpty())
+                taskIds = new List<Guid>(timesheetPayload.TaskNames);
+
             var projectRequest = new ProjectsCriteria();
             var projectResponse = new ServiceCollectionResponse<ProjectDto>();
             if (!timesheetPayload.ProjectNames.IsNullOrEmpty())
@@ -71,20 +75,15 @@ namespace Coengineer.Portal.ApiClient
                 projectResponse = await _apiProjectService.GetEntitiesAsync(
                     new DbRequest<ProjectsCriteria>(projectRequest),
                     ApiRequester.Admin);
-                var taskIds = new List<Guid>();
-                if (!timesheetPayload.TaskNames.IsNullOrEmpty())
-                    taskIds = new List<Guid>(timesheetPayload.TaskNames);
 
                 foreach (var project in projectResponse.Data)
                     taskIds.AddRange(GetTasks(project.Tasks).Select(task => task.Id).ToArray());
-                if (!taskIds.Any()) taskIds.Add(Guid.Empty);
-
-                timesheetPayload.TaskIds = taskIds.Distinct();
+                timesheetPayload.TaskIds = taskIds;
             }
 
             // Get Timesheets via Request Query
             var timesheetCriteria = ReportConverter.CreateReportDbRequest(timesheetPayload);
-            timesheetCriteria.TaskIds = timesheetPayload.TaskIds;
+            timesheetCriteria.TaskIds = taskIds.Distinct();
 
             var timesheetResponse = await _apiTimesheetService.GetTimesheetReportsAsync(timesheetCriteria);
             if (!timesheetResponse.IsSuccessful)
