@@ -75,9 +75,9 @@ namespace Coengineer.Portal.ApiClient
                 projectResponse = await _apiProjectService.GetEntitiesAsync(
                     new DbRequest<ProjectsCriteria>(projectRequest),
                     ApiRequester.Admin);
-
                 foreach (var project in projectResponse.Data)
                     taskIds.AddRange(GetTasks(project.Tasks).Select(task => task.Id).ToArray());
+                if (taskIds.IsNullOrEmpty()) taskIds.Add(Guid.Empty);
                 timesheetPayload.TaskIds = taskIds;
             }
 
