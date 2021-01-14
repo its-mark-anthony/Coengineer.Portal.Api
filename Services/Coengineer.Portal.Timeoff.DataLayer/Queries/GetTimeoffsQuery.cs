@@ -33,11 +33,10 @@ namespace Coengineer.Portal.Timeoff.DataLayer
                     timeoff => timeoff.Id.Equals(_request.Criteria.Id.Value))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_request.Criteria.Comment),
                     timeoff => timeoff.Comment.Contains(_request.Criteria.Comment))
-                .ConditionalInclude(() => _request.Criteria.DateFrom.HasValue && _request.Criteria.DateTo.HasValue,
-                    timeoff => ((timeoff.DateFrom >= _request.Criteria.DateFrom.Value
-                        && timeoff.DateFrom <= _request.Criteria.DateTo.Value)
-                            || (timeoff.DateTo >= _request.Criteria.DateFrom.Value
-                                && timeoff.DateTo <= _request.Criteria.DateTo.Value)))
+                .ConditionalWhere(() => _request.Criteria.DateFrom.HasValue,
+                    timeoff => timeoff.DateFrom >= _request.Criteria.DateFrom)
+                .ConditionalWhere(() => _request.Criteria.DateTo.HasValue,
+                    timeoff => timeoff.DateTo <= _request.Criteria.DateTo)
                 .ConditionalWhere(() => !_request.Criteria.Types.IsNullOrEmpty(),
                     timeoff => _request.Criteria.Types.Contains(timeoff.Type))
                 .ConditionalWhere(() => !_request.Criteria.Ranges.IsNullOrEmpty(),
