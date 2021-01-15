@@ -51,7 +51,10 @@ namespace Coengineer.Portal.ApiClient
             timesheetCriteria.DateEntry = timesheetReport.DateEntry;
             if (!timesheetReport.UserNames.IsNullOrEmpty())
             {
-                var userIds = new List<Guid>(timesheetCriteria.UserIds);
+                var userIds = new List<Guid>();
+                if (!timesheetCriteria.UserIds.IsNullOrEmpty())
+                    userIds.AddRange(timesheetCriteria.UserIds);
+
                 userIds.AddRange(timesheetReport.UserNames);
                 timesheetCriteria.UserIds = userIds.Distinct();
             }
