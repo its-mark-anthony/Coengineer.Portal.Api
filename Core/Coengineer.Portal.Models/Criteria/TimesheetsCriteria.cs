@@ -7,6 +7,8 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetsCriteria : EntityBaseCriteria
     {
+        public string UserName { get; set; }
+
         public Guid? UserId { get; set; }
 
         public Guid? ApproverId { get; set; }

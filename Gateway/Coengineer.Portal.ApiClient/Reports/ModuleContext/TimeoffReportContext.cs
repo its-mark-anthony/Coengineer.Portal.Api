@@ -102,8 +102,7 @@ namespace Coengineer.Portal.ApiClient
             var groupFields = report.ReportRowGroups.Select(rowGroup => rowGroup.ReportColumn.Column.Field);
             fields.AddRange(groupFields
                 .Select(groupField => new KeyValuePair<string, DataOperator>(groupField, DataOperator.Group)));
-            fields.AddRange(report.ReportColumnGroups
-                .SelectMany(columnGroup => columnGroup.ReportColumns)
+            fields.AddRange(report.ReportColumns
                 .Where(reportColumn => !groupFields.Contains(reportColumn.Column.Field))
                 .Select(reportColumn => new KeyValuePair<string, DataOperator>(
                     reportColumn.Column.Field, reportColumn.Operator)));

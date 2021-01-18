@@ -18,9 +18,7 @@ namespace Coengineer.Portal.Core
                 .OrderBy(rowGroup => rowGroup.DisplayOrder)
                 .Select(rowGroup => rowGroup.ReportColumn)
                 .ToList();
-            orderColumns.AddRange(report.ReportColumnGroups
-                .Select(reportColumnGroup => reportColumnGroup.ReportColumns)
-                .SelectMany(reportColumns => reportColumns)
+            orderColumns.AddRange(report.ReportColumns
                 .Where(reportColumn => !orderColumns.Any(orderColumn => orderColumn.Id == reportColumn.Id))
                 .OrderBy(reportColumn => reportColumn.DisplayOrder));
 

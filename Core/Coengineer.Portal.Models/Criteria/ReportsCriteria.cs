@@ -22,8 +22,6 @@
 
         public bool SortFilterColumns { get; set; }
 
-        public bool SortColumnGroups { get; set; }
-
         public bool SortColumnFilterGroups { get; set; }
 
         public bool SortRowGroups { get; set; }

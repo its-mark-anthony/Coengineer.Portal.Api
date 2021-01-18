@@ -21,9 +21,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected async override Task<IQueryable<Report>> PerformQueryAsync()
         {
-            var query = await FilterEntitiesAsync(_context, _request);
-
-            query = query
+            var query = _context.Reports
                 .ConditionalWhere(() => _request.Criteria.Id.HasValue,
                     report => report.Id.Equals(_request.Criteria.Id.Value))
 
@@ -34,8 +32,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalInclude(() => _request.Criteria.IncludeModule,
                     report => report.Module)
                 .ConditionalInclude(() => _request.Criteria.IncludeColumns,
-                    report => report.ReportColumnGroups,
-                    group => group.ReportColumns,
+                    report => report.ReportColumns,
                     reportColumn => reportColumn.Column)
                 .ConditionalInclude(() => _request.Criteria.IncludeFilterColumns,
                     report => report.ReportFilterColumnGroups,
@@ -46,25 +43,22 @@ namespace Coengineer.Portal.Administration.DataLayer
                     group => group.ReportColumn,
                     column => column.Column);
 
-            TotalCount = query.Count();
+            if (_request.Criteria.SortColumns)
+            {
+                query = query
+                    .IncludeOrderByCollection(
+                        new OrderByCollection<Report, ReportColumn>(
+                            SortOrder.Ascending,
+                            entity => entity.ReportColumns,
+                            property => property.DisplayOrder));
+            }
 
-            if (_request.Criteria.SortColumns || _request.Criteria.SortFilterColumns)
+            if (_request.Criteria.SortFilterColumns)
             {
                 query = query
                     .AsEnumerable()
                     .Select(report =>
                     {
-                        if (_request.Criteria.SortColumns)
-                        {
-                            report.ReportColumnGroups = report.ReportColumnGroups
-                                .AsQueryable()
-                                .IncludeOrderByCollection(
-                                    new OrderByCollection<ReportColumnGroup, ReportColumn>(
-                                        SortOrder.Ascending,
-                                        entity => entity.ReportColumns,
-                                        property => property.DisplayOrder));
-                        }
-
                         if (_request.Criteria.SortFilterColumns)
                         {
                             report.ReportFilterColumnGroups = report.ReportFilterColumnGroups
@@ -79,16 +73,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                         return report;
                     })
                     .AsQueryable();
-            }
-
-            if (_request.Criteria.SortColumnGroups)
-            {
-                query = query
-                    .IncludeOrderByCollection(
-                        new OrderByCollection<Report, ReportColumnGroup>(
-                            SortOrder.Ascending,
-                            entity => entity.ReportColumnGroups,
-                            property => property.DisplayOrder));
             }
 
             if (_request.Criteria.SortColumnFilterGroups)
@@ -111,7 +95,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                              property => property.DisplayOrder));
             }
 
-            return query;
+            return await FilterEntitiesAsync(query, _request);
         }
     }
 }
