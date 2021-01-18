@@ -20,7 +20,6 @@ namespace Coengineer.Portal.Administration
             ReportUpdateDto,
             ReportsCriteria>, IReportsService
     {
-        private readonly IReportColumnGroupService _reportColumnGroupService;
         private readonly IReportColumnsService _reportColumnsService;
         private readonly IReportFilterColumnGroupService _reportFilterColumnGroupService;
         private readonly IReportFilterService _reportFilterService;
@@ -28,13 +27,11 @@ namespace Coengineer.Portal.Administration
         public ReportsService(
             AdministrationDbContext context,
             IMapper mapper,
-            IReportColumnGroupService reportColumnGroupService,
             IReportColumnsService reportColumnsService,
             IReportFilterColumnGroupService reportFilterColumnGroupService,
             IReportFilterService reportFilterService)
                 : base(context, mapper)
         {
-            _reportColumnGroupService = reportColumnGroupService;
             _reportColumnsService = reportColumnsService;
             _reportFilterColumnGroupService = reportFilterColumnGroupService;
             _reportFilterService = reportFilterService;
@@ -51,7 +48,6 @@ namespace Coengineer.Portal.Administration
                 IncludeColumns = true,
                 IncludeFilterColumns = true,
                 IncludeRowGroups = true,
-                SortColumnGroups = true,
                 SortColumnFilterGroups = true,
                 SortColumns = true,
                 SortFilterColumns = true,
@@ -81,7 +77,6 @@ namespace Coengineer.Portal.Administration
             request.Criteria.IncludeColumns = true;
             request.Criteria.IncludeFilterColumns = true;
             request.Criteria.IncludeRowGroups = true;
-            request.Criteria.SortColumnGroups = true;
             request.Criteria.SortColumnFilterGroups = true;
             request.Criteria.SortColumns = true;
             request.Criteria.SortFilterColumns = true;
@@ -111,6 +106,7 @@ namespace Coengineer.Portal.Administration
             }
 
             var createPayload = Mapper.Map<Report>(payload);
+            createPayload.ReportColumns = null;
             createPayload.ReportRowGroups = null;
 
             var createRequest = new CreateEntitiesCommand<Report>(DbContext, createPayload);
@@ -126,7 +122,8 @@ namespace Coengineer.Portal.Administration
             }
 
             var report = createResult.Result.FirstOrDefault();
-            await SaveReportRowGroup(report.Id, payload.ReportRowGroups);
+            var columns = await SaveReportColumns(report.Id, payload.ReportColumns);
+            var rowGroups = await SaveReportRowGroup(report.Id, columns, payload.ReportRowGroups);
 
             var mappedEntity = Mapper.Map<ReportDetailsDto>(report);
             return ResponseEntity(mappedEntity);
@@ -156,39 +153,15 @@ namespace Coengineer.Portal.Administration
                 return ResponseUnprocessableEntity<ReportDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
 
             var queryReport = queryResult.Result.FirstOrDefault();
-            var forDeletionReportColumnGroupIds = queryReport.ReportColumnGroups
-                .Where(reportColumnGroup => !payload.ReportColumnGroups
-                    .Any(payloadReportColumnGroup => payloadReportColumnGroup.Id == reportColumnGroup.Id))
-                .Select(reportColumnGroup => reportColumnGroup.Id)
-                .ToList();
-
-            var forDeletionReportColumnIds = new List<Guid>();
-            foreach (var reportColumnGroup in queryReport.ReportColumnGroups)
-            {
-                if (forDeletionReportColumnGroupIds.Contains(reportColumnGroup.Id))
-                    continue;
-
-                var payloadReportColumnGroup = payload.ReportColumnGroups
-                    .FirstOrDefault(payloadReportColumnGroup => payloadReportColumnGroup.Id == reportColumnGroup.Id);
-                if (payloadReportColumnGroup == null)
-                    continue;
-
-                forDeletionReportColumnIds.AddRange(reportColumnGroup.ReportColumns
-                    .Where(reportColumn => !payloadReportColumnGroup.ReportColumns
-                        .Any(payloadReportColumn => payloadReportColumn.Id == reportColumn.Id))
-                    .Select(reportColumn => reportColumn.Id));
-            }
-
-            var forDeletionReportFilterColumnGroupIds = queryReport.ReportFilterColumnGroups
+            var removedReportFilterColumnGroups = queryReport.ReportFilterColumnGroups
                 .Where(reportFilterColumnGroup => !payload.ReportFilterColumnGroups
                     .Any(payloadReportFilterColumnGroup => payloadReportFilterColumnGroup.Id == reportFilterColumnGroup.Id))
-                .Select(reportFilterColumnGroup => reportFilterColumnGroup.Id)
-                .ToList();
+                .ToArray();
 
-            var forDeletionReportFilterIds = new List<Guid>();
+            var removedReportFilters = new List<ReportFilter>();
             foreach (var reportFilterColumnGroup in queryReport.ReportFilterColumnGroups)
             {
-                if (forDeletionReportFilterIds.Contains(reportFilterColumnGroup.Id))
+                if (removedReportFilterColumnGroups.Any(removedFilterGroup => removedFilterGroup.Id == reportFilterColumnGroup.Id))
                     continue;
 
                 var payloadReportFilterColumnGroup = payload.ReportFilterColumnGroups
@@ -196,14 +169,12 @@ namespace Coengineer.Portal.Administration
                 if (payloadReportFilterColumnGroup == null)
                     continue;
 
-                forDeletionReportFilterIds.AddRange(reportFilterColumnGroup.ReportFilters
+                removedReportFilters.AddRange(reportFilterColumnGroup.ReportFilters
                     .Where(reportFilter => !payloadReportFilterColumnGroup.ReportFilters
-                        .Any(payloadReportFilter => payloadReportFilter.Id == reportFilter.Id))
-                    .Select(reportFilter => reportFilter.Id));
+                        .Any(payloadReportFilter => payloadReportFilter.Id == reportFilter.Id)));
             }
 
             // TODO: Replace ToList()
-            queryReport.ReportColumnGroups = queryReport.ReportColumnGroups.ToList();
             queryReport.ReportFilterColumnGroups = queryReport.ReportFilterColumnGroups.ToList();
             if (!queryReport.ReportRowGroups.IsNullOrEmpty())
             {
@@ -221,9 +192,20 @@ namespace Coengineer.Portal.Administration
                 if (deleteRowGroupsResponse.Failed)
                     return null;
             }
+            if (!queryReport.ReportColumns.IsNullOrEmpty())
+            {
+                var deleteReportColumnsCommand = new DeleteEntitiesCommand<ReportColumn>(
+                    DbContext,
+                    queryReport.ReportColumns.ToArray());
+                var deleteReportColumnsResponse = await deleteReportColumnsCommand.ExecuteAsync();
+                if (deleteReportColumnsResponse.Failed)
+                    return null;
+            }
 
+            queryReport.ReportColumns = queryReport.ReportColumns.ToList();
             queryReport.ReportRowGroups = queryReport.ReportRowGroups.ToList();
             var report = Mapper.Map(payload, queryReport);
+            report.ReportColumns = null;
             report.ReportRowGroups = null;
             var updateRequest = new UpdateEntitiesCommand<Report>(DbContext, report);
             var updateResult = await updateRequest.ExecuteAsync();
@@ -236,46 +218,74 @@ namespace Coengineer.Portal.Administration
                 return ResponseEntityError<ReportDetailsDto>(error);
             }
 
-            foreach(var reportColumnGroupId in forDeletionReportColumnGroupIds)
-                await _reportColumnGroupService.DeleteEntityAsync(reportColumnGroupId);
+            var reportFilterColumnGroupDeleteCommand = new DeleteEntitiesCommand<ReportFilterColumnGroup>(
+                DbContext,
+                removedReportFilterColumnGroups);
+            var reportFilterColumnGroupDeleteResponse = await reportFilterColumnGroupDeleteCommand.ExecuteAsync();
+            if (reportFilterColumnGroupDeleteResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DeleteEntityError, "ReportFilterGroup")
+                };
+                return ResponseEntityError<ReportDetailsDto>(error);
+            }
 
-            foreach (var reportColumnId in forDeletionReportColumnIds)
-                await _reportColumnsService.DeleteEntityAsync(reportColumnId);
+            var reportFilterDeleteCommand = new DeleteEntitiesCommand<ReportFilter>(
+                DbContext,
+                removedReportFilters.ToArray());
+            var reportFilterDeleteResponse = await reportFilterDeleteCommand.ExecuteAsync();
+            if (reportFilterColumnGroupDeleteResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DeleteEntityError, "ReportFilter")
+                };
+                return ResponseEntityError<ReportDetailsDto>(error);
+            }
 
-            foreach (var reportFilterColumnGroupId in forDeletionReportFilterColumnGroupIds)
-                await _reportFilterColumnGroupService.DeleteEntityAsync(reportFilterColumnGroupId);
+            var columns = await SaveReportColumns(id, payload.ReportColumns);
+            var rowGroups = await SaveReportRowGroup(id, columns, payload.ReportRowGroups);
 
-            foreach (var reportFilterId in forDeletionReportFilterIds)
-                await _reportFilterService.DeleteEntityAsync(reportFilterId);
-
-            var updReport = updateResult.Result.FirstOrDefault();
-            await SaveReportRowGroup(updReport.Id, payload.ReportRowGroups);
-
-            return ResponseEntity(Mapper.Map<ReportDetailsDto>(updReport));
+            return ResponseEntity(Mapper.Map<ReportDetailsDto>(updateResult.Result.FirstOrDefault()));
         }
 
-        private async Task<IEnumerable<ReportRowGroup>> SaveReportRowGroup(Guid reportId, IEnumerable<ReportRowGroupSaveDto> rowGroupPayloads)
+        private async Task<IEnumerable<ReportColumn>> SaveReportColumns(
+            Guid reportId,
+            IEnumerable<ReportColumnSaveDto> columnPayloads)
         {
-            var request = new DbRequest<ReportsCriteria>(new ReportsCriteria() {
-                Id = reportId,
-                IncludeColumns = true,
-                IncludeFilterColumns = true,
-                IncludeRowGroups = true
-            });
-            var queryRequest = new GetReportsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            var displayOrder = 0;
+            var columns = Mapper.Map<IEnumerable<ReportColumn>>(columnPayloads);
+            columns = columns
+                .Select(reportColumn =>
+                {
+                    reportColumn.ReportId = reportId;
+                    reportColumn.DisplayOrder = ++displayOrder;
+                    return reportColumn;
+                });
+            var createCommand = new CreateEntitiesCommand<ReportColumn>(DbContext, columns.ToArray());
+            var createResponse = await createCommand.ExecuteAsync();
+            if (!createResponse.Failed)
+                return createResponse.Result;
+
+            return null;
+        }
+
+        private async Task<IEnumerable<ReportRowGroup>> SaveReportRowGroup(
+            Guid reportId,
+            IEnumerable<ReportColumn> reportColumns,
+            IEnumerable<ReportRowGroupSaveDto> rowGroupPayloads)
+        {
+            if (reportColumns.IsNullOrEmpty())
                 return null;
-            var report = queryResult.Result.FirstOrDefault();
 
             var displayOrder = 0;
-            var allReportColumns = report.ReportColumnGroups
-                .SelectMany(reportColumnGroup => reportColumnGroup.ReportColumns);
-
             var forCreationRowGroups = new List<ReportRowGroup>();
             foreach (var rowGroup in rowGroupPayloads)
             {
-                var reportColumn = allReportColumns
+                var reportColumn = reportColumns
                     .FirstOrDefault(reportColumn => reportColumn.ColumnId == rowGroup.ColumnId);
                 if (reportColumn == null)
                     continue;

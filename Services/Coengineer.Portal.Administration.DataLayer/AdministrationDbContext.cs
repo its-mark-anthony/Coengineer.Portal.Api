@@ -19,7 +19,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ModuleTemplate> ModuleTemplates { get; set; }
         public DbSet<Column> Columns { get; set; }
         public DbSet<ReportColumn> ReportColumns { get; set; }
-        public DbSet<ReportColumnGroup> ReportColumnGroups { get; set; }
         public DbSet<ModuleTemplateColumn> ModuleTemplateColumns { get; set; }
         public DbSet<ModuleTemplateColumnGroup> ModuleTemplateColumnGroups { get; set; }
         public DbSet<ModuleTemplateFilter> ModuleTemplateFilters { get; set; }
@@ -112,9 +111,9 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             // Report <-> Report Column Groups
             modelBuilder.Entity<Report>()
-                .HasMany(report => report.ReportColumnGroups)
+                .HasMany(report => report.ReportColumns)
                 .WithOne()
-                .HasForeignKey(reportColumnGroup => reportColumnGroup.ReportId)
+                .HasForeignKey(reportColumn => reportColumn.ReportId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             // Report <-> Report Filter Column Groups
@@ -137,13 +136,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne()
                 .HasForeignKey<ReportRowGroup>(a => a.ReportColumnId)
                 .OnDelete(DeleteBehavior.NoAction);
-
-            // Report Column Group <-> Report Column
-            modelBuilder.Entity<ReportColumnGroup>()
-                .HasMany(reportColumnGroup => reportColumnGroup.ReportColumns)
-                .WithOne()
-                .HasForeignKey(reportColumn => reportColumn.ReportColumnGroupId)
-                .OnDelete(DeleteBehavior.Cascade);
 
             // Report Filter Column Group <-> Report Filters
             modelBuilder.Entity<ReportFilterColumnGroup>()

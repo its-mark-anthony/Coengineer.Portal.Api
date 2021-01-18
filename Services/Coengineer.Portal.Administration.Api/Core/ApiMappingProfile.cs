@@ -99,9 +99,6 @@ namespace Coengineer.Portal.Administration.Api
                     opt => opt.MapFrom(source => source.Module.Name))
                 .ReverseMap();
 
-            CreateMap<ReportColumnGroup, ReportColumnGroupDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ReportColumnGroup, ReportColumnGroupSaveDto>(MemberList.Destination).ReverseMap();
-
             CreateMap<ReportFilterColumnGroup, ReportFilterColumnGroupDto>(MemberList.Destination).ReverseMap();
             CreateMap<ReportFilterColumnGroup, ReportFilterColumnGroupSaveDto>(MemberList.Destination).ReverseMap();
 

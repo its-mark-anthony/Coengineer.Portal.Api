@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Models
 
         public ModuleTemplateDto ModuleTemplate { get; set; }
 
-        public IEnumerable<ReportColumnGroupDto> ReportColumnGroups { get; set; }
+        public IEnumerable<ReportColumnDto> ReportColumns { get; set; }
 
         public IEnumerable<ReportFilterColumnGroupDto> ReportFilterColumnGroups { get; set; }
 

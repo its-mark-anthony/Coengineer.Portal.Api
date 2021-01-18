@@ -13,7 +13,6 @@ namespace Coengineer.Portal.Administration.Api
             services.AddScoped<IApprovalPathService, ApprovalPathService>();
             services.AddScoped<IModuleService, ModuleService>();
             services.AddScoped<IReportsService, ReportsService>();
-            services.AddScoped<IReportColumnGroupService, ReportColumnGroupService>();
             services.AddScoped<IReportColumnsService, ReportColumnsService>();
             services.AddScoped<IReportFilterColumnGroupService, ReportFilterColumnGroupService>();
             services.AddScoped<IReportFilterService, ReportFilterService>();
