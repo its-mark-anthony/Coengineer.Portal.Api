@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string FieldName { get; set; }
 
-        public Guid ReportColumnGroupId { get; set; }
+        public Guid ReportId { get; set; }
 
         public Guid ColumnId { get; set; }
 
