@@ -19,6 +19,10 @@ namespace Coengineer.Portal.Project.Domain
         Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesFromChild(
             DbRequest<ProjectsCriteria> criteria);
 
+        Task<ServiceEntityResponse<ProjectDto>> CloneEntityAsync(
+            Guid id,
+            ProjectCloneDto payload);
+
         Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(
             DbRequest<TasksCriteria> request);
 

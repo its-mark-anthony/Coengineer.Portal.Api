@@ -12,6 +12,11 @@ namespace Coengineer.Portal.ApiClient
         ProjectUpdateDto,
         ProjectsCriteria>
     {
+        Task<ServiceEntityResponse<ProjectDto>> CloneProjectAsync(
+            Guid id,
+            ProjectCloneDto payload,
+            ApiRequester requester = ApiRequester.Secured);
+
         Task<ServiceCollectionResponse<ProjectTaskDto>> GetAllTasksAsync(
             DbRequest<TasksCriteria> request);
 
