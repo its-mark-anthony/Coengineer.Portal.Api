@@ -72,6 +72,14 @@ namespace Coengineer.Portal.Project.Api.Controllers
             return Ok(deletedEntity);
         }
 
+        [HttpPost]
+        [Route("{id}/clone")]
+        public async Task<IActionResult> CloneAsync(Guid id, [FromBody] ProjectCloneDto payload)
+        {
+            var clonedEntity = await _projectService.CloneEntityAsync(id, payload);
+            return Ok(clonedEntity);
+        }
+
         [HttpGet]
         [Route("{id}/tasks")]
         public async Task<IActionResult> GetTasksAsync(
