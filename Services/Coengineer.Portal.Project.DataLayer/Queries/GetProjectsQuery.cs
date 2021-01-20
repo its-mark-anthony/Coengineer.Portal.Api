@@ -43,7 +43,8 @@ namespace Coengineer.Portal.Project.DataLayer
                     .ConditionalWhere(() => _criteria.StartDate.HasValue,
                         project => project.StartDate >= _criteria.StartDate)
                     .ConditionalWhere(() => _criteria.EndDate.HasValue,
-                        project => project.EndDate <= _criteria.EndDate);
+                        project => project.EndDate <= _criteria.EndDate)
+                    .AsNoTracking();
 
             if (_criteria.SortProjects)
             {

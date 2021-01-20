@@ -32,8 +32,6 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public Guid? ProjectManagerId { get; set; }
 
-        public decimal? Hours { get; set; }
-
         public decimal? Cost { get; set; }
 
         public decimal? Billing { get; set; }
