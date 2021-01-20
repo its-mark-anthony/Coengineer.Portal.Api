@@ -33,8 +33,6 @@ namespace Coengineer.Portal.Models
 
         public Guid? ProjectManagerId { get; set; }
 
-        public decimal? Hours { get; set; }
-
         public decimal? Cost { get; set; }
 
         public decimal? Billing { get; set; }

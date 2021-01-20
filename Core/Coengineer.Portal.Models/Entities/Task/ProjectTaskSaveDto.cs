@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Models
 
         public Instant? EndDate { get; set; }
 
-        public decimal Hours { get; set; }
+        public decimal EstimatedHours { get; set; }
 
         public decimal Cost { get; set; }
 

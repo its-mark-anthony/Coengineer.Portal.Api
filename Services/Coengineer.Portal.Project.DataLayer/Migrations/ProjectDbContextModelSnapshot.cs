@@ -61,9 +61,6 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     b.Property<DateTimeOffset?>("EndDate")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<decimal?>("Hours")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
@@ -129,7 +126,7 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                     b.Property<DateTimeOffset?>("EndDate")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<decimal?>("Hours")
+                    b.Property<decimal?>("EstimatedHours")
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("Level")
