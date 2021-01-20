@@ -134,6 +134,27 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<ServiceEntityResponse<ProjectDto>> CloneProjectAsync(
+            Guid id,
+            ProjectCloneDto payload,
+            ApiRequester requester = ApiRequester.Secured)
+        {
+            try
+            {
+                var response = await ApiHttpClient(requester)
+                    .PostAsync($"/{ ApiRoute }/{ id }/clone", SerializeRequestPayload(payload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
+
+                return await MapApiEntityResponseAsync<ProjectDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectDto>(exception.Message);
+            }
+        }
+
         public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetAllTasksAsync(
             DbRequest<TasksCriteria> request)
         {

@@ -114,6 +114,16 @@ namespace Coengineer.Portal.Api.Controllers
             return ApiResponse(response);
         }
 
+        [HttpPost]
+        [Route("{id}/clone")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> CloneAsync(Guid id, [FromBody] ProjectCloneDto payload)
+        {
+            var response = await _apiProjectService.CloneProjectAsync(id, payload, ApiRequester.Admin);
+            return ApiResponse(response);
+        }
+
         /// <summary>
         /// Gets the list of project tasks
         /// </summary>
