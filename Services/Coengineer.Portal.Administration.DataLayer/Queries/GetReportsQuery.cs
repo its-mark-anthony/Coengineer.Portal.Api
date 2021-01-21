@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -41,7 +42,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalInclude(() => _request.Criteria.IncludeRowGroups,
                     report => report.ReportRowGroups,
                     group => group.ReportColumn,
-                    column => column.Column);
+                    column => column.Column)
+                .AsNoTracking();
 
             if (_request.Criteria.SortColumns)
             {
@@ -50,7 +52,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         new OrderByCollection<Report, ReportColumn>(
                             SortOrder.Ascending,
                             entity => entity.ReportColumns,
-                            property => property.DisplayOrder));
+                            property => property.DisplayOrder))
+                    .AsNoTracking();
             }
 
             if (_request.Criteria.SortFilterColumns)
@@ -72,7 +75,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
                         return report;
                     })
-                    .AsQueryable();
+                    .AsQueryable()
+                    .AsNoTracking();
             }
 
             if (_request.Criteria.SortColumnFilterGroups)
@@ -82,7 +86,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                         new OrderByCollection<Report, ReportFilterColumnGroup>(
                             SortOrder.Ascending,
                             entity => entity.ReportFilterColumnGroups,
-                            property => property.DisplayOrder));
+                            property => property.DisplayOrder))
+                    .AsNoTracking();
             }
 
             if (_request.Criteria.SortRowGroups)
@@ -92,7 +97,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                          new OrderByCollection<Report, ReportRowGroup>(
                              SortOrder.Ascending,
                              entity => entity.ReportRowGroups,
-                             property => property.DisplayOrder));
+                             property => property.DisplayOrder))
+                    .AsNoTracking();
             }
 
             return await FilterEntitiesAsync(query, _request);
