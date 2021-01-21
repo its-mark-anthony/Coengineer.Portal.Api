@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Shared
     public enum ProjectStatus
     {
         None = 0,
-        InProgress = 1,
-        Archived = 2,
+        Open = 1,
+        Close = 2,
     }
 }
