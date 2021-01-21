@@ -167,15 +167,17 @@ namespace Coengineer.Portal.Administration
                 var payloadReportFilterColumnGroup = payload.ReportFilterColumnGroups
                     .FirstOrDefault(payloadReportFilterColumnGroup => payloadReportFilterColumnGroup.Id == reportFilterColumnGroup.Id);
                 if (payloadReportFilterColumnGroup == null)
-                    continue;
-
-                removedReportFilters.AddRange(reportFilterColumnGroup.ReportFilters
-                    .Where(reportFilter => !payloadReportFilterColumnGroup.ReportFilters
-                        .Any(payloadReportFilter => payloadReportFilter.Id == reportFilter.Id)));
+                    removedReportFilters.AddRange(reportFilterColumnGroup.ReportFilters);
+                else
+                {
+                    removedReportFilters.AddRange(reportFilterColumnGroup.ReportFilters
+                        .Where(reportFilter => !payloadReportFilterColumnGroup.ReportFilters
+                            .Any(payloadReportFilter => payloadReportFilter.Id == reportFilter.Id)));
+                }
             }
 
             // TODO: Replace ToList()
-            queryReport.ReportFilterColumnGroups = queryReport.ReportFilterColumnGroups.ToList();
+            //queryReport.ReportFilterColumnGroups = queryReport.ReportFilterColumnGroups.ToList();
             if (!queryReport.ReportRowGroups.IsNullOrEmpty())
             {
                 var oldEntities = queryReport.ReportRowGroups
@@ -202,8 +204,23 @@ namespace Coengineer.Portal.Administration
                     return null;
             }
 
+            foreach (var filterId in removedReportFilters.Select(filter => filter.Id))
+            {
+                var response = await _reportFilterService.DeleteEntityAsync(filterId);
+                if (!response.IsSuccessful)
+                    return null;
+            }
+
+            foreach (var filterGroupId in removedReportFilterColumnGroups.Select(filterGroup => filterGroup.Id))
+            {
+                var response = await _reportFilterColumnGroupService.DeleteEntityAsync(filterGroupId);
+                if (!response.IsSuccessful)
+                    return null;
+            }
+
             queryReport.ReportColumns = queryReport.ReportColumns.ToList();
             queryReport.ReportRowGroups = queryReport.ReportRowGroups.ToList();
+            queryReport.ReportFilterColumnGroups = queryReport.ReportFilterColumnGroups.ToList();
             var report = Mapper.Map(payload, queryReport);
             report.ReportColumns = null;
             report.ReportRowGroups = null;
@@ -214,34 +231,6 @@ namespace Coengineer.Portal.Administration
                 var error = new ErrorBase() {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.UpdateEntityError, "report")
-                };
-                return ResponseEntityError<ReportDetailsDto>(error);
-            }
-
-            var reportFilterColumnGroupDeleteCommand = new DeleteEntitiesCommand<ReportFilterColumnGroup>(
-                DbContext,
-                removedReportFilterColumnGroups);
-            var reportFilterColumnGroupDeleteResponse = await reportFilterColumnGroupDeleteCommand.ExecuteAsync();
-            if (reportFilterColumnGroupDeleteResponse.Failed)
-            {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DeleteEntityError, "ReportFilterGroup")
-                };
-                return ResponseEntityError<ReportDetailsDto>(error);
-            }
-
-            var reportFilterDeleteCommand = new DeleteEntitiesCommand<ReportFilter>(
-                DbContext,
-                removedReportFilters.ToArray());
-            var reportFilterDeleteResponse = await reportFilterDeleteCommand.ExecuteAsync();
-            if (reportFilterColumnGroupDeleteResponse.Failed)
-            {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DeleteEntityError, "ReportFilter")
                 };
                 return ResponseEntityError<ReportDetailsDto>(error);
             }
