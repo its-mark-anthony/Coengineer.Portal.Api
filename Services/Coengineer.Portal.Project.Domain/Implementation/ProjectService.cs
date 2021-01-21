@@ -365,12 +365,8 @@ namespace Coengineer.Portal.Project.Domain
             ProjectTaskCreateDto createPayload)
         {
             var entity = Mapper.Map<DataLayer.Task>(createPayload);
-
             entity.ProjectId = createPayload.ParentTaskId.HasValue ? null : (Guid?)id;
-            entity = await SetTaskProperties(
-                !createPayload.DisplayOrder.HasValue,
-                !createPayload.Level.HasValue,
-                entity);
+            entity = await SetTaskProperties(true, entity);
 
             var request = new CreateEntitiesCommand<DataLayer.Task>(DbContext, entity);
             var response = await request.ExecuteAsync();
@@ -413,11 +409,11 @@ namespace Coengineer.Portal.Project.Domain
 
             // Execute update entity
             var task = Mapper.Map(updatePayload, getResponse.Result.FirstOrDefault());
+            var isGenerateOrderAndLevel = (task.ProjectId.HasValue
+                && task.ProjectId.Value == id
+                && task.ParentTaskId == updatePayload.ParentTaskId);
             task.ProjectId = updatePayload.ParentTaskId.HasValue ? null : (Guid?)id;
-            task = await SetTaskProperties(
-                !updatePayload.DisplayOrder.HasValue,
-                !updatePayload.Level.HasValue,
-                task);
+            task = await SetTaskProperties(isGenerateOrderAndLevel, task);
 
             var tasksForUpdate = new List<DataLayer.Task>();
             tasksForUpdate.AddRange(GetAllTasks(task.Tasks));
@@ -458,11 +454,10 @@ namespace Coengineer.Portal.Project.Domain
         }
 
         private async Task<DataLayer.Task> SetTaskProperties(
-            bool setDisplayOrder,
-            bool setLevel,
+            bool isAutoGenerateOrderAndLevel,
             DataLayer.Task task)
         {
-            if (!setDisplayOrder && !setLevel) { return task; }
+            if (!isAutoGenerateOrderAndLevel) { return task; }
 
             void SetSubTasksLevel(DataLayer.Task task)
             {
@@ -508,12 +503,9 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             var lastDisplayOrder = siblingTasks.Any() ? siblingTasks.Max(siblingTask => siblingTask.DisplayOrder) : 0;
-            if (setDisplayOrder) { task.DisplayOrder = ++lastDisplayOrder; }
-            if (setLevel)
-            {
-                task.Level = level;
-                SetSubTasksLevel(task);
-            }
+            task.DisplayOrder = ++lastDisplayOrder;
+            task.Level = level;
+            SetSubTasksLevel(task);
 
             return task;
         }
