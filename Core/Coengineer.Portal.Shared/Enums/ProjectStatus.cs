@@ -7,6 +7,6 @@ namespace Coengineer.Portal.Shared
     {
         None = 0,
         Open = 1,
-        Close = 2,
+        Closed = 2,
     }
 }
