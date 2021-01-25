@@ -14,7 +14,6 @@ namespace Coengineer.Portal.Api
                 {
                     TimesheetUrl = environmentConfig.TimesheetUrl,
                     ProjectUrl = environmentConfig.ProjectUrl,
-                    TimeoffUrl = environmentConfig.TimeoffUrl,
                     AdministrationUrl = environmentConfig.AdministrationUrl
                 };
             });

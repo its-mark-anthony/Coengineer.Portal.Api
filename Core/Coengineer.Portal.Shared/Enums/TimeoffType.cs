@@ -6,7 +6,12 @@ namespace Coengineer.Portal.Shared
     public enum TimeoffType
     {
         None = 0,
-        PersonalOrSickLeave = 1,
-        AnnualLeave = 2
+        AnnualLeave,
+        PersonalOrSickLeave,
+        PublicHoliday,
+        TimeOffInLieu,
+        LeaveWithoutPay,
+        JuryDuty,
+        CompassionateLeave
     }
 }

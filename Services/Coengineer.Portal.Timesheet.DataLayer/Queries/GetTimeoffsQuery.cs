@@ -5,16 +5,16 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
-namespace Coengineer.Portal.Timeoff.DataLayer
+namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class GetTimeoffsQuery : DbQueryCollectionBase<Timeoff>
     {
         private readonly DbRequest<TimeoffsCriteria> _request;
-        private readonly TimeoffDbContext _context;
+        private readonly TimesheetDbContext _context;
         private readonly ApprovalPathSummaryListDto _approvalSummaries;
 
         public GetTimeoffsQuery(
-            TimeoffDbContext context,
+            TimesheetDbContext context,
             DbRequest<TimeoffsCriteria> request,
             ApprovalPathSummaryListDto approvalSummaries = null)
         {

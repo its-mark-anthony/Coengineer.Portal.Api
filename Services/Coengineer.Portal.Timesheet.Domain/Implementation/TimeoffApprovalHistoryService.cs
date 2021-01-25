@@ -1,11 +1,11 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Timeoff.DataLayer;
+using Coengineer.Portal.Timesheet.DataLayer;
 
-namespace Coengineer.Portal.Timeoff.Service
+namespace Coengineer.Portal.Timesheet.Domain
 {
-    public class TimeoffApprovalHistoryService : EntityServiceBase<TimeoffDbContext,
+    public class TimeoffApprovalHistoryService : EntityServiceBase<TimesheetDbContext,
         TimeoffApprovalHistory,
         TimeoffApprovalHistoryDto,
         TimeoffApprovalHistoryDetailsDto,
@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Timeoff.Service
         TimeoffApprovalHistoriesCriteria>, ITimeoffApprovalHistoryService
     {
         public TimeoffApprovalHistoryService(
-            TimeoffDbContext context,
+            TimesheetDbContext context,
             IMapper mapper) : base(context, mapper) { }
     }
 }
