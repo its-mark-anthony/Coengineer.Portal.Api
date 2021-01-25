@@ -69,6 +69,9 @@ namespace Coengineer.Portal.Timesheet.Domain
         public override async Task<ServiceCollectionResponse<TimesheetDto>> GetEntitiesAsync(
             DbRequest<TimesheetsCriteria> request)
         {
+            request.Criteria.IncludeDaily = true;
+            request.Criteria.IncludeEntry = true;
+
             var queryRequest = new GetTimesheetsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
 
