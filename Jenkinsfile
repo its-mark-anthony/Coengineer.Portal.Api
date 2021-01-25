@@ -44,7 +44,6 @@ def getImageDefinitions() {
         "portal-administration-api: ./Services/Coengineer.Portal.Administration.Api",
         "portal-timesheet-api: ./Services/Coengineer.Portal.Timesheet.Api",
         "portal-project-api: ./Services/Coengineer.Portal.Project.Api",
-        "portal-timeoff-api: ./Services/Coengineer.Portal.Timeoff.Api",
         "portal-api: ./Gateway/Coengineer.Portal.Api"
     ];
 }

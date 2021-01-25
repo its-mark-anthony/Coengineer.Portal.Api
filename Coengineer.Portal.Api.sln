@@ -37,12 +37,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Project.D
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Project.Domain", "Services\Coengineer.Portal.Project.Domain\Coengineer.Portal.Project.Domain.csproj", "{A6E42D2C-F5C2-4A09-B3DF-E694BFBE9C6D}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Timeoff.Api", "Services\Coengineer.Portal.Timeoff.Api\Coengineer.Portal.Timeoff.Api.csproj", "{799EC60C-F227-498D-8387-F0B025863683}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Timeoff.DataLayer", "Services\Coengineer.Portal.Timeoff.DataLayer\Coengineer.Portal.Timeoff.DataLayer.csproj", "{3C42AD46-ADCE-4EDC-8ACB-DF5823F1314A}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Timeoff.Domain", "Services\Coengineer.Portal.Timeoff.Domain\Coengineer.Portal.Timeoff.Domain.csproj", "{460A0010-C083-4E60-B9E9-B6C818220558}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Timesheet.DataLayer", "Services\Coengineer.Portal.Timesheet.DataLayer\Coengineer.Portal.Timesheet.DataLayer.csproj", "{7EBE86EC-77C9-416B-8C6F-AF447E035AE0}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Timesheet.Domain", "Services\Coengineer.Portal.Timesheet.Domain\Coengineer.Portal.Timesheet.Domain.csproj", "{7BB1709E-EC9F-4E8B-B962-64ADA7C5643A}"
@@ -58,7 +52,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Core.UnitTest", "Test\Coengineer.Portal.Core.UnitTest\Coengineer.Portal.Core.UnitTest.csproj", "{96C54878-D50D-4D55-84E9-EACB5995AF13}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Coengineer.Portal.Shared.UnitTest", "Test\Coengineer.Portal.Shared.UnitTest\Coengineer.Portal.Shared.UnitTest.csproj", "{567552FC-406D-4687-B2F5-BBBAA15C029C}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Shared.UnitTest", "Test\Coengineer.Portal.Shared.UnitTest\Coengineer.Portal.Shared.UnitTest.csproj", "{567552FC-406D-4687-B2F5-BBBAA15C029C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -118,18 +112,6 @@ Global
 		{A6E42D2C-F5C2-4A09-B3DF-E694BFBE9C6D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A6E42D2C-F5C2-4A09-B3DF-E694BFBE9C6D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A6E42D2C-F5C2-4A09-B3DF-E694BFBE9C6D}.Release|Any CPU.Build.0 = Release|Any CPU
-		{799EC60C-F227-498D-8387-F0B025863683}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{799EC60C-F227-498D-8387-F0B025863683}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{799EC60C-F227-498D-8387-F0B025863683}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{799EC60C-F227-498D-8387-F0B025863683}.Release|Any CPU.Build.0 = Release|Any CPU
-		{3C42AD46-ADCE-4EDC-8ACB-DF5823F1314A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{3C42AD46-ADCE-4EDC-8ACB-DF5823F1314A}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{3C42AD46-ADCE-4EDC-8ACB-DF5823F1314A}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{3C42AD46-ADCE-4EDC-8ACB-DF5823F1314A}.Release|Any CPU.Build.0 = Release|Any CPU
-		{460A0010-C083-4E60-B9E9-B6C818220558}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{460A0010-C083-4E60-B9E9-B6C818220558}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{460A0010-C083-4E60-B9E9-B6C818220558}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{460A0010-C083-4E60-B9E9-B6C818220558}.Release|Any CPU.Build.0 = Release|Any CPU
 		{7EBE86EC-77C9-416B-8C6F-AF447E035AE0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{7EBE86EC-77C9-416B-8C6F-AF447E035AE0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7EBE86EC-77C9-416B-8C6F-AF447E035AE0}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -168,9 +150,6 @@ Global
 		{35C12714-7C34-4214-98DD-327D49F91A86} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}
 		{CA80B4B4-F0AA-4B47-9A85-5308F3FD14DC} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}
 		{A6E42D2C-F5C2-4A09-B3DF-E694BFBE9C6D} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}
-		{799EC60C-F227-498D-8387-F0B025863683} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}
-		{3C42AD46-ADCE-4EDC-8ACB-DF5823F1314A} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}
-		{460A0010-C083-4E60-B9E9-B6C818220558} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}
 		{7EBE86EC-77C9-416B-8C6F-AF447E035AE0} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}
 		{7BB1709E-EC9F-4E8B-B962-64ADA7C5643A} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}
 		{4D5550FB-FD45-41E0-80C6-BBC2C8C5DF58} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}

@@ -26,6 +26,20 @@ namespace Coengineer.Portal.Timesheet.Api
             CreateMap<TimesheetApprovalHistory, TimesheetApprovalHistory>(MemberList.Destination).ReverseMap();
             CreateMap<TimesheetApprovalHistory, TimesheetApprovalHistoryDto>(MemberList.Destination).ReverseMap();
             CreateMap<TimesheetApprovalHistory, TimesheetApprovalHistoryCreateDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<Timeoff, TimeoffDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Timeoff, TimeoffCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Timeoff, TimeoffUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Timeoff, TimeoffDetailsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Timeoff, TimeoffApprovalQueueDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Timeoff, TimeoffReportDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Timeoff, TimeoffReportResponseDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<TimeoffApprovalHistory, TimeoffApprovalHistory>(MemberList.Destination).ReverseMap();
+            CreateMap<TimeoffApprovalHistory, TimeoffApprovalHistoryDto>(MemberList.Destination).ReverseMap();
+            CreateMap<TimeoffApprovalHistory, TimeoffApprovalHistoryCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<TimeoffApprovalHistory, TimeoffApprovalHistoryUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<TimeoffApprovalHistory, TimeoffApprovalHistoryDetailsDto>(MemberList.Destination).ReverseMap();
         }
     }
 }
