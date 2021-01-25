@@ -2,14 +2,13 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
-using Coengineer.Portal.Timeoff.DataLayer;
+using Coengineer.Portal.Timesheet.DataLayer;
 
-namespace Coengineer.Portal.Timeoff.Service
+namespace Coengineer.Portal.Timesheet.Domain
 {
     public interface ITimeoffService
-        : IEntityServiceBase<TimeoffDbContext,
-            DataLayer.Timeoff,
+        : IEntityServiceBase<TimesheetDbContext,
+            Timeoff,
             TimeoffDto,
             TimeoffDetailsDto,
             TimeoffCreateDto,

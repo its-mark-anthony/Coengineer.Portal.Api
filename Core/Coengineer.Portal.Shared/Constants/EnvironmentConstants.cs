@@ -42,8 +42,6 @@
 
         public const string ServiceProjectUrl = "SERVICE_PROJECT_URL";
 
-        public const string ServiceTimeoffUrl = "SERVICE_TIMEOFF_URL";
-
         public const string ServiceAdministrationUrl = "SERVICE_ADMINISTRATION_URL";
     }
 }

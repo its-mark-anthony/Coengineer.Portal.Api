@@ -1,11 +1,11 @@
 ﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Timeoff.DataLayer;
+using Coengineer.Portal.Timesheet.DataLayer;
 
-namespace Coengineer.Portal.Timeoff.Service
+namespace Coengineer.Portal.Timesheet.Domain
 {
     public interface ITimeoffApprovalHistoryService
-        : IEntityServiceBase<TimeoffDbContext,
+        : IEntityServiceBase<TimesheetDbContext,
             TimeoffApprovalHistory,
             TimeoffApprovalHistoryDto,
             TimeoffApprovalHistoryDetailsDto,

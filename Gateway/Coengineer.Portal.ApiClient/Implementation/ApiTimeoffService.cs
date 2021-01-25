@@ -33,7 +33,7 @@ namespace Coengineer.Portal.ApiClient
             IApiApprovalPathService apiApprovalPathService,
             IApiUserService apiUserService,
             ILogger<ApiTimeoffService> logger) :
-          base(httpClient, httpClientOptions, logger, apiConfig.TimeoffUrl, ApiConstants.ApiRouteTimeOffs)
+          base(httpClient, httpClientOptions, logger, apiConfig.TimesheetUrl, ApiConstants.ApiRouteTimeOffs)
         {
             _logger = logger;
             _apiUserService = apiUserService;

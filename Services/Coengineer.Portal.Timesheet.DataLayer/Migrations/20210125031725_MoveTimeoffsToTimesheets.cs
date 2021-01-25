@@ -1,9 +1,9 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
-namespace Coengineer.Portal.Timeoff.DataLayer.Migrations
+namespace Coengineer.Portal.Timesheet.DataLayer.Migrations
 {
-    public partial class InitialCreate : Migration
+    public partial class MoveTimeoffsToTimesheets : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {

@@ -5,7 +5,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
-namespace Coengineer.Portal.Timeoff.DataLayer
+namespace Coengineer.Portal.Timesheet.DataLayer
 {
     public class Timeoff : DbEntityBase, IDbEntityAuthorizeUser
     {

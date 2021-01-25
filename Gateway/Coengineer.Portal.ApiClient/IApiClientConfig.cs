@@ -6,8 +6,6 @@
 
         string ProjectUrl { get; }
 
-        string TimeoffUrl { get; }
-
         string AdministrationUrl { get; }
     }
 }
