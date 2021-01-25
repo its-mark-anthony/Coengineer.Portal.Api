@@ -8,9 +8,9 @@ namespace Coengineer.Portal.Shared
         None = 0,
         AnnualLeave,
         PersonalOrSickLeave,
-        PublicHoliday,
         TimeOffInLieu,
         LeaveWithoutPay,
+        PublicHoliday,
         JuryDuty,
         CompassionateLeave
     }
