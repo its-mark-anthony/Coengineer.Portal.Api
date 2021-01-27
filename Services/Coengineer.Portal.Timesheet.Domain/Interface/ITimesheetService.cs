@@ -47,6 +47,10 @@ namespace Coengineer.Portal.Timesheet.Domain
             DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto payload);
 
+        Task<ServiceCollectionResponse<TimesheetUnsubmittedDto>> GetApprovalUnsubmittedAsync(
+            DbRequest<TimesheetsCriteria> request,
+            ApprovalPathSummaryListDto payload);
+
         Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(
             Guid approverId,
             ApprovalPathSummaryListDto pathSummaryList);

@@ -216,88 +216,19 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timesheet);
-                if (!moduleResponse.IsSuccessful)
-                {
-                    throw new Exception(Resource.GetString(
-                        CoreResource.RetrieveByIdError,
-                        "modules",
-                        ModuleCode.Timesheet));
-                }
-
-                var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(
-                    moduleResponse.Data.Id);
-                if (!approvalPathSummaryResponse.IsSuccessful)
-                {
-                    throw new Exception(Resource.GetString(
-                        CoreResource.RetrieveByIdError,
-                        "info/module",
-                        moduleResponse.Data.Id));
-                }
-
-                if (approvalPathSummaryResponse.Data.IsNullOrEmpty())
+                var approvalPathSumaries = await GetApprovalPathSummariesAsync();
+                if (approvalPathSumaries.ApprovalPathSummaries.IsNullOrEmpty())
                     return new ServiceCollectionResponse<TimesheetApprovalQueueDto>();
 
                 var timesheetResponse = await ApiHttpClient(ApiRequester.Admin)
                     .PostAsync(request.ToParameterQueryString("/timesheets/approval-queue-summary"), 
-                        SerializeRequestPayload(new ApprovalPathSummaryListDto() {
-                            ApprovalPathSummaries = approvalPathSummaryResponse.Data
-                        }));
+                        SerializeRequestPayload(approvalPathSumaries));
                 if (!timesheetResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
 
                 var timesheets = await MapApiCollectionResponseAsync<TimesheetApprovalQueueDto>(
                     timesheetResponse.Content);
                 if (timesheets.Data.IsNullOrEmpty()) return timesheets;
-
-                var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.Data,
-                    nameof(TimesheetDetailsDto.DateFrom),
-                    nameof(TimesheetDetailsDto.DateTo));
-
-                var builder = new ExpressionQueryBuilder()
-                    .AddOperator(ExpressionConstants.DateRangeOperator)
-                    .SetProperty(nameof(TimesheetDto.DateFrom), minMaxDates.MinDate)
-                    .SetProperty(nameof(TimesheetDto.DateTo), minMaxDates.MaxDate)
-                    .AddOperator(ExpressionConstants.OrOperator);
-
-                foreach (var timesheet in timesheets.Data)
-                {
-                    builder.SetProperty(nameof(TimesheetApprovalQueueDto.UserId), timesheet.Id);
-                }
-
-                var dbRequest = new DbRequest<TimeoffsCriteria>(builder.BuildExpressionQuery());
-                var timeoffs = await _apiTimeoffService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
-
-                foreach (var timesheet in timesheets.Data)
-                {
-                    var userTimeoffs = timeoffs.Data
-                        .Where(timeoff => (timeoff.UserId == timesheet.UserId
-                            && ((timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
-                            || (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo))));
-                    var exactTimeoffs = userTimeoffs
-                        .Where(timeoff => (timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
-                            && (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo));
-
-                    var duration = 0m;
-                    foreach (var userTimeoff in userTimeoffs)
-                    {
-                        if (exactTimeoffs.Contains(userTimeoff))
-                        {
-                            duration += NodatimeUtility.GetBusinessDays(userTimeoff.DateFrom, userTimeoff.DateTo)
-                                * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
-                                    userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
-                        }
-                        else
-                        {
-                            duration += NodatimeUtility.GetDateRangeDifference(
-                                timesheet.DateFrom, timesheet.DateTo, userTimeoff.DateFrom, userTimeoff.DateTo)
-                                * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
-                                    userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
-                        }
-                    }
-
-                    timesheet.TimeoffDuration = duration;
-                }
 
                 return timesheets;
             }
@@ -313,33 +244,13 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timesheet);
-                if (!moduleResponse.IsSuccessful)
-                {
-                    throw new Exception(Resource.GetString(
-                        CoreResource.RetrieveByIdError,
-                        "modules",
-                        ModuleCode.Timesheet));
-                }
-
-                var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(
-                    moduleResponse.Data.Id);
-                if (!approvalPathSummaryResponse.IsSuccessful)
-                {
-                    throw new Exception(Resource.GetString(
-                        CoreResource.RetrieveByIdError,
-                        "info/module",
-                        moduleResponse.Data.Id));
-                }
-
-                if (approvalPathSummaryResponse.Data.IsNullOrEmpty())
+                var approvalPathSumaries = await GetApprovalPathSummariesAsync();
+                if (approvalPathSumaries.ApprovalPathSummaries.IsNullOrEmpty())
                     return new ServiceCollectionResponse<TimesheetApprovalQueueDto>();
 
                 var timesheetResponse = await ApiHttpClient(ApiRequester.Admin)
                     .PostAsync(request.ToParameterQueryString("/timesheets/approval-queue"),
-                        SerializeRequestPayload(new ApprovalPathSummaryListDto() {
-                            ApprovalPathSummaries = approvalPathSummaryResponse.Data
-                        }));
+                        SerializeRequestPayload(approvalPathSumaries));
                 if (!timesheetResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
 
@@ -347,71 +258,18 @@ namespace Coengineer.Portal.ApiClient
                     timesheetResponse.Content);
                 if (timesheets.Data.IsNullOrEmpty()) return timesheets;
 
-                var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.Data,
-                    nameof(TimesheetDetailsDto.DateFrom),
-                    nameof(TimesheetDetailsDto.DateTo));
-                var builder = new ExpressionQueryBuilder()
-                    .AddOperator(ExpressionConstants.DateRangeOperator)
-                    .SetProperty(nameof(TimesheetDto.DateFrom), minMaxDates.MinDate)
-                    .SetProperty(nameof(TimesheetDto.DateTo), minMaxDates.MaxDate)
-                    .AddOperator(ExpressionConstants.OrOperator);
-                var usersBuilder = new ExpressionQueryBuilder()
-                    .AddOperator(ExpressionConstants.OrOperator);
-                foreach (var timesheet in timesheets.Data)
+                var userCriteria = new UsersCriteria()
                 {
-                    builder.SetProperty(nameof(TimesheetApprovalQueueDto.UserId), timesheet.UserId);
-                    usersBuilder.SetProperty(nameof(UserDto.Id), timesheet.UserId);
-                }
-
-                var timeoffs = await _apiTimeoffService.GetEntitiesAsync(
-                    new DbRequest<TimeoffsCriteria>(builder.BuildExpressionQuery()),
-                    ApiRequester.Admin);
+                    Ids = timesheets.Data.Select(timesheet => timesheet.UserId).Distinct()
+                };
                 var users = await _apiUserService.GetEntitiesAsync(
-                    new DbRequest<UsersCriteria>(usersBuilder.BuildExpressionQuery()),
-                    ApiRequester.Admin);
+                    new DbRequest<UsersCriteria>(userCriteria), ApiRequester.Admin);
 
                 foreach (var timesheet in timesheets.Data)
                 {
-                    var userTimeoffs = timeoffs.Data
-                        .Where(timeoff => (timeoff.UserId == timesheet.UserId
-                            && ((timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
-                            || (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo))));
-                    var exactTimeoffs = userTimeoffs
-                        .Where(timeoff => (timeoff.DateFrom >= timesheet.DateFrom
-                                && timeoff.DateFrom <= timesheet.DateTo)
-                            && (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo));
-
-                    var duration = 0m;
-                    foreach (var userTimeoff in userTimeoffs)
-                    {
-                        if (exactTimeoffs.Contains(userTimeoff))
-                        {
-                            duration += NodatimeUtility.GetBusinessDays(userTimeoff.DateFrom, userTimeoff.DateTo)
-                                * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
-                                    userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
-                        }
-                        else {
-                            duration += NodatimeUtility.GetDateRangeDifference(
-                                timesheet.DateFrom, timesheet.DateTo, userTimeoff.DateFrom, userTimeoff.DateTo)
-                                * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
-                                    userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
-                        }
-                    }
-
                     var user = users.Data.FirstOrDefault(userData => userData.Id == timesheet.UserId);
                     if (user != null)
                         timesheet.UserFullName = user.FullName;
-
-                    timesheet.TimeoffDuration = duration;
-                    timesheet.PendingApprover = approvalPathSummaryResponse.Data
-                        .FirstOrDefault(pathSummary =>
-                            pathSummary.UserIds
-                                .Contains(timesheet.UserId)).ApprovalOrderNumber == timesheet.ApprovalSequenceNumber ?
-                                    PendingApproverType.Mine : PendingApproverType.Unknown;
-                    timesheet.ApproverName = ApprovalUtility.GetNextApproverName(
-                        timesheet.ApprovalSequenceNumber,
-                        timesheet.UserId,
-                        approvalPathSummaryResponse.Data);
                 }
 
                 return timesheets;
@@ -420,6 +278,50 @@ namespace Coengineer.Portal.ApiClient
             {
                 _logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<TimesheetApprovalQueueDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<TimesheetUnsubmittedDto>> GetTimesheetUnsubmittedAsync(
+            DbRequest<TimesheetsCriteria> request)
+        {
+            try
+            {
+                var approvalPathSumaries = await GetApprovalPathSummariesAsync();
+                approvalPathSumaries.ApprovalPathSummaries = approvalPathSumaries
+                    .ApprovalPathSummaries.Where(summary => summary.ApprovalOrderNumber == 1);
+                if (approvalPathSumaries.ApprovalPathSummaries.IsNullOrEmpty())
+                    return new ServiceCollectionResponse<TimesheetUnsubmittedDto>();
+
+                var timesheetResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(request.ToParameterQueryString("/timesheets/approval-unsubmitted"),
+                        SerializeRequestPayload(approvalPathSumaries));
+                if (!timesheetResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
+
+                var timesheets = await MapApiCollectionResponseAsync<TimesheetUnsubmittedDto>(
+                    timesheetResponse.Content);
+                if (timesheets.Data.IsNullOrEmpty()) return timesheets;
+
+                var userCriteria = new UsersCriteria()
+                {
+                    Ids = timesheets.Data.Select(timesheet => timesheet.UserId).Distinct()
+                };
+                var users = await _apiUserService.GetEntitiesAsync(
+                    new DbRequest<UsersCriteria>(userCriteria), ApiRequester.Admin);
+
+                foreach (var timesheet in timesheets.Data)
+                {
+                    var user = users.Data.FirstOrDefault(userData => userData.Id == timesheet.UserId);
+                    if (user != null)
+                        timesheet.UserFullName = user.FullName;
+                }
+
+                return timesheets;
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<TimesheetUnsubmittedDto>(exception.Message);
             }
         }
 
@@ -605,13 +507,13 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin).PostAsync(
-                    $"/{ApiRoute}/searchReports",
+                    $"/{ApiRoute}/search-reports",
                     SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(
                         CoreResource.RetrieveAllError,
-                        $"{ ApiRoute }/searchReports"));
+                        $"{ ApiRoute }/search-reports"));
                 }
 
                 return await MapApiCollectionResponseAsync<TimesheetReportResponseDto>(apiResponse.Content);
@@ -697,6 +599,33 @@ namespace Coengineer.Portal.ApiClient
                         throw new Exception(Resource.GetString(TimesheetResource.TimesheetEntryZeroDuration));
                 }
             }
+        }
+
+        private async Task<ApprovalPathSummaryListDto> GetApprovalPathSummariesAsync()
+        {
+            var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timesheet);
+            if (!moduleResponse.IsSuccessful)
+            {
+                throw new Exception(Resource.GetString(
+                    CoreResource.RetrieveByIdError,
+                    "modules",
+                    ModuleCode.Timesheet));
+            }
+
+            var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(
+                moduleResponse.Data.Id);
+            if (!approvalPathSummaryResponse.IsSuccessful)
+            {
+                throw new Exception(Resource.GetString(
+                    CoreResource.RetrieveByIdError,
+                    "info/module",
+                    moduleResponse.Data.Id));
+            }
+
+            return new ApprovalPathSummaryListDto()
+            {
+                ApprovalPathSummaries = approvalPathSummaryResponse.Data
+            };
         }
     }
 }
