@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 using Polly;
 using Polly.Retry;
@@ -67,7 +68,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
 
                 channel.ExchangeDeclare(exchange: BROKER_NAME, type: "direct");
 
-                var message = JsonSerializer.Serialize(@event);
+                var message = @event.SerializeEntity<object>();
                 var body = Encoding.UTF8.GetBytes(message);
 
                 policy.Execute(() =>
@@ -139,6 +140,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             _logger.LogTrace("Creating RabbitMQ consumer channel");
 
             var channel = _connectionManager.CreateModel();
+            if (channel == null) { return null;  }
 
             channel.ExchangeDeclare(
                 exchange: BROKER_NAME,
@@ -207,7 +209,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                     if (Equals(eventHandlerService, null)) continue;
 
                     var eventType = _subscriptionManager.GetEventTypeFor(eventName);
-                    var integrationEvent = JsonSerializer.Deserialize(message, eventType);
+                    var integrationEvent = message.DeserializeEntity(eventType);
                     var eventHandlerType = typeof(IIntegrationEventHandler<>).MakeGenericType(eventType);
 
                     await Task.Yield();

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Project.DataLayer;
 using Coengineer.Portal.Shared;
@@ -22,12 +23,16 @@ namespace Coengineer.Portal.Project.Domain
     {
         public ProjectService(
             ProjectDbContext context,
-            IMapper mapper)
-                : base(context, mapper) { }
+            IMapper mapper,
+            IEventBus eventBus)
+                : base(context, mapper)
+        {
+        }
 
         public override async Task<ServiceEntityResponse<ProjectDetailsDto>> GetEntityAsync(Guid id)
         {
-            var criteria = new ProjectsCriteria() {
+            var criteria = new ProjectsCriteria()
+            {
                 Id = id,
                 IncludeTasks = true,
                 SortProjects = true,
@@ -109,7 +114,8 @@ namespace Coengineer.Portal.Project.Domain
 
         public override async Task<ServiceEntityResponse<ProjectDetailsDto>> DeleteEntityAsync(Guid id)
         {
-            var criteria = new ProjectsCriteria() {
+            var criteria = new ProjectsCriteria()
+            {
                 Id = id,
                 IncludeTasks = true,
                 SortTasks = true
@@ -224,7 +230,8 @@ namespace Coengineer.Portal.Project.Domain
 
         public async Task<ServiceEntityResponse<ProjectTaskDto>> GetTaskAsync(Guid id, Guid taskId)
         {
-            var criteria = new TasksCriteria() {
+            var criteria = new TasksCriteria()
+            {
                 Id = taskId,
                 IncludeTasks = true,
                 SortTasks = true
@@ -248,7 +255,8 @@ namespace Coengineer.Portal.Project.Domain
             Guid id,
             ProjectTaskSaveListDto tasksPayload)
         {
-            var criteria = new ProjectsCriteria() {
+            var criteria = new ProjectsCriteria()
+            {
                 Id = id,
                 IncludeTasks = true,
                 SortTasks = true
@@ -316,7 +324,8 @@ namespace Coengineer.Portal.Project.Domain
 
         public async Task<ServiceEntityResponse<ProjectTaskDto>> DeleteTaskAsync(Guid id, Guid taskId)
         {
-            var criteria = new TasksCriteria() {
+            var criteria = new TasksCriteria()
+            {
                 Id = taskId,
                 IncludeTasks = true,
                 SortTasks = true
@@ -473,7 +482,8 @@ namespace Coengineer.Portal.Project.Domain
             var siblingTasks = new List<DataLayer.Task>();
             if (task.ProjectId.HasValue)
             {
-                var criteria = new ProjectsCriteria() {
+                var criteria = new ProjectsCriteria()
+                {
                     Id = task.ProjectId.Value,
                     IncludeTasks = true,
                     SortTasks = true
@@ -488,7 +498,8 @@ namespace Coengineer.Portal.Project.Domain
             }
             else if (task.ParentTaskId.HasValue)
             {
-                var criteria = new TasksCriteria() {
+                var criteria = new TasksCriteria()
+                {
                     Id = task.ParentTaskId.Value,
                     IncludeTasks = true,
                     SortTasks = true

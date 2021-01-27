@@ -1,5 +1,6 @@
 ﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
+using Coengineer.Portal.Project.Domain;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Project.Api
@@ -16,7 +17,7 @@ namespace Coengineer.Portal.Project.Api
                 {
                     RabbitMqHost = environmentSettings.RabbitMqHost,
                     RabbitMqUser = environmentSettings.RabbitMqUser,
-                    RabbitMqPassword = environmentSettings.RabbitMqPassword,
+                    RabbitMqPassword = environmentSettings.RabbitMqPassword,    
                     RabbitMqQueueName = environmentSettings.RabbitMqQueueName,
                     RabbitMqRetryCount = environmentSettings.RabbitMqRetryCount
                 };
@@ -26,7 +27,6 @@ namespace Coengineer.Portal.Project.Api
 
         public static IServiceCollection ConfigureEventHandlers(this IServiceCollection services)
         {
-            //services.AddTransient<ProjectOrderCreateEventHandler>();
             //services.AddTransient<OrderCreateEventHandler>();
             return services;
         }
@@ -34,7 +34,6 @@ namespace Coengineer.Portal.Project.Api
         public static IServiceCollection ConfigureEventSubscribers(this IServiceCollection services)
         {
             var eventBus = services.BuildServiceProvider().GetRequiredService<IEventBus>();
-            //eventBus.Subscribe<OrderCreateEvent, ProjectOrderCreateEventHandler>();
             //eventBus.Subscribe<OrderCreateEvent, OrderCreateEventHandler>();
             return services;
         }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Coengineer.Portal.Core
+namespace Coengineer.Portal.Shared
 {
     public class ObjectConverter : JsonConverter<object>
     {

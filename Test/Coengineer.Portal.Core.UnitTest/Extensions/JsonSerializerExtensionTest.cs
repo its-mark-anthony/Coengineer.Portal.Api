@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Text.Json;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Xunit;
 
 namespace Coengineer.Portal.Core.UnitTest

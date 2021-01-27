@@ -1,10 +1,11 @@
 ﻿using System.Diagnostics;
 using System.Threading;
+using Coengineer.Portal.Shared;
 using Xunit;
 
 namespace Coengineer.Portal.Core.UnitTest.Extensions
 {
-    public class StopwatchExtensionExtension
+    public class StopwatchExtensionTest
     {
         [Fact]
         public void GetLapsedTime_WhenProcessNotProvidedAndNotStart_ShouldReturnZeroElapseOnly()

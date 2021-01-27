@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Coengineer.Portal.Core
+namespace Coengineer.Portal.Shared
 {
     public static class EnumerableExtension
     {
