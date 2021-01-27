@@ -20,6 +20,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         TimesheetSaveDto,
         TimesheetsCriteria>, ITimesheetService
     {
+        private readonly ITimeoffService _timeoffService;
         private readonly ITimesheetDailyService _timesheetDailyService;
         private readonly ITimesheetEntryService _timesheetEntryService;
         private readonly ITimesheetApprovalHistoryService _timesheetApprovalHistoryService;
@@ -27,11 +28,13 @@ namespace Coengineer.Portal.Timesheet.Domain
         public TimesheetService(
             TimesheetDbContext context,
             IMapper mapper,
+            ITimeoffService timeoffService,
             ITimesheetDailyService timesheetDailyService,
             ITimesheetEntryService timesheetEntryService,
             ITimesheetApprovalHistoryService timesheetApprovalHistoryService) : base(context, mapper)
 
         {
+            _timeoffService = timeoffService;
             _timesheetDailyService = timesheetDailyService;
             _timesheetEntryService = timesheetEntryService;
             _timesheetApprovalHistoryService = timesheetApprovalHistoryService;
@@ -478,6 +481,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto payload)
         {
+            request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
+
             var query = new GetTimesheetsQuery(DbContext, request, payload);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
@@ -489,8 +494,75 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseCollectionError<TimesheetApprovalQueueDto>(error);
             }
 
-            var responseReturn = Mapper.Map<List<TimesheetApprovalQueueDto>>(response.Result);
-            return ResponseCollection(responseReturn, response.TotalCount);
+            var timesheets = Mapper.Map<List<TimesheetApprovalQueueDto>>(response.Result);
+            if (!timesheets.IsNullOrEmpty())
+                await UpdateTimesheetApprovalInfoAsync(timesheets, payload);
+
+            return ResponseCollection(timesheets, response.TotalCount);
+        }
+
+        private async Task UpdateTimesheetApprovalInfoAsync<TEntity>(
+            List<TEntity> timesheets,
+            ApprovalPathSummaryListDto approvalPathSummaries,
+            bool isAllInfo = false)
+                where TEntity : TimesheetDto, IApprovalDto
+        {
+            var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets,
+                nameof(TimesheetDetailsDto.DateFrom),
+                nameof(TimesheetDetailsDto.DateTo));
+
+            var timeoffCriteria = new TimeoffsCriteria()
+            {
+                DateFrom = minMaxDates.MinDate,
+                DateTo = minMaxDates.MaxDate,
+                UserIds = timesheets.Select(timesheet => timesheet.UserId)
+            };
+
+            var timeoffRequest = new DbRequest<TimeoffsCriteria>(timeoffCriteria);
+            var timeoffs = await _timeoffService.GetEntitiesAsync(timeoffRequest);
+
+            foreach (var timesheet in timesheets)
+            {
+                var userTimeoffs = timeoffs.Data
+                    .Where(timeoff => (timeoff.UserId == timesheet.UserId
+                        && ((timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
+                        || (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo))));
+                var exactTimeoffs = userTimeoffs
+                    .Where(timeoff => (timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
+                        && (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo));
+
+                var duration = 0m;
+                foreach (var userTimeoff in userTimeoffs)
+                {
+                    if (exactTimeoffs.Contains(userTimeoff))
+                    {
+                        duration += NodatimeUtility.GetBusinessDays(userTimeoff.DateFrom, userTimeoff.DateTo)
+                            * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
+                                userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
+                    }
+                    else
+                    {
+                        duration += NodatimeUtility.GetDateRangeDifference(
+                            timesheet.DateFrom, timesheet.DateTo, userTimeoff.DateFrom, userTimeoff.DateTo)
+                            * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
+                                userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
+                    }
+                }
+
+                timesheet.TimeoffDuration = duration;
+                if (isAllInfo)
+                {
+                    timesheet.PendingApprover = approvalPathSummaries.ApprovalPathSummaries
+                        .FirstOrDefault(pathSummary =>
+                            pathSummary.UserIds
+                                .Contains(timesheet.UserId)).ApprovalOrderNumber == timesheet.ApprovalSequenceNumber ?
+                                    PendingApproverType.Mine : PendingApproverType.Unknown;
+                    timesheet.ApproverName = ApprovalUtility.GetNextApproverName(
+                        timesheet.ApprovalSequenceNumber,
+                        timesheet.UserId,
+                        approvalPathSummaries.ApprovalPathSummaries);
+                }
+            }
         }
 
         public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueAsync(
@@ -518,8 +590,50 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseCollectionError<TimesheetApprovalQueueDto>(error);
             }
 
-            var responseReturn = Mapper.Map<List<TimesheetApprovalQueueDto>>(response.Result);
-            return ResponseCollection(responseReturn, response.TotalCount);
+            var timesheets = Mapper.Map<List<TimesheetApprovalQueueDto>>(response.Result);
+            if (!timesheets.IsNullOrEmpty())
+                await UpdateTimesheetApprovalInfoAsync(timesheets, payload, true);
+
+            return ResponseCollection(timesheets, response.TotalCount);
+        }
+
+        public async Task<ServiceCollectionResponse<TimesheetUnsubmittedDto>> GetApprovalUnsubmittedAsync(
+            DbRequest<TimesheetsCriteria> request,
+            ApprovalPathSummaryListDto payload)
+        {
+            request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
+
+            request.Criteria.IncludeDaily = true;
+            request.Criteria.IncludeEntry = true;
+            request.Criteria.IncludeHistory = true;
+            request.Criteria.SortDaily = true;
+            request.Criteria.SortEntry = true;
+            request.Criteria.SortHistory = true;
+            request.Criteria.Statuses = new List<ApprovalStatus>() {
+                ApprovalStatus.None,
+                ApprovalStatus.NotSubmitted,
+                ApprovalStatus.Reopened,
+                ApprovalStatus.Cancelled,
+                ApprovalStatus.Rejected
+            };
+
+            var query = new GetTimesheetsQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                };
+                return ResponseCollectionError<TimesheetUnsubmittedDto>(error);
+            }
+
+            var timesheets = Mapper.Map<List<TimesheetUnsubmittedDto>>(response.Result);
+            if (!timesheets.IsNullOrEmpty())
+                await UpdateTimesheetApprovalInfoAsync(timesheets, payload, true);
+
+            return ResponseCollection(timesheets, response.TotalCount);
         }
 
         public async Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(

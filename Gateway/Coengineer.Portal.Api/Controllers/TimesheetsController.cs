@@ -184,6 +184,26 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Get unsubmitted timesheets under the same approval path
+        /// </summary>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        [HttpGet]
+        [Route("approval-unsubmitted")]
+        [AuthorizePermission(PermissionCode.TimesheetManage)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetUnsubmittedDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetApprovalUnsubmittedAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
+            var response = await _apiTimesheetService.GetTimesheetUnsubmittedAsync(request);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Approves a Timesheet
         /// </summary>
         /// <param name="id">Entity Id to approve</param>
