@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 
-namespace Coengineer.Portal.Core
+namespace Coengineer.Portal.Shared
 {
     public static class StopwatchExtension
     {

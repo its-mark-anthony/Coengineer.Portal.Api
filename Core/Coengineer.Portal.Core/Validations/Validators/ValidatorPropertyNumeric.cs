@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {

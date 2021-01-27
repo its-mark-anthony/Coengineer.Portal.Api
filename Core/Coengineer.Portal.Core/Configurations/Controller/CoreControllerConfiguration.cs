@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Coengineer.Portal.Shared;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Core
 {

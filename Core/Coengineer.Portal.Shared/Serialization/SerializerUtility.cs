@@ -2,7 +2,7 @@
 using NodaTime;
 using NodaTime.Serialization.SystemTextJson;
 
-namespace Coengineer.Portal.Core
+namespace Coengineer.Portal.Shared
 {
     public class SerializerUtility
     {

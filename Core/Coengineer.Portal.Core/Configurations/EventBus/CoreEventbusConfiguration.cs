@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Core
                     HostName = environmentSettings.RabbitMqHost,
                     UserName = environmentSettings.RabbitMqUser,
                     Password = environmentSettings.RabbitMqPassword,
-                    DispatchConsumersAsync = false
+                    DispatchConsumersAsync = true
                 };
 
                 int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);

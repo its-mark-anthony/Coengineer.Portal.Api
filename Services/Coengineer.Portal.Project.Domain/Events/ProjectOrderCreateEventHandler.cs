@@ -3,7 +3,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
 using Microsoft.Extensions.Logging;
 
-namespace Coengineer.Portal.Project.Service
+namespace Coengineer.Portal.Project.Domain
 {
     public class ProjectOrderCreateEventHandler : IIntegrationEventHandler<OrderCreateEvent>
     {
