@@ -417,10 +417,9 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             // Execute update entity
-            var task = Mapper.Map(updatePayload, getResponse.Result.FirstOrDefault());
-            var isGenerateOrderAndLevel = (task.ProjectId.HasValue
-                && task.ProjectId.Value == id
-                && task.ParentTaskId == updatePayload.ParentTaskId);
+            var task = getResponse.Result.FirstOrDefault();
+            var isGenerateOrderAndLevel = task.ParentTaskId != updatePayload.ParentTaskId;
+            Mapper.Map(updatePayload, task);
             task.ProjectId = updatePayload.ParentTaskId.HasValue ? null : (Guid?)id;
             task = await SetTaskProperties(isGenerateOrderAndLevel, task);
 
