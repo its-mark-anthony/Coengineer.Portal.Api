@@ -7,6 +7,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Scripts\000001_-_ResetReportsData.sql" />
     <EmbeddedResource Include="Scripts\000002_-_AddDateFromAndToInColumns.sql" />
+    <EmbeddedResource Include="Scripts\202101280840-CE20025-266.sql" />
   </ItemGroup>
 
   <ItemGroup>
