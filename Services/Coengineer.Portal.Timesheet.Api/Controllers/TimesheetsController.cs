@@ -90,7 +90,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("approval-queue-summary")]
-        public async Task<IActionResult> GetApprovalQueueSummaryAsync([FromBody] ApprovalPathSummaryListDto payload,
+        public async Task<IActionResult> SearchApprovalQueueSummaryAsync([FromBody] ApprovalPathSummaryListDto payload,
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
@@ -102,7 +102,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("approval-queue")]
-        public async Task<IActionResult> GetApprovalQueueAsync(
+        public async Task<IActionResult> SearchApprovalQueueAsync(
             [FromBody] ApprovalPathSummaryListDto payload,
             string query,
             int page = ApiConstants.DefaultPageIndex,
@@ -114,8 +114,21 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpPost]
+        [Route("overdue")]
+        public async Task<IActionResult> SearchTimesheetOverdueAsync(
+            [FromBody] ApprovalPathSummaryListDto payload,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
+            var response = await _timesheetService.GetTimesheetOverdueAsync(request, payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
         [Route("approval-statistics")]
-        public async Task<IActionResult> GetApprovalStatisticsAsync(
+        public async Task<IActionResult> SearchApprovalStatisticsAsync(
             Guid approverId, 
             [FromBody] ApprovalPathSummaryListDto pathSummaryList)
         {
@@ -124,7 +137,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpPost]
-        [Route("searchReports")]
+        [Route("search-reports")]
         public async Task<IActionResult> SearchTimesheetReportsAsync(
             [FromBody] TimesheetsCriteria criteria)
         {

@@ -1,5 +1,6 @@
 ﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
+using Coengineer.Portal.Project.Domain;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Project.Api
@@ -26,16 +27,14 @@ namespace Coengineer.Portal.Project.Api
 
         public static IServiceCollection ConfigureEventHandlers(this IServiceCollection services)
         {
-            //services.AddTransient<ProjectOrderCreateEventHandler>();
-            //services.AddTransient<OrderCreateEventHandler>();
+            services.AddTransient<TaskActualHoursUpdateEventHandler>();
             return services;
         }
 
         public static IServiceCollection ConfigureEventSubscribers(this IServiceCollection services)
         {
             var eventBus = services.BuildServiceProvider().GetRequiredService<IEventBus>();
-            //eventBus.Subscribe<OrderCreateEvent, ProjectOrderCreateEventHandler>();
-            //eventBus.Subscribe<OrderCreateEvent, OrderCreateEventHandler>();
+            eventBus.Subscribe<TaskActualHoursUpdateEvent, TaskActualHoursUpdateEventHandler>();
             return services;
         }
     }

@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Coengineer.Portal.EventBus\Coengineer.Portal.EventBus.csproj" />
+    <ProjectReference Include="..\Coengineer.Portal.Shared\Coengineer.Portal.Shared.csproj" />
   </ItemGroup>
 
 </Project>

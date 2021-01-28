@@ -3,7 +3,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetApprovalQueueDto : TimesheetDto
+    public class TimesheetApprovalQueueDto : TimesheetDto, IApprovalDto
     {
         public string UserFullName { get; set; }
 

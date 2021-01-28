@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Text.Json;
 
-namespace Coengineer.Portal.Core
+namespace Coengineer.Portal.Shared
 {
     public static class JsonSerializerExtension
     {
@@ -28,6 +28,15 @@ namespace Coengineer.Portal.Core
 
             var options = SerializerUtility.GetJsonSerializerOptions();
             return JsonSerializer.Deserialize<TEntity>(jsonString, options);
+        }
+
+        public static object DeserializeEntity(this string jsonString, Type type)
+        {
+            if (string.IsNullOrWhiteSpace(jsonString))
+                return Activator.CreateInstance<object>();
+
+            var options = SerializerUtility.GetJsonSerializerOptions();
+            return JsonSerializer.Deserialize(jsonString, type, options);
         }
 
         /// <summary>

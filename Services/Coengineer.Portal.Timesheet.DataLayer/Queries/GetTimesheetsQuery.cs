@@ -142,9 +142,11 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 foreach (var summary in _approvalSummaries.ApprovalPathSummaries)
                 {
                     var subQuery = timesheets
-                        .Where(timesheet => timesheet.Status == ApprovalStatus.WaitingForApproval
-                            && timesheet.ApprovalSequenceNumber == summary.ApprovalOrderNumber
-                            && summary.UserIds.Contains(timesheet.UserId))
+                        .ConditionalWhere(() => _criteria.Statuses.IsNullOrEmpty(),
+                            timesheet => timesheet.Status == ApprovalStatus.WaitingForApproval
+                                && timesheet.ApprovalSequenceNumber == summary.ApprovalOrderNumber)
+                        .ConditionalWhere(() => !summary.UserIds.IsNullOrEmpty(),
+                            timesheet =>  summary.UserIds.Contains(timesheet.UserId))
                         .AsNoTracking();
 
                     summaryTimesheet = summaryTimesheet.Union(subQuery);

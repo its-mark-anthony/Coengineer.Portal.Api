@@ -132,6 +132,9 @@
   <data name="TaskDeletionError" xml:space="preserve">
     <value>Saving task deletion error</value>
   </data>
+  <data name="TaskEstimateHoursExceededError" xml:space="preserve">
+    <value>Provided estimate hours exceeded the parent's estimate hours</value>
+  </data>
   <data name="TaskUpdateError" xml:space="preserve">
     <value>Saving task update error</value>
   </data>

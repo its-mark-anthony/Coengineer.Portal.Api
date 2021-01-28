@@ -161,7 +161,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .GetAsync(request.ToParameterQueryString("/tasks"));
+                    .GetAsync(request.ToParameterQueryString($"/{ ApiRoute }/{ Guid.Empty }/tasks"));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
 

@@ -2,10 +2,9 @@
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using Coengineer.Portal.Shared;
 using Humanizer;
 
-namespace Coengineer.Portal.Core
+namespace Coengineer.Portal.Shared
 {
     public static class StringExtension
     {
