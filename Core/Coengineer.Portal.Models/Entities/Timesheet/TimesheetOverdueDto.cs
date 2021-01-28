@@ -3,7 +3,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetUnsubmittedDto : TimesheetDto, IApprovalDto
+    public class TimesheetOverdueDto : TimesheetDto, IApprovalDto
     {
         public string UserFullName { get; set; }
 
