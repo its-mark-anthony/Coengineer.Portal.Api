@@ -114,15 +114,15 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpPost]
-        [Route("approval-unsubmitted")]
-        public async Task<IActionResult> SearchApprovalUnsubmittedAsync(
+        [Route("overdue")]
+        public async Task<IActionResult> SearchTimesheetOverdueAsync(
             [FromBody] ApprovalPathSummaryListDto payload,
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
-            var response = await _timesheetService.GetApprovalUnsubmittedAsync(request, payload);
+            var response = await _timesheetService.GetTimesheetOverdueAsync(request, payload);
             return Ok(response);
         }
 

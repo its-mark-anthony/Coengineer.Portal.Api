@@ -597,7 +597,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return ResponseCollection(timesheets, response.TotalCount);
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetUnsubmittedDto>> GetApprovalUnsubmittedAsync(
+        public async Task<ServiceCollectionResponse<TimesheetOverdueDto>> GetTimesheetOverdueAsync(
             DbRequest<TimesheetsCriteria> request,
             ApprovalPathSummaryListDto payload)
         {
@@ -626,10 +626,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseCollectionError<TimesheetUnsubmittedDto>(error);
+                return ResponseCollectionError<TimesheetOverdueDto>(error);
             }
 
-            var timesheets = Mapper.Map<List<TimesheetUnsubmittedDto>>(response.Result);
+            var timesheets = Mapper.Map<List<TimesheetOverdueDto>>(response.Result);
             if (!timesheets.IsNullOrEmpty())
                 await UpdateTimesheetApprovalInfoAsync(timesheets, payload, true);
 

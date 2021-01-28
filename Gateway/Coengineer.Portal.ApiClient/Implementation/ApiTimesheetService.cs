@@ -281,7 +281,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetUnsubmittedDto>> GetTimesheetUnsubmittedAsync(
+        public async Task<ServiceCollectionResponse<TimesheetOverdueDto>> GetTimesheetOverdueAsync(
             DbRequest<TimesheetsCriteria> request)
         {
             try
@@ -290,15 +290,15 @@ namespace Coengineer.Portal.ApiClient
                 approvalPathSumaries.ApprovalPathSummaries = approvalPathSumaries
                     .ApprovalPathSummaries.Where(summary => summary.ApprovalOrderNumber == 1);
                 if (approvalPathSumaries.ApprovalPathSummaries.IsNullOrEmpty())
-                    return new ServiceCollectionResponse<TimesheetUnsubmittedDto>();
+                    return new ServiceCollectionResponse<TimesheetOverdueDto>();
 
                 var timesheetResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync(request.ToParameterQueryString("/timesheets/approval-unsubmitted"),
+                    .PostAsync(request.ToParameterQueryString("/timesheets/overdue"),
                         SerializeRequestPayload(approvalPathSumaries));
                 if (!timesheetResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
 
-                var timesheets = await MapApiCollectionResponseAsync<TimesheetUnsubmittedDto>(
+                var timesheets = await MapApiCollectionResponseAsync<TimesheetOverdueDto>(
                     timesheetResponse.Content);
                 if (timesheets.Data.IsNullOrEmpty()) return timesheets;
 
@@ -321,7 +321,7 @@ namespace Coengineer.Portal.ApiClient
             catch (Exception exception)
             {
                 _logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<TimesheetUnsubmittedDto>(exception.Message);
+                return MapApiErrorCollectionResponse<TimesheetOverdueDto>(exception.Message);
             }
         }
 

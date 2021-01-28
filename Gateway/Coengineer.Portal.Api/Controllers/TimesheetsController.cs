@@ -184,22 +184,22 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Get unsubmitted timesheets under the same approval path
+        /// Get overdued timesheets under the same approval path
         /// </summary>
         /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
-        [Route("approval-unsubmitted")]
+        [Route("overdue")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetUnsubmittedDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetApprovalUnsubmittedAsync(
+        [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetOverdueDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetTimesheetOverdueAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
-            var response = await _apiTimesheetService.GetTimesheetUnsubmittedAsync(request);
+            var response = await _apiTimesheetService.GetTimesheetOverdueAsync(request);
             return ApiResponse(response);
         }
 

@@ -29,7 +29,7 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueAsync(
             DbRequest<TimesheetsCriteria> request);
 
-        Task<ServiceCollectionResponse<TimesheetUnsubmittedDto>> GetTimesheetUnsubmittedAsync(
+        Task<ServiceCollectionResponse<TimesheetOverdueDto>> GetTimesheetOverdueAsync(
             DbRequest<TimesheetsCriteria> request);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetStatusUpdateDto approveInfo);
