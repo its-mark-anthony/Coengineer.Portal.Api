@@ -52,7 +52,7 @@ namespace Coengineer.Portal.Project.DataLayer
                     .IncludeOrderByCollection(
                         new OrderByCollection<Project>(
                             SortOrder.Ascending,
-                            entity => entity.DisplayOrder));
+                            entity => entity.Name));
             }
 
             if (_criteria.IncludeTasks && _criteria.SortTasks)
@@ -78,7 +78,7 @@ namespace Coengineer.Portal.Project.DataLayer
                 .IncludeOrderByCollection(
                     new OrderByCollection<Task>(
                         SortOrder.Ascending,
-                        property => property.DisplayOrder))
+                        property => property.Name))
                 .AsNoTracking()
                 .ToHashSet();
 

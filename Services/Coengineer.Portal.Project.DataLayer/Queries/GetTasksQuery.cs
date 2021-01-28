@@ -55,7 +55,7 @@ namespace Coengineer.Portal.Project.DataLayer
                 .IncludeOrderByCollection(
                     new OrderByCollection<Task>(
                         SortOrder.Ascending,
-                        property => property.DisplayOrder))
+                        property => property.Name))
                 .AsNoTracking()
                 .ToHashSet();
 
