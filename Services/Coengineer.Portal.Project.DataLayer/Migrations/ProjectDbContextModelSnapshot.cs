@@ -99,6 +99,9 @@ namespace Coengineer.Portal.Project.DataLayer.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<decimal?>("ActualHours")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<bool>("AllowTimeEntry")
                         .HasColumnType("bit");
 

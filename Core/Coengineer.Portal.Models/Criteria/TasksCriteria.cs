@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -6,9 +7,9 @@ namespace Coengineer.Portal.Models
     {
         public Guid? ProjectId { get; set; }
 
+        public IEnumerable<Guid> Ids { get; set; }
 
         public bool IncludeTasks { get; set; }
-
 
         public bool SortTasks { get; set; }
     }

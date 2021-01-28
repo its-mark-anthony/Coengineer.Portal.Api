@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
@@ -33,5 +34,19 @@ namespace Coengineer.Portal.Models
         public Guid? ParentTaskId { get; set; }
 
         public virtual IEnumerable<ProjectTaskDto> Tasks { get; set; }
+
+        public decimal TotalActualHours
+        {
+            get
+            {
+                var totalActualHours = ActualHours.HasValue ? ActualHours.Value : 0;
+                if (Tasks != null && Tasks.Any())
+                {
+                    foreach (var task in Tasks)
+                        totalActualHours += task.TotalActualHours;
+                }
+                return totalActualHours;
+            }
+        }
     }
 }

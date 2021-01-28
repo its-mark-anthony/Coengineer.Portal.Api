@@ -89,7 +89,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
             int pageSize = ApiConstants.DefaultPageSize)
         {
             var dbRequest = new DbRequest<TasksCriteria>(query, page, pageSize);
-            dbRequest.Criteria.ProjectId = id;
+            dbRequest.Criteria.ProjectId = id == Guid.Empty ? null : (Guid?)id;
             var response = await _projectService.GetTasksAsync(dbRequest);
             return Ok(response);
         }

@@ -559,15 +559,8 @@ namespace Coengineer.Portal.ApiClient
             if (tasksIds.Count() == 0)
                 return timesheetResponse;
 
-            var builder = new ExpressionQueryBuilder()
-                .AddOperator(ExpressionConstants.OrOperator);
-            foreach (var taskId in tasksIds)
-            {
-                builder.SetProperty(nameof(Task.Id), taskId);
-            }
-
-            var taskResponse = await _projectService.GetAllTasksAsync(new DbRequest<TasksCriteria>(
-                builder.BuildExpressionQuery()));
+            var taskCriteria = new TasksCriteria() { Ids = tasksIds };
+            var taskResponse = await _projectService.GetAllTasksAsync(new DbRequest<TasksCriteria>(taskCriteria));
             timesheetResponse.Data.TimesheetDailies = timesheetResponse.Data.TimesheetDailies.Select(daily =>
             {
                 daily.TimesheetEntries = daily.TimesheetEntries.Select(entry =>
