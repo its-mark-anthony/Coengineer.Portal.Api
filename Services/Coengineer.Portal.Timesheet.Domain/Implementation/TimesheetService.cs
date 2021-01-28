@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.DataLayer;
@@ -20,6 +21,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         TimesheetSaveDto,
         TimesheetsCriteria>, ITimesheetService
     {
+        private readonly IEventBus _eventBus;
         private readonly ITimeoffService _timeoffService;
         private readonly ITimesheetDailyService _timesheetDailyService;
         private readonly ITimesheetEntryService _timesheetEntryService;
@@ -28,12 +30,14 @@ namespace Coengineer.Portal.Timesheet.Domain
         public TimesheetService(
             TimesheetDbContext context,
             IMapper mapper,
+            IEventBus eventBus,
             ITimeoffService timeoffService,
             ITimesheetDailyService timesheetDailyService,
             ITimesheetEntryService timesheetEntryService,
             ITimesheetApprovalHistoryService timesheetApprovalHistoryService) : base(context, mapper)
 
         {
+            _eventBus = eventBus;
             _timeoffService = timeoffService;
             _timesheetDailyService = timesheetDailyService;
             _timesheetEntryService = timesheetEntryService;
@@ -160,15 +164,13 @@ namespace Coengineer.Portal.Timesheet.Domain
                 .Select(daily => daily.TimesheetEntries)
                 .SelectMany(entry => entry)
                 .ToList();
-            var dailyIdsForDeletion = timesheet.TimesheetDailies?
+            var dailyForDeletion = timesheet.TimesheetDailies?
                 .Where(daily => !payload.TimesheetDailies.Any(payloadDaily => payloadDaily.Id == daily.Id))
-                .Select(daily => daily.Id)
                 .ToList();
-            var entryIdsForDeletion = timesheet.TimesheetDailies?
+            var entryForDeletion = timesheet.TimesheetDailies?
                 .Select(daily => daily.TimesheetEntries)
                 .SelectMany(entry => entry)
                 .Where(entry => !payloadEntries.Any(payloadEntry => payloadEntry.Id == entry.Id))
-                .Select(entry => entry.Id)
                 .ToList();
 
             timesheet = MapTimesheet(payload, timesheet);
@@ -181,6 +183,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 .Select(daily => daily.DateEntry)
                 .FirstOrDefault();
 
+            var taskDurations = await GetTaskDurationUpdates(timesheet, entryForDeletion);
             if (timesheet.Id != Guid.Empty)
             {
                 var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
@@ -212,16 +215,24 @@ namespace Coengineer.Portal.Timesheet.Domain
                 responseId = createResult.Result.FirstOrDefault().Id;
             }
 
-            if (dailyIdsForDeletion != null)
+            if (dailyForDeletion != null)
             {
-                foreach (var dailyId in dailyIdsForDeletion)
-                    await _timesheetDailyService.DeleteEntityAsync(dailyId);
+                foreach (var dailyId in dailyForDeletion)
+                    await _timesheetDailyService.DeleteEntityAsync(dailyId.Id);
             }
 
-            if (entryIdsForDeletion != null)
+            if (entryForDeletion != null)
             {
-                foreach (var entryId in entryIdsForDeletion)
-                    await _timesheetEntryService.DeleteEntityAsync(entryId);
+                foreach (var entryId in entryForDeletion)
+                    await _timesheetEntryService.DeleteEntityAsync(entryId.Id);
+            }
+
+            if (!taskDurations.IsNullOrEmpty())
+            {
+                _eventBus.Publish(new TaskActualHoursUpdateEvent()
+                {
+                    TaskDurationUpdates = taskDurations
+                });
             }
 
             return await GetEntityAsync(responseId);
@@ -817,6 +828,87 @@ namespace Coengineer.Portal.Timesheet.Domain
             timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories.ToHashSet();
 
             return timesheet;
+        }
+
+        private async Task<IEnumerable<TaskDurationUpdateDto>> GetTaskDurationUpdates(
+            DataLayer.Timesheet timesheet,
+            IEnumerable<TimesheetEntry> deletedEntries)
+        {
+            var taskDurations = new List<TaskDurationUpdateDto>();
+
+            var allTimeEntries = timesheet.TimesheetDailies
+                .SelectMany(daily => daily.TimesheetEntries);
+            var newEntries = allTimeEntries.Where(entry => entry.Id.Equals(Guid.Empty));
+            var updatedEntries = allTimeEntries.Where(entry => !entry.Id.Equals(Guid.Empty));
+
+            foreach (var newEntry in newEntries)
+            {
+                taskDurations.Add(new TaskDurationUpdateDto()
+                {
+                    Id = newEntry.TaskId,
+                    ActualHours = newEntry.TotalHours
+                });
+            }
+
+            foreach (var updatedEntry in updatedEntries)
+            {
+                var request = new DbRequest<TimesheetEntriesCriteria>(new TimesheetEntriesCriteria()
+                {
+                    Id = updatedEntry.Id
+                });
+                var query = new GetEntriesQuery(DbContext, request);
+                var response = await query.ExecuteQueryAsync();
+                if (response.Failed)
+                    return null;
+
+                if (response.Result.IsNullOrEmpty())
+                    continue;
+
+                var entry = response.Result.FirstOrDefault();
+                if (!entry.TaskId.Equals(updatedEntry.TaskId))
+                {
+                    taskDurations.Add(new TaskDurationUpdateDto()
+                    {
+                        Id = entry.TaskId,
+                        ActualHours = entry.TotalHours * -1
+                    });
+
+                    taskDurations.Add(new TaskDurationUpdateDto()
+                    {
+                        Id = updatedEntry.TaskId,
+                        ActualHours = entry.TotalHours
+                    });
+                }
+                else
+                {
+                    taskDurations.Add(new TaskDurationUpdateDto()
+                    {
+                        Id = entry.TaskId,
+                        ActualHours = updatedEntry.TotalHours - entry.TotalHours
+                    });
+                }
+            }
+
+            foreach (var deletedEntry in deletedEntries)
+            {
+                taskDurations.Add(new TaskDurationUpdateDto()
+                {
+                    Id = deletedEntry.TaskId,
+                    ActualHours = deletedEntry.TotalHours * -1
+                });
+            }
+
+            taskDurations = taskDurations
+                .GroupBy(taskDuration => taskDuration.Id)
+                .Select(group => new TaskDurationUpdateDto()
+                {
+                    Id = group.Key,
+                    ActualHours = group.Sum(entry => entry.ActualHours)
+                })
+                .Where(group => group.ActualHours != 0)
+                .ToList();
+
+            return taskDurations;
         }
     }
 }

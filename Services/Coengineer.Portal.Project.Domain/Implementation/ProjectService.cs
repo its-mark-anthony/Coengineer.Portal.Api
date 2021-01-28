@@ -375,6 +375,14 @@ namespace Coengineer.Portal.Project.Domain
         {
             var entity = Mapper.Map<DataLayer.Task>(createPayload);
             entity.ProjectId = createPayload.ParentTaskId.HasValue ? null : (Guid?)id;
+
+            var isEstimateHoursValid = await ValidateEstimatedHours(entity);
+            if (!isEstimateHoursValid)
+            {
+                return ResponseUnprocessableEntity<ProjectTaskDto>(
+                       Resource.GetString(ProjectResource.TaskEstimateHoursExceededError));
+            }
+
             entity = await SetTaskProperties(true, entity);
 
             var request = new CreateEntitiesCommand<DataLayer.Task>(DbContext, entity);
@@ -421,6 +429,14 @@ namespace Coengineer.Portal.Project.Domain
             var isGenerateOrderAndLevel = task.ParentTaskId != updatePayload.ParentTaskId;
             Mapper.Map(updatePayload, task);
             task.ProjectId = updatePayload.ParentTaskId.HasValue ? null : (Guid?)id;
+
+            var isEstimateHoursValid = await ValidateEstimatedHours(task);
+            if (!isEstimateHoursValid)
+            {
+                return ResponseUnprocessableEntity<ProjectTaskDto>(
+                       Resource.GetString(ProjectResource.TaskEstimateHoursExceededError));
+            }
+
             task = await SetTaskProperties(isGenerateOrderAndLevel, task);
 
             var tasksForUpdate = new List<DataLayer.Task>();
@@ -550,6 +566,34 @@ namespace Coengineer.Portal.Project.Domain
                 task.Tasks = ResetEntityIds(task.Tasks);
             }
             return tasks;
+        }
+
+        private async Task<bool> ValidateEstimatedHours(DataLayer.Task task)
+        {
+            var siblingTasks = new List<DataLayer.Task>();
+            if (task.ProjectId.HasValue)
+                return true;
+
+            var criteria = new TasksCriteria()
+            {
+                Id = task.ParentTaskId.Value,
+                IncludeTasks = true,
+                SortTasks = true
+            };
+            var queryRequest = new GetTasksQuery(DbContext, new DbRequest<TasksCriteria>(criteria));
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (!queryResult.Failed && !queryResult.Result.IsNullOrEmpty())
+            {
+                var parentTask = queryResult.Result.FirstOrDefault();
+                var parentEstimateHours = parentTask.EstimatedHours.HasValue ? parentTask.EstimatedHours.Value : 0M;
+                var siblingEstimateHours = parentTask.Tasks
+                    .Sum(task => task.EstimatedHours.HasValue ? task.EstimatedHours.Value : 0M);
+                siblingEstimateHours += task.EstimatedHours.HasValue ? task.EstimatedHours.Value : 0M;
+
+                return parentEstimateHours >= siblingEstimateHours;
+            }
+
+            return true;
         }
     }
 

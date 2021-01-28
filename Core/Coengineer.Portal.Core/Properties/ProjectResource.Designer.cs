@@ -106,6 +106,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Provided estimate hours exceeded the parent&apos;s estimate hours.
+        /// </summary>
+        public static string TaskEstimateHoursExceededError {
+            get {
+                return ResourceManager.GetString("TaskEstimateHoursExceededError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving task update error.
         /// </summary>
         public static string TaskUpdateError {

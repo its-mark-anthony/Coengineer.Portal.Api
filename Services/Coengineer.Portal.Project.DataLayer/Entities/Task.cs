@@ -21,6 +21,8 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public decimal? EstimatedHours { get; set; }
 
+        public decimal? ActualHours { get; set; }
+
         public decimal? Cost { get; set; }
 
         public int? DisplayOrder { get; set; }

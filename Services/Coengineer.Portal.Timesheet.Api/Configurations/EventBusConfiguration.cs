@@ -44,7 +44,6 @@ namespace Coengineer.Portal.Timesheet.Api
 
         public static IServiceCollection ConfigureEventHandlers(this IServiceCollection services)
         {
-            services.AddTransient<OrderCreateEventHandler>();
             return services;
         }
 
@@ -52,7 +51,6 @@ namespace Coengineer.Portal.Timesheet.Api
         {
             var eventBus = services.BuildServiceProvider().GetRequiredService<IEventBus>();
 
-            eventBus.Subscribe<OrderCreateEvent, OrderCreateEventHandler>();
             return services;
         }
     }

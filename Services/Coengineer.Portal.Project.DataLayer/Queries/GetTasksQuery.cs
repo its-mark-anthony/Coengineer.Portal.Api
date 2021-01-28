@@ -31,6 +31,9 @@ namespace Coengineer.Portal.Project.DataLayer
                     task => task.Id.Equals(_request.Criteria.Id.Value))
                 .ConditionalWhere(() => _request.Criteria.ProjectId.HasValue,
                     task => task.ProjectId.Equals(_request.Criteria.ProjectId.Value))
+                .ConditionalWhere(() => !_request.Criteria.Ids.IsNullOrEmpty(),
+                    task => _request.Criteria.Ids.Contains(task.Id))
+
                 .AsNoTracking();
 
             tasks = await FilterEntitiesAsync(tasks, _request);

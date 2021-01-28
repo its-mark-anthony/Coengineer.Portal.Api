@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Project.Api
                 {
                     RabbitMqHost = environmentSettings.RabbitMqHost,
                     RabbitMqUser = environmentSettings.RabbitMqUser,
-                    RabbitMqPassword = environmentSettings.RabbitMqPassword,    
+                    RabbitMqPassword = environmentSettings.RabbitMqPassword,
                     RabbitMqQueueName = environmentSettings.RabbitMqQueueName,
                     RabbitMqRetryCount = environmentSettings.RabbitMqRetryCount
                 };
@@ -27,14 +27,14 @@ namespace Coengineer.Portal.Project.Api
 
         public static IServiceCollection ConfigureEventHandlers(this IServiceCollection services)
         {
-            //services.AddTransient<OrderCreateEventHandler>();
+            services.AddTransient<TaskActualHoursUpdateEventHandler>();
             return services;
         }
 
         public static IServiceCollection ConfigureEventSubscribers(this IServiceCollection services)
         {
             var eventBus = services.BuildServiceProvider().GetRequiredService<IEventBus>();
-            //eventBus.Subscribe<OrderCreateEvent, OrderCreateEventHandler>();
+            eventBus.Subscribe<TaskActualHoursUpdateEvent, TaskActualHoursUpdateEventHandler>();
             return services;
         }
     }
