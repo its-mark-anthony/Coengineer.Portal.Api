@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
 {
     public class ProjectUpdateDto
     {
-        [PropertyRequiredAttribute]
+        [PropertyRequired]
         public string Name { get; set; }
 
         public string Description { get; set; }
@@ -17,12 +17,12 @@ namespace Coengineer.Portal.Models
 
         public Instant? EndDate { get; set; }
 
-        [PropertyRequiredAttribute]
+        [PropertyRequired]
         public ProjectStatus Status { get; set; }
 
         public Guid? CompanyId { get; set; }
 
-        [PropertyRequiredAttribute]
+        [PropertyRequired]
         public BillingType BillingType { get; set; }
 
         public BillingRate? BillingRate { get; set; }

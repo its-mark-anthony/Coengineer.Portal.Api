@@ -1,11 +1,12 @@
-﻿using Coengineer.Portal.Shared;
+﻿using System;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
     public class ProjectCloneDto
     {
-        [PropertyRequiredAttribute]
+        [PropertyRequired]
         public string Name { get; set; }
 
         public string Code { get; set; }
@@ -16,12 +17,14 @@ namespace Coengineer.Portal.Models
 
         public Instant? EndDate { get; set; }
 
-        [PropertyRequiredAttribute]
+        [PropertyRequired]
         public ProjectStatus Status { get; set; }
 
-        [PropertyRequiredAttribute]
+        [PropertyRequired]
         public BillingType BillingType { get; set; }
 
         public BillingRate? BillingRate { get; set; }
+
+        public Guid? CompanyId { get; set; }
     }
 }
