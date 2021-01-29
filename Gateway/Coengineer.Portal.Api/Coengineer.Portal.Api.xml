@@ -208,6 +208,11 @@
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.GlobalSettingsController.GetPublicHolidays">
+            <summary>
+            Gets public holidays base on logged user's timezone
+            </summary>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.HomeController">
             <summary>
             Home controller endpoint

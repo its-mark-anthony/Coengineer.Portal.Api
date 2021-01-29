@@ -142,6 +142,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Country Code &quot;{0}&quot; was not found.
+        /// </summary>
+        public static string CountryNotFound {
+            get {
+                return ResourceManager.GetString("CountryNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving user creation error.
         /// </summary>
         public static string UserCreationError {
@@ -201,6 +210,15 @@ namespace Coengineer.Portal.Core.Properties {
         public static string UserUpdateError {
             get {
                 return ResourceManager.GetString("UserUpdateError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zone Location with &quot;{0}&quot; timezone was not found.
+        /// </summary>
+        public static string ZoneLocationNotFound {
+            get {
+                return ResourceManager.GetString("ZoneLocationNotFound", resourceCulture);
             }
         }
     }

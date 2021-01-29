@@ -37,8 +37,8 @@ namespace Coengineer.Portal.Administration.Api
                     opt => opt.MapFrom(source =>
                         source.UserRoles
                         .SelectMany(item => item.Role.RolePermissions
-                            .Select(rolePermission => rolePermission.Permission.Code)
-                            .Distinct())
+                            .Select(rolePermission => rolePermission.Permission.Code))
+                        .Distinct()
                         .OrderBy(item => item)))
                .ReverseMap();
             CreateMap<User, IUserContext>(MemberList.Destination).ReverseMap();
@@ -138,6 +138,10 @@ namespace Coengineer.Portal.Administration.Api
                 .ReverseMap();
             CreateMap<ProjectManager, ProjectManagerCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<ProjectManager, ProjectManagerUpdateDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<GlobalSettings, GlobalSettingsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<GlobalSettings, GlobalSettingsCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<GlobalSettings, GlobalSettingsUpdateDto>(MemberList.Destination).ReverseMap();
         }
     }
 }
