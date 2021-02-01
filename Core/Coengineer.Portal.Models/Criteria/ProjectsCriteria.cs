@@ -23,6 +23,7 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<Guid> TaskIds { get; set; }
 
+        public bool IncludeActualHours { get; set; }
 
         public bool IncludeTasks { get; set; }
 

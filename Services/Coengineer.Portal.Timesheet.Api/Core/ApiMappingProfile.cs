@@ -41,6 +41,8 @@ namespace Coengineer.Portal.Timesheet.Api
             CreateMap<TimeoffApprovalHistory, TimeoffApprovalHistoryCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<TimeoffApprovalHistory, TimeoffApprovalHistoryUpdateDto>(MemberList.Destination).ReverseMap();
             CreateMap<TimeoffApprovalHistory, TimeoffApprovalHistoryDetailsDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<TaskActualHours, TaskActualHoursDto>(MemberList.Destination).ReverseMap();
         }
     }
 }
