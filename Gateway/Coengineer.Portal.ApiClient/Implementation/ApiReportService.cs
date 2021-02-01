@@ -144,9 +144,7 @@ namespace Coengineer.Portal.ApiClient
                 var exportFileDto = new ExportReportResponseDto()
                 {
                     FileType = payload.FileType,
-                    FileName = @$"{ report.Name.ToPascalCase() }_{
-                    Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-                    .InUtc().LocalDateTime.ToString(ApiConstants.DefaultDocumentDateTimeFormat, null) }",
+                    FileName = @$"{ report.Name.ToPascalCase() }_{ Guid.NewGuid().ToString() }",
                     FileBytes = Convert.ToBase64String(fileBytes)
                 };
 

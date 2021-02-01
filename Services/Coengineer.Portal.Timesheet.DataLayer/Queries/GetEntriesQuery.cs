@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
@@ -22,8 +23,12 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         protected async override Task<IQueryable<TimesheetEntry>> PerformQueryAsync()
         {
             var entries = _context.TimesheetEntries
+
                 .ConditionalWhere(() => _request.Criteria.Id.HasValue,
                     entry => entry.Id.Equals(_request.Criteria.Id.Value))
+                .ConditionalWhere(() => !_request.Criteria.TaskIds.IsNullOrEmpty(),
+                    entry => _request.Criteria.TaskIds.Contains(entry.TaskId))
+
                 .AsNoTracking();
 
             if (_request.Criteria.SortEntries)
