@@ -519,7 +519,14 @@ namespace Coengineer.Portal.Timesheet.Domain
                 NotId = id,
                 UserId = UserContext.GetInstance().UserId,
                 MinimumDate = dateFrom,
-                MaximumDate = dateTo
+                MaximumDate = dateTo,
+                Statuses = new List<ApprovalStatus>()
+                {
+                    ApprovalStatus.Submitted,
+                    ApprovalStatus.WaitingForApproval,
+                    ApprovalStatus.Approved,
+                    ApprovalStatus.ApprovedBypass
+                }
             });
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResponse = await queryRequest.ExecuteQueryAsync();
