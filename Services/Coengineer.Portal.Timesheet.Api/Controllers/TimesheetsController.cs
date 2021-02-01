@@ -15,10 +15,14 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
     public class TimesheetsController : ControllerBase
     { 
         private readonly ITimesheetService _timesheetService;
+        private readonly ITimesheetEntryService _timesheetEntryService;
 
-        public TimesheetsController(ITimesheetService timesheetService)
+        public TimesheetsController(
+            ITimesheetService timesheetService,
+            ITimesheetEntryService timesheetEntryService)
         {
             _timesheetService = timesheetService;
+            _timesheetEntryService = timesheetEntryService;
         }
 
         [HttpGet]
@@ -151,6 +155,18 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         public async Task<IActionResult> GetUserTimesheetAsync(Guid id, Guid userId)
         {
             var response = await _timesheetService.GetUserTimesheetAsync(id, userId);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("task-durations")]
+        public async Task<IActionResult> GetTimesheetEntryTaskHours(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var request = new DbRequest<TimesheetEntriesCriteria>(query, page, pageSize);
+            var response = await _timesheetEntryService.GetEntryTaskActualHoursAsync(request);
             return Ok(response);
         }
     }

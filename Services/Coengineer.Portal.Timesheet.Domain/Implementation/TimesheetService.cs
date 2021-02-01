@@ -183,7 +183,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                 .Select(daily => daily.DateEntry)
                 .FirstOrDefault();
 
-            var taskDurations = await GetTaskDurationUpdates(timesheet, entryForDeletion);
+            // TODO (Elliot): Temporarily removed, will use query to get actual hours
+            //var taskDurations = await GetTaskDurationUpdates(timesheet, entryForDeletion);
             if (timesheet.Id != Guid.Empty)
             {
                 var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
@@ -227,13 +228,14 @@ namespace Coengineer.Portal.Timesheet.Domain
                     await _timesheetEntryService.DeleteEntityAsync(entryId.Id);
             }
 
-            if (!taskDurations.IsNullOrEmpty())
-            {
-                _eventBus.Publish(new TaskActualHoursUpdateEvent()
-                {
-                    TaskDurationUpdates = taskDurations
-                });
-            }
+            // TODO (Elliot): Temporarily removed, will use query to get actual hours
+            //if (!taskDurations.IsNullOrEmpty())
+            //{
+            //    _eventBus.Publish(new TaskActualHoursUpdateEvent()
+            //    {
+            //        TaskDurationUpdates = taskDurations
+            //    });
+            //}
 
             return await GetEntityAsync(responseId);
         }

@@ -9,6 +9,8 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<Guid> Ids { get; set; }
 
+        public bool IncludeActualHours { get; set; }
+
         public bool IncludeTasks { get; set; }
 
         public bool SortTasks { get; set; }

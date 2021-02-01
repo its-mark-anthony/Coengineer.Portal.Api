@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -17,8 +18,9 @@ namespace Coengineer.Portal.ApiClient
         ProjectUpdateDto,
         ProjectsCriteria>, IApiProjectService
     {
-        private IApiCompanyService _apiCompanyService;
-        private IApiProjectManagerService _apiProjectManagerService;
+        private readonly IApiCompanyService _apiCompanyService;
+        private readonly IApiProjectManagerService _apiProjectManagerService;
+        private readonly IApiTaskHoursService _apiTaskHoursService;
 
         public ApiProjectService(
             HttpClient httpClient,
@@ -26,11 +28,13 @@ namespace Coengineer.Portal.ApiClient
             IApiClientConfig apiConfig,
             ILogger<ApiProjectService> logger,
             IApiCompanyService apiCompanyService,
-            IApiProjectManagerService apiProjectManagerService) :
+            IApiProjectManagerService apiProjectManagerService,
+            IApiTaskHoursService apiTaskHoursService) :
           base(httpClient, httpClientOptions, logger, apiConfig.ProjectUrl, ApiConstants.ApiRouteProjects)
         {
             _apiCompanyService = apiCompanyService;
             _apiProjectManagerService = apiProjectManagerService;
+            _apiTaskHoursService = apiTaskHoursService;
         }
 
         public override async Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesAsync(
@@ -80,6 +84,9 @@ namespace Coengineer.Portal.ApiClient
                         .FirstOrDefault(projectManager => projectManager.Id == project.ProjectManagerId);
                     if (projectManagerData != null)
                         project.ProjectManagerName = projectManagerData.UserFullName;
+
+                    if (request.Criteria.IncludeActualHours)
+                        await UpdateActualHoursAsync(project.Tasks);
                 }
 
                 return baseResponse;
@@ -125,6 +132,7 @@ namespace Coengineer.Portal.ApiClient
                     }
                 }
 
+                await UpdateActualHoursAsync(baseResponse.Data.Tasks);
                 return baseResponse;
             }
             catch (Exception exception)
@@ -165,7 +173,11 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
 
-                return await MapApiCollectionResponseAsync<ProjectTaskDto>(apiResponse.Content);
+                var tasks = await MapApiCollectionResponseAsync<ProjectTaskDto>(apiResponse.Content);
+                if (request.Criteria.IncludeActualHours)
+                    await UpdateActualHoursAsync(tasks.Data);
+
+                return tasks;
             }
             catch (Exception exception)
             {
@@ -185,7 +197,11 @@ namespace Coengineer.Portal.ApiClient
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
 
-                return await MapApiCollectionResponseAsync<ProjectTaskDto>(response.Content);
+                var tasks = await MapApiCollectionResponseAsync<ProjectTaskDto>(response.Content);
+                if (request.Criteria.IncludeActualHours)
+                    await UpdateActualHoursAsync(tasks.Data);
+
+                return tasks;
             }
             catch (Exception exception)
             {
@@ -203,7 +219,10 @@ namespace Coengineer.Portal.ApiClient
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
 
-                return await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
+                var task = await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
+                await UpdateActualHoursAsync(task.Data);
+
+                return task;
             }
             catch (Exception exception)
             {
@@ -310,6 +329,39 @@ namespace Coengineer.Portal.ApiClient
             {
                 logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<ProjectDto>(exception.Message);
+            }
+        }
+
+        private async Task UpdateActualHoursAsync(ProjectTaskDto task)
+        {
+            var tasks = new[] { task };
+            var allTasks = TaskUtility.GetAllTasks(tasks);
+            var entriesCriteria = new DbRequest<TimesheetEntriesCriteria>(new TimesheetEntriesCriteria()
+            {
+                TaskIds = allTasks.Select(task => task.Id)
+            });
+
+            var taskActualHoursResponse = await _apiTaskHoursService.GetTaskActualHoursAsync(entriesCriteria);
+            if (taskActualHoursResponse.IsSuccessful && !taskActualHoursResponse.Data.IsNullOrEmpty())
+            {
+                var taskActualHours = taskActualHoursResponse.Data;
+                TaskUtility.UpdateTaskActualHours(tasks, taskActualHours);
+            }
+        }
+
+        private async Task UpdateActualHoursAsync(IEnumerable<ProjectTaskDto> tasks)
+        {
+            var allTasks = TaskUtility.GetAllTasks(tasks);
+            var entriesCriteria = new DbRequest<TimesheetEntriesCriteria>(new TimesheetEntriesCriteria()
+            {
+                TaskIds = allTasks.Select(task => task.Id)
+            });
+
+            var taskActualHoursResponse = await _apiTaskHoursService.GetTaskActualHoursAsync(entriesCriteria);
+            if (taskActualHoursResponse.IsSuccessful && !taskActualHoursResponse.Data.IsNullOrEmpty())
+            {
+                var taskActualHours = taskActualHoursResponse.Data;
+                TaskUtility.UpdateTaskActualHours(tasks, taskActualHours);
             }
         }
     }

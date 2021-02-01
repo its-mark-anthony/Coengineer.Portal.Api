@@ -426,11 +426,12 @@ namespace Coengineer.Portal.Project.Domain
 
             // Execute update entity
             var task = getResponse.Result.FirstOrDefault();
+            var orginalEstimateHours = task.EstimatedHours.HasValue ? task.EstimatedHours.Value : 0M;
             var isGenerateOrderAndLevel = task.ParentTaskId != updatePayload.ParentTaskId;
             Mapper.Map(updatePayload, task);
             task.ProjectId = updatePayload.ParentTaskId.HasValue ? null : (Guid?)id;
 
-            var isEstimateHoursValid = await ValidateEstimatedHours(task);
+            var isEstimateHoursValid = await ValidateEstimatedHours(task, orginalEstimateHours);
             if (!isEstimateHoursValid)
             {
                 return ResponseUnprocessableEntity<ProjectTaskDto>(
@@ -568,7 +569,7 @@ namespace Coengineer.Portal.Project.Domain
             return tasks;
         }
 
-        private async Task<bool> ValidateEstimatedHours(DataLayer.Task task)
+        private async Task<bool> ValidateEstimatedHours(DataLayer.Task task, decimal originalEstimate = 0M)
         {
             var siblingTasks = new List<DataLayer.Task>();
             if (task.ProjectId.HasValue)
@@ -588,6 +589,8 @@ namespace Coengineer.Portal.Project.Domain
                 var parentEstimateHours = parentTask.EstimatedHours.HasValue ? parentTask.EstimatedHours.Value : 0M;
                 var siblingEstimateHours = parentTask.Tasks
                     .Sum(task => task.EstimatedHours.HasValue ? task.EstimatedHours.Value : 0M);
+
+                siblingEstimateHours -= originalEstimate;
                 siblingEstimateHours += task.EstimatedHours.HasValue ? task.EstimatedHours.Value : 0M;
 
                 return parentEstimateHours >= siblingEstimateHours;
