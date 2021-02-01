@@ -34,6 +34,7 @@ namespace Coengineer.Portal.Api
             services.AddHttpClient<IApiCompanyService, ApiCompanyService>();
             services.AddHttpClient<IApiDepartmentService, ApiDepartmentService>();
             services.AddHttpClient<IApiPositionService, ApiPositionService>();
+            services.AddHttpClient<IApiGlobalSettingsService, ApiGlobalSettingsService>();
 
             return services;
         }

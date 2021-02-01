@@ -54,6 +54,8 @@
         public const string ApiRouteDepartments = "departments";
 
         public const string ApiRoutePositions = "positions";
+
+        public const string ApiRouteGlobalSettings = "global-settings";
         #endregion
 
         #region Caching
@@ -98,6 +100,8 @@
         public const int MinutesPerHour = 60;
         public const int SecondsPerHour = 3600;
         public const int HoursPerDay = 24;
+
+        public const string DefaultTimeZone = "Australia/Sydney";
         #endregion
 
         #region DB Search Setup

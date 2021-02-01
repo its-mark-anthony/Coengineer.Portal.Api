@@ -123,6 +123,20 @@ namespace Coengineer.Portal.Shared.UnitTest
         }
 
         [Fact]
+        public void ConvertDateTimeToInstant_WhenDateTimeInput_ShoudlConvertToInstant()
+        {
+            // Arrange
+            var dateTime = DateTime.Now;
+
+            // Act
+            var instant = NodatimeUtility.ConvertDateTimeToInstant(dateTime);
+
+            // Assert
+            Assert.True(instant.GetType() == typeof(Instant));
+            Assert.True(instant != new Instant());
+        }
+
+        [Fact]
         public void GetBusinessDays_WhenFromDateGreaterThanToDate_ShouldProvideBusinessDayDifference()
         {
             // Arrange

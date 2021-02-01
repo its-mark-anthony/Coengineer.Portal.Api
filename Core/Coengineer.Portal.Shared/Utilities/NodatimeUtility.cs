@@ -38,6 +38,17 @@ namespace Coengineer.Portal.Shared
         }
 
         /// <summary>
+        /// Converts the datetime to Nodatime Instant equivalent
+        /// </summary>
+        /// <param name="dateTime">DateTime to be converted</param>
+        public static Instant ConvertDateTimeToInstant(DateTime dateTime)
+        {
+            var localDate = LocalDateTime.FromDateTime(dateTime);
+            var zoned = localDate.InUtc();
+            return zoned.ToInstant();
+        }
+
+        /// <summary>
         /// Converts string to Nodatime LocalTime equivalent
         /// </summary>
         /// <param name="timeString">Time string to be converted</param>
