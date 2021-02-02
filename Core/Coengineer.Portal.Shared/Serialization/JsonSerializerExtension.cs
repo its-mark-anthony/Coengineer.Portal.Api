@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Shared
     public static class JsonSerializerExtension
     {
         /// <summary>
-        /// Serialize the entity using Newtonsoft.Json
+        /// Serialize the entity using JSON Text
         /// </summary>
         /// <typeparam name="TEntity">The Entity Type to be serialized</typeparam>
         /// <param name="entity">Entity to be serialized</param>
@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Shared
         }
 
         /// <summary>
-        /// Deserialize the entity using Newtonsoft.Json
+        /// Deserialize the entity using JSON Text
         /// </summary>
         /// <typeparam name="TEntity">The Entity Type to be deserialized</typeparam>
         /// <param name="entity">Entity to be deserialized</param>
@@ -30,6 +30,10 @@ namespace Coengineer.Portal.Shared
             return JsonSerializer.Deserialize<TEntity>(jsonString, options);
         }
 
+        /// <summary>
+        /// Deserialize the entity using JSON Text
+        /// </summary>
+        /// <param name="jsonString">Entity to be deserialized</param>
         public static object DeserializeEntity(this string jsonString, Type type)
         {
             if (string.IsNullOrWhiteSpace(jsonString))

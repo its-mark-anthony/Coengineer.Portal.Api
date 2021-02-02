@@ -25,8 +25,8 @@ namespace Coengineer.Portal.Administration
 
         public async Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(ModuleCode code)
         {
-            var criteria = new ModulesCriteria() { Code = code };
-            var queryRequest = new GetModulesQuery(DbContext, criteria);
+            var request = new DbRequest<ModulesCriteria>(new ModulesCriteria() { Code = code });
+            var queryRequest = new GetModulesQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {

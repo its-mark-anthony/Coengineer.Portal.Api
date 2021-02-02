@@ -8,23 +8,23 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class GetModulesQuery : DbQueryCollectionBase<Module>
     {
         private readonly ModulesCriteria _criteria;
+        private readonly DbRequest<ModulesCriteria> _request;
         private readonly AdministrationDbContext _context;
 
-        public GetModulesQuery(AdministrationDbContext context, ModulesCriteria criteria)
+        public GetModulesQuery(AdministrationDbContext context, DbRequest<ModulesCriteria> request)
         {
-            _criteria = criteria;
             _context = context;
+            _request = request;
+            _criteria = request?.Criteria ?? new ModulesCriteria();
         }
 
         protected override async Task<IQueryable<Module>> PerformQueryAsync()
         {
-            return await Task.Run(() => {
-                var query = _context.Modules
-                    .ConditionalWhere(() => _criteria.Code.HasValue,
-                        module => module.Code == _criteria.Code.Value);
+            var query = _context.Modules
+                .ConditionalWhere(() => _criteria.Code.HasValue,
+                    module => module.Code == _criteria.Code.Value);
 
-                return query;
-            });
+            return await FilterEntitiesAsync(query, _request);
         }
     }
 }
