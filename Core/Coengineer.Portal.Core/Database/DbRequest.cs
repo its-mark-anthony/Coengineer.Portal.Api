@@ -5,16 +5,14 @@ using Coengineer.Portal.Shared;
 namespace Coengineer.Portal.Core
 {
     public class DbRequest<TCriteria> : IDbRequest<TCriteria>
-        where TCriteria: ISearchCriteria
+        where TCriteria : ISearchCriteria
     {
         public IPaging Paging { get; set; }
         public TCriteria Criteria { get; set; }
         public string QueryCriteria { get; set; }
 
-        public DbRequest() { }
-
         public DbRequest(
-            string query,
+            string query = "",
             int pageIndex = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
