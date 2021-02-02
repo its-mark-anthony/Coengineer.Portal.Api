@@ -68,10 +68,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 userQuery = userQuery.Where(user => !approverUserIdsQuery.Contains(user.Id));
             }
 
-            TotalCount = userQuery.Count();
-            userQuery = userQuery.ApplyPaging(_request.Paging);
-
-            return await Task.Run(() => userQuery);
+            return await FilterEntitiesAsync(userQuery, _request);
         }
     }
 }

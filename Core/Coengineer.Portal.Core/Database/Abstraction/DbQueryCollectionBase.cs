@@ -18,10 +18,7 @@ namespace Coengineer.Portal.Core
             try
             {
                 var resultQuery = await PerformQueryAsync();
-
-                var chainQueryResult = RequestQueryChain<TEntity>.CreateInstance()
-                    .ProcessRequestQuery(new RequestQueryInfo<IQueryable<TEntity>>(GetType(),resultQuery, TotalCount));
-                return DbResult<IEnumerable<TEntity>>.Success(chainQueryResult.Data.ToList(), chainQueryResult.TotalCount);
+                return DbResult<IEnumerable<TEntity>>.Success(resultQuery, TotalCount);
             }
             catch (DatabaseAccessException exception)
             {
@@ -50,10 +47,13 @@ namespace Coengineer.Portal.Core
                 .AsQueryable()
                 .ApplyFiltering(dbRequest?.QueryCriteria);
 
-            // Set the total count before pagination
-            TotalCount = query.Count();
+            var chainQueryResult = RequestQueryChain<TEntity>.CreateInstance()
+                    .ProcessRequestQuery(new RequestQueryInfo<IQueryable<TEntity>>(GetType(), query, TotalCount));
 
-            query = query.ApplyPaging(dbRequest?.Paging);
+            // Set the total count before pagination
+            TotalCount = chainQueryResult.Data.Count();
+
+            query = chainQueryResult.Data.ApplyPaging(dbRequest?.Paging);
             return await Task.Run(() => query.AsNoTracking());
         }
 
@@ -71,10 +71,13 @@ namespace Coengineer.Portal.Core
             // TODO(apascual): Remove the QueryCriteria because it doesn't need anymore.
             //var query = existingQuery.ApplyFiltering(dbRequest?.QueryCriteria);
 
-            // Set the total count before pagination
-            TotalCount = existingQuery.Count();
+            var chainQueryResult = RequestQueryChain<TEntity>.CreateInstance()
+                    .ProcessRequestQuery(new RequestQueryInfo<IQueryable<TEntity>>(GetType(), existingQuery, TotalCount));
 
-            var query = existingQuery.ApplyPaging(dbRequest?.Paging);
+            // Set the total count before pagination
+            TotalCount = chainQueryResult.Data.Count();
+
+            var query = chainQueryResult.Data.ApplyPaging(dbRequest?.Paging);
             return await Task.Run(() => query.AsNoTracking());
         }
 
