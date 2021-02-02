@@ -19,17 +19,14 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected async override Task<IQueryable<Role>> PerformQueryAsync()
         {
-            return await Task.Run(() =>
-            {
-                var query = _context.Roles
-                    .ConditionalWhere(() => _request.Criteria.Id.HasValue,
-                        role => role.Id.Equals(_request.Criteria.Id))
-                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_request.Criteria.Name),
-                        role => role.Name.Equals(_request.Criteria.Name))
-                    .AsNoTracking();
+            var query = _context.Roles
+                .ConditionalWhere(() => _request.Criteria.Id.HasValue,
+                    role => role.Id.Equals(_request.Criteria.Id))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_request.Criteria.Name),
+                    role => role.Name.Equals(_request.Criteria.Name))
+                .AsNoTracking();
 
-                return query;
-            });
+            return await FilterEntitiesAsync(query, _request);
         }
     }
 }
