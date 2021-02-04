@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -15,17 +16,66 @@ namespace Coengineer.Portal.Administration.Domain
     public class GlobalSettingsService : 
         EntityServiceBase<
             AdministrationDbContext,
-            GlobalSettings,
-            GlobalSettingsDto,
-            GlobalSettingsDto,
-            GlobalSettingsCreateDto,
-            GlobalSettingsUpdateDto,
-            GlobalSettingsCriteria>, IGlobalSettingsService
+            GeneralSetting,
+            GeneralSettingsDto,
+            GeneralSettingsDto,
+            GeneralSettingsCreateDto,
+            GeneralSettingsUpdateDto,
+            GeneralSettingsCriteria>, IGlobalSettingsService
     {
         public GlobalSettingsService(
             AdministrationDbContext context,
             IMapper mapper)
                 : base(context, mapper) { }
+
+        public override async Task<ServiceEntityResponse<GeneralSettingsDto>> GetEntityAsync(Guid id)
+        {
+            var request = new DbRequest<GeneralSettingsCriteria>(new GeneralSettingsCriteria()
+            {
+                Id = id,
+                IncludeOptions = true,
+                SortOptions = true,
+                SortSettings = true,
+            });
+
+            var query = new GetGeneralSettingsQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                };
+                return ResponseEntityError<GeneralSettingsDto>(error);
+            }
+
+            var result = Mapper.Map<GeneralSettingsDto>(response.Result.FirstOrDefault());
+            return ResponseEntity(result);
+        }
+
+        public override async Task<ServiceCollectionResponse<GeneralSettingsDto>> GetEntitiesAsync(
+            DbRequest<GeneralSettingsCriteria> request)
+        {
+            request.Criteria.IncludeOptions = true;
+            request.Criteria.SortOptions = true;
+            request.Criteria.SortSettings = true;
+
+            var query = new GetGeneralSettingsQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                };
+                return ResponseCollectionError<GeneralSettingsDto>(error);
+            }
+
+            var result = Mapper.Map<List<GeneralSettingsDto>>(response.Result);
+            return ResponseCollection(result, result.Count);
+        }
 
         public async Task<ServiceCollectionResponse<HolidayDto>> GetHolidaysAsync()
         {

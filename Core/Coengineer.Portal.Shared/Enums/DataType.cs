@@ -12,5 +12,6 @@ namespace Coengineer.Portal.Shared
         Time = 4,
         Option = 5,
         Guid = 6,
+        MultiSelect = 7
     }
 }

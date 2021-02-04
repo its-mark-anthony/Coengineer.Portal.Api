@@ -9,11 +9,11 @@ using Microsoft.Extensions.Logging;
 namespace Coengineer.Portal.ApiClient
 {
     public class ApiGlobalSettingsService
-        : ApiClientFactoryBase<GlobalSettingsDto,
-            GlobalSettingsDto,
-            GlobalSettingsCreateDto,
-            GlobalSettingsUpdateDto,
-            GlobalSettingsCriteria>, IApiGlobalSettingsService
+        : ApiClientFactoryBase<GeneralSettingsDto,
+            GeneralSettingsDto,
+            GeneralSettingsCreateDto,
+            GeneralSettingsUpdateDto,
+            GeneralSettingsCriteria>, IApiGlobalSettingsService
     {
         private readonly ILogger<ApiGlobalSettingsService> _logger;
 

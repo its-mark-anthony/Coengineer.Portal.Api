@@ -26,4 +26,8 @@
     <Folder Include="DbUp\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Scripts\202102031537-CE20025-275.sql" />
+  </ItemGroup>
+
 </Project>
