@@ -5,11 +5,11 @@ using Coengineer.Portal.Models;
 namespace Coengineer.Portal.ApiClient
 {
     public interface IApiGlobalSettingsService
-        : IApiClientFactoryBase<GlobalSettingsDto,
-            GlobalSettingsDto,
-            GlobalSettingsCreateDto,
-            GlobalSettingsUpdateDto,
-            GlobalSettingsCriteria>
+        : IApiClientFactoryBase<GeneralSettingsDto,
+            GeneralSettingsDto,
+            GeneralSettingsCreateDto,
+            GeneralSettingsUpdateDto,
+            GeneralSettingsCriteria>
     {
         Task<ServiceCollectionResponse<HolidayDto>> GetHolidaysAsync();
     }

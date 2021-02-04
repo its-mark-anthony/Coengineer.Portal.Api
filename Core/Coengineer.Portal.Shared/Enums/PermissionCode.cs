@@ -47,6 +47,8 @@ namespace Coengineer.Portal.Shared
 
         PositionView,
         PositionEdit,
-        PositionManage
+        PositionManage,
+
+        GeneralSettingManage
     }
 }

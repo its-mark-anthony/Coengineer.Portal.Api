@@ -226,7 +226,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
             },
 
-
             new Permission()
             {
                 Id = Guid.NewGuid(),
@@ -276,6 +275,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Description = "Can Manage Positions",
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
             },
+            new Permission()
+            {
+                Id = Guid.NewGuid(),
+                Code = PermissionCode.GeneralSettingManage,
+                Name = PermissionCode.GeneralSettingManage.ToString(),
+                Description = "Can Manage General Settings",
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            }
         };
     }
 }

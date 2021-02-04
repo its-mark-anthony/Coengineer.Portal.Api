@@ -208,7 +208,40 @@
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.GlobalSettingsController.GetPublicHolidays">
+        <member name="M:Coengineer.Portal.Api.Controllers.GeneralSettingsController.GetAllAsync(System.String,System.Int32,System.Int32)">
+            <summary>
+            Gets the list of general settings
+            </summary>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
+            <param name="page">Page to display. Defaults to first page if not provided.</param>
+            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.GeneralSettingsController.GetByIdAsync(System.Guid)">
+            <summary>
+            Gets the general settings details by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.GeneralSettingsController.CreateAsync(Coengineer.Portal.Models.GeneralSettingsCreateDto)">
+            <summary>
+            Creates the general settings
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.GeneralSettingsController.UpdateAsync(System.Guid,Coengineer.Portal.Models.GeneralSettingsUpdateDto)">
+            <summary>
+            Updates the general settings by id
+            </summary>
+            <param name="id">Id of the target entity to be updated.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.GeneralSettingsController.DeleteAsync(System.Guid)">
+            <summary>
+            Deletes the general settings by id
+            </summary>
+            <param name="id">Id of the target entity to be deleted.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.GeneralSettingsController.GetPublicHolidays">
             <summary>
             Gets public holidays base on logged user's timezone
             </summary>
