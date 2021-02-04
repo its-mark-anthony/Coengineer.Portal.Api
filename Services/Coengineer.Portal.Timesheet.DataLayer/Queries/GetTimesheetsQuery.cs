@@ -109,6 +109,15 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         property => property.ApprovedOn));
             }
 
+            if (_criteria.SortTimesheet)
+            {
+                timesheets = timesheets
+                    .IncludeOrderByCollection(
+                        new OrderByCollection<Timesheet>(
+                            SortOrder.Descending,
+                            entity => entity.DateTo));
+            }
+
             if (_criteria.SortDaily)
             {
                 timesheets = timesheets.IncludeOrderByCollection(

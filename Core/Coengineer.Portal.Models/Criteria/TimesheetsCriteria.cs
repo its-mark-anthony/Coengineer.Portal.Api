@@ -37,8 +37,24 @@ namespace Coengineer.Portal.Models
         // Sorts
         public bool SortHistory { get; set; }
 
+        public bool SortTimesheet { get; set; }
+
         public bool SortDaily { get; set; }
 
         public bool SortEntry { get; set; }
+
+        public void IncludeSortChildren(bool include, bool sort)
+        {
+            IncludeDaily = include;
+            IncludeEntry = include;
+            SortDaily = sort;
+            SortEntry = sort;
+        }
+
+        public void IncludeSortHistory(bool include, bool sort)
+        {
+            IncludeHistory = include;
+            SortHistory = sort;
+        }
     }
 }
