@@ -5,6 +5,6 @@ namespace Coengineer.Portal.Models
 {
     public class TimeoffDetailsDto : TimeoffDto
     {
-        public IEnumerable<TimeoffApprovalHistoryDto> TimeoffApprovalHistories { get; set; }
+        public IEnumerable<TimeoffApprovalHistoryDto> ApprovalHistories { get; set; }
     }
 }

@@ -362,16 +362,12 @@ namespace Coengineer.Portal.ApiClient
                         Resource.GetString(CoreResource.RequestUnauthorized));
                 }
 
+                var lastSequence = approvalPathResponse.Data.ApprovalPathItems.Max(pathItem => pathItem.ApprovalOrderNumber);
                 var approverType = ApproverType.Normal;
-                if (!approvalPathResponse.Data.ApprovalPathItems
-                    .Any(pathItem => pathItem.ApprovalOrderNumber == approvalPathItem.ApprovalOrderNumber + 1))
-                {
+                if (lastSequence == timesheet.Data.ApprovalSequenceNumber + 1)
                     approverType = ApproverType.Final;
-                }
-                else if(approvalPathItem.ApprovalOrderNumber > timesheet.Data.ApprovalSequenceNumber)
-                {
+                else if (approvalPathItem.ApprovalOrderNumber > timesheet.Data.ApprovalSequenceNumber)
                     approverType = ApproverType.Bypass;
-                }
 
                 var statusUpdateDetailed = new TimesheetApproveDto()
                 {

@@ -4,7 +4,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffApprovalHistoryDto : EntityBaseDto
+    public class TimeoffApprovalHistoryDto : EntityBaseDto, IHistoryDto
     {
         public Guid? ApproverId { get; set; }
 
