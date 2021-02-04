@@ -1,7 +1,15 @@
-﻿namespace Coengineer.Portal.Models
+﻿using System;
+
+namespace Coengineer.Portal.Models
 {
     public interface IApprovable
     {
-        string ApproverName { get; set; }
+        Guid? ProcessedById { get; set; }
+
+        string ProcessedBy { get; set; }
+
+        Guid? NextApproverId { get; set; }
+
+        string NextApprover { get; set; }
     }
 }

@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Core.UnitTest.Utilities
     public class ApprovalUtilityTest
     {
         [Fact]
-        public void GetNextApproverName_UnregisteredUser_ShouldReturnBlank()
+        public void GetNextApprover_UnregisteredUser_ShouldReturnBlank()
         {
             // Arrange
             var userId = new Guid("12345678-1234-1234-1234-123456789012");
@@ -17,17 +17,18 @@ namespace Coengineer.Portal.Core.UnitTest.Utilities
             var approvalPathSummaries = PrepareApprovalPathSummaries();
 
             // Act
-            var approverName = ApprovalUtility.GetNextApproverName(
+            var approver = ApprovalUtility.GetNextApprover(
                 approvalSequenceNumber,
                 userId,
                 approvalPathSummaries);
 
             // Assert
-            Assert.Equal(string.Empty, approverName);
+            Assert.Equal(Guid.Empty, approver.Id);
+            Assert.Equal(string.Empty, approver.Name);
         }
 
         [Fact]
-        public void GetNextApproverName_ZeroSequencial_ShouldReturnBlank()
+        public void GetNextApprover_ZeroSequencial_ShouldReturnBlank()
         {
             // Arrange
             var userId = new Guid("f5e2c89e-b69a-4e50-b0a1-bd5a38a02733");
@@ -35,17 +36,18 @@ namespace Coengineer.Portal.Core.UnitTest.Utilities
             var approvalPathSummaries = PrepareApprovalPathSummaries();
 
             // Act
-            var approverName = ApprovalUtility.GetNextApproverName(
+            var approver = ApprovalUtility.GetNextApprover(
                 approvalSequenceNumber,
                 userId,
                 approvalPathSummaries);
 
             // Assert
-            Assert.Equal(string.Empty, approverName);
+            Assert.Equal(Guid.Empty, approver.Id);
+            Assert.Equal(string.Empty, approver.Name);
         }
 
         [Fact]
-        public void GetNextApproverName_CorrectData_ShouldReturnApproverName()
+        public void GetNextApprover_CorrectData_ShouldReturnApproverName()
         {
             // Arrange
             var userId = new Guid("f5e2c89e-b69a-4e50-b0a1-bd5a38a02733");
@@ -53,13 +55,13 @@ namespace Coengineer.Portal.Core.UnitTest.Utilities
             var approvalPathSummaries = PrepareApprovalPathSummaries();
 
             // Act
-            var approverName = ApprovalUtility.GetNextApproverName(
+            var approver = ApprovalUtility.GetNextApprover(
                 approvalSequenceNumber,
                 userId,
                 approvalPathSummaries);
 
             // Assert
-            Assert.Equal("Matthew Bradley", approverName);
+            Assert.Equal("Matthew Bradley", approver.Name);
         }
 
         private IEnumerable<ApprovalPathSummaryDto> PrepareApprovalPathSummaries()

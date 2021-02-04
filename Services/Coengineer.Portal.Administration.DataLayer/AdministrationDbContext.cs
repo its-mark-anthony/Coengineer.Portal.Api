@@ -40,6 +40,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ProjectManager> ProjectManagers { get; set; }
         public DbSet<UserProjectManager> UserProjectManagers { get; set; }
 
+        public DbSet<GeneralSetting> GeneralSettings { get; set; }
+        public DbSet<SettingOption> SettingOptions { get; set; }
+
         public AdministrationDbContext(DbContextOptions<DbContextBase> options)
             : base(options)
         {
@@ -310,6 +313,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasMany(projectManager => projectManager.UserProjectManagers)
                 .WithOne()
                 .HasForeignKey(userProjectManager => userProjectManager.ProjectManagerId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // General Settings <-> Setting Options
+            modelBuilder.Entity<GeneralSetting>()
+                .HasMany(setting => setting.SettingOptions)
+                .WithOne()
                 .OnDelete(DeleteBehavior.Cascade);
 
             base.OnModelCreating(modelBuilder);

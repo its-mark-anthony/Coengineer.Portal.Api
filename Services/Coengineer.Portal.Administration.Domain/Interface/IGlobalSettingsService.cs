@@ -8,12 +8,12 @@ namespace Coengineer.Portal.Administration.Domain
     public interface IGlobalSettingsService
         : IEntityServiceBase<
             AdministrationDbContext,
-            GlobalSettings,
-            GlobalSettingsDto,
-            GlobalSettingsDto,
-            GlobalSettingsCreateDto,
-            GlobalSettingsUpdateDto,
-            GlobalSettingsCriteria>
+            GeneralSetting,
+            GeneralSettingsDto,
+            GeneralSettingsDto,
+            GeneralSettingsCreateDto,
+            GeneralSettingsUpdateDto,
+            GeneralSettingsCriteria>
     {
         Task<ServiceCollectionResponse<HolidayDto>> GetHolidaysAsync();
     }

@@ -60,8 +60,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             if (_request.Criteria.SortTimeoff)
             {
                 timeoffs = timeoffs
-                    .OrderBy(timeoff => timeoff.DateFrom)
-                    .ApplyPaging(_request.Paging);
+                    .IncludeOrderByCollection(
+                        new OrderByCollection<Timeoff>(
+                            SortOrder.Descending,
+                            entity => entity.DateFrom));
             }
 
             if (_request.Criteria.SortHistory)

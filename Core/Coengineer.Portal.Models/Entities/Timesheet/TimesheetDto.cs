@@ -18,6 +18,12 @@ namespace Coengineer.Portal.Models
 
         public decimal TotalHours { get; set; }
     
-        public string ApproverName { get; set; }
+        public Guid? NextApproverId { get; set; }
+
+        public string NextApprover { get; set; }
+
+        public Guid? ProcessedById { get; set; }
+
+        public string ProcessedBy { get; set; }
     }
 }

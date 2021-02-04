@@ -46,18 +46,10 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         public override async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetEntityAsync(Guid id)
         {
-            var request = new DbRequest<TimesheetsCriteria>() {
-                Criteria = new TimesheetsCriteria()
-                {
-                    Id = id,
-                    IncludeDaily = true,
-                    IncludeEntry = true,
-                    IncludeHistory = true,
-                    SortDaily = true,
-                    SortEntry = true,
-                    SortHistory = true
-                }
-            };
+            var request = new DbRequest<TimesheetsCriteria>() { Criteria = new TimesheetsCriteria() { Id = id } };
+            request.Criteria.IncludeSortChildren(true, true);
+            request.Criteria.IncludeSortHistory(true, true);
+
             var query = new GetTimesheetsQuery(DbContext, request);
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
@@ -76,8 +68,8 @@ namespace Coengineer.Portal.Timesheet.Domain
         public override async Task<ServiceCollectionResponse<TimesheetDto>> GetEntitiesAsync(
             DbRequest<TimesheetsCriteria> request)
         {
-            request.Criteria.IncludeDaily = true;
-            request.Criteria.IncludeEntry = true;
+            request.Criteria.SortTimesheet = true;
+            request.Criteria.IncludeSortChildren(true, false);
 
             var queryRequest = new GetTimesheetsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -99,14 +91,11 @@ namespace Coengineer.Portal.Timesheet.Domain
         {
             var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() {
                 WeekStartEntry = NodatimeUtility.ConvertDateStringToInstant(dateString),
-                UserId = UserContext.GetInstance().UserId,
-                IncludeDaily = true,
-                IncludeEntry = true,
-                IncludeHistory = true,
-                SortDaily = true,
-                SortEntry = true,
-                SortHistory = true
+                UserId = UserContext.GetInstance().UserId
             });
+            request.Criteria.IncludeSortChildren(true, true);
+            request.Criteria.IncludeSortHistory(true, true);
+
             var query = new GetTimesheetsQuery(DbContext, request);
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
@@ -138,14 +127,11 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 var request = new DbRequest<TimesheetsCriteria>()
                 {
-                    Criteria = new TimesheetsCriteria()
-                    {
-                        Id = payload.Id.Value,
-                        IncludeDaily = true,
-                        IncludeEntry = true,
-                        IncludeHistory = true
-                    }
+                    Criteria = new TimesheetsCriteria() { Id = payload.Id.Value }
                 };
+                request.Criteria.IncludeSortChildren(true, false);
+                request.Criteria.IncludeSortHistory(true, false);
+
                 var query = new GetTimesheetsQuery(DbContext, request);
                 var result = await query.ExecuteQueryAsync();
                 if (result.Failed)
@@ -393,9 +379,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Resource.GetString(TimesheetResource.ApproveError, timesheet.Status));
             }
 
-            timesheet.ApprovalSequenceNumber = approvePayload.ApproverSequenceNumber + 1;
-            timesheet.Status = (new[] { ApproverType.Final, ApproverType.Bypass })
-                .Contains(approvePayload.ApproverType)
+            timesheet.ApprovalSequenceNumber += 1;
+            timesheet.Status = approvePayload.ApproverType == ApproverType.Final
                     ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
 
             var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
@@ -411,8 +396,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             var response = await CreateApprovalHistory(id,
                 approvePayload.ApproverId,
-                (approvePayload.ApproverType == ApproverType.Bypass)
-                    ? ApprovalStatus.ApprovedBypass : ApprovalStatus.Approved,
+                ApprovalStatus.Approved,
                 approvePayload.StatusUpdate.Comment);
             if (!response.IsSuccessful)
             {
@@ -507,20 +491,22 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseCollectionError<TimesheetApprovalQueueDto>(error);
             }
 
-            var timesheets = Mapper.Map<List<TimesheetApprovalQueueDto>>(response.Result);
-            if (!timesheets.IsNullOrEmpty())
-                await UpdateTimesheetApprovalInfoAsync(timesheets, payload);
+            var timesheets = response.Result;
+            if (timesheets.IsNullOrEmpty())
+                return ResponseEmptyCollection<TimesheetApprovalQueueDto>();
 
-            return ResponseCollection(timesheets, response.TotalCount);
+            var queues = await UpdateTimesheetApprovalInfoAsync<TimesheetApprovalQueueDto, TimesheetApprovalHistoryDto>(timesheets, payload);
+            return ResponseCollection(queues.ToList(), response.TotalCount);
         }
 
-        private async Task UpdateTimesheetApprovalInfoAsync<TEntity>(
-            List<TEntity> timesheets,
+        private async Task<IEnumerable<TEntity>> UpdateTimesheetApprovalInfoAsync<TEntity, HistoryDto>(
+            IEnumerable<DataLayer.Timesheet> timesheets,
             ApprovalPathSummaryListDto approvalPathSummaries,
             bool isAllInfo = false)
-                where TEntity : TimesheetDto, IApprovalDto
+                where TEntity : TimesheetDto, IApprovalDto, new()
+                where HistoryDto : TimesheetApprovalHistoryDto, IHistoryDto
         {
-            var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets,
+            var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.ToList(),
                 nameof(TimesheetDetailsDto.DateFrom),
                 nameof(TimesheetDetailsDto.DateTo));
 
@@ -533,9 +519,12 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             var timeoffRequest = new DbRequest<TimeoffsCriteria>(timeoffCriteria);
             var timeoffs = await _timeoffService.GetEntitiesAsync(timeoffRequest);
+            var entityList = new List<TEntity>();
 
             foreach (var timesheet in timesheets)
             {
+                var timesheetEntity = Mapper.Map<TEntity>(timesheet);
+
                 var userTimeoffs = timeoffs.Data
                     .Where(timeoff => (timeoff.UserId == timesheet.UserId
                         && ((timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
@@ -562,20 +551,40 @@ namespace Coengineer.Portal.Timesheet.Domain
                     }
                 }
 
-                timesheet.TimeoffDuration = duration;
+                timesheetEntity.TimeoffDuration = duration;
                 if (isAllInfo)
                 {
-                    timesheet.PendingApprover = approvalPathSummaries.ApprovalPathSummaries
+                    timesheetEntity.PendingApprover = approvalPathSummaries.ApprovalPathSummaries
                         .FirstOrDefault(pathSummary =>
                             pathSummary.UserIds
                                 .Contains(timesheet.UserId)).ApprovalOrderNumber == timesheet.ApprovalSequenceNumber ?
                                     PendingApproverType.Mine : PendingApproverType.Unknown;
-                    timesheet.ApproverName = ApprovalUtility.GetNextApproverName(
+                    var nextApprover = ApprovalUtility.GetNextApprover(
                         timesheet.ApprovalSequenceNumber,
                         timesheet.UserId,
                         approvalPathSummaries.ApprovalPathSummaries);
+                    if (nextApprover != null)
+                    {
+                        timesheetEntity.NextApproverId = nextApprover.Id;
+                        timesheetEntity.NextApprover = nextApprover.Name;
+                    }
+
+                    var historyDtos = Mapper.Map<IEnumerable<HistoryDto>>(timesheet.TimesheetApprovalHistories);
+                    var lastProcessor = ApprovalUtility.GetLastProcessor(
+                        historyDtos,
+                        timesheet.UserId,
+                        approvalPathSummaries.ApprovalPathSummaries);
+                    if (lastProcessor != null)
+                    {
+                        timesheetEntity.ProcessedById = lastProcessor.Id;
+                        timesheetEntity.ProcessedBy = lastProcessor.Name;
+                    }
                 }
+
+                entityList.Add(timesheetEntity);
             }
+
+            return entityList;
         }
 
         public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueAsync(
@@ -583,12 +592,10 @@ namespace Coengineer.Portal.Timesheet.Domain
             ApprovalPathSummaryListDto payload)
         {
             request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
-            request.Criteria.IncludeDaily = true;
-            request.Criteria.IncludeEntry = true;
-            request.Criteria.IncludeHistory = true;
-            request.Criteria.SortDaily = true;
-            request.Criteria.SortEntry = true;
-            request.Criteria.SortHistory = true;
+            request.Criteria.SortTimesheet = true;
+            request.Criteria.IncludeSortChildren(true, true);
+            request.Criteria.IncludeSortHistory(true, true);
+
             if (payload.Status.HasValue)
                 request.Criteria.Statuses = new List<ApprovalStatus>() { payload.Status.Value };
 
@@ -603,11 +610,12 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseCollectionError<TimesheetApprovalQueueDto>(error);
             }
 
-            var timesheets = Mapper.Map<List<TimesheetApprovalQueueDto>>(response.Result);
-            if (!timesheets.IsNullOrEmpty())
-                await UpdateTimesheetApprovalInfoAsync(timesheets, payload, true);
+            var timesheets = response.Result;
+            if (timesheets.IsNullOrEmpty())
+                return ResponseEmptyCollection<TimesheetApprovalQueueDto>();
 
-            return ResponseCollection(timesheets, response.TotalCount);
+            var queues = await UpdateTimesheetApprovalInfoAsync<TimesheetApprovalQueueDto, TimesheetApprovalHistoryDto>(timesheets, payload, true);
+            return ResponseCollection(queues.ToList(), response.TotalCount);
         }
 
         public async Task<ServiceCollectionResponse<TimesheetOverdueDto>> GetTimesheetOverdueAsync(
@@ -615,13 +623,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             ApprovalPathSummaryListDto payload)
         {
             request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
-
-            request.Criteria.IncludeDaily = true;
-            request.Criteria.IncludeEntry = true;
-            request.Criteria.IncludeHistory = true;
-            request.Criteria.SortDaily = true;
-            request.Criteria.SortEntry = true;
-            request.Criteria.SortHistory = true;
             request.Criteria.Statuses = new List<ApprovalStatus>() {
                 ApprovalStatus.None,
                 ApprovalStatus.NotSubmitted,
@@ -629,6 +630,9 @@ namespace Coengineer.Portal.Timesheet.Domain
                 ApprovalStatus.Cancelled,
                 ApprovalStatus.Rejected
             };
+            request.Criteria.SortTimesheet = true;
+            request.Criteria.IncludeSortChildren(true, true);
+            request.Criteria.IncludeSortHistory(true, true);
 
             var query = new GetTimesheetsQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
@@ -642,22 +646,21 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseCollectionError<TimesheetOverdueDto>(error);
             }
 
-            var timesheets = Mapper.Map<List<TimesheetOverdueDto>>(response.Result);
-            if (!timesheets.IsNullOrEmpty())
-                await UpdateTimesheetApprovalInfoAsync(timesheets, payload, true);
+            var timesheets = response.Result;
+            if (timesheets.IsNullOrEmpty())
+                return ResponseEmptyCollection<TimesheetOverdueDto>();
 
-            return ResponseCollection(timesheets, response.TotalCount);
+            var overdues = await UpdateTimesheetApprovalInfoAsync<TimesheetOverdueDto, TimesheetApprovalHistoryDto>(timesheets, payload, true);
+            return ResponseCollection(overdues.ToList(), response.TotalCount);
         }
 
         public async Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(
             Guid approverId,
             ApprovalPathSummaryListDto pathSummaryList)
         {
-            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria()
-            {
-                ApproverId = approverId,
-                IncludeHistory = true
-            });
+            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() { ApproverId = approverId });
+            request.Criteria.IncludeSortHistory(true, false);
+
             var query = new GetTimesheetsQuery(DbContext, request);
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
@@ -674,8 +677,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             statistics.Approvals = result.Result
                 .Count(timesheet => timesheet.TimesheetApprovalHistories
-                    .Any(history => history.Status == ApprovalStatus.Approved
-                        || history.Status == ApprovalStatus.ApprovedBypass));
+                    .Any(history => history.Status == ApprovalStatus.Approved));
 
             statistics.Rejections = result.Result
                 .Count(timesheet => timesheet.TimesheetApprovalHistories
@@ -689,7 +691,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             var allPending = await GetApprovalQueueAsync(request, pathSummaryList);
             statistics.PendingOthers = allPending.Data
                 .Count(allPendingTimesheet =>
-                !myPending.Data.Any(myPendingTimesheet => myPendingTimesheet.Id == allPendingTimesheet.Id));
+                    !myPending.Data.Any(myPendingTimesheet => myPendingTimesheet.Id == allPendingTimesheet.Id));
 
             return ResponseEntity(statistics);
         }
@@ -697,12 +699,9 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(
             DbRequest<TimesheetsCriteria> criteria)
         {
-            criteria.Criteria.IncludeDaily = true;
-            criteria.Criteria.IncludeEntry = true;
-            criteria.Criteria.IncludeHistory = true;
-            criteria.Criteria.SortDaily = true;
-            criteria.Criteria.SortEntry = true;
-            criteria.Criteria.SortHistory = true;
+            criteria.Criteria.SortTimesheet = true;
+            criteria.Criteria.IncludeSortChildren(true, true);
+            criteria.Criteria.IncludeSortHistory(true, true);
 
             var queryRequest = new GetTimesheetsQuery(DbContext, criteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();

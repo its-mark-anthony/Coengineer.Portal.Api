@@ -139,9 +139,12 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<ProjectManager, ProjectManagerCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<ProjectManager, ProjectManagerUpdateDto>(MemberList.Destination).ReverseMap();
 
-            CreateMap<GlobalSettings, GlobalSettingsDto>(MemberList.Destination).ReverseMap();
-            CreateMap<GlobalSettings, GlobalSettingsCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<GlobalSettings, GlobalSettingsUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<GeneralSetting, GeneralSettingsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<GeneralSetting, GeneralSettingsCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<GeneralSetting, GeneralSettingsUpdateDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<SettingOption, SettingOptionDto>(MemberList.Destination).ReverseMap();
+            CreateMap<SettingOption, SettingOptionSaveDto>(MemberList.Destination).ReverseMap();
         }
     }
 }
