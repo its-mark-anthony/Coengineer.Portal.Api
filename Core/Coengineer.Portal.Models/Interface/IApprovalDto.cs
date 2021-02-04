@@ -9,7 +9,5 @@ namespace Coengineer.Portal.Models
         decimal TimeoffDuration { get; set; }
 
         PendingApproverType PendingApprover { get; set; }
-
-        decimal TotalWorkHours { get; }
     }
 }

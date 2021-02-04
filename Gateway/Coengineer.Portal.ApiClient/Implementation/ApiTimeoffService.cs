@@ -102,37 +102,25 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timeoff);
-                if (!moduleResponse.IsSuccessful)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
-
-                var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(moduleResponse.Data.Id);
-                if (!approvalPathSummaryResponse.IsSuccessful)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
-                if (approvalPathSummaryResponse.Data.IsNullOrEmpty())
+                var approvalPathSumaries = await GetApprovalPathSummariesAsync();
+                if (approvalPathSumaries.ApprovalPathSummaries.IsNullOrEmpty())
                     return new ServiceCollectionResponse<TimeoffApprovalQueueDto>();
 
                 var timeoffResponse = await ApiHttpClient(ApiRequester.Admin)
                     .PostAsync(request.ToParameterQueryString("/timeoffs/approval-queue-summary"),
-                        SerializeRequestPayload(new ApprovalPathSummaryListDto() {
-                            ApprovalPathSummaries = approvalPathSummaryResponse.Data
-                        }));
+                        SerializeRequestPayload(approvalPathSumaries));
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timeoffs"));
 
                 var timeoffs = await MapApiCollectionResponseAsync<TimeoffApprovalQueueDto>(timeoffResponse.Content);
                 if (timeoffs.Data.IsNullOrEmpty()) return timeoffs;
 
-                var usersBuilder = new ExpressionQueryBuilder()
-                    .AddOperator(ExpressionConstants.OrOperator);
-                foreach (var timeoff in timeoffs.Data)
+                var userCriteria = new UsersCriteria()
                 {
-                    usersBuilder.SetProperty(nameof(UserDto.Id), timeoff.UserId);
-                }
-
+                    Ids = timeoffs.Data.Select(timeoff => timeoff.UserId).Distinct()
+                };
                 var users = await _apiUserService.GetEntitiesAsync(
-                    new DbRequest<UsersCriteria>(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
-                    ApiRequester.Admin);
+                    new DbRequest<UsersCriteria>(userCriteria), ApiRequester.Admin);
 
                 foreach (var timeoff in timeoffs.Data)
                 {
@@ -159,51 +147,31 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timeoff);
-                if (!moduleResponse.IsSuccessful)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
-
-                var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(moduleResponse.Data.Id);
-                if (!approvalPathSummaryResponse.IsSuccessful)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
-                if (approvalPathSummaryResponse.Data.IsNullOrEmpty())
+                var approvalPathSumaries = await GetApprovalPathSummariesAsync();
+                if (approvalPathSumaries.ApprovalPathSummaries.IsNullOrEmpty())
                     return new ServiceCollectionResponse<TimeoffApprovalQueueDto>();
 
                 var timeoffResponse = await ApiHttpClient(ApiRequester.Admin)
                     .PostAsync(request.ToParameterQueryString("/timeoffs/approval-queue"),
-                        SerializeRequestPayload(new ApprovalPathSummaryListDto() {
-                            ApprovalPathSummaries = approvalPathSummaryResponse.Data
-                        }));
+                        SerializeRequestPayload(approvalPathSumaries));
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timeoffs"));
 
                 var timeoffs = await MapApiCollectionResponseAsync<TimeoffApprovalQueueDto>(timeoffResponse.Content);
                 if (timeoffs.Data.IsNullOrEmpty()) return timeoffs;
 
-                var usersBuilder = new ExpressionQueryBuilder()
-                    .AddOperator(ExpressionConstants.OrOperator);
-                foreach (var timeoff in timeoffs.Data)
+                var userCriteria = new UsersCriteria()
                 {
-                    usersBuilder.SetProperty(nameof(UserDto.Id), timeoff.UserId);
-                }
-
+                    Ids = timeoffs.Data.Select(timeoff => timeoff.UserId).Distinct()
+                };
                 var users = await _apiUserService.GetEntitiesAsync(
-                    new DbRequest<UsersCriteria>(usersBuilder.BuildExpressionQuery(), pageSize: int.MaxValue),
-                    ApiRequester.Admin);
+                    new DbRequest<UsersCriteria>(userCriteria), ApiRequester.Admin);
 
                 foreach (var timeoff in timeoffs.Data)
                 {
                     var user = users.Data.FirstOrDefault(userData => userData.Id == timeoff.UserId);
-                    if (user != null) timeoff.UserFullName = user.FullName;
-
-                    timeoff.PendingApprover = approvalPathSummaryResponse.Data
-                        .FirstOrDefault(pathSummary => pathSummary.UserIds.Contains(timeoff.UserId)).ApprovalOrderNumber == timeoff.ApprovalSequenceNumber ?
-                            PendingApproverType.Mine : PendingApproverType.Unknown;
-
-                    timeoff.ApproverName = ApprovalUtility.GetNextApproverName(
-                        timeoff.ApprovalSequenceNumber,
-                        timeoff.UserId,
-                        approvalPathSummaryResponse.Data);
+                    if (user != null)
+                        timeoff.UserFullName = user.FullName;
                 }
 
                 return timeoffs;
@@ -245,18 +213,17 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathItem = approvalPathResponse.Data.ApprovalPathItems
                     .FirstOrDefault(pathItem => pathItem.Approver.UserId == currentUserId);
                 if (approvalPathItem == null)
-                    return MapApiUnprocessableEntityResponse<TimeoffDetailsDto>(Resource.GetString(CoreResource.RequestUnauthorized));
+                {
+                    return MapApiUnprocessableEntityResponse<TimeoffDetailsDto>(
+                        Resource.GetString(CoreResource.RequestUnauthorized));
+                }
 
+                var lastSequence = approvalPathResponse.Data.ApprovalPathItems.Max(pathItem => pathItem.ApprovalOrderNumber);
                 var approverType = ApproverType.Normal;
-                if (!approvalPathResponse.Data.ApprovalPathItems
-                    .Any(pathItem => pathItem.ApprovalOrderNumber == approvalPathItem.ApprovalOrderNumber + 1))
-                {
+                if (lastSequence == timeoff.Data.ApprovalSequenceNumber + 1)
                     approverType = ApproverType.Final;
-                }
                 else if (approvalPathItem.ApprovalOrderNumber > timeoff.Data.ApprovalSequenceNumber)
-                {
                     approverType = ApproverType.Bypass;
-                }
 
                 var statusUpdateDetailed = new TimeoffApproveDto()
                 {
@@ -390,6 +357,33 @@ namespace Coengineer.Portal.ApiClient
                 _logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<TimeoffReportResponseDto>(exception.Message);
             }
+        }
+
+        private async Task<ApprovalPathSummaryListDto> GetApprovalPathSummariesAsync()
+        {
+            var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timeoff);
+            if (!moduleResponse.IsSuccessful)
+            {
+                throw new Exception(Resource.GetString(
+                    CoreResource.RetrieveByIdError,
+                    "modules",
+                    ModuleCode.Timeoff));
+            }
+
+            var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(
+                moduleResponse.Data.Id);
+            if (!approvalPathSummaryResponse.IsSuccessful)
+            {
+                throw new Exception(Resource.GetString(
+                    CoreResource.RetrieveByIdError,
+                    "info/module",
+                    moduleResponse.Data.Id));
+            }
+
+            return new ApprovalPathSummaryListDto()
+            {
+                ApprovalPathSummaries = approvalPathSummaryResponse.Data
+            };
         }
     }
 }
