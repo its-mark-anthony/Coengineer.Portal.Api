@@ -46,18 +46,10 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         public override async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetEntityAsync(Guid id)
         {
-            var request = new DbRequest<TimesheetsCriteria>() {
-                Criteria = new TimesheetsCriteria()
-                {
-                    Id = id,
-                    IncludeDaily = true,
-                    IncludeEntry = true,
-                    IncludeHistory = true,
-                    SortDaily = true,
-                    SortEntry = true,
-                    SortHistory = true
-                }
-            };
+            var request = new DbRequest<TimesheetsCriteria>() { Criteria = new TimesheetsCriteria() { Id = id } };
+            request.Criteria.IncludeSortChildren(true, true);
+            request.Criteria.IncludeSortHistory(true, true);
+
             var query = new GetTimesheetsQuery(DbContext, request);
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
@@ -76,8 +68,8 @@ namespace Coengineer.Portal.Timesheet.Domain
         public override async Task<ServiceCollectionResponse<TimesheetDto>> GetEntitiesAsync(
             DbRequest<TimesheetsCriteria> request)
         {
-            request.Criteria.IncludeDaily = true;
-            request.Criteria.IncludeEntry = true;
+            request.Criteria.SortTimesheet = true;
+            request.Criteria.IncludeSortChildren(true, false);
 
             var queryRequest = new GetTimesheetsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -99,14 +91,11 @@ namespace Coengineer.Portal.Timesheet.Domain
         {
             var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() {
                 WeekStartEntry = NodatimeUtility.ConvertDateStringToInstant(dateString),
-                UserId = UserContext.GetInstance().UserId,
-                IncludeDaily = true,
-                IncludeEntry = true,
-                IncludeHistory = true,
-                SortDaily = true,
-                SortEntry = true,
-                SortHistory = true
+                UserId = UserContext.GetInstance().UserId
             });
+            request.Criteria.IncludeSortChildren(true, true);
+            request.Criteria.IncludeSortHistory(true, true);
+
             var query = new GetTimesheetsQuery(DbContext, request);
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
@@ -138,14 +127,11 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 var request = new DbRequest<TimesheetsCriteria>()
                 {
-                    Criteria = new TimesheetsCriteria()
-                    {
-                        Id = payload.Id.Value,
-                        IncludeDaily = true,
-                        IncludeEntry = true,
-                        IncludeHistory = true
-                    }
+                    Criteria = new TimesheetsCriteria() { Id = payload.Id.Value }
                 };
+                request.Criteria.IncludeSortChildren(true, false);
+                request.Criteria.IncludeSortHistory(true, false);
+
                 var query = new GetTimesheetsQuery(DbContext, request);
                 var result = await query.ExecuteQueryAsync();
                 if (result.Failed)
@@ -606,12 +592,10 @@ namespace Coengineer.Portal.Timesheet.Domain
             ApprovalPathSummaryListDto payload)
         {
             request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
-            request.Criteria.IncludeDaily = true;
-            request.Criteria.IncludeEntry = true;
-            request.Criteria.IncludeHistory = true;
-            request.Criteria.SortDaily = true;
-            request.Criteria.SortEntry = true;
-            request.Criteria.SortHistory = true;
+            request.Criteria.SortTimesheet = true;
+            request.Criteria.IncludeSortChildren(true, true);
+            request.Criteria.IncludeSortHistory(true, true);
+
             if (payload.Status.HasValue)
                 request.Criteria.Statuses = new List<ApprovalStatus>() { payload.Status.Value };
 
@@ -639,13 +623,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             ApprovalPathSummaryListDto payload)
         {
             request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
-
-            request.Criteria.IncludeDaily = true;
-            request.Criteria.IncludeEntry = true;
-            request.Criteria.IncludeHistory = true;
-            request.Criteria.SortDaily = true;
-            request.Criteria.SortEntry = true;
-            request.Criteria.SortHistory = true;
             request.Criteria.Statuses = new List<ApprovalStatus>() {
                 ApprovalStatus.None,
                 ApprovalStatus.NotSubmitted,
@@ -653,6 +630,9 @@ namespace Coengineer.Portal.Timesheet.Domain
                 ApprovalStatus.Cancelled,
                 ApprovalStatus.Rejected
             };
+            request.Criteria.SortTimesheet = true;
+            request.Criteria.IncludeSortChildren(true, true);
+            request.Criteria.IncludeSortHistory(true, true);
 
             var query = new GetTimesheetsQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
@@ -678,11 +658,9 @@ namespace Coengineer.Portal.Timesheet.Domain
             Guid approverId,
             ApprovalPathSummaryListDto pathSummaryList)
         {
-            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria()
-            {
-                ApproverId = approverId,
-                IncludeHistory = true
-            });
+            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() { ApproverId = approverId });
+            request.Criteria.IncludeSortHistory(true, false);
+
             var query = new GetTimesheetsQuery(DbContext, request);
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
@@ -713,7 +691,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             var allPending = await GetApprovalQueueAsync(request, pathSummaryList);
             statistics.PendingOthers = allPending.Data
                 .Count(allPendingTimesheet =>
-                !myPending.Data.Any(myPendingTimesheet => myPendingTimesheet.Id == allPendingTimesheet.Id));
+                    !myPending.Data.Any(myPendingTimesheet => myPendingTimesheet.Id == allPendingTimesheet.Id));
 
             return ResponseEntity(statistics);
         }
@@ -721,12 +699,9 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(
             DbRequest<TimesheetsCriteria> criteria)
         {
-            criteria.Criteria.IncludeDaily = true;
-            criteria.Criteria.IncludeEntry = true;
-            criteria.Criteria.IncludeHistory = true;
-            criteria.Criteria.SortDaily = true;
-            criteria.Criteria.SortEntry = true;
-            criteria.Criteria.SortHistory = true;
+            criteria.Criteria.SortTimesheet = true;
+            criteria.Criteria.IncludeSortChildren(true, true);
+            criteria.Criteria.IncludeSortHistory(true, true);
 
             var queryRequest = new GetTimesheetsQuery(DbContext, criteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();
