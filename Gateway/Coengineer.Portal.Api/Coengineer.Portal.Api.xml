@@ -208,6 +208,11 @@
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.GeneralSettingsController">
+            <summary>
+            General Settings controller class
+            </summary>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.GeneralSettingsController.GetAllAsync(System.String,System.Int32,System.Int32)">
             <summary>
             Gets the list of general settings

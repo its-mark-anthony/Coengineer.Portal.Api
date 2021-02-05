@@ -11,6 +11,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Api.Controllers
 {
+    /// <summary>
+    /// General Settings controller class
+    /// </summary>
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteGlobalSettings)]
@@ -47,7 +50,6 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiGlobalSettingsService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
             return ApiResponse(response);
         }
-
 
         /// <summary>
         /// Gets the general settings details by id
