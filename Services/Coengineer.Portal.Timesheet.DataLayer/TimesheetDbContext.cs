@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Timesheet>()
-                .HasMany(timesheet => timesheet.TimesheetApprovalHistories)
+                .HasMany(timesheet => timesheet.ApprovalHistories)
                 .WithOne()
                 .HasForeignKey(history => history.TimesheetId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -44,7 +44,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Timeoff>()
-                .HasMany(timeoff => timeoff.TimeoffApprovalHistories)
+                .HasMany(timeoff => timeoff.ApprovalHistories)
                 .WithOne()
                 .HasForeignKey(history => history.TimeoffId)
                 .OnDelete(DeleteBehavior.Cascade);

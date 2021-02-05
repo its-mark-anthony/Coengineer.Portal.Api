@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         {
             var timeoffs = _context.Timeoffs
                 .ConditionalInclude(() => _request.Criteria.IncludeHistory,
-                    timeoff => timeoff.TimeoffApprovalHistories)
+                    timeoff => timeoff.ApprovalHistories)
 
                 .ConditionalWhere(() => _request.Criteria.Id.HasValue,
                     timeoff => timeoff.Id.Equals(_request.Criteria.Id.Value))
@@ -54,7 +54,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         || (timeoff.DateTo >= _request.Criteria.MinimumDate.Value
                             && timeoff.DateTo <= _request.Criteria.MaximumDate.Value)))
                 .ConditionalWhere(() => _request.Criteria.ApproverId.HasValue && _request.Criteria.IncludeHistory,
-                    timeoff => timeoff.TimeoffApprovalHistories
+                    timeoff => timeoff.ApprovalHistories
                         .Any(history => history.ApproverId.Equals(_request.Criteria.ApproverId.Value)));
 
             if (_request.Criteria.SortTimeoff)
@@ -72,7 +72,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     .IncludeOrderByCollection(
                         new OrderByCollection<Timeoff, TimeoffApprovalHistory>(
                             SortOrder.Ascending,
-                            entity => entity.TimeoffApprovalHistories,
+                            entity => entity.ApprovalHistories,
                             property => property.ApprovedOn));
             }
 

@@ -470,11 +470,11 @@ namespace Coengineer.Portal.Timesheet.Domain
             var statistics = new TimeoffStatisticsDto();
 
             statistics.Approvals = result.Result
-                .Count(timeoff => timeoff.TimeoffApprovalHistories
+                .Count(timeoff => timeoff.ApprovalHistories
                     .Any(history => history.Status == ApprovalStatus.Approved));
 
             statistics.Rejections = result.Result
-                .Count(timesheet => timesheet.TimeoffApprovalHistories
+                .Count(timesheet => timesheet.ApprovalHistories
                     .Any(history => history.Status == ApprovalStatus.Rejected));
 
             request.Criteria = new TimeoffsCriteria();
@@ -573,7 +573,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     timeoffEntity.NextApprover = nextApprover.Name;
                 }
 
-                var historyDtos = Mapper.Map<IEnumerable<HistoryDto>>(timeoff.TimeoffApprovalHistories);
+                var historyDtos = Mapper.Map<IEnumerable<HistoryDto>>(timeoff.ApprovalHistories);
                 var processedBy = ApprovalUtility.GetLastProcessor(
                     historyDtos,
                     timeoff.UserId,
