@@ -48,7 +48,7 @@ namespace Coengineer.Portal.ApiClient
 
             _reportGenerator = new ReportGenerator();
             _reportGenerator.AddRange(
-                new [] {
+                new[] {
                     new KeyValuePair<ModuleCode, ReportContextBase>(
                         ModuleCode.Timesheet,
                         new TimesheetReportContext(
@@ -60,7 +60,7 @@ namespace Coengineer.Portal.ApiClient
                         ModuleCode.Timeoff,
                         new TimeoffReportContext(
                             mapper,
-                            _apiUsersService, 
+                            _apiUsersService,
                             _apiTimeoffService))
                 });
         }
@@ -154,6 +154,26 @@ namespace Coengineer.Portal.ApiClient
             {
                 _logger.LogError(ex.Message);
                 return MapApiErrorEntityResponse<ExportReportResponseDto>(ex.Message);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<ModuleTemplateDto>> GetModuleTemplatesAsync(
+            DbRequest<ModuleTemplatesCriteria> request)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ ApiRoute }/module-templates";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .GetAsync(request.ToParameterQueryString(apiEndPoint));
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiCollectionResponseAsync<ModuleTemplateDto>(apiResponse.Content) :
+                    MapApiErrorCollectionResponse<ModuleTemplateDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return MapApiErrorCollectionResponse<ModuleTemplateDto>(ex.Message);
             }
         }
     }

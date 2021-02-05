@@ -154,5 +154,25 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiReportService.ExportAsync(id, payload);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Gets the list of all module report templates
+        /// </summary>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        [HttpGet]
+        [Route("module-templates")]
+        [AuthorizePermission(PermissionCode.ReportView)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<ModuleTemplateDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetTemplatesAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest<ModuleTemplatesCriteria>(query, page, pageSize);
+            var response = await _apiReportService.GetModuleTemplatesAsync(dbRequest);
+            return ApiResponse(response);
+        }
     }
 }
