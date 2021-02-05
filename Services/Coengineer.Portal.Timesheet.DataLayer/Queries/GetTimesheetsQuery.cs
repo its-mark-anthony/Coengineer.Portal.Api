@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .AsNoTracking()
 
                 .ConditionalInclude(() => _criteria.IncludeHistory,
-                    timesheet => timesheet.TimesheetApprovalHistories)
+                    timesheet => timesheet.ApprovalHistories)
                 .ConditionalInclude(() => _criteria.IncludeDaily,
                     timesheet => timesheet.TimesheetDailies)
                 .ConditionalInclude(() => _criteria.IncludeEntry,
@@ -61,7 +61,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         )
                     ))
                 .ConditionalWhere(() => _criteria.ApproverId.HasValue && _criteria.IncludeHistory,
-                    timesheets => timesheets.TimesheetApprovalHistories
+                    timesheets => timesheets.ApprovalHistories
                         .Any(history => history.ApproverId.Equals(_criteria.ApproverId.Value)));
 
             if (_criteria.IncludeDaily)
@@ -105,7 +105,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 timesheets = timesheets.IncludeOrderByCollection(
                     new OrderByCollection<Timesheet, TimesheetApprovalHistory>(
                         SortOrder.Ascending,
-                        entity => entity.TimesheetApprovalHistories,
+                        entity => entity.ApprovalHistories,
                         property => property.ApprovedOn));
             }
 
