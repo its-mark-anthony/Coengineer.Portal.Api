@@ -295,5 +295,23 @@ namespace Coengineer.Portal.Administration
 
             return null;
         }
+
+        public async Task<ServiceCollectionResponse<ModuleTemplateDto>> GetModuleTemplatesAsync(
+            DbRequest<ModuleTemplatesCriteria> request)
+        {
+            var query = new GetModuleTemplatesQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                };
+                return ResponseCollectionError<ModuleTemplateDto>(error);
+            }
+
+            return ResponseCollection(Mapper.Map<List<ModuleTemplateDto>>(response.Result), response.TotalCount);
+        }
     }
 }
