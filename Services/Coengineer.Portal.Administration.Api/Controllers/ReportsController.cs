@@ -59,5 +59,17 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var entity = await _reportsService.DeleteEntityAsync(id);
             return Ok(entity);
         }
+
+        [HttpGet]
+        [Route("module-templates")]
+        public async Task<IActionResult> GetModuleTemplatesAsync(
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest<ModuleTemplatesCriteria>(query, page, pageSize);
+            var approvers = await _reportsService.GetModuleTemplatesAsync(dbRequest);
+            return Ok(approvers);
+        }
     }
 }

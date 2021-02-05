@@ -21,5 +21,8 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceEntityResponse<ExportReportResponseDto>> ExportAsync(
             Guid id, 
             ExportReportRequestDto payload);
+
+        Task<ServiceCollectionResponse<ModuleTemplateDto>> GetModuleTemplatesAsync(
+            DbRequest<ModuleTemplatesCriteria> request);
     }
 }

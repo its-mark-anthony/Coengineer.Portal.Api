@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public int ApprovalSequenceNumber { get; set; }
 
-        public virtual IEnumerable<TimeoffApprovalHistory> TimeoffApprovalHistories { get; set; }
+        public virtual IEnumerable<TimeoffApprovalHistory> ApprovalHistories { get; set; }
 
         [NotMapped]
         public decimal DurationInHours

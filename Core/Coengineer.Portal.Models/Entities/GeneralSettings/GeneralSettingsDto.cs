@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -16,10 +16,10 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
-        public object Value { get; set; }
+        public string Value { get; set; }
 
         public DataType Type { get; set; }
 
-        public virtual IEnumerable<SettingOptionDto> SettingOptions { get; set; }
+        public IEnumerable<SettingOptionDto> SettingOptions { get; set; }
     }
 }

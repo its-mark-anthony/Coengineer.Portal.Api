@@ -138,7 +138,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return null;
 
                 timesheet = result.Result.FirstOrDefault();
-                timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories.ToList();
+                timesheet.ApprovalHistories = timesheet.ApprovalHistories.ToList();
                 timesheet.TimesheetDailies = timesheet.TimesheetDailies.Select(daily =>
                 {
                     daily.TimesheetEntries = daily.TimesheetEntries.ToList();
@@ -569,7 +569,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                         timesheetEntity.NextApprover = nextApprover.Name;
                     }
 
-                    var historyDtos = Mapper.Map<IEnumerable<HistoryDto>>(timesheet.TimesheetApprovalHistories);
+                    var historyDtos = Mapper.Map<IEnumerable<HistoryDto>>(timesheet.ApprovalHistories);
                     var lastProcessor = ApprovalUtility.GetLastProcessor(
                         historyDtos,
                         timesheet.UserId,
@@ -676,11 +676,11 @@ namespace Coengineer.Portal.Timesheet.Domain
             var statistics = new TimesheetStatisticsDto();
 
             statistics.Approvals = result.Result
-                .Count(timesheet => timesheet.TimesheetApprovalHistories
+                .Count(timesheet => timesheet.ApprovalHistories
                     .Any(history => history.Status == ApprovalStatus.Approved));
 
             statistics.Rejections = result.Result
-                .Count(timesheet => timesheet.TimesheetApprovalHistories
+                .Count(timesheet => timesheet.ApprovalHistories
                     .Any(history => history.Status == ApprovalStatus.Rejected));
 
             request.Criteria = new TimesheetsCriteria();
@@ -826,7 +826,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 })
                 .ToHashSet();
 
-            timesheet.TimesheetApprovalHistories = timesheet.TimesheetApprovalHistories.ToHashSet();
+            timesheet.ApprovalHistories = timesheet.ApprovalHistories.ToHashSet();
 
             return timesheet;
         }

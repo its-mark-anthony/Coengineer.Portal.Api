@@ -16,7 +16,6 @@ namespace Coengineer.Portal.Administration.Api
             services.AddScoped<IReportColumnsService, ReportColumnsService>();
             services.AddScoped<IReportFilterColumnGroupService, ReportFilterColumnGroupService>();
             services.AddScoped<IReportFilterService, ReportFilterService>();
-            services.AddScoped<IModuleTemplateService, ModuleTemplateService>();
             services.AddScoped<ICompanyService, CompanyService>();
             services.AddScoped<IDepartmentService, DepartmentService>();
             services.AddScoped<IPositionService, PositionService>();

@@ -25,6 +25,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public virtual IEnumerable<TimesheetDaily> TimesheetDailies { get; set; }
 
-        public virtual IEnumerable<TimesheetApprovalHistory> TimesheetApprovalHistories { get; set; }
+        public virtual IEnumerable<TimesheetApprovalHistory> ApprovalHistories { get; set; }
     }
 }

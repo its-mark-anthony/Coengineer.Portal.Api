@@ -20,6 +20,6 @@ namespace Coengineer.Portal.Models
 
         public DataType Type { get; set; }
 
-        public virtual IEnumerable<SettingOptionSaveDto> SettingOptions { get; set; }
+        public IEnumerable<SettingOptionSaveDto> SettingOptions { get; set; }
     }
 }
