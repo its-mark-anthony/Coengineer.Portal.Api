@@ -29,6 +29,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     user => user.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Email),
                     user => user.Email.Equals(_criteria.Email))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.UserName),
+                    user => user.Email.Equals(_criteria.UserName))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.FirstName),
                     user => user.FirstName.Equals(_criteria.FirstName))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.MiddleName),

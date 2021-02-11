@@ -23,10 +23,24 @@ namespace Coengineer.Portal.Administration.Domain
         public RoleService(AdministrationDbContext context, IMapper mapper)
             : base(context, mapper) { }
 
-        /// <summary>
-        /// Gets role based on its name provided
-        /// </summary>
-        /// <param name="roleName">Role name to be obtained</param>
+        public override async Task<ServiceCollectionResponse<RoleDto>> GetEntitiesAsync(
+            DbRequest<RolesCriteria> request)
+        {
+            var queryRequest = new GetRolesQuery(DbContext, request);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (queryResult.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = queryResult.ErrorMessage
+                };
+                return ResponseCollectionError<RoleDto>(error);
+            }
+
+            return ResponseCollection(Mapper.Map<List<RoleDto>>(queryResult.Result), queryResult.TotalCount);
+        }
+
         public async Task<ServiceEntityResponse<RoleDto>> GetRoleByNameAsync(string roleName)
         {
             var request = new DbRequest<RolesCriteria>(new RolesCriteria()
@@ -49,11 +63,6 @@ namespace Coengineer.Portal.Administration.Domain
             return ResponseEntity(Mapper.Map<RoleDto>(role));
         }
 
-        /// <summary>
-        /// Get Role Permissions based on role id provided
-        /// </summary>
-        /// <param name="roleId">Role id where to get the permissions</param>
-        /// <param name="request">Request details for querying the data</param>
         public async Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(
             Guid roleId,
             DbRequest<RolePermissionsCriteria> request)
