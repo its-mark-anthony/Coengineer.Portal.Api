@@ -1,10 +1,9 @@
-﻿using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
@@ -39,22 +38,12 @@ namespace Coengineer.Portal.Core
         /// <param name="dbRequest">Database request for filtering results</param>
         /// <returns>Returns the filter result</returns>
         protected async Task<IQueryable<TEntity>> FilterEntitiesAsync<TCriteria>(
-            DbContextBase databaseContext, 
+            DbContextBase databaseContext,
             DbRequest<TCriteria> dbRequest)
             where TCriteria : ISearchCriteria
         {
-            var query = databaseContext.Set<TEntity>()
-                .AsQueryable()
-                .ApplyFiltering(dbRequest?.QueryCriteria);
-
-            var chainQueryResult = RequestQueryChain<TEntity>.CreateInstance()
-                    .ProcessRequestQuery(new RequestQueryInfo<IQueryable<TEntity>>(GetType(), query, TotalCount));
-
-            // Set the total count before pagination
-            TotalCount = chainQueryResult.Data.Count();
-
-            query = chainQueryResult.Data.ApplyPaging(dbRequest?.Paging);
-            return await Task.Run(() => query.AsNoTracking());
+            var entityQuery = databaseContext.Set<TEntity>().AsQueryable();
+            return await FilterEntitiesAsync(entityQuery, dbRequest);
         }
 
         /// <summary>
@@ -68,28 +57,13 @@ namespace Coengineer.Portal.Core
             DbRequest<TCriteria> dbRequest)
             where TCriteria : ISearchCriteria
         {
-            // TODO(apascual): Remove the QueryCriteria because it doesn't need anymore.
-            //var query = existingQuery.ApplyFiltering(dbRequest?.QueryCriteria);
+            var filteredQuery = RequestQueryChain<TEntity>.CreateInstance()
+                    .ProcessRequestQuery(new RequestQueryInfo<IQueryable<TEntity>>(GetType(), existingQuery, TotalCount)).Data
+                    .ApplyFiltering(dbRequest.Criteria.Keyword);
 
-            var chainQueryResult = RequestQueryChain<TEntity>.CreateInstance()
-                    .ProcessRequestQuery(new RequestQueryInfo<IQueryable<TEntity>>(GetType(), existingQuery, TotalCount));
-
-            // Set the total count before pagination
-            TotalCount = chainQueryResult.Data.Count();
-
-            var query = chainQueryResult.Data.ApplyPaging(dbRequest?.Paging);
+            TotalCount = filteredQuery.Count();
+            var query = filteredQuery.ApplyPaging(dbRequest?.Paging);
             return await Task.Run(() => query.AsNoTracking());
         }
-
-        //protected async Task<IQueryable<TEntity>> FilterEntitiesAsync<TCriteria>(
-        //    IQueryable<TEntity> existingQuery, 
-        //    DbRequest<TCriteria> dbRequest)
-        //    where TCriteria : ISearchCriteria
-        //{
-        //    TotalCount = existingQuery.Count();
-
-        //    var pagedQuery = existingQuery.ApplyPaging(dbRequest?.Paging);
-        //    return await Task.Run(() => pagedQuery.AsNoTracking());
-        //}
     }
 }

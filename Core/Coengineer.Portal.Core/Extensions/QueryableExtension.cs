@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,21 +32,32 @@ namespace Coengineer.Portal.Core
         /// </summary>
         /// <typeparam name="TEntity">Entity type</typeparam>
         /// <param name="query">Existing Query Parameters</param>
-        /// <param name="filterQuery">Filter query</param>
+        /// <param name="keyword">Filter query</param>
         /// <returns>Filtered data records</returns>
-        public static IQueryable<TEntity> ApplyFiltering<TEntity>(this IQueryable<TEntity> query, string filterQuery)
+        public static IQueryable<TEntity> ApplyFiltering<TEntity>(this IQueryable<TEntity> query, string keyword)
         {
-            if (string.IsNullOrWhiteSpace(filterQuery)) return query;
+            if (string.IsNullOrWhiteSpace(keyword)) return query;
 
-            var queryItems = filterQuery.DeserializeEntity<List<KeyValuePair<string, object>>>();
-            if (Equals(queryItems, null)) return query.AsQueryable();
+            // TODO(apascual): Uncomment this if you want to enable the filtering based on Expression Builder
+            //var queryItems = filterQuery.DeserializeEntity<List<KeyValuePair<string, object>>>();
+            //if (Equals(queryItems, null)) return query.AsQueryable();
 
-            Expression<System.Func<TEntity, bool>> whereClause = default;
-            whereClause = whereClause.BuildNestedQuery(queryItems.ToList());
+            //Expression<System.Func<TEntity, bool>> whereClause = default;
+            //whereClause = whereClause.BuildNestedQuery(queryItems.ToList());
 
-            return Equals(whereClause, null) ?
-                query.AsQueryable() :
-                query.Where(whereClause).AsQueryable();
+            // TODO(apascual): As of now it covers only the main fields of the entity
+            // if you want to cover everything including the navigation property
+            // you need to create an attribute that states if the element
+            // is searchable, and extract the property of the object for comparison
+            var entityType = typeof(TEntity);
+            var filteredProperties = entityType.GetProperties()
+                .Where(property => property.PropertyType == typeof(string))
+                .Select(item => (keyword, item))
+                .ToArray();
+
+            return query
+                .WherePropertyLike(filteredProperties)
+                .AsQueryable();
         }
 
         /// <summary>
@@ -133,26 +145,71 @@ namespace Coengineer.Portal.Core
         }
 
         /// <summary>
-        /// Orders the collection by provided properties in ascending and convert it to Hashset
+        /// Compares the keyword against the property using LIKE operator in SQL command
         /// </summary>
-        /// <param name="query">Query to be sorted and converted</param>
-        /// <param name="orderProperties">Properties to be ordered by</param>
-        [Obsolete("Use the IncludeOrderByCollection instead. and If not possible do the sorting in Domain Level")]
-        public static HashSet<TEntity> ToOrderedHashset<TEntity, TKey>(
-            this IQueryable<TEntity> query,
-            params Expression<System.Func<TEntity, TKey>>[] orderProperties)
+        /// <param name="source">Queryable source items</param>
+        /// <param name="properties">Properties to add on expression builder</param>
+        public static IQueryable<TEntity> WherePropertyLike<TEntity>(
+            this IQueryable<TEntity> source,
+            params (string keyword, PropertyInfo propertyInfo)[] properties)
         {
-            if (Equals(orderProperties, null)) { return query.ToHashSet(); }
+            if (source == null) { return source; }
 
-            IOrderedQueryable<TEntity> orderedQuery = null;
-            foreach (var orderProperty in orderProperties)
+            Expression<Func<TEntity, bool>> mergedExpressions = default;
+            var parameterExpression = Expression.Parameter(typeof(TEntity), "entity");
+            var likeMethodInfo = typeof(DbFunctionsExtensions).GetMethod("Like",
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
+                null,
+                new[] { typeof(DbFunctions), typeof(string), typeof(string) },
+                null);
+
+            foreach (var property in properties)
             {
-                orderedQuery = orderProperty == orderProperties.First() ?
-                    query.OrderBy(orderProperty)
-                    : orderedQuery.ThenBy(orderProperty);
-            }
+                var propertyInfo = property.propertyInfo;
+                if (propertyInfo == null || propertyInfo.PropertyType != typeof(string))
+                {
+                    throw new InvalidPropertyException(propertyInfo.Name);
+                }
+                var propertyExpression = Expression.Property(parameterExpression, propertyInfo.Name);
+                var constantExpression = Expression.Constant($"%{property.keyword ?? string.Empty}%", typeof(string));
 
-            return orderedQuery.ToHashSet();
+                var likeExpression = Expression.Call(
+                    likeMethodInfo,
+                    Expression.Property(null, typeof(EF), nameof(EF.Functions)),
+                    propertyExpression,
+                    constantExpression);
+
+                var lambdaExpression = Expression.Lambda<Func<TEntity, bool>>(likeExpression, parameterExpression);
+
+                mergedExpressions = Equals(mergedExpressions, null) ?
+                    lambdaExpression : mergedExpressions.OrElse(lambdaExpression);
+            }
+            return source.Where(mergedExpressions);
+        }
+
+        /// <summary>
+        /// Compares the keyword against the property using LIKE operator in SQL command
+        /// </summary>
+        /// <param name="source">Queryable source items</param>
+        /// <param name="properties">Properties to add on expression builder</param>
+        public static IQueryable<TEntity> WherePropertyContains<TEntity>(
+            this IQueryable<TEntity> source,
+            params (string keyword, Expression<Func<TEntity, string>> nameSelector)[] properties)
+        {
+            if (source == null) { return source; }
+
+            Func<Expression<Func<TEntity, string>>, PropertyInfo> convertToProperty =
+                delegate (Expression<Func<TEntity, string>> selector)
+                {
+                    var propertyBody = ((LambdaExpression)selector).Body;
+                    return (PropertyInfo)((MemberExpression)propertyBody).Member;
+                };
+
+            var filteredProperties = properties
+                .Select(property => (property.keyword, convertToProperty(property.nameSelector)))
+                .ToArray();
+
+            return source.WherePropertyLike(filteredProperties);
         }
 
         /// <summary>
