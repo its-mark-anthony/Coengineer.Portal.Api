@@ -302,5 +302,37 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<ApprovalPathDetailsDto>(exception.Message);
             }
         }
+
+        public async Task<ServiceCollectionResponse<SettingCategoryDto>> GetSettingsAsync(
+            Guid id,
+            DbRequest<UserSettingsCriteria> request)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/settings";
+                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString(apiEndpoint));
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :
+                    MapApiErrorCollectionResponse<SettingCategoryDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<SettingCategoryDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateSettingsAsync(
+            Guid id,
+            SettingCategoriesUpdateDto payload)
+        {
+            var apiEndpoint = $"/{ApiRoute}/{id}/settings";
+            var apiResponse = await ApiHttpClient().PutAsync(apiEndpoint, SerializeRequestPayload(payload));
+
+            return apiResponse.IsSuccessStatusCode ?
+                await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :
+                MapApiErrorCollectionResponse<SettingCategoryDto>(apiResponse.ReasonPhrase);
+        }
     }
 }

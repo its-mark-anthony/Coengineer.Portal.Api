@@ -154,5 +154,27 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var entities = await _userService.GetUserModuleApprovalPathAsync(id, moduleId);
             return Ok(entities);
         }
+
+        [HttpGet]
+        [Route("{id}/settings")]
+        public async Task<IActionResult> GetUserSettingsAsync(Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var request = new DbRequest<UserSettingsCriteria>(query, page, pageSize);
+            var entities = await _userService.GetUserSettingsAsync(id, request);
+            return Ok(entities);
+        }
+
+        [HttpPut]
+        [Route("{id}/settings")]
+        public async Task<IActionResult> UpdateUserSettingsAsync(
+            Guid id,
+            [FromBody] SettingCategoriesUpdateDto payload)
+        {
+            var entities = await _userService.UpdateUserSettingsAsync(id, payload);
+            return Ok(entities);
+        }
     }
 }

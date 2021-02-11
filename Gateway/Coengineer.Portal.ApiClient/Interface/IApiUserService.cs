@@ -46,5 +46,13 @@ namespace Coengineer.Portal.ApiClient
             Guid userId,
             Guid moduleId,
             ApiRequester requester = ApiRequester.Secured);
+
+        Task<ServiceCollectionResponse<SettingCategoryDto>> GetSettingsAsync(
+            Guid id,
+            DbRequest<UserSettingsCriteria> request);
+
+        Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateSettingsAsync(
+            Guid id,
+            SettingCategoriesUpdateDto payload);
     }
 }

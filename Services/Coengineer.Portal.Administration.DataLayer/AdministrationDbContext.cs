@@ -40,8 +40,10 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ProjectManager> ProjectManagers { get; set; }
         public DbSet<UserProjectManager> UserProjectManagers { get; set; }
 
-        public DbSet<GeneralSetting> GeneralSettings { get; set; }
-        public DbSet<SettingOption> SettingOptions { get; set; }
+        public DbSet<CompanySettingCategory> CompanySettingCategories { get; set; }
+        public DbSet<UserSettingCategory> UserSettingCategories { get; set; }
+        public DbSet<SettingCategory> SettingCategories { get; set; }
+        public DbSet<Setting> Settings { get; set; }
 
         public AdministrationDbContext(DbContextOptions<DbContextBase> options)
             : base(options)
@@ -315,10 +317,35 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasForeignKey(userProjectManager => userProjectManager.ProjectManagerId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // General Settings <-> Setting Options
-            modelBuilder.Entity<GeneralSetting>()
-                .HasMany(setting => setting.SettingOptions)
+            // 
+            modelBuilder.Entity<User>()
+                .HasMany(user => user.UserSettingCategories)
                 .WithOne()
+                .HasForeignKey(userSettingCategory => userSettingCategory.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<UserSettingCategory>()
+                .HasOne(userSettingCategory => userSettingCategory.SettingCategory)
+                .WithOne()
+                .HasForeignKey<UserSettingCategory>(userSettingCategory => userSettingCategory.SettingCategoryId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Company>()
+                .HasMany(user => user.CompanySettingCategories)
+                .WithOne()
+                .HasForeignKey(companySettingCategory => companySettingCategory.CompanyId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<CompanySettingCategory>()
+                .HasOne(companySettingCategory => companySettingCategory.SettingCategory)
+                .WithOne()
+                .HasForeignKey<CompanySettingCategory>(companySettingCategory => companySettingCategory.SettingCategoryId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<SettingCategory>()
+                .HasMany(settingCategory => settingCategory.Settings)
+                .WithOne()
+                .HasForeignKey(setting => setting.SettingCategoryId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             base.OnModelCreating(modelBuilder);

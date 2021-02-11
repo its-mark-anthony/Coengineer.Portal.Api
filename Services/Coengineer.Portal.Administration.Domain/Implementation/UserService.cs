@@ -65,6 +65,8 @@ namespace Coengineer.Portal.Administration
                 IncludePosition = true,
                 IncludeRoles = true,
                 IncludePermissions = true,
+                IncludeSettings = true,
+                SortSettings = true
             });
             var queryRequest = new GetUsersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -84,6 +86,50 @@ namespace Coengineer.Portal.Administration
                 .ToHashSet();
 
             return ResponseEntity(Mapper.Map<UserDetailsDto>(userDetail));
+        }
+
+        public override async Task<ServiceEntityResponse<UserDetailsDto>> CreateEntityAsync(UserCreateDto createEntity)
+        {
+            var validationErrors = ValidateProperties(createEntity);
+            if (!validationErrors.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<UserDetailsDto>(
+                    Resource.GetString(CoreResource.UnprocessableEntityError));
+            }
+
+            // Execute creation
+            var createPayload = Mapper.Map<User>(createEntity);
+            var createRequest = new CreateEntitiesCommand<User>(DbContext, createPayload);
+            var createResult = await createRequest.ExecuteAsync();
+            if (createResult.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = createResult.ErrorMessage
+                };
+                return ResponseEntityError<UserDetailsDto>(error);
+            }
+
+            var mappedEntity = Mapper.Map<UserDetailsDto>(createResult.Result.FirstOrDefault());
+            var userSettingCategories = CreateDefaultUserSettings(mappedEntity.Id);
+            if (!userSettingCategories.Result.IsSuccessful)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = Resource.GetString(CoreResource.CreateEntityError)
+                };
+                return ResponseEntityError<UserDetailsDto>(error);
+            }
+
+            var mappedSettingCategories = Mapper.Map<List<SettingCategoryDto>>(
+                userSettingCategories.Result.Data
+                    .Select(userSettingCategory => userSettingCategory.SettingCategory)
+                    .ToList());
+            mappedEntity.SettingCategories = mappedSettingCategories;
+
+            return ResponseEntity(mappedEntity);
         }
 
         public async Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync()
@@ -522,6 +568,150 @@ namespace Coengineer.Portal.Administration
 
             var approvalPath = approverResult.Result.FirstOrDefault();
             return ResponseEntity(Mapper.Map<ApprovalPathDetailsDto>(approvalPath));
+        }
+
+        public async Task<ServiceCollectionResponse<SettingCategoryDto>> GetUserSettingsAsync(
+            Guid id,
+            DbRequest<UserSettingsCriteria> request)
+        {
+            request.Criteria.UserId = id;
+            request.Criteria.SortSettings = true;
+
+            var query = new GetUserSettingCatalogsQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = response.ErrorMessage
+                };
+                return ResponseCollectionError<SettingCategoryDto>(error);
+            }
+
+            var mappedEntities = Mapper.Map<List<SettingCategoryDto>>(response.Result);
+            return ResponseCollection(mappedEntities, response.TotalCount);
+        }
+
+        public async Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateUserSettingsAsync(
+            Guid id,
+            SettingCategoriesUpdateDto payload)
+        {
+            var request = new DbRequest<UsersCriteria>(new UsersCriteria() { Id = id, IncludeSettings = true });
+            var query = new GetUsersQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = response.ErrorMessage
+                };
+                return ResponseCollectionError<SettingCategoryDto>(error);
+            }
+
+            if (response.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntities<SettingCategoryDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
+            }
+
+            var user = response.Result.FirstOrDefault();
+            foreach (var userSetting in user.UserSettingCategories)
+                userSetting.SettingCategory = null;
+
+            var deleteCommand = new DeleteEntitiesCommand<UserSettingCategory>(DbContext, user.UserSettingCategories.ToArray());
+            var deleteResponse = await deleteCommand.ExecuteAsync();
+            if (deleteResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = deleteResponse.ErrorMessage
+                };
+                return ResponseCollectionError<SettingCategoryDto>(error);
+            }
+
+            var categoryOrder = 0;
+            var settingCategories = new List<SettingCategoryDto>();
+            foreach (var settingCategory in payload.SettingCategories)
+            {
+                var entity = Mapper.Map<SettingCategory>(settingCategory);
+
+                entity.DisplayOrder = ++categoryOrder;
+                var settingOrder = 0;
+                foreach (var setting in entity.Settings)
+                    setting.DisplayOrder = ++settingOrder;
+
+                var userSettingCategory = new UserSettingCategory() { SettingCategory = entity, UserId = id };
+                var createCommand = new CreateEntitiesCommand<UserSettingCategory>(DbContext, userSettingCategory);
+                var createResponse = await createCommand.ExecuteAsync();
+                if (createResponse.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = createResponse.ErrorMessage
+                    };
+                    return ResponseCollectionError<SettingCategoryDto>(error);
+                }
+
+                var categories = createResponse.Result.Select(userSettingCategory => userSettingCategory.SettingCategory);
+                var entities = Mapper.Map<List<SettingCategoryDto>>(categories);
+                settingCategories.AddRange(entities);
+            }
+
+            return ResponseCollection(settingCategories, settingCategories.Count);
+        }
+
+        private async Task<ServiceCollectionResponse<UserSettingCategory>> CreateDefaultUserSettings(Guid userId)
+        {
+            var userSettingCategory = new UserSettingCategory()
+            {
+                UserId = userId,
+                SettingCategory = new SettingCategory()
+                {
+                    DisplayOrder = 1,
+                    Name = "Email Notification",
+                    Description = "Settings to turn on or off email notifications",
+                    Settings = new List<Setting>()
+                    {
+                        new Setting()
+                        {
+                            DisplayOrder = 1,
+                            Code = SettingConstants.UserTimesheetEmailNotification,
+                            Name = "Timesheet Notification",
+                            Description = "Receive notification on your registered email when timesheet is overdued",
+                            Type = DataType.Boolean,
+                            Value = true.ToString()
+                        },
+                        new Setting()
+                        {
+                            DisplayOrder = 2,
+                            Code = SettingConstants.UserTimeoffEmailNotification,
+                            Name = "Timeoff Notification",
+                            Description = "Receive notification on your registered email when timeoff is approved/rejected",
+                            Type = DataType.Boolean,
+                            Value = true.ToString()
+                        }
+                    }
+                }
+            };
+
+            var command = new CreateEntitiesCommand<UserSettingCategory>(DbContext, userSettingCategory);
+            var response = await command.ExecuteAsync();
+            if (response.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = response.ErrorMessage
+                };
+                return ResponseCollectionError<UserSettingCategory>(error);
+            }
+
+            var entities = response.Result.ToList();
+            return ResponseCollection(entities, response.TotalCount);
         }
     }
 }
