@@ -50,5 +50,13 @@ namespace Coengineer.Portal.Administration
         Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
             Guid id,
             Guid moduleId);
+
+        Task<ServiceCollectionResponse<SettingCategoryDto>> GetUserSettingsAsync(
+            Guid id,
+            DbRequest<UserSettingsCriteria> request);
+
+        Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateUserSettingsAsync(
+            Guid id,
+            SettingCategoriesUpdateDto payload);
     }
 }

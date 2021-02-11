@@ -1,4 +1,6 @@
-﻿using Coengineer.Portal.Administration.DataLayer;
+﻿using System;
+using System.Threading.Tasks;
+using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 
@@ -8,10 +10,19 @@ namespace Coengineer.Portal.Administration
         : IEntityServiceBase<AdministrationDbContext,
             Company,
             CompanyDto,
-            CompanyDto,
+            CompanyDetailsDto,
             CompanyCreateDto,
             CompanyUpdateDto,
             CompaniesCriteria>
     {
+        Task<ServiceCollectionResponse<HolidayDto>> GetHolidaysAsync(Guid id);
+
+        Task<ServiceCollectionResponse<SettingCategoryDto>> GetCompanySettingsAsync(
+            Guid id,
+            DbRequest<CompanySettingsCriteria> request);
+
+        Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateCompanySettingsAsync(
+            Guid id,
+            SettingCategoriesUpdateDto payload);
     }
 }

@@ -41,5 +41,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual IEnumerable<UserRole> UserRoles { get; set; }
 
         public virtual IEnumerable<UserProject> UserProjects { get; set; }
+
+        public virtual IEnumerable<UserSettingCategory> UserSettingCategories { get; set; }
     }
 }
