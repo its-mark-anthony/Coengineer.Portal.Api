@@ -220,7 +220,7 @@ namespace Coengineer.Portal.ApiClient
 
                 var lastSequence = approvalPathResponse.Data.ApprovalPathItems.Max(pathItem => pathItem.ApprovalOrderNumber);
                 var approverType = ApproverType.Normal;
-                if (lastSequence == timeoff.Data.ApprovalSequenceNumber + 1)
+                if (lastSequence == timeoff.Data.ApprovalSequenceNumber)
                     approverType = ApproverType.Final;
                 else if (approvalPathItem.ApprovalOrderNumber > timeoff.Data.ApprovalSequenceNumber)
                     approverType = ApproverType.Bypass;
