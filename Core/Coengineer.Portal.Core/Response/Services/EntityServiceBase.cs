@@ -90,7 +90,6 @@ namespace Coengineer.Portal.Core
         /// Generate response unprocessable entity with error message
         /// </summary>
         /// <param name="errorMessage">Error message provided</param>
-        /// <returns></returns>
         public ServiceEntityResponse<TEntity> ResponseUnprocessableEntity<TEntity>(string errorMessage)
         {
             var error = new ErrorBase()
@@ -99,6 +98,20 @@ namespace Coengineer.Portal.Core
                 Message = errorMessage
             };
             return ResponseEntityError<TEntity>(ResponseStatusCode.UnprocessableEntity, error);
+        }
+
+        /// <summary>
+        /// Generate response unprocessable entities with error message
+        /// </summary>
+        /// <param name="errorMessage">Error message provided</param>
+        public ServiceCollectionResponse<TEntity> ResponseUnprocessableEntities<TEntity>(string errorMessage)
+        {
+            var error = new ErrorBase()
+            {
+                Code = ErrorCode.UnprocessableEntity,
+                Message = errorMessage
+            };
+            return ResponseCollectionError<TEntity>(ResponseStatusCode.UnprocessableEntity, error);
         }
 
         /// <summary>

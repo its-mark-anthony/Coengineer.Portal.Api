@@ -13,5 +13,7 @@ namespace Coengineer.Portal.Models
         public IEnumerable<RoleDto> Roles { get; set; }
 
         public IEnumerable<ProjectDto> Projects { get; set; }
+
+        public IEnumerable<SettingCategoryDto> SettingCategories { get; set; }
     }
 }

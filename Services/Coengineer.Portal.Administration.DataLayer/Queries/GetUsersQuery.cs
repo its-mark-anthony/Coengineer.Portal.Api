@@ -57,6 +57,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                     userRole => userRole.Role,
                     role => role.RolePermissions,
                     rolePermission => rolePermission.Permission)
+                .ConditionalInclude(() => _criteria.IncludeSettings,
+                    user => user.UserSettingCategories,
+                    userSettingCategory => userSettingCategory.SettingCategory,
+                    settingCategory => settingCategory.Settings)
 
                 .AsNoTracking();
 
@@ -66,6 +70,36 @@ namespace Coengineer.Portal.Administration.DataLayer
                 var approverUserIdsQuery = _context.Approvers
                     .Select(approver => approver.UserId);
                 userQuery = userQuery.Where(user => !approverUserIdsQuery.Contains(user.Id));
+            }
+
+            if (_criteria.SortSettings)
+            {
+                userQuery = userQuery
+                    .IncludeOrderByCollection(
+                        new OrderByCollection<User, UserSettingCategory>(
+                            SortOrder.Ascending,
+                            entity => entity.UserSettingCategories,
+                            property => property.SettingCategory.DisplayOrder));
+
+                userQuery = userQuery
+                    .AsEnumerable()
+                    .Select(user =>
+                    {
+                        user.UserSettingCategories = user.UserSettingCategories.Select(userSettingCategory =>
+                        {
+                            userSettingCategory.SettingCategory.Settings = userSettingCategory.SettingCategory.Settings
+                                .AsQueryable()
+                                .IncludeOrderByCollection(
+                                    new OrderByCollection<Setting>(
+                                        SortOrder.Ascending,
+                                        property => property.DisplayOrder));
+
+                            return userSettingCategory;
+                        });
+
+                        return user;
+                    })
+                    .AsQueryable();
             }
 
             return await FilterEntitiesAsync(userQuery, _request);

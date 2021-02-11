@@ -12,5 +12,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual IEnumerable<CompanyPosition> CompanyPositions { get; set; }
 
         public virtual IEnumerable<CompanyDepartment> CompanyDepartments { get; set; }
+
+        public virtual IEnumerable<CompanySettingCategory> CompanySettingCategories { get; set; }
     }
 }

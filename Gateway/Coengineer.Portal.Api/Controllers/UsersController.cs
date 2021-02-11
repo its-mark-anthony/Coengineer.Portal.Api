@@ -269,5 +269,43 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiUserService.DeleteUserModuleApprovalPathAsync(id, approvalPathId, moduleId);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Gets user's settings
+        /// </summary>
+        /// <param name="id">User id</param>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        [HttpGet]
+        [Route("{id}/settings")]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<SettingCategoryDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.UserView)]
+        public async Task<IActionResult> GetSettingsAsync(
+            Guid id,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var dbRequest = new DbRequest<UserSettingsCriteria>(query, page, pageSize);
+            var response = await _apiUserService.GetSettingsAsync(id, dbRequest);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Updates the settings of the specified user
+        /// </summary>
+        /// <param name="id">ID of the user to update it's setting</param>
+        /// <param name="payload">Setting update payload</param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("{id}/settings")]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<SettingCategoryDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.UserEdit)]
+        public async Task<IActionResult> UpdateSettingsAsync(Guid id, [FromBody] SettingCategoriesUpdateDto payload)
+        {
+            var response = await _apiUserService.UpdateSettingsAsync(id, payload);
+            return ApiResponse(response);
+        }
     }
 }
