@@ -235,12 +235,6 @@
             Home controller endpoint
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.HomeController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.HomeController})">
-            <summary>
-            Constructor
-            </summary>
-            <param name="logger">Data logger</param>
-        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.HomeController.Index">
             <summary>
             Coengineer portal home
