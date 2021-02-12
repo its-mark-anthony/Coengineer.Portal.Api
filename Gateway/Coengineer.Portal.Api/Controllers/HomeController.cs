@@ -12,6 +12,7 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
+    [Route("")]
     [Route(ApiConstants.ApiRouteHome)]
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
