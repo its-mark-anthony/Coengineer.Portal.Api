@@ -11,8 +11,6 @@ namespace Coengineer.Portal.Models
 
         public Guid? UserId { get; set; }
 
-        public Guid? ApproverId { get; set; }
-
         public Instant? DateEntry { get; set; }
 
         public Instant? WeekStartEntry { get; set; }
@@ -28,15 +26,11 @@ namespace Coengineer.Portal.Models
         public IEnumerable<ApprovalStatus> Statuses { get; set; }
 
         // Includes
-        public bool IncludeHistory { get; set; }
-
         public bool IncludeDaily { get; set; }
 
         public bool IncludeEntry { get; set; }
 
         // Sorts
-        public bool SortHistory { get; set; }
-
         public bool SortTimesheet { get; set; }
 
         public bool SortDaily { get; set; }
@@ -49,12 +43,6 @@ namespace Coengineer.Portal.Models
             IncludeEntry = include;
             SortDaily = sort;
             SortEntry = sort;
-        }
-
-        public void IncludeSortHistory(bool include, bool sort)
-        {
-            IncludeHistory = include;
-            SortHistory = sort;
         }
     }
 }

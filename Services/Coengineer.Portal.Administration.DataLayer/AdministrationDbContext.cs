@@ -44,6 +44,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<UserSettingCategory> UserSettingCategories { get; set; }
         public DbSet<SettingCategory> SettingCategories { get; set; }
         public DbSet<Setting> Settings { get; set; }
+        public DbSet<ApprovalHistory> ApprovalHistories { get; set; }
 
         public AdministrationDbContext(DbContextOptions<DbContextBase> options)
             : base(options)

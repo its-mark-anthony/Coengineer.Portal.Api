@@ -30,7 +30,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             ApprovalPathSummaryListDto payload);
 
         Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(
-            Guid approverId, 
             ApprovalPathSummaryListDto pathSummaryList);
 
         Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(

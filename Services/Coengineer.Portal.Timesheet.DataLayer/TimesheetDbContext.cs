@@ -8,10 +8,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public DbSet<Timesheet> Timesheets { get; set; }
         public DbSet<TimesheetDaily> TimesheetDailies { get; set; }
         public DbSet<TimesheetEntry> TimesheetEntries { get; set; }
-        public DbSet<TimesheetApprovalHistory> TimesheetApprovalHistories { get; set; }
-
         public DbSet<Timeoff> Timeoffs { get; set; }
-        public DbSet<TimeoffApprovalHistory> TimeoffApprovalHistories { get; set; }
 
         public TimesheetDbContext(DbContextOptions<DbContextBase> options)
             : base(options)
@@ -31,22 +28,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .HasForeignKey(timesheetDaily => timesheetDaily.TimesheetId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<Timesheet>()
-                .HasMany(timesheet => timesheet.ApprovalHistories)
-                .WithOne()
-                .HasForeignKey(history => history.TimesheetId)
-                .OnDelete(DeleteBehavior.Cascade);
-
             modelBuilder.Entity<TimesheetDaily>()
                 .HasMany(timesheetDaily => timesheetDaily.TimesheetEntries)
                 .WithOne()
                 .HasForeignKey(timesheetEntry => timesheetEntry.TimesheetDailyId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            modelBuilder.Entity<Timeoff>()
-                .HasMany(timeoff => timeoff.ApprovalHistories)
-                .WithOne()
-                .HasForeignKey(history => history.TimeoffId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             base.OnModelCreating(modelBuilder);

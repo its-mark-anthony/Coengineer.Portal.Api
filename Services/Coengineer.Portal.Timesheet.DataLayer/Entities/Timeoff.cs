@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
@@ -24,8 +23,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public string Comment { get; set; }
 
         public int ApprovalSequenceNumber { get; set; }
-
-        public virtual IEnumerable<TimeoffApprovalHistory> ApprovalHistories { get; set; }
 
         [NotMapped]
         public decimal DurationInHours

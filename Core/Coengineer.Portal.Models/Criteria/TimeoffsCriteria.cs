@@ -31,11 +31,6 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<ApprovalStatus> Statuses { get; set; }
 
-
-        public bool IncludeHistory { get; set; }
-
         public bool SortTimeoff { get; set; }
-
-        public bool SortHistory { get; set; }
     }
 }
