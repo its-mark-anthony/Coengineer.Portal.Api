@@ -25,6 +25,7 @@ namespace Coengineer.Portal.Api
             services.AddHttpClient<IApiModuleService, ApiModuleService>();
             services.AddHttpClient<IApiApproverService, ApiApproverService>();
             services.AddHttpClient<IApiApprovalPathService, ApiApprovalPathService>();
+            services.AddHttpClient<IApiApprovalHistoryService, ApiApprovalHistoryService>();
             services.AddHttpClient<IApiReportService, ApiReportService>();
             services.AddHttpClient<IApiProjectService, ApiProjectService>();
             services.AddHttpClient<IApiTimesheetService, ApiTimesheetService>();

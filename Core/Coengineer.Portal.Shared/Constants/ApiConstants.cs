@@ -43,6 +43,8 @@
 
         public const string ApiRouteApprovalPaths = "approval-paths";
 
+        public const string ApiRouteApprovalHistories = "approval-histories";
+
         public const string ApiRouteModules = "modules";
 
         public const string ApiRouteProjectManagers = "project-managers";

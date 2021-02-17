@@ -25,11 +25,10 @@ namespace Coengineer.Portal.Core
             return null;
         }
 
-        public static ApproverDto GetLastProcessor<HistoryDto>(
-            IEnumerable<HistoryDto> histories,
+        public static ApproverDto GetLastProcessor(
+            IEnumerable<ApprovalHistoryDto> histories,
             Guid userId,
             IEnumerable<ApprovalPathSummaryDto> pathSummaries)
-                where HistoryDto : class, IHistoryDto
         {
             histories = histories.OrderBy(history => history.ApprovedOn);
 
