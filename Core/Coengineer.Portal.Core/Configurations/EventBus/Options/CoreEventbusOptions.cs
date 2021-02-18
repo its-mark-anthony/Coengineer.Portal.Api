@@ -11,5 +11,7 @@
         public string RabbitMqRetryCount { get; set; }
 
         public string RabbitMqQueueName { get; set; }
+
+        public string RabbitMqExchange { get; set; }
     }
 }
