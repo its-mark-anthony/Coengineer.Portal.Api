@@ -21,17 +21,17 @@ namespace Coengineer.Portal.Timesheet.Api
         public void ConfigureServices(IServiceCollection services)
         {
             services.ConfigureEnvironment()
-                        .ConfigureLogging()
-                        .ConfigureControllers()
-                        .ConfigureAutoMapper()
-                        .ConfigureCorsPolicy()
-                        .ConfigureDatabase()
-                        .ConfigureAuthentication()
-                        .ConfigureResponseCompression()
-                        .ConfigureEventBus()
-                        .ConfigureEventHandlers()
-                        .ConfigureEventSubscribers()
-                        .ConfigureServices();
+                    .ConfigureLogging()
+                    .ConfigureControllers()
+                    .ConfigureAutoMapper()
+                    .ConfigureCorsPolicy()
+                    .ConfigureDatabase()
+                    .ConfigureAuthentication()
+                    .ConfigureResponseCompression()
+                    .ConfigureEventBus()
+                    .ConfigureEventHandlers()
+                    .ConfigureEventSubscribers()
+                    .ConfigureServices();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

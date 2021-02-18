@@ -19,7 +19,8 @@ namespace Coengineer.Portal.Project.Api
                     RabbitMqUser = environmentSettings.RabbitMqUser,
                     RabbitMqPassword = environmentSettings.RabbitMqPassword,
                     RabbitMqQueueName = environmentSettings.RabbitMqQueueName,
-                    RabbitMqRetryCount = environmentSettings.RabbitMqRetryCount
+                    RabbitMqRetryCount = environmentSettings.RabbitMqRetryCount,
+                    RabbitMqExchange = environmentSettings.RabbitMqExchange
                 };
             });
             return services;
