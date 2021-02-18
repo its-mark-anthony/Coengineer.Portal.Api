@@ -8,6 +8,7 @@ namespace Coengineer.Portal.Shared
 {
     public class NodatimeUtility
     {
+        [Obsolete("Use ConvertStringToInstant instead")]
         public static Instant ConvertDateStringToInstant(string dateString)
         {
             if (string.IsNullOrWhiteSpace(dateString)) return new Instant();
@@ -173,6 +174,15 @@ namespace Coengineer.Portal.Shared
                 duration = ApiConstants.HoursPerDay - duration;
 
             return duration;
+        }
+
+        /// <summary>
+        /// Returns the timestamp of the given instant
+        /// </summary>
+        /// <param name="instant">Instant where to extract the timestamp</param>
+        public static string GetTimestamp(Instant instant)
+        {
+            return instant.ToDateTimeOffset().ToString("yyyyMMddHHmmssffff");
         }
     }
 }
