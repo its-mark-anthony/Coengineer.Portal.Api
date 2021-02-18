@@ -565,18 +565,15 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetAsync(Guid id, Guid userId)
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetWeekRangeAsync(
+            Guid userId,
+            string date)
         {
             try
             {
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .GetAsync($"/{ ApiRoute }/{ id }/users/{ userId }");
+                var apiResponse = await ApiHttpClient().GetAsync($"/timesheets/week-range/{date}/users/{userId}");
                 if (!apiResponse.IsSuccessStatusCode)
-                {
-                    throw new Exception(Resource.GetString(
-                        CoreResource.RetrieveByIdError,
-                        "timesheets", id));
-                }
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, date));
 
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
                 if (timesheetResponse.Data != null)

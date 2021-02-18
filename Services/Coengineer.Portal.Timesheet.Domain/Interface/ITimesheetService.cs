@@ -15,8 +15,9 @@ namespace Coengineer.Portal.Timesheet.Domain
         TimesheetSaveDto,
         TimesheetsCriteria>
     {
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(
-            string date);
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetByDateAsync(
+            string date,
+            Guid? userId = null);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(
             TimesheetSaveDto payload);
@@ -56,9 +57,5 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(
             DbRequest<TimesheetsCriteria> request);
-
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetAsync(
-            Guid id,
-            Guid userId);
     }
 }
