@@ -46,9 +46,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpGet]
         [Route("week-range/{date}")]
-        public async Task<IActionResult> GetWeekRange(string date)
+        public async Task<IActionResult> GetWeekRangeAsync(string date)
         {
-            var timesheets = await _timesheetService.GetTimesheetByDateAsync(date);
+            var timesheets = await _timesheetService.GetUserTimesheetByDateAsync(date);
             return Ok(timesheets);
         }
 
@@ -150,16 +150,8 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{id}/users/{userId}")]
-        public async Task<IActionResult> GetUserTimesheetAsync(Guid id, Guid userId)
-        {
-            var response = await _timesheetService.GetUserTimesheetAsync(id, userId);
-            return Ok(response);
-        }
-
-        [HttpGet]
         [Route("task-durations")]
-        public async Task<IActionResult> GetTimesheetEntryTaskHours(
+        public async Task<IActionResult> GetTimesheetEntryTaskHoursAsync(
             string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
@@ -167,6 +159,14 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             var request = new DbRequest<TimesheetEntriesCriteria>(query, page, pageSize);
             var response = await _timesheetEntryService.GetEntryTaskActualHoursAsync(request);
             return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("week-range/{date}/users/{userId}")]
+        public async Task<IActionResult> GetUserWeekRangeAsync(Guid userId, string date)
+        {
+            var timesheets = await _timesheetService.GetUserTimesheetByDateAsync(date, userId);
+            return Ok(timesheets);
         }
     }
 }

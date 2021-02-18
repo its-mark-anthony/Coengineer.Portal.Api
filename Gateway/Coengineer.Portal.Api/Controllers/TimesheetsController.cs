@@ -249,14 +249,19 @@ namespace Coengineer.Portal.Api.Controllers
             return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Gets the week range of the specified user's timesheet
+        /// </summary>
+        /// <param name="userId">User id of the target timesheet</param>
+        /// <param name="date">Specific date for the current week covered.</param>
         [HttpGet]
-        [Route("{id}/users/{userId}")]
+        [Route("week-range/{date}/users/{userId}")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
         [ProducesResponseType(typeof(ServiceEntityResponse<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetUserTimesheetAsync(Guid id, Guid userId)
+        public async Task<IActionResult> GetUserWeekRangeAsync(Guid userId, string date)
         {
-            var response = await _apiTimesheetService.GetUserTimesheetAsync(id, userId);
-            return ApiResponse(response);
+            var timesheets = await _apiTimesheetService.GetUserTimesheetWeekRangeAsync(userId, date);
+            return ApiResponse(timesheets);
         }
     }
 }

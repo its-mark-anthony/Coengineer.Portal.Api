@@ -9,7 +9,6 @@ using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.DataLayer;
-using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
@@ -81,29 +80,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
 
             return ResponseCollection(Mapper.Map<List<TimesheetDto>>(queryResult.Result), queryResult.TotalCount);
-        }
-
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(string dateString)
-        {
-            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() {
-                WeekStartEntry = NodatimeUtility.ConvertDateStringToInstant(dateString),
-                UserId = UserContext.GetInstance().UserId
-            });
-            request.Criteria.IncludeSortChildren(true, true);
-
-            var query = new GetTimesheetsQuery(DbContext, request);
-            var result = await query.ExecuteQueryAsync();
-            if (result.Failed)
-            {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = result.ErrorMessage
-                };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
-            }
-
-            return ResponseEntity(Mapper.Map<TimesheetDetailsDto>(result.Result.FirstOrDefault()));
         }
 
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
@@ -680,25 +656,30 @@ namespace Coengineer.Portal.Timesheet.Domain
             return ResponseCollection(timesheetReports, timesheetReports.Count);
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetAsync(
-            Guid id,
-            Guid userId)
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetByDateAsync(
+            string dateString,
+            Guid? userId = null)
         {
-            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() { Id = id, UserId = userId });
-            var queryRequest = new GetTimesheetsQuery(DbContext, request);
-            var queryResponse = await queryRequest.ExecuteQueryAsync();
-            if (queryResponse.Failed)
+            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria()
+            {
+                WeekStartEntry = NodatimeUtility.ConvertDateStringToInstant(dateString),
+                UserId = userId.HasValue ? userId.Value : UserContext.GetInstance().UserId
+            });
+            request.Criteria.IncludeSortChildren(true, true);
+
+            var query = new GetTimesheetsQuery(DbContext, request);
+            var result = await query.ExecuteQueryAsync();
+            if (result.Failed)
             {
                 var error = new ErrorBase()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = queryResponse.ErrorMessage
+                    Message = result.ErrorMessage
                 };
                 return ResponseEntityError<TimesheetDetailsDto>(error);
             }
 
-            var timesheet = Mapper.Map<TimesheetDetailsDto>(queryResponse.Result.FirstOrDefault());
-            return ResponseEntity(timesheet);
+            return ResponseEntity(Mapper.Map<TimesheetDetailsDto>(result.Result.FirstOrDefault()));
         }
 
         private DataLayer.Timesheet MapTimesheet(TimesheetSaveDto source, DataLayer.Timesheet destination)
