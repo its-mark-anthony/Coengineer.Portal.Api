@@ -34,8 +34,16 @@ namespace Coengineer.Portal.Core
                 var logger = service.GetRequiredService<ILogger<EventBusRabbitMQ>>();
                 var rabbitMQConnection = service.GetRequiredService<IRabbitMqConnectionManager>();
                 var eventBusSubscription = service.GetRequiredService<IEventSubscriptionsManager>();
+                int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
 
-                return new EventBusRabbitMQ(rabbitMQConnection, logger, eventBusSubscription, service, environmentSettings.RabbitMqQueueName);
+                return new EventBusRabbitMQ(
+                    rabbitMQConnection, 
+                    logger, 
+                    eventBusSubscription, 
+                    service,
+                    environmentSettings.RabbitMqExchange,
+                    environmentSettings.RabbitMqQueueName,
+                    retryCount);
             });
 
             services.AddSingleton<IEventSubscriptionsManager, EventSubscriptionsManager>();

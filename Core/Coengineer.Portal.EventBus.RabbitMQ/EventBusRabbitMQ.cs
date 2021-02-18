@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Net.Sockets;
 using System.Text;
-using System.Text.Json;
 using System.Threading.Tasks;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
+using NodaTime;
 using Polly;
 using Polly.Retry;
 using RabbitMQ.Client;
@@ -22,6 +22,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
         private readonly IServiceProvider _serviceProvider;
         private readonly IEventSubscriptionsManager _subscriptionManager;
 
+        private string _exchangeName;
         private string _queueName;
         private int _retryCount;
         private IModel _consumerChannel;
@@ -31,6 +32,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             ILogger<EventBusRabbitMQ> logger,
             IEventSubscriptionsManager subscriptionManager,
             IServiceProvider serviceProvider,
+            string exchangeName,
             string queueName = null,
             int retryCount = 5)
         {
@@ -38,7 +40,8 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _subscriptionManager = subscriptionManager ?? throw new ArgumentNullException(nameof(subscriptionManager));
             _serviceProvider = serviceProvider;
-            _queueName = queueName;
+            _exchangeName = exchangeName ?? BROKER_NAME;
+            _queueName = $"{queueName}-{NodatimeUtility.GetTimestamp(Instant.FromDateTimeOffset(DateTimeOffset.Now))}";
             _retryCount = retryCount;
             _consumerChannel = CreateConsumerChannel();
             _subscriptionManager.SubscriptionRemoved += OnSubscriptionRemoved;
@@ -66,7 +69,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             {
                 _logger.LogTrace("Declaring RabbitMQ exchange to publish event: {EventId}", @event.Id);
 
-                channel.ExchangeDeclare(exchange: BROKER_NAME, type: "direct");
+                channel.ExchangeDeclare(exchange: _exchangeName, type: "direct");
 
                 var message = @event.SerializeEntity<object>();
                 var body = Encoding.UTF8.GetBytes(message);
@@ -79,7 +82,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                     _logger.LogTrace("Publishing event to RabbitMQ: {EventId}", @event.Id);
 
                     channel.BasicPublish(
-                        exchange: BROKER_NAME,
+                        exchange: _exchangeName,
                         routingKey: eventName,
                         mandatory: true,
                         basicProperties: properties,
@@ -125,7 +128,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             {
                 channel.QueueBind(
                     queue: _queueName,
-                    exchange: BROKER_NAME,
+                    exchange: _exchangeName,
                     routingKey: eventName);
             }
         }
@@ -143,14 +146,14 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             if (channel == null) { return null;  }
 
             channel.ExchangeDeclare(
-                exchange: BROKER_NAME,
+                exchange: _exchangeName,
                 type: "direct");
 
             channel.QueueDeclare(
                 queue: _queueName,
                 durable: true,
-                exclusive: false,
-                autoDelete: false,
+                exclusive: true,
+                autoDelete: true,
                 arguments: null);
 
             channel.CallbackException += (sender, eventInfo) =>
@@ -238,7 +241,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             {
                 channel.QueueUnbind(
                     queue: _queueName,
-                    exchange: BROKER_NAME,
+                    exchange: _exchangeName,
                     routingKey: eventName);
 
                 if (_subscriptionManager.IsEmpty)
