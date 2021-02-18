@@ -10,10 +10,7 @@ namespace Coengineer.Portal.Timesheet.Api
             services.AddScoped<ITimesheetService, TimesheetService>();
             services.AddScoped<ITimesheetDailyService, TimesheetDailyService>();
             services.AddScoped<ITimesheetEntryService, TimesheetEntryService>();
-            services.AddScoped<ITimesheetApprovalHistoryService, TimesheetApprovalHistoryService>();
-
             services.AddScoped<ITimeoffService, TimeoffService>();
-            services.AddScoped<ITimeoffApprovalHistoryService, TimeoffApprovalHistoryService>();
 
             return services;
         }

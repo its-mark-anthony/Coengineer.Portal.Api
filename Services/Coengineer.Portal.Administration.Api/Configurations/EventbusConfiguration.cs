@@ -1,4 +1,5 @@
-﻿using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Administration.Domain;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,14 +27,17 @@ namespace Coengineer.Portal.Administration.Api
 
         public static IServiceCollection ConfigureEventHandlers(this IServiceCollection services)
         {
-            // Add Event handlers here
+            services.AddTransient<CreateApprovalHistoryEventHandler>();
+
             return services;
         }
 
         public static IServiceCollection ConfigureEventSubscribers(this IServiceCollection services)
         {
             var eventBus = services.BuildServiceProvider().GetRequiredService<IEventBus>();
-            // Add Event subscribers here
+
+            eventBus.Subscribe<CreateApprovalHistoryEvent, CreateApprovalHistoryEventHandler>();
+
             return services;
         }
     }

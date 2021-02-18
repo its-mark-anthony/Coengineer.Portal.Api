@@ -23,6 +23,7 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiModuleService _apiModuleService;
         private readonly IApiApproverService _apiApproverService;
         private readonly IApiApprovalPathService _apiApprovalPathService;
+        private readonly IApiApprovalHistoryService _apiApprovalHistoryService;
 
         public ApiTimeoffService(
             HttpClient httpClient,
@@ -31,6 +32,7 @@ namespace Coengineer.Portal.ApiClient
             IApiModuleService apiModuleService,
             IApiApproverService apiApproverService,
             IApiApprovalPathService apiApprovalPathService,
+            IApiApprovalHistoryService apiApprovalHistoryService,
             IApiUserService apiUserService,
             ILogger<ApiTimeoffService> logger) :
           base(httpClient, httpClientOptions, logger, apiConfig.TimesheetUrl, ApiConstants.ApiRouteTimeOffs)
@@ -40,6 +42,31 @@ namespace Coengineer.Portal.ApiClient
             _apiModuleService = apiModuleService;
             _apiApproverService = apiApproverService;
             _apiApprovalPathService = apiApprovalPathService;
+            _apiApprovalHistoryService = apiApprovalHistoryService;
+        }
+
+        public override async Task<ServiceEntityResponse<TimeoffDetailsDto>> GetEntityAsync(
+            Guid id,
+            ApiRequester requester = ApiRequester.Secured)
+        {
+            try
+            {
+                var endpoint = $"/{ApiRoute}/{id}";
+                var response = await ApiHttpClient(requester).GetAsync(endpoint);
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
+
+                var timeoffResponse = await MapApiEntityResponseAsync<TimeoffDetailsDto>(response.Content);
+                if (timeoffResponse.Data != null)
+                    await UpdateTimeoffHistories(timeoffResponse.Data);
+
+                return timeoffResponse;
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<TimeoffDetailsDto>(exception.Message);
+            }
         }
 
         /// <summary>
@@ -54,7 +81,11 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, "timeoffs/cancel", id));
 
-                return await MapApiEntityResponseAsync<TimeoffDetailsDto>(apiResponse.Content);
+                var timeoffResponse = await MapApiEntityResponseAsync<TimeoffDetailsDto>(apiResponse.Content);
+                if (timeoffResponse.Data != null)
+                    await UpdateTimeoffHistories(timeoffResponse.Data);
+
+                return timeoffResponse;
             }
             catch (Exception exception)
             {
@@ -167,11 +198,26 @@ namespace Coengineer.Portal.ApiClient
                 var users = await _apiUserService.GetEntitiesAsync(
                     new DbRequest<UsersCriteria>(userCriteria), ApiRequester.Admin);
 
+                var histories = await _apiApprovalHistoryService.GetLatestApprovalHistoriesAsync(
+                    timeoffs.Data.Select(timeoff => timeoff.Id));
                 foreach (var timeoff in timeoffs.Data)
                 {
                     var user = users.Data.FirstOrDefault(userData => userData.Id == timeoff.UserId);
                     if (user != null)
                         timeoff.UserFullName = user.FullName;
+
+                    var latestHistory = histories.Data.Where(history => history.EntityId == timeoff.Id);
+                    if (latestHistory == null)
+                        continue;
+
+                    var lastProcessor = ApprovalUtility.GetLastProcessor(latestHistory,
+                        timeoff.UserId,
+                        approvalPathSumaries.ApprovalPathSummaries);
+                    if (lastProcessor != null)
+                    {
+                        timeoff.ProcessedById = lastProcessor.Id;
+                        timeoff.ProcessedBy = lastProcessor.Name;
+                    }
                 }
 
                 return timeoffs;
@@ -238,7 +284,11 @@ namespace Coengineer.Portal.ApiClient
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.ApproveEntityError, "timeoffs", id));
 
-                return await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffResponse.Content);
+                var timeoffRetrieved = await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffResponse.Content);
+                if (timeoffRetrieved.Data != null)
+                    await UpdateTimeoffHistories(timeoffRetrieved.Data);
+
+                return timeoffRetrieved;
             }
             catch (Exception exception)
             {
@@ -291,7 +341,11 @@ namespace Coengineer.Portal.ApiClient
                 if (!timeoffResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RejectEntityError, "timeoffs", id));
 
-                return await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffResponse.Content);
+                var timeoffRetrieved = await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffResponse.Content);
+                if (timeoffRetrieved.Data != null)
+                    await UpdateTimeoffHistories(timeoffRetrieved.Data);
+
+                return timeoffRetrieved;
             }
             catch (Exception exception)
             {
@@ -324,13 +378,18 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
 
                 var response = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync($"/timeoffs/approval-statistics?approverId={ approver.Data.Id }",
+                    .PostAsync($"/timeoffs/approval-statistics",
                         SerializeRequestPayload(new ApprovalPathSummaryListDto()
                         {
                             ApprovalPathSummaries = approvalPathSummaryResponse.Data
                         }));
 
-                return await MapApiEntityResponseAsync<TimeoffStatisticsDto>(response.Content);
+                var statistics = await MapApiEntityResponseAsync<TimeoffStatisticsDto>(response.Content);
+                var historyStatistics = await _apiApprovalHistoryService.GetApprovalStatisticsAsync(approver.Data.Id, ModuleCode.Timeoff);
+                statistics.Data.Approvals = historyStatistics.Data.Approvals;
+                statistics.Data.Rejections = historyStatistics.Data.Rejections;
+
+                return statistics;
             }
             catch (Exception exception)
             {
@@ -384,6 +443,19 @@ namespace Coengineer.Portal.ApiClient
             {
                 ApprovalPathSummaries = approvalPathSummaryResponse.Data
             };
+        }
+
+        private async Task UpdateTimeoffHistories(TimeoffDetailsDto timeoff)
+        {
+            var historyRequest = new DbRequest<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
+            {
+                ModuleCode = ModuleCode.Timeoff,
+                EntityId = timeoff.Id
+            });
+
+            var historyResponse = await _apiApprovalHistoryService.GetEntitiesAsync(historyRequest);
+            if (historyResponse.IsSuccessful)
+                timeoff.ApprovalHistories = historyResponse.Data;
         }
     }
 }

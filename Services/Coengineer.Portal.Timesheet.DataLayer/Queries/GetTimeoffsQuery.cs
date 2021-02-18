@@ -26,9 +26,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         protected override async Task<IQueryable<Timeoff>> PerformQueryAsync()
         {
             var timeoffs = _context.Timeoffs
-                .ConditionalInclude(() => _request.Criteria.IncludeHistory,
-                    timeoff => timeoff.ApprovalHistories)
-
                 .ConditionalWhere(() => _request.Criteria.Id.HasValue,
                     timeoff => timeoff.Id.Equals(_request.Criteria.Id.Value))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_request.Criteria.Comment),
@@ -52,10 +49,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         && ((timeoff.DateFrom >= _request.Criteria.MinimumDate.Value
                             && timeoff.DateFrom <= _request.Criteria.MaximumDate.Value)
                         || (timeoff.DateTo >= _request.Criteria.MinimumDate.Value
-                            && timeoff.DateTo <= _request.Criteria.MaximumDate.Value)))
-                .ConditionalWhere(() => _request.Criteria.ApproverId.HasValue && _request.Criteria.IncludeHistory,
-                    timeoff => timeoff.ApprovalHistories
-                        .Any(history => history.ApproverId.Equals(_request.Criteria.ApproverId.Value)));
+                            && timeoff.DateTo <= _request.Criteria.MaximumDate.Value)));
 
             if (_request.Criteria.SortTimeoff)
             {
@@ -63,17 +57,9 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     .IncludeOrderByCollection(
                         new OrderByCollection<Timeoff>(
                             SortOrder.Descending,
-                            entity => entity.DateFrom));
-            }
-
-            if (_request.Criteria.SortHistory)
-            {
-                timeoffs = timeoffs
-                    .IncludeOrderByCollection(
-                        new OrderByCollection<Timeoff, TimeoffApprovalHistory>(
-                            SortOrder.Ascending,
-                            entity => entity.ApprovalHistories,
-                            property => property.ApprovedOn));
+                            entity => entity.DateFrom,
+                            entity => entity.CreatedOn,
+                            entity => entity.UpdatedOn));
             }
 
             if (_approvalSummaries != null)

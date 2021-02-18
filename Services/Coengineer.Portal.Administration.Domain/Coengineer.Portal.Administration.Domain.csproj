@@ -5,13 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Events\**" />
-    <EmbeddedResource Remove="Events\**" />
-    <EntityDeploy Remove="Events\**" />
-    <None Remove="Events\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="AutoMapper" Version="9.0.0" />
     <PackageReference Include="Nager.Date" Version="1.27.1" />
   </ItemGroup>

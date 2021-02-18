@@ -151,6 +151,10 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<SettingCategory, SettingCategoryUpdateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Setting, SettingDto>(MemberList.Destination).ReverseMap();
             CreateMap<Setting, SettingUpdateDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ApprovalHistory, ApprovalHistoryDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ApprovalHistory, ApprovalHistoryCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ApprovalHistory, ApprovalHistoryUpdateDto>(MemberList.Destination).ReverseMap();
         }
     }
 }
