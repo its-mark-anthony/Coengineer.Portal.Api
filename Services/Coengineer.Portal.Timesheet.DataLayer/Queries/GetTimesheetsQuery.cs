@@ -133,7 +133,9 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
             if (_approvalSummaries != null)
             {
-                var summaryTimesheet = _context.Timesheets.Where(timesheet => false).AsNoTracking();
+                var summaryTimesheet = timesheets
+                    .Where(timesheet => false).AsNoTracking();
+
                 foreach (var summary in _approvalSummaries.ApprovalPathSummaries)
                 {
                     var subQuery = timesheets
