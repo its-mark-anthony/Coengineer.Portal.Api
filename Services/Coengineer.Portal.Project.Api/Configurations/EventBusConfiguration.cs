@@ -28,14 +28,12 @@ namespace Coengineer.Portal.Project.Api
 
         public static IServiceCollection ConfigureEventHandlers(this IServiceCollection services)
         {
-            services.AddTransient<TaskActualHoursUpdateEventHandler>();
             return services;
         }
 
         public static IServiceCollection ConfigureEventSubscribers(this IServiceCollection services)
         {
             var eventBus = services.BuildServiceProvider().GetRequiredService<IEventBus>();
-            eventBus.Subscribe<TaskActualHoursUpdateEvent, TaskActualHoursUpdateEventHandler>();
             return services;
         }
     }

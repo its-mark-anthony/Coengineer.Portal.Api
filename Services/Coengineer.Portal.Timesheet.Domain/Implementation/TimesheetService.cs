@@ -9,6 +9,7 @@ using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.DataLayer;
+using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
@@ -138,8 +139,6 @@ namespace Coengineer.Portal.Timesheet.Domain
                 .Select(daily => daily.DateEntry)
                 .FirstOrDefault();
 
-            // TODO (Elliot): Temporarily removed, will use query to get actual hours
-            //var taskDurations = await GetTaskDurationUpdates(timesheet, entryForDeletion);
             if (timesheet.Id != Guid.Empty)
             {
                 var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
@@ -182,15 +181,6 @@ namespace Coengineer.Portal.Timesheet.Domain
                 foreach (var entryId in entryForDeletion)
                     await _timesheetEntryService.DeleteEntityAsync(entryId.Id);
             }
-
-            // TODO (Elliot): Temporarily removed, will use query to get actual hours
-            //if (!taskDurations.IsNullOrEmpty())
-            //{
-            //    _eventBus.Publish(new TaskActualHoursUpdateEvent()
-            //    {
-            //        TaskDurationUpdates = taskDurations
-            //    });
-            //}
 
             return await GetEntityAsync(responseId);
         }
@@ -241,14 +231,15 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimesheetDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timesheet,
-                ApprovalStatus.Submitted,
-                id,
-                submitPayload.Comment);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timesheet,
+                    Status = ApprovalStatus.Submitted,
+                    EntityId = id
+                }
             });
 
             return await GetEntityAsync(id);
@@ -300,14 +291,15 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimesheetDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timesheet,
-                ApprovalStatus.Reopened,
-                id,
-                reopenPayload.Comment);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timesheet,
+                    Status = ApprovalStatus.Reopened,
+                    EntityId = id
+                }
             });
 
             return await GetEntityAsync(id);
@@ -361,15 +353,17 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimesheetDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timesheet,
-                ApprovalStatus.Approved,
-                id,
-                approvePayload.StatusUpdate.Comment,
-                approvePayload.ApproverId);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timesheet,
+                    Status = ApprovalStatus.Approved,
+                    EntityId = id,
+                    ApproverId = approvePayload.ApproverId,
+                    Comment = approvePayload.StatusUpdate.Comment
+                }
             });
 
             return await GetEntityAsync(id);
@@ -421,15 +415,17 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimesheetDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timesheet,
-                ApprovalStatus.Rejected,
-                id,
-                rejectPayload.StatusUpdate.Comment,
-                rejectPayload.ApproverId);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timesheet,
+                    Status = ApprovalStatus.Rejected,
+                    EntityId = id,
+                    ApproverId = rejectPayload.ApproverId,
+                    Comment = rejectPayload.StatusUpdate.Comment
+                }
             });
 
             return await GetEntityAsync(id);
@@ -648,100 +644,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             destination.TimesheetDailies = dailies;
 
             return destination;
-        }
-
-        private DataLayer.Timesheet LoadChildren(DataLayer.Timesheet timesheet)
-        {
-            timesheet.TimesheetDailies
-                .Select(daily =>
-                {
-                    daily.TimesheetEntries = daily.TimesheetEntries.ToHashSet();
-                    return daily;
-                })
-                .ToHashSet();
-
-            return timesheet;
-        }
-
-        private async Task<IEnumerable<TaskDurationUpdateDto>> GetTaskDurationUpdates(
-            DataLayer.Timesheet timesheet,
-            IEnumerable<TimesheetEntry> deletedEntries)
-        {
-            var taskDurations = new List<TaskDurationUpdateDto>();
-
-            var allTimeEntries = timesheet.TimesheetDailies
-                .SelectMany(daily => daily.TimesheetEntries);
-            var newEntries = allTimeEntries.Where(entry => entry.Id.Equals(Guid.Empty));
-            var updatedEntries = allTimeEntries.Where(entry => !entry.Id.Equals(Guid.Empty));
-
-            foreach (var newEntry in newEntries)
-            {
-                taskDurations.Add(new TaskDurationUpdateDto()
-                {
-                    Id = newEntry.TaskId,
-                    ActualHours = newEntry.TotalHours
-                });
-            }
-
-            foreach (var updatedEntry in updatedEntries)
-            {
-                var request = new DbRequest<TimesheetEntriesCriteria>(new TimesheetEntriesCriteria()
-                {
-                    Id = updatedEntry.Id
-                });
-                var query = new GetEntriesQuery(DbContext, request);
-                var response = await query.ExecuteQueryAsync();
-                if (response.Failed)
-                    return null;
-
-                if (response.Result.IsNullOrEmpty())
-                    continue;
-
-                var entry = response.Result.FirstOrDefault();
-                if (!entry.TaskId.Equals(updatedEntry.TaskId))
-                {
-                    taskDurations.Add(new TaskDurationUpdateDto()
-                    {
-                        Id = entry.TaskId,
-                        ActualHours = entry.TotalHours * -1
-                    });
-
-                    taskDurations.Add(new TaskDurationUpdateDto()
-                    {
-                        Id = updatedEntry.TaskId,
-                        ActualHours = entry.TotalHours
-                    });
-                }
-                else
-                {
-                    taskDurations.Add(new TaskDurationUpdateDto()
-                    {
-                        Id = entry.TaskId,
-                        ActualHours = updatedEntry.TotalHours - entry.TotalHours
-                    });
-                }
-            }
-
-            foreach (var deletedEntry in deletedEntries)
-            {
-                taskDurations.Add(new TaskDurationUpdateDto()
-                {
-                    Id = deletedEntry.TaskId,
-                    ActualHours = deletedEntry.TotalHours * -1
-                });
-            }
-
-            taskDurations = taskDurations
-                .GroupBy(taskDuration => taskDuration.Id)
-                .Select(group => new TaskDurationUpdateDto()
-                {
-                    Id = group.Key,
-                    ActualHours = group.Sum(entry => entry.ActualHours)
-                })
-                .Where(group => group.ActualHours != 0)
-                .ToList();
-
-            return taskDurations;
         }
 
         private async Task<IEnumerable<TEntity>> UpdateTimesheetApprovalInfoAsync<TEntity>(

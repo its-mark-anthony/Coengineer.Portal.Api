@@ -91,14 +91,15 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timeoff,
-                ApprovalStatus.Submitted,
-                createResult.Result.FirstOrDefault().Id,
-                string.Empty);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timeoff,
+                    Status = ApprovalStatus.Submitted,
+                    EntityId = createResult.Result.FirstOrDefault().Id
+                }
             });
 
             return await GetEntityAsync(createResult.Result.FirstOrDefault().Id);
@@ -143,14 +144,15 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timeoff,
-                ApprovalStatus.Submitted,
-                timeoff.Id,
-                string.Empty);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timeoff,
+                    Status = ApprovalStatus.Submitted,
+                    EntityId = timeoff.Id
+                }
             });
 
             return await GetEntityAsync(id);
@@ -188,14 +190,15 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timeoff,
-                ApprovalStatus.Cancelled,
-                timeoff.Id,
-                string.Empty);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timeoff,
+                    Status = ApprovalStatus.Cancelled,
+                    EntityId = timeoff.Id
+                }
             });
 
             return await GetEntityAsync(id);
@@ -278,15 +281,17 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timeoff,
-                ApprovalStatus.Approved,
-                id,
-                approveDetails.StatusUpdate.Comment,
-                approveDetails.ApproverId);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timeoff,
+                    Status = ApprovalStatus.Approved,
+                    EntityId = id,
+                    ApproverId = approveDetails.ApproverId,
+                    Comment = approveDetails.StatusUpdate.Comment
+                }
             });
 
             return await GetEntityAsync(id);
@@ -330,15 +335,17 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timeoff,
-                ApprovalStatus.Rejected,
-                id,
-                rejectDetails.StatusUpdate.Comment,
-                rejectDetails.ApproverId);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timeoff,
+                    Status = ApprovalStatus.Rejected,
+                    EntityId = id,
+                    ApproverId = rejectDetails.ApproverId,
+                    Comment = rejectDetails.StatusUpdate.Comment
+                }
             });
 
             return await GetEntityAsync(id);
