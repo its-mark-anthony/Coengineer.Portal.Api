@@ -571,7 +571,8 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient().GetAsync($"/timesheets/week-range/{date}/users/{userId}");
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .GetAsync($"/timesheets/week-range/{date}/users/{userId}");
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, date));
 
