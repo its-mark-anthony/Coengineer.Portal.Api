@@ -123,14 +123,19 @@ namespace Coengineer.Portal.Administration
                 return ResponseCollectionError<HolidayDto>(error);
             }
 
+            // TODO (Elliot): Add Convertion of ZoneId (zoneLocation.ZoneId) to County Code (Ex: AUS-NSW for Australia/Sydney)
             var yearToday = DateTimeOffset.UtcNow.Year;
-            var publicHolidays = DateSystem.GetPublicHoliday(yearToday, countryCodeEnum);
-            var holidayList = publicHolidays.Select(holiday => new HolidayDto()
-            {
-                Date = NodatimeUtility.ConvertDateTimeToInstant(holiday.Date),
-                Name = holiday.Name,
-                Type = (HolidayType)(int)holiday.Type
-            }).ToList();
+            var countyCode = ApiConstants.DefaultCountyCode;
+            var publicHolidays = DateSystem.GetPublicHoliday(yearToday, countryCodeEnum)
+                .Where(holiday => holiday.Global || holiday.Counties.Contains(countyCode));
+            var holidayList = publicHolidays
+                .GroupBy(holiday => holiday.Date)
+                .Select(holidayGroup => new HolidayDto()
+                {
+                    Date = NodatimeUtility.ConvertDateTimeToInstant(holidayGroup.Key),
+                    Name = string.Join(", ", holidayGroup.Select(holiday => holiday.LocalName)),
+                    Type = HolidayType.Public
+                }).ToList();
 
             return await Task.Run(() => ResponseCollection(holidayList, holidayList.Count));
         }

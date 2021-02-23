@@ -9,6 +9,7 @@ using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.DataLayer;
+using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
@@ -138,8 +139,6 @@ namespace Coengineer.Portal.Timesheet.Domain
                 .Select(daily => daily.DateEntry)
                 .FirstOrDefault();
 
-            // TODO (Elliot): Temporarily removed, will use query to get actual hours
-            //var taskDurations = await GetTaskDurationUpdates(timesheet, entryForDeletion);
             if (timesheet.Id != Guid.Empty)
             {
                 var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
@@ -182,15 +181,6 @@ namespace Coengineer.Portal.Timesheet.Domain
                 foreach (var entryId in entryForDeletion)
                     await _timesheetEntryService.DeleteEntityAsync(entryId.Id);
             }
-
-            // TODO (Elliot): Temporarily removed, will use query to get actual hours
-            //if (!taskDurations.IsNullOrEmpty())
-            //{
-            //    _eventBus.Publish(new TaskActualHoursUpdateEvent()
-            //    {
-            //        TaskDurationUpdates = taskDurations
-            //    });
-            //}
 
             return await GetEntityAsync(responseId);
         }
@@ -241,14 +231,15 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimesheetDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timesheet,
-                ApprovalStatus.Submitted,
-                id,
-                submitPayload.Comment);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timesheet,
+                    Status = ApprovalStatus.Submitted,
+                    EntityId = id
+                }
             });
 
             return await GetEntityAsync(id);
@@ -300,14 +291,15 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimesheetDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timesheet,
-                ApprovalStatus.Reopened,
-                id,
-                reopenPayload.Comment);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timesheet,
+                    Status = ApprovalStatus.Reopened,
+                    EntityId = id
+                }
             });
 
             return await GetEntityAsync(id);
@@ -361,15 +353,17 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimesheetDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timesheet,
-                ApprovalStatus.Approved,
-                id,
-                approvePayload.StatusUpdate.Comment,
-                approvePayload.ApproverId);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timesheet,
+                    Status = ApprovalStatus.Approved,
+                    EntityId = id,
+                    ApproverId = approvePayload.ApproverId,
+                    Comment = approvePayload.StatusUpdate.Comment
+                }
             });
 
             return await GetEntityAsync(id);
@@ -421,15 +415,17 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimesheetDetailsDto>(error);
             }
 
-            var historyCreate = ApprovalHistoryUtility.CreateApprovalHistoryDto(
-                ModuleCode.Timesheet,
-                ApprovalStatus.Rejected,
-                id,
-                rejectPayload.StatusUpdate.Comment,
-                rejectPayload.ApproverId);
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = historyCreate
+                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timesheet,
+                    Status = ApprovalStatus.Rejected,
+                    EntityId = id,
+                    ApproverId = rejectPayload.ApproverId,
+                    Comment = rejectPayload.StatusUpdate.Comment
+                }
             });
 
             return await GetEntityAsync(id);
@@ -440,6 +436,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             ApprovalPathSummaryListDto payload)
         {
             request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
+            request.Criteria.SortTimesheet = true;
+            request.Criteria.IncludeSortChildren(true, true);
 
             var query = new GetTimesheetsQuery(DbContext, request, payload);
             var response = await query.ExecuteQueryAsync();
@@ -458,82 +456,6 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             var queues = await UpdateTimesheetApprovalInfoAsync<TimesheetApprovalQueueDto>(timesheets, payload);
             return ResponseCollection(queues.ToList(), response.TotalCount);
-        }
-
-        private async Task<IEnumerable<TEntity>> UpdateTimesheetApprovalInfoAsync<TEntity>(
-            IEnumerable<DataLayer.Timesheet> timesheets,
-            ApprovalPathSummaryListDto approvalPathSummaries,
-            bool isAllInfo = false)
-                where TEntity : TimesheetDto, IApprovalDto, new()
-        {
-            var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.ToList(),
-                nameof(TimesheetDetailsDto.DateFrom),
-                nameof(TimesheetDetailsDto.DateTo));
-
-            var timeoffCriteria = new TimeoffsCriteria()
-            {
-                DateFrom = minMaxDates.MinDate,
-                DateTo = minMaxDates.MaxDate,
-                UserIds = timesheets.Select(timesheet => timesheet.UserId)
-            };
-
-            var timeoffRequest = new DbRequest<TimeoffsCriteria>(timeoffCriteria);
-            var timeoffs = await _timeoffService.GetEntitiesAsync(timeoffRequest);
-            var entityList = new List<TEntity>();
-
-            foreach (var timesheet in timesheets)
-            {
-                var timesheetEntity = Mapper.Map<TEntity>(timesheet);
-
-                var userTimeoffs = timeoffs.Data
-                    .Where(timeoff => (timeoff.UserId == timesheet.UserId
-                        && ((timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
-                        || (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo))));
-                var exactTimeoffs = userTimeoffs
-                    .Where(timeoff => (timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
-                        && (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo));
-
-                var duration = 0m;
-                foreach (var userTimeoff in userTimeoffs)
-                {
-                    if (exactTimeoffs.Contains(userTimeoff))
-                    {
-                        duration += NodatimeUtility.GetBusinessDays(userTimeoff.DateFrom, userTimeoff.DateTo)
-                            * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
-                                userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
-                    }
-                    else
-                    {
-                        duration += NodatimeUtility.GetDateRangeDifference(
-                            timesheet.DateFrom, timesheet.DateTo, userTimeoff.DateFrom, userTimeoff.DateTo)
-                            * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
-                                userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
-                    }
-                }
-
-                timesheetEntity.TimeoffDuration = duration;
-                if (isAllInfo)
-                {
-                    timesheetEntity.PendingApprover = approvalPathSummaries.ApprovalPathSummaries
-                        .FirstOrDefault(pathSummary =>
-                            pathSummary.UserIds
-                                .Contains(timesheet.UserId)).ApprovalOrderNumber == timesheet.ApprovalSequenceNumber ?
-                                    PendingApproverType.Mine : PendingApproverType.Unknown;
-                    var nextApprover = ApprovalUtility.GetNextApprover(
-                        timesheet.ApprovalSequenceNumber,
-                        timesheet.UserId,
-                        approvalPathSummaries.ApprovalPathSummaries);
-                    if (nextApprover != null)
-                    {
-                        timesheetEntity.NextApproverId = nextApprover.Id;
-                        timesheetEntity.NextApprover = nextApprover.Name;
-                    }
-                }
-
-                entityList.Add(timesheetEntity);
-            }
-
-            return entityList;
         }
 
         public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueAsync(
@@ -724,98 +646,80 @@ namespace Coengineer.Portal.Timesheet.Domain
             return destination;
         }
 
-        private DataLayer.Timesheet LoadChildren(DataLayer.Timesheet timesheet)
+        private async Task<IEnumerable<TEntity>> UpdateTimesheetApprovalInfoAsync<TEntity>(
+            IEnumerable<DataLayer.Timesheet> timesheets,
+            ApprovalPathSummaryListDto approvalPathSummaries,
+            bool isAllInfo = false)
+                where TEntity : TimesheetDto, IApprovalDto, new()
         {
-            timesheet.TimesheetDailies
-                .Select(daily =>
-                {
-                    daily.TimesheetEntries = daily.TimesheetEntries.ToHashSet();
-                    return daily;
-                })
-                .ToHashSet();
+            var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.ToList(),
+                nameof(TimesheetDetailsDto.DateFrom),
+                nameof(TimesheetDetailsDto.DateTo));
 
-            return timesheet;
-        }
-
-        private async Task<IEnumerable<TaskDurationUpdateDto>> GetTaskDurationUpdates(
-            DataLayer.Timesheet timesheet,
-            IEnumerable<TimesheetEntry> deletedEntries)
-        {
-            var taskDurations = new List<TaskDurationUpdateDto>();
-
-            var allTimeEntries = timesheet.TimesheetDailies
-                .SelectMany(daily => daily.TimesheetEntries);
-            var newEntries = allTimeEntries.Where(entry => entry.Id.Equals(Guid.Empty));
-            var updatedEntries = allTimeEntries.Where(entry => !entry.Id.Equals(Guid.Empty));
-
-            foreach (var newEntry in newEntries)
+            var timeoffCriteria = new TimeoffsCriteria()
             {
-                taskDurations.Add(new TaskDurationUpdateDto()
-                {
-                    Id = newEntry.TaskId,
-                    ActualHours = newEntry.TotalHours
-                });
-            }
+                DateFrom = minMaxDates.MinDate,
+                DateTo = minMaxDates.MaxDate,
+                UserIds = timesheets.Select(timesheet => timesheet.UserId)
+            };
 
-            foreach (var updatedEntry in updatedEntries)
+            var timeoffRequest = new DbRequest<TimeoffsCriteria>(timeoffCriteria);
+            var timeoffs = await _timeoffService.GetEntitiesAsync(timeoffRequest);
+            var entityList = new List<TEntity>();
+
+            foreach (var timesheet in timesheets)
             {
-                var request = new DbRequest<TimesheetEntriesCriteria>(new TimesheetEntriesCriteria()
+                var timesheetEntity = Mapper.Map<TEntity>(timesheet);
+
+                var userTimeoffs = timeoffs.Data
+                    .Where(timeoff => (timeoff.UserId == timesheet.UserId
+                        && ((timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
+                        || (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo))));
+                var exactTimeoffs = userTimeoffs
+                    .Where(timeoff => (timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
+                        && (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo));
+
+                var duration = 0m;
+                foreach (var userTimeoff in userTimeoffs)
                 {
-                    Id = updatedEntry.Id
-                });
-                var query = new GetEntriesQuery(DbContext, request);
-                var response = await query.ExecuteQueryAsync();
-                if (response.Failed)
-                    return null;
-
-                if (response.Result.IsNullOrEmpty())
-                    continue;
-
-                var entry = response.Result.FirstOrDefault();
-                if (!entry.TaskId.Equals(updatedEntry.TaskId))
-                {
-                    taskDurations.Add(new TaskDurationUpdateDto()
+                    if (exactTimeoffs.Contains(userTimeoff))
                     {
-                        Id = entry.TaskId,
-                        ActualHours = entry.TotalHours * -1
-                    });
-
-                    taskDurations.Add(new TaskDurationUpdateDto()
+                        duration += NodatimeUtility.GetBusinessDays(userTimeoff.DateFrom, userTimeoff.DateTo)
+                            * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
+                                userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
+                    }
+                    else
                     {
-                        Id = updatedEntry.TaskId,
-                        ActualHours = entry.TotalHours
-                    });
+                        duration += NodatimeUtility.GetDateRangeDifference(
+                            timesheet.DateFrom, timesheet.DateTo, userTimeoff.DateFrom, userTimeoff.DateTo)
+                            * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
+                                userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
+                    }
                 }
-                else
+
+                timesheetEntity.TimeoffDuration = duration;
+                if (isAllInfo)
                 {
-                    taskDurations.Add(new TaskDurationUpdateDto()
+                    timesheetEntity.PendingApprover = approvalPathSummaries.ApprovalPathSummaries
+                        .FirstOrDefault(pathSummary =>
+                            pathSummary.UserIds
+                                .Contains(timesheet.UserId)).ApprovalOrderNumber == timesheet.ApprovalSequenceNumber ?
+                                    PendingApproverType.Mine : PendingApproverType.Unknown;
+                    var nextApprover = ApprovalUtility.GetNextApprover(
+                        timesheet.ApprovalSequenceNumber,
+                        timesheet.UserId,
+                        approvalPathSummaries.ApprovalPathSummaries);
+                    if (nextApprover != null)
                     {
-                        Id = entry.TaskId,
-                        ActualHours = updatedEntry.TotalHours - entry.TotalHours
-                    });
+                        timesheetEntity.NextApproverId = nextApprover.Id;
+                        timesheetEntity.NextApprover = nextApprover.Name;
+                    }
                 }
+
+                entityList.Add(timesheetEntity);
             }
 
-            foreach (var deletedEntry in deletedEntries)
-            {
-                taskDurations.Add(new TaskDurationUpdateDto()
-                {
-                    Id = deletedEntry.TaskId,
-                    ActualHours = deletedEntry.TotalHours * -1
-                });
-            }
-
-            taskDurations = taskDurations
-                .GroupBy(taskDuration => taskDuration.Id)
-                .Select(group => new TaskDurationUpdateDto()
-                {
-                    Id = group.Key,
-                    ActualHours = group.Sum(entry => entry.ActualHours)
-                })
-                .Where(group => group.ActualHours != 0)
-                .ToList();
-
-            return taskDurations;
+            return entityList;
         }
     }
 }
