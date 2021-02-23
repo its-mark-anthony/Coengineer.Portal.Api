@@ -329,5 +329,18 @@ namespace Coengineer.Portal.Shared.UnitTest
             // Assert
             Assert.True(duration == EXPECTED_RESULT);
         }
+
+        [Fact]
+        public void GetLastWeek_WhenProper_ShouldGiveCurrentDateMinusOneWeek()
+        {
+            // Arrange
+            var dateToday = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+
+            // Act
+            var lastWeekFromToday = NodatimeUtility.GetLastWeek();
+
+            // Assert
+            Assert.Equal((dateToday.InUtc().Date - lastWeekFromToday.InUtc().Date).Days, ApiConstants.DaysInWeek);
+        }
     }
 }

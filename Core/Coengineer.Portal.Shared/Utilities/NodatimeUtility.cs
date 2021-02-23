@@ -184,5 +184,11 @@ namespace Coengineer.Portal.Shared
         {
             return instant.ToDateTimeOffset().ToString("yyyyMMddHHmmssffff");
         }
+
+        public static Instant GetLastWeek()
+        {
+            return Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+                .Minus(Duration.FromDays(ApiConstants.DaysInWeek));
+        }
     }
 }
