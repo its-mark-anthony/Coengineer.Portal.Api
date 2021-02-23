@@ -500,6 +500,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 ApprovalStatus.Cancelled,
                 ApprovalStatus.Rejected
             };
+            request.Criteria.WeekStartEntry = NodatimeUtility.GetLastWeek();
             request.Criteria.SortTimesheet = true;
             request.Criteria.IncludeSortChildren(true, true);
 
