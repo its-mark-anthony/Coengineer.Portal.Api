@@ -6,6 +6,7 @@ using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
@@ -20,14 +21,23 @@ namespace Coengineer.Portal.Administration
         UserUpdateDto,
         UsersCriteria>, IUserService
     {
+        private readonly IEventBus _eventBus;
         private readonly IUserContext _userContext;
         private readonly IRoleService _roleService;
+        private readonly IApproverService _approverService;
 
-        public UserService(AdministrationDbContext context, IMapper mapper, IRoleService roleService)
-            : base(context, mapper)
+        public UserService(
+            AdministrationDbContext context,
+            IMapper mapper,
+            IEventBus eventBus,
+            IRoleService roleService,
+            IApproverService approverService)
+                : base(context, mapper)
         {
+            _eventBus = eventBus;
             _userContext = UserContext.GetInstance();
             _roleService = roleService;
+            _approverService = approverService;
         }
 
         public async override Task<ServiceCollectionResponse<UserDto>> GetEntitiesAsync(
@@ -130,6 +140,34 @@ namespace Coengineer.Portal.Administration
             mappedEntity.SettingCategories = mappedSettingCategories;
 
             return ResponseEntity(mappedEntity);
+        }
+
+        public async Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityByIdAsync(Guid id)
+        {
+            var request = new DbRequest<UsersCriteria>(new UsersCriteria()
+            {
+                Id = id,
+                IncludeCompany = true,
+                IncludeDepartment = true,
+                IncludePosition = true,
+                IncludeRoles = true,
+                IncludePermissions = true
+            });
+            var query = new GetUsersQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = response.ErrorMessage
+                };
+                return ResponseEntityError<UserIdentityDto>(error);
+            }
+
+            var user = Mapper.Map<UserIdentityDto>(response.Result.FirstOrDefault());
+
+            return ResponseEntity(user);
         }
 
         public async Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync()
@@ -270,6 +308,8 @@ namespace Coengineer.Portal.Administration
             }
 
             var userMappedEntity = Mapper.Map<UserRole, UserRoleDto>(queryResult.Result.FirstOrDefault());
+            _eventBus.Publish(new UpdateApproverEvent() { UserId = userId });
+
             return ResponseEntity(userMappedEntity);
         }
 
@@ -307,6 +347,8 @@ namespace Coengineer.Portal.Administration
             }
 
             var mappedEntity = Mapper.Map<UserRole, UserRoleDto>(deleteResult.Result.FirstOrDefault());
+            _eventBus.Publish(new UpdateApproverEvent() { UserId = userId });
+
             return ResponseEntity(mappedEntity);
         }
 

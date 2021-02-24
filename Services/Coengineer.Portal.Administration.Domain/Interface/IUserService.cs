@@ -17,6 +17,8 @@ namespace Coengineer.Portal.Administration
     {
         Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync();
 
+        Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityByIdAsync(Guid id);
+
         Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(
             Guid userId,
             DbRequest<UserRolesCriteria> request);

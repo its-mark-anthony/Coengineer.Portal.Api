@@ -28,10 +28,10 @@ namespace Coengineer.Portal.Project.Api
                     .ConfigureDatabase()
                     .ConfigureAuthentication()
                     .ConfigureResponseCompression()
+                    .ConfigureServices()
                     .ConfigureEventBus()
                     .ConfigureEventHandlers()
-                    .ConfigureEventSubscribers()
-                    .ConfigureServices();
+                    .ConfigureEventSubscribers();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
