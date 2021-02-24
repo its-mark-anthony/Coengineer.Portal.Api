@@ -227,5 +227,29 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiTimeoffService.GetApprovalStatisticsAsync();
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Get User's Timeoff for Approver's View
+        /// </summary>
+        /// <param name="userId">Owner ID of the Timeoffs</param>
+        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
+        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
+        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        [HttpGet]
+        [Route("users/{userId}")]
+        [AuthorizePermission(PermissionCode.TimeoffManage)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetUserTimeoffsAsync(
+            Guid userId,
+            string query,
+            int page = ApiConstants.DefaultPageIndex,
+            int pageSize = ApiConstants.DefaultPageSize)
+        {
+            var request = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
+            request.Criteria.UserIds = new[] { userId };
+
+            var timeoffs = await _apiTimeoffService.GetEntitiesAsync(request, ApiRequester.Admin);
+            return ApiResponse(timeoffs);
+        }
     }
 }
