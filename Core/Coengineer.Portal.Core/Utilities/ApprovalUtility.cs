@@ -8,6 +8,20 @@ namespace Coengineer.Portal.Core
 {
     public class ApprovalUtility
     {
+        public static IEnumerable<PermissionCode> ApproverPermissionCodes
+        {
+            get
+            {
+                return new[]
+                {
+                    PermissionCode.ApproverView,
+                    PermissionCode.ApproverEdit,
+                    PermissionCode.TimesheetManage,
+                    PermissionCode.TimeOffManage
+                };
+            }
+        }
+
         public static ApproverDto GetNextApprover(
             int sequenceNumber,
             Guid userId,

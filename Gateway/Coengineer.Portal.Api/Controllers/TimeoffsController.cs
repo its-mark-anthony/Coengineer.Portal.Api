@@ -237,7 +237,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
         [Route("users/{userId}")]
-        [AuthorizePermission(PermissionCode.TimeoffManage)]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetUserTimeoffsAsync(
             Guid userId,

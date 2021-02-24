@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -25,9 +26,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                     approver => approver.Id.Equals(_request.Criteria.Id))
                 .ConditionalWhere(() => _request.Criteria.UserId.HasValue,
                     approver => approver.UserId.Equals(_request.Criteria.UserId))
-
                 .ConditionalInclude(() => _request.Criteria.IncludeUser,
-                    approver => approver.User);
+                    approver => approver.User)
+                .AsNoTracking();
 
             return await FilterEntitiesAsync(query, _request);
         }

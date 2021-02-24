@@ -30,6 +30,7 @@ namespace Coengineer.Portal.Administration.Api
         {
             services.AddTransient<CreateApprovalHistoryEventHandler>();
             services.AddTransient<UpdateJobEventHandler>();
+            services.AddTransient<UpdateApproverEventHandler>();
 
             return services;
         }
@@ -40,6 +41,7 @@ namespace Coengineer.Portal.Administration.Api
 
             eventBus.Subscribe<CreateApprovalHistoryEvent, CreateApprovalHistoryEventHandler>();
             eventBus.Subscribe<UpdateJobEvent, UpdateJobEventHandler>();
+            eventBus.Subscribe<UpdateApproverEvent, UpdateApproverEventHandler>();
 
             return services;
         }
