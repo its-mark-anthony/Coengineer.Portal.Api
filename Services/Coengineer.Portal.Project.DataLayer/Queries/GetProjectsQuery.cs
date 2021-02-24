@@ -25,26 +25,26 @@ namespace Coengineer.Portal.Project.DataLayer
         {
 
             var query = _context.Projects
-                    .ConditionalInclude(() => _criteria.IncludeTasks,
-                        project => project.Tasks)
+                .ConditionalInclude(() => _criteria.IncludeTasks,
+                    project => project.Tasks)
 
-                    .ConditionalWhere(() => _criteria.Id.HasValue,
-                        project => project.Id.Equals(_criteria.Id.Value))
-                    .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
-                        project => _criteria.Ids.Contains(project.Id))
-                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Name),
-                        project => project.Name.Contains(_criteria.Name))
-                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Code),
-                        project => project.Code.Contains(_criteria.Code))
-                    .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Description),
-                        project => project.Description.Contains(_criteria.Description))
-                    .ConditionalWhere(() => !_criteria.Statuses.IsNullOrEmpty(),
-                        project => _criteria.Statuses.Contains(project.Status))
-                    .ConditionalWhere(() => _criteria.StartDate.HasValue,
-                        project => project.StartDate >= _criteria.StartDate)
-                    .ConditionalWhere(() => _criteria.EndDate.HasValue,
-                        project => project.EndDate <= _criteria.EndDate)
-                    .AsNoTracking();
+                .ConditionalWhere(() => _criteria.Id.HasValue,
+                    project => project.Id.Equals(_criteria.Id.Value))
+                .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
+                    project => _criteria.Ids.Contains(project.Id))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Name),
+                    project => project.Name.Contains(_criteria.Name))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Code),
+                    project => project.Code.Contains(_criteria.Code))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Description),
+                    project => project.Description.Contains(_criteria.Description))
+                .ConditionalWhere(() => !_criteria.Statuses.IsNullOrEmpty(),
+                    project => _criteria.Statuses.Contains(project.Status))
+                .ConditionalWhere(() => _criteria.StartDate.HasValue,
+                    project => project.StartDate >= _criteria.StartDate)
+                .ConditionalWhere(() => _criteria.EndDate.HasValue,
+                    project => project.EndDate <= _criteria.EndDate)
+                .AsNoTracking();
 
             if (_criteria.SortProjects)
             {

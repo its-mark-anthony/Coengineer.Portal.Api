@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Core\Coengineer.Portal.Core\Coengineer.Portal.Core.csproj" />
+    <ProjectReference Include="..\..\Core\Coengineer.Portal.JobCore\Coengineer.Portal.JobCore.csproj" />
     <ProjectReference Include="..\..\Core\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Timesheet.DataLayer\Coengineer.Portal.Timesheet.DataLayer.csproj" />
   </ItemGroup>

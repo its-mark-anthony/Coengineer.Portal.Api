@@ -1,0 +1,15 @@
+﻿using System;
+
+namespace Coengineer.Portal.Models
+{
+    public class JobConnectionDto
+    {
+        public string Host { get; set; }
+
+        public string DestinationKey { get; set; }
+
+        public string DestinationRoute { get; set; }
+
+        public DateTime Expiry { get; set; }
+    }
+}

@@ -5,21 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Mapper\**" />
-    <Compile Remove="Reports\Managers\**" />
-    <EmbeddedResource Remove="Mapper\**" />
-    <EmbeddedResource Remove="Reports\Managers\**" />
-    <EntityDeploy Remove="Reports\Managers\**" />
-    <None Remove="Mapper\**" />
-    <None Remove="Reports\Managers\**" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Remove="Properties\Resources.Designer.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Remove="Properties\Resources.resx" />
+    <Compile Remove="Events\Project\**" />
+    <EmbeddedResource Remove="Events\Project\**" />
+    <EntityDeploy Remove="Events\Project\**" />
+    <None Remove="Events\Project\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -95,7 +84,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Events\Project\" />
     <Folder Include="Reports\Context\" />
   </ItemGroup>
 

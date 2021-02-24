@@ -56,6 +56,8 @@
         public const string ApiRoutePositions = "positions";
 
         public const string ApiRouteGlobalSettings = "global-settings";
+
+        public const string ApiRouteJobs = "jobs";
         #endregion
 
         #region Caching

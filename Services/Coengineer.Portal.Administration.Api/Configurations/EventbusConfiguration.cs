@@ -29,6 +29,7 @@ namespace Coengineer.Portal.Administration.Api
         public static IServiceCollection ConfigureEventHandlers(this IServiceCollection services)
         {
             services.AddTransient<CreateApprovalHistoryEventHandler>();
+            services.AddTransient<UpdateJobEventHandler>();
 
             return services;
         }
@@ -38,6 +39,7 @@ namespace Coengineer.Portal.Administration.Api
             var eventBus = services.BuildServiceProvider().GetRequiredService<IEventBus>();
 
             eventBus.Subscribe<CreateApprovalHistoryEvent, CreateApprovalHistoryEventHandler>();
+            eventBus.Subscribe<UpdateJobEvent, UpdateJobEventHandler>();
 
             return services;
         }
