@@ -185,6 +185,10 @@ namespace Coengineer.Portal.Shared
             return instant.ToDateTimeOffset().ToString("yyyyMMddHHmmssffff");
         }
 
+        /// <summary>
+        /// Get last week from latest date
+        /// </summary>
+        /// <returns></returns>
         public static Instant GetLastWeek()
         {
             return Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)

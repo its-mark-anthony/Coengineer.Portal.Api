@@ -54,6 +54,10 @@ namespace Coengineer.Portal.Core
             {
                 queryParameter.Append($"query={QueryCriteria}&");
             }
+            else if (Criteria != null)
+            {
+                queryParameter.Append($"query={Criteria.SerializeEntity()}&");
+            }
 
             // Add paging
             if (!Equals(Paging, null))
