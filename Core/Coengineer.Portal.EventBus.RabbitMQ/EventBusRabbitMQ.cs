@@ -4,7 +4,6 @@ using System.Text;
 using System.Threading.Tasks;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
-using NodaTime;
 using Polly;
 using Polly.Retry;
 using RabbitMQ.Client;
@@ -22,8 +21,8 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
         private readonly IServiceProvider _serviceProvider;
         private readonly IEventSubscriptionsManager _subscriptionManager;
 
-        private string _exchangeName;
-        private string _queueName;
+        private string _consumerExchange;
+        private string _consumerQueue;
         private int _retryCount;
         private IModel _consumerChannel;
 
@@ -32,16 +31,16 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             ILogger<EventBusRabbitMQ> logger,
             IEventSubscriptionsManager subscriptionManager,
             IServiceProvider serviceProvider,
-            string exchangeName,
-            string queueName = null,
+            string consumerExchange,
+            string consumerQueue = null,
             int retryCount = 5)
         {
             _connectionManager = connectionManager ?? throw new ArgumentNullException(nameof(connectionManager));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _subscriptionManager = subscriptionManager ?? throw new ArgumentNullException(nameof(subscriptionManager));
             _serviceProvider = serviceProvider;
-            _exchangeName = exchangeName ?? BROKER_NAME;
-            _queueName = $"{queueName}-{NodatimeUtility.GetTimestamp(Instant.FromDateTimeOffset(DateTimeOffset.Now))}";
+            _consumerExchange = consumerExchange ?? BROKER_NAME;
+            _consumerQueue = consumerQueue;
             _retryCount = retryCount;
             _consumerChannel = CreateConsumerChannel();
             _subscriptionManager.SubscriptionRemoved += OnSubscriptionRemoved;
@@ -62,6 +61,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                 });
 
             var eventName = @event.GetType().Name;
+            var eventExchange = _consumerExchange;
 
             _logger.LogTrace("Creating RabbitMQ channel to publish event: {EventId} ({EventName})", @event.Id, eventName);
 
@@ -69,7 +69,9 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             {
                 _logger.LogTrace("Declaring RabbitMQ exchange to publish event: {EventId}", @event.Id);
 
-                channel.ExchangeDeclare(exchange: _exchangeName, type: "direct");
+                channel.ExchangeDeclare(
+                    exchange: eventExchange, 
+                    type: "direct");
 
                 var message = @event.SerializeEntity<object>();
                 var body = Encoding.UTF8.GetBytes(message);
@@ -82,7 +84,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                     _logger.LogTrace("Publishing event to RabbitMQ: {EventId}", @event.Id);
 
                     channel.BasicPublish(
-                        exchange: _exchangeName,
+                        exchange: eventExchange,
                         routingKey: eventName,
                         mandatory: true,
                         basicProperties: properties,
@@ -127,8 +129,8 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             using (var channel = _connectionManager.CreateModel())
             {
                 channel.QueueBind(
-                    queue: _queueName,
-                    exchange: _exchangeName,
+                    queue: _consumerQueue,
+                    exchange: _consumerExchange,
                     routingKey: eventName);
             }
         }
@@ -146,14 +148,14 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             if (channel == null) { return null;  }
 
             channel.ExchangeDeclare(
-                exchange: _exchangeName,
+                exchange: _consumerExchange,
                 type: "direct");
 
             channel.QueueDeclare(
-                queue: _queueName,
+                queue: _consumerQueue,
                 durable: true,
-                exclusive: true,
-                autoDelete: true,
+                exclusive: false,
+                autoDelete: false,
                 arguments: null);
 
             channel.CallbackException += (sender, eventInfo) =>
@@ -176,10 +178,10 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             {
                 var consumer = new AsyncEventingBasicConsumer(_consumerChannel);
 
-                consumer.Received += OnConsumerReceived;
+                consumer.Received += OnConsumerReceivedAsync;
 
                 _consumerChannel.BasicConsume(
-                    queue: _queueName,
+                    queue: _consumerQueue,
                     autoAck: false,
                     consumer: consumer);
             }
@@ -189,7 +191,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             }
         }
 
-        private async Task OnConsumerReceived(object sender, BasicDeliverEventArgs eventArgs)
+        private async Task OnConsumerReceivedAsync(object sender, BasicDeliverEventArgs eventArgs)
         {
             var eventName = eventArgs.RoutingKey;
             var message = Encoding.UTF8.GetString(eventArgs.Body.Span);
@@ -240,13 +242,13 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             using (var channel = _connectionManager.CreateModel())
             {
                 channel.QueueUnbind(
-                    queue: _queueName,
-                    exchange: _exchangeName,
+                    queue: _consumerQueue,
+                    exchange: _consumerExchange,
                     routingKey: eventName);
 
                 if (_subscriptionManager.IsEmpty)
                 {
-                    _queueName = string.Empty;
+                    _consumerQueue = string.Empty;
                     _consumerChannel.Close();
                 }
             }

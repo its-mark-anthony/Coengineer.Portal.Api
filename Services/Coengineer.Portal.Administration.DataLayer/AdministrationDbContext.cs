@@ -1,4 +1,5 @@
 ﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -9,6 +10,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<UserRole> UserRoles { get; set; }
         public DbSet<UserProject> UserProjects { get; set; }
 
+        public DbSet<Job> Jobs { get; set; }
         public DbSet<Module> Modules { get; set; }
         public DbSet<Approver> Approvers { get; set; }
         public DbSet<ApprovalPath> ApprovalPaths { get; set; }
@@ -318,7 +320,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasForeignKey(userProjectManager => userProjectManager.ProjectManagerId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // 
+            // User Setting Category
             modelBuilder.Entity<User>()
                 .HasMany(user => user.UserSettingCategories)
                 .WithOne()
@@ -348,6 +350,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne()
                 .HasForeignKey(setting => setting.SettingCategoryId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // Jobs
+            modelBuilder
+                .Entity<Job>()
+                .Property(job => job.ReferenceObject)
+                .HasConversion(
+                    value => value.SerializeEntity(),
+                    value => value.DeserializeEntity<object>());
 
             base.OnModelCreating(modelBuilder);
         }
