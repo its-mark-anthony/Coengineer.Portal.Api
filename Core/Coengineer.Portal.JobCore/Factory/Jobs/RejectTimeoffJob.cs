@@ -1,5 +1,4 @@
 ﻿using System;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
