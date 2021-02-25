@@ -4,6 +4,8 @@
     {
         void Publish(IntegrationEvent @event);
 
+        void PublishJob<TData>(string routingKey, TData data);
+
         void Subscribe<TEvent, TEventHandler>()
             where TEvent : IntegrationEvent
             where TEventHandler : IIntegrationEventHandler<TEvent>;

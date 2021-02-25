@@ -1,4 +1,4 @@
-﻿using System;
+﻿using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
@@ -10,6 +10,6 @@ namespace Coengineer.Portal.Models
 
         public string DestinationRoute { get; set; }
 
-        public DateTime Expiry { get; set; }
+        public Instant Expiry { get; set; }
     }
 }

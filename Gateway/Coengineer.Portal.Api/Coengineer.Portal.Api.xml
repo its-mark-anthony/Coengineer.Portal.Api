@@ -269,6 +269,11 @@
             <param name="logger">Data logger</param>
             <param name="apiJobService">API Job Service</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.JobsController.GetConnectionAsync">
+            <summary>
+            Gets the job connection
+            </summary>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.JobsController.GetAllAsync(System.String,System.Int32,System.Int32)">
             <summary>
             Gets the list of jobs
