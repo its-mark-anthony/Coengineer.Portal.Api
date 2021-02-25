@@ -37,6 +37,7 @@ namespace Coengineer.Portal.Administration.Domain
             var jobConnection = new JobConnectionDto()
             {
                 Host = _environmentSettings.RabbitMqHost,
+                ExchangeKey = JobUtility.GenerateJobExchange(_environmentSettings.RabbitMqExchange),
                 DestinationKey = HexUtility.HexEncode($"{_environmentSettings.RabbitMqUser}.${_environmentSettings.RabbitMqPassword}"),
                 DestinationRoute = JobUtility.GenerateRoutingKey(ApiConstants.JobPrefix, userContext.CompanyId?.ToString(), ApiConstants.JobSalt),
                 Expiry = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow).Plus(Duration.FromDays(1))
