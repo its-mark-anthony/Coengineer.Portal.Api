@@ -98,5 +98,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await _approvalPathService.GetSummaryByModuleAsync(moduleId);
             return Ok(response);
         }
+
+        [HttpGet]
+        [Route("users/{userId}/modules/{moduleId}")]
+        public async Task<IActionResult> GetUserApprovalPathAsync(Guid userId, Guid moduleId)
+        {
+            var response = await _approvalPathService.GetUserApprovalPathAsync(userId, moduleId);
+            return Ok(response);
+        }
     }
 }
