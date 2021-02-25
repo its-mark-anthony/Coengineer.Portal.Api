@@ -6,6 +6,7 @@ using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
+using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.DataLayer;
@@ -91,18 +92,30 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
+            var approvalHistory = new ApprovalHistoryCreateDto()
+            {
+                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                ModuleCode = ModuleCode.Timeoff,
+                Status = ApprovalStatus.Submitted,
+                EntityId = createResult.Result.FirstOrDefault().Id
+            };
+
+            var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+                .InitializeFactories(_eventBus)
+                .GetJobFactory(JobType.CreateTimeoff);
+            var job = approvalJobProcess.GetJobInfo();
+
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
-                {
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    ModuleCode = ModuleCode.Timeoff,
-                    Status = ApprovalStatus.Submitted,
-                    EntityId = createResult.Result.FirstOrDefault().Id
-                }
+                ApprovalHistoryCreate = approvalHistory,
+                JobId = job.Id.Value,
+                JobType = JobType.CreateTimeoff
             });
 
-            return await GetEntityAsync(createResult.Result.FirstOrDefault().Id);
+            var entityResponse = await GetEntityAsync(createResult.Result.FirstOrDefault().Id);
+            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
+
+            return entityResponse;
         }
 
         public override async Task<ServiceEntityResponse<TimeoffDetailsDto>> UpdateEntityAsync(Guid id, TimeoffUpdateDto updateEntity)
@@ -144,18 +157,30 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
+            var approvalHistory = new ApprovalHistoryCreateDto()
+            {
+                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                ModuleCode = ModuleCode.Timeoff,
+                Status = ApprovalStatus.Submitted,
+                EntityId = timeoff.Id
+            };
+
+            var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+                .InitializeFactories(_eventBus)
+                .GetJobFactory(JobType.UpdateTimeoff);
+            var job = approvalJobProcess.GetJobInfo();
+
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
-                {
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    ModuleCode = ModuleCode.Timeoff,
-                    Status = ApprovalStatus.Submitted,
-                    EntityId = timeoff.Id
-                }
+                ApprovalHistoryCreate = approvalHistory,
+                JobId = job.Id.Value,
+                JobType = JobType.UpdateTimeoff
             });
 
-            return await GetEntityAsync(id);
+            var entityResponse = await GetEntityAsync(id);
+            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
+
+            return entityResponse;
         }
 
         public async Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id)
@@ -190,18 +215,30 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
+            var approvalHistory = new ApprovalHistoryCreateDto()
+            {
+                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                ModuleCode = ModuleCode.Timeoff,
+                Status = ApprovalStatus.Cancelled,
+                EntityId = timeoff.Id
+            };
+
+            var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+                .InitializeFactories(_eventBus)
+                .GetJobFactory(JobType.CancelTimeoff);
+            var job = approvalJobProcess.GetJobInfo();
+
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
-                {
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    ModuleCode = ModuleCode.Timeoff,
-                    Status = ApprovalStatus.Cancelled,
-                    EntityId = timeoff.Id
-                }
+                ApprovalHistoryCreate = approvalHistory,
+                JobId = job.Id.Value,
+                JobType = JobType.CancelTimeoff
             });
 
-            return await GetEntityAsync(id);
+            var entityResponse = await GetEntityAsync(id);
+            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
+
+            return entityResponse;
         }
 
         public override async Task<ServiceEntityResponse<TimeoffDetailsDto>> DeleteEntityAsync(Guid id)
@@ -281,20 +318,32 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
+            var approvalHistory = new ApprovalHistoryCreateDto()
+            {
+                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                ModuleCode = ModuleCode.Timeoff,
+                Status = ApprovalStatus.Approved,
+                EntityId = id,
+                ApproverId = approveDetails.ApproverId,
+                Comment = approveDetails.StatusUpdate.Comment
+            };
+
+            var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+                .InitializeFactories(_eventBus)
+                .GetJobFactory(JobType.ApproveTimeoff);
+            var job = approvalJobProcess.GetJobInfo();
+
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
-                {
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    ModuleCode = ModuleCode.Timeoff,
-                    Status = ApprovalStatus.Approved,
-                    EntityId = id,
-                    ApproverId = approveDetails.ApproverId,
-                    Comment = approveDetails.StatusUpdate.Comment
-                }
+                ApprovalHistoryCreate = approvalHistory,
+                JobId = job.Id.Value,
+                JobType = JobType.ApproveTimeoff
             });
 
-            return await GetEntityAsync(id);
+            var entityResponse = await GetEntityAsync(id);
+            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
+
+            return entityResponse;
         }
 
         public async Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails)
@@ -335,20 +384,32 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseEntityError<TimeoffDetailsDto>(error);
             }
 
+            var approvalHistory = new ApprovalHistoryCreateDto()
+            {
+                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                ModuleCode = ModuleCode.Timeoff,
+                Status = ApprovalStatus.Rejected,
+                EntityId = id,
+                ApproverId = rejectDetails.ApproverId,
+                Comment = rejectDetails.StatusUpdate.Comment
+            };
+
+            var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+                .InitializeFactories(_eventBus)
+                .GetJobFactory(JobType.RejectTimeoff);
+            var job = approvalJobProcess.GetJobInfo();
+
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = new ApprovalHistoryCreateDto()
-                {
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    ModuleCode = ModuleCode.Timeoff,
-                    Status = ApprovalStatus.Rejected,
-                    EntityId = id,
-                    ApproverId = rejectDetails.ApproverId,
-                    Comment = rejectDetails.StatusUpdate.Comment
-                }
+                ApprovalHistoryCreate = approvalHistory,
+                JobId = job.Id.Value,
+                JobType = JobType.RejectTimeoff
             });
 
-            return await GetEntityAsync(id);
+            var entityResponse = await GetEntityAsync(id);
+            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
+
+            return entityResponse;
         }
 
         public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueSummaryAsync(

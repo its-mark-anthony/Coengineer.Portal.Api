@@ -243,15 +243,19 @@ namespace Coengineer.Portal.Timesheet.Domain
             var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(JobType.SubmitTimesheet);
+            var job = approvalJobProcess.GetJobInfo();
 
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
                 ApprovalHistoryCreate = approvalHistory,
-                JobId = (Guid)approvalJobProcess.GetJobInfo().Id,
+                JobId = job.Id.Value,
                 JobType = JobType.SubmitTimesheet
             });
 
-            return await GetEntityAsync(id);
+            var entityResponse = await GetEntityAsync(id);
+            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
+
+            return entityResponse;
         }
 
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> ReopenTimesheetAsync(
@@ -311,15 +315,19 @@ namespace Coengineer.Portal.Timesheet.Domain
             var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(JobType.ReOpenTimesheet);
+            var job = approvalJobProcess.GetJobInfo();
 
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
                 ApprovalHistoryCreate = approvalHistory,
-                JobId = (Guid)approvalJobProcess.GetJobInfo().Id,
+                JobId = job.Id.Value,
                 JobType = JobType.ReOpenTimesheet
             });
 
-            return await GetEntityAsync(id);
+            var entityResponse = await GetEntityAsync(id);
+            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
+
+            return entityResponse;
         }
 
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(
@@ -383,15 +391,19 @@ namespace Coengineer.Portal.Timesheet.Domain
             var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(JobType.ApproveTimesheet);
+            var job = approvalJobProcess.GetJobInfo();
 
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
                 ApprovalHistoryCreate = approvalHistory,
-                JobId = (Guid)approvalJobProcess.GetJobInfo().Id,
+                JobId = job.Id.Value,
                 JobType = JobType.ApproveTimesheet
             });
 
-            return await GetEntityAsync(id);
+            var entityResponse = await GetEntityAsync(id);
+            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
+
+            return entityResponse;
         }
 
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> RejectTimesheetAsync(
@@ -453,15 +465,19 @@ namespace Coengineer.Portal.Timesheet.Domain
             var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(JobType.RejectTimesheet);
+            var job = approvalJobProcess.GetJobInfo();
 
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
                 ApprovalHistoryCreate = approvalHistory,
-                JobId = (Guid)approvalJobProcess.GetJobInfo().Id,
+                JobId = job.Id.Value,
                 JobType = JobType.RejectTimesheet
             });
 
-            return await GetEntityAsync(id);
+            var entityResponse = await GetEntityAsync(id);
+            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
+
+            return entityResponse;
         }
 
         public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueSummaryAsync(
