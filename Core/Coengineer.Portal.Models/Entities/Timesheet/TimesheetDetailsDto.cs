@@ -5,7 +5,7 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetDetailsDto : TimesheetDto
     {
-        public Guid PendingApproverId { get; set; }
+        public Guid? PendingApproverId { get; set; }
 
         public string PendingApproverName { get; set; }
 

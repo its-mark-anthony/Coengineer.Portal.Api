@@ -11,6 +11,7 @@
     <EmbeddedResource Include="Scripts\202102031537-CE20025-275.sql" />
     <EmbeddedResource Include="Scripts\202102111215-CE20025-275.sql" />
     <EmbeddedResource Include="Scripts\202102181515-CE20025-299.sql" />
+    <EmbeddedResource Include="Scripts\20210225105126-CE20025-224.sql" />
   </ItemGroup>
 
   <ItemGroup>

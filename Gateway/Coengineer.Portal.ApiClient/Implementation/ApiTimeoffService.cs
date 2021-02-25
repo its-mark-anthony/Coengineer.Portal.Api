@@ -59,6 +59,31 @@ namespace Coengineer.Portal.ApiClient
                 var timeoffResponse = await MapApiEntityResponseAsync<TimeoffDetailsDto>(response.Content);
                 if (timeoffResponse.Data != null)
                     await UpdateTimeoffHistories(timeoffResponse.Data);
+                else
+                    return timeoffResponse;
+
+                var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timeoff);
+                if (!moduleResponse.IsSuccessful)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
+
+                var userApprovalPath = await _apiApprovalPathService.GetUserApprovalPathAsync(
+                    timeoffResponse.Data.UserId,
+                    moduleResponse.Data.Id);
+                if (!userApprovalPath.IsSuccessful)
+                {
+                    throw new Exception(Resource.GetString(
+                        CoreResource.RetrieveByIdError,
+                        "user approval path",
+                        timeoffResponse.Data.UserId));
+                }
+
+                var approvalPath = userApprovalPath.Data.ApprovalPathItems
+                    .FirstOrDefault(pathItem => pathItem.ApprovalOrderNumber == timeoffResponse.Data.ApprovalSequenceNumber);
+                if (approvalPath != null)
+                {
+                    timeoffResponse.Data.PendingApproverId = approvalPath.Approver.Id;
+                    timeoffResponse.Data.PendingApproverName = approvalPath.Approver.User.FullName;
+                }
 
                 return timeoffResponse;
             }
