@@ -1,9 +1,14 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
     public class TimeoffDetailsDto : TimeoffDto
     {
+        public Guid? PendingApproverId { get; set; }
+        
+        public string PendingApproverName { get; set; }
+
         public IEnumerable<ApprovalHistoryDto> ApprovalHistories { get; set; }
 
         public JobSummaryDto JobSummary { get; set; }

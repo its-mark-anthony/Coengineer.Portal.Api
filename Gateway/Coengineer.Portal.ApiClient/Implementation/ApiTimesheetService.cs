@@ -93,7 +93,7 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathResponse = await _apiApprovalPathService.GetUserApprovalPathAsync(
                     timesheetResponse.Data.UserId,
                     moduleResponse.Data.Id);
-                if (!moduleResponse.IsSuccessful)
+                if (!approvalPathResponse.IsSuccessful)
                 {
                     throw new Exception(Resource.GetString(
                         CoreResource.RetrieveByIdError,
@@ -609,6 +609,36 @@ namespace Coengineer.Portal.ApiClient
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
                 if (timesheetResponse.Data != null)
                     await UpdateTimesheeetHistories(timesheetResponse.Data);
+                else
+                    return await MapTaskToTimesheetDailiesAsync(timesheetResponse);
+
+                var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timesheet);
+                if (!moduleResponse.IsSuccessful)
+                {
+                    throw new Exception(Resource.GetString(
+                        CoreResource.RetrieveByIdError,
+                        "modules",
+                        ModuleCode.Timesheet));
+                }
+
+                var approvalPathResponse = await _apiApprovalPathService.GetUserApprovalPathAsync(
+                    timesheetResponse.Data.UserId,
+                    moduleResponse.Data.Id);
+                if (!approvalPathResponse.IsSuccessful)
+                {
+                    throw new Exception(Resource.GetString(
+                        CoreResource.RetrieveByIdError,
+                        "user approval path",
+                        timesheetResponse.Data.UserId));
+                }
+
+                var approvalPath = approvalPathResponse.Data.ApprovalPathItems
+                    .FirstOrDefault(pathItem => pathItem.ApprovalOrderNumber == timesheetResponse.Data.ApprovalSequenceNumber);
+                if (approvalPath != null)
+                {
+                    timesheetResponse.Data.PendingApproverId = approvalPath.Approver.Id;
+                    timesheetResponse.Data.PendingApproverName = approvalPath.Approver.User.FullName;
+                }
 
                 return await MapTaskToTimesheetDailiesAsync(timesheetResponse);
             }
