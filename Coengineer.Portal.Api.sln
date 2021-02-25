@@ -54,6 +54,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Core.Unit
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Shared.UnitTest", "Test\Coengineer.Portal.Shared.UnitTest\Coengineer.Portal.Shared.UnitTest.csproj", "{567552FC-406D-4687-B2F5-BBBAA15C029C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Coengineer.Portal.JobCore", "Core\Coengineer.Portal.JobCore\Coengineer.Portal.JobCore.csproj", "{83EFF918-2B7C-423B-9EEB-F1115E6E2A9D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -132,6 +134,10 @@ Global
 		{567552FC-406D-4687-B2F5-BBBAA15C029C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{567552FC-406D-4687-B2F5-BBBAA15C029C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{567552FC-406D-4687-B2F5-BBBAA15C029C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{83EFF918-2B7C-423B-9EEB-F1115E6E2A9D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{83EFF918-2B7C-423B-9EEB-F1115E6E2A9D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{83EFF918-2B7C-423B-9EEB-F1115E6E2A9D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{83EFF918-2B7C-423B-9EEB-F1115E6E2A9D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -155,6 +161,7 @@ Global
 		{4D5550FB-FD45-41E0-80C6-BBC2C8C5DF58} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}
 		{96C54878-D50D-4D55-84E9-EACB5995AF13} = {52CC96B9-48C3-4AD8-A7AA-D5DFCC610DE6}
 		{567552FC-406D-4687-B2F5-BBBAA15C029C} = {52CC96B9-48C3-4AD8-A7AA-D5DFCC610DE6}
+		{83EFF918-2B7C-423B-9EEB-F1115E6E2A9D} = {D8B15B98-69F8-45D2-B377-024CF35D5C57}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {A39BA6AE-4229-46A3-BCDD-C1325A6AD75A}

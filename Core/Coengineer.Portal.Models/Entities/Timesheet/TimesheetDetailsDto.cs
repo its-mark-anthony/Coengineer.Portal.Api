@@ -7,5 +7,7 @@ namespace Coengineer.Portal.Models
         public IEnumerable<TimesheetDailyDto> TimesheetDailies { get; set; }
 
         public IEnumerable<ApprovalHistoryDto> ApprovalHistories { get; set; }
+
+        public JobSummaryDto JobSummary { get; set; }
     }
 }

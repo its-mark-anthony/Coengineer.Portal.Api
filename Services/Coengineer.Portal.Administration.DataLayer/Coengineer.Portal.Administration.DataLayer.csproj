@@ -8,7 +8,9 @@
     <EmbeddedResource Include="Scripts\000001_-_ResetReportsData.sql" />
     <EmbeddedResource Include="Scripts\000002_-_AddDateFromAndToInColumns.sql" />
     <EmbeddedResource Include="Scripts\202101280840-CE20025-266.sql" />
+    <EmbeddedResource Include="Scripts\202102031537-CE20025-275.sql" />
     <EmbeddedResource Include="Scripts\202102111215-CE20025-275.sql" />
+    <EmbeddedResource Include="Scripts\202102181515-CE20025-299.sql" />
   </ItemGroup>
 
   <ItemGroup>
@@ -21,14 +23,6 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="DbUp\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="Scripts\202102031537-CE20025-275.sql" />
   </ItemGroup>
 
 </Project>

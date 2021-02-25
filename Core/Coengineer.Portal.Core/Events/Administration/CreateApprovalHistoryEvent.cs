@@ -1,10 +1,16 @@
-﻿using Coengineer.Portal.EventBus;
+﻿using System;
+using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
-    public class CreateApprovalHistoryEvent : IntegrationEvent
+    public class CreateApprovalHistoryEvent : IntegrationEvent, IEventJob
     {
         public ApprovalHistoryCreateDto ApprovalHistoryCreate { get; set; }
+
+        public Guid JobId { get; set; }
+
+        public JobType JobType { get; set; }
     }
 }
