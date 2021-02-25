@@ -235,13 +235,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasOne(rolePermission => rolePermission.Role)
                 .WithMany(role => role.RolePermissions)
                 .HasForeignKey(rolePermission => rolePermission.RoleId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<RolePermission>()
                 .HasOne(rolePermission => rolePermission.Permission)
                 .WithMany(permission => permission.RolePermissions)
                 .HasForeignKey(rolePermission => rolePermission.PermissionId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.NoAction);
 
             // User <-> Role Relationship
             modelBuilder.Entity<UserRole>()
@@ -299,13 +299,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasOne(companyPosition => companyPosition.Company)
                 .WithMany(company => company.CompanyPositions)
                 .HasForeignKey(companyPosition => companyPosition.CompanyId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<CompanyPosition>()
                 .HasOne(companyPosition => companyPosition.Position)
                 .WithMany(position => position.CompanyPositions)
                 .HasForeignKey(companyPosition => companyPosition.PositionId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.NoAction);
 
             // Projet Manager <-> User / User Project Manager
             modelBuilder.Entity<ProjectManager>()

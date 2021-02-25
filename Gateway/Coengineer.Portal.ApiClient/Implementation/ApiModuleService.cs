@@ -14,8 +14,6 @@ namespace Coengineer.Portal.ApiClient
         ModuleUpdateDto,
         ModulesCriteria>, IApiModuleService
     {
-        private readonly ILogger<ApiModuleService> _logger;
-
         public ApiModuleService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
@@ -23,7 +21,6 @@ namespace Coengineer.Portal.ApiClient
             ILogger<ApiModuleService> logger) :
           base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteModules)
         {
-            _logger = logger;
         }
 
         public async Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(ModuleCode code)
@@ -39,7 +36,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                _logger.LogError(exception.Message);
+                logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<ModuleDto>(exception.Message);
             }
         }

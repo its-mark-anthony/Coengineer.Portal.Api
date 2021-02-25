@@ -19,6 +19,7 @@ namespace Coengineer.Portal.Api
             });
             services.AddSingleton<IHttpClientOptions, HttpClientOptions>();
 
+            services.AddHttpClient<IApiJobService, ApiJobService>();
             services.AddHttpClient<IApiRoleService, ApiRoleService>();
             services.AddHttpClient<IApiIdentityService, ApiIdentityService>();
             services.AddHttpClient<IApiUserService, ApiUserService>();

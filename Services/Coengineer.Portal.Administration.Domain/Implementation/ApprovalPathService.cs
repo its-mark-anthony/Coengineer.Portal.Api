@@ -325,5 +325,51 @@ namespace Coengineer.Portal.Administration
 
             return ResponseCollection(summaryList, summaryList.Count());
         }
+
+        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
+            Guid userId,
+            Guid moduleId)
+        {
+            var userApprovalRequest = new DbRequest<UserModuleApprovalPathsCriteria>(
+                new UserModuleApprovalPathsCriteria()
+                {
+                    ModuleId = moduleId,
+                    UserId = userId
+                });
+            var userApprovalQuery = new GetUserModuleApprovalPathsQuery(DbContext, userApprovalRequest);
+            var userApprovalResponse = await userApprovalQuery.ExecuteQueryAsync();
+            if (userApprovalResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = userApprovalResponse.ErrorMessage
+                };
+                return ResponseEntityError<ApprovalPathDetailsDto>(error);
+            }
+            if (userApprovalResponse.Result.IsNullOrEmpty())
+                return ResponseUnprocessableEntity<ApprovalPathDetailsDto>(string.Empty);
+
+            var approvalPathRequest = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
+            {
+                Id = userApprovalResponse.Result.FirstOrDefault().ApprovalPathId,
+                IncludeApprovalPathItems = true,
+                IncludeUser = true
+            });
+            var approvalPathQuery = new GetApprovalPathsQuery(DbContext, approvalPathRequest);
+            var approvalPathResponse = await approvalPathQuery.ExecuteQueryAsync();
+            if (approvalPathResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = approvalPathResponse.ErrorMessage
+                };
+                return ResponseEntityError<ApprovalPathDetailsDto>(error);
+            }
+
+            var mappedResult = Mapper.Map<ApprovalPathDetailsDto>(approvalPathResponse.Result.FirstOrDefault());
+            return ResponseEntity(mappedResult);
+        }
     }
 }

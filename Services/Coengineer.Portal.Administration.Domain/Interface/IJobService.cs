@@ -14,6 +14,6 @@ namespace Coengineer.Portal.Administration.Domain
             JobSaveDto,
             JobsCriteria>
     {
-        Task<ServiceEntityResponse<JobConnectionDto>> GetConnection();
+        Task<ServiceEntityResponse<JobConnectionDto>> GetConnectionAsync();
     }
 }

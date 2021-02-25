@@ -161,5 +161,10 @@
         #region Enumeration
         public const string EnumNone = "None";
         #endregion
+
+        #region RabbitMQ
+        public const string JobPrefix = "job";
+        public const string JobSalt = "job-salt";
+        #endregion
     }
 }
