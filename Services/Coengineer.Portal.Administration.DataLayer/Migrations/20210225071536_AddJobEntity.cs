@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
-                name: "Job",
+                name: "Jobs",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(nullable: false),
@@ -35,7 +35,7 @@ namespace Coengineer.Portal.Administration.DataLayer.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Job");
+                name: "Jobs");
         }
     }
 }
