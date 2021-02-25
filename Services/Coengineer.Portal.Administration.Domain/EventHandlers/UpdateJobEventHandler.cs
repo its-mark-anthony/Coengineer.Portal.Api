@@ -5,7 +5,9 @@ using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
+using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
@@ -31,9 +33,6 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task Handle(UpdateJobEvent @event)
         {
-            // TODO(apascual): Remove the return once the job has been implemented
-            return;
-
             Job jobDetails = null;
 
             if (@event.Job.Id.HasValue)
@@ -80,14 +79,13 @@ namespace Coengineer.Portal.Administration.Domain
             if (job == null) { return; }
             var jobDto = _mapper.Map<JobDto>(job);
 
-            // TODO(apascual):
-            // 1. Think on how to dispatch the job queue
-            // 2. Do we need to create a Job Event Dispatcher with different exchange?
+            var userContext = UserContext.GetInstance();
+            var routingKey = JobUtility.GenerateRoutingKey(
+                ApiConstants.JobPrefix,
+                userContext.CompanyId?.ToString(),
+                ApiConstants.JobSalt);
 
-            _eventBus.Publish(new NotifyJobChangeEvent()
-            {
-                Job = jobDto
-            });
+            _eventBus.PublishJob(routingKey, jobDto);
         }
     }
 }

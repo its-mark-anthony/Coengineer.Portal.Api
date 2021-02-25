@@ -28,6 +28,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Coengineer.Portal.EventBus.RabbitMQ\Coengineer.Portal.EventBus.RabbitMQ.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.EventBus\Coengineer.Portal.EventBus.csproj" />
+    <ProjectReference Include="..\Coengineer.Portal.JobCore\Coengineer.Portal.JobCore.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Shared\Coengineer.Portal.Shared.csproj" />
   </ItemGroup>

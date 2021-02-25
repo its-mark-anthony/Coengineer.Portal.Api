@@ -1,10 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using NodaTime;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -17,12 +19,30 @@ namespace Coengineer.Portal.Administration.Domain
             JobSaveDto,
             JobsCriteria>, IJobService
     {
-        public JobService(AdministrationDbContext context, IMapper mapper)
-            : base(context, mapper) { }
+        private readonly IEnvironmentSettingsBase _environmentSettings;
 
-        public async Task<ServiceEntityResponse<JobConnectionDto>> GetConnection()
+        public JobService(
+            AdministrationDbContext context,
+            IMapper mapper,
+            IEnvironmentSettingsBase environmentSettings)
+            : base(context, mapper)
         {
-            throw new System.NotImplementedException();
+            _environmentSettings = environmentSettings;
+        }
+
+        public async Task<ServiceEntityResponse<JobConnectionDto>> GetConnectionAsync()
+        {
+            var userContext = UserContext.GetInstance();
+
+            var jobConnection = new JobConnectionDto()
+            {
+                Host = _environmentSettings.RabbitMqHost,
+                DestinationKey = HexUtility.HexEncode($"{_environmentSettings.RabbitMqUser}.${_environmentSettings.RabbitMqPassword}"),
+                DestinationRoute = JobUtility.GenerateRoutingKey(ApiConstants.JobPrefix, userContext.CompanyId?.ToString(), ApiConstants.JobSalt),
+                Expiry = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow).Plus(Duration.FromDays(1))
+            };
+
+            return await Task.Run(() => ResponseEntity(jobConnection));
         }
 
         public override async Task<ServiceCollectionResponse<JobDto>> GetEntitiesAsync(

@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Coengineer.Portal.Administration.Api
 {
     [ApiController]
-    [Route("jobs")]
+    [Route(ApiConstants.ApiRouteJobs)]
     public class JobsController : ControllerBase
     {
         private readonly IJobService _jobService;
@@ -16,6 +16,14 @@ namespace Coengineer.Portal.Administration.Api
         public JobsController(IJobService jobService)
         {
             _jobService = jobService;
+        }
+
+        [HttpGet]
+        [Route("connection")]
+        public async Task<IActionResult> GetConnectionAsync()
+        {
+            var entities = await _jobService.GetConnectionAsync();
+            return Ok(entities);
         }
 
         [HttpGet]

@@ -38,6 +38,19 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Gets the job connection
+        /// </summary>
+        [HttpGet]
+        [Route("connection")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<JobConnectionDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.JobView)]
+        public async Task<IActionResult> GetConnectionAsync()
+        {
+            var response = await _apiJobService.GetConnectionAsync();
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Gets the list of jobs
         /// </summary>
         /// <param name="query">Query string to filter. Defaults to all if not provided.</param>

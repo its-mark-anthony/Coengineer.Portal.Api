@@ -1,6 +1,7 @@
 ﻿using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
+using Coengineer.Portal.JobCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Administration.Api
