@@ -10,6 +10,13 @@ namespace Coengineer.Portal.Shared
         SubmitTimesheet,
         ReOpenTimesheet,
         RejectTimesheet,
-        ApproveTimesheet
+        ApproveTimesheet,
+
+
+        CreateTimeoff,
+        UpdateTimeoff,
+        CancelTimeoff,
+        RejectTimeoff,
+        ApproveTimeoff,
     }
 }

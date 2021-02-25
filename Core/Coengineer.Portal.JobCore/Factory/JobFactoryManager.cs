@@ -18,7 +18,13 @@ namespace Coengineer.Portal.JobCore
                 { JobType.ApproveTimesheet, new ApproveTimesheetJob<TData>(_eventBus) },
                 { JobType.SubmitTimesheet, new SubmitTimesheetJob<TData>(_eventBus) },
                 { JobType.ReOpenTimesheet, new ReopenTimesheetJob<TData>(_eventBus) },
-                { JobType.RejectTimesheet, new RejectTimesheetJob<TData>(_eventBus) }
+                { JobType.RejectTimesheet, new RejectTimesheetJob<TData>(_eventBus) },
+
+                { JobType.CreateTimeoff, new CreateTimeoffJob<TData>(_eventBus) },
+                { JobType.UpdateTimeoff, new UpdateTimeoffJob<TData>(_eventBus) },
+                { JobType.CancelTimeoff, new CancelTimeoffJob<TData>(_eventBus) },
+                { JobType.RejectTimeoff, new RejectTimeoffJob<TData>(_eventBus) },
+                { JobType.ApproveTimeoff, new ApproveTimeoffJob<TData>(_eventBus) },
             };
         }
 
