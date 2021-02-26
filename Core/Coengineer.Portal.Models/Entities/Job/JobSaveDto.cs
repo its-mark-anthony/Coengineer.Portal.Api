@@ -22,6 +22,6 @@ namespace Coengineer.Portal.Models
 
         public object ReferenceObject { get; set; }
 
-        public Instant? EndedOn { get; set; }
+        public Instant? EndDate { get; set; }
     }
 }
