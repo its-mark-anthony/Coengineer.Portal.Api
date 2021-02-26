@@ -13,5 +13,10 @@
         {
             return $"{prefix}.jobs";
         }
+
+        public static string GenerateJobQueue(string prefix)
+        {
+            return $"{prefix}-jobs";
+        }
     }
 }

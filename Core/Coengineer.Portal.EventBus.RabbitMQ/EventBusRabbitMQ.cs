@@ -46,48 +46,6 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             _subscriptionManager.SubscriptionRemoved += OnSubscriptionRemoved;
         }
 
-        public void PublishJob<TData>(string routingKey, TData data)
-        {
-            if (!_connectionManager.IsConnected)
-            {
-                _connectionManager.TryConnect();
-            }
-
-            var policy = RetryPolicy.Handle<BrokerUnreachableException>()
-                .Or<SocketException>()
-                .WaitAndRetry(_retryCount, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)), (ex, time) =>
-                {
-                    _logger.LogWarning(ex, "Could not publish event: {EventId} after {Timeout}s ({ExceptionMessage})", routingKey, $"{time.TotalSeconds:n1}", ex.Message);
-                });
-
-            var jobExchange = JobUtility.GenerateJobExchange(_consumerExchange);
-
-            using (var channel = _connectionManager.CreateModel())
-            {
-                channel.ExchangeDeclare(
-                    exchange: jobExchange,
-                    type: "direct");
-
-                var message = data.SerializeEntity<object>();
-                var body = Encoding.UTF8.GetBytes(message);
-
-                policy.Execute(() =>
-                {
-                    var properties = channel.CreateBasicProperties();
-                    properties.DeliveryMode = 2; // persistent
-
-                    _logger.LogTrace("Publishing event to RabbitMQ: {EventId}", routingKey);
-
-                    channel.BasicPublish(
-                        exchange: jobExchange,
-                        routingKey: routingKey,
-                        mandatory: true,
-                        basicProperties: properties,
-                        body: body);
-                });
-            }
-        }
-
         public void Publish(IntegrationEvent @event)
         {
             if (!_connectionManager.IsConnected)

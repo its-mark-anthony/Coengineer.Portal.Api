@@ -23,8 +23,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     job => job.CreatedBy.Equals(Criteria.InitiatorName))
                 .ConditionalWhere(() => !string.IsNullOrEmpty(Criteria.Description),
                     job => job.Description.Contains(Criteria.Description))
-                .ConditionalWhere(() => !string.IsNullOrEmpty(Criteria.CompanyName),
-                    job => job.CompanyName.Contains(Criteria.CompanyName))
                 .ConditionalWhere(() => Criteria.StartDate.HasValue,
                     project => project.StartDate >= Criteria.StartDate)
                 .ConditionalWhere(() => Criteria.EndDate.HasValue,

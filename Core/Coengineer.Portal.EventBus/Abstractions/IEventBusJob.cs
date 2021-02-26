@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Coengineer.Portal.EventBus.Abstractions
+﻿namespace Coengineer.Portal.EventBus
 {
     public interface IEventBusJob
     {
+        void Publish<TData>(string routingKey, TData data);
     }
 }

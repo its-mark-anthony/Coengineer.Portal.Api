@@ -1,8 +1,11 @@
 ﻿using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
+using Coengineer.Portal.EventBus.RabbitMQ;
 using Coengineer.Portal.JobCore;
+using Coengineer.Portal.Shared;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -24,6 +27,21 @@ namespace Coengineer.Portal.Administration.Api
                     RabbitMqExchange = environmentSettings.RabbitMqExchange
                 };
             });
+
+            services.AddSingleton<IEventBusJob, EventBusJobRabbitMQ>(service =>
+            {
+                var logger = service.GetRequiredService<ILogger<EventBusJobRabbitMQ>>();
+                var rabbitMQConnection = service.GetRequiredService<IRabbitMqConnectionManager>();
+                int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
+
+                return new EventBusJobRabbitMQ(
+                    rabbitMQConnection,
+                    logger,
+                    JobUtility.GenerateJobExchange(environmentSettings.RabbitMqExchange),
+                    JobUtility.GenerateJobQueue(environmentSettings.RabbitMqQueueName),
+                    retryCount);
+            });
+
             return services;
         }
 
