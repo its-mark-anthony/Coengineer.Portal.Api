@@ -17,23 +17,25 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly AdministrationDbContext _context;
         private readonly ILogger<UpdateJobEventHandler> _logger;
         private readonly IMapper _mapper;
-        private readonly IEventBus _eventBus;
+        private readonly IEventBusJob _eventBusJob;
 
         public UpdateJobEventHandler(
             AdministrationDbContext context,
             ILogger<UpdateJobEventHandler> logger,
             IMapper mapper,
-            IEventBus eventBus)
+            IEventBusJob eventBusJob)
         {
             _context = context;
             _logger = logger;
             _mapper = mapper;
-            _eventBus = eventBus;
+            _eventBusJob = eventBusJob;
         }
 
         public async Task Handle(UpdateJobEvent @event)
         {
+            if (!ValidateAuthentication()) { return; }
             Job jobDetails = null;
+            var jobAlreadyExist = false;
 
             if (@event.Job.Id.HasValue)
             {
@@ -44,13 +46,14 @@ namespace Coengineer.Portal.Administration.Domain
                     _logger.LogError(queryResult.ErrorMessage);
                     return;
                 }
-                NotifyJobChange(queryResult.Result);
-                jobDetails = queryResult.Result;
-            }
 
+                jobAlreadyExist = !Equals(queryResult.Result, null);
+                jobDetails = queryResult.Result ?? new Job();
+                jobDetails.Id = (Guid)@event.Job.Id;
+            }
             var mappedEntity = _mapper.Map(@event.Job, jobDetails);
 
-            if (@event.Job.Id.HasValue)
+            if (jobAlreadyExist)
             {
                 var updateCommand = new UpdateEntitiesCommand<Job>(_context, mappedEntity);
                 var updateResult = await updateCommand.ExecuteAsync();
@@ -85,7 +88,13 @@ namespace Coengineer.Portal.Administration.Domain
                 userContext.CompanyId?.ToString(),
                 ApiConstants.JobSalt);
 
-            _eventBus.PublishJob(routingKey, jobDto);
+            _eventBusJob.Publish(routingKey, jobDto);
+        }
+
+        private bool ValidateAuthentication()
+        {
+            var userContext = UserContext.GetInstance();
+            return userContext.UserId != Guid.Empty;
         }
     }
 }

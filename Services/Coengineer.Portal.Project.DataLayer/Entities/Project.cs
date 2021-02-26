@@ -6,7 +6,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
-    public class Project : DbEntityBase, IDbEntityAuthorizeCompany
+    public class Project : DbEntityBase
     {
         public Guid? CompanyId { get; set; }
 

@@ -156,7 +156,11 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<ApprovalHistory, ApprovalHistoryCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<ApprovalHistory, ApprovalHistoryUpdateDto>(MemberList.Destination).ReverseMap();
 
-            CreateMap<Job, JobDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Job, JobDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.CompanyName,
+                    opt => opt.MapFrom(source => source.Company.Name))
+                .ReverseMap();
             CreateMap<Job, JobSaveDto>(MemberList.Destination).ReverseMap();
         }
     }
