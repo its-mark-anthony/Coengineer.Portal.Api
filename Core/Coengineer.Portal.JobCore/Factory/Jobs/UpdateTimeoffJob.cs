@@ -57,7 +57,7 @@ namespace Coengineer.Portal.JobCore
         {
             _jobDetails.Description = "Updating Timeoff Completed.";
             _jobDetails.Information = "Processed Finished.";
-            _jobDetails.EndedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+            _jobDetails.EndDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
             _jobDetails.Status = JobStatus.Completed;
 
             _eventBus.Publish(new UpdateJobEvent()
@@ -71,7 +71,7 @@ namespace Coengineer.Portal.JobCore
         {
             _jobDetails.Description = "Updating Timeoff Failed.";
             _jobDetails.Information = "Processed Finished.";
-            _jobDetails.EndedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+            _jobDetails.EndDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
             _jobDetails.Status = JobStatus.Failed;
 
             _eventBus.Publish(new UpdateJobEvent()
