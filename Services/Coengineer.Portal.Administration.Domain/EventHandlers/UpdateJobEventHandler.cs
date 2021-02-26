@@ -9,6 +9,7 @@ using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
+using NodaTime;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -66,6 +67,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
             else
             {
+                mappedEntity.StartDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
                 var createCommand = new CreateEntitiesCommand<Job>(_context, mappedEntity);
                 var createResult = await createCommand.ExecuteAsync();
                 if (createResult.Failed)
