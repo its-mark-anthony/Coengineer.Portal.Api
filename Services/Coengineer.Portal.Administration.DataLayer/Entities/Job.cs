@@ -3,9 +3,9 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
-namespace Coengineer.Portal.Administration
+namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class Job : DbEntityBase
+    public class Job : DbEntityBase, IDbEntityAuthorizeCompany
     {
         public Guid ResourceId { get; set; }
 
@@ -19,14 +19,14 @@ namespace Coengineer.Portal.Administration
 
         public JobStatus Status { get; set; }
 
-        public Guid CompanyId { get; set; }
-
-        public string CompanyName { get; set; }
-
         public object ReferenceObject { get; set; }
 
         public Instant StartDate { get; set; }
 
         public Instant EndDate { get; set; }
+
+        public Guid? CompanyId { get; set; }
+
+        public Company Company { get; set; }
     }
 }
