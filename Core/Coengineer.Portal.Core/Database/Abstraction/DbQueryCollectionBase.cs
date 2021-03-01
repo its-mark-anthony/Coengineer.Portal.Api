@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Core
 {
+    [Obsolete("Use DbQueryBase2 instead.")]
     public abstract class DbQueryCollectionBase<TEntity>
         where TEntity : class, new()
     {
