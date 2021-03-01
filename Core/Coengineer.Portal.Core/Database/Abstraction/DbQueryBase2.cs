@@ -50,23 +50,13 @@ namespace Coengineer.Portal.Core
         private async Task<IQueryable<TEntity>> FilterEntitiesAsync(
             IQueryable<TEntity> existingQuery)
         {
-            //var filteredQuery = RequestQueryChain<TEntity>.CreateInstance()
-            //        .ProcessRequestQuery(new RequestQueryInfo<IQueryable<TEntity>>(GetType(), existingQuery, TotalCount)).Data
-            //        .ApplyFiltering(dbRequest.Criteria.Keyword);
-            var filteredQuery = existingQuery.ApplyFiltering(Criteria.Keyword);
+            var filteredQuery = RequestQueryChain<TEntity>.CreateInstance()
+                    .ProcessRequestQuery(new RequestQueryInfo<IQueryable<TEntity>>(GetType(), existingQuery, TotalCount)).Data
+                    .ApplyFiltering(Criteria.Keyword);
 
             TotalCount = filteredQuery.Count();
             var query = filteredQuery.ApplyPaging(Request?.Paging);
             return await Task.Run(() => query.AsNoTracking());
         }
-
-        //protected async Task<IQueryable<TEntity>> FilterEntitiesAsync<TCriteria>(
-        //    SquarehubDbContext databaseContext,
-        //    Request<TCriteria> dbRequest)
-        //    where TCriteria : IFilterCriteria
-        //{
-        //    var entityQuery = databaseContext.Set<TEntity>().AsQueryable();
-        //    return await FilterEntitiesAsync(entityQuery, dbRequest);
-        //}
     }
 }
