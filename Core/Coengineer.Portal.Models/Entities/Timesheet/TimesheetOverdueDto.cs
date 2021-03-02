@@ -3,7 +3,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetOverdueDto : TimesheetDto, IApprovalDto
+    public class TimesheetOverdueDto : TimesheetDto, IApprovalDto, IApprovable
     {
         public string UserFullName { get; set; }
 
@@ -12,5 +12,13 @@ namespace Coengineer.Portal.Models
         public decimal TotalWorkHours => Math.Max((TotalHours), 0);
 
         public PendingApproverType PendingApprover { get; set; }
+
+        public Guid? ProcessedById { get; set; }
+
+        public string ProcessedBy { get; set; }
+
+        public Guid? NextApproverId { get; set; }
+
+        public string NextApprover { get; set; }
     }
 }

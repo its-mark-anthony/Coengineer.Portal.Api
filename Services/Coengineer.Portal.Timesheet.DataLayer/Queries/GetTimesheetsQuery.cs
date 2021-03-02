@@ -27,6 +27,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         protected override async Task<IQueryable<Timesheet>> PerformQueryAsync()
         {
+            var nonApprovedStatuses = CommonUtility.GetUnsubmittedStatuses();
             var timesheets = _context.Timesheets
                 .AsNoTracking()
 
@@ -51,6 +52,9 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .ConditionalWhere(() => _criteria.WeekStartEntry.HasValue,
                     timesheet => _criteria.WeekStartEntry.Value >= timesheet.DateFrom
                         && _criteria.WeekStartEntry.Value <= timesheet.DateTo)
+                .ConditionalWhere(() => _criteria.IsOverdue,
+                    timesheet => timesheet.DateFrom <= NodatimeUtility.GetLastWeek()
+                        && nonApprovedStatuses.Contains(timesheet.Status))
                 .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
                     timesheet => timesheet.TimesheetDailies
                     .Any(timesheetDaily => timesheetDaily.TimesheetEntries

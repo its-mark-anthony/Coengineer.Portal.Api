@@ -72,8 +72,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!userApprovalPath.IsSuccessful)
                 {
                     throw new Exception(Resource.GetString(
-                        CoreResource.RetrieveByIdError,
-                        "user approval path",
+                        AdministrationResource.UserApprovalPathNotFound,
                         timeoffResponse.Data.UserId));
                 }
 

@@ -15,5 +15,16 @@ namespace Coengineer.Portal.Shared
                 DataOperator.Maximum
             };
         }
+
+        public static IEnumerable<ApprovalStatus> GetUnsubmittedStatuses()
+        {
+            return new List<ApprovalStatus>()
+            {
+                ApprovalStatus.None,
+                ApprovalStatus.NotSubmitted,
+                ApprovalStatus.Reopened,
+                ApprovalStatus.Cancelled
+            };
+        }
     }
 }

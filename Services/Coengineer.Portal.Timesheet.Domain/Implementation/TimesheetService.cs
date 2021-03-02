@@ -542,14 +542,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             ApprovalPathSummaryListDto payload)
         {
             request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
-            request.Criteria.Statuses = new List<ApprovalStatus>() {
-                ApprovalStatus.None,
-                ApprovalStatus.NotSubmitted,
-                ApprovalStatus.Reopened,
-                ApprovalStatus.Cancelled,
-                ApprovalStatus.Rejected
-            };
-            request.Criteria.WeekStartEntry = NodatimeUtility.GetLastWeek();
+            request.Criteria.Statuses = CommonUtility.GetUnsubmittedStatuses();
+            request.Criteria.IsOverdue = true;
             request.Criteria.SortTimesheet = true;
             request.Criteria.IncludeSortChildren(true, true);
 
@@ -634,7 +628,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         {
             var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria()
             {
-                WeekStartEntry = NodatimeUtility.ConvertDateStringToInstant(dateString),
+                WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
                 UserId = userId.HasValue ? userId.Value : UserContext.GetInstance().UserId
             });
             request.Criteria.IncludeSortChildren(true, true);
@@ -700,7 +694,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             IEnumerable<DataLayer.Timesheet> timesheets,
             ApprovalPathSummaryListDto approvalPathSummaries,
             bool isAllInfo = false)
-                where TEntity : TimesheetDto, IApprovalDto, new()
+                where TEntity : IApprovable, IApprovalDto, new()
         {
             var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.ToList(),
                 nameof(TimesheetDetailsDto.DateFrom),

@@ -151,6 +151,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Approval Path for User {9} coult not be found.
+        /// </summary>
+        public static string UserApprovalPathNotFound {
+            get {
+                return ResourceManager.GetString("UserApprovalPathNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving user creation error.
         /// </summary>
         public static string UserCreationError {
