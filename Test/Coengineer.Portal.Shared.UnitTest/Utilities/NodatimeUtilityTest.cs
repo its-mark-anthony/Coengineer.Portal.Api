@@ -9,44 +9,6 @@ namespace Coengineer.Portal.Shared.UnitTest
     public class NodatimeUtilityTest
     {
         [Fact]
-        public void ConvertDateStringToInstant_WhenEmptyString_ShouldReturnNewInstant()
-        {
-            // Arrange
-            var dateString = string.Empty;
-
-            // Act
-            var dateInstant = NodatimeUtility.ConvertDateStringToInstant(dateString);
-
-            // Assert
-            Assert.True(dateInstant == new Instant());
-        }
-
-        [Fact]
-        public void ConvertDateStringToInstant_WhenWrongFormat_ShouldThrowArgumentException()
-        {
-            // Arrange
-            var dateString = "1960/01/01 02:00:00 PM";
-
-            // Act
-            // Assert
-            Assert.Throws<ArgumentException>(() => NodatimeUtility.ConvertDateStringToInstant(dateString));
-        }
-
-        [Fact]
-        public void ConvertDateStringToInstsant_WhenCorrectFormat_ShouldConvertToInstant()
-        {
-            // Arrange
-            var dateString = "1960-01-01";
-
-            // Act
-            var dateInstant = NodatimeUtility.ConvertDateStringToInstant(dateString);
-
-            // Assert
-            Assert.True(dateInstant.GetType() == typeof(Instant));
-            Assert.True(dateInstant != new Instant());
-        }
-
-        [Fact]
         public void ConvertStringToInstant_WhenEmptyString_ShouldReturnNewInstant()
         {
             // Arrange
