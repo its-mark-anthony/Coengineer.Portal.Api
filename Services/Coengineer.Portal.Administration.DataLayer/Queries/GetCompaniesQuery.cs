@@ -7,35 +7,32 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetCompaniesQuery : DbQueryCollectionBase<Company>
+    public class GetCompaniesQuery : DbQueryBase<Company, CompaniesCriteria>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest<CompaniesCriteria> _request;
-        private readonly CompaniesCriteria _criteria;
 
         public GetCompaniesQuery(
             AdministrationDbContext context,
             DbRequest<CompaniesCriteria> request)
+                : base(request)
         {
             _context = context;
-            _request = request;
-            _criteria = _request?.Criteria ?? new CompaniesCriteria();
         }
 
         protected override async Task<IQueryable<Company>> PerformQueryAsync()
         {
             var query = _context.Companies
-                .ConditionalInclude(() => _criteria.IncludeSettings,
+                .ConditionalInclude(() => Criteria.IncludeSettings,
                     company => company.CompanySettingCategories,
                     companySettingCategory => companySettingCategory.SettingCategory,
                     settingCategory => settingCategory.Settings)
 
-                .ConditionalWhere(() => _criteria.Id.HasValue,
-                    company => company.Id.Equals(_criteria.Id.Value))
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    company => company.Id.Equals(Criteria.Id.Value))
                 
                 .AsNoTracking();
 
-            if (_criteria.SortSettings)
+            if (Criteria.SortSettings)
             {
                 query = query
                     .IncludeOrderByCollection(
@@ -65,7 +62,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .AsQueryable();
             }
 
-            return await FilterEntitiesAsync(query, _request);
+            return await Task.Run(() => query);
         }
     }
 }

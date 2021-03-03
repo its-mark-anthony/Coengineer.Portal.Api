@@ -7,37 +7,36 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
-    public class GetEntriesQuery : DbQueryCollectionBase<TimesheetEntry>
+    public class GetEntriesQuery : DbQueryBase<TimesheetEntry, TimesheetEntriesCriteria>
     {
         private readonly TimesheetDbContext _context;
-        private readonly DbRequest<TimesheetEntriesCriteria> _request;
 
         public GetEntriesQuery(
             TimesheetDbContext context,
             DbRequest<TimesheetEntriesCriteria> request)
+                : base(request)
         {
             _context = context;
-            _request = request;
         }
 
         protected async override Task<IQueryable<TimesheetEntry>> PerformQueryAsync()
         {
             var entries = _context.TimesheetEntries
 
-                .ConditionalWhere(() => _request.Criteria.Id.HasValue,
-                    entry => entry.Id.Equals(_request.Criteria.Id.Value))
-                .ConditionalWhere(() => !_request.Criteria.TaskIds.IsNullOrEmpty(),
-                    entry => _request.Criteria.TaskIds.Contains(entry.TaskId))
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    entry => entry.Id.Equals(Criteria.Id.Value))
+                .ConditionalWhere(() => !Criteria.TaskIds.IsNullOrEmpty(),
+                    entry => Criteria.TaskIds.Contains(entry.TaskId))
 
                 .AsNoTracking();
 
-            if (_request.Criteria.SortEntries)
+            if (Criteria.SortEntries)
             {
                 entries = entries
                     .OrderBy(entry => entry.TimeIn);
             }
 
-            return await FilterEntitiesAsync(entries, _request);
+            return await Task.Run(() => entries);
         }
     }
 }

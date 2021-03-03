@@ -431,7 +431,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             if (timeoffs.IsNullOrEmpty())
                 return ResponseEmptyCollection<TimeoffApprovalQueueDto>();
 
-            var queues = UpdateTimesheetApprovalInfo<TimeoffApprovalQueueDto>(timeoffs, payload);
+            var queues = UpdateTimeoffApprovalInfo<TimeoffApprovalQueueDto>(timeoffs, payload);
             return ResponseCollection(queues.ToList(), response.TotalCount);
         }
 
@@ -458,7 +458,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             if (timeoffs.IsNullOrEmpty())
                 return ResponseEmptyCollection<TimeoffApprovalQueueDto>();
 
-            var queues = UpdateTimesheetApprovalInfo<TimeoffApprovalQueueDto>(timeoffs, payload);
+            var queues = UpdateTimeoffApprovalInfo<TimeoffApprovalQueueDto>(timeoffs, payload);
             return ResponseCollection(queues.ToList(), response.TotalCount);
         }
 
@@ -532,10 +532,10 @@ namespace Coengineer.Portal.Timesheet.Domain
             return isOverlap;
         }
 
-        private IEnumerable<TEntity> UpdateTimesheetApprovalInfo<TEntity>(
+        private IEnumerable<TEntity> UpdateTimeoffApprovalInfo<TEntity>(
             IEnumerable<Timeoff> timeoffs,
             ApprovalPathSummaryListDto approvalPathSummaries)
-                where TEntity : TimeoffDto, IApprovalDto, new()
+                where TEntity : IApprovable, IApprovalDto, new()
         {
             var entityList = new List<TEntity>();
 

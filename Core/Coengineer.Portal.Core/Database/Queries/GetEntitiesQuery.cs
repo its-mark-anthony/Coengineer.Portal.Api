@@ -1,40 +1,27 @@
-﻿using System;
-using System.Linq;
-using System.Linq.Expressions;
+﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Shared;
-using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Core
 {
-    public class GetEntitiesQuery<TEntity, TCriteria> : DbQueryCollectionBase<TEntity>
+    public class GetEntitiesQuery<TEntity, TCriteria> : DbQueryBase<TEntity, TCriteria>
         where TEntity : DbEntityBase, new()
-        where TCriteria : ISearchCriteria
+        where TCriteria : class, ISearchCriteria
     {
-        private readonly DbRequest<TCriteria> _request;
         private readonly DbContextBase _context;
-        private readonly Expression<Func<TEntity, object>>[] _includeExpressions;
 
         public GetEntitiesQuery(
             DbContextBase context,
-            DbRequest<TCriteria> request,
-            params Expression<Func<TEntity, object>>[] includeExpressions)
+            DbRequest<TCriteria> request)
+                : base(request)
         {
             _context = context;
-            _request = request ?? new DbRequest<TCriteria>();
-            _includeExpressions = includeExpressions;
         }
 
         protected async override Task<IQueryable<TEntity>> PerformQueryAsync()
         {
-            var entitiesResult = await FilterEntitiesAsync(_context, _request);
-
-            if (!_includeExpressions.IsNullOrEmpty())
-            {
-                Array.ForEach(_includeExpressions,
-                    expression => entitiesResult = entitiesResult.Include(expression));
-            }
-            return entitiesResult;
+            var entityTable = _context.Set<TEntity>().AsQueryable();
+            return await Task.Run(() => entityTable);
         }
     }
 }

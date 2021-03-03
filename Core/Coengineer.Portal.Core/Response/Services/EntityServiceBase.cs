@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Core
         where TEntityDetailsDto : EntityBaseDto, new()
         where TCreateDto : class, new()
         where TUpdateDto : class, new()
-        where TCriteria : ISearchCriteria
+        where TCriteria : class, ISearchCriteria, new()
     {
         protected TDbContext DbContext { get; }
         protected IMapper Mapper { get; }
@@ -185,7 +185,8 @@ namespace Coengineer.Portal.Core
         {
             try
             {
-                var queryRequest = new GetEntityQuery<TDbEntity>(DbContext, id);
+                var request = new DbRequest<TCriteria>(new TCriteria() { Id = id });
+                var queryRequest = new GetEntitiesQuery<TDbEntity, TCriteria>(DbContext, request);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
@@ -197,7 +198,7 @@ namespace Coengineer.Portal.Core
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }
 
-                var mappedEntity = Mapper.Map<TDbEntity, TEntityDetailsDto>(queryResult.Result);
+                var mappedEntity = Mapper.Map<TDbEntity, TEntityDetailsDto>(queryResult.Result.FirstOrDefault());
                 return ResponseEntity(mappedEntity);
             }
             catch (Exception ex)
@@ -271,7 +272,8 @@ namespace Coengineer.Portal.Core
                 }
 
                 // Get the entity details first
-                var queryRequest = new GetEntityQuery<TDbEntity>(DbContext, id);
+                var request = new DbRequest<TCriteria>(new TCriteria() { Id = id });
+                var queryRequest = new GetEntitiesQuery<TDbEntity, TCriteria>(DbContext, request);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
@@ -283,11 +285,11 @@ namespace Coengineer.Portal.Core
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }
 
-                if (queryResult.Result == null)
+                if (queryResult.Result.IsNullOrEmpty())
                     return ResponseUnprocessableEntity<TEntityDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
 
                 // Execute update entity
-                var dbEntity = Mapper.Map(updateEntity, queryResult.Result);
+                var dbEntity = Mapper.Map(updateEntity, queryResult.Result.FirstOrDefault());
                 var updateRequest = new UpdateEntitiesCommand<TDbEntity>(DbContext, dbEntity);
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
@@ -300,7 +302,7 @@ namespace Coengineer.Portal.Core
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }
 
-                var mappedEntity = Mapper.Map<TDbEntity, TEntityDetailsDto>(queryResult.Result);
+                var mappedEntity = Mapper.Map<TDbEntity, TEntityDetailsDto>(dbEntity);
                 return ResponseEntity(mappedEntity);
             }
             catch (Exception ex)
@@ -323,7 +325,8 @@ namespace Coengineer.Portal.Core
             try
             {
                 // Get the entity details first
-                var queryRequest = new GetEntityQuery<TDbEntity>(DbContext, id);
+                var request = new DbRequest<TCriteria>(new TCriteria() { Id = id });
+                var queryRequest = new GetEntitiesQuery<TDbEntity, TCriteria>(DbContext, request);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
@@ -335,11 +338,11 @@ namespace Coengineer.Portal.Core
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }
 
-                if (queryResult.Result == null)
+                if (queryResult.Result.IsNullOrEmpty())
                     return ResponseUnprocessableEntity<TEntityDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
 
                 // Execute deletion
-                var deleteRequest = new DeleteEntitiesCommand<TDbEntity>(DbContext, queryResult.Result);
+                var deleteRequest = new DeleteEntitiesCommand<TDbEntity>(DbContext, queryResult.Result.FirstOrDefault());
                 var deleteResult = await deleteRequest.ExecuteAsync();
                 if (deleteResult.Failed)
                 {
@@ -351,7 +354,7 @@ namespace Coengineer.Portal.Core
                     return ResponseEntityError<TEntityDetailsDto>(error);
                 }
 
-                var mappedEntity = Mapper.Map<TDbEntity, TEntityDetailsDto>(queryResult.Result);
+                var mappedEntity = Mapper.Map<TDbEntity, TEntityDetailsDto>(queryResult.Result.FirstOrDefault());
                 return ResponseEntity(mappedEntity);
             }
             catch (Exception ex)

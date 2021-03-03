@@ -7,19 +7,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetUserSettingCatalogsQuery : DbQueryCollectionBase<SettingCategory>
+    public class GetUserSettingCatalogsQuery : DbQueryBase<SettingCategory, UserSettingsCriteria>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest<UserSettingsCriteria> _request;
-        private readonly UserSettingsCriteria _criteria;
 
         public GetUserSettingCatalogsQuery(
             AdministrationDbContext context,
             DbRequest<UserSettingsCriteria> request)
+                : base(request)
         {
             _context = context;
-            _request = request;
-            _criteria = _request?.Criteria ?? new UserSettingsCriteria();
         }
 
         protected async override Task<IQueryable<SettingCategory>> PerformQueryAsync()
@@ -28,11 +25,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(userSettingCategory => userSettingCategory.SettingCategory)
                     .ThenInclude(settingCategory => settingCategory.Settings)
 
-                .ConditionalWhere(() => _criteria.UserId.HasValue,
-                    userSettingCategory => userSettingCategory.UserId == _criteria.UserId.Value);
+                .ConditionalWhere(() => Criteria.UserId.HasValue,
+                    userSettingCategory => userSettingCategory.UserId == Criteria.UserId.Value);
 
             var settingCategories = userSettingCategories.Select(a => a.SettingCategory);
-            if (_criteria.SortSettings)
+            if (Criteria.SortSettings)
             {
                 settingCategories = settingCategories
                     .IncludeOrderByCollection(
@@ -46,7 +43,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                             property => property.DisplayOrder));
             }
 
-            return await FilterEntitiesAsync(settingCategories, _request);
+            return await Task.Run(() => settingCategories);
         }
     }
 }

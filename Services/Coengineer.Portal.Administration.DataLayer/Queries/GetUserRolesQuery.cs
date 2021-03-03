@@ -6,37 +6,34 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetUserRolesQuery : DbQueryCollectionBase<UserRole>
+    public class GetUserRolesQuery : DbQueryBase<UserRole, UserRolesCriteria>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest<UserRolesCriteria> _request;
 
         public GetUserRolesQuery(
             AdministrationDbContext context, 
             DbRequest<UserRolesCriteria> request)
+                : base(request)
         {
             _context = context;
-            _request = request;
         }
 
         protected async override Task<IQueryable<UserRole>> PerformQueryAsync()
         {
             var query = _context.UserRoles
-                .ConditionalWhere(() => _request.Criteria.UserId.HasValue,
-                    entity => entity.UserId.Equals(_request.Criteria.UserId))
-                .ConditionalWhere(() => _request.Criteria.RoleId.HasValue,
-                    entity => entity.RoleId.Equals(_request.Criteria.RoleId))
+                .ConditionalWhere(() => Criteria.UserId.HasValue,
+                    entity => entity.UserId.Equals(Criteria.UserId))
+                .ConditionalWhere(() => Criteria.RoleId.HasValue,
+                    entity => entity.RoleId.Equals(Criteria.RoleId))
 
-                .ConditionalInclude(() => _request.Criteria.IncludeRole,
+                .ConditionalInclude(() => Criteria.IncludeRole,
                     userRole => userRole.Role)
-                .ConditionalInclude(() => _request.Criteria.IncludeUser,
+                .ConditionalInclude(() => Criteria.IncludeUser,
                     userRole => userRole.User)
 
                 .AsNoTracking();
 
-            query = await FilterEntitiesAsync(query, _request);
-
-            return query;
+            return await Task.Run(() => query);
         }
     }
 }
