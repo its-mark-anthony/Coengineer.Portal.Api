@@ -7,9 +7,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
-    public class GetTimeoffsQuery : DbQueryCollectionBase<Timeoff>
+    public class GetTimeoffsQuery : DbQueryBase<Timeoff, TimeoffsCriteria>
     {
-        private readonly DbRequest<TimeoffsCriteria> _request;
         private readonly TimesheetDbContext _context;
         private readonly ApprovalPathSummaryListDto _approvalSummaries;
 
@@ -17,41 +16,41 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             TimesheetDbContext context,
             DbRequest<TimeoffsCriteria> request,
             ApprovalPathSummaryListDto approvalSummaries = null)
+                : base(request)
         {
             _context = context;
-            _request = request ?? new DbRequest<TimeoffsCriteria>();
             _approvalSummaries = approvalSummaries;
         }
 
         protected override async Task<IQueryable<Timeoff>> PerformQueryAsync()
         {
             var timeoffs = _context.Timeoffs
-                .ConditionalWhere(() => _request.Criteria.Id.HasValue,
-                    timeoff => timeoff.Id.Equals(_request.Criteria.Id.Value))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_request.Criteria.Comment),
-                    timeoff => timeoff.Comment.Contains(_request.Criteria.Comment))
-                .ConditionalWhere(() => _request.Criteria.DateFrom.HasValue,
-                    timeoff => timeoff.DateFrom >= _request.Criteria.DateFrom)
-                .ConditionalWhere(() => _request.Criteria.DateTo.HasValue,
-                    timeoff => timeoff.DateTo <= _request.Criteria.DateTo)
-                .ConditionalWhere(() => !_request.Criteria.Types.IsNullOrEmpty(),
-                    timeoff => _request.Criteria.Types.Contains(timeoff.Type))
-                .ConditionalWhere(() => !_request.Criteria.Ranges.IsNullOrEmpty(),
-                    timeoff => _request.Criteria.Ranges.Contains(timeoff.Range))
-                .ConditionalWhere(() => !_request.Criteria.UserIds.IsNullOrEmpty(),
-                    timeoff => _request.Criteria.UserIds.Contains(timeoff.UserId))
-                .ConditionalWhere(() => !_request.Criteria.Statuses.IsNullOrEmpty(),
-                    timeoff => _request.Criteria.Statuses.Contains(timeoff.Status))
-                .ConditionalWhere(() => _request.Criteria.MinimumDate.HasValue
-                        && _request.Criteria.MaximumDate.HasValue
-                        && _request.Criteria.NotId.HasValue,
-                    timeoff => !timeoff.Id.Equals(_request.Criteria.NotId.Value)
-                        && ((timeoff.DateFrom >= _request.Criteria.MinimumDate.Value
-                            && timeoff.DateFrom <= _request.Criteria.MaximumDate.Value)
-                        || (timeoff.DateTo >= _request.Criteria.MinimumDate.Value
-                            && timeoff.DateTo <= _request.Criteria.MaximumDate.Value)));
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    timeoff => timeoff.Id.Equals(Criteria.Id.Value))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Comment),
+                    timeoff => timeoff.Comment.Contains(Criteria.Comment))
+                .ConditionalWhere(() => Criteria.DateFrom.HasValue,
+                    timeoff => timeoff.DateFrom >= Criteria.DateFrom)
+                .ConditionalWhere(() => Criteria.DateTo.HasValue,
+                    timeoff => timeoff.DateTo <= Criteria.DateTo)
+                .ConditionalWhere(() => !Criteria.Types.IsNullOrEmpty(),
+                    timeoff => Criteria.Types.Contains(timeoff.Type))
+                .ConditionalWhere(() => !Criteria.Ranges.IsNullOrEmpty(),
+                    timeoff => Criteria.Ranges.Contains(timeoff.Range))
+                .ConditionalWhere(() => !Criteria.UserIds.IsNullOrEmpty(),
+                    timeoff => Criteria.UserIds.Contains(timeoff.UserId))
+                .ConditionalWhere(() => !Criteria.Statuses.IsNullOrEmpty(),
+                    timeoff => Criteria.Statuses.Contains(timeoff.Status))
+                .ConditionalWhere(() => Criteria.MinimumDate.HasValue
+                        && Criteria.MaximumDate.HasValue
+                        && Criteria.NotId.HasValue,
+                    timeoff => !timeoff.Id.Equals(Criteria.NotId.Value)
+                        && ((timeoff.DateFrom >= Criteria.MinimumDate.Value
+                            && timeoff.DateFrom <= Criteria.MaximumDate.Value)
+                        || (timeoff.DateTo >= Criteria.MinimumDate.Value
+                            && timeoff.DateTo <= Criteria.MaximumDate.Value)));
 
-            if (_request.Criteria.SortTimeoff)
+            if (Criteria.SortTimeoff)
             {
                 timeoffs = timeoffs
                     .IncludeOrderByCollection(
@@ -78,7 +77,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 timeoffs = summaryTimeoffs;
             }
 
-            return await FilterEntitiesAsync(timeoffs, _request);
+            return await Task.Run(() => timeoffs);
         }
     }
 }

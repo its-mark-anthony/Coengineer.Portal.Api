@@ -6,34 +6,33 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetModuleTemplatesQuery : DbQueryCollectionBase<ModuleTemplate>
+    public class GetModuleTemplatesQuery : DbQueryBase<ModuleTemplate, ModuleTemplatesCriteria>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest<ModuleTemplatesCriteria> _request;
 
         public GetModuleTemplatesQuery(
             AdministrationDbContext context,
             DbRequest<ModuleTemplatesCriteria> request)
+                : base(request)
         {
             _context = context;
-            _request = request;
         }
 
         protected async override Task<IQueryable<ModuleTemplate>> PerformQueryAsync()
         {
             var query = _context.ModuleTemplates
-                .ConditionalInclude(() => _request.Criteria.IncludeModule,
+                .ConditionalInclude(() => Criteria.IncludeModule,
                     moduleTemplate => moduleTemplate.Module)
-                .ConditionalInclude(() => _request.Criteria.IncludeColumns,
+                .ConditionalInclude(() => Criteria.IncludeColumns,
                     moduleTemplate => moduleTemplate.ModuleTemplateColumnGroups,
                     group => group.ModuleTemplateColumns,
                     template => template.Column)
-                .ConditionalInclude(() => _request.Criteria.IncludeFilters,
+                .ConditionalInclude(() => Criteria.IncludeFilters,
                     moduleTemplate => moduleTemplate.ModuleTemplateFilterGroups,
                     group => group.ModuleTemplateFilters,
                     template => template.Column);
 
-            if (_request.Criteria.SortTemplates)
+            if (Criteria.SortTemplates)
             {
                 query = query
                     .IncludeOrderByCollection(
@@ -43,7 +42,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                             property => property.DisplayOrder));
             }
 
-            if (_request.Criteria.SortColumns)
+            if (Criteria.SortColumns)
             {
                 query = query
                     .AsEnumerable()
@@ -62,7 +61,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .AsQueryable();
             }
 
-            if (_request.Criteria.SortFilters)
+            if (Criteria.SortFilters)
             {
                 query = query
                     .AsEnumerable()
@@ -81,7 +80,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .AsQueryable();
             }
 
-            return await FilterEntitiesAsync(query, _request);
+            return await Task.Run(() => query);
         }
     }
 }

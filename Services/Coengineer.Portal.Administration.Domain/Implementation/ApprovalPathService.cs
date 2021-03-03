@@ -98,7 +98,8 @@ namespace Coengineer.Portal.Administration
             }
 
             // Update the corresponding approval-path together with its approval-items
-            var queryRequest = new GetEntityQuery<ApprovalPath>(DbContext, id);
+            var request = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria() { Id = id });
+            var queryRequest = new GetEntitiesQuery<ApprovalPath, ApprovalPathsCriteria>(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -109,8 +110,13 @@ namespace Coengineer.Portal.Administration
                 };
                 return ResponseEntityError<ApprovalPathDetailsDto>(error);
             }
+            if (queryResult.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<ApprovalPathDetailsDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
+            }
 
-            var approvalPath = Mapper.Map(updateEntity, queryResult.Result);
+            var approvalPath = Mapper.Map(updateEntity, queryResult.Result.FirstOrDefault());
             var approvalPathUpdate = new UpdateEntitiesCommand<ApprovalPath>(DbContext, approvalPath);
             var approvalPathResult = await approvalPathUpdate.ExecuteAsync();
             if (approvalPathResult.Failed)
@@ -262,7 +268,8 @@ namespace Coengineer.Portal.Administration
             }
 
             var approvalPathIds = approvalPathItemResult.Result
-                .Select(approvalPathItem => approvalPathItem.ApprovalPathId);
+                .Select(approvalPathItem => approvalPathItem.ApprovalPathId)
+                .ToList();
             var userModuleApprovalPathRequest = new DbRequest<UserModuleApprovalPathsCriteria>(
                 new UserModuleApprovalPathsCriteria()
                 {
@@ -294,6 +301,7 @@ namespace Coengineer.Portal.Administration
                 .Contains(approvalPathItem.ApprovalPathId));
 
             var summaryList = approvalPathItems
+                .AsEnumerable()
                 .OrderBy(a => a.ApprovalOrderNumber)
                 .Select(async approvalPathItem =>
                 {

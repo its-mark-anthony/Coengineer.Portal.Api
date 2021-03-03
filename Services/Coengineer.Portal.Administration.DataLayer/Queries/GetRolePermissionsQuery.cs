@@ -5,32 +5,29 @@ using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetRolePermissionsQuery : DbQueryCollectionBase<RolePermission>
+    public class GetRolePermissionsQuery : DbQueryBase<RolePermission, RolePermissionsCriteria>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest<RolePermissionsCriteria> _request;
 
         public GetRolePermissionsQuery(
             AdministrationDbContext context, 
             DbRequest<RolePermissionsCriteria> request)
+                : base(request)
         {
             _context = context;
-            _request = request;
         }
 
         protected async override Task<IQueryable<RolePermission>> PerformQueryAsync()
         {
             var query = _context.RolePermissions
-                .ConditionalInclude(() => _request.Criteria.IncludeRole,
+                .ConditionalInclude(() => Criteria.IncludeRole,
                     rolePermission => rolePermission.Role)
-                .ConditionalInclude(() => _request.Criteria.IncludePermissions,
+                .ConditionalInclude(() => Criteria.IncludePermissions,
                     rolePermission => rolePermission.Permission)
-                .ConditionalWhere(() => _request.Criteria.RoleId.HasValue,
-                    rolePermission => rolePermission.RoleId.Equals(_request.Criteria.RoleId));
+                .ConditionalWhere(() => Criteria.RoleId.HasValue,
+                    rolePermission => rolePermission.RoleId.Equals(Criteria.RoleId));
 
-            query = await FilterEntitiesAsync(query, _request);
-
-            return query;
+            return await Task.Run(() => query);
         }
     }
 }

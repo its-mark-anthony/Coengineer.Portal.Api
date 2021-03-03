@@ -6,33 +6,30 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetApprovalPathsQuery : DbQueryCollectionBase<ApprovalPath>
+    public class GetApprovalPathsQuery : DbQueryBase<ApprovalPath, ApprovalPathsCriteria>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest<ApprovalPathsCriteria> _dbRequest;
-        private readonly ApprovalPathsCriteria _criteria;
 
         public GetApprovalPathsQuery(
             AdministrationDbContext context,
             DbRequest<ApprovalPathsCriteria> dbRequest = null)
+                : base(dbRequest)
         {
             _context = context;
-            _dbRequest = dbRequest;
-            _criteria = _dbRequest?.Criteria ?? new ApprovalPathsCriteria();
         }
 
         protected async override Task<IQueryable<ApprovalPath>> PerformQueryAsync()
         {
             var query = _context.ApprovalPaths
-                .ConditionalWhere(() => _criteria.Id.HasValue,
-                    approvalPath => approvalPath.Id.Equals(_criteria.Id))
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    approvalPath => approvalPath.Id.Equals(Criteria.Id))
 
-                .ConditionalInclude(() => _criteria.IncludeApprovalPathItems && !_criteria.IncludeApprovalPathItems,
+                .ConditionalInclude(() => Criteria.IncludeApprovalPathItems && !Criteria.IncludeApprovalPathItems,
                     approvalPath => approvalPath.ApprovalPathItems)
-                .ConditionalInclude(() => _criteria.IncludeApprovalPathItems && _criteria.IncludeUser,
+                .ConditionalInclude(() => Criteria.IncludeApprovalPathItems && Criteria.IncludeUser,
                     approvalPath => approvalPath.ApprovalPathItems, item => item.Approver, item => item.User);
 
-            if (_criteria.SortApprovalItems && _criteria.IncludeApprovalPathItems)
+            if (Criteria.SortApprovalItems && Criteria.IncludeApprovalPathItems)
             {
                 query = query.IncludeOrderByCollection(
                     new OrderByCollection<ApprovalPath, ApprovalPathItem>(
@@ -41,7 +38,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         item => item.ApprovalOrderNumber));
             }
 
-            return await FilterEntitiesAsync(query, _dbRequest);
+            return await Task.Run(() => query);
         }
     }
 }

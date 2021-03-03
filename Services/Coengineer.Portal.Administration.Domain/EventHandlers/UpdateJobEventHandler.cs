@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
@@ -40,16 +41,22 @@ namespace Coengineer.Portal.Administration.Domain
 
             if (@event.Job.Id.HasValue)
             {
-                var queryPayload = new GetEntityQuery<Job>(_context, (Guid)@event.Job.Id);
+                var queryRequest = new DbRequest<JobsCriteria>(new JobsCriteria() { Id = (Guid)@event.Job.Id });
+                var queryPayload = new GetEntitiesQuery<Job, JobsCriteria>(_context, queryRequest);
                 var queryResult = await queryPayload.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
                     _logger.LogError(queryResult.ErrorMessage);
                     return;
                 }
+                if (queryResult.Result.IsNullOrEmpty())
+                {
+                    _logger.LogError(Resource.GetString(CoreResource.EntityNotFound, queryRequest.Criteria.Id));
+                    return;
+                }
 
                 jobAlreadyExist = !Equals(queryResult.Result, null);
-                jobDetails = queryResult.Result ?? new Job();
+                jobDetails = queryResult.Result.FirstOrDefault() ?? new Job();
                 jobDetails.Id = (Guid)@event.Job.Id;
             }
             var mappedEntity = _mapper.Map(@event.Job, jobDetails);

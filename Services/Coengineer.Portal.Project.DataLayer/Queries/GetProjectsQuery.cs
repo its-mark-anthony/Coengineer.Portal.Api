@@ -8,45 +8,42 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
-    public class GetProjectsQuery : DbQueryCollectionBase<Project>
+    public class GetProjectsQuery : DbQueryBase<Project, ProjectsCriteria>
     {
         private readonly ProjectDbContext _context;
-        private readonly DbRequest<ProjectsCriteria> _request;
-        private readonly ProjectsCriteria _criteria;
 
         public GetProjectsQuery(ProjectDbContext context, DbRequest<ProjectsCriteria> request)
+            : base(request)
         {
             _context = context;
-            _request = request ?? new DbRequest<ProjectsCriteria>();
-            _criteria = _request.Criteria;
         }
 
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
 
             var query = _context.Projects
-                .ConditionalInclude(() => _criteria.IncludeTasks,
+                .ConditionalInclude(() => Criteria.IncludeTasks,
                     project => project.Tasks)
 
-                .ConditionalWhere(() => _criteria.Id.HasValue,
-                    project => project.Id.Equals(_criteria.Id.Value))
-                .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
-                    project => _criteria.Ids.Contains(project.Id))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Name),
-                    project => project.Name.Contains(_criteria.Name))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Code),
-                    project => project.Code.Contains(_criteria.Code))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Description),
-                    project => project.Description.Contains(_criteria.Description))
-                .ConditionalWhere(() => !_criteria.Statuses.IsNullOrEmpty(),
-                    project => _criteria.Statuses.Contains(project.Status))
-                .ConditionalWhere(() => _criteria.StartDate.HasValue,
-                    project => project.StartDate >= _criteria.StartDate)
-                .ConditionalWhere(() => _criteria.EndDate.HasValue,
-                    project => project.EndDate <= _criteria.EndDate)
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    project => project.Id.Equals(Criteria.Id.Value))
+                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
+                    project => Criteria.Ids.Contains(project.Id))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Name),
+                    project => project.Name.Contains(Criteria.Name))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Code),
+                    project => project.Code.Contains(Criteria.Code))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Description),
+                    project => project.Description.Contains(Criteria.Description))
+                .ConditionalWhere(() => !Criteria.Statuses.IsNullOrEmpty(),
+                    project => Criteria.Statuses.Contains(project.Status))
+                .ConditionalWhere(() => Criteria.StartDate.HasValue,
+                    project => project.StartDate >= Criteria.StartDate)
+                .ConditionalWhere(() => Criteria.EndDate.HasValue,
+                    project => project.EndDate <= Criteria.EndDate)
                 .AsNoTracking();
 
-            if (_criteria.SortProjects)
+            if (Criteria.SortProjects)
             {
                 query = query
                     .IncludeOrderByCollection(
@@ -55,7 +52,7 @@ namespace Coengineer.Portal.Project.DataLayer
                             entity => entity.Name));
             }
 
-            if (_criteria.IncludeTasks && _criteria.SortTasks)
+            if (Criteria.IncludeTasks && Criteria.SortTasks)
             {
                 query = query
                     .ToHashSet()
@@ -67,7 +64,7 @@ namespace Coengineer.Portal.Project.DataLayer
                     .AsQueryable();
             }
 
-            return await FilterEntitiesAsync(query, _request);
+            return await System.Threading.Tasks.Task.Run(() => query);
         }
 
         // TODO: Remove this once LoadTreeEntity() is completed
