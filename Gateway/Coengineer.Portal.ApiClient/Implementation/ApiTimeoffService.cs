@@ -80,7 +80,7 @@ namespace Coengineer.Portal.ApiClient
                     .FirstOrDefault(pathItem => pathItem.ApprovalOrderNumber == timeoffResponse.Data.ApprovalSequenceNumber);
                 if (approvalPath != null)
                 {
-                    timeoffResponse.Data.PendingApproverId = approvalPath.Approver.Id;
+                    timeoffResponse.Data.PendingApproverId = approvalPath.Approver.User.Id;
                     timeoffResponse.Data.PendingApproverName = approvalPath.Approver.User.FullName;
                 }
 
@@ -239,8 +239,8 @@ namespace Coengineer.Portal.ApiClient
                         approvalPathSumaries.ApprovalPathSummaries);
                     if (lastProcessor != null)
                     {
-                        timeoff.ProcessedById = lastProcessor.Id;
-                        timeoff.ProcessedBy = lastProcessor.Name;
+                        timeoff.ProcessedById = lastProcessor.User.Id;
+                        timeoff.ProcessedBy = lastProcessor.User.FullName;
                     }
                 }
 
