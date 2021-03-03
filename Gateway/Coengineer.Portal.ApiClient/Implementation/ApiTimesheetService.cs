@@ -308,8 +308,8 @@ namespace Coengineer.Portal.ApiClient
                         approvalPathSumaries.ApprovalPathSummaries);
                     if (lastProcessor != null)
                     {
-                        timesheet.ProcessedById = lastProcessor.Id;
-                        timesheet.ProcessedBy = lastProcessor.Name;
+                        timesheet.ProcessedById = lastProcessor.User.Id;
+                        timesheet.ProcessedBy = lastProcessor.User.FullName;
                     }
                 }
 
@@ -718,7 +718,7 @@ namespace Coengineer.Portal.ApiClient
                 .FirstOrDefault(pathItem => pathItem.ApprovalOrderNumber == timesheet.ApprovalSequenceNumber);
             if (approvalPath != null)
             {
-                timesheet.PendingApproverId = approvalPath.Approver.Id;
+                timesheet.PendingApproverId = approvalPath.Approver.User.Id;
                 timesheet.PendingApproverName = approvalPath.Approver.User.FullName;
             }
         }

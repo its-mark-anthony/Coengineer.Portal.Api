@@ -755,8 +755,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                         approvalPathSummaries.ApprovalPathSummaries);
                     if (nextApprover != null)
                     {
-                        timesheetEntity.NextApproverId = nextApprover.Id;
-                        timesheetEntity.NextApprover = nextApprover.Name;
+                        timesheetEntity.NextApproverId = nextApprover.User.Id;
+                        timesheetEntity.NextApprover = nextApprover.User.FullName;
                     }
                 }
 
