@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using NodaTime;
 using NodaTime.Text;
@@ -189,6 +190,15 @@ namespace Coengineer.Portal.Shared
 
             return Instant.FromDateTimeOffset(dateOffsetNow)
                 .Minus(Duration.FromDays(ApiConstants.DaysInWeek));
+        }
+
+        /// <summary>
+        /// Converts Instant to date string
+        /// </summary>
+        /// <param name="instant">Instant to convert</param>
+        public static string ConvertToDateString(Instant instant)
+        {
+            return instant.ToString(ApiConstants.DefaultDateFormat, CultureInfo.InvariantCulture);
         }
     }
 }
