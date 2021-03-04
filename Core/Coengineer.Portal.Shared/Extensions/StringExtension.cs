@@ -81,5 +81,41 @@ namespace Coengineer.Portal.Shared
             var successfullyConverted = Enum.TryParse(enumType, enumNameFound, out var enumValue);
             return successfullyConverted ? enumValue : default;
         }
+
+        // TODO: Refactor this
+        public static string ConvertToSafeCsvFormat(this string input)
+        {
+            bool needsEscaping = false;
+
+            if (string.IsNullOrWhiteSpace(input))
+                return string.Empty;
+
+            input = input
+                .Replace(Environment.NewLine, " ")
+                .Replace("\r", "")
+                .Replace("\n", " ")
+                .Trim();
+
+            if (input.StartsWith("-"))
+            {
+                needsEscaping = true;
+            }
+
+            if (input.Contains('"'))
+            {
+                input = input.Replace("\"", "\"\"");
+                needsEscaping = true;
+            }
+
+            if (input.Contains(','))
+            {
+                needsEscaping = true;
+            }
+
+            if (needsEscaping)
+                return $"=\"{input}\"";
+            else
+                return input;
+        }
     }
 }

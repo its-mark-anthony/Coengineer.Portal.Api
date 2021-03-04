@@ -497,7 +497,15 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseCollectionError<TimeoffReportResponseDto>(error);
             }
 
-            return ResponseCollection(Mapper.Map<List<TimeoffReportResponseDto>>(queryResult.Result), queryResult.TotalCount);
+            var timeoffReport = Mapper.Map<List<TimeoffReportResponseDto>>(queryResult.Result);
+            foreach(var report in timeoffReport)
+            {
+                report.DateEntry = report.DateFrom == report.DateTo
+                    ? NodatimeUtility.ConvertToDateString(report.DateFrom.Value)
+                    : $"{NodatimeUtility.ConvertToDateString(report.DateFrom.Value)} ~ {NodatimeUtility.ConvertToDateString(report.DateTo.Value)}";
+            }
+
+            return ResponseCollection(timeoffReport, queryResult.TotalCount);
         }
 
         private Timeoff PreProcessPayload(Timeoff timeoff)
