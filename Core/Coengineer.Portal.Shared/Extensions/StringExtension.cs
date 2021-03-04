@@ -96,11 +96,6 @@ namespace Coengineer.Portal.Shared
                 .Replace("\n", " ")
                 .Trim();
 
-            if (input.StartsWith("-"))
-            {
-                needsEscaping = true;
-            }
-
             if (input.Contains('"'))
             {
                 input = input.Replace("\"", "\"\"");
@@ -117,8 +112,14 @@ namespace Coengineer.Portal.Shared
                 needsEscaping = true;
             }
 
+            if (input.StartsWith("-") || input.StartsWith("="))
+            {
+                input = input.Insert(0, "'");
+                needsEscaping = false;
+            }
+
             if (needsEscaping)
-                return $"=\"{input}\"";
+                return $"\"{input}\"";
             else
                 return input;
         }
