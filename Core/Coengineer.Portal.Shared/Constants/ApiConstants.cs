@@ -154,7 +154,6 @@
         #endregion
 
         #region Excel Related
-        public const string CsvProperFormat = "\"{0}\"";
         public const string InitialRowAddress = "A1";
         #endregion
 
