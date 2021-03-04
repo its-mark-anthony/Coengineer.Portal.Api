@@ -83,22 +83,10 @@ namespace Coengineer.Portal.Core
                         for (int columnIndex = 0; columnIndex < table.Columns.Count; columnIndex++)
                         {
                             if (!Convert.IsDBNull(row[columnIndex]))
-                            {
-                                string value = row[columnIndex].ToString();
-                                if (value.Contains(ApiConstants.DelimeterComma))
-                                {
-                                    value = String.Format(ApiConstants.CsvProperFormat, value);
-                                    writer.Write(value);
-                                }
-                                else
-                                {
-                                    writer.Write(row[columnIndex].ToString());
-                                }
-                            }
+                                writer.Write(row[columnIndex].ToString().ConvertToSafeCsvFormat());
+
                             if (columnIndex < table.Columns.Count - 1)
-                            {
                                 writer.Write(ApiConstants.DelimeterComma);
-                            }
                         }
                         writer.Write(writer.NewLine);
                     }

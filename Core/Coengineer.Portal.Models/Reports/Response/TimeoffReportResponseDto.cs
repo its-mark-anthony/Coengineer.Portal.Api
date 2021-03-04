@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public Instant? DateTo { get; set; }
 
-        public Instant? DateEntry { get; set; }
+        public string DateEntry { get; set; }
 
         public decimal? DurationInHours { get; set; }
 
