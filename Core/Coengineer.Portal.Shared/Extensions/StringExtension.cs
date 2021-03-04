@@ -112,6 +112,11 @@ namespace Coengineer.Portal.Shared
                 needsEscaping = true;
             }
 
+            if (DateTime.TryParse(input, out _))
+            {
+                needsEscaping = true;
+            }
+
             if (needsEscaping)
                 return $"=\"{input}\"";
             else
