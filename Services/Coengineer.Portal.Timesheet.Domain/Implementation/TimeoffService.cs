@@ -484,6 +484,11 @@ namespace Coengineer.Portal.Timesheet.Domain
             DbRequest<TimeoffsCriteria> request)
         {
             request.Criteria.SortTimeoff = true;
+            request.Criteria.Statuses = new[] {
+                ApprovalStatus.Submitted,
+                ApprovalStatus.WaitingForApproval,
+                ApprovalStatus.Approved
+            };
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
 
