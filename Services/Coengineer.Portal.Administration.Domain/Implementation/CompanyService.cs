@@ -131,11 +131,12 @@ namespace Coengineer.Portal.Administration
             var holidayList = publicHolidays
                 .GroupBy(holiday => holiday.Date)
                 .Select(holidayGroup => new HolidayDto()
-                {
-                    Date = NodatimeUtility.ConvertDateTimeToInstant(holidayGroup.Key),
-                    Name = string.Join(", ", holidayGroup.Select(holiday => holiday.LocalName)),
-                    Type = HolidayType.Public
-                }).ToList();
+                 {
+                     Date = NodatimeUtility.ConvertDateTimeToInstant(holidayGroup.Key),
+                     Name = string.Join(", ",
+                        holidayGroup.Select(holiday => holiday.Global ? holiday.LocalName : holiday.Name)),
+                     Type = HolidayType.Public
+                 }).ToList();
 
             return await Task.Run(() => ResponseCollection(holidayList, holidayList.Count));
         }
