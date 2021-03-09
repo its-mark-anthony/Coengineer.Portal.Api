@@ -8,11 +8,9 @@ namespace Coengineer.Portal.Models
 
         public string ExchangeKey { get; set; }
 
-        public string DestinationQueue { get; set; }
+        public string RoutingKey { get; set; }
 
-        public string DestinationKey { get; set; }
-
-        public string DestinationRoute { get; set; }
+        public string RoutingHeaders { get; set; }
 
         public Instant Expiry { get; set; }
     }
