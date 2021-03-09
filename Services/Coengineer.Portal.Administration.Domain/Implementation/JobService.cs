@@ -11,13 +11,7 @@ using NodaTime;
 namespace Coengineer.Portal.Administration.Domain
 {
     public class JobService
-        : EntityServiceBase<AdministrationDbContext,
-            Job,
-            JobDto,
-            JobDto,
-            JobSaveDto,
-            JobSaveDto,
-            JobsCriteria>, IJobService
+        : EntityServiceBase<AdministrationDbContext>, IJobService
     {
         private readonly IEnvironmentSettingsBase _environmentSettings;
 
@@ -49,7 +43,7 @@ namespace Coengineer.Portal.Administration.Domain
             return await Task.Run(() => ResponseEntity(jobConnection));
         }
 
-        public override async Task<ServiceCollectionResponse<JobDto>> GetEntitiesAsync(
+        public async Task<ServiceCollectionResponse<JobDto>> GetEntitiesAsync(
             DbRequest<JobsCriteria> request)
         {
             var queryRequest = new GetJobsQuery(DbContext, request);

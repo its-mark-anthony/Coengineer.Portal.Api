@@ -14,13 +14,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
-    public class TimesheetService : EntityServiceBase<TimesheetDbContext,
-        DataLayer.Timesheet,
-        TimesheetDto,
-        TimesheetDetailsDto,
-        TimesheetSaveDto,
-        TimesheetSaveDto,
-        TimesheetsCriteria>, ITimesheetService
+    public class TimesheetService : EntityServiceBase<TimesheetDbContext>, ITimesheetService
     {
         private readonly IEventBus _eventBus;
         private readonly ITimeoffService _timeoffService;
@@ -42,7 +36,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             _timesheetEntryService = timesheetEntryService;
         }
 
-        public override async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetEntityAsync(Guid id)
         {
             var request = new DbRequest<TimesheetsCriteria>() { Criteria = new TimesheetsCriteria() { Id = id } };
             request.Criteria.IncludeSortChildren(true, true);
@@ -62,7 +56,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return ResponseEntity(Mapper.Map<TimesheetDetailsDto>(result.Result.FirstOrDefault()));
         }
 
-        public override async Task<ServiceCollectionResponse<TimesheetDto>> GetEntitiesAsync(
+        public async Task<ServiceCollectionResponse<TimesheetDto>> GetEntitiesAsync(
             DbRequest<TimesheetsCriteria> request)
         {
             request.Criteria.SortTimesheet = true;
@@ -171,16 +165,34 @@ namespace Coengineer.Portal.Timesheet.Domain
                 responseId = createResult.Result.FirstOrDefault().Id;
             }
 
-            if (dailyForDeletion != null)
+            if (!entryForDeletion.IsNullOrEmpty())
             {
-                foreach (var dailyId in dailyForDeletion)
-                    await _timesheetDailyService.DeleteEntityAsync(dailyId.Id);
+                var command = new DeleteEntitiesCommand<TimesheetEntry>(DbContext, entryForDeletion.ToArray());
+                var deleteResponse = await command.ExecuteAsync();
+                if (deleteResponse.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = deleteResponse.ErrorMessage
+                    };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
             }
 
-            if (entryForDeletion != null)
+            if (!dailyForDeletion.IsNullOrEmpty())
             {
-                foreach (var entryId in entryForDeletion)
-                    await _timesheetEntryService.DeleteEntityAsync(entryId.Id);
+                var command = new DeleteEntitiesCommand<TimesheetDaily>(DbContext, dailyForDeletion.ToArray());
+                var deleteResponse = await command.ExecuteAsync();
+                if (deleteResponse.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = deleteResponse.ErrorMessage
+                    };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
             }
 
             return await GetEntityAsync(responseId);

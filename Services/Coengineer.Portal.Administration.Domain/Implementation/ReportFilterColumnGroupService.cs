@@ -1,18 +1,11 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration
 {
     public class ReportFilterColumnGroupService
-        : EntityServiceBase<AdministrationDbContext,
-            ReportFilterColumnGroup,
-            ReportFilterColumnGroupDto,
-            ReportFilterColumnGroupDto,
-            ReportFilterColumnGroupSaveDto,
-            ReportFilterColumnGroupSaveDto,
-            ReportFilterColumnGroupCriteria>, IReportFilterColumnGroupService
+        : EntityServiceBase<AdministrationDbContext>, IReportFilterColumnGroupService
     {
         public ReportFilterColumnGroupService(
             AdministrationDbContext context,

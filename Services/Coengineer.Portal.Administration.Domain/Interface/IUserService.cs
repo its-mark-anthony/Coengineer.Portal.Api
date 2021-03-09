@@ -1,20 +1,26 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration
 {
-    public interface IUserService : IEntityServiceBase<
-        AdministrationDbContext, 
-        User, 
-        UserDto, 
-        UserDetailsDto, 
-        UserCreateDto, 
-        UserUpdateDto,
-        UsersCriteria>
+    public interface IUserService : IEntityServiceBase
     {
+        Task<ServiceCollectionResponse<UserDto>> GetEntitiesAsync(
+            DbRequest<UsersCriteria> request);
+
+        Task<ServiceEntityResponse<UserDetailsDto>> GetEntityAsync(Guid id);
+
+        Task<ServiceEntityResponse<UserDetailsDto>> CreateEntityAsync(
+            UserCreateDto createEntity);
+
+        Task<ServiceEntityResponse<UserDetailsDto>> UpdateEntityAsync(
+            Guid id,
+            UserUpdateDto updatePayload);
+
+        Task<ServiceEntityResponse<UserDetailsDto>> DeleteEntityAsync(Guid id);
+
         Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync();
 
         Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityByIdAsync(Guid id);

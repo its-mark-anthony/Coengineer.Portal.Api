@@ -42,7 +42,7 @@ namespace Coengineer.Portal.Administration.Domain
             if (@event.Job.Id.HasValue)
             {
                 var queryRequest = new DbRequest<JobsCriteria>(new JobsCriteria() { Id = (Guid)@event.Job.Id });
-                var queryPayload = new GetEntitiesQuery<Job, JobsCriteria>(_context, queryRequest);
+                var queryPayload = new GetJobsQuery(_context, queryRequest);
                 var queryResult = await queryPayload.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {

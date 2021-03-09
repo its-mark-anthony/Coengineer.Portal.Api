@@ -1,18 +1,11 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration
 {
     public class ReportColumnsService
-        : EntityServiceBase<AdministrationDbContext,
-            ReportColumn,
-            ReportColumnDto,
-            ReportColumnDto,
-            ReportColumnSaveDto,
-            ReportColumnSaveDto,
-            ReportColumnsCriteria>, IReportColumnsService
+        : EntityServiceBase<AdministrationDbContext>, IReportColumnsService
     {
         public ReportColumnsService(
             AdministrationDbContext context,

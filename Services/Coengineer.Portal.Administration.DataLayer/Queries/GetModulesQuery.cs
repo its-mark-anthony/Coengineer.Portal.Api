@@ -18,6 +18,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override async Task<IQueryable<Module>> PerformQueryAsync()
         {
             var query = _context.Modules
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    module => module.Id == Criteria.Id.Value)
                 .ConditionalWhere(() => Criteria.Code.HasValue,
                     module => module.Code == Criteria.Code.Value);
 

@@ -37,13 +37,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entity);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateCompanyAsync([FromBody] CompanyCreateDto payload)
-        {
-            var response = await _companyService.CreateEntityAsync(payload);
-            return Ok(response);
-        }
-
         [HttpGet]
         [Route("{id}/holidays")]
         public async Task<IActionResult> GetHolidaysAsync(Guid id)

@@ -2,20 +2,25 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Project.DataLayer;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Project.Domain
 {
-    public interface IProjectService
-        : IEntityServiceBase<ProjectDbContext,
-            DataLayer.Project,
-            ProjectDto,
-            ProjectDetailsDto,
-            ProjectCreateDto,
-            ProjectUpdateDto,
-            ProjectsCriteria>
+    public interface IProjectService : IEntityServiceBase
     {
+        Task<ServiceEntityResponse<ProjectDetailsDto>> GetEntityAsync(Guid id);
+
+        Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesAsync(
+            DbRequest<ProjectsCriteria> request);
+
+        Task<ServiceEntityResponse<ProjectDetailsDto>> CreateEntityAsync(
+            ProjectCreateDto createPayload);
+
+        Task<ServiceEntityResponse<ProjectDetailsDto>> UpdateEntityAsync(
+            Guid id,
+            ProjectUpdateDto updatePayload);
+
+        Task<ServiceEntityResponse<ProjectDetailsDto>> DeleteEntityAsync(Guid id);
+
         Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesFromChild(
             DbRequest<ProjectsCriteria> criteria);
 

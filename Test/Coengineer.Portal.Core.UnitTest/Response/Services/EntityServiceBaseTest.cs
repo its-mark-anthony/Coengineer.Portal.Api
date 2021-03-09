@@ -6,14 +6,7 @@ using Xunit;
 
 namespace Coengineer.Portal.Core.UnitTest
 {
-    public class EntityServiceBaseTest : EntityServiceBase<
-        TimesheetDbContext,
-        Timesheet.DataLayer.Timesheet,
-        TimesheetDto,
-        TimesheetDto,
-        TimesheetSaveDto,
-        TimesheetSaveDto,
-        TimesheetsCriteria>
+    public class EntityServiceBaseTest : EntityServiceBase<TimesheetDbContext>
     {
         public EntityServiceBaseTest()
             : base(null, null)
