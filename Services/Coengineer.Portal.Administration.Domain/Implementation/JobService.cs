@@ -37,10 +37,12 @@ namespace Coengineer.Portal.Administration.Domain
             var jobConnection = new JobConnectionDto()
             {
                 Host = _environmentSettings.RabbitMqHost,
-                ExchangeKey = JobUtility.GenerateJobExchange(_environmentSettings.RabbitMqExchange),
-                DestinationQueue = JobUtility.GenerateJobQueue(_environmentSettings.RabbitMqQueueName),
-                DestinationKey = HexUtility.HexEncode($"{_environmentSettings.RabbitMqUser}.${_environmentSettings.RabbitMqPassword}"),
-                DestinationRoute = JobUtility.GenerateRoutingKey(ApiConstants.JobPrefix, userContext.CompanyId?.ToString(), ApiConstants.JobSalt),
+                RoutingHeaders = HexUtility.HexEncode($"{_environmentSettings.RabbitMqUser}.${_environmentSettings.RabbitMqPassword}"),
+                ExchangeKey = ApiConstants.JobDefaultTopic,
+                RoutingKey = JobUtility.GenerateRoutingKey(
+                    ApiConstants.JobPrefix,
+                    userContext.CompanyId?.ToString(),
+                    ApiConstants.JobSalt),
                 Expiry = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow).Plus(Duration.FromDays(1))
             };
 
