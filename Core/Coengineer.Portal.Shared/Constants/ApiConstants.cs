@@ -162,8 +162,9 @@
         #endregion
 
         #region RabbitMQ
-        public const string JobPrefix = "job";
-        public const string JobSalt = "job-salt";
+        public const string JobPrefix = "coengineer.job.route";
+        public const string JobSalt = "coengineer.job.salt";
+        public const string JobDefaultTopic = "amq.topic";
         #endregion
     }
 }

@@ -37,8 +37,7 @@ namespace Coengineer.Portal.Administration.Api
                 return new EventBusJobRabbitMQ(
                     rabbitMQConnection,
                     logger,
-                    JobUtility.GenerateJobExchange(environmentSettings.RabbitMqExchange),
-                    JobUtility.GenerateJobQueue(environmentSettings.RabbitMqQueueName),
+                    ApiConstants.JobDefaultTopic,
                     retryCount);
             });
 
