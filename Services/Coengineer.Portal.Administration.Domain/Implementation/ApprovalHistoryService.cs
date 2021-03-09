@@ -10,19 +10,12 @@ using Coengineer.Portal.Shared;
 namespace Coengineer.Portal.Administration
 {
     public class ApprovalHistoryService
-        : EntityServiceBase<AdministrationDbContext,
-            ApprovalHistory,
-            ApprovalHistoryDto,
-            ApprovalHistoryDto,
-            ApprovalHistoryCreateDto,
-            ApprovalHistoryUpdateDto,
-            ApprovalHistoriesCriteria>,
-        IApprovalHistoryService
+        : EntityServiceBase<AdministrationDbContext>, IApprovalHistoryService
     {
         public ApprovalHistoryService(AdministrationDbContext context, IMapper mapper)
             : base(context, mapper) { }
 
-        public override async Task<ServiceCollectionResponse<ApprovalHistoryDto>> GetEntitiesAsync(
+        public async Task<ServiceCollectionResponse<ApprovalHistoryDto>> GetEntitiesAsync(
             DbRequest<ApprovalHistoriesCriteria> request)
         {
             var query = new GetApprovalHistoriesQuery(DbContext, request);

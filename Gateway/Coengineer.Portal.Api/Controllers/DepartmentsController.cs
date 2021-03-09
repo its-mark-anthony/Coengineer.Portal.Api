@@ -55,19 +55,5 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiDepartmentService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
             return ApiResponse(response);
         }
-
-        /// <summary>
-        /// Gets the department details by id
-        /// </summary>
-        /// <param name="id">Id of the entity to obtain.</param>
-        [HttpGet]
-        [Route("{id}")]
-        [AuthorizePermission(PermissionCode.DepartmentView)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<DepartmentDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetByIdAsync(Guid id)
-        {
-            var response = await _apiDepartmentService.GetEntityAsync(id, ApiRequester.Admin);
-            return ApiResponse(response);
-        }
     }
 }

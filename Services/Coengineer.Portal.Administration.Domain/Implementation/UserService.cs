@@ -12,35 +12,25 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
-    public class UserService : EntityServiceBase<
-        AdministrationDbContext,
-        User,
-        UserDto,
-        UserDetailsDto,
-        UserCreateDto,
-        UserUpdateDto,
-        UsersCriteria>, IUserService
+    public class UserService : EntityServiceBase<AdministrationDbContext>, IUserService
     {
         private readonly IEventBus _eventBus;
         private readonly IUserContext _userContext;
         private readonly IRoleService _roleService;
-        private readonly IApproverService _approverService;
 
         public UserService(
             AdministrationDbContext context,
             IMapper mapper,
             IEventBus eventBus,
-            IRoleService roleService,
-            IApproverService approverService)
+            IRoleService roleService)
                 : base(context, mapper)
         {
             _eventBus = eventBus;
-            _userContext = UserContext.GetInstance();
             _roleService = roleService;
-            _approverService = approverService;
+            _userContext = UserContext.GetInstance();
         }
 
-        public async override Task<ServiceCollectionResponse<UserDto>> GetEntitiesAsync(
+        public async Task<ServiceCollectionResponse<UserDto>> GetEntitiesAsync(
             DbRequest<UsersCriteria> request)
         {
             request.Criteria.IncludeCompany = true;
@@ -65,7 +55,7 @@ namespace Coengineer.Portal.Administration
             return ResponseCollection(mappedEntities, queryResult.TotalCount);
         }
 
-        public async override Task<ServiceEntityResponse<UserDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<ServiceEntityResponse<UserDetailsDto>> GetEntityAsync(Guid id)
         {
             var request = new DbRequest<UsersCriteria>(new UsersCriteria()
             {
@@ -98,7 +88,8 @@ namespace Coengineer.Portal.Administration
             return ResponseEntity(Mapper.Map<UserDetailsDto>(userDetail));
         }
 
-        public override async Task<ServiceEntityResponse<UserDetailsDto>> CreateEntityAsync(UserCreateDto createEntity)
+        public async Task<ServiceEntityResponse<UserDetailsDto>> CreateEntityAsync(
+            UserCreateDto createEntity)
         {
             var validationErrors = ValidateProperties(createEntity);
             if (!validationErrors.IsNullOrEmpty())
@@ -139,6 +130,90 @@ namespace Coengineer.Portal.Administration
                     .ToList());
             mappedEntity.SettingCategories = mappedSettingCategories;
 
+            return ResponseEntity(mappedEntity);
+        }
+
+        public async Task<ServiceEntityResponse<UserDetailsDto>> UpdateEntityAsync(
+            Guid id,
+            UserUpdateDto updatePayload)
+        {
+            var validationErrors = ValidateProperties(updatePayload);
+            if (!validationErrors.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<UserDetailsDto>(
+                    Resource.GetString(CoreResource.UnprocessableEntityError));
+            }
+
+            var request = new DbRequest<UsersCriteria>(new UsersCriteria() { Id = id });
+            var query = new GetUsersQuery(DbContext, request);
+            var getResponse = await query.ExecuteQueryAsync();
+            if (getResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = getResponse.ErrorMessage
+                };
+                return ResponseEntityError<UserDetailsDto>(error);
+            }
+            if (getResponse.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<UserDetailsDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
+            }
+
+            // Execute update entity
+            var dbEntity = Mapper.Map(updatePayload, getResponse.Result.FirstOrDefault());
+            var command = new UpdateEntitiesCommand<User>(DbContext, dbEntity);
+            var updateResponse = await command.ExecuteAsync();
+            if (updateResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = updateResponse.ErrorMessage
+                };
+                return ResponseEntityError<UserDetailsDto>(error);
+            }
+
+            var mappedEntity = Mapper.Map<UserDetailsDto>(updateResponse.Result.FirstOrDefault());
+            return ResponseEntity(mappedEntity);
+        }
+
+        public async Task<ServiceEntityResponse<UserDetailsDto>> DeleteEntityAsync(Guid id)
+        {
+            var request = new DbRequest<UsersCriteria>(new UsersCriteria() { Id = id });
+            var query = new GetUsersQuery(DbContext, request);
+            var getResponse = await query.ExecuteQueryAsync();
+            if (getResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = getResponse.ErrorMessage
+                };
+                return ResponseEntityError<UserDetailsDto>(error);
+            }
+
+            if (getResponse.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<UserDetailsDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
+            }
+
+            var command = new DeleteEntitiesCommand<User>(DbContext, getResponse.Result.FirstOrDefault());
+            var deleteResponse = await command.ExecuteAsync();
+            if (deleteResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = deleteResponse.ErrorMessage
+                };
+                return ResponseEntityError<UserDetailsDto>(error);
+            }
+
+            var mappedEntity = Mapper.Map<UserDetailsDto>(deleteResponse.Result.FirstOrDefault());
             return ResponseEntity(mappedEntity);
         }
 

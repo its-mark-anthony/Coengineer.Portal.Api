@@ -14,20 +14,14 @@ using NodaTime.TimeZones;
 namespace Coengineer.Portal.Administration
 {
     public class CompanyService
-        : EntityServiceBase<AdministrationDbContext,
-            Company,
-            CompanyDto,
-            CompanyDetailsDto,
-            CompanyCreateDto,
-            CompanyUpdateDto,
-            CompaniesCriteria>, ICompanyService
+        : EntityServiceBase<AdministrationDbContext>, ICompanyService
     {
         public CompanyService(
             AdministrationDbContext context,
             IMapper mapper)
                 : base(context, mapper) { }
 
-        public override async Task<ServiceEntityResponse<CompanyDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<ServiceEntityResponse<CompanyDetailsDto>> GetEntityAsync(Guid id)
         {
             var request = new DbRequest<CompaniesCriteria>(new CompaniesCriteria() {
                 Id = id,
@@ -50,7 +44,27 @@ namespace Coengineer.Portal.Administration
             return ResponseEntity(mappedEntity);
         }
 
-        public override async Task<ServiceEntityResponse<CompanyDetailsDto>> CreateEntityAsync(CompanyCreateDto createEntity)
+        public async Task<ServiceCollectionResponse<CompanyDto>> GetEntitiesAsync(
+            DbRequest<CompaniesCriteria> request)
+        {
+            var query = new GetCompaniesQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = response.ErrorMessage
+                };
+                return ResponseCollectionError<CompanyDto>(error);
+            }
+
+            var mappedEntities = Mapper.Map<List<CompanyDto>>(response.Result);
+            return ResponseCollection(mappedEntities, response.TotalCount);
+        }
+
+        public async Task<ServiceEntityResponse<CompanyDetailsDto>> CreateEntityAsync(
+            CompanyCreateDto createEntity)
         {
             var validationErrors = ValidateProperties(createEntity);
             if (!validationErrors.IsNullOrEmpty())

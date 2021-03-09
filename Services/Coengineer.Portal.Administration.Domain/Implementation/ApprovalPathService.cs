@@ -12,47 +12,59 @@ using Coengineer.Portal.Shared;
 namespace Coengineer.Portal.Administration
 {
     public class ApprovalPathService :
-        EntityServiceBase<AdministrationDbContext,
-            ApprovalPath,
-            ApprovalPathDto,
-            ApprovalPathDetailsDto,
-            ApprovalPathCreateDto,
-            ApprovalPathUpdateDto,
-            ApprovalPathsCriteria>, IApprovalPathService
+        EntityServiceBase<AdministrationDbContext>, IApprovalPathService
     {
         public ApprovalPathService(
             AdministrationDbContext context,
             IMapper mapper)
                 : base(context, mapper) { }
 
-        public override async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetEntityAsync(Guid id)
         {
-            var approvalPathsCriteria = new ApprovalPathsCriteria()
+            var criteria = new ApprovalPathsCriteria()
             {
                 Id = id,
                 IncludeApprovalPathItems = true,
                 IncludeUser = true,
                 SortApprovalItems = true
             };
-            var dbRequest = new DbRequest<ApprovalPathsCriteria>(approvalPathsCriteria);
-            var approvalPathsQuery = new GetApprovalPathsQuery(DbContext, dbRequest);
-            var approvalPathsResult = await approvalPathsQuery.ExecuteQueryAsync();
-            if (approvalPathsResult.Failed)
+            var request = new DbRequest<ApprovalPathsCriteria>(criteria);
+            var query = new GetApprovalPathsQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
             {
                 var error = new ErrorBase()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = approvalPathsResult.ErrorMessage
+                    Message = response.ErrorMessage
                 };
                 return ResponseEntityError<ApprovalPathDetailsDto>(error);
             }
 
             var mappedResult = Mapper.Map<ApprovalPathDetailsDto>(
-                approvalPathsResult.Result.FirstOrDefault());
+                response.Result.FirstOrDefault());
             return ResponseEntity(mappedResult);
         }
 
-        public override async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> CreateEntityAsync(
+        public async Task<ServiceCollectionResponse<ApprovalPathDto>> GetEntitiesAsync(DbRequest<ApprovalPathsCriteria> request)
+        {
+            var query = new GetApprovalPathsQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = response.ErrorMessage
+                };
+                return ResponseCollectionError<ApprovalPathDto>(error);
+            }
+
+            var mappedEntities = Mapper.Map<List<ApprovalPathDto>>(response.Result);
+            return ResponseCollection(mappedEntities, response.TotalCount);
+        }
+
+        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> CreateEntityAsync(
             ApprovalPathCreateDto createEntity)
         {
             var approvalPath = Mapper.Map<ApprovalPathCreateDto, ApprovalPath>(createEntity);
@@ -63,7 +75,7 @@ namespace Coengineer.Portal.Administration
                 var error = new ErrorBase()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    Message = approvalPathResult.ErrorMessage
                 };
                 return ResponseEntityError<ApprovalPathDetailsDto>(error);
             }
@@ -71,10 +83,9 @@ namespace Coengineer.Portal.Administration
             return ResponseEntity(Mapper.Map<ApprovalPathDetailsDto>(approvalPathResult.Result.FirstOrDefault()));
         }
 
-        public override async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> UpdateEntityAsync(
+        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> UpdateEntityAsync(
             Guid id, ApprovalPathUpdateDto updateEntity)
         {
-            // Clear the approval path items first before we update the entity
             var approvalItemCriteria = new ApprovalPathItemsCriteria() { ApprovalPathId = id };
             var dbRequest = new DbRequest<ApprovalPathItemsCriteria>(approvalItemCriteria);
 
@@ -99,7 +110,7 @@ namespace Coengineer.Portal.Administration
 
             // Update the corresponding approval-path together with its approval-items
             var request = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria() { Id = id });
-            var queryRequest = new GetEntitiesQuery<ApprovalPath, ApprovalPathsCriteria>(DbContext, request);
+            var queryRequest = new GetApprovalPathsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -131,6 +142,43 @@ namespace Coengineer.Portal.Administration
 
             var mappedResult = Mapper.Map<ApprovalPathDetailsDto>(approvalPathResult.Result.FirstOrDefault());
             return ResponseEntity(mappedResult);
+        }
+
+        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> DeleteEntityAsync(Guid entityId)
+        {
+            var request = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria() { Id = entityId });
+            var query = new GetEntitiesQuery<ApprovalPath, ApprovalPathsCriteria>(DbContext, request);
+            var getResponse = await query.ExecuteQueryAsync();
+            if (getResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = getResponse.ErrorMessage
+                };
+                return ResponseEntityError<ApprovalPathDetailsDto>(error);
+            }
+            if (getResponse.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<ApprovalPathDetailsDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, entityId));
+            }
+
+            // Execute deletion
+            var command = new DeleteEntitiesCommand<ApprovalPath>(DbContext, getResponse.Result.FirstOrDefault());
+            var deleteResponse = await command.ExecuteAsync();
+            if (deleteResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = deleteResponse.ErrorMessage
+                };
+                return ResponseEntityError<ApprovalPathDetailsDto>(error);
+            }
+
+            var mappedEntity = Mapper.Map<ApprovalPathDetailsDto>(getResponse.Result.FirstOrDefault());
+            return ResponseEntity(mappedEntity);
         }
 
         public async Task<ServiceCollectionResponse<ApprovalPathItemDto>> GetApprovalPathItemsAsync(

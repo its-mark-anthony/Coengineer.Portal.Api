@@ -1,17 +1,8 @@
-﻿using Coengineer.Portal.Administration.DataLayer;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
+﻿using Coengineer.Portal.Core;
 
 namespace Coengineer.Portal.Administration
 {
-    public interface IReportColumnsService
-        : IEntityServiceBase<AdministrationDbContext,
-            ReportColumn,
-            ReportColumnDto,
-            ReportColumnDto,
-            ReportColumnSaveDto,
-            ReportColumnSaveDto,
-            ReportColumnsCriteria>
+    public interface IReportColumnsService : IEntityServiceBase
     {
     }
 }

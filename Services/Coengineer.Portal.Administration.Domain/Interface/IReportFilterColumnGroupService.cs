@@ -1,17 +1,8 @@
-﻿using Coengineer.Portal.Administration.DataLayer;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
+﻿using Coengineer.Portal.Core;
 
 namespace Coengineer.Portal.Administration
 {
-    public interface IReportFilterColumnGroupService
-        : IEntityServiceBase<AdministrationDbContext,
-            ReportFilterColumnGroup,
-            ReportFilterColumnGroupDto,
-            ReportFilterColumnGroupDto,
-            ReportFilterColumnGroupSaveDto,
-            ReportFilterColumnGroupSaveDto,
-            ReportFilterColumnGroupCriteria>
+    public interface IReportFilterColumnGroupService : IEntityServiceBase
     {
     }
 }

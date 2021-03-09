@@ -1,20 +1,25 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration
 {
-    public interface IApprovalPathService
-        : IEntityServiceBase<AdministrationDbContext,
-            ApprovalPath,
-            ApprovalPathDto,
-            ApprovalPathDetailsDto,
-            ApprovalPathCreateDto,
-            ApprovalPathUpdateDto,
-            ApprovalPathsCriteria>
+    public interface IApprovalPathService : IEntityServiceBase
     {
+        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetEntityAsync(Guid id);
+
+        Task<ServiceCollectionResponse<ApprovalPathDto>> GetEntitiesAsync(
+            DbRequest<ApprovalPathsCriteria> request);
+
+        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> CreateEntityAsync(
+            ApprovalPathCreateDto createEntity);
+
+        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> UpdateEntityAsync(
+            Guid id, ApprovalPathUpdateDto updateEntity);
+
+        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> DeleteEntityAsync(Guid entityId);
+
         Task<ServiceCollectionResponse<ApprovalPathItemDto>> GetApprovalPathItemsAsync(
             Guid approvalPathId,
             DbRequest<ApprovalPathItemsCriteria> request);
