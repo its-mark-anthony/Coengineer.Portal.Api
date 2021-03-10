@@ -14,21 +14,11 @@ namespace Coengineer.Portal.Administration
     public class ReportsService
         : EntityServiceBase<AdministrationDbContext>, IReportsService
     {
-        private readonly IReportColumnsService _reportColumnsService;
-        private readonly IReportFilterColumnGroupService _reportFilterColumnGroupService;
-        private readonly IReportFilterService _reportFilterService;
-
         public ReportsService(
             AdministrationDbContext context,
-            IMapper mapper,
-            IReportColumnsService reportColumnsService,
-            IReportFilterColumnGroupService reportFilterColumnGroupService,
-            IReportFilterService reportFilterService)
+            IMapper mapper)
                 : base(context, mapper)
         {
-            _reportColumnsService = reportColumnsService;
-            _reportFilterColumnGroupService = reportFilterColumnGroupService;
-            _reportFilterService = reportFilterService;
         }
 
         public async Task<ServiceEntityResponse<ReportDetailsDto>> GetEntityAsync(Guid id)
@@ -150,7 +140,7 @@ namespace Coengineer.Portal.Administration
             var removedReportFilterColumnGroups = queryReport.ReportFilterColumnGroups
                 .Where(reportFilterColumnGroup => !payload.ReportFilterColumnGroups
                     .Any(payloadReportFilterColumnGroup => payloadReportFilterColumnGroup.Id == reportFilterColumnGroup.Id))
-                .ToArray();
+                .ToList();
 
             var removedReportFilters = new List<ReportFilter>();
             foreach (var reportFilterColumnGroup in queryReport.ReportFilterColumnGroups)
@@ -195,31 +185,23 @@ namespace Coengineer.Portal.Administration
                 if (deleteReportColumnsResponse.Failed)
                     return null;
             }
-
-            var deleteReportFiltersCommand = new DeleteEntitiesCommand<ReportFilter>(
-                DbContext, removedReportFilters.ToArray());
-            var deleteReportFiltersResponse = await deleteReportFiltersCommand.ExecuteAsync();
-            if (deleteReportFiltersResponse.Failed)
+            if (!removedReportFilters.IsNullOrEmpty())
             {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = deleteReportFiltersResponse.ErrorMessage
-                };
-                return ResponseEntityError<ReportDetailsDto>(error);
+                removedReportFilters.ForEach(removedReportFilter => removedReportFilter.Column = null);
+                var deleteReportFiltersCommand = new DeleteEntitiesCommand<ReportFilter>(
+                    DbContext, removedReportFilters.ToArray());
+                var deleteReportFiltersResponse = await deleteReportFiltersCommand.ExecuteAsync();
+                if (deleteReportFiltersResponse.Failed)
+                    return null;
             }
-
-            var deleteReportFilterGroupsCommand = new DeleteEntitiesCommand<ReportFilterColumnGroup>(
-                DbContext, removedReportFilterColumnGroups.ToArray());
-            var deleteReportFilterGroupsResponse = await deleteReportFilterGroupsCommand.ExecuteAsync();
-            if (deleteReportFilterGroupsResponse.Failed)
+            if (!removedReportFilterColumnGroups.IsNullOrEmpty())
             {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = deleteReportFilterGroupsResponse.ErrorMessage
-                };
-                return ResponseEntityError<ReportDetailsDto>(error);
+                removedReportFilterColumnGroups.ForEach(filterColumnGroup => filterColumnGroup.ReportFilters = null);
+                var deleteReportFilterGroupsCommand = new DeleteEntitiesCommand<ReportFilterColumnGroup>(
+                    DbContext, removedReportFilterColumnGroups.ToArray());
+                var deleteReportFilterGroupsResponse = await deleteReportFilterGroupsCommand.ExecuteAsync();
+                if (deleteReportFilterGroupsResponse.Failed)
+                    return null;
             }
 
             queryReport.ReportColumns = queryReport.ReportColumns.ToList();

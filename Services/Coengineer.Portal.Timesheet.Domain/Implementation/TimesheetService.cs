@@ -18,22 +18,16 @@ namespace Coengineer.Portal.Timesheet.Domain
     {
         private readonly IEventBus _eventBus;
         private readonly ITimeoffService _timeoffService;
-        private readonly ITimesheetDailyService _timesheetDailyService;
-        private readonly ITimesheetEntryService _timesheetEntryService;
 
         public TimesheetService(
             TimesheetDbContext context,
             IMapper mapper,
             IEventBus eventBus,
-            ITimeoffService timeoffService,
-            ITimesheetDailyService timesheetDailyService,
-            ITimesheetEntryService timesheetEntryService) : base(context, mapper)
+            ITimeoffService timeoffService) : base(context, mapper)
 
         {
             _eventBus = eventBus;
             _timeoffService = timeoffService;
-            _timesheetDailyService = timesheetDailyService;
-            _timesheetEntryService = timesheetEntryService;
         }
 
         public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetEntityAsync(Guid id)
@@ -375,9 +369,9 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Resource.GetString(TimesheetResource.ApproveError, timesheet.Status));
             }
 
+            timesheet.Status = timesheet.ApprovalSequenceNumber == approvePayload.FinalApprovalSequence ?
+                ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
             timesheet.ApprovalSequenceNumber += 1;
-            timesheet.Status = approvePayload.ApproverType == ApproverType.Final
-                    ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
 
             var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
             var updateResult = await updateRequest.ExecuteAsync();

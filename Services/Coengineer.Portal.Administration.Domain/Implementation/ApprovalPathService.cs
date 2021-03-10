@@ -68,6 +68,8 @@ namespace Coengineer.Portal.Administration
             ApprovalPathCreateDto createEntity)
         {
             var approvalPath = Mapper.Map<ApprovalPathCreateDto, ApprovalPath>(createEntity);
+            UpdateSequenceNumber(approvalPath.ApprovalPathItems);
+
             var approvalPathCreate = new CreateEntitiesCommand<ApprovalPath>(DbContext, approvalPath);
             var approvalPathResult = await approvalPathCreate.ExecuteAsync();
             if (approvalPathResult.Failed)
@@ -128,6 +130,8 @@ namespace Coengineer.Portal.Administration
             }
 
             var approvalPath = Mapper.Map(updateEntity, queryResult.Result.FirstOrDefault());
+            UpdateSequenceNumber(approvalPath.ApprovalPathItems);
+
             var approvalPathUpdate = new UpdateEntitiesCommand<ApprovalPath>(DbContext, approvalPath);
             var approvalPathResult = await approvalPathUpdate.ExecuteAsync();
             if (approvalPathResult.Failed)
@@ -210,6 +214,14 @@ namespace Coengineer.Portal.Administration
             Guid approvalPathId,
             ApprovalPathItemCreateDto payload)
         {
+            var sequenceNumber = 0;
+            var approvalPathResponse = await GetEntityAsync(approvalPathId);
+            if (approvalPathResponse.IsSuccessful && approvalPathResponse.Data != null)
+            {
+                sequenceNumber = approvalPathResponse.Data.ApprovalPathItems
+                    .Max(approvalPathItem => approvalPathItem.ApprovalOrderNumber) + 1;
+            }
+
             var approvalPathItem = Mapper.Map<ApprovalPathItem>(payload);
             if (Equals(approvalPathItem, null))
             {
@@ -220,6 +232,7 @@ namespace Coengineer.Portal.Administration
                 };
                 return ResponseEntityError<ApprovalPathItemDto>(error);
             }
+            approvalPathItem.ApprovalOrderNumber = sequenceNumber;
             approvalPathItem.ApprovalPathId = approvalPathId;
 
             var approvalPathItemCreate = new CreateEntitiesCommand<ApprovalPathItem>(DbContext, approvalPathItem);
@@ -274,6 +287,16 @@ namespace Coengineer.Portal.Administration
                     Message = deleteResult.ErrorMessage
                 };
                 return ResponseEntityError<ApprovalPathItemDto>(error);
+            }
+
+            var approvalPathItemsResponse = await GetApprovalPathItemsAsync(approvalPathId, new DbRequest<ApprovalPathItemsCriteria>());
+            if (approvalPathItemsResponse.IsSuccessful && !approvalPathItemsResponse.Data.IsNullOrEmpty())
+            {
+                var approvalPathItems = Mapper.Map<List<ApprovalPathItem>>(approvalPathItemsResponse.Data);
+                UpdateSequenceNumber(approvalPathItems);
+
+                var updateCommand = new UpdateEntitiesCommand<ApprovalPathItem>(DbContext, approvalPathItems.ToArray());
+                var xxx = await updateCommand.ExecuteAsync();
             }
 
             var mappedResult = Mapper.Map<ApprovalPathItemDto>(approvalItemsResult.Result?.FirstOrDefault());
@@ -426,6 +449,19 @@ namespace Coengineer.Portal.Administration
 
             var mappedResult = Mapper.Map<ApprovalPathDetailsDto>(approvalPathResponse.Result.FirstOrDefault());
             return ResponseEntity(mappedResult);
+        }
+
+        private void UpdateSequenceNumber(IEnumerable<ApprovalPathItem> approvalPathItems)
+        {
+            if (approvalPathItems.IsNullOrEmpty()) return;
+
+            var sequenceNumber = 0;
+            approvalPathItems = approvalPathItems
+                .Select(approvalPathItem =>
+                {
+                    approvalPathItem.ApprovalOrderNumber = ++sequenceNumber;
+                    return approvalPathItem;
+                }).ToList();
         }
     }
 }
