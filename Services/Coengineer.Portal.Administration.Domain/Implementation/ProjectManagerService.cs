@@ -12,20 +12,14 @@ using System.Linq;
 namespace Coengineer.Portal.Administration.Domain
 {
     public class ProjectManagerService
-        : EntityServiceBase<AdministrationDbContext,
-            ProjectManager,
-            ProjectManagerDto,
-            ProjectManagerDetailsDto,
-            ProjectManagerCreateDto,
-            ProjectManagerUpdateDto,
-            ProjectManagersCriteria>, IProjectManagerService
+        : EntityServiceBase<AdministrationDbContext>, IProjectManagerService
     {
         public ProjectManagerService(
             AdministrationDbContext context,
             IMapper mapper)
                 : base(context, mapper) { }
 
-        public override async Task<ServiceCollectionResponse<ProjectManagerDto>> GetEntitiesAsync(
+        public async Task<ServiceCollectionResponse<ProjectManagerDto>> GetEntitiesAsync(
             DbRequest<ProjectManagersCriteria> request)
         {
             request.Criteria.IncludeUser = true;
@@ -47,7 +41,7 @@ namespace Coengineer.Portal.Administration.Domain
             return ResponseCollection(mappedEntities, queryResult.TotalCount);
         }
 
-        public override async Task<ServiceEntityResponse<ProjectManagerDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<ServiceEntityResponse<ProjectManagerDetailsDto>> GetEntityAsync(Guid id)
         {
             var request = new DbRequest<ProjectManagersCriteria>(new ProjectManagersCriteria() {
                 Id = id

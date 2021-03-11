@@ -5,26 +5,25 @@ using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetModulesQuery : DbQueryCollectionBase<Module>
+    public class GetModulesQuery : DbQueryBase<Module, ModulesCriteria>
     {
-        private readonly ModulesCriteria _criteria;
-        private readonly DbRequest<ModulesCriteria> _request;
         private readonly AdministrationDbContext _context;
 
         public GetModulesQuery(AdministrationDbContext context, DbRequest<ModulesCriteria> request)
+            : base(request)
         {
             _context = context;
-            _request = request;
-            _criteria = request?.Criteria ?? new ModulesCriteria();
         }
 
         protected override async Task<IQueryable<Module>> PerformQueryAsync()
         {
             var query = _context.Modules
-                .ConditionalWhere(() => _criteria.Code.HasValue,
-                    module => module.Code == _criteria.Code.Value);
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    module => module.Id == Criteria.Id.Value)
+                .ConditionalWhere(() => Criteria.Code.HasValue,
+                    module => module.Code == Criteria.Code.Value);
 
-            return await FilterEntitiesAsync(query, _request);
+            return await Task.Run(() => query);
         }
     }
 }

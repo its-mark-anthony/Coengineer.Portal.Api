@@ -30,6 +30,14 @@ namespace Coengineer.Portal.Core
 
         public string RabbitMqQueueName => GetEnvVariable(EnvironmentConstants.RabbitMqQueueName);
 
+        public string RabbitMqWebstompHost => GetEnvVariable(EnvironmentConstants.RabbitMqWebstompHost);
+
+        public string RabbitMqWebstompTopic => GetEnvVariable(EnvironmentConstants.RabbitMqWebstompTopic);
+
+        public string RabbitMqWebstompSalt => GetEnvVariable(EnvironmentConstants.RabbitMqWebstompSalt);
+
+        public string RabbitMqWebstompRoutePrefix => GetEnvVariable(EnvironmentConstants.RabbitMqWebstompRoutePrefix);
+
         public string JwtPublicKey => GetEnvVariable(EnvironmentConstants.JwtPublicKey);
 
         public string JwtValidAudience => GetEnvVariable(EnvironmentConstants.JwtValidAudience);

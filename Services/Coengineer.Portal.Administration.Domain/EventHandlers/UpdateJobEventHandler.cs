@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
@@ -19,14 +20,17 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly ILogger<UpdateJobEventHandler> _logger;
         private readonly IMapper _mapper;
         private readonly IEventBusJob _eventBusJob;
+        private readonly IEnvironmentSettingsBase _environmentSettings;
 
         public UpdateJobEventHandler(
             AdministrationDbContext context,
+            IEnvironmentSettingsBase environmentSettings,
             ILogger<UpdateJobEventHandler> logger,
             IMapper mapper,
             IEventBusJob eventBusJob)
         {
             _context = context;
+            _environmentSettings = environmentSettings;
             _logger = logger;
             _mapper = mapper;
             _eventBusJob = eventBusJob;
@@ -40,7 +44,8 @@ namespace Coengineer.Portal.Administration.Domain
 
             if (@event.Job.Id.HasValue)
             {
-                var queryPayload = new GetEntityQuery<Job>(_context, (Guid)@event.Job.Id);
+                var queryRequest = new DbRequest<JobsCriteria>(new JobsCriteria() { Id = (Guid)@event.Job.Id });
+                var queryPayload = new GetJobsQuery(_context, queryRequest);
                 var queryResult = await queryPayload.ExecuteQueryAsync();
                 if (queryResult.Failed)
                 {
@@ -48,8 +53,8 @@ namespace Coengineer.Portal.Administration.Domain
                     return;
                 }
 
-                jobAlreadyExist = !Equals(queryResult.Result, null);
-                jobDetails = queryResult.Result ?? new Job();
+                jobAlreadyExist = !queryResult.Result.IsNullOrEmpty();
+                jobDetails = queryResult.Result.FirstOrDefault() ?? new Job();
                 jobDetails.Id = (Guid)@event.Job.Id;
             }
             var mappedEntity = _mapper.Map(@event.Job, jobDetails);
@@ -86,9 +91,9 @@ namespace Coengineer.Portal.Administration.Domain
 
             var userContext = UserContext.GetInstance();
             var routingKey = JobUtility.GenerateRoutingKey(
-                ApiConstants.JobPrefix,
+                _environmentSettings.RabbitMqWebstompRoutePrefix,
                 userContext.CompanyId?.ToString(),
-                ApiConstants.JobSalt);
+                _environmentSettings.RabbitMqWebstompSalt);
 
             _eventBusJob.Publish(routingKey, jobDto);
         }

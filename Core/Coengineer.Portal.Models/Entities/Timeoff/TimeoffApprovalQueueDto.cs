@@ -1,9 +1,10 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿using System;
+using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffApprovalQueueDto : TimeoffDto, IApprovalDto
+    public class TimeoffApprovalQueueDto : TimeoffDto, IApprovalDto, IApprovable
     {
         public string UserFullName { get; set; }
 
@@ -11,5 +12,13 @@ namespace Coengineer.Portal.Models
         public decimal TimeoffDuration { get; set; }
 
         public PendingApproverType PendingApprover { get; set; } = PendingApproverType.None;
+
+        public Guid? ProcessedById { get; set; }
+
+        public string ProcessedBy { get; set; }
+
+        public Guid? NextApproverId { get; set; }
+
+        public string NextApprover { get; set; }
     }
 }

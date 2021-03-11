@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -9,28 +8,25 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
-    public class GetTimesheetTaskHoursQuery : DbQueryCollectionBase<TaskActualHours>
+    public class GetTimesheetTaskHoursQuery : DbQueryBase<TaskActualHours, TimesheetEntriesCriteria>
     {
         private readonly TimesheetDbContext _context;
-        private readonly TimesheetEntriesCriteria _criteria;
-        private readonly DbRequest<TimesheetEntriesCriteria> _request;
 
         public GetTimesheetTaskHoursQuery(
             TimesheetDbContext context,
             DbRequest<TimesheetEntriesCriteria> request)
+                : base(request)
         {
             _context = context;
-            _request = request ?? new DbRequest<TimesheetEntriesCriteria>();
-            _criteria = _request.Criteria;
         }
 
         protected async override Task<IQueryable<TaskActualHours>> PerformQueryAsync()
         {
             var entries = _context.TimesheetEntries
-                .ConditionalWhere(() => _criteria.Id.HasValue,
-                    entry => entry.Id.Equals(_request.Criteria.Id.Value))
-                .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
-                    entry => _request.Criteria.TaskIds.Contains(entry.TaskId));
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    entry => entry.Id.Equals(Criteria.Id.Value))
+                .ConditionalWhere(() => !Criteria.TaskIds.IsNullOrEmpty(),
+                    entry => Criteria.TaskIds.Contains(entry.TaskId));
 
             var groupped = entries
                 .AsEnumerable()
@@ -42,7 +38,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 })
                 .AsQueryable();
 
-            return await FilterEntitiesAsync(groupped, _request);
+            return await Task.Run(() => groupped);
         }
     }
 }

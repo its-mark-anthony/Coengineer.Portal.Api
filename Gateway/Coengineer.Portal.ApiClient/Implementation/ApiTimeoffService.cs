@@ -72,8 +72,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!userApprovalPath.IsSuccessful)
                 {
                     throw new Exception(Resource.GetString(
-                        CoreResource.RetrieveByIdError,
-                        "user approval path",
+                        AdministrationResource.UserApprovalPathNotFound,
                         timeoffResponse.Data.UserId));
                 }
 
@@ -81,7 +80,7 @@ namespace Coengineer.Portal.ApiClient
                     .FirstOrDefault(pathItem => pathItem.ApprovalOrderNumber == timeoffResponse.Data.ApprovalSequenceNumber);
                 if (approvalPath != null)
                 {
-                    timeoffResponse.Data.PendingApproverId = approvalPath.Approver.Id;
+                    timeoffResponse.Data.PendingApproverId = approvalPath.Approver.User.Id;
                     timeoffResponse.Data.PendingApproverName = approvalPath.Approver.User.FullName;
                 }
 
@@ -240,8 +239,8 @@ namespace Coengineer.Portal.ApiClient
                         approvalPathSumaries.ApprovalPathSummaries);
                     if (lastProcessor != null)
                     {
-                        timeoff.ProcessedById = lastProcessor.Id;
-                        timeoff.ProcessedBy = lastProcessor.Name;
+                        timeoff.ProcessedById = lastProcessor.User.Id;
+                        timeoff.ProcessedBy = lastProcessor.User.FullName;
                     }
                 }
 
@@ -289,18 +288,13 @@ namespace Coengineer.Portal.ApiClient
                         Resource.GetString(CoreResource.RequestUnauthorized));
                 }
 
-                var lastSequence = approvalPathResponse.Data.ApprovalPathItems.Max(pathItem => pathItem.ApprovalOrderNumber);
-                var approverType = ApproverType.Normal;
-                if (lastSequence == timeoff.Data.ApprovalSequenceNumber)
-                    approverType = ApproverType.Final;
-                else if (approvalPathItem.ApprovalOrderNumber > timeoff.Data.ApprovalSequenceNumber)
-                    approverType = ApproverType.Bypass;
-
+                // TODO: Remove this during Approval Rewrite
+                var finalApprovalSequence = approvalPathResponse.Data.ApprovalPathItems.Max(pathItem => pathItem.ApprovalOrderNumber);
                 var statusUpdateDetailed = new TimeoffApproveDto()
                 {
                     ApproverId = approvalPathItem.ApproverId,
                     ApproverSequenceNumber = approvalPathItem.ApprovalOrderNumber,
-                    ApproverType = approverType,
+                    FinalApprovalSequence = finalApprovalSequence,
                     StatusUpdate = approveInfo
                 };
 

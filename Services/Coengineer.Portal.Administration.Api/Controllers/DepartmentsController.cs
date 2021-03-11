@@ -28,13 +28,5 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var entities = await _departmentService.GetEntitiesAsync(request);
             return Ok(entities);
         }
-
-        [HttpGet]
-        [Route("{id}")]
-        public async Task<IActionResult> GetAsync(Guid id)
-        {
-            var entity = await _departmentService.GetEntityAsync(id);
-            return Ok(entity);
-        }
     }
 }

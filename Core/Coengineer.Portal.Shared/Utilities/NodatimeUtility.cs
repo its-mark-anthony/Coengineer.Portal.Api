@@ -9,19 +9,6 @@ namespace Coengineer.Portal.Shared
 {
     public class NodatimeUtility
     {
-        [Obsolete("Use ConvertStringToInstant instead")]
-        public static Instant ConvertDateStringToInstant(string dateString)
-        {
-            if (string.IsNullOrWhiteSpace(dateString)) return new Instant();
-
-            var pattern = InstantPattern.CreateWithInvariantCulture(ApiConstants.DefaultDateFormat);
-            var parsedResult = pattern.Parse(dateString);
-            if (!parsedResult.Success)
-                throw new ArgumentException($"Invalid OffsetDateString format '{dateString}'.");
-
-            return parsedResult.GetValueOrThrow();
-        }
-
         /// <summary>
         /// Converts the datetime string to Nodatime Instant equivalent
         /// </summary>
@@ -29,6 +16,7 @@ namespace Coengineer.Portal.Shared
         public static Instant ConvertStringToInstant(string dateTimeString)
         {
             if (string.IsNullOrWhiteSpace(dateTimeString)) return new Instant();
+            dateTimeString = dateTimeString.Contains("T") ? dateTimeString: $"{dateTimeString}T00:00:00Z";
 
             var pattern = InstantPattern.CreateWithInvariantCulture(ApiConstants.DefaultDateTimeFormat);
             var parsedResult = pattern.Parse(dateTimeString);
@@ -36,6 +24,7 @@ namespace Coengineer.Portal.Shared
             {
                 throw new ArgumentException($"Invalid OffsetDateTimeString format '{dateTimeString}'.");
             }
+
             return parsedResult.GetValueOrThrow();
         }
 
@@ -192,7 +181,14 @@ namespace Coengineer.Portal.Shared
         /// <returns></returns>
         public static Instant GetLastWeek()
         {
-            return Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            var dateOffsetNow = new DateTimeOffset(
+                DateTimeOffset.UtcNow.Year,
+                DateTimeOffset.UtcNow.Month,
+                DateTimeOffset.UtcNow.Day,
+                0, 0, 0,
+                new TimeSpan(0, 0, 0));
+
+            return Instant.FromDateTimeOffset(dateOffsetNow)
                 .Minus(Duration.FromDays(ApiConstants.DaysInWeek));
         }
 

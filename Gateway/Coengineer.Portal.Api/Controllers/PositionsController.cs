@@ -55,19 +55,5 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiPositionService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
             return ApiResponse(response);
         }
-
-        /// <summary>
-        /// Gets the position details by id
-        /// </summary>
-        /// <param name="id">Id of the entity to obtain.</param>
-        [HttpGet]
-        [Route("{id}")]
-        [AuthorizePermission(PermissionCode.PositionView)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<PositionDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetByIdAsync(Guid id)
-        {
-            var response = await _apiPositionService.GetEntityAsync(id, ApiRequester.Admin);
-            return ApiResponse(response);
-        }
     }
 }

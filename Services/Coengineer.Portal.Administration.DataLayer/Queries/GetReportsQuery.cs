@@ -7,45 +7,44 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetReportsQuery : DbQueryCollectionBase<Report>
+    public class GetReportsQuery : DbQueryBase<Report, ReportsCriteria>
     {
-        private readonly DbRequest<ReportsCriteria> _request;
         private readonly AdministrationDbContext _context;
 
         public GetReportsQuery(
             AdministrationDbContext context,
             DbRequest<ReportsCriteria> request)
+                : base(request)
         {
-            _request = request;
             _context = context;
         }
 
         protected async override Task<IQueryable<Report>> PerformQueryAsync()
         {
             var query = _context.Reports
-                .ConditionalWhere(() => _request.Criteria.Id.HasValue,
-                    report => report.Id.Equals(_request.Criteria.Id.Value))
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    report => report.Id.Equals(Criteria.Id.Value))
 
-                .ConditionalInclude(() => _request.Criteria.IncludeUser,
+                .ConditionalInclude(() => Criteria.IncludeUser,
                     report => report.User)
-                .ConditionalInclude(() => _request.Criteria.IncludeModuleTemplate,
+                .ConditionalInclude(() => Criteria.IncludeModuleTemplate,
                     report => report.ModuleTemplate)
-                .ConditionalInclude(() => _request.Criteria.IncludeModule,
+                .ConditionalInclude(() => Criteria.IncludeModule,
                     report => report.Module)
-                .ConditionalInclude(() => _request.Criteria.IncludeColumns,
+                .ConditionalInclude(() => Criteria.IncludeColumns,
                     report => report.ReportColumns,
                     reportColumn => reportColumn.Column)
-                .ConditionalInclude(() => _request.Criteria.IncludeFilterColumns,
+                .ConditionalInclude(() => Criteria.IncludeFilterColumns,
                     report => report.ReportFilterColumnGroups,
                     group => group.ReportFilters,
                     filter => filter.Column)
-                .ConditionalInclude(() => _request.Criteria.IncludeRowGroups,
+                .ConditionalInclude(() => Criteria.IncludeRowGroups,
                     report => report.ReportRowGroups,
                     group => group.ReportColumn,
                     column => column.Column)
                 .AsNoTracking();
 
-            if (_request.Criteria.SortColumns)
+            if (Criteria.SortColumns)
             {
                 query = query
                     .IncludeOrderByCollection(
@@ -56,13 +55,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .AsNoTracking();
             }
 
-            if (_request.Criteria.SortFilterColumns)
+            if (Criteria.SortFilterColumns)
             {
                 query = query
                     .AsEnumerable()
                     .Select(report =>
                     {
-                        if (_request.Criteria.SortFilterColumns)
+                        if (Criteria.SortFilterColumns)
                         {
                             report.ReportFilterColumnGroups = report.ReportFilterColumnGroups
                                 .AsQueryable()
@@ -79,7 +78,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .AsNoTracking();
             }
 
-            if (_request.Criteria.SortColumnFilterGroups)
+            if (Criteria.SortColumnFilterGroups)
             {
                 query = query
                     .IncludeOrderByCollection(
@@ -90,7 +89,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .AsNoTracking();
             }
 
-            if (_request.Criteria.SortRowGroups)
+            if (Criteria.SortRowGroups)
             {
                 query = query
                     .IncludeOrderByCollection(
@@ -101,7 +100,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .AsNoTracking();
             }
 
-            return await FilterEntitiesAsync(query, _request);
+            return await Task.Run(() => query);
         }
     }
 }

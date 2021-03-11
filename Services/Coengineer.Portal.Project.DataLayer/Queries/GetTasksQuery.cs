@@ -8,43 +8,40 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
-    public class GetTasksQuery : DbQueryCollectionBase<Task>
+    public class GetTasksQuery : DbQueryBase<Task, TasksCriteria>
     {
-        private readonly DbRequest<TasksCriteria> _request;
         private readonly ProjectDbContext _context;
 
         public GetTasksQuery(
             ProjectDbContext context,
             DbRequest<TasksCriteria> request)
+                : base(request)
         {
             _context = context;
-            _request = request;
         }
 
         protected override async Task<IQueryable<Task>> PerformQueryAsync()
         {
             var tasks = _context.Tasks
-                .ConditionalInclude(() => _request.Criteria.IncludeTasks,
+                .ConditionalInclude(() => Criteria.IncludeTasks,
                     task => task.Tasks)
 
-                .ConditionalWhere(() => _request.Criteria.Id.HasValue,
-                    task => task.Id.Equals(_request.Criteria.Id.Value))
-                .ConditionalWhere(() => _request.Criteria.ProjectId.HasValue,
-                    task => task.ProjectId.Equals(_request.Criteria.ProjectId.Value))
-                .ConditionalWhere(() => !_request.Criteria.Ids.IsNullOrEmpty(),
-                    task => _request.Criteria.Ids.Contains(task.Id))
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    task => task.Id.Equals(Criteria.Id.Value))
+                .ConditionalWhere(() => Criteria.ProjectId.HasValue,
+                    task => task.ProjectId.Equals(Criteria.ProjectId.Value))
+                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
+                    task => Criteria.Ids.Contains(task.Id))
 
                 .AsNoTracking();
 
-            tasks = await FilterEntitiesAsync(tasks, _request);
-
-            if (_request.Criteria.IncludeTasks && _request.Criteria.SortTasks)
+            if (Criteria.IncludeTasks && Criteria.SortTasks)
             {
                 tasks = LoadTasks(tasks)
                     .AsQueryable();
             }
 
-            return tasks;
+            return await System.Threading.Tasks.Task.Run(() => tasks);
         }
 
         // TODO: Remove this once LoadTreeEntity() is completed

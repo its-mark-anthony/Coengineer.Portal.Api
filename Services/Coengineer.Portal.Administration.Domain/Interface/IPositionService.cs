@@ -1,17 +1,12 @@
-﻿using Coengineer.Portal.Administration.DataLayer;
+﻿using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration
 {
-    public interface IPositionService
-        : IEntityServiceBase<AdministrationDbContext,
-            Position,
-            PositionDto,
-            PositionDto,
-            PositionCreateDto,
-            PositionUpdateDto,
-            PositionsCriteria>
+    public interface IPositionService : IEntityServiceBase
     {
+        Task<ServiceCollectionResponse<PositionDto>> GetEntitiesAsync(
+            DbRequest<PositionsCriteria> request);
     }
 }

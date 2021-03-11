@@ -5,7 +5,7 @@ using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetJobsQuery : DbQueryBase2<Job, JobsCriteria>
+    public class GetJobsQuery : DbQueryBase<Job, JobsCriteria>
     {
         private readonly AdministrationDbContext _context;
 

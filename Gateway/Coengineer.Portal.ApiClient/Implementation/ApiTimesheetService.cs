@@ -56,7 +56,7 @@ namespace Coengineer.Portal.ApiClient
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(
                     apiTimesheetResponse.Content);
                 if (timesheetResponse.Data != null)
-                    await UpdateTimesheeetHistories(timesheetResponse.Data);
+                    await UpdateTimesheeetHistoriesAsync(timesheetResponse.Data);
 
                 return await MapTaskToTimesheetDailiesAsync(timesheetResponse);
             }
@@ -77,37 +77,11 @@ namespace Coengineer.Portal.ApiClient
 
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
                 if (timesheetResponse.Data != null)
-                    await UpdateTimesheeetHistories(timesheetResponse.Data);
+                    await UpdateTimesheeetHistoriesAsync(timesheetResponse.Data);
                 else
                     return await MapTaskToTimesheetDailiesAsync(timesheetResponse);
 
-                var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timesheet);
-                if (!moduleResponse.IsSuccessful)
-                {
-                    throw new Exception(Resource.GetString(
-                        CoreResource.RetrieveByIdError,
-                        "modules",
-                        ModuleCode.Timesheet));
-                }
-
-                var approvalPathResponse = await _apiApprovalPathService.GetUserApprovalPathAsync(
-                    timesheetResponse.Data.UserId,
-                    moduleResponse.Data.Id);
-                if (!approvalPathResponse.IsSuccessful)
-                {
-                    throw new Exception(Resource.GetString(
-                        CoreResource.RetrieveByIdError,
-                        "user approval path",
-                        timesheetResponse.Data.UserId));
-                }
-
-                var approvalPath = approvalPathResponse.Data.ApprovalPathItems
-                    .FirstOrDefault(pathItem => pathItem.ApprovalOrderNumber == timesheetResponse.Data.ApprovalSequenceNumber);
-                if (approvalPath != null)
-                {
-                    timesheetResponse.Data.PendingApproverId = approvalPath.Approver.Id;
-                    timesheetResponse.Data.PendingApproverName = approvalPath.Approver.User.FullName;
-                }
+                await UpdateTimesheetPendingApproverAsync(timesheetResponse.Data);
 
                 return await MapTaskToTimesheetDailiesAsync(timesheetResponse);
             }
@@ -153,7 +127,9 @@ namespace Coengineer.Portal.ApiClient
 
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
                 if (timesheetResponse.Data != null)
-                    await UpdateTimesheeetHistories(timesheetResponse.Data);
+                    await UpdateTimesheeetHistoriesAsync(timesheetResponse.Data);
+
+                await UpdateTimesheetPendingApproverAsync(timesheetResponse.Data);
 
                 return timesheetResponse;
             }
@@ -182,7 +158,9 @@ namespace Coengineer.Portal.ApiClient
 
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
                 if (timesheetResponse.Data != null)
-                    await UpdateTimesheeetHistories(timesheetResponse.Data);
+                    await UpdateTimesheeetHistoriesAsync(timesheetResponse.Data);
+
+                await UpdateTimesheetPendingApproverAsync(timesheetResponse.Data);
 
                 return timesheetResponse;
             }
@@ -211,7 +189,9 @@ namespace Coengineer.Portal.ApiClient
 
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
                 if (timesheetResponse.Data != null)
-                    await UpdateTimesheeetHistories(timesheetResponse.Data);
+                    await UpdateTimesheeetHistoriesAsync(timesheetResponse.Data);
+
+                await UpdateTimesheetPendingApproverAsync(timesheetResponse.Data);
 
                 return timesheetResponse;
             }
@@ -328,8 +308,8 @@ namespace Coengineer.Portal.ApiClient
                         approvalPathSumaries.ApprovalPathSummaries);
                     if (lastProcessor != null)
                     {
-                        timesheet.ProcessedById = lastProcessor.Id;
-                        timesheet.ProcessedBy = lastProcessor.Name;
+                        timesheet.ProcessedById = lastProcessor.User.Id;
+                        timesheet.ProcessedBy = lastProcessor.User.FullName;
                     }
                 }
 
@@ -423,18 +403,13 @@ namespace Coengineer.Portal.ApiClient
                         Resource.GetString(CoreResource.RequestUnauthorized));
                 }
 
-                var lastSequence = approvalPathResponse.Data.ApprovalPathItems.Max(pathItem => pathItem.ApprovalOrderNumber);
-                var approverType = ApproverType.Normal;
-                if (lastSequence == timesheet.Data.ApprovalSequenceNumber)
-                    approverType = ApproverType.Final;
-                else if (approvalPathItem.ApprovalOrderNumber > timesheet.Data.ApprovalSequenceNumber)
-                    approverType = ApproverType.Bypass;
-
+                // TODO: Remove this during Approval Rewrite
+                var finalApprovalSequence = approvalPathResponse.Data.ApprovalPathItems.Max(pathItem => pathItem.ApprovalOrderNumber);
                 var statusUpdateDetailed = new TimesheetApproveDto()
                 {
                     ApproverId = approvalPathItem.ApproverId,
                     ApproverSequenceNumber = approvalPathItem.ApprovalOrderNumber,
-                    ApproverType = approverType,
+                    FinalApprovalSequence = finalApprovalSequence,
                     StatusUpdate = approveInfo
                 };
 
@@ -445,7 +420,9 @@ namespace Coengineer.Portal.ApiClient
 
                 var timesheetRetrieved = await MapApiEntityResponseAsync<TimesheetDetailsDto>(timesheetResponse.Content);
                 if (timesheetRetrieved.Data != null)
-                    await UpdateTimesheeetHistories(timesheetRetrieved.Data);
+                    await UpdateTimesheeetHistoriesAsync(timesheetRetrieved.Data);
+
+                await UpdateTimesheetPendingApproverAsync(timesheetRetrieved.Data);
 
                 return timesheetRetrieved;
             }
@@ -507,7 +484,9 @@ namespace Coengineer.Portal.ApiClient
 
                 var timesheetRetrieved = await MapApiEntityResponseAsync<TimesheetDetailsDto>(timesheetResponse.Content);
                 if (timesheetRetrieved.Data != null)
-                    await UpdateTimesheeetHistories(timesheetRetrieved.Data);
+                    await UpdateTimesheeetHistoriesAsync(timesheetRetrieved.Data);
+
+                await UpdateTimesheetPendingApproverAsync(timesheetRetrieved.Data);
 
                 return timesheetRetrieved;
             }
@@ -608,37 +587,11 @@ namespace Coengineer.Portal.ApiClient
 
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
                 if (timesheetResponse.Data != null)
-                    await UpdateTimesheeetHistories(timesheetResponse.Data);
+                    await UpdateTimesheeetHistoriesAsync(timesheetResponse.Data);
                 else
                     return await MapTaskToTimesheetDailiesAsync(timesheetResponse);
 
-                var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timesheet);
-                if (!moduleResponse.IsSuccessful)
-                {
-                    throw new Exception(Resource.GetString(
-                        CoreResource.RetrieveByIdError,
-                        "modules",
-                        ModuleCode.Timesheet));
-                }
-
-                var approvalPathResponse = await _apiApprovalPathService.GetUserApprovalPathAsync(
-                    timesheetResponse.Data.UserId,
-                    moduleResponse.Data.Id);
-                if (!approvalPathResponse.IsSuccessful)
-                {
-                    throw new Exception(Resource.GetString(
-                        CoreResource.RetrieveByIdError,
-                        "user approval path",
-                        timesheetResponse.Data.UserId));
-                }
-
-                var approvalPath = approvalPathResponse.Data.ApprovalPathItems
-                    .FirstOrDefault(pathItem => pathItem.ApprovalOrderNumber == timesheetResponse.Data.ApprovalSequenceNumber);
-                if (approvalPath != null)
-                {
-                    timesheetResponse.Data.PendingApproverId = approvalPath.Approver.Id;
-                    timesheetResponse.Data.PendingApproverName = approvalPath.Approver.User.FullName;
-                }
+                await UpdateTimesheetPendingApproverAsync(timesheetResponse.Data);
 
                 return await MapTaskToTimesheetDailiesAsync(timesheetResponse);
             }
@@ -722,7 +675,7 @@ namespace Coengineer.Portal.ApiClient
             };
         }
 
-        private async Task UpdateTimesheeetHistories(TimesheetDetailsDto timesheet)
+        private async Task UpdateTimesheeetHistoriesAsync(TimesheetDetailsDto timesheet)
         {
             var historyRequest = new DbRequest<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
             {
@@ -733,6 +686,36 @@ namespace Coengineer.Portal.ApiClient
             var historyResponse = await _apiApprovalHistoryService.GetEntitiesAsync(historyRequest);
             if (historyResponse.IsSuccessful)
                 timesheet.ApprovalHistories = historyResponse.Data;
+        }
+
+        private async Task UpdateTimesheetPendingApproverAsync(TimesheetDetailsDto timesheet)
+        {
+            var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timesheet);
+            if (!moduleResponse.IsSuccessful)
+            {
+                throw new Exception(Resource.GetString(
+                    CoreResource.RetrieveByIdError,
+                    "modules",
+                    ModuleCode.Timesheet));
+            }
+
+            var approvalPathResponse = await _apiApprovalPathService.GetUserApprovalPathAsync(
+                timesheet.UserId,
+                moduleResponse.Data.Id);
+            if (!approvalPathResponse.IsSuccessful)
+            {
+                throw new Exception(Resource.GetString(
+                    AdministrationResource.UserApprovalPathNotFound,
+                    timesheet.UserId));
+            }
+
+            var approvalPath = approvalPathResponse.Data.ApprovalPathItems
+                .FirstOrDefault(pathItem => pathItem.ApprovalOrderNumber == timesheet.ApprovalSequenceNumber);
+            if (approvalPath != null)
+            {
+                timesheet.PendingApproverId = approvalPath.Approver.User.Id;
+                timesheet.PendingApproverName = approvalPath.Approver.User.FullName;
+            }
         }
     }
 }

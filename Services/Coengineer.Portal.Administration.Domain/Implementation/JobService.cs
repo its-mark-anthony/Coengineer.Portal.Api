@@ -11,13 +11,7 @@ using NodaTime;
 namespace Coengineer.Portal.Administration.Domain
 {
     public class JobService
-        : EntityServiceBase<AdministrationDbContext,
-            Job,
-            JobDto,
-            JobDto,
-            JobSaveDto,
-            JobSaveDto,
-            JobsCriteria>, IJobService
+        : EntityServiceBase<AdministrationDbContext>, IJobService
     {
         private readonly IEnvironmentSettingsBase _environmentSettings;
 
@@ -40,16 +34,16 @@ namespace Coengineer.Portal.Administration.Domain
                 RoutingHeaders = HexUtility.HexEncode($"{_environmentSettings.RabbitMqUser}.${_environmentSettings.RabbitMqPassword}"),
                 ExchangeKey = ApiConstants.JobDefaultTopic,
                 RoutingKey = JobUtility.GenerateRoutingKey(
-                    ApiConstants.JobPrefix,
+                    _environmentSettings.RabbitMqWebstompRoutePrefix,
                     userContext.CompanyId?.ToString(),
-                    ApiConstants.JobSalt),
+                    _environmentSettings.RabbitMqWebstompSalt),
                 Expiry = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow).Plus(Duration.FromDays(1))
             };
 
             return await Task.Run(() => ResponseEntity(jobConnection));
         }
 
-        public override async Task<ServiceCollectionResponse<JobDto>> GetEntitiesAsync(
+        public async Task<ServiceCollectionResponse<JobDto>> GetEntitiesAsync(
             DbRequest<JobsCriteria> request)
         {
             var queryRequest = new GetJobsQuery(DbContext, request);

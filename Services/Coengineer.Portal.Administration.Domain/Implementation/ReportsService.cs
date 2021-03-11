@@ -1,43 +1,27 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
+using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using Coengineer.Portal.Administration.DataLayer;
-using System.Linq;
 
 namespace Coengineer.Portal.Administration
 {
     public class ReportsService
-        : EntityServiceBase<AdministrationDbContext,
-            Report,
-            ReportDto,
-            ReportDetailsDto,
-            ReportCreateDto,
-            ReportUpdateDto,
-            ReportsCriteria>, IReportsService
+        : EntityServiceBase<AdministrationDbContext>, IReportsService
     {
-        private readonly IReportColumnsService _reportColumnsService;
-        private readonly IReportFilterColumnGroupService _reportFilterColumnGroupService;
-        private readonly IReportFilterService _reportFilterService;
-
         public ReportsService(
             AdministrationDbContext context,
-            IMapper mapper,
-            IReportColumnsService reportColumnsService,
-            IReportFilterColumnGroupService reportFilterColumnGroupService,
-            IReportFilterService reportFilterService)
+            IMapper mapper)
                 : base(context, mapper)
         {
-            _reportColumnsService = reportColumnsService;
-            _reportFilterColumnGroupService = reportFilterColumnGroupService;
-            _reportFilterService = reportFilterService;
         }
 
-        public override async Task<ServiceEntityResponse<ReportDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<ServiceEntityResponse<ReportDetailsDto>> GetEntityAsync(Guid id)
         {
             var request = new DbRequest<ReportsCriteria>(new ReportsCriteria()
             {
@@ -68,7 +52,7 @@ namespace Coengineer.Portal.Administration
             return ResponseEntity(Mapper.Map<ReportDetailsDto>(report));
         }
 
-        public override async Task<ServiceCollectionResponse<ReportDto>> GetEntitiesAsync(
+        public async Task<ServiceCollectionResponse<ReportDto>> GetEntitiesAsync(
             DbRequest<ReportsCriteria> request)
         {
             request.Criteria.IncludeUser = true;
@@ -96,7 +80,7 @@ namespace Coengineer.Portal.Administration
             return ResponseCollection(Mapper.Map<List<ReportDto>>(queryResult.Result), queryResult.TotalCount);
         }
 
-        public override async Task<ServiceEntityResponse<ReportDetailsDto>> CreateEntityAsync(ReportCreateDto payload)
+        public async Task<ServiceEntityResponse<ReportDetailsDto>> CreateEntityAsync(ReportCreateDto payload)
         {
             var validationErrors = ValidateProperties(payload);
             if (!validationErrors.IsNullOrEmpty())
@@ -129,7 +113,7 @@ namespace Coengineer.Portal.Administration
             return ResponseEntity(mappedEntity);
         }
 
-        public override async Task<ServiceEntityResponse<ReportDetailsDto>> UpdateEntityAsync(Guid id, ReportUpdateDto payload)
+        public async Task<ServiceEntityResponse<ReportDetailsDto>> UpdateEntityAsync(Guid id, ReportUpdateDto payload)
         {
             var request = new DbRequest<ReportsCriteria>(new ReportsCriteria()
             {
@@ -156,7 +140,7 @@ namespace Coengineer.Portal.Administration
             var removedReportFilterColumnGroups = queryReport.ReportFilterColumnGroups
                 .Where(reportFilterColumnGroup => !payload.ReportFilterColumnGroups
                     .Any(payloadReportFilterColumnGroup => payloadReportFilterColumnGroup.Id == reportFilterColumnGroup.Id))
-                .ToArray();
+                .ToList();
 
             var removedReportFilters = new List<ReportFilter>();
             foreach (var reportFilterColumnGroup in queryReport.ReportFilterColumnGroups)
@@ -176,8 +160,6 @@ namespace Coengineer.Portal.Administration
                 }
             }
 
-            // TODO: Replace ToList()
-            //queryReport.ReportFilterColumnGroups = queryReport.ReportFilterColumnGroups.ToList();
             if (!queryReport.ReportRowGroups.IsNullOrEmpty())
             {
                 var oldEntities = queryReport.ReportRowGroups
@@ -203,18 +185,22 @@ namespace Coengineer.Portal.Administration
                 if (deleteReportColumnsResponse.Failed)
                     return null;
             }
-
-            foreach (var filterId in removedReportFilters.Select(filter => filter.Id))
+            if (!removedReportFilters.IsNullOrEmpty())
             {
-                var response = await _reportFilterService.DeleteEntityAsync(filterId);
-                if (!response.IsSuccessful)
+                removedReportFilters.ForEach(removedReportFilter => removedReportFilter.Column = null);
+                var deleteReportFiltersCommand = new DeleteEntitiesCommand<ReportFilter>(
+                    DbContext, removedReportFilters.ToArray());
+                var deleteReportFiltersResponse = await deleteReportFiltersCommand.ExecuteAsync();
+                if (deleteReportFiltersResponse.Failed)
                     return null;
             }
-
-            foreach (var filterGroupId in removedReportFilterColumnGroups.Select(filterGroup => filterGroup.Id))
+            if (!removedReportFilterColumnGroups.IsNullOrEmpty())
             {
-                var response = await _reportFilterColumnGroupService.DeleteEntityAsync(filterGroupId);
-                if (!response.IsSuccessful)
+                removedReportFilterColumnGroups.ForEach(filterColumnGroup => filterColumnGroup.ReportFilters = null);
+                var deleteReportFilterGroupsCommand = new DeleteEntitiesCommand<ReportFilterColumnGroup>(
+                    DbContext, removedReportFilterColumnGroups.ToArray());
+                var deleteReportFilterGroupsResponse = await deleteReportFilterGroupsCommand.ExecuteAsync();
+                if (deleteReportFilterGroupsResponse.Failed)
                     return null;
             }
 
@@ -239,6 +225,43 @@ namespace Coengineer.Portal.Administration
             var rowGroups = await SaveReportRowGroup(id, columns, payload.ReportRowGroups);
 
             return ResponseEntity(Mapper.Map<ReportDetailsDto>(updateResult.Result.FirstOrDefault()));
+        }
+
+        public async Task<ServiceEntityResponse<ReportDetailsDto>> DeleteEntityAsync(Guid id)
+        {
+            var request = new DbRequest<ReportsCriteria>(new ReportsCriteria() { Id = id });
+            var query = new GetReportsQuery(DbContext, request);
+            var getResponse = await query.ExecuteQueryAsync();
+            if (getResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = getResponse.ErrorMessage
+                };
+                return ResponseEntityError<ReportDetailsDto>(error);
+            }
+            if (getResponse.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<ReportDetailsDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
+            }
+
+            // Execute deletion
+            var command = new DeleteEntitiesCommand<Report>(DbContext, getResponse.Result.FirstOrDefault());
+            var deleteResponse = await command.ExecuteAsync();
+            if (deleteResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = deleteResponse.ErrorMessage
+                };
+                return ResponseEntityError<ReportDetailsDto>(error);
+            }
+
+            var mappedEntity = Mapper.Map<ReportDetailsDto>(deleteResponse.Result.FirstOrDefault());
+            return ResponseEntity(mappedEntity);
         }
 
         private async Task<IEnumerable<ReportColumn>> SaveReportColumns(

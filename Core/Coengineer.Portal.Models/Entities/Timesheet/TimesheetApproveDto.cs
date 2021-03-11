@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Models
     {
         public int ApproverSequenceNumber { get; set; }
 
-        public ApproverType ApproverType { get; set; }
+        public int FinalApprovalSequence { get; set; }
 
         public Guid ApproverId { get; set; }
 

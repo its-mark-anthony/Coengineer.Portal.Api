@@ -41,15 +41,6 @@ namespace Coengineer.Portal.Project.Api.Controllers
         }
 
         [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchProject([FromBody] ProjectsCriteria criteria)
-        {
-            var request = new DbRequest<ProjectsCriteria>(criteria);
-            var projects = await _projectService.GetEntitiesFromChild(request);
-            return Ok(projects);
-        }
-
-        [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto createEntity)
         {
             var createdEntity = await _projectService.CreateEntityAsync(createEntity);
@@ -70,6 +61,15 @@ namespace Coengineer.Portal.Project.Api.Controllers
         {
             var deletedEntity = await _projectService.DeleteEntityAsync(id);
             return Ok(deletedEntity);
+        }
+
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchProject([FromBody] ProjectsCriteria criteria)
+        {
+            var request = new DbRequest<ProjectsCriteria>(criteria);
+            var projects = await _projectService.GetEntitiesFromChild(request);
+            return Ok(projects);
         }
 
         [HttpPost]

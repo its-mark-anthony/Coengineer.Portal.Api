@@ -7,19 +7,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetCompanySettingCatalogsQuery : DbQueryCollectionBase<SettingCategory>
+    public class GetCompanySettingCatalogsQuery : DbQueryBase<SettingCategory, CompanySettingsCriteria>
     {
         private readonly AdministrationDbContext _context;
-        private readonly DbRequest<CompanySettingsCriteria> _request;
-        private readonly CompanySettingsCriteria _criteria;
 
         public GetCompanySettingCatalogsQuery(
             AdministrationDbContext context,
             DbRequest<CompanySettingsCriteria> request)
+                : base(request)
         {
             _context = context;
-            _request = request;
-            _criteria = _request?.Criteria ?? new CompanySettingsCriteria();
         }
 
         protected async override Task<IQueryable<SettingCategory>> PerformQueryAsync()
@@ -28,11 +25,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(companySettingCategory => companySettingCategory.SettingCategory)
                     .ThenInclude(settingCategory => settingCategory.Settings)
 
-                .ConditionalWhere(() => _criteria.CompanyId.HasValue,
-                    companySettingCategory => companySettingCategory.CompanyId == _criteria.CompanyId.Value);
+                .ConditionalWhere(() => Criteria.CompanyId.HasValue,
+                    companySettingCategory => companySettingCategory.CompanyId == Criteria.CompanyId.Value);
 
             var settingCategories = companySettingCategories.Select(a => a.SettingCategory);
-            if (_criteria.SortSettings)
+            if (Criteria.SortSettings)
             {
                 settingCategories = settingCategories
                     .IncludeOrderByCollection(
@@ -46,7 +43,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                             property => property.DisplayOrder));
             }
 
-            return await FilterEntitiesAsync(settingCategories, _request);
+            return await Task.Run(() => settingCategories);
         }
     }
 }

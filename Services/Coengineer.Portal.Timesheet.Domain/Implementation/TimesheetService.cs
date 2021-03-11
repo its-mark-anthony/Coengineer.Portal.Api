@@ -14,35 +14,23 @@ using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
-    public class TimesheetService : EntityServiceBase<TimesheetDbContext,
-        DataLayer.Timesheet,
-        TimesheetDto,
-        TimesheetDetailsDto,
-        TimesheetSaveDto,
-        TimesheetSaveDto,
-        TimesheetsCriteria>, ITimesheetService
+    public class TimesheetService : EntityServiceBase<TimesheetDbContext>, ITimesheetService
     {
         private readonly IEventBus _eventBus;
         private readonly ITimeoffService _timeoffService;
-        private readonly ITimesheetDailyService _timesheetDailyService;
-        private readonly ITimesheetEntryService _timesheetEntryService;
 
         public TimesheetService(
             TimesheetDbContext context,
             IMapper mapper,
             IEventBus eventBus,
-            ITimeoffService timeoffService,
-            ITimesheetDailyService timesheetDailyService,
-            ITimesheetEntryService timesheetEntryService) : base(context, mapper)
+            ITimeoffService timeoffService) : base(context, mapper)
 
         {
             _eventBus = eventBus;
             _timeoffService = timeoffService;
-            _timesheetDailyService = timesheetDailyService;
-            _timesheetEntryService = timesheetEntryService;
         }
 
-        public override async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetEntityAsync(Guid id)
         {
             var request = new DbRequest<TimesheetsCriteria>() { Criteria = new TimesheetsCriteria() { Id = id } };
             request.Criteria.IncludeSortChildren(true, true);
@@ -62,7 +50,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return ResponseEntity(Mapper.Map<TimesheetDetailsDto>(result.Result.FirstOrDefault()));
         }
 
-        public override async Task<ServiceCollectionResponse<TimesheetDto>> GetEntitiesAsync(
+        public async Task<ServiceCollectionResponse<TimesheetDto>> GetEntitiesAsync(
             DbRequest<TimesheetsCriteria> request)
         {
             request.Criteria.SortTimesheet = true;
@@ -171,16 +159,34 @@ namespace Coengineer.Portal.Timesheet.Domain
                 responseId = createResult.Result.FirstOrDefault().Id;
             }
 
-            if (dailyForDeletion != null)
+            if (!entryForDeletion.IsNullOrEmpty())
             {
-                foreach (var dailyId in dailyForDeletion)
-                    await _timesheetDailyService.DeleteEntityAsync(dailyId.Id);
+                var command = new DeleteEntitiesCommand<TimesheetEntry>(DbContext, entryForDeletion.ToArray());
+                var deleteResponse = await command.ExecuteAsync();
+                if (deleteResponse.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = deleteResponse.ErrorMessage
+                    };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
             }
 
-            if (entryForDeletion != null)
+            if (!dailyForDeletion.IsNullOrEmpty())
             {
-                foreach (var entryId in entryForDeletion)
-                    await _timesheetEntryService.DeleteEntityAsync(entryId.Id);
+                var command = new DeleteEntitiesCommand<TimesheetDaily>(DbContext, dailyForDeletion.ToArray());
+                var deleteResponse = await command.ExecuteAsync();
+                if (deleteResponse.Failed)
+                {
+                    var error = new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = deleteResponse.ErrorMessage
+                    };
+                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                }
             }
 
             return await GetEntityAsync(responseId);
@@ -363,9 +369,9 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Resource.GetString(TimesheetResource.ApproveError, timesheet.Status));
             }
 
+            timesheet.Status = timesheet.ApprovalSequenceNumber == approvePayload.FinalApprovalSequence ?
+                ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
             timesheet.ApprovalSequenceNumber += 1;
-            timesheet.Status = approvePayload.ApproverType == ApproverType.Final
-                    ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
 
             var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
             var updateResult = await updateRequest.ExecuteAsync();
@@ -542,14 +548,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             ApprovalPathSummaryListDto payload)
         {
             request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
-            request.Criteria.Statuses = new List<ApprovalStatus>() {
-                ApprovalStatus.None,
-                ApprovalStatus.NotSubmitted,
-                ApprovalStatus.Reopened,
-                ApprovalStatus.Cancelled,
-                ApprovalStatus.Rejected
-            };
-            request.Criteria.WeekStartEntry = NodatimeUtility.GetLastWeek();
+            request.Criteria.Statuses = CommonUtility.GetUnsubmittedStatuses();
+            request.Criteria.IsOverdue = true;
             request.Criteria.SortTimesheet = true;
             request.Criteria.IncludeSortChildren(true, true);
 
@@ -634,7 +634,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         {
             var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria()
             {
-                WeekStartEntry = NodatimeUtility.ConvertDateStringToInstant(dateString),
+                WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
                 UserId = userId.HasValue ? userId.Value : UserContext.GetInstance().UserId
             });
             request.Criteria.IncludeSortChildren(true, true);
@@ -700,7 +700,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             IEnumerable<DataLayer.Timesheet> timesheets,
             ApprovalPathSummaryListDto approvalPathSummaries,
             bool isAllInfo = false)
-                where TEntity : TimesheetDto, IApprovalDto, new()
+                where TEntity : IApprovable, IApprovalDto, new()
         {
             var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.ToList(),
                 nameof(TimesheetDetailsDto.DateFrom),
@@ -761,8 +761,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                         approvalPathSummaries.ApprovalPathSummaries);
                     if (nextApprover != null)
                     {
-                        timesheetEntity.NextApproverId = nextApprover.Id;
-                        timesheetEntity.NextApprover = nextApprover.Name;
+                        timesheetEntity.NextApproverId = nextApprover.User.Id;
+                        timesheetEntity.NextApprover = nextApprover.User.FullName;
                     }
                 }
 

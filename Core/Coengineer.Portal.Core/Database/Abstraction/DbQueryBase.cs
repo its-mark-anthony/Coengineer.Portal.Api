@@ -1,56 +1,62 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Core
 {
-    public abstract class DbQueryBase<TEntity>
-        where TEntity : class, new()
+    public abstract class DbQueryBase<TEntity, TCriteria>
+            where TEntity : class, new()
+            where TCriteria : class, ISearchCriteria
     {
-        public virtual async Task<DbResult<TEntity>> ExecuteQueryAsync()
+        protected int TotalCount { get; set; } = 0;
+        protected IDbRequest<TCriteria> Request { get; }
+        protected TCriteria Criteria { get; }
+
+        public DbQueryBase(IDbRequest<TCriteria> _request)
+        {
+            Request = _request ?? Activator.CreateInstance<IDbRequest<TCriteria>>();
+            Criteria = _request?.Criteria ?? Activator.CreateInstance<TCriteria>();
+        }
+
+        public virtual async Task<DbResult<IQueryable<TEntity>>> ExecuteQueryAsync()
         {
             try
             {
                 var resultQuery = await PerformQueryAsync();
+                var filteredQuery = await FilterEntitiesAsync(resultQuery);
 
-                var chainQueryResult = RequestQueryChain<TEntity>.CreateInstance()
-                    .ProcessRequestQuery(new RequestQueryInfo<TEntity>(GetType(), resultQuery, 1));
-                return DbResult<TEntity>.Success(chainQueryResult.Data, chainQueryResult.TotalCount);
+                return DbResult<IQueryable<TEntity>>.Success(filteredQuery, TotalCount);
             }
             catch (DatabaseAccessException exception)
             {
-                return DbResult<TEntity>.Error(exception.Message);
+                return DbResult<IQueryable<TEntity>>.Error(exception.Message);
             }
             catch (Exception exception)
             {
-                return DbResult<TEntity>.Error(exception.Message, CommandStatus.Critical);
+                return DbResult<IQueryable<TEntity>>.Error(exception.Message, CommandStatus.Critical);
             }
         }
 
-        // TODO: Complete this
-        //public virtual IEnumerable<TTreeEntity> LoadTreeEntity<TTreeEntity>(
-        //    IEnumerable<TTreeEntity> treeEntities,
-        //    string branchFieldName,
-        //    string parentIdFieldName,
-        //    string orderFieldName)
-        //    where TTreeEntity : DbEntityBase, new()
-        //{
-        //    var entityTable = _context.Set<TTreeEntity>();
+        public DbQueryBase<TEntity, TCriteria> TrimSecurity()
+        {
+            // TODO(apascual): Add trimming of security here based on user permission
+            return this;
+        }
 
-        //    treeEntities = treeEntities
-        //        .AsQueryable()
-        //        .ToOrderedHashset(a => a.GetType().GetProperty(orderFieldName))
-        //        .AsQueryable();
+        protected abstract Task<IQueryable<TEntity>> PerformQueryAsync();
 
-        //    foreach (var treeEntity in treeEntities)
-        //    {
-        //        var branches = entityTable.Where(branch => (Guid)branch.GetType().GetProperty(parentIdFieldName).GetValue(branch) == treeEntity.Id);
-        //        treeEntity.GetType().GetProperty(branchFieldName).SetValue(treeEntity, branches);
-        //    }
+        private async Task<IQueryable<TEntity>> FilterEntitiesAsync(
+            IQueryable<TEntity> existingQuery)
+        {
+            var filteredQuery = RequestQueryChain<TEntity>.CreateInstance()
+                    .ProcessRequestQuery(new RequestQueryInfo<IQueryable<TEntity>>(GetType(), existingQuery, TotalCount)).Data
+                    .ApplyFiltering(Criteria.Keyword);
 
-        //    return treeEntities;
-        //}
-
-        protected abstract Task<TEntity> PerformQueryAsync();
+            TotalCount = filteredQuery.Count();
+            var query = filteredQuery.ApplyPaging(Request?.Paging);
+            return await Task.Run(() => query.AsNoTracking());
+        }
     }
 }
