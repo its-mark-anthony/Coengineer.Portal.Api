@@ -205,6 +205,7 @@ podTemplate(
                             --set configmap.dbHost='${database_host}' \
                             --set secret.rabbitMqUser='$RABBITMQ_USERNAME' \
                             --set secret.rabbitMqPassword='$RABBITMQ_PASSWORD' \
+                            --set secret.rabbitMqWebstompSalt='$RABBITMQ_WEBSTOMP_SALT' \
                             --set secret.dbUser='$DB_USERNAME' \
                             --set secret.dbPassword='$DB_PASSWORD' \
                             --set secret.jwtPublicKey='$PUBLIC_TOKEN' \
