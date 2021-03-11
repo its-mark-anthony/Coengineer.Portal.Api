@@ -302,9 +302,9 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseUnprocessableEntity<TimeoffDetailsDto>(
                     Resource.GetString(TimeoffResource.TimeoffApprovalError, timeoff.Status));
 
+            timeoff.Status = timeoff.ApprovalSequenceNumber == approveDetails.FinalApprovalSequence ?
+                ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
             timeoff.ApprovalSequenceNumber += 1;
-            timeoff.Status = approveDetails.ApproverType == ApproverType.Final
-                ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
 
             var updateRequest = new UpdateEntitiesCommand<Timeoff>(DbContext, timeoff);
             var updateResult = await updateRequest.ExecuteAsync();

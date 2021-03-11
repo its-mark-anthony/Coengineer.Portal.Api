@@ -403,18 +403,13 @@ namespace Coengineer.Portal.ApiClient
                         Resource.GetString(CoreResource.RequestUnauthorized));
                 }
 
-                var lastSequence = approvalPathResponse.Data.ApprovalPathItems.Max(pathItem => pathItem.ApprovalOrderNumber);
-                var approverType = ApproverType.Normal;
-                if (lastSequence == timesheet.Data.ApprovalSequenceNumber)
-                    approverType = ApproverType.Final;
-                else if (approvalPathItem.ApprovalOrderNumber > timesheet.Data.ApprovalSequenceNumber)
-                    approverType = ApproverType.Bypass;
-
+                // TODO: Remove this during Approval Rewrite
+                var finalApprovalSequence = approvalPathResponse.Data.ApprovalPathItems.Max(pathItem => pathItem.ApprovalOrderNumber);
                 var statusUpdateDetailed = new TimesheetApproveDto()
                 {
                     ApproverId = approvalPathItem.ApproverId,
                     ApproverSequenceNumber = approvalPathItem.ApprovalOrderNumber,
-                    ApproverType = approverType,
+                    FinalApprovalSequence = finalApprovalSequence,
                     StatusUpdate = approveInfo
                 };
 

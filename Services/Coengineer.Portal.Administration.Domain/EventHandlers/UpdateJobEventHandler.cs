@@ -49,13 +49,8 @@ namespace Coengineer.Portal.Administration.Domain
                     _logger.LogError(queryResult.ErrorMessage);
                     return;
                 }
-                if (queryResult.Result.IsNullOrEmpty())
-                {
-                    _logger.LogError(Resource.GetString(CoreResource.EntityNotFound, queryRequest.Criteria.Id));
-                    return;
-                }
 
-                jobAlreadyExist = !Equals(queryResult.Result, null);
+                jobAlreadyExist = !queryResult.Result.IsNullOrEmpty();
                 jobDetails = queryResult.Result.FirstOrDefault() ?? new Job();
                 jobDetails.Id = (Guid)@event.Job.Id;
             }
