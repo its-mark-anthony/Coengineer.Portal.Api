@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Administration.Domain
             var jobConnection = new JobConnectionDto()
             {
                 Host = _environmentSettings.RabbitMqHost,
-                RoutingHeaders = HexUtility.HexEncode($"{_environmentSettings.RabbitMqUser}.${_environmentSettings.RabbitMqPassword}"),
+                RoutingHeaders = HexUtility.HexEncode($"{_environmentSettings.RabbitMqUser}.{_environmentSettings.RabbitMqPassword}"),
                 ExchangeKey = ApiConstants.JobDefaultTopic,
                 RoutingKey = JobUtility.GenerateRoutingKey(
                     _environmentSettings.RabbitMqWebstompRoutePrefix,
