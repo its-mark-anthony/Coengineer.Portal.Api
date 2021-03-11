@@ -47,6 +47,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 	ProjectSection(SolutionItems) = preProject
 		docker-compose.yaml = docker-compose.yaml
 		Jenkinsfile = Jenkinsfile
+		Jenkinsfile.Production = Jenkinsfile.Production
 		README.md = README.md
 	EndProjectSection
 EndProject
@@ -54,7 +55,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Core.Unit
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Shared.UnitTest", "Test\Coengineer.Portal.Shared.UnitTest\Coengineer.Portal.Shared.UnitTest.csproj", "{567552FC-406D-4687-B2F5-BBBAA15C029C}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Coengineer.Portal.JobCore", "Core\Coengineer.Portal.JobCore\Coengineer.Portal.JobCore.csproj", "{83EFF918-2B7C-423B-9EEB-F1115E6E2A9D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.JobCore", "Core\Coengineer.Portal.JobCore\Coengineer.Portal.JobCore.csproj", "{83EFF918-2B7C-423B-9EEB-F1115E6E2A9D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

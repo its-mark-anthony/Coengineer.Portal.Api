@@ -20,14 +20,17 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly ILogger<UpdateJobEventHandler> _logger;
         private readonly IMapper _mapper;
         private readonly IEventBusJob _eventBusJob;
+        private readonly IEnvironmentSettingsBase _environmentSettings;
 
         public UpdateJobEventHandler(
             AdministrationDbContext context,
+            IEnvironmentSettingsBase environmentSettings,
             ILogger<UpdateJobEventHandler> logger,
             IMapper mapper,
             IEventBusJob eventBusJob)
         {
             _context = context;
+            _environmentSettings = environmentSettings;
             _logger = logger;
             _mapper = mapper;
             _eventBusJob = eventBusJob;
@@ -88,9 +91,9 @@ namespace Coengineer.Portal.Administration.Domain
 
             var userContext = UserContext.GetInstance();
             var routingKey = JobUtility.GenerateRoutingKey(
-                ApiConstants.JobPrefix,
+                _environmentSettings.RabbitMqWebstompRoutePrefix,
                 userContext.CompanyId?.ToString(),
-                ApiConstants.JobSalt);
+                _environmentSettings.RabbitMqWebstompSalt);
 
             _eventBusJob.Publish(routingKey, jobDto);
         }

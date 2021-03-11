@@ -28,6 +28,14 @@
         string RabbitMqExchange { get; }
 
         string RabbitMqQueueName { get; }
+
+        string RabbitMqWebstompHost { get; }
+
+        string RabbitMqWebstompTopic { get; }
+
+        string RabbitMqWebstompSalt { get; }
+
+        string RabbitMqWebstompRoutePrefix { get; }
         #endregion
 
         #region Authentication

@@ -34,9 +34,9 @@ namespace Coengineer.Portal.Administration.Domain
                 RoutingHeaders = HexUtility.HexEncode($"{_environmentSettings.RabbitMqUser}.${_environmentSettings.RabbitMqPassword}"),
                 ExchangeKey = ApiConstants.JobDefaultTopic,
                 RoutingKey = JobUtility.GenerateRoutingKey(
-                    ApiConstants.JobPrefix,
+                    _environmentSettings.RabbitMqWebstompRoutePrefix,
                     userContext.CompanyId?.ToString(),
-                    ApiConstants.JobSalt),
+                    _environmentSettings.RabbitMqWebstompSalt),
                 Expiry = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow).Plus(Duration.FromDays(1))
             };
 

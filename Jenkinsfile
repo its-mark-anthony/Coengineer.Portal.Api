@@ -20,6 +20,7 @@ def public_token_credentials_id = env.PUBLIC_TOKEN_CREDENTIALS_ID;
 def private_token_credentials_id = env.PRIVATE_TOKEN_CREDENTIALS_ID;
 def git_credentials_id = env.GIT_CREDENTIALS_ID;
 def rabbitmq_credentials_id = env.RABBITMQ_CREDENTIALS_ID;
+def rabbitmq_webstomp_salt_id = env.RABBITMQ_WEBSTOMP_SALT_ID;
 
 // Parameters
 def target_branch = params.TARGET_BRANCH;
@@ -188,6 +189,10 @@ podTemplate(
                     string(
                         credentialsId: private_token_credentials_id,
                         variable: 'PRIVATE_TOKEN'
+                    ),
+                    string(
+                        credentialsId: rabbitmq_webstomp_salt_id,
+                        variable: '$RABBITMQ_WEBSTOMP_SALT'
                     )
                 ]) {
 
@@ -200,6 +205,7 @@ podTemplate(
                             --set configmap.dbHost='${database_host}' \
                             --set secret.rabbitMqUser='$RABBITMQ_USERNAME' \
                             --set secret.rabbitMqPassword='$RABBITMQ_PASSWORD' \
+                            --set secret.rabbitMqWebstompSalt='$RABBITMQ_WEBSTOMP_SALT' \
                             --set secret.dbUser='$DB_USERNAME' \
                             --set secret.dbPassword='$DB_PASSWORD' \
                             --set secret.jwtPublicKey='$PUBLIC_TOKEN' \
