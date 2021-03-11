@@ -4,7 +4,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class JobDto : EntityBaseDto
+    public class JobDto : EntityBaseDto, IAuditableCreate, IAutditableUpdate
     {
         public Guid ResourceId { get; set; }
 
@@ -27,5 +27,17 @@ namespace Coengineer.Portal.Models
         public Instant StartDate { get; set; }
 
         public Instant EndDate { get; set; }
+
+        public Instant CreatedOn { get; set; }
+
+        public Guid? CreatorId { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public Instant? UpdatedOn { get; set; }
+
+        public Guid? UpdaterId { get; set; }
+
+        public string UpdatedBy { get; set; }
     }
 }
