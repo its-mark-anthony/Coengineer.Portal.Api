@@ -38,6 +38,14 @@
 
         public const string RabbitMqQueueName = "RABBITMQ_QUEUE_NAME";
 
+        public const string RabbitMqWebstompHost = "RABBITMQ_WEBSTOMP_HOST";
+
+        public const string RabbitMqWebstompTopic = "RABBITMQ_WEBSTOMP_TOPIC";
+
+        public const string RabbitMqWebstompSalt = "RABBITMQ_WEBSTOMP_SALT";
+
+        public const string RabbitMqWebstompRoutePrefix = "RABBITMQ_WEBSTOMP_ROUTE_PREFIX";
+
         public const string ServiceTimesheetUrl = "SERVICE_TIMESHEET_URL";
 
         public const string ServiceProjectUrl = "SERVICE_PROJECT_URL";
