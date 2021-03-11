@@ -192,7 +192,7 @@ podTemplate(
                     ),
                     string(
                         credentialsId: rabbitmq_webstomp_salt_id,
-                        variable: '$RABBITMQ_WEBSTOMP_SALT'
+                        variable: 'RABBITMQ_WEBSTOMP_SALT'
                     )
                 ]) {
 
