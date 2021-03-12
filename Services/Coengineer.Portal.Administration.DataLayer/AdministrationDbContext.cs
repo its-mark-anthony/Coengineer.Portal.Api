@@ -359,6 +359,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                     value => value.SerializeEntity(),
                     value => value.DeserializeEntity<object>());
 
+            modelBuilder
+                .Entity<Job>()
+                .Property(job => job.ResourceObject)
+                .HasConversion(
+                    value => value.SerializeEntity(),
+                    value => value.DeserializeEntity<object>());
+
             base.OnModelCreating(modelBuilder);
         }
     }
