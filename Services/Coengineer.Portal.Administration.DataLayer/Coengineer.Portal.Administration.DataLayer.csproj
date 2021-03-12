@@ -5,11 +5,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Scripts\202103120913_AddJobReferenceObject..sql" />
+    <None Remove="Scripts\202103120913_AddJobResourceObject..sql" />
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Scripts\202103120913_AddJobReferenceObject..sql" />
+    <EmbeddedResource Include="Scripts\202103120913_AddJobResourceObject..sql" />
   </ItemGroup>
 
   <ItemGroup>
