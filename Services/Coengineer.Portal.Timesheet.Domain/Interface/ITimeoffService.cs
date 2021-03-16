@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         Task<ServiceCollectionResponse<TimeoffDto>> GetEntitiesAsync(
             DbRequest<TimeoffsCriteria> request);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> CreateEntityAsync(
+        Task<ServiceCollectionResponse<TimeoffDetailsDto>> CreateTimeOffRangeAsync(
             TimeoffCreateDto createEntity);
 
         Task<ServiceEntityResponse<TimeoffDetailsDto>> UpdateEntityAsync(

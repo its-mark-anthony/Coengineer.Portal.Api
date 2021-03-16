@@ -536,9 +536,9 @@
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.CreateAsync(Coengineer.Portal.Models.TimeoffCreateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.CreateTimeOffRangeAsync(Coengineer.Portal.Models.TimeoffCreateDto)">
             <summary>
-            Creates the timeoff
+            Create timeoff/s base from the dates provided
             </summary>
             <param name="payload">Entity payload to create.</param>
         </member>

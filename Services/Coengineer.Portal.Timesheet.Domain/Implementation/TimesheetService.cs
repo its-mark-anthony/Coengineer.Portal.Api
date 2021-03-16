@@ -720,34 +720,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             foreach (var timesheet in timesheets)
             {
                 var timesheetEntity = Mapper.Map<TEntity>(timesheet);
-
-                var userTimeoffs = timeoffs.Data
-                    .Where(timeoff => (timeoff.UserId == timesheet.UserId
-                        && ((timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
-                        || (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo))));
-                var exactTimeoffs = userTimeoffs
-                    .Where(timeoff => (timeoff.DateFrom >= timesheet.DateFrom && timeoff.DateFrom <= timesheet.DateTo)
-                        && (timeoff.DateTo >= timesheet.DateFrom && timeoff.DateTo <= timesheet.DateTo));
-
-                var duration = 0m;
-                foreach (var userTimeoff in userTimeoffs)
-                {
-                    if (exactTimeoffs.Contains(userTimeoff))
-                    {
-                        duration += NodatimeUtility.GetBusinessDays(userTimeoff.DateFrom, userTimeoff.DateTo)
-                            * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
-                                userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
-                    }
-                    else
-                    {
-                        duration += NodatimeUtility.GetDateRangeDifference(
-                            timesheet.DateFrom, timesheet.DateTo, userTimeoff.DateFrom, userTimeoff.DateTo)
-                            * (userTimeoff.Range == DayType.FullDay ? ApiConstants.FullDayHours :
-                                userTimeoff.Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
-                    }
-                }
-
-                timesheetEntity.TimeoffDuration = duration;
+                timesheetEntity.TimeoffDuration = timeoffs.Data.Sum(timeoff => timeoff.DurationInHours);
                 if (isAllInfo)
                 {
                     timesheetEntity.PendingApprover = approvalPathSummaries.ApprovalPathSummaries

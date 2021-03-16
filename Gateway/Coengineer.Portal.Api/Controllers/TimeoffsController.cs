@@ -73,16 +73,16 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Creates the timeoff
+        /// Create timeoff/s base from the dates provided
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> CreateAsync([FromBody] TimeoffCreateDto payload)
+        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> CreateTimeOffRangeAsync([FromBody] TimeoffCreateDto payload)
         {
-            var response = await _apiTimeoffService.CreateEntityAsync(payload);
+            var response = await _apiTimeoffService.CreateTimeOffRangeAsync(payload);
             return ApiResponse(response);
         }
 
