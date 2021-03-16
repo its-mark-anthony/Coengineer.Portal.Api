@@ -12,6 +12,8 @@ namespace Coengineer.Portal.ApiClient
         TimeoffUpdateDto,
         TimeoffsCriteria>
     {
+        Task<ServiceCollectionResponse<TimeoffDetailsDto>> CreateTimeOffRangeAsync(TimeoffCreateDto payload);
+
         Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id);
 
         Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetTimeoffApprovalPathAsync();

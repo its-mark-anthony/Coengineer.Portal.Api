@@ -30,9 +30,9 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Comment),
                     timeoff => timeoff.Comment.Contains(Criteria.Comment))
                 .ConditionalWhere(() => Criteria.DateFrom.HasValue,
-                    timeoff => timeoff.DateFrom >= Criteria.DateFrom)
+                    timeoff => timeoff.DateEntry >= Criteria.DateFrom)
                 .ConditionalWhere(() => Criteria.DateTo.HasValue,
-                    timeoff => timeoff.DateTo <= Criteria.DateTo)
+                    timeoff => timeoff.DateEntry <= Criteria.DateTo)
                 .ConditionalWhere(() => !Criteria.Types.IsNullOrEmpty(),
                     timeoff => Criteria.Types.Contains(timeoff.Type))
                 .ConditionalWhere(() => !Criteria.Ranges.IsNullOrEmpty(),
@@ -45,10 +45,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         && Criteria.MaximumDate.HasValue
                         && Criteria.NotId.HasValue,
                     timeoff => !timeoff.Id.Equals(Criteria.NotId.Value)
-                        && ((timeoff.DateFrom >= Criteria.MinimumDate.Value
-                            && timeoff.DateFrom <= Criteria.MaximumDate.Value)
-                        || (timeoff.DateTo >= Criteria.MinimumDate.Value
-                            && timeoff.DateTo <= Criteria.MaximumDate.Value)));
+                        && ((timeoff.DateEntry >= Criteria.MinimumDate.Value
+                            && timeoff.DateEntry <= Criteria.MaximumDate.Value)
+                        || (timeoff.DateEntry >= Criteria.MinimumDate.Value
+                            && timeoff.DateEntry <= Criteria.MaximumDate.Value)));
 
             if (Criteria.SortTimeoff)
             {
@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     .IncludeOrderByCollection(
                         new OrderByCollection<Timeoff>(
                             SortOrder.Descending,
-                            entity => entity.DateFrom,
+                            entity => entity.DateEntry,
                             entity => entity.CreatedOn,
                             entity => entity.UpdatedOn));
             }

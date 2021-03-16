@@ -93,6 +93,26 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> CreateTimeOffRangeAsync(TimeoffCreateDto payload)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}";
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception(
+                        Resource.GetString(CoreResource.CreateEntityError, apiEndpoint));
+                }
+                return await MapApiCollectionResponseAsync<TimeoffDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<TimeoffDetailsDto>(exception.Message);
+            }
+        }
+
         /// <summary>
         /// Cancels Timeoff based on id provided
         /// </summary>

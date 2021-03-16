@@ -200,5 +200,27 @@ namespace Coengineer.Portal.Shared
         {
             return instant.ToString(ApiConstants.DefaultDateFormat, CultureInfo.InvariantCulture);
         }
+
+        /// <summary>
+        /// Get Dates in between two dates
+        /// </summary>
+        /// <param name="dateFrom">Date From</param>
+        /// <param name="dateTo">Date To</param>
+        /// <param name="includeWeekends">Include Weekends in List</param>
+        public static IEnumerable<Instant> GetDatesInBetween(
+            Instant dateFrom,
+            Instant dateTo,
+            bool includeWeekends = false)
+        {
+            var duration = dateTo.Minus(dateFrom).Days;
+            var weekends = new[] { IsoDayOfWeek.Saturday, IsoDayOfWeek.Sunday };
+            var betweenDates = Enumerable.Range(0, duration + 1)
+                .Select(offset => dateFrom.Plus(Duration.FromDays(offset)));
+
+            betweenDates = includeWeekends ?
+                betweenDates : betweenDates.Where(date => !weekends.Contains(date.InUtc().DayOfWeek));
+
+            return betweenDates;
+        }
     }
 }

@@ -41,9 +41,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateAsync([FromBody] TimeoffCreateDto createEntity)
+        public async Task<IActionResult> CreateTimeOffRangeAsync([FromBody] TimeoffCreateDto createEntity)
         {
-            var createdEntity = await _timeoffService.CreateEntityAsync(createEntity);
+            var createdEntity = await _timeoffService.CreateTimeOffRangeAsync(createEntity);
             return Ok(createdEntity);
         }
 
