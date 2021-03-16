@@ -21,7 +21,6 @@ namespace Coengineer.Portal.Administration
         public async Task<ServiceCollectionResponse<ApproverDto>> GetEntitiesAsync(
             DbRequest<ApproversCriteria> request)
         {
-            request.Criteria.IncludeUser = true;
             var approverQuery = new GetApproversQuery(DbContext, request);
             var approverResult = await approverQuery.ExecuteQueryAsync();
             if (approverResult.Failed)
@@ -40,11 +39,7 @@ namespace Coengineer.Portal.Administration
 
         public async Task<ServiceEntityResponse<ApproverDto>> GetEntityAsync(Guid id)
         {
-            var approverCriteria = new ApproversCriteria()
-            {
-                Id = id,
-                IncludeUser = true
-            };
+            var approverCriteria = new ApproversCriteria() { Id = id };
             var request = new DbRequest<ApproversCriteria>(approverCriteria);
             var approverQuery = new GetApproversQuery(DbContext, request);
             var approverResult = await approverQuery.ExecuteQueryAsync();

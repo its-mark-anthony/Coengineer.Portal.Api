@@ -334,5 +334,27 @@ namespace Coengineer.Portal.ApiClient
                 await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :
                 MapApiErrorCollectionResponse<SettingCategoryDto>(apiResponse.ReasonPhrase);
         }
+
+        public async Task<ServiceEntityResponse<UserDetailsDto>> ActivateUserAsync(
+            Guid id)
+        {
+            var apiEndpoint = $"/{ApiRoute}/{id}/activate";
+            var apiResponse = await ApiHttpClient().PutAsync(apiEndpoint, null);
+
+            return apiResponse.IsSuccessStatusCode ?
+                await MapApiEntityResponseAsync<UserDetailsDto>(apiResponse.Content) :
+                MapApiErrorEntityResponse<UserDetailsDto>(apiResponse.ReasonPhrase);
+        }
+
+        public async Task<ServiceEntityResponse<UserDetailsDto>> DeactivateUserAsync(
+            Guid id)
+        {
+            var apiEndpoint = $"/{ApiRoute}/{id}/deactivate";
+            var apiResponse = await ApiHttpClient().PutAsync(apiEndpoint, null);
+
+            return apiResponse.IsSuccessStatusCode ?
+                await MapApiEntityResponseAsync<UserDetailsDto>(apiResponse.Content) :
+                MapApiErrorEntityResponse<UserDetailsDto>(apiResponse.ReasonPhrase);
+        }
     }
 }

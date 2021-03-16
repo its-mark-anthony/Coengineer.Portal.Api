@@ -17,16 +17,22 @@ namespace Coengineer.Portal.Administration
         private readonly IEventBus _eventBus;
         private readonly IUserContext _userContext;
         private readonly IRoleService _roleService;
+        private readonly IApproverService _approverService;
+        private readonly IApprovalPathService _approvalPathService;
 
         public UserService(
             AdministrationDbContext context,
             IMapper mapper,
             IEventBus eventBus,
-            IRoleService roleService)
+            IRoleService roleService,
+            IApproverService approverService,
+            IApprovalPathService approvalPathService)
                 : base(context, mapper)
         {
             _eventBus = eventBus;
             _roleService = roleService;
+            _approverService = approverService;
+            _approvalPathService = approvalPathService;
             _userContext = UserContext.GetInstance();
         }
 
@@ -779,6 +785,104 @@ namespace Coengineer.Portal.Administration
             }
 
             return ResponseCollection(settingCategories, settingCategories.Count);
+        }
+
+        public async Task<ServiceEntityResponse<UserDetailsDto>> ActivateUserAsync(
+            Guid id)
+        {
+            var request = new DbRequest<UsersCriteria>(new UsersCriteria() { Id = id });
+            var query = new GetUsersQuery(DbContext, request);
+            var queryResponse = await query.ExecuteQueryAsync();
+            if (queryResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = queryResponse.ErrorMessage
+                };
+                return ResponseEntityError<UserDetailsDto>(error);
+            }
+            if (queryResponse.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<UserDetailsDto>(
+                    CoreResource.UnprocessableEntityError);
+            }
+
+            var entity = queryResponse.Result.FirstOrDefault();
+            entity.Status = ActivationStatus.Active;
+
+            var command = new UpdateEntitiesCommand<User>(DbContext, entity);
+            var commandResponse = await command.ExecuteAsync();
+            if (commandResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = queryResponse.ErrorMessage
+                };
+                return ResponseEntityError<UserDetailsDto>(error);
+            }
+
+            var updatedEntity = Mapper.Map<UserDetailsDto>(commandResponse.Result.FirstOrDefault());
+            return ResponseEntity(updatedEntity);
+        }
+
+        public async Task<ServiceEntityResponse<UserDetailsDto>> DeactivateUserAsync(
+            Guid id)
+        {
+            var request = new DbRequest<UsersCriteria>(new UsersCriteria() { Id = id });
+            var query = new GetUsersQuery(DbContext, request);
+            var queryResponse = await query.ExecuteQueryAsync();
+            if (queryResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = queryResponse.ErrorMessage
+                };
+                return ResponseEntityError<UserDetailsDto>(error);
+            }
+            if (queryResponse.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<UserDetailsDto>(
+                    CoreResource.UnprocessableEntityError);
+            }
+
+            var approverRequest = new DbRequest<ApproversCriteria>(new ApproversCriteria()
+            {
+                UserId = id
+            });
+            var approverQuery = new GetApproversQuery(DbContext, approverRequest);
+            var approverResponse = await approverQuery.ExecuteQueryAsync();
+            if (!approverResponse.Failed && !approverResponse.Result.IsNullOrEmpty())
+            {
+                var approverId = approverResponse.Result.FirstOrDefault().Id;
+                var approvalPaths = await _approvalPathService.GetEntitiesByApproverAsync(approverId);
+                foreach (var approvalPath in approvalPaths.Data)
+                {
+                    var approvalPathItem = approvalPath.ApprovalPathItems
+                        .FirstOrDefault(item => item.ApproverId == approverId);
+                    await _approvalPathService.DeactivateApprovalPathItemAsync(approvalPath.Id, approvalPathItem.Id);
+                }
+            }
+
+            var entity = queryResponse.Result.FirstOrDefault();
+            entity.Status = ActivationStatus.Inactive;
+
+            var command = new UpdateEntitiesCommand<User>(DbContext, entity);
+            var commandResponse = await command.ExecuteAsync();
+            if (commandResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = queryResponse.ErrorMessage
+                };
+                return ResponseEntityError<UserDetailsDto>(error);
+            }
+
+            var updatedEntity = Mapper.Map<UserDetailsDto>(commandResponse.Result.FirstOrDefault());
+            return ResponseEntity(updatedEntity);
         }
 
         private async Task<ServiceCollectionResponse<UserSettingCategory>> CreateDefaultUserSettings(Guid userId)

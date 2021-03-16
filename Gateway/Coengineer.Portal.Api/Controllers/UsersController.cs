@@ -307,5 +307,33 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiUserService.UpdateSettingsAsync(id, payload);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Activate user
+        /// </summary>
+        /// <param name="id">User id to activate</param>
+        [HttpPut]
+        [Route("{id}/activate")]
+        [AuthorizePermission(PermissionCode.UserManage)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> ActivateUserAsync(Guid id)
+        {
+            var response = await _apiUserService.ActivateUserAsync(id);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Deactivate user
+        /// </summary>
+        /// <param name="id">User id to deactivate</param>
+        [HttpPut]
+        [Route("{id}/deactivate")]
+        [AuthorizePermission(PermissionCode.UserManage)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> DeactivateUserAsync(Guid id)
+        {
+            var response = await _apiUserService.DeactivateUserAsync(id);
+            return ApiResponse(response);
+        }
     }
 }

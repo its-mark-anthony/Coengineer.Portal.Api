@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
     [ApiController]
     [Route("users")]
     public class UsersController : ControllerBase
-    { 
+    {
         private readonly IUserService _userService;
 
         public UsersController(IUserService userService)
@@ -175,6 +175,24 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         {
             var entities = await _userService.UpdateUserSettingsAsync(id, payload);
             return Ok(entities);
+        }
+
+        [HttpPut]
+        [Route("{id}/activate")]
+        public async Task<IActionResult> ActivateUserAsync(
+            Guid id)
+        {
+            var entity = await _userService.ActivateUserAsync(id);
+            return Ok(entity);
+        }
+
+        [HttpPut]
+        [Route("{id}/deactivate")]
+        public async Task<IActionResult> DeactivateUserAsync(
+            Guid id)
+        {
+            var entity = await _userService.DeactivateUserAsync(id);
+            return Ok(entity);
         }
     }
 }
