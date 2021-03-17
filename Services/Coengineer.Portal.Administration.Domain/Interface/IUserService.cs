@@ -66,5 +66,11 @@ namespace Coengineer.Portal.Administration
         Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateUserSettingsAsync(
             Guid id,
             SettingCategoriesUpdateDto payload);
+
+        Task<ServiceEntityResponse<UserDetailsDto>> ActivateUserAsync(
+            Guid id);
+
+        Task<ServiceEntityResponse<UserDetailsDto>> DeactivateUserAsync(
+            Guid id);
     }
 }

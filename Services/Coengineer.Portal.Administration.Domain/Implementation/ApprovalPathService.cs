@@ -190,8 +190,6 @@ namespace Coengineer.Portal.Administration
             DbRequest<ApprovalPathItemsCriteria> request)
         {
             request.Criteria.ApprovalPathId = approvalPathId;
-            request.Criteria.IncludeApprover = true;
-            request.Criteria.IncludeUser = true;
             request.Criteria.SortByOrderNo = true;
 
             var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, request);
@@ -296,11 +294,66 @@ namespace Coengineer.Portal.Administration
                 UpdateSequenceNumber(approvalPathItems);
 
                 var updateCommand = new UpdateEntitiesCommand<ApprovalPathItem>(DbContext, approvalPathItems.ToArray());
-                var xxx = await updateCommand.ExecuteAsync();
+                await updateCommand.ExecuteAsync();
             }
 
             var mappedResult = Mapper.Map<ApprovalPathItemDto>(approvalItemsResult.Result?.FirstOrDefault());
             return ResponseEntity(mappedResult);
+        }
+
+        public async Task<ServiceEntityResponse<ApprovalPathItemDto>> DeactivateApprovalPathItemAsync(
+            Guid approvalPathId,
+            Guid approvalPathItemId)
+        {
+            var approvalItemCriteria = new ApprovalPathItemsCriteria()
+            {
+                ApprovalPathId = approvalPathId, SortByOrderNo = true
+            };
+            var dbRequest = new DbRequest<ApprovalPathItemsCriteria>(approvalItemCriteria);
+            var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, dbRequest);
+            var approvalItemsResult = await approvalItemsQuery.ExecuteQueryAsync();
+            if (approvalItemsResult.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = approvalItemsResult.ErrorMessage
+                };
+                return ResponseEntityError<ApprovalPathItemDto>(error);
+            }
+            if (approvalItemsResult.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<ApprovalPathItemDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, approvalPathId));
+            }
+
+            var apprvalItems = approvalItemsResult.Result
+                .AsEnumerable()
+                .Select(item =>
+                {
+                    item.Approver = null;
+                    item.Status = item.Id == approvalPathItemId ? ActivationStatus.Inactive : item.Status;
+                    return item;
+                })
+                .ToList();
+
+            var deactivatedEntity = apprvalItems.FirstOrDefault(a => a.Id == approvalPathItemId);
+            UpdateSequenceNumber(apprvalItems);
+
+            var command = new UpdateEntitiesCommand<ApprovalPathItem>(DbContext, apprvalItems.ToArray());
+            var commandResponse = await command.ExecuteAsync();
+            if (commandResponse.Failed)
+            {
+                var error = new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = commandResponse.ErrorMessage
+                };
+                return ResponseEntityError<ApprovalPathItemDto>(error);
+            }
+
+            var deactivatedEntityDto = Mapper.Map<ApprovalPathItemDto>(deactivatedEntity);
+            return ResponseEntity(deactivatedEntityDto);
         }
 
         public async Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetSummaryByModuleAsync(Guid moduleId)
@@ -380,8 +433,6 @@ namespace Coengineer.Portal.Administration
                     var request = new DbRequest<ApprovalPathItemsCriteria>(new ApprovalPathItemsCriteria()
                     {
                         ApprovalPathId = approvalPathItem.ApprovalPathId,
-                        IncludeApprover = true,
-                        IncludeUser = true,
                         SortByOrderNo = true
                     });
                     var query = new GetApprovalPathItemsQuery(DbContext, request);
@@ -451,12 +502,53 @@ namespace Coengineer.Portal.Administration
             return ResponseEntity(mappedResult);
         }
 
+        public async Task<ServiceCollectionResponse<ApprovalPathDetailsDto>> GetEntitiesByApproverAsync(
+            Guid approverId)
+        {
+            var itemRequest = new DbRequest<ApprovalPathItemsCriteria>(new ApprovalPathItemsCriteria()
+            {
+                ApproverId = approverId
+            });
+            var itemQuery = new GetApprovalPathItemsQuery(DbContext, itemRequest);
+            var itemResponse = await itemQuery.ExecuteQueryAsync();
+            if (itemResponse.Failed)
+            {
+                return ResponseCollectionError<ApprovalPathDetailsDto>(new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = itemResponse.ErrorMessage
+                });
+            }
+
+            var approvalPathIds = itemResponse.Result.Select(item => item.ApprovalPathId).Distinct().ToList();
+            var pathRequest = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
+            {
+                Ids = approvalPathIds,
+                IncludeApprovalPathItems = true,
+                IncludeUser = true
+            });
+            var pathQuery = new GetApprovalPathsQuery(DbContext, pathRequest);
+            var pathResponse = await pathQuery.ExecuteQueryAsync();
+            if (pathResponse.Failed)
+            {
+                return ResponseCollectionError<ApprovalPathDetailsDto>(new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = pathResponse.ErrorMessage
+                });
+            }
+
+            var entities = Mapper.Map<List<ApprovalPathDetailsDto>>(pathResponse.Result);
+            return ResponseCollection(entities, pathResponse.TotalCount);
+        }
+
         private void UpdateSequenceNumber(IEnumerable<ApprovalPathItem> approvalPathItems)
         {
             if (approvalPathItems.IsNullOrEmpty()) return;
 
             var sequenceNumber = 0;
             approvalPathItems = approvalPathItems
+                .Where(approvalPathItem => approvalPathItem.Status == ActivationStatus.Active)
                 .Select(approvalPathItem =>
                 {
                     approvalPathItem.ApprovalOrderNumber = ++sequenceNumber;

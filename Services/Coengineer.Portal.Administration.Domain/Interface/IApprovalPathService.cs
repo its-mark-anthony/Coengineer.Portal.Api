@@ -32,11 +32,18 @@ namespace Coengineer.Portal.Administration
             Guid approvalPathId, 
             Guid approvalPathItemId);
 
+        Task<ServiceEntityResponse<ApprovalPathItemDto>> DeactivateApprovalPathItemAsync(
+            Guid approvalPathId,
+            Guid approvalPathItemId);
+
         Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetSummaryByModuleAsync(
             Guid moduleId);
 
         Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
             Guid userId,
             Guid moduleId);
+
+        Task<ServiceCollectionResponse<ApprovalPathDetailsDto>> GetEntitiesByApproverAsync(
+            Guid approverId);
     }
 }

@@ -23,6 +23,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = _context.ApprovalPaths
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     approvalPath => approvalPath.Id.Equals(Criteria.Id))
+                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
+                    approvalPath => Criteria.Ids.Contains(approvalPath.Id))
 
                 .ConditionalInclude(() => Criteria.IncludeApprovalPathItems && !Criteria.IncludeApprovalPathItems,
                     approvalPath => approvalPath.ApprovalPathItems)
@@ -31,6 +33,15 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             if (Criteria.SortApprovalItems && Criteria.IncludeApprovalPathItems)
             {
+                query = query
+                    .AsEnumerable()
+                    .Select(approvalPath => {
+                        approvalPath.ApprovalPathItems = approvalPath.ApprovalPathItems
+                            .Where(pathItem => pathItem.Status == ActivationStatus.Active);
+                        return approvalPath;
+                    })
+                    .AsQueryable();
+
                 query = query.IncludeOrderByCollection(
                     new OrderByCollection<ApprovalPath, ApprovalPathItem>(
                         SortOrder.Ascending,

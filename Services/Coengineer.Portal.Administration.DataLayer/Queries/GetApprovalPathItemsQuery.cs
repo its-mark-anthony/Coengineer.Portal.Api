@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -21,6 +22,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<ApprovalPathItem>> PerformQueryAsync()
         {
             var query = _context.ApprovalPathItems
+                .Include(entity => entity.Approver)
+                    .ThenInclude(entity => entity.User)
+
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     entity => entity.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => Criteria.ApproverId.HasValue,
@@ -28,10 +32,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.ApprovalPathId.HasValue,
                     entity => entity.ApprovalPathId.Equals(Criteria.ApprovalPathId))
 
-                .ConditionalInclude(() => Criteria.IncludeApprover && !Criteria.IncludeUser,
-                    entity => entity.Approver)
-                .ConditionalInclude(() => Criteria.IncludeApprover && Criteria.IncludeUser,
-                    entity => entity.Approver, data => data.User);
+                .Where(entity => entity.Status == ActivationStatus.Active);
 
             if (Criteria.SortByOrderNo)
             {
