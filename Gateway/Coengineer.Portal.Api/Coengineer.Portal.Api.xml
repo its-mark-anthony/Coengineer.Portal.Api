@@ -38,6 +38,26 @@
             </summary>
             <param name="response">Response to be converted</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ApprovalHistoryController">
+            <summary>
+            Approvers controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalHistoryController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiApprovalHistoryService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="logger">Data logger</param>
+            <param name="apiApprovalHistoryService">API Approval History Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalHistoryController.GetAllAsync(System.String,System.Int32,System.Int32)">
+            <summary>
+            Gets the list of approvers
+            </summary>
+            <param name="query">Query string to filter. Defaults to all if not provided.</param>
+            <param name="page">Page to display. Defaults to first page if not provided.</param>
+            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ApprovalPathsController">
             <summary>
             Approval Path controller class
@@ -845,6 +865,18 @@
             <param name="id">ID of the user to update it's setting</param>
             <param name="payload">Setting update payload</param>
             <returns></returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.ActivateUserAsync(System.Guid)">
+            <summary>
+            Activate user
+            </summary>
+            <param name="id">User id to activate</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.DeactivateUserAsync(System.Guid)">
+            <summary>
+            Deactivate user
+            </summary>
+            <param name="id">User id to deactivate</param>
         </member>
     </members>
 </doc>
