@@ -672,7 +672,6 @@ namespace Coengineer.Portal.Administration
             var pathRequest = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria() {
                 Id = approvalPathId,
                 IncludeApprovalPathItems = true,
-                IncludeUser = true,
                 SortApprovalItems = true
             });
             var approverQuery = new GetApprovalPathsQuery(DbContext, pathRequest);

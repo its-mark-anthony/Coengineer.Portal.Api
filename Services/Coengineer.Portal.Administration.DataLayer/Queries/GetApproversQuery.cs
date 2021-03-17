@@ -23,13 +23,13 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var query = _context.Approvers
                 .Include(approver => approver.User)
+                .Where(entity => entity.User.Status == ActivationStatus.Active)
+
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     approver => approver.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => Criteria.UserId.HasValue,
                     approver => approver.UserId.Equals(Criteria.UserId))
                 .AsNoTracking();
-
-            query = query.Where(entity => entity.User.Status == ActivationStatus.Active);
 
             return await Task.Run(() => query);
         }

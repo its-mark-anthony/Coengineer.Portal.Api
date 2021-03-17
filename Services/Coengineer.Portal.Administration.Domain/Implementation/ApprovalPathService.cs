@@ -25,7 +25,6 @@ namespace Coengineer.Portal.Administration
             {
                 Id = id,
                 IncludeApprovalPathItems = true,
-                IncludeUser = true,
                 SortApprovalItems = true
             };
             var request = new DbRequest<ApprovalPathsCriteria>(criteria);
@@ -217,7 +216,9 @@ namespace Coengineer.Portal.Administration
             if (approvalPathResponse.IsSuccessful && approvalPathResponse.Data != null)
             {
                 sequenceNumber = approvalPathResponse.Data.ApprovalPathItems
-                    .Max(approvalPathItem => approvalPathItem.ApprovalOrderNumber) + 1;
+                    .Select(item => item.ApprovalOrderNumber)
+                    .DefaultIfEmpty(0)
+                    .Max() + 1;
             }
 
             var approvalPathItem = Mapper.Map<ApprovalPathItem>(payload);
@@ -483,8 +484,7 @@ namespace Coengineer.Portal.Administration
             var approvalPathRequest = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
             {
                 Id = userApprovalResponse.Result.FirstOrDefault().ApprovalPathId,
-                IncludeApprovalPathItems = true,
-                IncludeUser = true
+                IncludeApprovalPathItems = true
             });
             var approvalPathQuery = new GetApprovalPathsQuery(DbContext, approvalPathRequest);
             var approvalPathResponse = await approvalPathQuery.ExecuteQueryAsync();
@@ -524,8 +524,7 @@ namespace Coengineer.Portal.Administration
             var pathRequest = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
             {
                 Ids = approvalPathIds,
-                IncludeApprovalPathItems = true,
-                IncludeUser = true
+                IncludeApprovalPathItems = true
             });
             var pathQuery = new GetApprovalPathsQuery(DbContext, pathRequest);
             var pathResponse = await pathQuery.ExecuteQueryAsync();
