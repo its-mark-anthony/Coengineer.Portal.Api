@@ -1,6 +1,4 @@
-﻿using System;
-using Coengineer.Portal.Shared;
-using NodaTime;
+﻿using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -9,10 +7,6 @@ namespace Coengineer.Portal.Models
         public TimeoffType Type { get; set; }
 
         public DayType Range { get; set; }
-
-        public Instant DateFrom { get; set; }
-
-        public Instant DateTo { get; set; }
 
         public string Comment { get; set; }
     }

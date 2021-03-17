@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -21,12 +22,13 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<Approver>> PerformQueryAsync()
         {
             var query = _context.Approvers
+                .Include(approver => approver.User)
+                .Where(entity => entity.User.Status == ActivationStatus.Active)
+
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     approver => approver.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => Criteria.UserId.HasValue,
                     approver => approver.UserId.Equals(Criteria.UserId))
-                .ConditionalInclude(() => Criteria.IncludeUser,
-                    approver => approver.User)
                 .AsNoTracking();
 
             return await Task.Run(() => query);

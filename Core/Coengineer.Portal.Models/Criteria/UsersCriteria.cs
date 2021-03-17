@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -34,6 +35,8 @@ namespace Coengineer.Portal.Models
         public bool AvailableForApprover { get; set; }
 
         public bool SortSettings { get; set; }
+
+        public ActivationStatus? Status { get; set; }
 
         public IEnumerable<Guid> Ids { get; set; }
 

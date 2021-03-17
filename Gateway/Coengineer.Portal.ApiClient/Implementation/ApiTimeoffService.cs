@@ -57,11 +57,6 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
 
                 var timeoffResponse = await MapApiEntityResponseAsync<TimeoffDetailsDto>(response.Content);
-                if (timeoffResponse.Data != null)
-                    await UpdateTimeoffHistories(timeoffResponse.Data);
-                else
-                    return timeoffResponse;
-
                 var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timeoff);
                 if (!moduleResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "modules", ModuleCode.Timeoff));
@@ -93,6 +88,26 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> CreateTimeOffRangeAsync(TimeoffCreateDto payload)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}";
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception(
+                        Resource.GetString(CoreResource.CreateEntityError, apiEndpoint));
+                }
+                return await MapApiCollectionResponseAsync<TimeoffDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<TimeoffDetailsDto>(exception.Message);
+            }
+        }
+
         /// <summary>
         /// Cancels Timeoff based on id provided
         /// </summary>
@@ -106,8 +121,6 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, "timeoffs/cancel", id));
 
                 var timeoffResponse = await MapApiEntityResponseAsync<TimeoffDetailsDto>(apiResponse.Content);
-                if (timeoffResponse.Data != null)
-                    await UpdateTimeoffHistories(timeoffResponse.Data);
 
                 return timeoffResponse;
             }
@@ -304,8 +317,6 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.ApproveEntityError, "timeoffs", id));
 
                 var timeoffRetrieved = await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffResponse.Content);
-                if (timeoffRetrieved.Data != null)
-                    await UpdateTimeoffHistories(timeoffRetrieved.Data);
 
                 return timeoffRetrieved;
             }
@@ -361,8 +372,6 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RejectEntityError, "timeoffs", id));
 
                 var timeoffRetrieved = await MapApiEntityResponseAsync<TimeoffDetailsDto>(timeoffResponse.Content);
-                if (timeoffRetrieved.Data != null)
-                    await UpdateTimeoffHistories(timeoffRetrieved.Data);
 
                 return timeoffRetrieved;
             }
@@ -462,19 +471,6 @@ namespace Coengineer.Portal.ApiClient
             {
                 ApprovalPathSummaries = approvalPathSummaryResponse.Data
             };
-        }
-
-        private async Task UpdateTimeoffHistories(TimeoffDetailsDto timeoff)
-        {
-            var historyRequest = new DbRequest<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
-            {
-                ModuleCode = ModuleCode.Timeoff,
-                EntityId = timeoff.Id
-            });
-
-            var historyResponse = await _apiApprovalHistoryService.GetEntitiesAsync(historyRequest);
-            if (historyResponse.IsSuccessful)
-                timeoff.ApprovalHistories = historyResponse.Data;
         }
     }
 }

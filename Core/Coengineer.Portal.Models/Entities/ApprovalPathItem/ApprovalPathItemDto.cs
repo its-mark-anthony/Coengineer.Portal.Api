@@ -1,4 +1,5 @@
 ﻿using System;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
@@ -12,6 +13,8 @@ namespace Coengineer.Portal.Models
         public int ApprovalOrderNumber { get; set; }
 
         public ApproverDto Approver { get; set; }
+
+        public ActivationStatus Status { get; set; }
 
         // Audit
         public Instant CreatedOn { get; set; }

@@ -16,9 +16,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public DayType Range { get; set; }
 
-        public Instant DateFrom { get; set; }
-
-        public Instant DateTo { get; set; }
+        public Instant? DateEntry { get; set; }
 
         public string Comment { get; set; }
 
@@ -29,12 +27,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         {
             get
             {
-                var days = NodatimeUtility.GetBusinessDays(DateFrom, DateTo);
-                var hours = days * (Range == DayType.FullDay ?
-                        ApiConstants.FullDayHours :
-                        Range == DayType.HalfDay ? ApiConstants.HalfDayHours : 0);
-
-                return hours;
+                return Range == DayType.HalfDay ? ApiConstants.HalfDayHours : ApiConstants.FullDayHours;
             }
         }
     }
