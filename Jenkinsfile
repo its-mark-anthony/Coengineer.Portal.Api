@@ -21,6 +21,9 @@ def private_token_credentials_id = env.PRIVATE_TOKEN_CREDENTIALS_ID;
 def git_credentials_id = env.GIT_CREDENTIALS_ID;
 def rabbitmq_credentials_id = env.RABBITMQ_CREDENTIALS_ID;
 def rabbitmq_webstomp_salt_id = env.RABBITMQ_WEBSTOMP_SALT_ID;
+def rabbitmq_webstomp_host = env.RABBITMQ_WEBSTOMP_HOST;
+def rabbitmq_webstomp_topic = env.RABBITMQ_WEBSTOMP_TOPIC;
+def rabbitmq_webstomp_route_prefix = env.RABBITMQ_WEBSTOMP_ROUTE_PREFIX;
 
 // Parameters
 def target_branch = params.TARGET_BRANCH;
@@ -203,6 +206,9 @@ podTemplate(
                         sh("helm upgrade ${helm_chart_name} ./${helm_chart_local_path}/${helm_chart_name} --install --force --wait \
                             --set image.tag=${image_version} \
                             --set configmap.dbHost='${database_host}' \
+                            --set configmap.rabbitMqWebstompHost='${rabbitmq_webstomp_host}' \
+                            --set configmap.rabbitMqWebstompTopic='${rabbitmq_webstomp_topic}' \
+                            --set configmap.rabbitMqWebstompRoutePrefix='${rabbitmq_webstomp_route_prefix}' \
                             --set secret.rabbitMqUser='$RABBITMQ_USERNAME' \
                             --set secret.rabbitMqPassword='$RABBITMQ_PASSWORD' \
                             --set secret.rabbitMqWebstompSalt='$RABBITMQ_WEBSTOMP_SALT' \
