@@ -393,9 +393,14 @@ namespace Coengineer.Portal.ApiClient
                 var userId = UserContext.GetInstance().UserId;
                 var approver = await _apiApproverService.GetApproverByUserAsync(userId);
                 if (!approver.IsSuccessful)
+                {
                     throw new Exception(Resource.GetString(CoreResource.DatabaseIssue));
+                }
                 else if (approver.Data == null)
+                {
+                    _logger.LogError($"GetApprovalStatisticsAsync - User is not an approver ({userId})");    // TODO: Replace this
                     return new ServiceEntityResponse<TimeoffStatisticsDto>(new TimeoffStatisticsDto());
+                }
 
                 var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timeoff);
                 if (!moduleResponse.IsSuccessful)
@@ -404,6 +409,12 @@ namespace Coengineer.Portal.ApiClient
                 var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "info/module", moduleResponse.Data.Id));
+
+                if (approvalPathSummaryResponse.Data.IsNullOrEmpty())
+                {
+                    _logger.LogError($"GetApprovalStatisticsAsync - Approver doesn't have approval path {approver.Data.Id}");    // TODO: Replace this
+                    return new ServiceEntityResponse<TimeoffStatisticsDto>(new TimeoffStatisticsDto());
+                }
 
                 var response = await ApiHttpClient(ApiRequester.Admin)
                     .PostAsync($"/timeoffs/approval-statistics",
