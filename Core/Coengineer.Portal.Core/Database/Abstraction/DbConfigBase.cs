@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Core
                         $"User ID={this.User};" +
                         $"Password={this.Password};" +
                         $"Persist Security Info=True;" +
-                        $"MultipleActiveResultSets=False;" +
+                        $"MultipleActiveResultSets=True;" +
                         $"Encrypt = True;" +
                         $"TrustServerCertificate={(this.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ? "True" : "False")};" +
                         $"Connection Timeout = 30;";
