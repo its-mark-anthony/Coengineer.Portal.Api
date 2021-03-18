@@ -485,9 +485,14 @@ namespace Coengineer.Portal.ApiClient
                 var userId = UserContext.GetInstance().UserId;
                 var approver = await _apiApproverService.GetApproverByUserAsync(userId);
                 if (!approver.IsSuccessful)
+                {
                     throw new Exception(Resource.GetString(CoreResource.DatabaseIssue));
+                }
                 else if (approver.Data == null)
+                {
+                    _logger.LogError($"GetApprovalStatisticsAsync - User is not an approver ({userId})");    // TODO: Replace this
                     return new ServiceEntityResponse<TimesheetStatisticsDto>(new TimesheetStatisticsDto());
+                }
 
                 var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timesheet);
                 if (!moduleResponse.IsSuccessful)
@@ -506,6 +511,11 @@ namespace Coengineer.Portal.ApiClient
                         CoreResource.RetrieveByIdError,
                         "info/module",
                         moduleResponse.Data.Id));
+                }
+                if (approvalPathSummaryResponse.Data.IsNullOrEmpty())
+                {
+                    _logger.LogError($"GetApprovalStatisticsAsync - Approver doesn't have approval path {approver.Data.Id}");    // TODO: Replace this
+                    return new ServiceEntityResponse<TimesheetStatisticsDto>(new TimesheetStatisticsDto());
                 }
 
                 var response = await ApiHttpClient(ApiRequester.Admin)
