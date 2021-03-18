@@ -42,10 +42,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     timesheet => Criteria.Statuses.Contains(timesheet.Status))
                 .ConditionalWhere(() => !Criteria.UserIds.IsNullOrEmpty(),
                     timesheet => Criteria.UserIds.Contains(timesheet.UserId))
-                .ConditionalWhere(() => Criteria.DateFrom.HasValue,
-                    timesheet => timesheet.DateFrom >= Criteria.DateFrom)
-                .ConditionalWhere(() => Criteria.DateTo.HasValue,
-                    timesheet => timesheet.DateTo <= Criteria.DateTo)
+                .ConditionalWhere(() => Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue,
+                    timesheet => timesheet.TimesheetDailies
+                        .Any(daily => daily.DateEntry >= Criteria.DateFrom.Value
+                            && daily.DateEntry <= Criteria.DateTo.Value))
                 .ConditionalWhere(() => Criteria.WeekStartEntry.HasValue,
                     timesheet => Criteria.WeekStartEntry.Value >= timesheet.DateFrom
                         && Criteria.WeekStartEntry.Value <= timesheet.DateTo)

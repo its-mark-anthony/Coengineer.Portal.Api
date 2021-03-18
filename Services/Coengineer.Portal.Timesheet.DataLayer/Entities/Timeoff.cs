@@ -30,5 +30,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 return Range == DayType.HalfDay ? ApiConstants.HalfDayHours : ApiConstants.FullDayHours;
             }
         }
+
+        // TODO: REMOVE THIS
+        public Instant DateFrom { get { return DateEntry ?? new Instant(); } set { } }
+
+        public Instant DateTo { get { return DateEntry ?? new Instant(); } set { } }
     }
 }
