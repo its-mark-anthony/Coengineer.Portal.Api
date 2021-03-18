@@ -671,6 +671,8 @@ namespace Coengineer.Portal.ApiClient
                     AdministrationResource.UserApprovalPathNotFound,
                     timesheet.UserId));
             }
+            if (approvalPathResponse.Data == null)
+                return;
 
             var approvalPath = approvalPathResponse.Data.ApprovalPathItems
                 .FirstOrDefault(pathItem => pathItem.ApprovalOrderNumber == timesheet.ApprovalSequenceNumber);

@@ -479,7 +479,7 @@ namespace Coengineer.Portal.Administration
                 return ResponseEntityError<ApprovalPathDetailsDto>(error);
             }
             if (userApprovalResponse.Result.IsNullOrEmpty())
-                return ResponseUnprocessableEntity<ApprovalPathDetailsDto>(string.Empty);
+                return ResponseEntity<ApprovalPathDetailsDto>(null);
 
             var approvalPathRequest = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
             {
