@@ -507,6 +507,7 @@ namespace Coengineer.Portal.ApiClient
                     moduleResponse.Data.Id);
                 if (!approvalPathSummaryResponse.IsSuccessful)
                 {
+                    _logger.LogError(string.Join("; ", approvalPathSummaryResponse.Errors.Select(item => item.Message)));
                     throw new Exception(Resource.GetString(
                         CoreResource.RetrieveByIdError,
                         "info/module",
