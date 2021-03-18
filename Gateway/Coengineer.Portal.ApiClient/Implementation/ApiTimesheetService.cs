@@ -650,6 +650,9 @@ namespace Coengineer.Portal.ApiClient
 
         private async Task UpdateTimesheetPendingApproverAsync(TimesheetDetailsDto timesheet)
         {
+            if (timesheet == null)
+                return;
+
             var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timesheet);
             if (!moduleResponse.IsSuccessful)
             {
