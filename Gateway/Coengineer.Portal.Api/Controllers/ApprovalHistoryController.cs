@@ -44,7 +44,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         [HttpGet]
-        [AuthorizePermission(PermissionCode.ApproverView)]
+        [AuthorizePermission(PermissionCode.TimeOffEdit)]
+        [AuthorizePermission(PermissionCode.TimesheetEdit)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAsync(
             string query,
