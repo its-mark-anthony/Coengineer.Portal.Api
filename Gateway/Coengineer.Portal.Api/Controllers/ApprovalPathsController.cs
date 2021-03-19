@@ -159,6 +159,26 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Updates the approval path item to the specified approval path id
+        /// </summary>
+        /// <param name="id">Id of the approval path</param>
+        /// <param name="itemId">Id of the approval path item</param>
+        /// <param name="payload">Update approval path item payload</param>
+        [HttpPut]
+        [Route("{id}/items/{itemId}")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ApprovalPathItemDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
+        public async Task<IActionResult> UpdateApprovalPathItemAsync(
+            Guid id,
+            Guid itemId,
+            [FromBody] ApprovalPathItemUpdateDto payload)
+        {
+            var response = await _apiApprovalPathService.UpdateApprovalPathItemAsync(
+                id, itemId, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Deletes the approval path item specified on the approval path
         /// </summary>
         /// <param name="id">Id of the approval path where the approval path item is attached</param>

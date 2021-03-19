@@ -65,6 +65,27 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<ServiceEntityResponse<ApprovalPathItemDto>> UpdateApprovalPathItemAsync(
+            Guid id,
+            Guid itemId,
+            ApprovalPathItemUpdateDto payload)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/items/{itemId}";
+                var apiResponse = await ApiHttpClient().PutAsync(apiEndpoint, SerializeRequestPayload(payload));
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiEntityResponseAsync<ApprovalPathItemDto>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<ApprovalPathItemDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalPathItemDto>(exception.Message);
+            }
+        }
+
         public async Task<ServiceEntityResponse<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
             Guid approvalPathId, 
             Guid approvalPathItemId)
