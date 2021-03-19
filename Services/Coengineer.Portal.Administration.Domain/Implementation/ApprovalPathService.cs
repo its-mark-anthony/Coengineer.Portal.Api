@@ -251,6 +251,58 @@ namespace Coengineer.Portal.Administration
             return ResponseEntity(mappedResult);
         }
 
+        public async Task<ServiceEntityResponse<ApprovalPathItemDto>> UpdateApprovalPathItemAsync(
+            Guid id,
+            Guid itemId,
+            ApprovalPathItemUpdateDto payload)
+        {
+            var request = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria() {
+                Id = id,
+                IncludeApprovalPathItems = true
+            });
+            var query = new GetApprovalPathsQuery(DbContext, request);
+            var queryResponse = await query.ExecuteQueryAsync();
+            if (queryResponse.Failed)
+            {
+                return ResponseEntityError<ApprovalPathItemDto>(new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = queryResponse.ErrorMessage
+                });
+            }
+            if (queryResponse.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<ApprovalPathItemDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
+            }
+
+            var approvalPath = queryResponse.Result.FirstOrDefault();
+            var approvalPathItem = approvalPath.ApprovalPathItems
+                .FirstOrDefault(item => item.Status == ActivationStatus.Active && item.Id == itemId);
+            if (approvalPathItem == null)
+            {
+                return ResponseUnprocessableEntity<ApprovalPathItemDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, itemId));
+            }
+
+            approvalPathItem.Approver = null;
+            Mapper.Map(payload, approvalPathItem);
+
+            var command = new UpdateEntitiesCommand<ApprovalPathItem>(DbContext, approvalPathItem);
+            var commandResponse = await command.ExecuteAsync();
+            if (commandResponse.Failed)
+            {
+                return ResponseEntityError<ApprovalPathItemDto>(new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = commandResponse.ErrorMessage
+                });
+            }
+
+            var updatedItem = Mapper.Map<ApprovalPathItemDto>(commandResponse.Result.FirstOrDefault());
+            return ResponseEntity(updatedItem);
+        }
+
         public async Task<ServiceEntityResponse<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
             Guid approvalPathId,
             Guid approvalPathItemId)
@@ -518,6 +570,10 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = itemResponse.ErrorMessage
                 });
+            }
+            if (itemResponse.Result.IsNullOrEmpty())
+            {
+                return ResponseEmptyCollection<ApprovalPathDetailsDto>();
             }
 
             var approvalPathIds = itemResponse.Result.Select(item => item.ApprovalPathId).Distinct().ToList();

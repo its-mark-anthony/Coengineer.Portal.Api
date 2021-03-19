@@ -28,6 +28,11 @@ namespace Coengineer.Portal.Administration
             Guid approvalPathId,
             ApprovalPathItemCreateDto payload);
 
+        Task<ServiceEntityResponse<ApprovalPathItemDto>> UpdateApprovalPathItemAsync(
+            Guid id,
+            Guid itemId,
+            ApprovalPathItemUpdateDto payload);
+
         Task<ServiceEntityResponse<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
             Guid approvalPathId, 
             Guid approvalPathItemId);

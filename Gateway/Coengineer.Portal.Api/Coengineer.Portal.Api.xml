@@ -119,6 +119,14 @@
             <param name="id">Id of the approval path</param>
             <param name="payload">Create approval path item payload</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.UpdateApprovalPathItemAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalPathItemUpdateDto)">
+            <summary>
+            Updates the approval path item to the specified approval path id
+            </summary>
+            <param name="id">Id of the approval path</param>
+            <param name="itemId">Id of the approval path item</param>
+            <param name="payload">Update approval path item payload</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.DeleteUserModuleApprovalPathAsync(System.Guid,System.Guid)">
             <summary>
             Deletes the approval path item specified on the approval path
