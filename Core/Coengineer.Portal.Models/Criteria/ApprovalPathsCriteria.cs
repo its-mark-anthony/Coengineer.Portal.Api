@@ -7,6 +7,8 @@ namespace Coengineer.Portal.Models
     {
         public IEnumerable<Guid> Ids { get; set; }
 
+        public Guid? UserId { get; set; }
+
         public bool IncludeApprovalPathItems { get; set; }
 
         public bool SortApprovalItems { get; set; }

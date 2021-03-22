@@ -21,12 +21,16 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<ApprovalPath>> PerformQueryAsync()
         {
             var query = _context.ApprovalPaths
+                .ConditionalInclude(() => Criteria.IncludeApprovalPathItems,
+                    approvalPath => approvalPath.ApprovalPathItems, item => item.Approver, item => item.User)
+
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     approvalPath => approvalPath.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
                     approvalPath => Criteria.Ids.Contains(approvalPath.Id))
-                .ConditionalInclude(() => Criteria.IncludeApprovalPathItems,
-                    approvalPath => approvalPath.ApprovalPathItems, item => item.Approver, item => item.User);
+                .ConditionalWhere(() => Criteria.IncludeApprovalPathItems && Criteria.UserId.HasValue,
+                    approvalPath => approvalPath.ApprovalPathItems
+                        .Any(item => item.Approver.UserId == Criteria.UserId.Value));
 
             if (Criteria.SortApprovalItems && Criteria.IncludeApprovalPathItems)
             {

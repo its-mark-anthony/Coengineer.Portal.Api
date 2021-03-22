@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -80,6 +81,17 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] ApprovalPathItemCreateDto createDto)
         {
             var assignedEntity = await _approvalPathService.CreateApprovalPathItemAsync(id, createDto);
+            return Ok(assignedEntity);
+        }
+
+        [HttpPut]
+        [Route("{id}/items/{itemId}")]
+        public async Task<IActionResult> UpdateApprovalPathItemAsync(
+            Guid id,
+            Guid itemId,
+            [FromBody] ApprovalPathItemUpdateDto updateDto)
+        {
+            var assignedEntity = await _approvalPathService.UpdateApprovalPathItemAsync(id, itemId, updateDto);
             return Ok(assignedEntity);
         }
 

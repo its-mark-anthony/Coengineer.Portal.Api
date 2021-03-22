@@ -8,6 +8,8 @@ namespace Coengineer.Portal.Models
 
         public Guid? ApproverId { get; set; }
 
+        public Guid? UserId { get; set; }
+
         public bool SortByOrderNo { get; set; }
     }
 }
