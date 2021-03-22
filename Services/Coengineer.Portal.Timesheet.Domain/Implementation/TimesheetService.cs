@@ -720,7 +720,12 @@ namespace Coengineer.Portal.Timesheet.Domain
             foreach (var timesheet in timesheets)
             {
                 var timesheetEntity = Mapper.Map<TEntity>(timesheet);
-                timesheetEntity.TimeoffDuration = timeoffs.Data.Sum(timeoff => timeoff.DurationInHours);
+                var timeoffData = timeoffs.Data
+                    .Where(timeoff => timeoff.UserId == timesheet.UserId &&
+                        (timeoff.DateEntry >= timesheet.DateFrom && timeoff.DateEntry <= timesheet.DateTo));
+
+                timeoffs.Data.Where(timeoff => timeoff.UserId == timesheet.UserId);
+                timesheetEntity.TimeoffDuration = timeoffData.Sum(timeoff => timeoff.DurationInHours);
                 if (isAllInfo)
                 {
                     timesheetEntity.PendingApprover = approvalPathSummaries.ApprovalPathSummaries
