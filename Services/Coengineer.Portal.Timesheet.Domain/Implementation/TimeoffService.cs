@@ -442,8 +442,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             ApprovalPathSummaryListDto payload)
         {
             request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
-            if (payload.Status.HasValue)
-                request.Criteria.Statuses = new List<ApprovalStatus>() { payload.Status.Value };
 
             var query = new GetTimeoffsQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
@@ -467,8 +465,6 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(
             ApprovalPathSummaryListDto pathSummaryList)
         {
-            pathSummaryList.Status = ApprovalStatus.WaitingForApproval;
-
             var statistics = new TimeoffStatisticsDto();
             var request = new DbRequest<TimeoffsCriteria>();
             var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
