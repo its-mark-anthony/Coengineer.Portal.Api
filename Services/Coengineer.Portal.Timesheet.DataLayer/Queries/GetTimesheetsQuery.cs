@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -10,16 +11,13 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     public class GetTimesheetsQuery : DbQueryBase<Timesheet, TimesheetsCriteria>
     {
         private readonly TimesheetDbContext _context;
-        private readonly ApprovalPathSummaryListDto _approvalSummaries;
 
         public GetTimesheetsQuery(
             TimesheetDbContext context,
-            DbRequest<TimesheetsCriteria> request,
-            ApprovalPathSummaryListDto approvalSummaries = null)
+            DbRequest<TimesheetsCriteria> request)
             : base(request)
         {
             _context = context;
-            _approvalSummaries = approvalSummaries;
         }
 
         protected override async Task<IQueryable<Timesheet>> PerformQueryAsync()
@@ -60,42 +58,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         )
                     ));
 
-            if (Criteria.IncludeDaily)
-            {
-                timesheets = timesheets
-                    .AsEnumerable()
-                    .Select(timesheet =>
-                    {
-                        timesheet.TimesheetDailies = timesheet.TimesheetDailies
-                            .AsQueryable()
-                            .ConditionalWhere(() => Criteria.DateEntry.HasValue,
-                                daily => daily.DateEntry == Criteria.DateEntry.Value)
-                            .ConditionalWhere(() => Criteria.DateFrom.HasValue,
-                                daily => daily.DateEntry >= Criteria.DateFrom)
-                            .ConditionalWhere(() => Criteria.DateTo.HasValue,
-                                daily => daily.DateEntry <= Criteria.DateTo)
-                            .ToHashSet();
-                        if (Criteria.IncludeEntry)
-                        {
-                            timesheet.TimesheetDailies = timesheet.TimesheetDailies
-                                .Select(daily =>
-                                {
-                                    daily.TimesheetEntries = daily.TimesheetEntries
-                                        .AsQueryable()
-                                        .ConditionalWhere(() => !Criteria.TaskIds.IsNullOrEmpty(),
-                                            entry => Criteria.TaskIds.Contains(entry.TaskId))
-                                        .ToHashSet();
-
-                                    return daily;
-                                })
-                                .ToHashSet();
-                        }
-
-                        return timesheet;
-                    })
-                    .AsQueryable();
-            }
-
             if (Criteria.SortTimesheet)
             {
                 timesheets = timesheets
@@ -130,26 +92,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         return timesheet;
                     })
                     .AsQueryable();
-            }
-
-            if (_approvalSummaries != null)
-            {
-                var summaryTimesheet = timesheets
-                    .Where(timesheet => false).AsNoTracking();
-
-                foreach (var summary in _approvalSummaries.ApprovalPathSummaries)
-                {
-                    var subQuery = timesheets
-                        .ConditionalWhere(() => Criteria.Statuses.IsNullOrEmpty(),
-                            timesheet => timesheet.Status == ApprovalStatus.WaitingForApproval
-                                && timesheet.ApprovalSequenceNumber == summary.ApprovalOrderNumber)
-                        .ConditionalWhere(() => !summary.UserIds.IsNullOrEmpty(),
-                            timesheet =>  summary.UserIds.Contains(timesheet.UserId))
-                        .AsNoTracking();
-
-                    summaryTimesheet = summaryTimesheet.Union(subQuery);
-                }
-                timesheets = summaryTimesheet;
             }
 
             return await Task.Run(() => timesheets);

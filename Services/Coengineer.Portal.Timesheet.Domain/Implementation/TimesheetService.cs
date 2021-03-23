@@ -493,8 +493,9 @@ namespace Coengineer.Portal.Timesheet.Domain
             request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
             request.Criteria.SortTimesheet = true;
             request.Criteria.IncludeSortChildren(true, true);
+            request.Criteria.Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval };
 
-            var query = new GetTimesheetsQuery(DbContext, request, payload);
+            var query = new GetTimesheetApprovalQuery(DbContext, request, payload);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
@@ -520,9 +521,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
             request.Criteria.SortTimesheet = true;
             request.Criteria.IncludeSortChildren(true, true);
-
-            if (payload.Status.HasValue)
-                request.Criteria.Statuses = new List<ApprovalStatus>() { payload.Status.Value };
 
             var query = new GetTimesheetsQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
@@ -576,9 +574,10 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(
             ApprovalPathSummaryListDto pathSummaryList)
         {
-            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() {});
+            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() {
+                Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval }
+            });
             var statistics = new TimesheetStatisticsDto();
-            pathSummaryList.Status = ApprovalStatus.WaitingForApproval;
             var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
             statistics.Pendings = myPending.TotalCount;
 
@@ -596,7 +595,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             criteria.Criteria.SortTimesheet = true;
             criteria.Criteria.IncludeSortChildren(true, true);
 
-            var queryRequest = new GetTimesheetsQuery(DbContext, criteria);
+            var queryRequest = new GetTimesheetReportsQuery(DbContext, criteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
