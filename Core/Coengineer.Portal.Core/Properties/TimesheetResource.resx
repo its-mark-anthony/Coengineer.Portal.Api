@@ -171,4 +171,7 @@
   <data name="TimesheetUpdateError" xml:space="preserve">
     <value>Saving timesheet update error</value>
   </data>
+  <data name="TimesheetWeekAlradyExist" xml:space="preserve">
+    <value>Timesheet for {0} date already exist</value>
+  </data>
 </root>

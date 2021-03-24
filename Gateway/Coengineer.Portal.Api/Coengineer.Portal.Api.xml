@@ -747,6 +747,12 @@
             <param name="userId">User id of the target timesheet</param>
             <param name="date">Specific date for the current week covered.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.CloneTimesheetAsync(System.Guid)">
+            <summary>
+            Clone provided timesheet (via id) to a new one for next week
+            </summary>
+            <param name="id">Timesheet id to clone</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.UsersController">
             <summary>
             Users controller class

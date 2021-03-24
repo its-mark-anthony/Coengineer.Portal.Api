@@ -221,5 +221,14 @@ namespace Coengineer.Portal.Core.Properties {
                 return ResourceManager.GetString("TimesheetUpdateError", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Timesheet for {0} date already exist.
+        /// </summary>
+        public static string TimesheetWeekAlradyExist {
+            get {
+                return ResourceManager.GetString("TimesheetWeekAlradyExist", resourceCulture);
+            }
+        }
     }
 }

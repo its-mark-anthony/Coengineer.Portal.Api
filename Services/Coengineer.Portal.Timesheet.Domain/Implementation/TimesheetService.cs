@@ -653,6 +653,70 @@ namespace Coengineer.Portal.Timesheet.Domain
             return ResponseEntity(Mapper.Map<TimesheetDetailsDto>(result.Result.FirstOrDefault()));
         }
 
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id)
+        {
+            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() { Id = id });
+            request.Criteria.IncludeSortChildren(true, true);
+
+            var query = new GetTimesheetsQuery(DbContext, request);
+            var getResponse = await query.ExecuteQueryAsync();
+            if (getResponse.Failed)
+            {
+                return ResponseEntityError<TimesheetDetailsDto>(new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = getResponse.ErrorMessage
+                });
+            }
+            if (getResponse.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
+            }
+
+            var timesheet = getResponse.Result.FirstOrDefault();
+            var dateFrom = timesheet.DateTo.Plus(Duration.FromDays(1));
+            var dateFromString = NodatimeUtility.ConvertToDateString(dateFrom);
+            var weekTimesheet = await GetUserTimesheetByDateAsync(dateFromString);
+            if (weekTimesheet.Data != null)
+            {
+                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
+                    Resource.GetString(TimesheetResource.TimesheetWeekAlradyExist, dateFromString));
+            }
+            
+            var dateTo = NodatimeUtility.GetEndOfWeekByDate(dateFrom);
+            var userDailyIds = new List<Guid>();
+            var clonedDailies = new List<TimesheetSaveDailyDto>();
+            var dailyDates = NodatimeUtility.GetDatesInBetween(dateFrom, dateTo, true);
+            foreach (var date in dailyDates)
+            {
+                var clonedDaily = new TimesheetSaveDailyDto() {
+                    DateEntry = date,
+                    TimesheetEntries = new List<TimesheetSaveEntryDto>()
+                };
+                var previousDaily = timesheet.TimesheetDailies
+                    .LastOrDefault(daily => daily.DateEntry.InUtc().DayOfWeek == date.InUtc().DayOfWeek
+                        && !userDailyIds.Any(dailyId => dailyId == daily.Id));
+                if (previousDaily != null)
+                {
+                    userDailyIds.Add(previousDaily.Id);
+                    clonedDaily.TimesheetEntries = previousDaily.TimesheetEntries.Select(entry =>
+                        new TimesheetSaveEntryDto()
+                        {
+                            TimeIn = entry.TimeIn,
+                            TimeOut = entry.TimeOut,
+                            TaskId = entry.TaskId,
+                            Comment = entry.Comment
+                        });
+                }
+                clonedDailies.Add(clonedDaily);
+            }
+
+            var payload = new TimesheetSaveDto() { TimesheetDailies = clonedDailies };
+            var createResponse = await SaveTimesheetAsync(payload);
+            return createResponse;
+        }
+
         private DataLayer.Timesheet MapTimesheet(TimesheetSaveDto source, DataLayer.Timesheet destination)
         {
             if (!source.Id.HasValue || source.Id == Guid.Empty)
