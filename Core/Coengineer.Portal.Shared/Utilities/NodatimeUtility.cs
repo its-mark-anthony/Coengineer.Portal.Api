@@ -222,5 +222,82 @@ namespace Coengineer.Portal.Shared
 
             return betweenDates;
         }
+
+        /// <summary>
+        /// Retrieves week end date of provided start date
+        /// </summary>
+        /// <param name="startDate">Week start date</param>
+        public static Instant GetEndOfWeekByDate(Instant startDate)
+        {
+            var weekRangesInMonth = GetWeeksInMonthByDate(startDate);
+            var weekRange = weekRangesInMonth
+                .FirstOrDefault(range => startDate >= range.MinDate.Value
+                    && startDate <= range.MaxDate.Value);
+
+            return weekRange.MaxDate.Value;
+        }
+
+        /// <summary>
+        /// Retrieves the weeks in a month by specified date
+        /// </summary>
+        /// <param name="startDate">Start date</param>
+        public static List<InstantRange> GetWeeksInMonthByDate(Instant startDate)
+        {
+            var monthStartDate = Instant.FromDateTimeOffset(
+                new DateTimeOffset(
+                    startDate.InUtc().Year,
+                    startDate.InUtc().Month,
+                    1,
+                    0, 0, 0, new TimeSpan(0, 0, 0)));
+            var monthEndDate = Instant.FromDateTimeOffset(
+                new DateTimeOffset(
+                    startDate.InUtc().Year,
+                    startDate.InUtc().Month + 1,
+                    1,
+                    0, 0, 0, new TimeSpan(0, 0, 0)))
+                .Minus(Duration.FromDays(1));
+
+            var utcDate = startDate.InUtc();
+            var daysInMonth = utcDate.Calendar.GetDaysInMonth(utcDate.Year, utcDate.Month);
+            var weekRanges = new List<InstantRange>();
+
+            var weekRange = new InstantRange();
+            var weekStartDate = monthStartDate;
+            for (var dayIndex = 0; dayIndex < daysInMonth; ++dayIndex)
+            {
+                var date = weekStartDate.Plus(Duration.FromDays(dayIndex));
+                if (date == monthEndDate || date.InUtc().DayOfWeek == IsoDayOfWeek.Sunday)
+                {
+                    weekRange.MinDate = weekRange.MinDate.HasValue ? weekRange.MinDate.Value : date;
+                    weekRange.MaxDate = date;
+                    weekRanges.Add(weekRange);
+                    weekRange = new InstantRange();
+                }
+                else if (!weekRange.MinDate.HasValue)
+                {
+                    weekRange.MinDate = date;
+                }
+            }
+
+            var firstWeek = weekRanges.FirstOrDefault();
+            if (firstWeek.MaxDate.Value.Minus(firstWeek.MinDate.Value).Days < 3)
+            {
+                weekRanges = weekRanges
+                    .Where(range => range != firstWeek)
+                    .ToList();
+                weekRanges.FirstOrDefault().MinDate = firstWeek.MinDate;
+            }
+
+            var lastWeek = weekRanges.LastOrDefault();
+            if (lastWeek.MaxDate.Value.Minus(lastWeek.MinDate.Value).Days < 3)
+            {
+                weekRanges = weekRanges
+                    .Where(range => range != lastWeek)
+                    .ToList();
+                weekRanges.LastOrDefault().MaxDate = lastWeek.MaxDate;
+            }
+
+            return weekRanges;
+        }
     }
 }

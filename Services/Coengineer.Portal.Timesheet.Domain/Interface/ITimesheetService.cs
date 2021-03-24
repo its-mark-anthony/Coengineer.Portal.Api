@@ -54,5 +54,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(
             DbRequest<TimesheetsCriteria> request);
+
+        Task<ServiceEntityResponse<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id);
     }
 }

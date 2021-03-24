@@ -168,5 +168,13 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             var timesheets = await _timesheetService.GetUserTimesheetByDateAsync(date, userId);
             return Ok(timesheets);
         }
+
+        [HttpPost]
+        [Route("clone/{id}")]
+        public async Task<IActionResult> CloneAsync(Guid id)
+        {
+            var timesheet = await _timesheetService.CloneTimesheetAsync(id);
+            return Ok(timesheet);
+        }
     }
 }
