@@ -357,14 +357,16 @@ namespace Coengineer.Portal.Shared.UnitTest
         public void GetEndOfWeekByDate_WhenProvidedDate_ShouldGiveEndWeek()
         {
             // Arrange
-            var startDate = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 3, 0, 0, 0, new TimeSpan(0, 0, 0)));
-            var expectedDate = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 7, 0, 0, 0, new TimeSpan(0, 0, 0)));
+            var date = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 3, 0, 0, 0, new TimeSpan(0, 0, 0)));
+            var startDate = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 1, 0, 0, 0, new TimeSpan(0, 0, 0)));
+            var endDate = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 7, 0, 0, 0, new TimeSpan(0, 0, 0)));
 
             // Act
-            var endDate = NodatimeUtility.GetEndOfWeekByDate(startDate);
+            var weekRange = NodatimeUtility.GetWeekRangeByDate(date);
 
             // Assert
-            Assert.Equal(expectedDate, endDate);
+            Assert.Equal(startDate, weekRange.MinDate);
+            Assert.Equal(endDate, weekRange.MaxDate);
         }
 
         [Fact]

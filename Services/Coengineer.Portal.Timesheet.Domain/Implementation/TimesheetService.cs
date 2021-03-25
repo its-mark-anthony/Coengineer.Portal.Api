@@ -675,8 +675,9 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
 
             var timesheet = getResponse.Result.FirstOrDefault();
-            var dateFrom = timesheet.DateTo.Plus(Duration.FromDays(1));
-            var dateFromString = NodatimeUtility.ConvertToDateString(dateFrom);
+            var weekRange = NodatimeUtility.GetWeekRangeByDate(Instant.FromDateTimeOffset(DateTimeOffset.UtcNow));
+            var dateFromString = NodatimeUtility.ConvertToDateString(weekRange.MinDate.Value);
+
             var weekTimesheet = await GetUserTimesheetByDateAsync(dateFromString);
             if (weekTimesheet.Data != null)
             {
@@ -684,10 +685,9 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Resource.GetString(TimesheetResource.TimesheetWeekAlradyExist, dateFromString));
             }
             
-            var dateTo = NodatimeUtility.GetEndOfWeekByDate(dateFrom);
             var userDailyIds = new List<Guid>();
             var clonedDailies = new List<TimesheetSaveDailyDto>();
-            var dailyDates = NodatimeUtility.GetDatesInBetween(dateFrom, dateTo, true);
+            var dailyDates = NodatimeUtility.GetDatesInBetween(weekRange.MinDate.Value, weekRange.MaxDate.Value, true);
             foreach (var date in dailyDates)
             {
                 var clonedDaily = new TimesheetSaveDailyDto() {
