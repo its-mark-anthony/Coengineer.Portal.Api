@@ -224,17 +224,17 @@ namespace Coengineer.Portal.Shared
         }
 
         /// <summary>
-        /// Retrieves week end date of provided start date
+        /// Retrieves week range of provided date
         /// </summary>
-        /// <param name="startDate">Week start date</param>
-        public static Instant GetEndOfWeekByDate(Instant startDate)
+        /// <param name="date">Date</param>
+        public static InstantRange GetWeekRangeByDate(Instant date)
         {
-            var weekRangesInMonth = GetWeeksInMonthByDate(startDate);
+            var weekRangesInMonth = GetWeeksInMonthByDate(date);
             var weekRange = weekRangesInMonth
-                .FirstOrDefault(range => startDate >= range.MinDate.Value
-                    && startDate <= range.MaxDate.Value);
+                .FirstOrDefault(range => date >= range.MinDate.Value
+                    && date <= range.MaxDate.Value);
 
-            return weekRange.MaxDate.Value;
+            return weekRange;
         }
 
         /// <summary>
