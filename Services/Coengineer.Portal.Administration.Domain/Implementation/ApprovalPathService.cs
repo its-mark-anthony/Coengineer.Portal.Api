@@ -150,7 +150,7 @@ namespace Coengineer.Portal.Administration
         public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> DeleteEntityAsync(Guid entityId)
         {
             var request = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria() { Id = entityId });
-            var query = new GetEntitiesQuery<ApprovalPath, ApprovalPathsCriteria>(DbContext, request);
+            var query = new GetApprovalPathsQuery(DbContext, request);
             var getResponse = await query.ExecuteQueryAsync();
             if (getResponse.Failed)
             {
