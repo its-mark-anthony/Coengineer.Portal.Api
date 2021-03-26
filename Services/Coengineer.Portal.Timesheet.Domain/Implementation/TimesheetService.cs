@@ -678,19 +678,13 @@ namespace Coengineer.Portal.Timesheet.Domain
             var weekRange = NodatimeUtility.GetWeekRangeByDate(Instant.FromDateTimeOffset(DateTimeOffset.UtcNow));
             var dateFromString = NodatimeUtility.ConvertToDateString(weekRange.MinDate.Value);
 
-            var weekTimesheet = await GetUserTimesheetByDateAsync(dateFromString);
-            if (weekTimesheet.Data != null)
-            {
-                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
-                    Resource.GetString(TimesheetResource.TimesheetWeekAlradyExist, dateFromString));
-            }
-            
             var userDailyIds = new List<Guid>();
             var clonedDailies = new List<TimesheetSaveDailyDto>();
             var dailyDates = NodatimeUtility.GetDatesInBetween(weekRange.MinDate.Value, weekRange.MaxDate.Value, true);
             foreach (var date in dailyDates)
             {
-                var clonedDaily = new TimesheetSaveDailyDto() {
+                var clonedDaily = new TimesheetSaveDailyDto()
+                {
                     DateEntry = date,
                     TimesheetEntries = new List<TimesheetSaveEntryDto>()
                 };
@@ -712,7 +706,29 @@ namespace Coengineer.Portal.Timesheet.Domain
                 clonedDailies.Add(clonedDaily);
             }
 
-            var payload = new TimesheetSaveDto() { TimesheetDailies = clonedDailies };
+            var weekTimesheet = await GetUserTimesheetByDateAsync(dateFromString);
+            var payload = new TimesheetSaveDto();
+            if (weekTimesheet.Data != null)
+            {
+                var oldTimesheet = weekTimesheet.Data;
+                var deleteDailiesPayload = Mapper.Map<TimesheetDaily[]>(oldTimesheet.TimesheetDailies);
+                var deleteCommand = new DeleteEntitiesCommand<TimesheetDaily>(DbContext, deleteDailiesPayload);
+                var deleteResponse = await deleteCommand.ExecuteAsync();
+                if (deleteResponse.Failed)
+                {
+                    return ResponseEntityError<TimesheetDetailsDto>(new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = deleteResponse.ErrorMessage
+                    });
+                }
+                payload = new TimesheetSaveDto() { Id = oldTimesheet.Id, TimesheetDailies = clonedDailies };
+            }
+            else
+            {
+                payload = new TimesheetSaveDto() { TimesheetDailies = clonedDailies };
+            }
+
             var createResponse = await SaveTimesheetAsync(payload);
             return createResponse;
         }
