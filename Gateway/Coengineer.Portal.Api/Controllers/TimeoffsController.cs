@@ -108,7 +108,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be cancelled.</param>
         [HttpPost]
         [Route("cancel/{id}")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
+        [AuthorizePermission(PermissionCode.TimeOffEdit)]
         [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> CancelAsync(Guid id)
         {
@@ -122,7 +122,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be deleted.</param>
         [HttpDelete]
         [Route("{id}")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
+        [AuthorizePermission(PermissionCode.TimeOffEdit)]
         [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
