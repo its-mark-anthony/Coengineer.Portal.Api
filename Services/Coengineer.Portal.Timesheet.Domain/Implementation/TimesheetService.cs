@@ -574,10 +574,10 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(
             ApprovalPathSummaryListDto pathSummaryList)
         {
+            var statistics = new TimesheetStatisticsDto();
             var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() {
                 Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval }
             });
-            var statistics = new TimesheetStatisticsDto();
             var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
             statistics.Pendings = myPending.TotalCount;
 
