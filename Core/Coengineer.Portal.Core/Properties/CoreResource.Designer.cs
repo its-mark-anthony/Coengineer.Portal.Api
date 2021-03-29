@@ -70,6 +70,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Could not clone entity [{0}], with type {1}..
+        /// </summary>
+        public static string CloneEntityError {
+            get {
+                return ResourceManager.GetString("CloneEntityError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sorry, something went wrong. Unable to create new record..
         /// </summary>
         public static string CreateEntityError {

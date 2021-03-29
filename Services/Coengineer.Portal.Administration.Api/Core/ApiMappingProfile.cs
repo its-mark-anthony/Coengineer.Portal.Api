@@ -64,9 +64,10 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<Approver, ApproverUpdateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<ApprovalPath, ApprovalPathDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ApprovalPath, ApprovalPathDetailsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ApprovalPath, ApprovalPathCloneDto>(MemberList.Destination).ReverseMap();
             CreateMap<ApprovalPath, ApprovalPathCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<ApprovalPath, ApprovalPathUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ApprovalPath, ApprovalPathDetailsDto>(MemberList.Destination).ReverseMap();
 
             // TODO (elliot): Find alternative solution to avoid ignoring properties
             CreateMap<ApprovalPathItem, ApprovalPathItemDto>(MemberList.Destination)

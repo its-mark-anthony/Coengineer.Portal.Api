@@ -118,5 +118,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await _approvalPathService.GetUserApprovalPathAsync(userId, moduleId);
             return Ok(response);
         }
+
+        [HttpPost]
+        [Route("{id}/clone")]
+        public async Task<IActionResult> CloneApprovalPathAsync(Guid id, [FromBody] ApprovalPathCloneDto payload)
+        {
+            var response = await _approvalPathService.CloneApprovalPathAsync(id, payload);
+            return Ok(response);
+        }
     }
 }
