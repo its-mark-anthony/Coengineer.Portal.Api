@@ -466,14 +466,16 @@ namespace Coengineer.Portal.Timesheet.Domain
             ApprovalPathSummaryListDto pathSummaryList)
         {
             var statistics = new TimeoffStatisticsDto();
-            var request = new DbRequest<TimeoffsCriteria>();
+            var request = new DbRequest<TimeoffsCriteria>(new TimeoffsCriteria() {
+                Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval }
+            });
             var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
             statistics.Pendings = myPending.TotalCount;
 
             var allPending = await GetApprovalQueueAsync(request, pathSummaryList);
             statistics.PendingOthers = allPending.Data
                 .Count(allPendingTimeoff => 
-                !myPending.Data.Any(myPendingTimeoff => myPendingTimeoff.Id == allPendingTimeoff.Id));
+                    !myPending.Data.Any(myPendingTimeoff => myPendingTimeoff.Id == allPendingTimeoff.Id));
 
             return ResponseEntity(statistics);
         }
