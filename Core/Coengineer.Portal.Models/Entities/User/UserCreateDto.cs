@@ -24,7 +24,5 @@ namespace Coengineer.Portal.Models
         public Guid DepartmentId { get; set; }
 
         public Guid PositionId { get; set; }
-
-        public ActivationStatus Status { get; set; }
     }
 }
