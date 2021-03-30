@@ -120,6 +120,9 @@
   <data name="ApproveEntityError" xml:space="preserve">
     <value>Unable to approve entity from /{0}/{1}/approve microservice</value>
   </data>
+  <data name="CloneEntityError" xml:space="preserve">
+    <value>Could not clone entity [{0}], with type {1}.</value>
+  </data>
   <data name="CreateEntityError" xml:space="preserve">
     <value>Sorry, something went wrong. Unable to create new record.</value>
   </data>

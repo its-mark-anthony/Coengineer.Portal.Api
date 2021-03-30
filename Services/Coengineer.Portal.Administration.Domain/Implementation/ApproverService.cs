@@ -126,7 +126,7 @@ namespace Coengineer.Portal.Administration
         public async Task<ServiceEntityResponse<ApproverDto>> DeleteEntityAsync(Guid entityId)
         {
             var request = new DbRequest<ApproversCriteria>(new ApproversCriteria() { Id = entityId });
-            var query = new GetEntitiesQuery<Approver, ApproversCriteria>(DbContext, request);
+            var query = new GetApproversQuery(DbContext, request);
             var getResponse = await query.ExecuteQueryAsync();
             if (getResponse.Failed)
             {

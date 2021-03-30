@@ -146,5 +146,29 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<ApprovalPathDetailsDto>(exception.Message);
             }
         }
+
+        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> CloneAsync(
+            Guid id,
+            ApprovalPathCloneDto payload)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ ApiRoute }/{ id }/clone";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(apiEndPoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception(Resource.GetString(
+                        CoreResource.CloneEntityError, id, "ApprovalPath"));
+                }
+
+                return await MapApiEntityResponseAsync<ApprovalPathDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalPathDetailsDto>(exception.Message);
+            }
+        }
     }
 }

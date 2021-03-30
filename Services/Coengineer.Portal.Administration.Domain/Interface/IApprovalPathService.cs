@@ -50,5 +50,9 @@ namespace Coengineer.Portal.Administration
 
         Task<ServiceCollectionResponse<ApprovalPathDetailsDto>> GetEntitiesByApproverAsync(
             Guid approverId);
+
+        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> CloneApprovalPathAsync(
+            Guid id,
+            ApprovalPathCloneDto payload);
     }
 }

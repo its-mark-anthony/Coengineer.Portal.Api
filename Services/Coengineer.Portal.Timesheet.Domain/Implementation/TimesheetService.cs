@@ -574,10 +574,10 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(
             ApprovalPathSummaryListDto pathSummaryList)
         {
+            var statistics = new TimesheetStatisticsDto();
             var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() {
                 Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval }
             });
-            var statistics = new TimesheetStatisticsDto();
             var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
             statistics.Pendings = myPending.TotalCount;
 
@@ -651,6 +651,86 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
 
             return ResponseEntity(Mapper.Map<TimesheetDetailsDto>(result.Result.FirstOrDefault()));
+        }
+
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id)
+        {
+            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() { Id = id });
+            request.Criteria.IncludeSortChildren(true, true);
+
+            var query = new GetTimesheetsQuery(DbContext, request);
+            var getResponse = await query.ExecuteQueryAsync();
+            if (getResponse.Failed)
+            {
+                return ResponseEntityError<TimesheetDetailsDto>(new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = getResponse.ErrorMessage
+                });
+            }
+            if (getResponse.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
+            }
+
+            var timesheet = getResponse.Result.FirstOrDefault();
+            var weekRange = NodatimeUtility.GetWeekRangeByDate(Instant.FromDateTimeOffset(DateTimeOffset.UtcNow));
+            var dateFromString = NodatimeUtility.ConvertToDateString(weekRange.MinDate.Value);
+
+            var userDailyIds = new List<Guid>();
+            var clonedDailies = new List<TimesheetSaveDailyDto>();
+            var dailyDates = NodatimeUtility.GetDatesInBetween(weekRange.MinDate.Value, weekRange.MaxDate.Value, true);
+            foreach (var date in dailyDates)
+            {
+                var clonedDaily = new TimesheetSaveDailyDto()
+                {
+                    DateEntry = date,
+                    TimesheetEntries = new List<TimesheetSaveEntryDto>()
+                };
+                var previousDaily = timesheet.TimesheetDailies
+                    .LastOrDefault(daily => daily.DateEntry.InUtc().DayOfWeek == date.InUtc().DayOfWeek
+                        && !userDailyIds.Any(dailyId => dailyId == daily.Id));
+                if (previousDaily != null)
+                {
+                    userDailyIds.Add(previousDaily.Id);
+                    clonedDaily.TimesheetEntries = previousDaily.TimesheetEntries.Select(entry =>
+                        new TimesheetSaveEntryDto()
+                        {
+                            TimeIn = entry.TimeIn,
+                            TimeOut = entry.TimeOut,
+                            TaskId = entry.TaskId,
+                            Comment = entry.Comment
+                        });
+                }
+                clonedDailies.Add(clonedDaily);
+            }
+
+            var weekTimesheet = await GetUserTimesheetByDateAsync(dateFromString);
+            var payload = new TimesheetSaveDto();
+            if (weekTimesheet.Data != null)
+            {
+                var oldTimesheet = weekTimesheet.Data;
+                var deleteDailiesPayload = Mapper.Map<TimesheetDaily[]>(oldTimesheet.TimesheetDailies);
+                var deleteCommand = new DeleteEntitiesCommand<TimesheetDaily>(DbContext, deleteDailiesPayload);
+                var deleteResponse = await deleteCommand.ExecuteAsync();
+                if (deleteResponse.Failed)
+                {
+                    return ResponseEntityError<TimesheetDetailsDto>(new ErrorBase()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = deleteResponse.ErrorMessage
+                    });
+                }
+                payload = new TimesheetSaveDto() { Id = oldTimesheet.Id, TimesheetDailies = clonedDailies };
+            }
+            else
+            {
+                payload = new TimesheetSaveDto() { TimesheetDailies = clonedDailies };
+            }
+
+            var createResponse = await SaveTimesheetAsync(payload);
+            return createResponse;
         }
 
         private DataLayer.Timesheet MapTimesheet(TimesheetSaveDto source, DataLayer.Timesheet destination)

@@ -194,5 +194,23 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiApprovalPathService.DeleteApprovalPathItemAsync(id, approvalPathItemId);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Clones a new approval path based from the input details and existing approval path
+        /// </summary>
+        /// <param name="id">Approval path id to clone</param>
+        /// <param name="payload">Approval path details</param>
+        [HttpPost]
+        [Route("{id}/clone")]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ApprovalPathDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<ApprovalPathDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
+        public async Task<IActionResult> CloneAsync(
+            Guid id,
+            [FromBody] ApprovalPathCloneDto payload)
+        {
+            var response = await _apiApprovalPathService.CloneAsync(id, payload);
+            return ApiResponse(response);
+        }
     }
 }

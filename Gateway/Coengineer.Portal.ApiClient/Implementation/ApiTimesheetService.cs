@@ -586,6 +586,27 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/clone/{ id }", null);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, id)); // TODO: Clone
+
+                var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+                await UpdateTimesheetPendingApproverAsync(timesheetResponse.Data);
+
+                return await MapTaskToTimesheetDailiesAsync(timesheetResponse);
+
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<TimesheetDetailsDto>(exception.Message);
+            }
+        }
+
         private async Task<ServiceEntityResponse<TimesheetDetailsDto>> MapTaskToTimesheetDailiesAsync(
             ServiceEntityResponse<TimesheetDetailsDto> timesheetResponse)
         {

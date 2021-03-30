@@ -1,27 +1,38 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
+using AutoMapper;
+using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class UpdateApproverEventHandler : IIntegrationEventHandler<UpdateApproverEvent>
     {
+        private readonly IMapper _mapper;
         private readonly ILogger<UpdateApproverEventHandler> _logger;
         private readonly IUserService _userService;
         private readonly IApproverService _approverService;
+        private readonly IApprovalPathService _approvalPathService;
+        private readonly AdministrationDbContext _context;
 
         public UpdateApproverEventHandler(
+            IMapper mapper,
             ILogger<UpdateApproverEventHandler> logger,
             IUserService userService,
-            IApproverService approverService)
+            IApproverService approverService,
+            IApprovalPathService approvalPathService,
+            AdministrationDbContext context)
         {
+            _mapper = mapper;
             _logger = logger;
+            _context = context;
+
             _userService = userService;
             _approverService = approverService;
+            _approvalPathService = approvalPathService;
         }
 
         public async Task Handle(UpdateApproverEvent @event)
@@ -66,11 +77,50 @@ namespace Coengineer.Portal.Administration.Domain
                 if (approver == null)
                     return;
 
+                var approvalPathResponse = await _approvalPathService.GetEntitiesByApproverAsync(approver.Id);
                 var deleteResponse = await _approverService.DeleteEntityAsync(approver.Id);
                 if (!deleteResponse.IsSuccessful)
                 {
                     _logger.LogError(string.Join(", ", deleteResponse.Errors));
                     return;
+                }
+
+                if (approvalPathResponse.IsSuccessful)
+                {
+                    var itemsForDeletion = approvalPathResponse.Data
+                        .SelectMany(path => path.ApprovalPathItems)
+                        .Where(item => item.ApproverId == approver.Id);
+                    var deleteItemPayload = _mapper.Map<ApprovalPathItem[]>(itemsForDeletion);
+                    var deleteItemCommand = new DeleteEntitiesCommand<ApprovalPathItem>(_context, deleteItemPayload);
+                    var deleteItemResponse = await deleteItemCommand.ExecuteAsync();
+                    if (deleteItemResponse.Failed)
+                    {
+                        _logger.LogError(deleteItemResponse.ErrorMessage);
+                        return;
+                    }
+
+                    var pathsForUpdate = approvalPathResponse.Data.Select(path =>
+                    {
+                        var sequenceNumber = 0;
+                        path.ApprovalPathItems = path.ApprovalPathItems
+                            .Where(item => item.ApproverId != approver.Id)
+                            .Select(approvalPathItem =>
+                            {
+                                approvalPathItem.Approver = null;
+                                approvalPathItem.ApprovalOrderNumber = ++sequenceNumber;
+                                return approvalPathItem;
+                            });
+                        return path;
+                    });
+
+                    var updatePathPayload = _mapper.Map<ApprovalPath[]>(pathsForUpdate);
+                    var updateCommand = new UpdateEntitiesCommand<ApprovalPath>(_context, updatePathPayload);
+                    var updateResponse = await updateCommand.ExecuteAsync();
+                    if (updateResponse.Failed)
+                    {
+                        _logger.LogError(updateResponse.ErrorMessage);
+                        return;
+                    }
                 }
             }
         }

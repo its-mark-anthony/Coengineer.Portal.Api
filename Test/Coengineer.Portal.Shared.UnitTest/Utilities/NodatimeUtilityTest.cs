@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Coengineer.Portal.Models;
 using NodaTime;
 using Xunit;
@@ -303,6 +304,97 @@ namespace Coengineer.Portal.Shared.UnitTest
 
             // Assert
             Assert.Equal((dateToday.InUtc().Date - lastWeekFromToday.InUtc().Date).Days, ApiConstants.DaysInWeek);
+        }
+
+        [Fact]
+        public void ConvertToDateString_WhereDateProvided_ShouldGiveConvertedString()
+        {
+            // Arrange
+            var dateToday = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+
+            // Act
+            var dateTodayString = NodatimeUtility.ConvertToDateString(dateToday);
+
+            // Assert
+            Assert.IsType<string>(dateTodayString);
+        }
+
+        [Fact]
+        public void GetDatesInBetween_WhenIncludeWeekends_ShouldGiveDatesWithWeekends()
+        {
+            // Arrange
+            var march1 = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 1, 0, 0, 0, new TimeSpan(0, 0, 0)));
+            var march13 = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 13, 0, 0, 0, new TimeSpan(0, 0, 0)));
+
+            // Act
+            var dates = NodatimeUtility.GetDatesInBetween(march1, march13, true);
+
+            // Assert
+            Assert.Equal(march1, dates.FirstOrDefault());
+            Assert.Equal(march13, dates.LastOrDefault());
+            Assert.Equal(13, dates.Count());
+        }
+
+        [Fact]
+        public void GetDatesInBetween_WhenExcludeWeekends_ShouldGiveDatesWithoutWeekends()
+        {
+            // Arrange
+            var march1 = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 1, 0, 0, 0, new TimeSpan(0, 0, 0)));
+            var march12 = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 12, 0, 0, 0, new TimeSpan(0, 0, 0)));
+            var march13 = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 13, 0, 0, 0, new TimeSpan(0, 0, 0)));
+
+            // Act
+            var dates = NodatimeUtility.GetDatesInBetween(march1, march13);
+
+            // Assert
+            Assert.Equal(march1, dates.FirstOrDefault());
+            Assert.Equal(march12, dates.LastOrDefault());
+            Assert.NotEqual(march13, dates.LastOrDefault());
+            Assert.Equal(10, dates.Count());
+        }
+
+        [Fact]
+        public void GetEndOfWeekByDate_WhenProvidedDate_ShouldGiveEndWeek()
+        {
+            // Arrange
+            var date = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 3, 0, 0, 0, new TimeSpan(0, 0, 0)));
+            var startDate = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 1, 0, 0, 0, new TimeSpan(0, 0, 0)));
+            var endDate = Instant.FromDateTimeOffset(new DateTimeOffset(2021, 3, 7, 0, 0, 0, new TimeSpan(0, 0, 0)));
+
+            // Act
+            var weekRange = NodatimeUtility.GetWeekRangeByDate(date);
+
+            // Assert
+            Assert.Equal(startDate, weekRange.MinDate);
+            Assert.Equal(endDate, weekRange.MaxDate);
+        }
+
+        [Fact]
+        public void GetWeeksInMonthByDate_WhenDateProvide_ShouldGiveWeeks()
+        {
+            // Arrange
+            var date = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+            var startDate = Instant.FromDateTimeOffset(
+                new DateTimeOffset(
+                    date.InUtc().Year,
+                    date.InUtc().Month,
+                    1,
+                    0, 0, 0, new TimeSpan(0, 0, 0)));
+            var endDate = Instant.FromDateTimeOffset(
+                new DateTimeOffset(
+                    date.InUtc().Year,
+                    date.InUtc().Month + 1,
+                    1,
+                    0, 0, 0, new TimeSpan(0, 0, 0)))
+                .Minus(Duration.FromDays(1));
+
+            // Act
+            var weeks = NodatimeUtility.GetWeeksInMonthByDate(date);
+
+            // Assert
+            Assert.Equal(4, weeks.Count());
+            Assert.Equal(startDate, weeks.FirstOrDefault().MinDate);
+            Assert.Equal(endDate, weeks.LastOrDefault().MaxDate);
         }
     }
 }

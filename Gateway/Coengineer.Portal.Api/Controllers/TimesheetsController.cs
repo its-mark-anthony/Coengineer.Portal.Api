@@ -263,5 +263,20 @@ namespace Coengineer.Portal.Api.Controllers
             var timesheets = await _apiTimesheetService.GetUserTimesheetWeekRangeAsync(userId, date);
             return ApiResponse(timesheets);
         }
+
+        /// <summary>
+        /// Clone provided timesheet (via id) to a new one for next week
+        /// </summary>
+        /// <param name="id">Timesheet id to clone</param>
+        [HttpPost]
+        [Route("clone/{id}")]
+        [AuthorizePermission(PermissionCode.TimesheetEdit)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(ServiceEntityResponse<TimesheetDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> CloneTimesheetAsync(Guid id)
+        {
+            var timesheet = await _apiTimesheetService.CloneTimesheetAsync(id);
+            return ApiResponse(timesheet);
+        }
     }
 }

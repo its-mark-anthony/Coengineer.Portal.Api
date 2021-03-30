@@ -35,5 +35,9 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
             Guid userId,
             Guid moduleId);
+
+        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> CloneAsync(
+            Guid id,
+            ApprovalPathCloneDto payload);
     }
 }

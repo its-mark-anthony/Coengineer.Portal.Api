@@ -134,6 +134,13 @@
             <param name="id">Id of the approval path where the approval path item is attached</param>
             <param name="approvalPathItemId">Id of the approval path item to be deleted</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.CloneAsync(System.Guid,Coengineer.Portal.Models.ApprovalPathCloneDto)">
+            <summary>
+            Clones a new approval path based from the input details and existing approval path
+            </summary>
+            <param name="id">Approval path id to clone</param>
+            <param name="payload">Approval path details</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ApproversController">
             <summary>
             Approvers controller class
@@ -746,6 +753,12 @@
             </summary>
             <param name="userId">User id of the target timesheet</param>
             <param name="date">Specific date for the current week covered.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.CloneTimesheetAsync(System.Guid)">
+            <summary>
+            Clone provided timesheet (via id) to a new one for next week
+            </summary>
+            <param name="id">Timesheet id to clone</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.UsersController">
             <summary>

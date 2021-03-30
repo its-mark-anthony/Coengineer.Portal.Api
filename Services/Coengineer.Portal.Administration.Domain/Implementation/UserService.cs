@@ -106,6 +106,8 @@ namespace Coengineer.Portal.Administration
 
             // Execute creation
             var createPayload = Mapper.Map<User>(createEntity);
+            createPayload.Status = ActivationStatus.Inactive;
+
             var createRequest = new CreateEntitiesCommand<User>(DbContext, createPayload);
             var createResult = await createRequest.ExecuteAsync();
             if (createResult.Failed)

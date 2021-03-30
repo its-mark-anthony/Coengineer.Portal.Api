@@ -150,7 +150,7 @@ namespace Coengineer.Portal.Administration
         public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> DeleteEntityAsync(Guid entityId)
         {
             var request = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria() { Id = entityId });
-            var query = new GetEntitiesQuery<ApprovalPath, ApprovalPathsCriteria>(DbContext, request);
+            var query = new GetApprovalPathsQuery(DbContext, request);
             var getResponse = await query.ExecuteQueryAsync();
             if (getResponse.Failed)
             {
@@ -563,6 +563,49 @@ namespace Coengineer.Portal.Administration
 
             var entities = Mapper.Map<List<ApprovalPathDetailsDto>>(pathResponse.Result);
             return ResponseCollection(entities, pathResponse.TotalCount);
+        }
+
+        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> CloneApprovalPathAsync(
+            Guid id,
+            ApprovalPathCloneDto payload)
+        {
+            var request = new DbRequest<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
+            {
+                Id = id,
+                IncludeApprovalPathItems = true
+            });
+            var query = new GetApprovalPathsQuery(DbContext, request);
+            var queryResponse = await query.ExecuteQueryAsync();
+            if (queryResponse.Failed)
+            {
+                return ResponseEntityError<ApprovalPathDetailsDto>(new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = queryResponse.ErrorMessage
+                });
+            }
+            if (queryResponse.Result.IsNullOrEmpty())
+            {
+                return ResponseUnprocessableEntity<ApprovalPathDetailsDto>(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
+            }
+
+            var createPayload = Mapper.Map<ApprovalPathCreateDto>(queryResponse.Result.FirstOrDefault());
+            var entity = Mapper.Map<ApprovalPath>(createPayload);
+            Mapper.Map(payload, entity);
+
+            var command = new CreateEntitiesCommand<ApprovalPath>(DbContext, entity);
+            var commandResponse = await command.ExecuteAsync();
+            if (commandResponse.Failed)
+            {
+                return ResponseEntityError<ApprovalPathDetailsDto>(new ErrorBase()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = commandResponse.ErrorMessage
+                });
+            }
+
+            return ResponseEntity(Mapper.Map<ApprovalPathDetailsDto>(commandResponse.Result.FirstOrDefault()));
         }
 
         private void UpdateSequenceNumber(IEnumerable<ApprovalPathItem> approvalPathItems)
