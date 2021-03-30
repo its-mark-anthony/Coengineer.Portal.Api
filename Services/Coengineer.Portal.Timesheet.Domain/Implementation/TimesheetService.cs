@@ -369,9 +369,16 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Resource.GetString(TimesheetResource.ApproveError, timesheet.Status));
             }
 
-            timesheet.Status = timesheet.ApprovalSequenceNumber == approvePayload.FinalApprovalSequence ?
-                ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval;
-            timesheet.ApprovalSequenceNumber += 1;
+            if (timesheet.ApprovalSequenceNumber >= approvePayload.FinalApprovalSequence)
+            {
+                timesheet.Status = ApprovalStatus.Approved;
+                timesheet.ApprovalSequenceNumber = approvePayload.FinalApprovalSequence;
+            }
+            else
+            {
+                timesheet.Status = ApprovalStatus.WaitingForApproval;
+                timesheet.ApprovalSequenceNumber += 1;
+            }
 
             var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
             var updateResult = await updateRequest.ExecuteAsync();
