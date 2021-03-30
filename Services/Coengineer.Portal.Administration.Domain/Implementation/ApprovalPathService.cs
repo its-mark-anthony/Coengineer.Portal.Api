@@ -593,6 +593,7 @@ namespace Coengineer.Portal.Administration
             var createPayload = Mapper.Map<ApprovalPathCreateDto>(queryResponse.Result.FirstOrDefault());
             var entity = Mapper.Map<ApprovalPath>(createPayload);
             Mapper.Map(payload, entity);
+            UpdateSequenceNumber(entity.ApprovalPathItems);
 
             var command = new CreateEntitiesCommand<ApprovalPath>(DbContext, entity);
             var commandResponse = await command.ExecuteAsync();

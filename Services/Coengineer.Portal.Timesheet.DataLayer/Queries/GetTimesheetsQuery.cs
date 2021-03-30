@@ -5,6 +5,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
@@ -22,6 +23,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         protected override async Task<IQueryable<Timesheet>> PerformQueryAsync()
         {
+            var dateToday = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
             var nonApprovedStatuses = CommonUtility.GetUnsubmittedStatuses();
             var timesheets = _context.Timesheets
                 .AsNoTracking()
@@ -48,7 +50,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     timesheet => Criteria.WeekStartEntry.Value >= timesheet.DateFrom
                         && Criteria.WeekStartEntry.Value <= timesheet.DateTo)
                 .ConditionalWhere(() => Criteria.IsOverdue,
-                    timesheet => timesheet.DateFrom <= NodatimeUtility.GetLastWeek()
+                    timesheet => timesheet.DateTo < dateToday
                         && nonApprovedStatuses.Contains(timesheet.Status))
                 .ConditionalWhere(() => !Criteria.TaskIds.IsNullOrEmpty(),
                     timesheet => timesheet.TimesheetDailies
