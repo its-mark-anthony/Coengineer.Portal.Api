@@ -10,16 +10,13 @@ namespace Coengineer.Portal.Timesheet.DataLayer
     public class GetTimeoffsQuery : DbQueryBase<Timeoff, TimeoffsCriteria>
     {
         private readonly TimesheetDbContext _context;
-        private readonly ApprovalPathSummaryListDto _approvalSummaries;
 
         public GetTimeoffsQuery(
             TimesheetDbContext context,
-            DbRequest<TimeoffsCriteria> request,
-            ApprovalPathSummaryListDto approvalSummaries = null)
+            DbRequest<TimeoffsCriteria> request)
                 : base(request)
         {
             _context = context;
-            _approvalSummaries = approvalSummaries;
         }
 
         protected override async Task<IQueryable<Timeoff>> PerformQueryAsync()
@@ -59,22 +56,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                             entity => entity.DateEntry,
                             entity => entity.CreatedOn,
                             entity => entity.UpdatedOn));
-            }
-
-            if (_approvalSummaries != null)
-            {
-                var summaryTimeoffs = _context.Timeoffs.Where(timesheet => false).AsNoTracking();
-                foreach (var summary in _approvalSummaries.ApprovalPathSummaries)
-                {
-                    var subQuery = timeoffs
-                        .Where(timesheet => timesheet.Status == ApprovalStatus.WaitingForApproval
-                            && timesheet.ApprovalSequenceNumber == summary.ApprovalOrderNumber
-                            && summary.UserIds.Contains(timesheet.UserId))
-                        .AsNoTracking();
-
-                    summaryTimeoffs = summaryTimeoffs.Union(subQuery);
-                }
-                timeoffs = summaryTimeoffs;
             }
 
             return await Task.Run(() => timeoffs);

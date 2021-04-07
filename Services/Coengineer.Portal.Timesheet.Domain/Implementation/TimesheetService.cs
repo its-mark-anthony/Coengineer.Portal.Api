@@ -788,6 +788,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             bool isAllInfo = false)
                 where TEntity : IApprovable, IApprovalDto, new()
         {
+            var allowedTimeoffStatus = new[] { ApprovalStatus.Approved, ApprovalStatus.WaitingForApproval };
             var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.ToList(),
                 nameof(TimesheetDetailsDto.DateFrom),
                 nameof(TimesheetDetailsDto.DateTo));
@@ -807,8 +808,9 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 var timesheetEntity = Mapper.Map<TEntity>(timesheet);
                 var timeoffData = timeoffs.Data
-                    .Where(timeoff => timeoff.UserId == timesheet.UserId &&
-                        (timeoff.DateEntry >= timesheet.DateFrom && timeoff.DateEntry <= timesheet.DateTo));
+                    .Where(timeoff => timeoff.UserId == timesheet.UserId
+                        && allowedTimeoffStatus.Contains(timeoff.Status)
+                        && (timeoff.DateEntry >= timesheet.DateFrom && timeoff.DateEntry <= timesheet.DateTo));
 
                 timeoffs.Data.Where(timeoff => timeoff.UserId == timesheet.UserId);
                 timesheetEntity.TimeoffDuration = timeoffData.Sum(timeoff => timeoff.DurationInHours);
