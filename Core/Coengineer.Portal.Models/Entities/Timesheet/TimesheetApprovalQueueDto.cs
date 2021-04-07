@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Models
 
         public PendingApproverType PendingApprover { get; set; } = PendingApproverType.None;
 
-        public decimal TotalWorkHours => TotalHours  + TimeoffDuration;
+        public decimal TotalWorkHours => TotalHours + TimeoffDuration;
 
         public Guid? NextApproverId { get; set; }
 

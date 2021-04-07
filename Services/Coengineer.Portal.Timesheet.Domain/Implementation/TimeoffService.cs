@@ -425,7 +425,11 @@ namespace Coengineer.Portal.Timesheet.Domain
             DbRequest<TimeoffsCriteria> request,
             ApprovalPathSummaryListDto payload)
         {
-            var query = new GetTimeoffsQuery(DbContext, request, payload);
+            request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
+            request.Criteria.SortTimeoff = true;
+            request.Criteria.Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval };
+
+            var query = new GetTimeoffApprovalQuery(DbContext, request, payload);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
