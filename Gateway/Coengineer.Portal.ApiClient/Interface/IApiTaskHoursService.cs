@@ -7,6 +7,6 @@ namespace Coengineer.Portal.ApiClient
     public interface IApiTaskHoursService : IApiClientBase
     {
         Task<ServiceCollectionResponse<TaskActualHoursDto>> GetTaskActualHoursAsync(
-            DbRequest<TimesheetEntriesCriteria> request);
+            TimesheetEntriesCriteria request);
     }
 }

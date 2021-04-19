@@ -132,6 +132,17 @@ namespace Coengineer.Portal.ApiClient
                 });
         }
 
+        protected ServiceCollectionResponse<TEntity> MapApiUnprocessableCollectionResponse<TEntity>(string errorMessage)
+        {
+            return new ServiceCollectionResponse<TEntity>(
+                ResponseStatusCode.UnprocessableEntity,
+                new ErrorBase()
+                {
+                    Message = errorMessage,
+                    Code = ErrorCode.UnprocessableEntity
+                });
+        }
+
         /// <summary>
         /// Serialized entity payload to its corresponding type
         /// </summary>

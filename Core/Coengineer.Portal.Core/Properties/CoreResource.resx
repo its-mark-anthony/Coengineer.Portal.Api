@@ -138,6 +138,9 @@
   <data name="FieldNotExistError" xml:space="preserve">
     <value>Field '{0}' does not exist in {1} model</value>
   </data>
+  <data name="InvalidStatusForUpdate" xml:space="preserve">
+    <value>Current status is not for {0} status change.</value>
+  </data>
   <data name="PropertyNumericError" xml:space="preserve">
     <value>{0} field should be numeric.</value>
   </data>

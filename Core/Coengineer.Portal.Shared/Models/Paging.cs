@@ -15,5 +15,10 @@ namespace Coengineer.Portal.Shared
         }
         public int Page => Math.Max(0, _page);
         public int PageSize => _pageSize <= 0 ? ApiConstants.MaximumPageSize : _pageSize;
+
+        public string ToParameterString(string endpoint)
+        {
+            return $"{endpoint}?page={ Page }&pageSize={ PageSize }";
+        }
     }
 }

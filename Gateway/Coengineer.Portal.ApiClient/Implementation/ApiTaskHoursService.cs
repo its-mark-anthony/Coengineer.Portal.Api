@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Net.Http;
-using System.Text;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
@@ -26,12 +24,12 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<ServiceCollectionResponse<TaskActualHoursDto>> GetTaskActualHoursAsync(
-            DbRequest<TimesheetEntriesCriteria> request)
+            TimesheetEntriesCriteria criteria)
         {
             try
             {
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .GetAsync(request.ToParameterQueryString($"/{ ApiRoute }/task-durations"));
+                    .PostAsync($"/{ ApiRoute }/task-durations", SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/task-durations"));
 

@@ -38,21 +38,22 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of approval paths
+        /// Searches the list of approval paths
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ApprovalPathDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApprovalPathView)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ApprovalPathsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<ApprovalPathsCriteria>(query, page, pageSize);
-            var response = await _apiApprovalPathService.GetEntitiesAsync(dbRequest);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiApprovalPathService.SearchEntitiesAsync(criteria, paging);
             return ApiResponse(response);
         }
 
@@ -118,25 +119,25 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the items on the specified approval path id
+        /// Search the items on the specified approval path id
         /// </summary>
         /// <param name="id">Id of the user where to obtain the approval-paths</param>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("{id}/items")]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("{id}/items/search")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ApprovalPathItemDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ApprovalPathItemDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
-        public async Task<IActionResult> GetApprovalPathItemsAsync(
+        public async Task<IActionResult> SearchApprovalPathItemsAsync(
+            [FromBody] ApprovalPathItemsCriteria criteria,
             Guid id,
-            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<ApprovalPathItemsCriteria>(query, page, pageSize);
-            var response = await _apiApprovalPathService.GetApprovalPathItemsAsync(id, dbRequest);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiApprovalPathService.SearchApprovalPathItemsAsync(id, criteria, paging);
             return ApiResponse(response);
         }
 

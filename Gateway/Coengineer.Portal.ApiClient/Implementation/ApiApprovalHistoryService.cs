@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -24,21 +25,22 @@ namespace Coengineer.Portal.ApiClient
             ILogger<ApiApprovalHistoryService> logger) :
           base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteApprovalHistories)
         {
+
         }
 
-        public async Task<ServiceEntityResponse<ApprovalHistoryStatisticsDto>> GetApprovalStatisticsAsync(
+        public async Task<ServiceEntityResponse<ApprovalHistoryStatisticsDto>> SearchApprovalStatisticsAsync(
             Guid approverId,
             ModuleCode moduleCode)
         {
             try
             {
-                var request = new DbRequest<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
+                var criteria = new ApprovalHistoriesCriteria()
                 {
                     ApproverId = approverId,
                     ModuleCode = moduleCode
-                });
+                };
                 var response = await ApiHttpClient(ApiRequester.Admin)
-                    .GetAsync(request.ToParameterQueryString($"/{ ApiRoute }/statistics"));
+                    .PostAsync($"/{ ApiRoute }/statistics", SerializeRequestPayload(criteria));
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ApiRoute}/statistics"));
 
@@ -51,17 +53,18 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ApprovalHistoryDto>> GetLatestApprovalHistoriesAsync(
+        public async Task<ServiceCollectionResponse<ApprovalHistoryDto>> SearchLatestApprovalHistoriesAsync(
             IEnumerable<Guid> entityIds)
         {
             try
             {
-                var request = new DbRequest<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
+                var criteria = new ApprovalHistoriesCriteria()
                 {
                     EntityIds = entityIds,
-                });
+                    LatestBatchOnly = true
+                };
                 var response = await ApiHttpClient(ApiRequester.Admin)
-                    .GetAsync(request.ToParameterQueryString($"/{ ApiRoute }/latest"));
+                    .PostAsync($"/{ ApiRoute }/latest", SerializeRequestPayload(criteria));
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ApiRoute}/latest"));
 
@@ -71,6 +74,25 @@ namespace Coengineer.Portal.ApiClient
             {
                 logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<ApprovalHistoryDto>(exception.Message);
+            }
+        }
+
+        public async Task<ServiceCollectionResponse<EntityStatusDto>> SearchEntityApprovalInformation(
+            EntityStatusCriteria criteria)
+        {
+            try
+            {
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync($"/{ApiRoute}/entities/status", SerializeRequestPayload(criteria));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ApiRoute}/entities/status"));
+
+                return await MapApiCollectionResponseAsync<EntityStatusDto>(response.Content);
+            }
+            catch(Exception exception)
+            {
+                logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<EntityStatusDto>(exception.Message);
             }
         }
     }

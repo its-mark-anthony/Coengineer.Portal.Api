@@ -46,14 +46,16 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<SettingCategoryDto>> GetSettingsAsync(
+        public async Task<ServiceCollectionResponse<SettingCategoryDto>> SearchSettingsAsync(
             Guid id,
-            DbRequest<CompanySettingsCriteria> request)
+            CompanySettingsCriteria criteria,
+            Paging paging)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{id}/settings";
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString(apiEndpoint));
+                var apiEndpoint = $"/{ApiRoute}/{id}/settings/search";
+                var apiResponse = await ApiHttpClient().PostAsync(paging.ToParameterString(apiEndpoint),
+                    SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :

@@ -6,12 +6,11 @@ namespace Coengineer.Portal.Shared
     public enum ApprovalStatus
     {
         None = 0,
-        Submitted = 1,
-        NotSubmitted = 2,
-        WaitingForApproval = 3,
-        Approved = 4,
-        Reopened = 5,
-        Cancelled = 6,
-        Rejected = 7
+        Drafted = 1,
+        WaitingForApproval = 2,
+        Approved = 3,
+        Reopened = 4,
+        Cancelled = 5,
+        Rejected = 6
     }
 }

@@ -38,21 +38,22 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of projects
+        /// Search the list of projects
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [AuthorizePermission(PermissionCode.ProjectView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ProjectDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ProjectsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<ProjectsCriteria>(query, page, pageSize);
-            var response = await _apiProjectService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiProjectService.SearchEntitiesAsync(criteria, paging, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -114,6 +115,11 @@ namespace Coengineer.Portal.Api.Controllers
             return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Clones the project by id and provided payload
+        /// </summary>
+        /// <param name="id">Id of the target entity to be cloned</param>
+        /// <param name="payload">Information of the cloned project</param>
         [HttpPost]
         [Route("{id}/clone")]
         [ProducesResponseType(typeof(ServiceEntityResponse<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
@@ -125,24 +131,24 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of project tasks
+        /// Search the list of project tasks
         /// </summary>
         /// <param name="id">Project Id</param>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("{id}/tasks")]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("{id}/tasks/search")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> GetProjectTasksAsync(
+        public async Task<IActionResult> SearchProjectTasksAsync(
+            [FromBody] TasksCriteria criteria,
             Guid id,
-            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<TasksCriteria>(query, page, pageSize);
-            var response = await _apiProjectService.GetProjectTasksAsync(id, request);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiProjectService.SearchProjectTasksAsync(id, criteria, paging);
             return ApiResponse(response);
         }
 

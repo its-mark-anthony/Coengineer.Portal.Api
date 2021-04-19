@@ -34,18 +34,18 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     timeoff => Criteria.Types.Contains(timeoff.Type))
                 .ConditionalWhere(() => !Criteria.Ranges.IsNullOrEmpty(),
                     timeoff => Criteria.Ranges.Contains(timeoff.Range))
+                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
+                    timeoff => Criteria.Ids.Contains(timeoff.Id))
+                .ConditionalWhere(() => Criteria.UserId.HasValue,
+                    timeoff => timeoff.UserId.Equals(Criteria.UserId.Value))
                 .ConditionalWhere(() => !Criteria.UserIds.IsNullOrEmpty(),
                     timeoff => Criteria.UserIds.Contains(timeoff.UserId))
-                .ConditionalWhere(() => !Criteria.Statuses.IsNullOrEmpty(),
-                    timeoff => Criteria.Statuses.Contains(timeoff.Status))
                 .ConditionalWhere(() => Criteria.MinimumDate.HasValue
-                        && Criteria.MaximumDate.HasValue
-                        && Criteria.NotId.HasValue,
-                    timeoff => !timeoff.Id.Equals(Criteria.NotId.Value)
-                        && ((timeoff.DateEntry >= Criteria.MinimumDate.Value
+                        && Criteria.MaximumDate.HasValue,
+                    timeoff => (timeoff.DateEntry >= Criteria.MinimumDate.Value
                             && timeoff.DateEntry <= Criteria.MaximumDate.Value)
                         || (timeoff.DateEntry >= Criteria.MinimumDate.Value
-                            && timeoff.DateEntry <= Criteria.MaximumDate.Value)));
+                            && timeoff.DateEntry <= Criteria.MaximumDate.Value));
 
             if (Criteria.SortTimeoff)
             {

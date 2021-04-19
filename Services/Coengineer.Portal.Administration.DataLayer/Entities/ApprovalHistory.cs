@@ -7,16 +7,22 @@ namespace Coengineer.Portal.Administration.DataLayer
 {
     public class ApprovalHistory : DbEntityBase
     {
+        public Guid UserId { get; set; }
+
         public Guid? ApproverId { get; set; }
 
         public Guid EntityId { get; set; }
 
-        public ApprovalStatus Status { get; set; }
+        public ApprovalStatus EntityStatus { get; set; }
+
+        public ActionStatus ActionStatus { get; set; }
 
         public Instant ApprovedOn { get; set; }
 
         public string Comment { get; set; }
 
         public ModuleCode ModuleCode { get; set; }
+
+        public int BatchNumber { get; set; }
     }
 }

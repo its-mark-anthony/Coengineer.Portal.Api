@@ -132,6 +132,9 @@
   <data name="TimeoffApprovalQueueRetrieveError" xml:space="preserve">
     <value>Error in retrieving Timeoff Approval Queue</value>
   </data>
+  <data name="TimeoffCancelError" xml:space="preserve">
+    <value>Error occured during cancelling of timeoff</value>
+  </data>
   <data name="TimeoffCreationError" xml:space="preserve">
     <value>Saving timeoff creation error</value>
   </data>
@@ -145,6 +148,6 @@
     <value>Cannot reject timeoff with {0} status</value>
   </data>
   <data name="TimeoffUpdateError" xml:space="preserve">
-    <value>Saving timeoff update error</value>
+    <value>Saving timeoff {0} update error</value>
   </data>
 </root>

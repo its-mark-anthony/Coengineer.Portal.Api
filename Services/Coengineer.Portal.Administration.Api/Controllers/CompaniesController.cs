@@ -18,13 +18,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _companyService = companyService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] CompaniesCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<CompaniesCriteria>(query, page, pageSize);
+            var request = new DbRequest<CompaniesCriteria>(criteria, page, pageSize);
             var entities = await _companyService.GetEntitiesAsync(request);
             return Ok(entities);
         }
@@ -45,14 +46,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(response);
         }
 
-        [HttpGet]
-        [Route("{id}/settings")]
-        public async Task<IActionResult> GetCompanySettingsAsync(Guid id,
-            string query,
+        [HttpPost]
+        [Route("{id}/settings/search")]
+        public async Task<IActionResult> GetCompanySettingsAsync(
+            [FromBody] CompanySettingsCriteria criteria,
+            Guid id,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<CompanySettingsCriteria>(query, page, pageSize);
+            var request = new DbRequest<CompanySettingsCriteria>(criteria, page, pageSize);
             var entities = await _companyService.GetCompanySettingsAsync(id, request);
             return Ok(entities);
         }

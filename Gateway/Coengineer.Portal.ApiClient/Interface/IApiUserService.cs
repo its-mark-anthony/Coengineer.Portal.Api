@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -12,25 +13,28 @@ namespace Coengineer.Portal.ApiClient
         UserUpdateDto,
         UsersCriteria>
     {
-        Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(
+        Task<ServiceCollectionResponse<UserRoleDto>> SearchUserRolesAsync(
             Guid userId,
-            DbRequest<UserRolesCriteria> request);
+            UserRolesCriteria criteria,
+            Paging paging);
 
         Task<ServiceEntityResponse<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
 
         Task<ServiceEntityResponse<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId);
 
-        Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(
+        Task<ServiceCollectionResponse<UserProjectDto>> SearchUserProjectsAsync(
             Guid userId,
-            DbRequest<UserProjectsCriteria> request);
+            UserProjectsCriteria criteria,
+            Paging paging);
 
         Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
 
         Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
 
-        Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
+        Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> SearchUserModuleApprovalPathsAsync(
             Guid userId,
-            DbRequest<UserModuleApprovalPathsCriteria> request);
+            UserModuleApprovalPathsCriteria criteria,
+            Paging paging);
 
         Task<ServiceEntityResponse<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
@@ -47,9 +51,10 @@ namespace Coengineer.Portal.ApiClient
             Guid moduleId,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<ServiceCollectionResponse<SettingCategoryDto>> GetSettingsAsync(
+        Task<ServiceCollectionResponse<SettingCategoryDto>> SearchSettingsAsync(
             Guid id,
-            DbRequest<UserSettingsCriteria> request);
+            UserSettingsCriteria criteria,
+            Paging paging);
 
         Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateSettingsAsync(
             Guid id,

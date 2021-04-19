@@ -8,8 +8,9 @@ namespace Coengineer.Portal.ApiClient
     public interface IApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto, TCriteria> : IApiClientBase
         where TCriteria : ISearchCriteria
     {
-        Task<ServiceCollectionResponse<TEntityDto>> GetEntitiesAsync(
-            DbRequest<TCriteria> request,
+        Task<ServiceCollectionResponse<TEntityDto>> SearchEntitiesAsync(
+            TCriteria request,
+            Paging paging,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<ServiceEntityResponse<TEntityDetailsDto>> GetEntityAsync(

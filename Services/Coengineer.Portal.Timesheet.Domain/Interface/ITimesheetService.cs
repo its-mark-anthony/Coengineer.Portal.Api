@@ -21,36 +21,27 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> SubmitTimesheetAsync(
             Guid id,
-            TimesheetStatusUpdateDto submitPayload);
+            TimesheetStatusDetailsUpdateDto submitPayload);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> ReopenTimesheetAsync(
             Guid id,
-            TimesheetStatusUpdateDto reopenPayload);
+            TimesheetStatusDetailsUpdateDto reopenPayload);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(
             Guid id,
-            TimesheetApproveDto approvePayload);
+            TimesheetStatusDetailsUpdateDto approvePayload);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> RejectTimesheetAsync(
             Guid id,
-            TimesheetRejectDto rejectPayload);
+            TimesheetStatusDetailsUpdateDto rejectPayload);
 
         // TODO(apascual): I think you can adjust all of this by using the criteria given on the timesheets
         // try to leverage it so we will only be using 1 lists
-        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueSummaryAsync(
-            DbRequest<TimesheetsCriteria> request,
-            ApprovalPathSummaryListDto payload);
+        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> SearchApprovalQueueAsync(
+            DbRequest<TimesheetsCriteria> request);
 
-        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueAsync(
-            DbRequest<TimesheetsCriteria> request,
-            ApprovalPathSummaryListDto payload);
-
-        Task<ServiceCollectionResponse<TimesheetOverdueDto>> GetTimesheetOverdueAsync(
-            DbRequest<TimesheetsCriteria> request,
-            ApprovalPathSummaryListDto payload);
-
-        Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(
-            ApprovalPathSummaryListDto pathSummaryList);
+        Task<ServiceCollectionResponse<TimesheetOverdueDto>> SearchTimesheetOverdueAsync(
+            DbRequest<TimesheetsCriteria> request);
 
         Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(
             DbRequest<TimesheetsCriteria> request);

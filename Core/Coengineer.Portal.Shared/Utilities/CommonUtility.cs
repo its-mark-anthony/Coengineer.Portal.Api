@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Shared
             return new List<ApprovalStatus>()
             {
                 ApprovalStatus.None,
-                ApprovalStatus.NotSubmitted,
+                ApprovalStatus.Drafted,
                 ApprovalStatus.Reopened,
                 ApprovalStatus.Cancelled
             };

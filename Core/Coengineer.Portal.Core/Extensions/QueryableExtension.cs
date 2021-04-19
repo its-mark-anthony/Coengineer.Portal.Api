@@ -376,5 +376,26 @@ namespace Coengineer.Portal.Core
                 .ThenInclude(secondThenClause)
                 .ThenInclude(thirdThenClause);
         }
+
+        public static IQueryable<TEntity> ConditionalInclude<
+            TEntity,
+            TIncludeProperty,
+            TThenIncludeProperty1,
+            TThenIncludeProperty2,
+            TThenIncludeProperty3>(
+                    this IQueryable<TEntity> query,
+                    Func<bool> predicateCondition,
+                    Expression<Func<TEntity, TIncludeProperty>> includeClause,
+                    Expression<Func<TIncludeProperty, IEnumerable<TThenIncludeProperty1>>> thenClause1,
+                    Expression<Func<TThenIncludeProperty1, TThenIncludeProperty2>> thenClause2,
+                    Expression<Func<TThenIncludeProperty2, TThenIncludeProperty3>> thenClause3)
+                    where TEntity : class
+        {
+            if (!predicateCondition()) { return query; }
+            return query.Include(includeClause)
+                .ThenInclude(thenClause1)
+                .ThenInclude(thenClause2)
+                .ThenInclude(thenClause3);
+        }
     }
 }

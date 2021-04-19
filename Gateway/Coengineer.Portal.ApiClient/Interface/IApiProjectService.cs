@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -17,12 +18,10 @@ namespace Coengineer.Portal.ApiClient
             ProjectCloneDto payload,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<ServiceCollectionResponse<ProjectTaskDto>> GetAllTasksAsync(
-            DbRequest<TasksCriteria> request);
-
-        Task<ServiceCollectionResponse<ProjectTaskDto>> GetProjectTasksAsync(
+        Task<ServiceCollectionResponse<ProjectTaskDto>> SearchProjectTasksAsync(
             Guid id,
-            DbRequest<TasksCriteria> request);
+            TasksCriteria criteria,
+            Paging paging);
 
         Task<ServiceEntityResponse<ProjectTaskDto>> GetProjectTaskAsync(
             Guid id,

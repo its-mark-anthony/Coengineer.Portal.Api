@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -12,9 +13,10 @@ namespace Coengineer.Portal.ApiClient
         ApprovalPathUpdateDto,
         ApprovalPathsCriteria>
     {
-        Task<ServiceCollectionResponse<ApprovalPathItemDto>> GetApprovalPathItemsAsync(
+        Task<ServiceCollectionResponse<ApprovalPathItemDto>> SearchApprovalPathItemsAsync(
             Guid approvalPathId,
-            DbRequest<ApprovalPathItemsCriteria> request);
+            ApprovalPathItemsCriteria criteria,
+            Paging paging);
 
         Task<ServiceEntityResponse<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
             Guid approvalPathId,

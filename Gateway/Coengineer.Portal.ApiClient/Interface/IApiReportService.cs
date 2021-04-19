@@ -22,7 +22,8 @@ namespace Coengineer.Portal.ApiClient
             Guid id, 
             ExportReportRequestDto payload);
 
-        Task<ServiceCollectionResponse<ModuleTemplateDto>> GetModuleTemplatesAsync(
-            DbRequest<ModuleTemplatesCriteria> request);
+        Task<ServiceCollectionResponse<ModuleTemplateDto>> SearchModuleTemplatesAsync(
+            ModuleTemplatesCriteria criteria,
+            Paging paging);
     }
 }

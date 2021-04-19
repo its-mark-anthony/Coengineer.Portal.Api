@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -15,8 +16,9 @@ namespace Coengineer.Portal.ApiClient
             Guid userId,
             string date);
 
-        Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(
-            DbRequest<TimesheetsCriteria> request, 
+        Task<ServiceCollectionResponse<TimesheetDto>> SearchTimesheetsAsync(
+            TimesheetsCriteria request,
+            Paging paging,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload);
@@ -27,14 +29,13 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetTimesheetApprovalPathAsync();
 
-        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueSummaryAsync(
-            DbRequest<TimesheetsCriteria> request);
+        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> SearchTimesheetApprovalQueueAsync(
+            TimesheetApprovalsCriteria request,
+            Paging paging);
 
-        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueAsync(
-            DbRequest<TimesheetsCriteria> request);
-
-        Task<ServiceCollectionResponse<TimesheetOverdueDto>> GetTimesheetOverdueAsync(
-            DbRequest<TimesheetsCriteria> request);
+        Task<ServiceCollectionResponse<TimesheetOverdueDto>> SearchTimesheetOverdueAsync(
+            TimesheetsCriteria request,
+            Paging paging);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetStatusUpdateDto approveInfo);
 

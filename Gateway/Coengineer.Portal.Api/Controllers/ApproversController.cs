@@ -38,21 +38,22 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of approvers
+        /// Search the list of approvers
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ApproverDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApproverView)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ApproversCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<ApproversCriteria>(query, page, pageSize);
-            var response = await _apiApproverService.GetEntitiesAsync(dbRequest);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiApproverService.SearchEntitiesAsync(criteria, paging);
             return ApiResponse(response);
         }
 

@@ -151,6 +151,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Entity with Id {0} doesn&apos;t have any existing approval histories..
+        /// </summary>
+        public static string EmptyHistory {
+            get {
+                return ResourceManager.GetString("EmptyHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Approval Path for User {9} coult not be found.
         /// </summary>
         public static string UserApprovalPathNotFound {

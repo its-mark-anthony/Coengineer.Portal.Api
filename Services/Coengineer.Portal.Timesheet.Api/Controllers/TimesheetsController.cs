@@ -33,13 +33,14 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             return Ok(timesheet);
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] TimesheetsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
+            var dbRequest = new DbRequest<TimesheetsCriteria>(criteria, page, pageSize);
             var timesheets = await _timesheetService.GetEntitiesAsync(dbRequest);
             return Ok(timesheets);
         }
@@ -62,7 +63,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("{id}/submit")]
-        public async Task<IActionResult> SubmitAsync(Guid id, [FromBody] TimesheetStatusUpdateDto submitPayload)
+        public async Task<IActionResult> SubmitAsync(Guid id, [FromBody] TimesheetStatusDetailsUpdateDto submitPayload)
         {
             var entity = await _timesheetService.SubmitTimesheetAsync(id, submitPayload);
             return Ok(entity);
@@ -70,7 +71,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("{id}/reopen")]
-        public async Task<IActionResult> ReopenAsync(Guid id, [FromBody] TimesheetStatusUpdateDto reopenPayload)
+        public async Task<IActionResult> ReopenAsync(Guid id, [FromBody] TimesheetStatusDetailsUpdateDto reopenPayload)
         {
             var entity = await _timesheetService.ReopenTimesheetAsync(id, reopenPayload);
             return Ok(entity);
@@ -78,7 +79,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("{id}/approve")]
-        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimesheetApproveDto approvePayload)
+        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimesheetStatusDetailsUpdateDto approvePayload)
         {
             var response = await _timesheetService.ApproveTimesheetAsync(id, approvePayload);
             return Ok(response);
@@ -86,56 +87,33 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("{id}/reject")]
-        public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimesheetRejectDto rejectPayload)
+        public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimesheetStatusDetailsUpdateDto rejectPayload)
         {
             var response = await _timesheetService.RejectTimesheetAsync(id, rejectPayload);
             return Ok(response);
         }
 
         [HttpPost]
-        [Route("approval-queue-summary")]
-        public async Task<IActionResult> SearchApprovalQueueSummaryAsync([FromBody] ApprovalPathSummaryListDto payload,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
-        {
-            var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
-            var response = await _timesheetService.GetApprovalQueueSummaryAsync(request, payload);
-            return Ok(response);
-        }
-
-        [HttpPost]
         [Route("approval-queue")]
         public async Task<IActionResult> SearchApprovalQueueAsync(
-            [FromBody] ApprovalPathSummaryListDto payload,
-            string query,
+            [FromBody] TimesheetsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
-            var response = await _timesheetService.GetApprovalQueueAsync(request, payload);
+            var request = new DbRequest<TimesheetsCriteria>(criteria, page, pageSize);
+            var response = await _timesheetService.SearchApprovalQueueAsync(request);
             return Ok(response);
         }
 
         [HttpPost]
         [Route("overdue")]
         public async Task<IActionResult> SearchTimesheetOverdueAsync(
-            [FromBody] ApprovalPathSummaryListDto payload,
-            string query,
+            [FromBody] TimesheetsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
-            var response = await _timesheetService.GetTimesheetOverdueAsync(request, payload);
-            return Ok(response);
-        }
-
-        [HttpPost]
-        [Route("approval-statistics")]
-        public async Task<IActionResult> SearchApprovalStatisticsAsync(
-            [FromBody] ApprovalPathSummaryListDto pathSummaryList)
-        {
-            var response = await _timesheetService.GetApprovalStatisticsAsync(pathSummaryList);
+            var request = new DbRequest<TimesheetsCriteria>(criteria, page, pageSize);
+            var response = await _timesheetService.SearchTimesheetOverdueAsync(request);
             return Ok(response);
         }
 
@@ -149,14 +127,12 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             return Ok(response);
         }
 
-        [HttpGet]
+        [HttpPost]
         [Route("task-durations")]
-        public async Task<IActionResult> GetTimesheetEntryTaskHoursAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        public async Task<IActionResult> SearchTimesheetEntryTaskHoursAsync(
+            [FromBody] TimesheetEntriesCriteria criteria)
         {
-            var request = new DbRequest<TimesheetEntriesCriteria>(query, page, pageSize);
+            var request = new DbRequest<TimesheetEntriesCriteria>(criteria);
             var response = await _timesheetEntryService.GetEntryTaskActualHoursAsync(request);
             return Ok(response);
         }

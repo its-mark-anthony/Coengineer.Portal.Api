@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -15,9 +16,10 @@ namespace Coengineer.Portal.ApiClient
     {
         Task<ServiceCollectionResponse<HolidayDto>> GetHolidaysAsync(Guid id);
 
-        Task<ServiceCollectionResponse<SettingCategoryDto>> GetSettingsAsync(
+        Task<ServiceCollectionResponse<SettingCategoryDto>> SearchSettingsAsync(
             Guid id,
-            DbRequest<CompanySettingsCriteria> request);
+            CompanySettingsCriteria criteria,
+            Paging paging);
 
         Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateSettingsAsync(
             Guid id,

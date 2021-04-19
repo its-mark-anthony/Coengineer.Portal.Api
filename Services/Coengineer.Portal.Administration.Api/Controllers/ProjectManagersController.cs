@@ -21,13 +21,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _projectManagerService = projectManagerService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ProjectManagersCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<ProjectManagersCriteria>(query, page, pageSize);
+            var dbRequest = new DbRequest<ProjectManagersCriteria>(criteria, page, pageSize);
             var managers = await _projectManagerService.GetEntitiesAsync(dbRequest);
             return Ok(managers);
         }

@@ -29,21 +29,22 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of modules
+        /// Search the list of modules
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ModuleDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ModulesCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<ModulesCriteria>(query, page, pageSize);
-            var response = await _apiModuleService.GetEntitiesAsync(dbRequest);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiModuleService.SearchEntitiesAsync(criteria, paging);
             return ApiResponse(response);
         }
     }

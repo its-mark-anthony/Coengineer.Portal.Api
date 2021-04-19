@@ -53,7 +53,7 @@ namespace Coengineer.Portal.Administration
                 return ResponseEntityError<ApproverDto>(error);
             }
 
-            var mappedResult = Mapper.Map<ApproverDto>(approverResult.Result);
+            var mappedResult = Mapper.Map<ApproverDto>(approverResult.Result.FirstOrDefault());
             return ResponseEntity(mappedResult);
         }
 

@@ -1,7 +1,5 @@
-﻿using System;
+﻿ using System;
 using System.Net;
-using System.Net.Http;
-using System.Reflection.Metadata;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core;
@@ -40,21 +38,22 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of reports
+        /// Search the list of reports
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ReportDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ReportsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.MaximumPageSize)
         {
-            var dbRequest = new DbRequest<ReportsCriteria>(query, page, pageSize);
-            var response = await _apiReportService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiReportService.SearchEntitiesAsync(criteria, paging, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -156,22 +155,22 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of all module report templates
+        /// Search the list of all module report templates
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("module-templates")]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("module-templates/search")]
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ModuleTemplateDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetTemplatesAsync(
-            string query,
+        public async Task<IActionResult> SearchTemplatesAsync(
+            [FromBody] ModuleTemplatesCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<ModuleTemplatesCriteria>(query, page, pageSize);
-            var response = await _apiReportService.GetModuleTemplatesAsync(dbRequest);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiReportService.SearchModuleTemplatesAsync(criteria, paging);
             return ApiResponse(response);
         }
     }

@@ -38,21 +38,22 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of roles
+        /// Search the list of roles
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<RoleDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.RoleView)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] RolesCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<RolesCriteria>(query, page, pageSize);
-            var response = await _apiRoleService.GetEntitiesAsync(dbRequest);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiRoleService.SearchEntitiesAsync(criteria, paging);
             return ApiResponse(response);
         }
 
@@ -118,25 +119,25 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the role permissions
+        /// Search the role permissions
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("{id}/permissions")]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("{id}/permissions/search")]
         [ProducesResponseType(typeof(ServiceEntityResponse<RolePermissionDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(ServiceEntityResponse<RolePermissionDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.RoleView)]
-        public async Task<IActionResult> GetRolePermissionsAsync(
+        public async Task<IActionResult> SearchRolePermissionsAsync(
+            [FromBody] RolePermissionsCriteria criteria,
             Guid id,
-            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<RolePermissionsCriteria>(query, page, pageSize);
-            var response = await _apiRoleService.GetRolePermissionsAsync(id, dbRequest);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiRoleService.SearchRolePermissionsAsync(id, criteria, paging);
             return ApiResponse(response);
         }
     }
