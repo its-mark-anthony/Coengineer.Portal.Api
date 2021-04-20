@@ -42,7 +42,7 @@ namespace Coengineer.Portal.ApiClient
             Guid id,
             Guid taskId);
 
-        Task<ServiceCollectionResponse<ProjectDto>> SearchProject(
+        Task<ServiceCollectionResponse<ProjectDto>> SearchProjectsByTasks(
             ProjectsCriteria criteria);
     }
 }

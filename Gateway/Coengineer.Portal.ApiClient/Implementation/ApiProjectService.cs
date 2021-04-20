@@ -286,11 +286,11 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ProjectDto>> SearchProject(ProjectsCriteria criteria)
+        public async Task<ServiceCollectionResponse<ProjectDto>> SearchProjectsByTasks(ProjectsCriteria criteria)
         {
             try
             {
-                var route = $"/{ ApiRoute }/search";
+                var route = $"/{ ApiRoute }/search-by-tasks";
                 var response = await ApiHttpClient(ApiRequester.Admin)
                     .PostAsync(route, SerializeRequestPayload(criteria));
                 if (!response.IsSuccessStatusCode)

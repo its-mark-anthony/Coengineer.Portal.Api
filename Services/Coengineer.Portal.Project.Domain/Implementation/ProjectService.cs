@@ -191,7 +191,7 @@ namespace Coengineer.Portal.Project.Domain
             return ResponseEntity(mappedEntity);
         }
 
-        public async Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesFromChild(DbRequest<ProjectsCriteria> request)
+        public async Task<ServiceCollectionResponse<ProjectDto>> GetProjectsUsingTasks(DbRequest<ProjectsCriteria> request)
         {
             var projectIds = new List<Guid>();
             if (request.Criteria.TaskIds.IsNullOrEmpty())

@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Project.Domain
 
         Task<ServiceEntityResponse<ProjectDetailsDto>> DeleteEntityAsync(Guid id);
 
-        Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesFromChild(
+        Task<ServiceCollectionResponse<ProjectDto>> GetProjectsUsingTasks(
             DbRequest<ProjectsCriteria> criteria);
 
         Task<ServiceEntityResponse<ProjectDto>> CloneEntityAsync(
