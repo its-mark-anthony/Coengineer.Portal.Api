@@ -40,20 +40,15 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Search the list of users
         /// </summary>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("search")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<UserDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] UsersCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] UsersCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiUserService.SearchEntitiesAsync(criteria, paging);
+            var response = await _apiUserService.SearchEntitiesAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -108,8 +103,6 @@ namespace Coengineer.Portal.Api.Controllers
         /// Search the user associated roles
         /// </summary>
         /// <param name="id">User id of the user</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("{id}/roles/search")]
@@ -118,12 +111,9 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> SearchUserRolesAsync(
             Guid id,
-            [FromBody] UserRolesCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] UserRolesCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiUserService.SearchUserRolesAsync(id, criteria, paging);
+            var response = await _apiUserService.SearchUserRolesAsync(id, criteria);
             return ApiResponse(response);
         }
 
@@ -161,8 +151,6 @@ namespace Coengineer.Portal.Api.Controllers
         /// Search the user associated projects
         /// </summary>
         /// <param name="id">User id of the user</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("{id}/projects/search")]
@@ -170,13 +158,10 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> SearchUserProjectsAsync(
-            [FromBody] UserProjectsCriteria criteria,
             Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] UserProjectsCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiUserService.SearchUserProjectsAsync(id, criteria, paging);
+            var response = await _apiUserService.SearchUserProjectsAsync(id, criteria);
             return ApiResponse(response);
         }
 
@@ -214,8 +199,6 @@ namespace Coengineer.Portal.Api.Controllers
         /// Search the user associated approval paths
         /// </summary>
         /// <param name="id">Id of the user where to obtain the approval-paths</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("{id}/approval-paths/search")]
@@ -223,13 +206,10 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceEntityResponse<UserModuleApprovalPathDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> SearchUserModuleApprovalPathsAsync(
-            [FromBody] UserModuleApprovalPathsCriteria criteria,
             Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] UserModuleApprovalPathsCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiUserService.SearchUserModuleApprovalPathsAsync(id, criteria, paging);
+            var response = await _apiUserService.SearchUserModuleApprovalPathsAsync(id, criteria);
             return ApiResponse(response);
         }
 
@@ -275,8 +255,6 @@ namespace Coengineer.Portal.Api.Controllers
         /// Search user's settings
         /// </summary>
         /// <param name="id">User id</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("{id}/settings/search")]
@@ -284,12 +262,9 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.UserView)]
         public async Task<IActionResult> SearchSettingsAsync(
             [FromBody] UserSettingsCriteria criteria,
-            Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            Guid id)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiUserService.SearchSettingsAsync(id, criteria, paging);
+            var response = await _apiUserService.SearchSettingsAsync(id, criteria);
             return ApiResponse(response);
         }
 

@@ -21,11 +21,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ApprovalHistoriesCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ApprovalHistoriesCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApprovalHistoriesCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<ApprovalHistoriesCriteria>(criteria);
             var histories = await _approvalHistoryService.GetEntitiesAsync(dbRequest);
             return Ok(histories);
         }

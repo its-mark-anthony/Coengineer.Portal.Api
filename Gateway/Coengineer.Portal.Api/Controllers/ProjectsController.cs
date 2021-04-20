@@ -40,20 +40,15 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Search the list of projects
         /// </summary>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("search")]
         [AuthorizePermission(PermissionCode.ProjectView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ProjectDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ProjectsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ProjectsCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiProjectService.SearchEntitiesAsync(criteria, paging, ApiRequester.Admin);
+            var response = await _apiProjectService.SearchEntitiesAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -134,21 +129,16 @@ namespace Coengineer.Portal.Api.Controllers
         /// Search the list of project tasks
         /// </summary>
         /// <param name="id">Project Id</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("{id}/tasks/search")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ProjectTaskDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> SearchProjectTasksAsync(
-            [FromBody] TasksCriteria criteria,
             Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] TasksCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiProjectService.SearchProjectTasksAsync(id, criteria, paging);
+            var response = await _apiProjectService.SearchProjectTasksAsync(id, criteria);
             return ApiResponse(response);
         }
 

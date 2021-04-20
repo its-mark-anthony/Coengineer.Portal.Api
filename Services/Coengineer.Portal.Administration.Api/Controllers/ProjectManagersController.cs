@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Administration.Domain;
-using Coengineer.Portal.Shared;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
@@ -24,11 +23,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ProjectManagersCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ProjectManagersCriteria criteria)
         {
-            var dbRequest = new DbRequest<ProjectManagersCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<ProjectManagersCriteria>(criteria);
             var managers = await _projectManagerService.GetEntitiesAsync(dbRequest);
             return Ok(managers);
         }

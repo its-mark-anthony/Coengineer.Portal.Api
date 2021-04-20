@@ -18,7 +18,6 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceCollectionResponse<TimesheetDto>> SearchTimesheetsAsync(
             TimesheetsCriteria request,
-            Paging paging,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload);
@@ -30,12 +29,10 @@ namespace Coengineer.Portal.ApiClient
         Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetTimesheetApprovalPathAsync();
 
         Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> SearchTimesheetApprovalQueueAsync(
-            TimesheetApprovalsCriteria request,
-            Paging paging);
+            TimesheetApprovalsCriteria request);
 
         Task<ServiceCollectionResponse<TimesheetOverdueDto>> SearchTimesheetOverdueAsync(
-            TimesheetsCriteria request,
-            Paging paging);
+            TimesheetsCriteria request);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetStatusUpdateDto approveInfo);
 

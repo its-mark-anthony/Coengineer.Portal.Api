@@ -29,11 +29,9 @@ namespace Coengineer.Portal.Administration.Api
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] JobsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] JobsCriteria criteria)
         {
-            var dbRequest = new DbRequest<JobsCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<JobsCriteria>(criteria);
             var entities = await _jobService.GetEntitiesAsync(dbRequest);
             return Ok(entities);
         }

@@ -21,11 +21,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] CompaniesCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] CompaniesCriteria criteria)
         {
-            var request = new DbRequest<CompaniesCriteria>(criteria, page, pageSize);
+            var request = new DbRequest<CompaniesCriteria>(criteria);
             var entities = await _companyService.GetEntitiesAsync(request);
             return Ok(entities);
         }
@@ -49,12 +47,10 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("{id}/settings/search")]
         public async Task<IActionResult> GetCompanySettingsAsync(
-            [FromBody] CompanySettingsCriteria criteria,
             Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] CompanySettingsCriteria criteria)
         {
-            var request = new DbRequest<CompanySettingsCriteria>(criteria, page, pageSize);
+            var request = new DbRequest<CompanySettingsCriteria>(criteria);
             var entities = await _companyService.GetCompanySettingsAsync(id, request);
             return Ok(entities);
         }

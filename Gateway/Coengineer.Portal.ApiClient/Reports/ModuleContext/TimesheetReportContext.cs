@@ -34,8 +34,7 @@ namespace Coengineer.Portal.ApiClient
             dynamic payload,
             ReportDetailsDto report)
         {
-            var paging = new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumPageSize);
-            GenerateReportResponseDto generatedReport = await GenerateAsync(payload, report, paging);
+            GenerateReportResponseDto generatedReport = await GenerateAsync(payload, report);
 
             IEnumerable<TimesheetReportResponseDto> timesheetReports = generatedReport.Entities
                 .Select(timesheetReport => (TimesheetReportResponseDto)ConvertToEntity<TimesheetReportResponseDto>(timesheetReport));
@@ -45,8 +44,7 @@ namespace Coengineer.Portal.ApiClient
 
         public override async Task<GenerateReportResponseDto> GenerateAsync(
             dynamic payload,
-            ReportDetailsDto report,
-            Paging paging)
+            ReportDetailsDto report)
         {
             TimesheetReportDto timesheetPayload = ConvertToEntity<TimesheetReportDto>(payload);
             var userPayload = ReportConverter.ConvertToUserReport(timesheetPayload);
@@ -56,7 +54,6 @@ namespace Coengineer.Portal.ApiClient
             {
                 userReponse = await _apiUsersService.SearchEntitiesAsync(
                     userCriteria,
-                    new Paging(),
                     ApiRequester.Admin);
                 if (userReponse.IsSuccessful && userReponse.Data.Any())
                     timesheetPayload.UserIds = userReponse.Data.Select(user => user.Id);
@@ -73,10 +70,7 @@ namespace Coengineer.Portal.ApiClient
             if (!timesheetPayload.ProjectNames.IsNullOrEmpty())
             {
                 projectRequest = new ProjectsCriteria() { Ids = timesheetPayload.ProjectNames };
-                projectResponse = await _apiProjectService.SearchEntitiesAsync(
-                    projectRequest,
-                    new Paging(),
-                    ApiRequester.Admin);
+                projectResponse = await _apiProjectService.SearchEntitiesAsync(projectRequest, ApiRequester.Admin);
                 foreach (var project in projectResponse.Data)
                     taskIds.AddRange(GetTasks(project.Tasks).Select(task => task.Id).ToArray());
                 if (taskIds.IsNullOrEmpty()) taskIds.Add(Guid.Empty);
@@ -104,10 +98,7 @@ namespace Coengineer.Portal.ApiClient
                         .AsEnumerable()
                 };
 
-                userReponse = await _apiUsersService.SearchEntitiesAsync(
-                    userCriteria,
-                    new Paging(),
-                    ApiRequester.Admin);
+                userReponse = await _apiUsersService.SearchEntitiesAsync(userCriteria, ApiRequester.Admin);
             }
             if (projectResponse.Data.IsNullOrEmpty())
             {

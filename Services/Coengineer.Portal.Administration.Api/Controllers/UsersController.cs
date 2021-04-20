@@ -21,11 +21,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] UsersCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] UsersCriteria criteria)
         {
-            var dbRequest = new DbRequest<UsersCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<UsersCriteria>(criteria);
             var projects = await _userService.GetEntitiesAsync(dbRequest);
             return Ok(projects);
         }
@@ -65,11 +63,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}/roles/search")]
         public async Task<IActionResult> SearchUserRolesAsync(
             [FromBody] UserRolesCriteria criteria,
-            Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            Guid id)
         {
-            var dbRequest = new DbRequest<UserRolesCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<UserRolesCriteria>(criteria);
             var projects = await _userService.GetUserRolesAsync(id, dbRequest);
             return Ok(projects);
         }
@@ -94,11 +90,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}/projects/search")]
         public async Task<IActionResult> SearchUserProjectsAsync(
             [FromBody] UserProjectsCriteria criteria,
-            Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            Guid id)
         {
-            var dbRequest = new DbRequest<UserProjectsCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<UserProjectsCriteria>(criteria);
             var projects = await _userService.GetUserProjectsAsync(id, dbRequest);
             return Ok(projects);
         }
@@ -123,11 +117,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}/approval-paths/search")]
         public async Task<IActionResult> SearchUserApprovalPathsAsync(
             [FromBody] UserModuleApprovalPathsCriteria criteria,
-            Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            Guid id)
         {
-            var dbRequest = new DbRequest<UserModuleApprovalPathsCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<UserModuleApprovalPathsCriteria>(criteria);
             var userApprovalPaths = await _userService.GetUserModuleApprovalPathsAsync(id, dbRequest);
             return Ok(userApprovalPaths);
         }
@@ -160,11 +152,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}/settings/search")]
         public async Task<IActionResult> SearchUserSettingsAsync(
             [FromBody] UserSettingsCriteria criteria,
-            Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            Guid id)
         {
-            var request = new DbRequest<UserSettingsCriteria>(criteria, page, pageSize);
+            var request = new DbRequest<UserSettingsCriteria>(criteria);
             var entities = await _userService.GetUserSettingsAsync(id, request);
             return Ok(entities);
         }

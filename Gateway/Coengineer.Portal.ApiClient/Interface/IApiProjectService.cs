@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -20,8 +19,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceCollectionResponse<ProjectTaskDto>> SearchProjectTasksAsync(
             Guid id,
-            TasksCriteria criteria,
-            Paging paging);
+            TasksCriteria criteria);
 
         Task<ServiceEntityResponse<ProjectTaskDto>> GetProjectTaskAsync(
             Guid id,

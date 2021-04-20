@@ -40,8 +40,6 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Searches the list of approvers
         /// </summary>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("search")]
@@ -49,12 +47,9 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.TimesheetEdit)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ApprovalHistoriesCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ApprovalHistoriesCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiApprovalHistoryService.SearchEntitiesAsync(criteria, paging);
+            var response = await _apiApprovalHistoryService.SearchEntitiesAsync(criteria);
             return ApiResponse(response);
         }
     }

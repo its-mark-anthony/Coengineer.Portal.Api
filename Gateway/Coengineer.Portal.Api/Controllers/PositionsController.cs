@@ -40,20 +40,15 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Search the list of positions
         /// </summary>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("search")]
         [AuthorizePermission(PermissionCode.PositionView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<PositionDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] PositionsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] PositionsCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiPositionService.SearchEntitiesAsync(criteria, paging, ApiRequester.Admin);
+            var response = await _apiPositionService.SearchEntitiesAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
     }

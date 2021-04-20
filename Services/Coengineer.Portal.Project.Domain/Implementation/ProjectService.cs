@@ -17,8 +17,7 @@ namespace Coengineer.Portal.Project.Domain
     {
         public ProjectService(
             ProjectDbContext context,
-            IMapper mapper,
-            IEventBus eventBus)
+            IMapper mapper)
                 : base(context, mapper)
         {
         }
@@ -359,7 +358,7 @@ namespace Coengineer.Portal.Project.Domain
                 }
             }
 
-            void setupTasksProperties(int level, Guid? projectId, IEnumerable<DataLayer.Task> tasks)
+            static void setupTasksProperties(int level, Guid? projectId, IEnumerable<DataLayer.Task> tasks)
             {
                 var displayOrder = 0;
                 foreach (var task in tasks)
@@ -495,7 +494,7 @@ namespace Coengineer.Portal.Project.Domain
 
             // Execute update entity
             var task = getResponse.Result.FirstOrDefault();
-            var orginalEstimateHours = task.EstimatedHours.HasValue ? task.EstimatedHours.Value : 0M;
+            var orginalEstimateHours = task.EstimatedHours ?? 0M;
             var isGenerateOrderAndLevel = task.ParentTaskId != updatePayload.ParentTaskId;
             Mapper.Map(updatePayload, task);
             task.ProjectId = updatePayload.ParentTaskId.HasValue ? null : (Guid?)id;
@@ -553,7 +552,7 @@ namespace Coengineer.Portal.Project.Domain
         {
             if (!isAutoGenerateOrderAndLevel) { return task; }
 
-            void SetSubTasksLevel(DataLayer.Task task)
+            static void SetSubTasksLevel(DataLayer.Task task)
             {
                 if (task.Tasks.IsNullOrEmpty()) { return; }
                 foreach (var subTask in task.Tasks)
@@ -655,12 +654,12 @@ namespace Coengineer.Portal.Project.Domain
             if (!queryResult.Failed && !queryResult.Result.IsNullOrEmpty())
             {
                 var parentTask = queryResult.Result.FirstOrDefault();
-                var parentEstimateHours = parentTask.EstimatedHours.HasValue ? parentTask.EstimatedHours.Value : 0M;
+                var parentEstimateHours = parentTask.EstimatedHours ?? 0M;
                 var siblingEstimateHours = parentTask.Tasks
-                    .Sum(task => task.EstimatedHours.HasValue ? task.EstimatedHours.Value : 0M);
+                    .Sum(task => task.EstimatedHours ?? 0M);
 
                 siblingEstimateHours -= originalEstimate;
-                siblingEstimateHours += task.EstimatedHours.HasValue ? task.EstimatedHours.Value : 0M;
+                siblingEstimateHours += task.EstimatedHours ?? 0M;
 
                 return parentEstimateHours >= siblingEstimateHours;
             }

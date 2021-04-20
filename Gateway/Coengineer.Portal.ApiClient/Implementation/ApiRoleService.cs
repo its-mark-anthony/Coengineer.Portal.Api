@@ -26,14 +26,12 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<ServiceCollectionResponse<RolePermissionDto>> SearchRolePermissionsAsync(
             Guid roleId,
-            RolePermissionsCriteria criteria,
-            Paging paging)
+            RolePermissionsCriteria criteria)
         {
             try
             {
                 var apiEndpoint = $"/{ApiRoute}/{roleId}/permissions/search";
-                var apiResponse = await ApiHttpClient().PostAsync(
-                    paging.ToParameterString(apiEndpoint), SerializeRequestPayload(criteria));
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<RolePermissionDto>(apiResponse.Content) :

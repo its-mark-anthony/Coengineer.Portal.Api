@@ -38,18 +38,16 @@ namespace Coengineer.Portal.ApiClient
         /// <summary>
         /// Searches all the entities based on DB Request payload
         /// </summary>
-        /// <param name="request">Request payload to be obtained in the database</param>
+        /// <param name="criteria">Request payload to be obtained in the database</param>
         public virtual async Task<ServiceCollectionResponse<TEntityDto>> SearchEntitiesAsync(
-            TCriteria request,
-            Paging paging,
+            TCriteria criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
                 var apiEndpoint = $"/{ApiRoute}/search";
                 var apiResponse = await ApiHttpClient(requester)
-                    .PostAsync(paging.ToParameterString(apiEndpoint),
-                    SerializeRequestPayload(request));
+                    .PostAsync(apiEndpoint, SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, ApiRoute));

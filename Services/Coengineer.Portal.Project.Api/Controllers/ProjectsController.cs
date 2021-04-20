@@ -24,11 +24,9 @@ namespace Coengineer.Portal.Project.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ProjectsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex, 
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ProjectsCriteria criteria)
         {
-            var dbRequest = new DbRequest<ProjectsCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<ProjectsCriteria>(criteria);
             var projects = await _projectService.GetEntitiesAsync(dbRequest);
             return Ok(projects);
         }
@@ -85,11 +83,9 @@ namespace Coengineer.Portal.Project.Api.Controllers
         [Route("{id}/tasks/search")]
         public async Task<IActionResult> GetTasksAsync(
             [FromBody] TasksCriteria criteria,
-            Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            Guid id)
         {
-            var dbRequest = new DbRequest<TasksCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<TasksCriteria>(criteria);
             dbRequest.Criteria.ProjectId = id == Guid.Empty ? null : (Guid?)id;
             var response = await _projectService.GetTasksAsync(dbRequest);
             return Ok(response);

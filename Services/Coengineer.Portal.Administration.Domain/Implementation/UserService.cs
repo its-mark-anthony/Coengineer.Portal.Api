@@ -17,7 +17,6 @@ namespace Coengineer.Portal.Administration
         private readonly IEventBus _eventBus;
         private readonly IUserContext _userContext;
         private readonly IRoleService _roleService;
-        private readonly IApproverService _approverService;
         private readonly IApprovalPathService _approvalPathService;
 
         public UserService(
@@ -25,13 +24,11 @@ namespace Coengineer.Portal.Administration
             IMapper mapper,
             IEventBus eventBus,
             IRoleService roleService,
-            IApproverService approverService,
             IApprovalPathService approvalPathService)
                 : base(context, mapper)
         {
             _eventBus = eventBus;
             _roleService = roleService;
-            _approverService = approverService;
             _approvalPathService = approvalPathService;
             _userContext = UserContext.GetInstance();
         }
