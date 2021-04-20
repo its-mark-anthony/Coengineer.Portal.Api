@@ -18,13 +18,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _reportsService = reportsService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ReportsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<ReportsCriteria>(query, page, pageSize);
+            var dbRequest = new DbRequest<ReportsCriteria>(criteria, page, pageSize);
             var approvers = await _reportsService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }
@@ -60,14 +61,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entity);
         }
 
-        [HttpGet]
-        [Route("module-templates")]
-        public async Task<IActionResult> GetModuleTemplatesAsync(
-            string query,
+        [HttpPost]
+        [Route("module-templates/search")]
+        public async Task<IActionResult> SearchModuleTemplatesAsync(
+            [FromBody] ModuleTemplatesCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<ModuleTemplatesCriteria>(query, page, pageSize);
+            var dbRequest = new DbRequest<ModuleTemplatesCriteria>(criteria, page, pageSize);
             var approvers = await _reportsService.GetModuleTemplatesAsync(dbRequest);
             return Ok(approvers);
         }

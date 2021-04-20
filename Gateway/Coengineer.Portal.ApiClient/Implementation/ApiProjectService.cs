@@ -37,41 +37,40 @@ namespace Coengineer.Portal.ApiClient
             _apiTaskHoursService = apiTaskHoursService;
         }
 
-        public override async Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesAsync(
-            DbRequest<ProjectsCriteria> request,
+        public override async Task<ServiceCollectionResponse<ProjectDto>> SearchEntitiesAsync(
+            ProjectsCriteria request,
+            Paging page,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
-                var baseResponse = await base.GetEntitiesAsync(request, requester);
+                var baseResponse = await base.SearchEntitiesAsync(request, page, requester);
                 if (!baseResponse.IsSuccessful || baseResponse.Data.IsNullOrEmpty())
                     return baseResponse;
 
-                var projectManagerIds = baseResponse.Data.Select(project => project.ProjectManagerId).Distinct();
-                var projectManagerBuilder = new ExpressionQueryBuilder().AddOperator(ExpressionConstants.OrOperator);
-                foreach (var projectManagerId in projectManagerIds)
+                var companyCriteria = new CompaniesCriteria()
                 {
-                    if (projectManagerId.HasValue)
-                        projectManagerBuilder.SetProperty(nameof(ProjectManagerDto.Id), projectManagerId.Value);
-                }
-
-                var companyIds = baseResponse.Data.Select(project => project.CompanyId).Distinct();
-                var companyBuilder = new ExpressionQueryBuilder().AddOperator(ExpressionConstants.OrOperator);
-                foreach (var companyId in companyIds)
-                {
-                    if (companyId.HasValue)
-                        companyBuilder.SetProperty(nameof(CompanyDto.Id), companyId.Value);
-                }
-
-                var companies = await _apiCompanyService.GetEntitiesAsync(
-                    new DbRequest<CompaniesCriteria>(
-                        companyBuilder.BuildExpressionQuery(), 
-                        pageSize: ApiConstants.MaximumPageSize),
+                    Ids = baseResponse.Data
+                        .Where(project => project.CompanyId.HasValue)
+                        .Select(project => project.CompanyId.Value)
+                        .Distinct()
+                };
+                var companies = await _apiCompanyService.SearchEntitiesAsync(
+                    companyCriteria,
+                    new Paging(),
                     ApiRequester.Admin);
 
-                var projectManagers = await _apiProjectManagerService.GetEntitiesAsync(
-                    new DbRequest<ProjectManagersCriteria>(projectManagerBuilder.BuildExpressionQuery()),
-                    ApiRequester.Admin);
+                var projectManagerCriteria = new ProjectManagersCriteria()
+                {
+                    Ids = baseResponse.Data
+                        .Where(project => project.ProjectManagerId.HasValue)
+                        .Select(project => project.ProjectManagerId.Value)
+                        .Distinct()
+                };
+                var projectManagers = await _apiProjectManagerService.SearchEntitiesAsync(
+                    projectManagerCriteria,
+                    new Paging(),
+                    ApiRequester.Admin); 
 
                 foreach (var project in baseResponse.Data)
                 {
@@ -85,7 +84,7 @@ namespace Coengineer.Portal.ApiClient
                     if (projectManagerData != null)
                         project.ProjectManagerName = projectManagerData.UserFullName;
 
-                    if (request.Criteria.IncludeActualHours)
+                    if (request.IncludeActualHours)
                         await UpdateActualHoursAsync(project.Tasks);
                 }
 
@@ -163,42 +162,20 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetAllTasksAsync(
-            DbRequest<TasksCriteria> request)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .GetAsync(request.ToParameterQueryString($"/{ ApiRoute }/{ Guid.Empty }/tasks"));
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
-
-                var tasks = await MapApiCollectionResponseAsync<ProjectTaskDto>(apiResponse.Content);
-                if (request.Criteria.IncludeActualHours)
-                    await UpdateActualHoursAsync(tasks.Data);
-
-                return tasks;
-            }
-            catch (Exception exception)
-            {
-                logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<ProjectTaskDto>(exception.Message);
-            }
-        }
-
-        public async Task<ServiceCollectionResponse<ProjectTaskDto>> GetProjectTasksAsync(
+        public async Task<ServiceCollectionResponse<ProjectTaskDto>> SearchProjectTasksAsync(
             Guid id, 
-            DbRequest<TasksCriteria> request)
+            TasksCriteria criteria,
+            Paging paging)
         {
             try
             {
-                var response = await ApiHttpClient(ApiRequester.Admin)
-                    .GetAsync(request.ToParameterQueryString($"/{ ApiRoute }/{ id }/tasks"));
+                var response = await ApiHttpClient(ApiRequester.Admin).PostAsync(
+                    paging.ToParameterString($"/{ ApiRoute }/{ id }/tasks/search"), SerializeRequestPayload(criteria));
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
 
                 var tasks = await MapApiCollectionResponseAsync<ProjectTaskDto>(response.Content);
-                if (request.Criteria.IncludeActualHours)
+                if (criteria.IncludeActualHours)
                     await UpdateActualHoursAsync(tasks.Data);
 
                 return tasks;
@@ -336,11 +313,7 @@ namespace Coengineer.Portal.ApiClient
         {
             var tasks = new[] { task };
             var allTasks = TaskUtility.GetAllTasks(tasks);
-            var entriesCriteria = new DbRequest<TimesheetEntriesCriteria>(new TimesheetEntriesCriteria()
-            {
-                TaskIds = allTasks.Select(task => task.Id)
-            });
-
+            var entriesCriteria = new TimesheetEntriesCriteria() { TaskIds = allTasks.Select(task => task.Id) };
             var taskActualHoursResponse = await _apiTaskHoursService.GetTaskActualHoursAsync(entriesCriteria);
             if (taskActualHoursResponse.IsSuccessful && !taskActualHoursResponse.Data.IsNullOrEmpty())
             {
@@ -352,11 +325,7 @@ namespace Coengineer.Portal.ApiClient
         private async Task UpdateActualHoursAsync(IEnumerable<ProjectTaskDto> tasks)
         {
             var allTasks = TaskUtility.GetAllTasks(tasks);
-            var entriesCriteria = new DbRequest<TimesheetEntriesCriteria>(new TimesheetEntriesCriteria()
-            {
-                TaskIds = allTasks.Select(task => task.Id)
-            });
-
+            var entriesCriteria =  new TimesheetEntriesCriteria() { TaskIds = allTasks.Select(task => task.Id) };
             var taskActualHoursResponse = await _apiTaskHoursService.GetTaskActualHoursAsync(entriesCriteria);
             if (taskActualHoursResponse.IsSuccessful && !taskActualHoursResponse.Data.IsNullOrEmpty())
             {

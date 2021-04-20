@@ -54,8 +54,9 @@ namespace Coengineer.Portal.ApiClient
             var userReponse = new ServiceCollectionResponse<UserDto>();
             if (userCriteria != null)
             {
-                userReponse = await _apiUsersService.GetEntitiesAsync(
-                    new DbRequest<UsersCriteria>(userCriteria),
+                userReponse = await _apiUsersService.SearchEntitiesAsync(
+                    userCriteria,
+                    new Paging(),
                     ApiRequester.Admin);
                 if (userReponse.IsSuccessful && userReponse.Data.Any())
                     timesheetPayload.UserIds = userReponse.Data.Select(user => user.Id);
@@ -72,8 +73,9 @@ namespace Coengineer.Portal.ApiClient
             if (!timesheetPayload.ProjectNames.IsNullOrEmpty())
             {
                 projectRequest = new ProjectsCriteria() { Ids = timesheetPayload.ProjectNames };
-                projectResponse = await _apiProjectService.GetEntitiesAsync(
-                    new DbRequest<ProjectsCriteria>(projectRequest),
+                projectResponse = await _apiProjectService.SearchEntitiesAsync(
+                    projectRequest,
+                    new Paging(),
                     ApiRequester.Admin);
                 foreach (var project in projectResponse.Data)
                     taskIds.AddRange(GetTasks(project.Tasks).Select(task => task.Id).ToArray());
@@ -102,8 +104,9 @@ namespace Coengineer.Portal.ApiClient
                         .AsEnumerable()
                 };
 
-                userReponse = await _apiUsersService.GetEntitiesAsync(
-                    new DbRequest<UsersCriteria>(userCriteria),
+                userReponse = await _apiUsersService.SearchEntitiesAsync(
+                    userCriteria,
+                    new Paging(),
                     ApiRequester.Admin);
             }
             if (projectResponse.Data.IsNullOrEmpty())

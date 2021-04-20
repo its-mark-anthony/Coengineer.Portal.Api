@@ -18,13 +18,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _roleService = roleService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] RolesCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<RolesCriteria>(query, page, pageSize);
+            var dbRequest = new DbRequest<RolesCriteria>(criteria, page, pageSize);
             var entities = await _roleService.GetEntitiesAsync(dbRequest);
             return Ok(entities);
         }
@@ -60,15 +61,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpGet]
-        [Route("{id}/permissions")]
-        public async Task<IActionResult> GetRolePermissionsAsync(
+        [HttpPost]
+        [Route("{id}/permissions/search")]
+        public async Task<IActionResult> SearchRolePermissionsAsync(
+            [FromBody] RolePermissionsCriteria criteria,
             Guid id,
-            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<RolePermissionsCriteria>(query, page, pageSize);
+            var dbRequest = new DbRequest<RolePermissionsCriteria>(criteria, page, pageSize);
             var entities = await _roleService.GetRolePermissionsAsync(id, dbRequest);
             return Ok(entities);
         }

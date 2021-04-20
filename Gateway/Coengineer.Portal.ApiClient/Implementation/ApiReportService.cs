@@ -157,14 +157,15 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ModuleTemplateDto>> GetModuleTemplatesAsync(
-            DbRequest<ModuleTemplatesCriteria> request)
+        public async Task<ServiceCollectionResponse<ModuleTemplateDto>> SearchModuleTemplatesAsync(
+            ModuleTemplatesCriteria criteria,
+            Paging paging)
         {
             try
             {
-                var apiEndPoint = $"/{ ApiRoute }/module-templates";
+                var apiEndPoint = $"/{ ApiRoute }/module-templates/search";
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .GetAsync(request.ToParameterQueryString(apiEndPoint));
+                    .PostAsync(paging.ToParameterString(apiEndPoint), SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<ModuleTemplateDto>(apiResponse.Content) :

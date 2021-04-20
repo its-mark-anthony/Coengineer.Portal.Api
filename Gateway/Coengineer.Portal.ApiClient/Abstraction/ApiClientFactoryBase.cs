@@ -36,17 +36,20 @@ namespace Coengineer.Portal.ApiClient
         }
 
         /// <summary>
-        /// Gets all the entities based on DB Request payload
+        /// Searches all the entities based on DB Request payload
         /// </summary>
         /// <param name="request">Request payload to be obtained in the database</param>
-        public virtual async Task<ServiceCollectionResponse<TEntityDto>> GetEntitiesAsync(
-            DbRequest<TCriteria> request,
+        public virtual async Task<ServiceCollectionResponse<TEntityDto>> SearchEntitiesAsync(
+            TCriteria request,
+            Paging paging,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}";
-                var apiResponse = await ApiHttpClient(requester).GetAsync(request.ToParameterQueryString(apiEndpoint));
+                var apiEndpoint = $"/{ApiRoute}/search";
+                var apiResponse = await ApiHttpClient(requester)
+                    .PostAsync(paging.ToParameterString(apiEndpoint),
+                    SerializeRequestPayload(request));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, ApiRoute));
@@ -89,7 +92,7 @@ namespace Coengineer.Portal.ApiClient
         /// Creates the entity based on payload
         /// </summary>
         /// <param name="payload">Payload of the entity to be created</param>
-        public async Task<ServiceEntityResponse<TEntityDetailsDto>> CreateEntityAsync(
+        public virtual async Task<ServiceEntityResponse<TEntityDetailsDto>> CreateEntityAsync(
             TCreateDto payload,
             ApiRequester requester = ApiRequester.Secured)
         {
@@ -117,7 +120,7 @@ namespace Coengineer.Portal.ApiClient
         /// </summary>
         /// <param name="id">Id of the entity to be updated</param>
         /// <param name="payload">Target payload to be set</param>
-        public async Task<ServiceEntityResponse<TEntityDetailsDto>> UpdateEntityAsync(
+        public virtual async Task<ServiceEntityResponse<TEntityDetailsDto>> UpdateEntityAsync(
             Guid id,
             TUpdateDto payload,
             ApiRequester requester = ApiRequester.Secured)
@@ -144,7 +147,7 @@ namespace Coengineer.Portal.ApiClient
         /// Deletes entity based on id provided
         /// </summary>
         /// <param name="id">Id of the entity to be deleted</param>
-        public async Task<ServiceEntityResponse<TEntityDetailsDto>> DeleteEntityAsync(
+        public virtual async Task<ServiceEntityResponse<TEntityDetailsDto>> DeleteEntityAsync(
             Guid id,
             ApiRequester requester = ApiRequester.Secured)
         {

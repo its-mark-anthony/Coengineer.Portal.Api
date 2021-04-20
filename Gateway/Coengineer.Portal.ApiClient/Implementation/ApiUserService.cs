@@ -47,16 +47,17 @@ namespace Coengineer.Portal.ApiClient
             var apiResponseResult = await MapApiCollectionResponseAsync<UserProjectDto>(userProjectResponse.Content);
             if (!apiResponseResult.Data.IsNullOrEmpty())
             {
-                var projectQueryBuilder = new ExpressionQueryBuilder()
-                    .AddOperator(ExpressionConstants.OrOperator);
-
-                apiResponseResult.Data.ForEach(userProject =>
-                    projectQueryBuilder.SetProperty(nameof(ProjectDto.Id), userProject.ProjectId));
-                apiProjectQuery = projectQueryBuilder.BuildExpressionQuery();
-
                 // Obtain the projects based on the query from microservice
-                var projectDbRequest = new DbRequest<ProjectsCriteria>(apiProjectQuery);
-                var projectResults = await _apiProjectService.GetEntitiesAsync(projectDbRequest, ApiRequester.Admin);
+                var projectCriteria = new ProjectsCriteria()
+                {
+                    Ids = apiResponseResult.Data
+                        .Select(userProject => userProject.ProjectId)
+                        .Distinct()
+                };
+                var projectResults = await _apiProjectService.SearchEntitiesAsync(
+                    projectCriteria,
+                    new Paging(),
+                    ApiRequester.Admin);
                 if (!projectResults.IsSuccessful) return userResponse;
 
                 userResponse.Data.Projects = projectResults.Data;
@@ -65,14 +66,16 @@ namespace Coengineer.Portal.ApiClient
             return userResponse;
         }
 
-        public async Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(
+        public async Task<ServiceCollectionResponse<UserRoleDto>> SearchUserRolesAsync(
             Guid userId,
-            DbRequest<UserRolesCriteria> request)
+            UserRolesCriteria criteria,
+            Paging paging)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{userId}/roles";
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString(apiEndpoint));
+                var apiEndpoint = $"/{ApiRoute}/{userId}/roles/search";
+                var apiResponse = await ApiHttpClient().PostAsync(
+                    paging.ToParameterString(apiEndpoint), SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<UserRoleDto>(apiResponse.Content) :
@@ -121,35 +124,39 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(
+        public async Task<ServiceCollectionResponse<UserProjectDto>> SearchUserProjectsAsync(
             Guid userId,
-            DbRequest<UserProjectsCriteria> request)
+            UserProjectsCriteria criteria,
+            Paging paging)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{userId}/projects";
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString(apiEndpoint));
+                var apiEndpoint = $"/{ApiRoute}/{userId}/projects/search";
+                var apiResponse = await ApiHttpClient().PostAsync(
+                    paging.ToParameterString(apiEndpoint), SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     return MapApiErrorCollectionResponse<UserProjectDto>(apiResponse.ReasonPhrase);
                 }
 
                 // Create the query to get all projects from microservice
-                var apiProjectQuery = string.Empty;
+                var projectCriteria = new ProjectsCriteria();
                 var apiResponseResult = await MapApiCollectionResponseAsync<UserProjectDto>(apiResponse.Content);
                 if (!apiResponseResult.Data.IsNullOrEmpty())
                 {
-                    var projectQueryBuilder = new ExpressionQueryBuilder()
-                        .AddOperator(ExpressionConstants.OrOperator);
-
-                    apiResponseResult.Data.ForEach(userProject =>
-                        projectQueryBuilder.SetProperty(nameof(ProjectDto.Id), userProject.ProjectId));
-                    apiProjectQuery = projectQueryBuilder.BuildExpressionQuery();
+                    projectCriteria = new ProjectsCriteria()
+                    {
+                        Ids = apiResponseResult.Data
+                            .Select(userProject => userProject.ProjectId)
+                            .Distinct()
+                    };
                 }
 
                 // Obtain the projects based on the query from microservice
-                var projectDbRequest = new DbRequest<ProjectsCriteria>(apiProjectQuery);
-                var projectResults = await _apiProjectService.GetEntitiesAsync(projectDbRequest, ApiRequester.Admin);
+                var projectResults = await _apiProjectService.SearchEntitiesAsync(
+                    projectCriteria,
+                    new Paging(),
+                    ApiRequester.Admin);
                 if (!projectResults.IsSuccessful)
                 {
                     return MapApiErrorCollectionResponse<UserProjectDto>(projectResults.Errors.ToArray());
@@ -219,14 +226,16 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
+        public async Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> SearchUserModuleApprovalPathsAsync(
             Guid userId,
-            DbRequest<UserModuleApprovalPathsCriteria> request)
+            UserModuleApprovalPathsCriteria criteria,
+            Paging paging)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{userId}/approval-paths";
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString(apiEndpoint));
+                var apiEndpoint = $"/{ApiRoute}/{userId}/approval-paths/search";
+                var apiResponse = await ApiHttpClient().PostAsync(
+                    paging.ToParameterString(apiEndpoint), SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<UserModuleApprovalPathDto>(apiResponse.Content) :
@@ -303,14 +312,16 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<SettingCategoryDto>> GetSettingsAsync(
+        public async Task<ServiceCollectionResponse<SettingCategoryDto>> SearchSettingsAsync(
             Guid id,
-            DbRequest<UserSettingsCriteria> request)
+            UserSettingsCriteria criteria,
+            Paging paging)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{id}/settings";
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString(apiEndpoint));
+                var apiEndpoint = $"/{ApiRoute}/{id}/settings/search";
+                var apiResponse = await ApiHttpClient().PostAsync(
+                    paging.ToParameterString(apiEndpoint), SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :

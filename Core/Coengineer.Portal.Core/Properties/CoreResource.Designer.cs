@@ -124,6 +124,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Current status is not for {0} status change..
+        /// </summary>
+        public static string InvalidStatusForUpdate {
+            get {
+                return ResourceManager.GetString("InvalidStatusForUpdate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} field should be numeric..
         /// </summary>
         public static string PropertyNumericError {

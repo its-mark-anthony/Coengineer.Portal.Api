@@ -38,21 +38,23 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of companies
+        /// Search the list of companies
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [AuthorizePermission(PermissionCode.CompanyView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<CompanyDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] CompaniesCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<CompaniesCriteria>(query, page, pageSize);
-            var response = await _apiCompanyService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiCompanyService.SearchEntitiesAsync(
+                criteria, paging, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -73,6 +75,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Gets public holidays base on logged user's timezone
         /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}/holidays")]
         [AuthorizePermission(PermissionCode.CompanyView)]
@@ -84,24 +87,24 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets user's settings
+        /// Search user's settings
         /// </summary>
         /// <param name="id">User id</param>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("{id}/settings")]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("{id}/settings/search")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<SettingCategoryDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.CompanyManage)]
-        public async Task<IActionResult> GetSettingsAsync(
+        public async Task<IActionResult> SearchSettingsAsync(
+            [FromBody] CompanySettingsCriteria criteria,
             Guid id,
-            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<CompanySettingsCriteria>(query, page, pageSize);
-            var response = await _apiCompanyService.GetSettingsAsync(id, dbRequest);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiCompanyService.SearchSettingsAsync(id, criteria, paging);
             return ApiResponse(response);
         }
 
@@ -110,7 +113,6 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">ID of the user to update it's setting</param>
         /// <param name="payload">Setting update payload</param>
-        /// <returns></returns>
         [HttpPut]
         [Route("{id}/settings")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<SettingCategoryDto>), (int)HttpStatusCode.OK)]

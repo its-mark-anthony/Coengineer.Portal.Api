@@ -18,13 +18,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _userService = userService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] UsersCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<UsersCriteria>(query, page, pageSize);
+            var dbRequest = new DbRequest<UsersCriteria>(criteria, page, pageSize);
             var projects = await _userService.GetEntitiesAsync(dbRequest);
             return Ok(projects);
         }
@@ -60,15 +61,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpGet]
-        [Route("{id}/roles")]
-        public async Task<IActionResult> GetUserRolesAsync(
+        [HttpPost]
+        [Route("{id}/roles/search")]
+        public async Task<IActionResult> SearchUserRolesAsync(
+            [FromBody] UserRolesCriteria criteria,
             Guid id,
-            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<UserRolesCriteria>(query, page, pageSize);
+            var dbRequest = new DbRequest<UserRolesCriteria>(criteria, page, pageSize);
             var projects = await _userService.GetUserRolesAsync(id, dbRequest);
             return Ok(projects);
         }
@@ -89,15 +90,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpGet]
-        [Route("{id}/projects")]
-        public async Task<IActionResult> GetUserProjectsAsync(
+        [HttpPost]
+        [Route("{id}/projects/search")]
+        public async Task<IActionResult> SearchUserProjectsAsync(
+            [FromBody] UserProjectsCriteria criteria,
             Guid id,
-            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<UserProjectsCriteria>(query, page, pageSize);
+            var dbRequest = new DbRequest<UserProjectsCriteria>(criteria, page, pageSize);
             var projects = await _userService.GetUserProjectsAsync(id, dbRequest);
             return Ok(projects);
         }
@@ -118,15 +119,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpGet]
-        [Route("{id}/approval-paths")]
-        public async Task<IActionResult> GetUserApprovalPathsAsync(
+        [HttpPost]
+        [Route("{id}/approval-paths/search")]
+        public async Task<IActionResult> SearchUserApprovalPathsAsync(
+            [FromBody] UserModuleApprovalPathsCriteria criteria,
             Guid id,
-            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<UserModuleApprovalPathsCriteria>(query, page, pageSize);
+            var dbRequest = new DbRequest<UserModuleApprovalPathsCriteria>(criteria, page, pageSize);
             var userApprovalPaths = await _userService.GetUserModuleApprovalPathsAsync(id, dbRequest);
             return Ok(userApprovalPaths);
         }
@@ -155,14 +156,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entities);
         }
 
-        [HttpGet]
-        [Route("{id}/settings")]
-        public async Task<IActionResult> GetUserSettingsAsync(Guid id,
-            string query,
+        [HttpPost]
+        [Route("{id}/settings/search")]
+        public async Task<IActionResult> SearchUserSettingsAsync(
+            [FromBody] UserSettingsCriteria criteria,
+            Guid id,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<UserSettingsCriteria>(query, page, pageSize);
+            var request = new DbRequest<UserSettingsCriteria>(criteria, page, pageSize);
             var entities = await _userService.GetUserSettingsAsync(id, request);
             return Ok(entities);
         }

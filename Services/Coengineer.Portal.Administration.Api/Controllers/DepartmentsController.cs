@@ -18,13 +18,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _departmentService = departmentService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] DepartmentsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<DepartmentsCriteria>(query, page, pageSize);
+            var request = new DbRequest<DepartmentsCriteria>(criteria, page, pageSize);
             var entities = await _departmentService.GetEntitiesAsync(request);
             return Ok(entities);
         }

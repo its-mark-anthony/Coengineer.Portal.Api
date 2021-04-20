@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -12,8 +13,9 @@ namespace Coengineer.Portal.ApiClient
         RoleUpdateDto,
         RolesCriteria>
     {
-        Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(
+        Task<ServiceCollectionResponse<RolePermissionDto>> SearchRolePermissionsAsync(
             Guid roleId,
-            DbRequest<RolePermissionsCriteria> request);
+            RolePermissionsCriteria criteria,
+            Paging paging);
     }
 }

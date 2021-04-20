@@ -51,8 +51,10 @@ namespace Coengineer.Portal.ApiClient
             var userReponse = new ServiceCollectionResponse<UserDto>();
             if (userCriteria != null)
             {
-                userReponse = await _apiUsersService.GetEntitiesAsync(
-                    new DbRequest<UsersCriteria>(userCriteria), ApiRequester.Admin);
+                userReponse = await _apiUsersService.SearchEntitiesAsync(
+                    userCriteria,
+                    new Paging(),
+                    ApiRequester.Admin);
                 if (userReponse.IsSuccessful && userReponse.Data.Any())
                     timeoffPayload.UserIds = userReponse.Data.Select(user => user.Id);
                 else
@@ -61,8 +63,7 @@ namespace Coengineer.Portal.ApiClient
 
             // Get Timeoffs via Request Query
             var timeoffRequest = ReportConverter.CreateReportDbRequest(timeoffPayload);
-            var timeoffResponse = await _apiTimeoffService.GetTimeoffReportsAsync(
-                new DbRequest<TimeoffsCriteria>(timeoffRequest));
+            var timeoffResponse = await _apiTimeoffService.SearchTimeoffReportsAsync(timeoffRequest);
             if (!timeoffResponse.IsSuccessful)
                 throw new Exception(Resource.GetString(CoreResource.RetrieveAllErrorModule, "timeoffs"));
 
@@ -77,8 +78,9 @@ namespace Coengineer.Portal.ApiClient
                         .Distinct()
                         .AsEnumerable()
                 };
-                userReponse = await _apiUsersService.GetEntitiesAsync(
-                    new DbRequest<UsersCriteria>(userCriteria),
+                userReponse = await _apiUsersService.SearchEntitiesAsync(
+                    userCriteria,
+                    new Paging(),
                     ApiRequester.Admin);
             }
 

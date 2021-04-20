@@ -135,7 +135,7 @@ namespace Coengineer.Portal.Core.UnitTest
             var convertedEnum = stringValue.ToEnum(typeof(ApprovalStatus));
 
             // Assert
-            Assert.Equal(ApprovalStatus.NotSubmitted, convertedEnum);
+            Assert.Equal(ApprovalStatus.Drafted, convertedEnum);
         }
     }
 }

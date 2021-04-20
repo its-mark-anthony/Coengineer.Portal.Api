@@ -5,11 +5,11 @@ namespace Coengineer.Portal.Models
 {
     public class TimeoffApproveDto
     {
-        public int FinalApprovalSequence { get; set; }
-
-        public int ApproverSequenceNumber { get; set; }
+        public Guid UserId { get; set; }
 
         public Guid ApproverId { get; set; }
+
+        public ApprovalStatus ApprovalStatus { get; set; }
 
         public TimeoffStatusUpdate StatusUpdate { get; set; }
     }

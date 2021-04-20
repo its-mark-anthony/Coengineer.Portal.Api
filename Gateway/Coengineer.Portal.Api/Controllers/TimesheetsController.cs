@@ -38,21 +38,22 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of timesheets
+        /// Search the list of timesheets
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [AuthorizePermission(PermissionCode.TimesheetView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] TimesheetsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
-            var response = await _apiTimesheetService.GetTimesheetsAsync(dbRequest);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiTimesheetService.SearchTimesheetsAsync(criteria, paging);
             return ApiResponse(response);
         }
 
@@ -103,7 +104,6 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Entity id to be submitted.</param>
         /// <Param name="payload">Submit Information</Param>
-        /// <returns></returns>
         [HttpPost]
         [Route("{id}/submit")]
         [AuthorizePermission(PermissionCode.TimesheetEdit)]
@@ -144,62 +144,42 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Get Timesheets for Approval of the Currently Logged Approver User
+        /// Search timesheets for Approval of the currently logged approval path
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("approval-queue-summary")]
-        [AuthorizePermission(PermissionCode.TimesheetManage)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetApprovalQueueDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetApprovalQueueSummaryAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
-        {
-            var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
-            var response = await _apiTimesheetService.GetTimesheetApprovalQueueSummaryAsync(request);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Get timesheets for Approval of the currently logged approval path
-        /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
         [Route("approval-queue")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetApprovalQueueDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetApprovalQueueAsync(
-            string query,
+        public async Task<IActionResult> SearchApprovalQueueAsync(
+            [FromBody] TimesheetApprovalsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
-            var response = await _apiTimesheetService.GetTimesheetApprovalQueueAsync(request);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiTimesheetService.SearchTimesheetApprovalQueueAsync(criteria, paging);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Get overdued timesheets under the same approval path
+        /// Search overdued timesheets under the same approval path
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
         [Route("overdue")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<TimesheetOverdueDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetTimesheetOverdueAsync(
-            string query,
+        public async Task<IActionResult> SearchTimesheetOverdueAsync(
+            [FromBody] TimesheetsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<TimesheetsCriteria>(query, page, pageSize);
-            var response = await _apiTimesheetService.GetTimesheetOverdueAsync(request);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiTimesheetService.SearchTimesheetOverdueAsync(criteria, paging);
             return ApiResponse(response);
         }
 

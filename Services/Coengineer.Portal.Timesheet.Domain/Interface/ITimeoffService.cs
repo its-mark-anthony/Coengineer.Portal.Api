@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             DbRequest<TimeoffsCriteria> request);
 
         Task<ServiceCollectionResponse<TimeoffDetailsDto>> CreateTimeOffRangeAsync(
-            TimeoffCreateDto createEntity);
+            TimeoffCreateDetailsDto createEntity);
 
         Task<ServiceEntityResponse<TimeoffDetailsDto>> UpdateEntityAsync(
             Guid id,
@@ -27,16 +27,8 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails);
 
-        Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueSummaryAsync(
-            DbRequest<TimeoffsCriteria> request, 
-            ApprovalPathSummaryListDto payload);
-
-        Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueAsync(
-            DbRequest<TimeoffsCriteria> request, 
-            ApprovalPathSummaryListDto payload);
-
-        Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(
-            ApprovalPathSummaryListDto pathSummaryList);
+        Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> SearchApprovalQueueAsync(
+            DbRequest<TimeoffsCriteria> request);
 
         Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(
             DbRequest<TimeoffsCriteria> request);

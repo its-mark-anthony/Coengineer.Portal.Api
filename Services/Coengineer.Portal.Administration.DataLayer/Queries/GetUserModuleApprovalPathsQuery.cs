@@ -27,6 +27,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                     userApprovalPath => userApprovalPath.ModuleId.Equals(Criteria.ModuleId))
                 .ConditionalWhere(() => Criteria.UserId.HasValue,
                     userApprovalPath => userApprovalPath.UserId.Equals(Criteria.UserId))
+                .ConditionalWhere(() => !Criteria.UserIds.IsNullOrEmpty(),
+                    userApprovalPath => Criteria.UserIds.Contains(userApprovalPath.UserId))
+
                 .ConditionalWhere(() => !Criteria.ApprovalPathIds.IsNullOrEmpty(),
                     userApprovalPath => Criteria.ApprovalPathIds.Contains(userApprovalPath.ApprovalPathId))
 
@@ -34,8 +37,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                     userApprovalPath => userApprovalPath.User)
                 .ConditionalInclude(() => Criteria.IncludeModule,
                     userApprovalPath => userApprovalPath.Module)
-                .ConditionalInclude(() => Criteria.IncludeApprovalPath,
-                    userApprovalPath => userApprovalPath.ApprovalPath);
+                .ConditionalInclude(() => Criteria.IncludeApprovalPath && !Criteria.IncludeApprovalPathItems,
+                    userApprovalPath => userApprovalPath.ApprovalPath)
+                .ConditionalInclude(() => Criteria.IncludeApprovalPath && Criteria.IncludeApprovalPathItems,
+                    userPath => userPath.ApprovalPath,
+                    path => path.ApprovalPathItems,
+                    item => item.Approver,
+                    approver => approver.User);
 
             return await Task.Run(() => query);
         }

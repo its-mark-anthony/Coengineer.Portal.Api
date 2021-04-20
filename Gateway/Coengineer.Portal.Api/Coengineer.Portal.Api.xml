@@ -50,13 +50,13 @@
             <param name="logger">Data logger</param>
             <param name="apiApprovalHistoryService">API Approval History Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalHistoryController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalHistoryController.SearchAsync(Coengineer.Portal.Models.ApprovalHistoriesCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of approvers
+            Searches the list of approvers
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ApprovalPathsController">
             <summary>
@@ -70,13 +70,13 @@
             <param name="logger">Data logger</param>
             <param name="apiApprovalPathService">API Approval Path Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.SearchAsync(Coengineer.Portal.Models.ApprovalPathsCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of approval paths
+            Searches the list of approval paths
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.GetByIdAsync(System.Guid)">
             <summary>
@@ -103,14 +103,14 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.GetApprovalPathItemsAsync(System.Guid,System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.SearchApprovalPathItemsAsync(Coengineer.Portal.Models.ApprovalPathItemsCriteria,System.Guid,System.Int32,System.Int32)">
             <summary>
-            Gets the items on the specified approval path id
+            Search the items on the specified approval path id
             </summary>
             <param name="id">Id of the user where to obtain the approval-paths</param>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.CreateApprovalPathItemAsync(System.Guid,Coengineer.Portal.Models.ApprovalPathItemCreateDto)">
             <summary>
@@ -153,13 +153,13 @@
             <param name="logger">Data logger</param>
             <param name="apiApproverService">API Approver Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApproversController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApproversController.SearchAsync(Coengineer.Portal.Models.ApproversCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of approvers
+            Search the list of approvers
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ApproversController.GetByIdAsync(System.Guid)">
             <summary>
@@ -203,13 +203,13 @@
             <param name="logger">Data logger</param>
             <param name="apiCompanyService">API Project Manager Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.SearchAsync(Coengineer.Portal.Models.CompaniesCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of companies
+            Search the list of companies
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetByIdAsync(System.Guid)">
             <summary>
@@ -221,15 +221,16 @@
             <summary>
             Gets public holidays base on logged user's timezone
             </summary>
+            <param name="id">Id of the entity to obtain.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetSettingsAsync(System.Guid,System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.SearchSettingsAsync(Coengineer.Portal.Models.CompanySettingsCriteria,System.Guid,System.Int32,System.Int32)">
             <summary>
-            Gets user's settings
+            Search user's settings
             </summary>
             <param name="id">User id</param>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.UpdateSettingsAsync(System.Guid,Coengineer.Portal.Models.SettingCategoriesUpdateDto)">
             <summary>
@@ -237,7 +238,6 @@
             </summary>
             <param name="id">ID of the user to update it's setting</param>
             <param name="payload">Setting update payload</param>
-            <returns></returns>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.DepartmentsController">
             <summary>
@@ -251,13 +251,13 @@
             <param name="logger">Data logger</param>
             <param name="apiDepartmentService">API Department Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.DepartmentsController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.DepartmentsController.SearchAsync(Coengineer.Portal.Models.DepartmentsCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of departments
+            Search the list of departments
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.HomeController">
             <summary>
@@ -303,21 +303,21 @@
             Gets the job connection
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.JobsController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.JobsController.SearchAsync(Coengineer.Portal.Models.JobsCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of jobs
+            Search the list of jobs
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ModulesController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ModulesController.SearchAsync(Coengineer.Portal.Models.ModulesCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of modules
+            Search the list of modules
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.PositionsController">
             <summary>
@@ -331,13 +331,13 @@
             <param name="logger">Data logger</param>
             <param name="apiPositionService">API Position Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.PositionsController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.PositionsController.SearchAsync(Coengineer.Portal.Models.PositionsCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of positions
+            Search the list of positions
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectsController">
             <summary>
@@ -351,13 +351,13 @@
             <param name="logger">Data logger</param>
             <param name="apiProjectService">API Project Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.SearchAsync(Coengineer.Portal.Models.ProjectsCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of projects
+            Search the list of projects
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetByIdAsync(System.Guid)">
             <summary>
@@ -384,14 +384,21 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectTasksAsync(System.Guid,System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.CloneAsync(System.Guid,Coengineer.Portal.Models.ProjectCloneDto)">
             <summary>
-            Gets the list of project tasks
+            Clones the project by id and provided payload
+            </summary>
+            <param name="id">Id of the target entity to be cloned</param>
+            <param name="payload">Information of the cloned project</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.SearchProjectTasksAsync(Coengineer.Portal.Models.TasksCriteria,System.Guid,System.Int32,System.Int32)">
+            <summary>
+            Search the list of project tasks
             </summary>
             <param name="id">Project Id</param>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectTaskAsync(System.Guid,System.Guid)">
             <summary>
@@ -434,13 +441,13 @@
             <param name="logger">Data logger</param>
             <param name="apiReportService">API Report Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.SearchAsync(Coengineer.Portal.Models.ReportsCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of reports
+            Search the list of reports
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GetByIdAsync(System.Guid)">
             <summary>
@@ -483,13 +490,13 @@
             <param name="id">Report Id to generate</param>
             <param name="payload">Report payload for filtering and exporting information</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GetTemplatesAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.SearchTemplatesAsync(Coengineer.Portal.Models.ModuleTemplatesCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of all module report templates
+            Search the list of all module report templates
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.RolesController">
             <summary>
@@ -503,13 +510,13 @@
             <param name="logger">Data logger</param>
             <param name="apiRoleService">API Role Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.SearchAsync(Coengineer.Portal.Models.RolesCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of roles
+            Search the list of roles
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetByIdAsync(System.Guid)">
             <summary>
@@ -536,14 +543,14 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetRolePermissionsAsync(System.Guid,System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.SearchRolePermissionsAsync(Coengineer.Portal.Models.RolePermissionsCriteria,System.Guid,System.Int32,System.Int32)">
             <summary>
-            Gets the role permissions
+            Search the role permissions
             </summary>
             <param name="id">Id of the entity to obtain.</param>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimeoffsController">
             <summary>
@@ -557,13 +564,13 @@
             <param name="logger">Data logger</param>
             <param name="apiTimeoffService">API Timeoff Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchAsync(Coengineer.Portal.Models.TimeoffsCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of timeoffs
+            Search the list of timeoffs
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetByIdAsync(System.Guid)">
             <summary>
@@ -586,7 +593,7 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.CancelAsync(System.Guid)">
             <summary>
-            Cancel the timeoff by id
+            Cancel the timeoff by id    
             </summary>
             <param name="id">Id of the target entity to be cancelled.</param>
         </member>
@@ -601,21 +608,13 @@
             Retrieves the Approval Path for the currently logged user
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalQueueSummaryAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchApprovalQueueAsync(Coengineer.Portal.Models.TimeoffApprovalsCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets approval queue summary on my pending
+            Search all the Timeoffs for Approval by the currently logged approver
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalQueueAsync(System.String,System.Int32,System.Int32)">
-            <summary>
-            Retrieves all the Timeoffs for Approval by the currently logged approver
-            </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
-            <param name="page">Page to display. Defaults to first page if not provided.</param>
-            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.ApproveAsync(System.Guid,Coengineer.Portal.Models.TimeoffStatusUpdate)">
             <summary>
@@ -636,14 +635,14 @@
             Gets the approver's timeoff statistics based on the provided query
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetUserTimeoffsAsync(System.Guid,System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetUserTimeoffsAsync(Coengineer.Portal.Models.TimeoffsCriteria,System.Guid,System.Int32,System.Int32)">
             <summary>
-            Get User's Timeoff for Approver's View
+            Search User's Timeoff for Approver's View
             </summary>
             <param name="userId">Owner ID of the Timeoffs</param>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimesheetsController">
             <summary>
@@ -657,13 +656,13 @@
             <param name="logger">Data logger</param>
             <param name="apiTimesheetService">API Timesheets Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchAsync(Coengineer.Portal.Models.TimesheetsCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of timesheets
+            Search the list of timesheets
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetByIdAsync(System.Guid)">
             <summary>
@@ -689,7 +688,6 @@
             </summary>
             <param name="id">Entity id to be submitted.</param>
             <Param name="payload">Submit Information</Param>
-            <returns></returns>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.ReopenAsync(System.Guid,Coengineer.Portal.Models.TimesheetStatusUpdateDto)">
             <summary>
@@ -703,29 +701,21 @@
             Get Approval Path of the Currently Logged User
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetApprovalQueueSummaryAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchApprovalQueueAsync(Coengineer.Portal.Models.TimesheetApprovalsCriteria,System.Int32,System.Int32)">
             <summary>
-            Get Timesheets for Approval of the Currently Logged Approver User
+            Search timesheets for Approval of the currently logged approval path
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetApprovalQueueAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetsCriteria,System.Int32,System.Int32)">
             <summary>
-            Get timesheets for Approval of the currently logged approval path
+            Search overdued timesheets under the same approval path
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetTimesheetOverdueAsync(System.String,System.Int32,System.Int32)">
-            <summary>
-            Get overdued timesheets under the same approval path
-            </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
-            <param name="page">Page to display. Defaults to first page if not provided.</param>
-            <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.ApproveAsync(System.Guid,Coengineer.Portal.Models.TimesheetStatusUpdateDto)">
             <summary>
@@ -772,13 +762,13 @@
             <param name="logger">Data logger</param>
             <param name="apiUsersService">API Users Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetAllAsync(System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.SearchAsync(Coengineer.Portal.Models.UsersCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the list of users
+            Search the list of users
             </summary>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetByIdAsync(System.Guid)">
             <summary>
@@ -799,14 +789,14 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetUserRolesAsync(System.Guid,System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.SearchUserRolesAsync(System.Guid,Coengineer.Portal.Models.UserRolesCriteria,System.Int32,System.Int32)">
             <summary>
-            Gets the user associated roles
+            Search the user associated roles
             </summary>
             <param name="id">User id of the user</param>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.AssignUserRoleAsync(System.Guid,System.Guid)">
             <summary>
@@ -822,14 +812,14 @@
             <param name="id">Id of the user where the role would be removed</param>
             <param name="roleId">Role id to be removed from user</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetUserProjectsAsync(System.Guid,System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.SearchUserProjectsAsync(Coengineer.Portal.Models.UserProjectsCriteria,System.Guid,System.Int32,System.Int32)">
             <summary>
-            Gets the user associated projects
+            Search the user associated projects
             </summary>
             <param name="id">User id of the user</param>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.AssignUserProjectAsync(System.Guid,System.Guid)">
             <summary>
@@ -845,14 +835,14 @@
             <param name="id">Id of the user where the project would be removed</param>
             <param name="projectId">Project id to be removed from user</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetUserModuleApprovalPathsAsync(System.Guid,System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.SearchUserModuleApprovalPathsAsync(Coengineer.Portal.Models.UserModuleApprovalPathsCriteria,System.Guid,System.Int32,System.Int32)">
             <summary>
-            Gets the user associated approval paths
+            Search the user associated approval paths
             </summary>
             <param name="id">Id of the user where to obtain the approval-paths</param>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.AssignUserModuleApprovalPathAsync(System.Guid,System.Guid,System.Guid)">
             <summary>
@@ -870,14 +860,14 @@
             <param name="approvalPathId">Approval path id to be deleted on the user</param>
             <param name="moduleId">Module id to be deleted on the user</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetSettingsAsync(System.Guid,System.String,System.Int32,System.Int32)">
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.SearchSettingsAsync(Coengineer.Portal.Models.UserSettingsCriteria,System.Guid,System.Int32,System.Int32)">
             <summary>
-            Gets user's settings
+            Search user's settings
             </summary>
             <param name="id">User id</param>
-            <param name="query">Query string to filter. Defaults to all if not provided.</param>
             <param name="page">Page to display. Defaults to first page if not provided.</param>
             <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.UpdateSettingsAsync(System.Guid,Coengineer.Portal.Models.SettingCategoriesUpdateDto)">
             <summary>
@@ -885,7 +875,6 @@
             </summary>
             <param name="id">ID of the user to update it's setting</param>
             <param name="payload">Setting update payload</param>
-            <returns></returns>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.ActivateUserAsync(System.Guid)">
             <summary>

@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Where(entity => entity.User.Status == ActivationStatus.Active)
 
                 .ConditionalWhere(() => Criteria.Id.HasValue,
-                    approver => approver.Id.Equals(Criteria.Id))
+                    approver => approver.Id.Equals(Criteria.Id.Value))
                 .ConditionalWhere(() => Criteria.UserId.HasValue,
                     approver => approver.UserId.Equals(Criteria.UserId))
                 .AsNoTracking();

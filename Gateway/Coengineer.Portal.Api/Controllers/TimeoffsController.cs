@@ -38,21 +38,22 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of timeoffs
+        /// Search the list of timeoffs
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [AuthorizePermission(PermissionCode.TimeOffView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] TimeoffsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
-            var response = await _apiTimeoffService.GetEntitiesAsync(dbRequest);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiTimeoffService.SearchEntitiesAsync(criteria, paging);
             return ApiResponse(response);
         }
 
@@ -103,7 +104,7 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Cancel the timeoff by id
+        /// Cancel the timeoff by id    
         /// </summary>
         /// <param name="id">Id of the target entity to be cancelled.</param>
         [HttpPost]
@@ -144,42 +145,22 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets approval queue summary on my pending
+        /// Search all the Timeoffs for Approval by the currently logged approver
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("approval-queue-summary")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffApprovalQueueDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetApprovalQueueSummaryAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
-        {
-            var request = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
-            var response = await _apiTimeoffService.GetTimeoffApprovalQueueSummaryAsync(request);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Retrieves all the Timeoffs for Approval by the currently logged approver
-        /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
         [Route("approval-queue")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffApprovalQueueDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetApprovalQueueAsync(
-            string query,
+        public async Task<IActionResult> SearchApprovalQueueAsync(
+            [FromBody] TimeoffApprovalsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
-            var response = await _apiTimeoffService.GetTimeoffApprovalQueueAsync(request);
+            var paging = new Paging(page, pageSize);
+            var response = await _apiTimeoffService.SearchTimeoffApprovalQueueAsync(criteria, paging);
             return ApiResponse(response);
         }
 
@@ -229,26 +210,26 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Get User's Timeoff for Approver's View
+        /// Search User's Timeoff for Approver's View
         /// </summary>
         /// <param name="userId">Owner ID of the Timeoffs</param>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
         /// <param name="page">Page to display. Defaults to first page if not provided.</param>
         /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("users/{userId}")]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("users/{userId}/search")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetUserTimeoffsAsync(
+            [FromBody] TimeoffsCriteria criteria,
             Guid userId,
-            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var request = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
-            request.Criteria.UserIds = new[] { userId };
+            var paging = new Paging(page, pageSize);
+            criteria.UserIds = new[] { userId };
 
-            var timeoffs = await _apiTimeoffService.GetEntitiesAsync(request, ApiRequester.Admin);
+            var timeoffs = await _apiTimeoffService.SearchEntitiesAsync(criteria, paging, ApiRequester.Admin);
             return ApiResponse(timeoffs);
         }
     }

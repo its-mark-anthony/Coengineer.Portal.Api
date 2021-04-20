@@ -14,5 +14,8 @@ namespace Coengineer.Portal.Administration
 
         Task<ServiceCollectionResponse<ApprovalHistoryDto>> GetLatestApprovalHistoriesAsync(
             DbRequest<ApprovalHistoriesCriteria> request);
+
+        Task<ServiceCollectionResponse<EntityStatusDto>> GetEntitiesStatusAsync(
+            DbRequest<EntityStatusCriteria> request);
     }
 }

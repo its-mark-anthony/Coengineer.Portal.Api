@@ -19,13 +19,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _approvalPathService = approvalService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ApprovalPathsCriteria criteria,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<ApprovalPathsCriteria>(query, page, pageSize);
+            var dbRequest = new DbRequest<ApprovalPathsCriteria>(criteria, page, pageSize);
             var approvers = await _approvalPathService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }
@@ -61,15 +62,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpGet]
-        [Route("{id}/items")]
-        public async Task<IActionResult> GetApprovalPathItemsAsync(
+        [HttpPost]
+        [Route("{id}/items/search")]
+        public async Task<IActionResult> SearchApprovalPathItemsAsync(
+            [FromBody] ApprovalPathItemsCriteria criteria,
             Guid id,
-            string query,
             int page = ApiConstants.DefaultPageIndex,
             int pageSize = ApiConstants.DefaultPageSize)
         {
-            var dbRequest = new DbRequest<ApprovalPathItemsCriteria>(query, page, pageSize);
+            var dbRequest = new DbRequest<ApprovalPathItemsCriteria>(criteria, page, pageSize);
             var projects = await _approvalPathService.GetApprovalPathItemsAsync(id, dbRequest);
             return Ok(projects);
         }

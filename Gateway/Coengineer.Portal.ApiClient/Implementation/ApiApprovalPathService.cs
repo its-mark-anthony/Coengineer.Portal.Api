@@ -25,14 +25,16 @@ namespace Coengineer.Portal.ApiClient
         {
         }
 
-        public async Task<ServiceCollectionResponse<ApprovalPathItemDto>> GetApprovalPathItemsAsync(
+        public async Task<ServiceCollectionResponse<ApprovalPathItemDto>> SearchApprovalPathItemsAsync(
             Guid approvalPathId,
-            DbRequest<ApprovalPathItemsCriteria> request)
+            ApprovalPathItemsCriteria criteria,
+            Paging paging)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{approvalPathId}/items";
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString(apiEndpoint));
+                var apiEndpoint = $"/{ApiRoute}/{approvalPathId}/items/search";
+                var apiResponse = await ApiHttpClient().PostAsync(paging.ToParameterString(apiEndpoint),
+                    SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<ApprovalPathItemDto>(apiResponse.Content) :

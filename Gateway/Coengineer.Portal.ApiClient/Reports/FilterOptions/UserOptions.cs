@@ -32,8 +32,9 @@ namespace Coengineer.Portal.ApiClient
 
         protected override async Task<IEnumerable<UserDto>> GetEntitiesAsync()
         {
-            var usersResponse = await _apiUserService.GetEntitiesAsync(
-                new DbRequest<UsersCriteria>(), 
+            var usersResponse = await _apiUserService.SearchEntitiesAsync(
+                new UsersCriteria(), 
+                new Paging(),
                 ApiRequester.Admin);
             if (!usersResponse.IsSuccessful || usersResponse.Data.IsNullOrEmpty())
                 return new List<UserDto>();

@@ -3,11 +3,11 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetApproveDto
+    public class TimesheetStatusDetailsUpdateDto
     {
-        public int ApproverSequenceNumber { get; set; }
+        public Guid UserId { get; set; }
 
-        public int FinalApprovalSequence { get; set; }
+        public ApprovalStatus ApprovalStatus { get; set; }
 
         public Guid ApproverId { get; set; }
 

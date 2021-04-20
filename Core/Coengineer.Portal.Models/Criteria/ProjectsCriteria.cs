@@ -19,8 +19,6 @@ namespace Coengineer.Portal.Models
 
         public Instant? EndDate { get; set; }
 
-        public IEnumerable<Guid> Ids { get; set; }
-
         public IEnumerable<Guid> TaskIds { get; set; }
 
         public bool IncludeActualHours { get; set; }

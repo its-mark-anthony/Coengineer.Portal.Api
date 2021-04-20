@@ -1,10 +1,12 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
@@ -38,6 +40,53 @@ namespace Coengineer.Portal.Administration.Domain
             jobProcess.NotifyJobStart();
 
             var entity = _mapper.Map<ApprovalHistory>(@event.ApprovalHistoryCreate);
+            var queryRequest = new DbRequest<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
+            {
+                EntityId = entity.EntityId
+            });
+            var query = new GetApprovalHistoriesQuery(_context, queryRequest);
+            var queryResponse = await query.ExecuteQueryAsync();
+            if (queryResponse.Failed)
+            {
+                _logger.LogError(queryResponse.ErrorMessage);
+                jobProcess.NotifyJobFailure();
+                return;
+            }
+
+            entity.BatchNumber = 1;
+            var lastQuery = queryResponse.Result.LastOrDefault();
+            if (lastQuery != null)
+            {
+                if (entity.EntityStatus == ApprovalStatus.Drafted
+                    && lastQuery.EntityStatus != ApprovalStatus.Drafted)
+                {
+                    jobProcess.NotifyJobCompletion();
+                    return;
+                }
+
+                if (lastQuery.EntityStatus == ApprovalStatus.Drafted
+                    && entity.EntityStatus == ApprovalStatus.Drafted)
+                {
+                    lastQuery.Comment = entity.Comment;
+                    lastQuery.ApprovedOn = entity.ApprovedOn;
+
+                    var updateCommand = new UpdateEntitiesCommand<ApprovalHistory>(_context, lastQuery);
+                    var updateResponse = await updateCommand.ExecuteAsync();
+                    if (updateResponse.Failed)
+                    {
+                        _logger.LogError(updateResponse.ErrorMessage);
+                        jobProcess.NotifyJobFailure();
+                        return;
+                    }
+                }
+                else
+                {
+                    entity.BatchNumber = lastQuery.BatchNumber;
+                    if (entity.ActionStatus == ActionStatus.Submit)
+                        entity.BatchNumber += 1;
+                }
+            }
+
             var command = new CreateEntitiesCommand<ApprovalHistory>(_context, entity);
             var response = await command.ExecuteAsync();
             if (response.Failed)

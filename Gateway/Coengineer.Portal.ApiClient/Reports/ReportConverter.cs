@@ -44,7 +44,8 @@ namespace Coengineer.Portal.ApiClient
                 return timesheetCriteria;
             }
 
-            timesheetCriteria.Statuses = timesheetReport.Statuses;
+            // TODO (Elliot)
+            //timesheetCriteria.Statuses = timesheetReport.Statuses;
             timesheetCriteria.UserIds = timesheetReport.UserIds;
             timesheetCriteria.DateFrom = timesheetReport.DateFrom;
             timesheetCriteria.DateTo = timesheetReport.DateTo;

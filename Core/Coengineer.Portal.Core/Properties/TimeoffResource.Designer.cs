@@ -106,6 +106,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Error occured during cancelling of timeoff.
+        /// </summary>
+        public static string TimeoffCancelError {
+            get {
+                return ResourceManager.GetString("TimeoffCancelError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving timeoff creation error.
         /// </summary>
         public static string TimeoffCreationError {
@@ -142,7 +151,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Saving timeoff update error.
+        ///   Looks up a localized string similar to Saving timeoff {0} update error.
         /// </summary>
         public static string TimeoffUpdateError {
             get {
