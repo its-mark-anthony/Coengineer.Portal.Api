@@ -108,7 +108,7 @@ namespace Coengineer.Portal.ApiClient
                         .Select(report => report.TaskId.Value)
                         .Distinct()
                 };
-                projectResponse = await _apiProjectService.SearchProject(projectRequest);
+                projectResponse = await _apiProjectService.SearchProjectsByTasks(projectRequest);
                 if (!projectResponse.IsSuccessful)
                     return new GenerateReportResponseDto();
             }
