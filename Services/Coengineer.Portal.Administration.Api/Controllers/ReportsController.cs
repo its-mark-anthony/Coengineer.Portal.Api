@@ -21,11 +21,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ReportsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ReportsCriteria criteria)
         {
-            var dbRequest = new DbRequest<ReportsCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<ReportsCriteria>(criteria);
             var approvers = await _reportsService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }
@@ -64,11 +62,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("module-templates/search")]
         public async Task<IActionResult> SearchModuleTemplatesAsync(
-            [FromBody] ModuleTemplatesCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ModuleTemplatesCriteria criteria)
         {
-            var dbRequest = new DbRequest<ModuleTemplatesCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<ModuleTemplatesCriteria>(criteria);
             var approvers = await _reportsService.GetModuleTemplatesAsync(dbRequest);
             return Ok(approvers);
         }

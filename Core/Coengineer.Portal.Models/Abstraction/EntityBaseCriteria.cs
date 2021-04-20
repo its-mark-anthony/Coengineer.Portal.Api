@@ -10,6 +10,8 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<Guid> Ids { get; set; }
 
+        public IPaging Paging { get; set; }
+
         public string Keyword { get; set; }
     }
 }

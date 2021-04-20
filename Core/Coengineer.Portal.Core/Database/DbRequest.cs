@@ -7,26 +7,19 @@ namespace Coengineer.Portal.Core
     public class DbRequest<TCriteria> : IDbRequest<TCriteria>
         where TCriteria : ISearchCriteria
     {
-        public IPaging Paging { get; set; }
         public TCriteria Criteria { get; set; }
         public string QueryCriteria { get; set; }
 
         public DbRequest(
-            string query = "",
-            int pageIndex = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            string query = "")
         {
-            Paging = new Paging(pageIndex, pageSize);
             QueryCriteria = query;
             Criteria = query.DeserializeEntity<TCriteria>() ?? Activator.CreateInstance<TCriteria>();
         }
 
         public DbRequest(
-            TCriteria criteria,
-            int pageIndex = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            TCriteria criteria)
         {
-            Paging = new Paging(pageIndex, pageSize);
             QueryCriteria = criteria?.SerializeEntity();
             Criteria = criteria;
         }
@@ -59,11 +52,6 @@ namespace Coengineer.Portal.Core
                 queryParameter.Append($"query={Criteria.SerializeEntity()}&");
             }
 
-            // Add paging
-            if (!Equals(Paging, null))
-            {
-                queryParameter.Append($"page={ Paging.Page }&pageSize={ Paging.PageSize }");
-            }
             return queryParameter.ToString();
         }
     }

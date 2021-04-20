@@ -7,8 +7,6 @@ namespace Coengineer.Portal.Models
     {
         public Guid? ProjectId { get; set; }
 
-        public IEnumerable<Guid> Ids { get; set; }
-
         public bool IncludeActualHours { get; set; }
 
         public bool IncludeTasks { get; set; }

@@ -40,21 +40,15 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Search the list of companies
         /// </summary>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("search")]
         [AuthorizePermission(PermissionCode.CompanyView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<CompanyDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] CompaniesCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] CompaniesCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiCompanyService.SearchEntitiesAsync(
-                criteria, paging, ApiRequester.Admin);
+            var response = await _apiCompanyService.SearchEntitiesAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -90,21 +84,16 @@ namespace Coengineer.Portal.Api.Controllers
         /// Search user's settings
         /// </summary>
         /// <param name="id">User id</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("{id}/settings/search")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<SettingCategoryDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.CompanyManage)]
         public async Task<IActionResult> SearchSettingsAsync(
-            [FromBody] CompanySettingsCriteria criteria,
             Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] CompanySettingsCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiCompanyService.SearchSettingsAsync(id, criteria, paging);
+            var response = await _apiCompanyService.SearchSettingsAsync(id, criteria);
             return ApiResponse(response);
         }
 

@@ -21,11 +21,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] RolesCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] RolesCriteria criteria)
         {
-            var dbRequest = new DbRequest<RolesCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<RolesCriteria>(criteria);
             var entities = await _roleService.GetEntitiesAsync(dbRequest);
             return Ok(entities);
         }
@@ -65,11 +63,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}/permissions/search")]
         public async Task<IActionResult> SearchRolePermissionsAsync(
             [FromBody] RolePermissionsCriteria criteria,
-            Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            Guid id)
         {
-            var dbRequest = new DbRequest<RolePermissionsCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<RolePermissionsCriteria>(criteria);
             var entities = await _roleService.GetRolePermissionsAsync(id, dbRequest);
             return Ok(entities);
         }

@@ -38,8 +38,6 @@ namespace Coengineer.Portal.Models
 
         public ActivationStatus? Status { get; set; }
 
-        public IEnumerable<Guid> Ids { get; set; }
-
         public IEnumerable<string> Emails { get; set; }
     }
 }

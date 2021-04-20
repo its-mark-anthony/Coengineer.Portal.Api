@@ -444,7 +444,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria()
             {
                 WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
-                UserId = userId.HasValue ? userId.Value : UserContext.GetInstance().UserId
+                UserId = userId ?? UserContext.GetInstance().UserId
             });
             request.Criteria.IncludeSortChildren(true, true);
 

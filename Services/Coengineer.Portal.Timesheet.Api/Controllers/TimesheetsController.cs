@@ -36,11 +36,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] TimesheetsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] TimesheetsCriteria criteria)
         {
-            var dbRequest = new DbRequest<TimesheetsCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<TimesheetsCriteria>(criteria);
             var timesheets = await _timesheetService.GetEntitiesAsync(dbRequest);
             return Ok(timesheets);
         }
@@ -96,11 +94,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [HttpPost]
         [Route("approval-queue")]
         public async Task<IActionResult> SearchApprovalQueueAsync(
-            [FromBody] TimesheetsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] TimesheetsCriteria criteria)
         {
-            var request = new DbRequest<TimesheetsCriteria>(criteria, page, pageSize);
+            var request = new DbRequest<TimesheetsCriteria>(criteria);
             var response = await _timesheetService.SearchApprovalQueueAsync(request);
             return Ok(response);
         }
@@ -108,11 +104,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [HttpPost]
         [Route("overdue")]
         public async Task<IActionResult> SearchTimesheetOverdueAsync(
-            [FromBody] TimesheetsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] TimesheetsCriteria criteria)
         {
-            var request = new DbRequest<TimesheetsCriteria>(criteria, page, pageSize);
+            var request = new DbRequest<TimesheetsCriteria>(criteria);
             var response = await _timesheetService.SearchTimesheetOverdueAsync(request);
             return Ok(response);
         }

@@ -55,7 +55,7 @@ namespace Coengineer.Portal.Core
                     .ApplyFiltering(Criteria.Keyword);
 
             TotalCount = filteredQuery.Count();
-            var query = filteredQuery.ApplyPaging(Request?.Paging);
+            var query = filteredQuery.ApplyPaging(Criteria?.Paging);
             return await Task.Run(() => query.AsNoTracking());
         }
     }

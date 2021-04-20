@@ -40,20 +40,15 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Searches the list of approval paths
         /// </summary>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("search")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ApprovalPathDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApprovalPathView)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ApprovalPathsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ApprovalPathsCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiApprovalPathService.SearchEntitiesAsync(criteria, paging);
+            var response = await _apiApprovalPathService.SearchEntitiesAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -122,8 +117,6 @@ namespace Coengineer.Portal.Api.Controllers
         /// Search the items on the specified approval path id
         /// </summary>
         /// <param name="id">Id of the user where to obtain the approval-paths</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("{id}/items/search")]
@@ -131,13 +124,10 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(ServiceCollectionResponse<ApprovalPathItemDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> SearchApprovalPathItemsAsync(
-            [FromBody] ApprovalPathItemsCriteria criteria,
             Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ApprovalPathItemsCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiApprovalPathService.SearchApprovalPathItemsAsync(id, criteria, paging);
+            var response = await _apiApprovalPathService.SearchApprovalPathItemsAsync(id, criteria);
             return ApiResponse(response);
         }
 

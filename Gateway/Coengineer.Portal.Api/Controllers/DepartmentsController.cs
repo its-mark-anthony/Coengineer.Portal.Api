@@ -1,5 +1,4 @@
-﻿using System;
-using System.Net;
+﻿using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core;
@@ -40,21 +39,15 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Search the list of departments
         /// </summary>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("search")]
         [AuthorizePermission(PermissionCode.DepartmentView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<DepartmentDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] DepartmentsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] DepartmentsCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiDepartmentService.SearchEntitiesAsync(
-                criteria, paging, ApiRequester.Admin);
+            var response = await _apiDepartmentService.SearchEntitiesAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
     }

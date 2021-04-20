@@ -39,12 +39,11 @@ namespace Coengineer.Portal.ApiClient
 
         public override async Task<ServiceCollectionResponse<ProjectDto>> SearchEntitiesAsync(
             ProjectsCriteria request,
-            Paging page,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
-                var baseResponse = await base.SearchEntitiesAsync(request, page, requester);
+                var baseResponse = await base.SearchEntitiesAsync(request, requester);
                 if (!baseResponse.IsSuccessful || baseResponse.Data.IsNullOrEmpty())
                     return baseResponse;
 
@@ -57,7 +56,6 @@ namespace Coengineer.Portal.ApiClient
                 };
                 var companies = await _apiCompanyService.SearchEntitiesAsync(
                     companyCriteria,
-                    new Paging(),
                     ApiRequester.Admin);
 
                 var projectManagerCriteria = new ProjectManagersCriteria()
@@ -69,7 +67,6 @@ namespace Coengineer.Portal.ApiClient
                 };
                 var projectManagers = await _apiProjectManagerService.SearchEntitiesAsync(
                     projectManagerCriteria,
-                    new Paging(),
                     ApiRequester.Admin); 
 
                 foreach (var project in baseResponse.Data)
@@ -164,13 +161,12 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<ServiceCollectionResponse<ProjectTaskDto>> SearchProjectTasksAsync(
             Guid id, 
-            TasksCriteria criteria,
-            Paging paging)
+            TasksCriteria criteria)
         {
             try
             {
                 var response = await ApiHttpClient(ApiRequester.Admin).PostAsync(
-                    paging.ToParameterString($"/{ ApiRoute }/{ id }/tasks/search"), SerializeRequestPayload(criteria));
+                    $"/{ ApiRoute }/{ id }/tasks/search", SerializeRequestPayload(criteria));
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
 

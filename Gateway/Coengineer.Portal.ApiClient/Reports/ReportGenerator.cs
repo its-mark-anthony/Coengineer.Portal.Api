@@ -29,13 +29,12 @@ namespace Coengineer.Portal.ApiClient
         public async Task<GenerateReportResponseDto> GenerateAsync(
             ModuleCode code,
             dynamic payload,
-            ReportDetailsDto report,
-            Paging paging)
+            ReportDetailsDto report)
         {
             var isObtained = _contexts.TryGetValue(code, out var reportGenerator);
             if (!isObtained) throw new KeyNotFoundException();
 
-            return await reportGenerator.GenerateAsync(payload, report, paging);
+            return await reportGenerator.GenerateAsync(payload, report);
         }
 
         public async Task<DataTable> GenerateTableAsync(

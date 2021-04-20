@@ -15,8 +15,7 @@ namespace Coengineer.Portal.ApiClient
     {
         Task<ServiceCollectionResponse<UserRoleDto>> SearchUserRolesAsync(
             Guid userId,
-            UserRolesCriteria criteria,
-            Paging paging);
+            UserRolesCriteria criteria);
 
         Task<ServiceEntityResponse<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
 
@@ -24,8 +23,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceCollectionResponse<UserProjectDto>> SearchUserProjectsAsync(
             Guid userId,
-            UserProjectsCriteria criteria,
-            Paging paging);
+            UserProjectsCriteria criteria);
 
         Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
 
@@ -33,8 +31,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> SearchUserModuleApprovalPathsAsync(
             Guid userId,
-            UserModuleApprovalPathsCriteria criteria,
-            Paging paging);
+            UserModuleApprovalPathsCriteria criteria);
 
         Task<ServiceEntityResponse<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
@@ -53,8 +50,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<ServiceCollectionResponse<SettingCategoryDto>> SearchSettingsAsync(
             Guid id,
-            UserSettingsCriteria criteria,
-            Paging paging);
+            UserSettingsCriteria criteria);
 
         Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateSettingsAsync(
             Guid id,

@@ -43,7 +43,6 @@ namespace Coengineer.Portal.ApiClient
         {
             var projectResponse = await _apiProjectService.SearchEntitiesAsync(
                 new ProjectsCriteria(), 
-                new Paging(),
                 ApiRequester.Admin);
             if (!projectResponse.IsSuccessful || projectResponse.Data.IsNullOrEmpty())
                 return new List<ProjectDto>();

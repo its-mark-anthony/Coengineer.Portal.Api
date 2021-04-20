@@ -32,7 +32,7 @@ namespace Coengineer.Portal.ApiClient
             ReportDetailsDto report)
         {
             var paging = new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumPageSize);
-            GenerateReportResponseDto generatedReport = await GenerateAsync(payload, report, paging);
+            GenerateReportResponseDto generatedReport = await GenerateAsync(payload, report);
 
             IEnumerable<TimeoffReportResponseDto> timeoffReports = generatedReport.Entities
                 .Select(timeoffReport => (TimeoffReportResponseDto)ConvertToEntity<TimeoffReportResponseDto>(timeoffReport));
@@ -42,8 +42,7 @@ namespace Coengineer.Portal.ApiClient
 
         public override async Task<GenerateReportResponseDto> GenerateAsync(
             dynamic payload,
-            ReportDetailsDto report,
-            Paging paging)
+            ReportDetailsDto report)
         {
             TimeoffReportDto timeoffPayload = ConvertToEntity<TimeoffReportDto>(payload);
             var userPayload = ReportConverter.ConvertToUserReport(timeoffPayload);
@@ -51,10 +50,7 @@ namespace Coengineer.Portal.ApiClient
             var userReponse = new ServiceCollectionResponse<UserDto>();
             if (userCriteria != null)
             {
-                userReponse = await _apiUsersService.SearchEntitiesAsync(
-                    userCriteria,
-                    new Paging(),
-                    ApiRequester.Admin);
+                userReponse = await _apiUsersService.SearchEntitiesAsync(userCriteria,ApiRequester.Admin);
                 if (userReponse.IsSuccessful && userReponse.Data.Any())
                     timeoffPayload.UserIds = userReponse.Data.Select(user => user.Id);
                 else
@@ -78,10 +74,7 @@ namespace Coengineer.Portal.ApiClient
                         .Distinct()
                         .AsEnumerable()
                 };
-                userReponse = await _apiUsersService.SearchEntitiesAsync(
-                    userCriteria,
-                    new Paging(),
-                    ApiRequester.Admin);
+                userReponse = await _apiUsersService.SearchEntitiesAsync(userCriteria, ApiRequester.Admin);
             }
 
             var users = userReponse.Data;

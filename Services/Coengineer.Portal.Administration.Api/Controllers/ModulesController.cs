@@ -20,11 +20,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ModulesCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ModulesCriteria criteria)
         {
-            var request = new DbRequest<ModulesCriteria>(criteria, page, pageSize);
+            var request = new DbRequest<ModulesCriteria>(criteria);
             var entities = await _moduleService.GetEntitiesAsync(request);
             return Ok(entities);
         }

@@ -53,20 +53,15 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Search the list of jobs
         /// </summary>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("search")]
         [ProducesResponseType(typeof(ServiceCollectionResponse<JobDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.JobView)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] JobsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] JobsCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiJobService.SearchEntitiesAsync(criteria, paging);
+            var response = await _apiJobService.SearchEntitiesAsync(criteria);
             return ApiResponse(response);
         }
     }

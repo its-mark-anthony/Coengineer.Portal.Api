@@ -24,11 +24,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] TimeoffsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] TimeoffsCriteria criteria)
         {
-            var dbRequest = new DbRequest<TimeoffsCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<TimeoffsCriteria>(criteria);
             var response = await _timeoffService.GetEntitiesAsync(dbRequest);
             return Ok(response);
         }
@@ -91,11 +89,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [HttpPost]
         [Route("approval-queue")]
         public async Task<IActionResult> SearchApprovalQueueAsync(
-            [FromBody] TimeoffsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] TimeoffsCriteria criteria)
         {
-            var request = new DbRequest<TimeoffsCriteria>(criteria, page, pageSize);
+            var request = new DbRequest<TimeoffsCriteria>(criteria);
             var response = await _timeoffService.SearchApprovalQueueAsync(request);
             return Ok(response);
         }

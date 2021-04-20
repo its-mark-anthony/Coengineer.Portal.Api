@@ -106,8 +106,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<ServiceEntityResponse<GenerateReportResponseDto>> GenerateAsync(
             Guid id,
-            GenerateReportRequestDto payload,
-            Paging paging)
+            GenerateReportRequestDto payload)
         {
             // Get Report via Report ID
             var getReportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
@@ -115,7 +114,7 @@ namespace Coengineer.Portal.ApiClient
                 throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
 
             var report = MapApiEntityResponseAsync<ReportDetailsDto>(getReportResponse.Content).Result.Data;
-            var reportData = await _reportGenerator.GenerateAsync(report.Module.Code, payload.Data, report, paging);
+            var reportData = await _reportGenerator.GenerateAsync(report.Module.Code, payload.Data, report);
             return new ServiceEntityResponse<GenerateReportResponseDto>(reportData);
         }
 
@@ -144,7 +143,7 @@ namespace Coengineer.Portal.ApiClient
                 var exportFileDto = new ExportReportResponseDto()
                 {
                     FileType = payload.FileType,
-                    FileName = @$"{ report.Name.ToPascalCase() }_{ Guid.NewGuid().ToString() }",
+                    FileName = @$"{ report.Name.ToPascalCase() }_{ Guid.NewGuid() }",
                     FileBytes = Convert.ToBase64String(fileBytes)
                 };
 
@@ -158,14 +157,13 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<ServiceCollectionResponse<ModuleTemplateDto>> SearchModuleTemplatesAsync(
-            ModuleTemplatesCriteria criteria,
-            Paging paging)
+            ModuleTemplatesCriteria criteria)
         {
             try
             {
                 var apiEndPoint = $"/{ ApiRoute }/module-templates/search";
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync(paging.ToParameterString(apiEndPoint), SerializeRequestPayload(criteria));
+                    .PostAsync(apiEndPoint, SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<ModuleTemplateDto>(apiResponse.Content) :

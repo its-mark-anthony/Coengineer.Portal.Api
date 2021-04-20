@@ -22,11 +22,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ApprovalPathsCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ApprovalPathsCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApprovalPathsCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<ApprovalPathsCriteria>(criteria);
             var approvers = await _approvalPathService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }
@@ -65,12 +63,10 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("{id}/items/search")]
         public async Task<IActionResult> SearchApprovalPathItemsAsync(
-            [FromBody] ApprovalPathItemsCriteria criteria,
             Guid id,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ApprovalPathItemsCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApprovalPathItemsCriteria>(criteria, page, pageSize);
+            var dbRequest = new DbRequest<ApprovalPathItemsCriteria>(criteria);
             var projects = await _approvalPathService.GetApprovalPathItemsAsync(id, dbRequest);
             return Ok(projects);
         }

@@ -10,7 +10,6 @@ namespace Coengineer.Portal.ApiClient
     {
         Task<ServiceCollectionResponse<TEntityDto>> SearchEntitiesAsync(
             TCriteria request,
-            Paging paging,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<ServiceEntityResponse<TEntityDetailsDto>> GetEntityAsync(

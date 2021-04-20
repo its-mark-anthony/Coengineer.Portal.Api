@@ -31,20 +31,15 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Search the list of modules
         /// </summary>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("search")]
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(ServiceCollectionResponse<ModuleDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ModulesCriteria criteria,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] ModulesCriteria criteria)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiModuleService.SearchEntitiesAsync(criteria, paging);
+            var response = await _apiModuleService.SearchEntitiesAsync(criteria);
             return ApiResponse(response);
         }
     }
