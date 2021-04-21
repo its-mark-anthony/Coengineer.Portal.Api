@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             _eventBus = eventBus;
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<Response<TimeoffDetailsDto>> GetEntityAsync(Guid id)
         {
             var request = new Request<TimeoffsCriteria>(new TimeoffsCriteria() { Id = id });
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
@@ -38,15 +38,16 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    Message = queryResult.ErrorMessage
                 };
-                return ResponseEntityError<TimeoffDetailsDto>(error);
+                return Response<TimeoffDetailsDto>.BadRequestError(error);
             }
 
-            return ResponseEntity(Mapper.Map<TimeoffDetailsDto>(queryResult.Data.FirstOrDefault()));
+            var mappedEntity = Mapper.Map<TimeoffDetailsDto>(queryResult.Data.FirstOrDefault());
+            return Response<TimeoffDetailsDto>.Success(mappedEntity);
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffDto>> GetEntitiesAsync(
+        public async Task<Response<List<TimeoffDto>>> GetEntitiesAsync(
             Request<TimeoffsCriteria> request)
         {
             request.Criteria.SortTimeoff = true;
@@ -57,15 +58,16 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 var error = new Error() {
                     Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    Message = queryResult.ErrorMessage
                 };
-                return ResponseCollectionError<TimeoffDto>(error);
+                return Response<List<TimeoffDto>>.BadRequestError(error);
             }
 
-            return ResponseCollection(Mapper.Map<List<TimeoffDto>>(queryResult.Data), queryResult.TotalCount);
+            var mappedEntities = Mapper.Map<List<TimeoffDto>>(queryResult.Data);
+            return Response<List<TimeoffDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffDetailsDto>> CreateTimeOffRangeAsync(
+        public async Task<Response<List<TimeoffDetailsDto>>> CreateTimeOffRangeAsync(
             TimeoffCreateDetailsDto createEntity)
         {
             var isDateOverlap = await CheckTimeoffDateOverlap(
@@ -74,8 +76,12 @@ namespace Coengineer.Portal.Timesheet.Domain
                 createEntity.Ids);
             if (isDateOverlap)
             {
-                return ResponseUnprocessableEntities<TimeoffDetailsDto>(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
+                };
+                return Response<List<TimeoffDetailsDto>>.UnprocessableEntityError(error);
             }
             var payloads = new List<Timeoff>();
             var betweenDates = NodatimeUtility.GetDatesInBetween(createEntity.DateFrom, createEntity.DateTo);
@@ -91,9 +97,9 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 var error = new Error() {
                     Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(TimeoffResource.TimeoffCreationError)
+                    Message = createResult.ErrorMessage
                 };
-                return ResponseCollectionError<TimeoffDetailsDto>(error);
+                return Response<List<TimeoffDetailsDto>>.BadRequestError(error);
             }
 
             var createdEntities = Mapper.Map<List<TimeoffDetailsDto>>(createResult.Data);
@@ -124,10 +130,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                 createdEntity.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
             }
 
-            return ResponseCollection(createdEntities, createResult.TotalCount);
+            return Response<List<TimeoffDetailsDto>>.Success(createdEntities, createResult.TotalCount);
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> UpdateEntityAsync(
+        public async Task<Response<TimeoffDetailsDto>> UpdateEntityAsync(
             Guid id,
             TimeoffUpdateDto updateEntity)
         {
@@ -136,15 +142,22 @@ namespace Coengineer.Portal.Timesheet.Domain
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new Error() {
+                var error = new Error()
+                {
                     Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    Message = queryResult.ErrorMessage
                 };
-                return ResponseEntityError<TimeoffDetailsDto>(error);
+                return Response<TimeoffDetailsDto>.BadRequestError(error);
             }
-
             if (queryResult.Data.IsNullOrEmpty())
-                return ResponseUnprocessableEntity<TimeoffDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
+                };
+                return Response<TimeoffDetailsDto>.UnprocessableEntityError(error);
+            }
 
             var timeoff = queryResult.Data.FirstOrDefault();
             Mapper.Map(updateEntity, timeoff);
@@ -156,9 +169,9 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 var error = new Error() {
                     Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(TimeoffResource.TimeoffUpdateError)
+                    Message = updateResult.ErrorMessage
                 };
-                return ResponseEntityError<TimeoffDetailsDto>(error);
+                return Response<TimeoffDetailsDto>.BadRequestError(error);
             }
 
             var approvalHistory = new ApprovalHistoryCreateDto()
@@ -189,7 +202,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return entityResponse;
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> DeleteEntityAsync(Guid id)
+        public async Task<Response<TimeoffDetailsDto>> DeleteEntityAsync(Guid id)
         {
             var request = new Request<TimeoffsCriteria>(new TimeoffsCriteria() { Id = id });
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
@@ -199,14 +212,19 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    Message = queryResult.ErrorMessage
                 };
-                return ResponseEntityError<TimeoffDetailsDto>(error);
+                return Response<TimeoffDetailsDto>.BadRequestError(error);
             }
-
             if (queryResult.Data.IsNullOrEmpty())
-                return ResponseUnprocessableEntity<TimeoffDetailsDto>(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
+                };
+                return Response<TimeoffDetailsDto>.UnprocessableEntityError(error);
+            }
 
             var timeoff = queryResult.Data.FirstOrDefault();
             var deleteRequest = new DeleteEntitiesCommand<Timeoff>(DbContext, timeoff);
@@ -217,15 +235,16 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(TimeoffResource.TimeoffDeletionError)
+                    Message = deleteResult.ErrorMessage
                 };
-                return ResponseEntityError<TimeoffDetailsDto>(error);
+                return Response<TimeoffDetailsDto>.BadRequestError(error);
             }
 
-            return ResponseEntity(Mapper.Map<TimeoffDetailsDto>(deleteResult.Data));
+            var mappedEntiy = Mapper.Map<TimeoffDetailsDto>(deleteResult.Data);
+            return Response<TimeoffDetailsDto>.Success(mappedEntiy);
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id)
+        public async Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id)
         {
             var approvalHistory = new ApprovalHistoryCreateDto()
             {
@@ -255,7 +274,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return entityResponse;
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails)
+        public async Task<Response<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails)
         {
             var approvalHistory = new ApprovalHistoryCreateDto()
             {
@@ -287,7 +306,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return entityResponse;
         }
 
-        public async Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails)
+        public async Task<Response<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails)
         {
             var approvalHistory = new ApprovalHistoryCreateDto()
             {
@@ -319,7 +338,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return entityResponse;
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> SearchApprovalQueueAsync(
+        public async Task<Response<List<TimeoffApprovalQueueDto>>> SearchApprovalQueueAsync(
             Request<TimeoffsCriteria> request)
         {
             var query = new GetTimeoffsQuery(DbContext, request);
@@ -328,24 +347,19 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 var error = new Error() {
                     Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<TimeoffApprovalQueueDto>(error);
+                return Response<List<TimeoffApprovalQueueDto>>.BadRequestError(error);
             }
 
             var timeoffsQueue = Mapper.Map<List<TimeoffApprovalQueueDto>>(response.Data);
-            return ResponseCollection(timeoffsQueue, response.TotalCount);
+            return Response<List<TimeoffApprovalQueueDto>>.Success(timeoffsQueue, response.TotalCount);
         }
 
-        public async Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(
+        public async Task<Response<List<TimeoffReportResponseDto>>> GetTimeoffReportsAsync(
             Request<TimeoffsCriteria> request)
         {
             request.Criteria.SortTimeoff = true;
-            //request.Criteria.Statuses = new[] {
-            //    ApprovalStatus.Submitted,
-            //    ApprovalStatus.WaitingForApproval,
-            //    ApprovalStatus.Approved
-            //};
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
 
@@ -354,13 +368,13 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    Message = queryResult.ErrorMessage
                 };
-                return ResponseCollectionError<TimeoffReportResponseDto>(error);
+                return Response<List<TimeoffReportResponseDto>>.BadRequestError(error);
             }
 
             var timeoffReport = Mapper.Map<List<TimeoffReportResponseDto>>(queryResult.Data);
-            return ResponseCollection(timeoffReport, queryResult.TotalCount);
+            return Response<List<TimeoffReportResponseDto>>.Success(timeoffReport, queryResult.TotalCount);
         }
 
         private async Task<bool> CheckTimeoffDateOverlap(Instant dateFrom, Instant dateTo, IEnumerable<Guid> IdsToAvoid)
