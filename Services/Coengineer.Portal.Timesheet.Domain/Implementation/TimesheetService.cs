@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             _timeoffService = timeoffService;
         }
 
-        public async Task<Response<TimesheetDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<Response<TimesheetDetailsDto>> GetTimesheetAsync(Guid id)
         {
             var request = new Request<TimesheetsCriteria>() { Criteria = new TimesheetsCriteria() { Id = id } };
             request.Criteria.IncludeSortChildren(true, true);
@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return Response<TimesheetDetailsDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<List<TimesheetDto>>> GetEntitiesAsync(
+        public async Task<Response<List<TimesheetDto>>> GetTimesheetsAsync(
             Request<TimesheetsCriteria> request)
         {
             request.Criteria.SortTimesheet = true;
@@ -197,7 +197,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 }
             }
 
-            var entityResponse = await GetEntityAsync(responseId);
+            var entityResponse = await GetTimesheetAsync(responseId);
             var approvalHistory = new ApprovalHistoryCreateDto()
             {
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
@@ -250,7 +250,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 JobType = JobType.SubmitTimesheet
             });
 
-            var entityResponse = await GetEntityAsync(id);
+            var entityResponse = await GetTimesheetAsync(id);
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
@@ -282,7 +282,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 JobType = JobType.ReOpenTimesheet
             });
 
-            var entityResponse = await GetEntityAsync(id);
+            var entityResponse = await GetTimesheetAsync(id);
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
@@ -316,7 +316,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 JobType = JobType.ApproveTimesheet
             });
 
-            var entityResponse = await GetEntityAsync(id);
+            var entityResponse = await GetTimesheetAsync(id);
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
@@ -350,7 +350,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 JobType = JobType.RejectTimesheet
             });
 
-            var entityResponse = await GetEntityAsync(id);
+            var entityResponse = await GetTimesheetAsync(id);
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
@@ -615,7 +615,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             };
 
             var timeoffRequest = new Request<TimeoffsCriteria>(timeoffCriteria);
-            var timeoffs = await _timeoffService.GetEntitiesAsync(timeoffRequest);
+            var timeoffs = await _timeoffService.GetTimeOffsAsync(timeoffRequest);
             var entityList = new List<TEntity>();
 
             foreach (var timesheet in timesheets)

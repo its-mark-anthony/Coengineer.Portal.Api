@@ -14,14 +14,14 @@ namespace Coengineer.Portal.ApiClient
         ApprovalHistoryUpdateDto,
         ApprovalHistoriesCriteria>
     {
-        Task<ServiceEntityResponse<ApprovalHistoryStatisticsDto>> SearchApprovalStatisticsAsync(
+        Task<Response<ApprovalHistoryStatisticsDto>> SearchApprovalStatisticsAsync(
             Guid approverId,
             ModuleCode moduleCode);
 
-        Task<ServiceCollectionResponse<ApprovalHistoryDto>> SearchLatestApprovalHistoriesAsync(
+        Task<Response<List<ApprovalHistoryDto>>> SearchLatestApprovalHistoriesAsync(
             IEnumerable<Guid> entityIds);
 
-        Task<ServiceCollectionResponse<EntityStatusDto>> SearchEntityApprovalInformation(
+        Task<Response<List<EntityStatusDto>>> SearchEntityApprovalInformation(
             EntityStatusCriteria request);
     }
 }

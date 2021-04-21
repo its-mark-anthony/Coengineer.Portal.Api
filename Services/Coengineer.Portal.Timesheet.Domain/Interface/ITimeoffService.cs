@@ -9,19 +9,19 @@ namespace Coengineer.Portal.Timesheet.Domain
 {
     public interface ITimeoffService : IEntityServiceBase
     {
-        Task<Response<TimeoffDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<TimeoffDetailsDto>> GetTimeOffAsync(Guid id);
 
-        Task<Response<List<TimeoffDto>>> GetEntitiesAsync(
+        Task<Response<List<TimeoffDto>>> GetTimeOffsAsync(
             Request<TimeoffsCriteria> request);
 
         Task<Response<List<TimeoffDetailsDto>>> CreateTimeOffRangeAsync(
             TimeoffCreateDetailsDto createEntity);
 
-        Task<Response<TimeoffDetailsDto>> UpdateEntityAsync(
+        Task<Response<TimeoffDetailsDto>> UpdateTimeOffAsync(
             Guid id,
             TimeoffUpdateDto updateEntity);
 
-        Task<Response<TimeoffDetailsDto>> DeleteEntityAsync(Guid id);
+        Task<Response<TimeoffDetailsDto>> DeleteTimeOffAsync(Guid id);
 
         Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id);
 

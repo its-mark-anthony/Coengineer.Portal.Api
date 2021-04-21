@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -12,37 +14,37 @@ namespace Coengineer.Portal.ApiClient
         ProjectUpdateDto,
         ProjectsCriteria>
     {
-        Task<ServiceEntityResponse<ProjectDto>> CloneProjectAsync(
+        Task<Response<ProjectDto>> CloneProjectAsync(
             Guid id,
             ProjectCloneDto payload,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<ServiceCollectionResponse<ProjectTaskDto>> SearchProjectTasksAsync(
+        Task<Response<List<ProjectTaskDto>>> SearchProjectTasksAsync(
             Guid id,
             TasksCriteria criteria);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> GetProjectTaskAsync(
+        Task<Response<ProjectTaskDto>> GetProjectTaskAsync(
             Guid id,
             Guid taskId);
 
-        Task<ServiceCollectionResponse<ProjectTaskDto>> SaveProjectTasksAsync(
+        Task<Response<List<ProjectTaskDto>>> SaveProjectTasksAsync(
             Guid id,
             ProjectTaskSaveListDto tasksPayload);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> CreateProjectTaskAsync(
+        Task<Response<ProjectTaskDto>> CreateProjectTaskAsync(
             Guid id,
             ProjectTaskCreateDto createPayload);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> UpdateProjectTaskAsync(
+        Task<Response<ProjectTaskDto>> UpdateProjectTaskAsync(
             Guid id,
             Guid taskId,
             ProjectTaskUpdateDto updatePayload);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> DeleteProjectTaskAsync(
+        Task<Response<ProjectTaskDto>> DeleteProjectTaskAsync(
             Guid id,
             Guid taskId);
 
-        Task<ServiceCollectionResponse<ProjectDto>> SearchProjectsByTasks(
+        Task<Response<List<ProjectDto>>> SearchProjectsByTasks(
             ProjectsCriteria criteria);
     }
 }
