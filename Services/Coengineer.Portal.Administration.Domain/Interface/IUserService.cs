@@ -9,15 +9,15 @@ namespace Coengineer.Portal.Administration
 {
     public interface IUserService : IEntityServiceBase
     {
-        Task<Response<List<UserDto>>> GetEntitiesAsync(
+        Task<Response<List<UserDto>>> GetUsersAsync(
             Request<UsersCriteria> request);
 
-        Task<Response<UserDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<UserDetailsDto>> GetUserAsync(Guid id);
 
-        Task<Response<UserDetailsDto>> CreateEntityAsync(
+        Task<Response<UserDetailsDto>> CreateUserAsync(
             UserCreateDto createEntity);
 
-        Task<Response<UserDetailsDto>> UpdateEntityAsync(
+        Task<Response<UserDetailsDto>> UpdateUserAsync(
             Guid id,
             UserUpdateDto updatePayload);
 

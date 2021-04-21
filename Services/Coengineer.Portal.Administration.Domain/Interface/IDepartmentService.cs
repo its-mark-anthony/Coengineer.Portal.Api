@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Administration
 {
     public interface IDepartmentService : IEntityServiceBase
     {
-        Task<Response<List<DepartmentDto>>> GetEntitiesAsync(
+        Task<Response<List<DepartmentDto>>> GetDepartmentsAsync(
             Request<DepartmentsCriteria> request);
     }
 }

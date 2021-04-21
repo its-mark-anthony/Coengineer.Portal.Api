@@ -9,15 +9,15 @@ namespace Coengineer.Portal.Administration
 {
     public interface IApproverService : IEntityServiceBase
     {
-        Task<Response<List<ApproverDto>>> GetEntitiesAsync(
+        Task<Response<List<ApproverDto>>> GetApproversAsync(
             Request<ApproversCriteria> request);
 
-        Task<Response<ApproverDto>> GetEntityAsync(Guid id);
+        Task<Response<ApproverDto>> GetApproverAsync(Guid id);
 
-        Task<Response<ApproverDto>> CreateEntityAsync(
+        Task<Response<ApproverDto>> CreateApproverAsync(
             ApproverCreateDto createPayload);
 
-        Task<Response<ApproverDto>> UpdateEntityAsync(
+        Task<Response<ApproverDto>> UpdateApproverAsync(
             Guid id, ApproverUpdateDto updatePayload);
 
         Task<Response<ApproverDto>> DeleteEntityAsync(Guid entityId);

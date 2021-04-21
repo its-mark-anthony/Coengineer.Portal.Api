@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Administration
             : base(context, mapper) { }
 
 
-        public async Task<Response<List<ApproverDto>>> GetEntitiesAsync(
+        public async Task<Response<List<ApproverDto>>> GetApproversAsync(
             Request<ApproversCriteria> request)
         {
             var approverQuery = new GetApproversQuery(DbContext, request);
@@ -37,7 +37,7 @@ namespace Coengineer.Portal.Administration
             return Response<List<ApproverDto>>.Success(mappedResult, approverResult.TotalCount);
         }
 
-        public async Task<Response<ApproverDto>> GetEntityAsync(Guid id)
+        public async Task<Response<ApproverDto>> GetApproverAsync(Guid id)
         {
             var approverCriteria = new ApproversCriteria() { Id = id };
             var request = new Request<ApproversCriteria>(approverCriteria);
@@ -57,26 +57,16 @@ namespace Coengineer.Portal.Administration
             return Response<ApproverDto>.Success(mappedResult);
         }
 
-        public async Task<Response<ApproverDto>> CreateEntityAsync(
+        public async Task<Response<ApproverDto>> CreateApproverAsync(
             ApproverCreateDto createPayload)
         {
-            var entity = Mapper.Map<Approver>(createPayload);
-            var command = new CreateEntitiesCommand<Approver>(DbContext, entity);
-            var response = await command.ExecuteAsync();
-            if (response.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<ApproverDto>.BadRequestError(error);
-            }
-
-            return Response<ApproverDto>.Success(Mapper.Map<ApproverDto>(response.Data.FirstOrDefault()));
+            return await CreateEntityAsync<
+                Approver,
+                ApproverCreateDto,
+                ApproverDto>(createPayload);
         }
 
-        public async Task<Response<ApproverDto>> UpdateEntityAsync(
+        public async Task<Response<ApproverDto>> UpdateApproverAsync(
             Guid id, ApproverUpdateDto updatePayload)
         {
             var validationErrors = ValidateProperties(updatePayload);
@@ -90,86 +80,20 @@ namespace Coengineer.Portal.Administration
                 return Response<ApproverDto>.UnprocessableEntityError(error);
             }
 
-            // Get the entity details first
-            var request = new Request<ApproversCriteria>(new ApproversCriteria() { Id = id });
-            var query = new GetApproversQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<ApproverDto>.BadRequestError(error);
-            }
-            if (response.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
-                };
-                return Response<ApproverDto>.UnprocessableEntityError(error);
-            }
-
             // Execute update entity
-            var dbEntity = Mapper.Map(updatePayload, response.Data.FirstOrDefault());
-            var command = new UpdateEntitiesCommand<Approver>(DbContext, dbEntity);
-            var updateResponse = await command.ExecuteAsync();
-            if (updateResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = updateResponse.ErrorMessage
-                };
-                return Response<ApproverDto>.BadRequestError(error);
-            }
-
-            var mappedEntity = Mapper.Map<ApproverDto>(dbEntity);
-            return Response<ApproverDto>.Success(mappedEntity);
+            return await UpdateEntityAsync<
+                Approver,
+                ApproverUpdateDto,
+                ApproversCriteria,
+                ApproverDto>(id, updatePayload);
         }
 
         public async Task<Response<ApproverDto>> DeleteEntityAsync(Guid entityId)
         {
-            var request = new Request<ApproversCriteria>(new ApproversCriteria() { Id = entityId });
-            var query = new GetApproversQuery(DbContext, request);
-            var getResponse = await query.ExecuteQueryAsync();
-            if (getResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = getResponse.ErrorMessage
-                };
-                return Response<ApproverDto>.BadRequestError(error);
-            }
-            if (getResponse.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, entityId)
-                };
-                return Response<ApproverDto>.UnprocessableEntityError(error);
-            }
-
-            // Execute deletion
-            var command = new DeleteEntitiesCommand<Approver>(DbContext, getResponse.Data.FirstOrDefault());
-            var deleteResponse = await command.ExecuteAsync();
-            if (deleteResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = deleteResponse.ErrorMessage
-                };
-                return Response<ApproverDto>.BadRequestError(error);
-            }
-
-            var mappedEntity = Mapper.Map<ApproverDto>(getResponse.Data.FirstOrDefault());
-            return Response<ApproverDto>.Success(mappedEntity);
+            return await DeleteEntityAsync<
+                Approver,
+                ApproversCriteria,
+                ApproverDto>(entityId);
         }
 
         public async Task<Response<ApproverDto>> GetApproverByUserAsync(Guid userId)

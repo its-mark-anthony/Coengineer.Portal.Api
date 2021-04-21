@@ -9,9 +9,9 @@ namespace Coengineer.Portal.Administration
 {
     public interface ICompanyService : IEntityServiceBase
     {
-        Task<Response<CompanyDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<CompanyDetailsDto>> GetCompanyAsync(Guid id);
 
-        Task<Response<List<CompanyDto>>> GetEntitiesAsync(
+        Task<Response<List<CompanyDto>>> GetCompaniesAsync(
             Request<CompaniesCriteria> request);
 
         Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id);

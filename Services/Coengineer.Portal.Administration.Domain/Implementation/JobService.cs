@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Administration.Domain
             return await Task.Run(() => Response<JobConnectionDto>.Success(jobConnection));
         }
 
-        public async Task<Response<List<JobDto>>> GetEntitiesAsync(
+        public async Task<Response<List<JobDto>>> GetJobsAsync(
             Request<JobsCriteria> request)
         {
             var queryRequest = new GetJobsQuery(DbContext, request);

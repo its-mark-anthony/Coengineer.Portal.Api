@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] ProjectManagersCriteria criteria)
         {
             var dbRequest = new Request<ProjectManagersCriteria>(criteria);
-            var managers = await _projectManagerService.GetEntitiesAsync(dbRequest);
+            var managers = await _projectManagerService.GetProjectManagersAsync(dbRequest);
             return Ok(managers);
         }
 
@@ -34,7 +34,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var manager = await _projectManagerService.GetEntityAsync(id);
+            var manager = await _projectManagerService.GetProjectManagerAsync(id);
             return Ok(manager);
         }
     }

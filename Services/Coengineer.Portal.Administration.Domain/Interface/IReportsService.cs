@@ -9,19 +9,19 @@ namespace Coengineer.Portal.Administration
 {
     public interface IReportsService : IEntityServiceBase
     {
-        Task<Response<ReportDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<ReportDetailsDto>> GetReportAsync(Guid id);
         
-        Task<Response<List<ReportDto>>> GetEntitiesAsync(
+        Task<Response<List<ReportDto>>> GetReportsAsync(
             Request<ReportsCriteria> request);
 
-        Task<Response<ReportDetailsDto>> CreateEntityAsync(
+        Task<Response<ReportDetailsDto>> CreateReportAsync(
             ReportCreateDto payload);
 
-        Task<Response<ReportDetailsDto>> UpdateEntityAsync(
+        Task<Response<ReportDetailsDto>> UpdateReportAsync(
             Guid id,
             ReportUpdateDto payload);
 
-        Task<Response<ReportDetailsDto>> DeleteEntityAsync(Guid id);
+        Task<Response<ReportDetailsDto>> DeleteReportAsync(Guid id);
 
         Task<Response<List<ModuleTemplateDto>>> GetModuleTemplatesAsync(
             Request<ModuleTemplatesCriteria> request);

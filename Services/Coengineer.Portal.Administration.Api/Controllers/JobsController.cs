@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Administration.Api
             [FromBody] JobsCriteria criteria)
         {
             var dbRequest = new Request<JobsCriteria>(criteria);
-            var entities = await _jobService.GetEntitiesAsync(dbRequest);
+            var entities = await _jobService.GetJobsAsync(dbRequest);
             return Ok(entities);
         }
     }

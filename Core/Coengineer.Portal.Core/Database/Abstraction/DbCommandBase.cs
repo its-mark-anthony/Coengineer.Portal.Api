@@ -1,13 +1,14 @@
-﻿using Coengineer.Portal.Shared;
-using System;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
     public abstract class DbCommandBase<TEntity>
         where TEntity : class, new()
     {
-        public async virtual Task<Result<TEntity>> ExecuteAsync()
+        public async virtual Task<Result<IQueryable<TEntity>>> ExecuteAsync()
         {
             try
             {
@@ -15,14 +16,14 @@ namespace Coengineer.Portal.Core
             }
             catch (DatabaseAccessException exception)
             {
-                return Result<TEntity>.Error(exception.Message);
+                return Result<IQueryable<TEntity>>.Error(exception.Message);
             }
             catch (Exception exception)
             {
-                return Result<TEntity>.Error(exception.Message, CommandStatus.Critical);
+                return Result<IQueryable<TEntity>>.Error(exception.Message, CommandStatus.Critical);
             }
         }
 
-        protected abstract Task<Result<TEntity>> PerformCommandAsync();
+        protected abstract Task<Result<IQueryable<TEntity>>> PerformCommandAsync();
     }
 }

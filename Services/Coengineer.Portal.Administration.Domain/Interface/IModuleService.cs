@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Administration
 {
     public interface IModuleService : IEntityServiceBase
     {
-        Task<Response<List<ModuleDto>>> GetEntitiesAsync(
+        Task<Response<List<ModuleDto>>> GetModulesAsync(
             Request<ModulesCriteria> request);
 
         Task<Response<ModuleDto>> GetModuleByCodeAsync(ModuleCode code);

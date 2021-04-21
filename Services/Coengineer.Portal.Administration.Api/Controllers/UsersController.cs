@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] UsersCriteria criteria)
         {
             var dbRequest = new Request<UsersCriteria>(criteria);
-            var projects = await _userService.GetEntitiesAsync(dbRequest);
+            var projects = await _userService.GetUsersAsync(dbRequest);
             return Ok(projects);
         }
 
@@ -32,14 +32,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var user = await _userService.GetEntityAsync(id);
+            var user = await _userService.GetUserAsync(id);
             return Ok(user);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] UserCreateDto createEntity)
         {
-            var createdEntity = await _userService.CreateEntityAsync(createEntity);
+            var createdEntity = await _userService.CreateUserAsync(createEntity);
             return Ok(createdEntity);
         }
 
@@ -47,7 +47,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] UserUpdateDto updateEntity)
         {
-            var updatedEntity = await _userService.UpdateEntityAsync(id, updateEntity);
+            var updatedEntity = await _userService.UpdateUserAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 

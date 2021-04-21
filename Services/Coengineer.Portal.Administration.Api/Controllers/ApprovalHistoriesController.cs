@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] ApprovalHistoriesCriteria criteria)
         {
             var dbRequest = new Request<ApprovalHistoriesCriteria>(criteria);
-            var histories = await _approvalHistoryService.GetEntitiesAsync(dbRequest);
+            var histories = await _approvalHistoryService.GetApprovalHistoriesAsync(dbRequest);
             return Ok(histories);
         }
 
@@ -54,7 +54,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] EntityStatusCriteria criteria)
         {
             var request = new Request<EntityStatusCriteria>(criteria);
-            var entitiesStatus = await _approvalHistoryService.GetEntitiesStatusAsync(request);
+            var entitiesStatus = await _approvalHistoryService.GetEntityStatusesAsync(request);
             return Ok(entitiesStatus);
         }
     }

@@ -5,7 +5,7 @@ using Coengineer.Portal.Core.Properties;
 
 namespace Coengineer.Portal.Core
 {
-    public class DeleteEntitiesCommand<TEntity> : DbCommandCollectionBase<TEntity>
+    public class DeleteEntitiesCommand<TEntity> : DbCommandBase<TEntity>
         where TEntity : class, new()
     {
         private readonly IEnumerable<TEntity> _payload;
@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Core
             _context = context;
         }
 
-        protected async override Task<Result<IEnumerable<TEntity>>> PerformCommandAsync()
+        protected async override Task<Result<IQueryable<TEntity>>> PerformCommandAsync()
         {
             var entityTable = _context.Set<TEntity>();
 
@@ -25,12 +25,11 @@ namespace Coengineer.Portal.Core
             var saveStatus = await _context.SaveChangesAsync();
             if (saveStatus < 0)
             {
-                // TODO(apascual): Change the error message here and define for common implementation
-                var errorMessage = Resource.GetString(AdministrationResource.UserDeletionError);
-                return Result<IEnumerable<TEntity>>.Error(errorMessage);
+                var errorMessage = Resource.GetString(CoreResource.DeleteEntityError);
+                return Result<IQueryable<TEntity>>.Error(errorMessage);
             }
 
-            return Result<IEnumerable<TEntity>>.Success(_payload, _payload.Count());
+            return Result<IQueryable<TEntity>>.Success(_payload.AsQueryable(), _payload.Count());
         }
     }
 }

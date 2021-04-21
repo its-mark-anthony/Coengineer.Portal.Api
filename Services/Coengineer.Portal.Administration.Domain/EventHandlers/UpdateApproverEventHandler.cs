@@ -65,7 +65,7 @@ namespace Coengineer.Portal.Administration.Domain
                     return;
 
                 var approverCreate = new ApproverCreateDto() { UserId = @event.UserId };
-                var createResponse = await _approverService.CreateEntityAsync(approverCreate);
+                var createResponse = await _approverService.CreateApproverAsync(approverCreate);
                 if (!createResponse.Succeeded)
                 {
                     _logger.LogError(string.Join(", ", createResponse.Errors));
