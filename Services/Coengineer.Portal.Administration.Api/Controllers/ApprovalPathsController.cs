@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] ApprovalPathsCriteria criteria)
         {
             var dbRequest = new Request<ApprovalPathsCriteria>(criteria);
-            var approvers = await _approvalPathService.GetEntitiesAsync(dbRequest);
+            var approvers = await _approvalPathService.GetApprovalPathsAsync(dbRequest);
             return Ok(approvers);
         }
 
@@ -33,14 +33,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var entity = await _approvalPathService.GetEntityAsync(id);
+            var entity = await _approvalPathService.GetApprovalPathAsync(id);
             return Ok(entity);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] ApprovalPathCreateDto createEntity)
         {
-            var createdEntity = await _approvalPathService.CreateEntityAsync(createEntity);
+            var createdEntity = await _approvalPathService.CreateApprovalPathAsync(createEntity);
             return Ok(createdEntity);
         }
 
@@ -48,7 +48,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ApprovalPathUpdateDto updateEntity)
         {
-            var updatedEntity = await _approvalPathService.UpdateEntityAsync(id, updateEntity);
+            var updatedEntity = await _approvalPathService.UpdateApprovalPathAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _approvalPathService.DeleteEntityAsync(id);
+            var deletedEntity = await _approvalPathService.DeleteApprovalPathAsync(id);
             return Ok(deletedEntity);
         }
 

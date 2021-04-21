@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Administration
             IMapper mapper)
                 : base(context, mapper) { }
 
-        public async Task<Response<CompanyDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<Response<CompanyDetailsDto>> GetCompanyAsync(Guid id)
         {
             var request = new Request<CompaniesCriteria>(new CompaniesCriteria()
             {
@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Administration
             return Response<CompanyDetailsDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<List<CompanyDto>>> GetEntitiesAsync(
+        public async Task<Response<List<CompanyDto>>> GetCompaniesAsync(
             Request<CompaniesCriteria> request)
         {
             var query = new GetCompaniesQuery(DbContext, request);

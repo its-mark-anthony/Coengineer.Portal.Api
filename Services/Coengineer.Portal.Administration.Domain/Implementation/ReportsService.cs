@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Administration
         {
         }
 
-        public async Task<Response<ReportDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<Response<ReportDetailsDto>> GetReportAsync(Guid id)
         {
             var request = new Request<ReportsCriteria>(new ReportsCriteria()
             {
@@ -53,7 +53,7 @@ namespace Coengineer.Portal.Administration
             return Response<ReportDetailsDto>.Success(Mapper.Map<ReportDetailsDto>(report));
         }
 
-        public async Task<Response<List<ReportDto>>> GetEntitiesAsync(
+        public async Task<Response<List<ReportDto>>> GetReportsAsync(
             Request<ReportsCriteria> request)
         {
             request.Criteria.IncludeUser = true;
@@ -83,7 +83,7 @@ namespace Coengineer.Portal.Administration
                 Mapper.Map<List<ReportDto>>(queryResult.Data), queryResult.TotalCount);
         }
 
-        public async Task<Response<ReportDetailsDto>> CreateEntityAsync(ReportCreateDto payload)
+        public async Task<Response<ReportDetailsDto>> CreateReportAsync(ReportCreateDto payload)
         {
             var validationErrors = ValidateProperties(payload);
             if (!validationErrors.IsNullOrEmpty())
@@ -120,7 +120,7 @@ namespace Coengineer.Portal.Administration
             return Response<ReportDetailsDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<ReportDetailsDto>> UpdateEntityAsync(Guid id, ReportUpdateDto payload)
+        public async Task<Response<ReportDetailsDto>> UpdateReportAsync(Guid id, ReportUpdateDto payload)
         {
             var request = new Request<ReportsCriteria>(new ReportsCriteria()
             {
@@ -243,45 +243,12 @@ namespace Coengineer.Portal.Administration
                 Mapper.Map<ReportDetailsDto>(updateResult.Data.FirstOrDefault()));
         }
 
-        public async Task<Response<ReportDetailsDto>> DeleteEntityAsync(Guid id)
+        public async Task<Response<ReportDetailsDto>> DeleteReportAsync(Guid id)
         {
-            var request = new Request<ReportsCriteria>(new ReportsCriteria() { Id = id });
-            var query = new GetReportsQuery(DbContext, request);
-            var getResponse = await query.ExecuteQueryAsync();
-            if (getResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = getResponse.ErrorMessage
-                };
-                return Response<ReportDetailsDto>.BadRequestError(error);
-            }
-            if (getResponse.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
-                };
-                return Response<ReportDetailsDto>.UnprocessableEntityError(error);
-            }
-
-            // Execute deletion
-            var command = new DeleteEntitiesCommand<Report>(DbContext, getResponse.Data.FirstOrDefault());
-            var deleteResponse = await command.ExecuteAsync();
-            if (deleteResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = deleteResponse.ErrorMessage
-                };
-                return Response<ReportDetailsDto>.BadRequestError(error);
-            }
-
-            var mappedEntity = Mapper.Map<ReportDetailsDto>(deleteResponse.Data.FirstOrDefault());
-            return Response<ReportDetailsDto>.Success(mappedEntity);
+            return await DeleteEntityAsync<
+                Report,
+                ReportsCriteria,
+                ReportDetailsDto>(id);
         }
 
         private async Task<IEnumerable<ReportColumn>> SaveReportColumns(

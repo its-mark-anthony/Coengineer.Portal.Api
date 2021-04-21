@@ -9,18 +9,18 @@ namespace Coengineer.Portal.Administration
 {
     public interface IApprovalPathService : IEntityServiceBase
     {
-        Task<Response<ApprovalPathDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<ApprovalPathDetailsDto>> GetApprovalPathAsync(Guid id);
 
-        Task<Response<List<ApprovalPathDto>>> GetEntitiesAsync(
+        Task<Response<List<ApprovalPathDto>>> GetApprovalPathsAsync(
             Request<ApprovalPathsCriteria> request);
 
-        Task<Response<ApprovalPathDetailsDto>> CreateEntityAsync(
+        Task<Response<ApprovalPathDetailsDto>> CreateApprovalPathAsync(
             ApprovalPathCreateDto createEntity);
 
-        Task<Response<ApprovalPathDetailsDto>> UpdateEntityAsync(
+        Task<Response<ApprovalPathDetailsDto>> UpdateApprovalPathAsync(
             Guid id, ApprovalPathUpdateDto updateEntity);
 
-        Task<Response<ApprovalPathDetailsDto>> DeleteEntityAsync(Guid entityId);
+        Task<Response<ApprovalPathDetailsDto>> DeleteApprovalPathAsync(Guid entityId);
 
         Task<Response<List<ApprovalPathItemDto>>> GetApprovalPathItemsAsync(
             Guid approvalPathId,

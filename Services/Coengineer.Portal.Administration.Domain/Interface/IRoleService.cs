@@ -9,19 +9,19 @@ namespace Coengineer.Portal.Administration
 {
     public interface IRoleService : IEntityServiceBase
     {
-        Task<Response<RoleDto>> GetEntityAsync(Guid id);
+        Task<Response<RoleDto>> GetRoleAsync(Guid id);
 
-        Task<Response<List<RoleDto>>> GetEntitiesAsync(
+        Task<Response<List<RoleDto>>> GetRolesAsync(
             Request<RolesCriteria> request);
 
-        Task<Response<RoleDto>> CreateEntityAsync(
+        Task<Response<RoleDto>> CreateRoleAsync(
             RoleCreateDto createPayload);
 
-        Task<Response<RoleDto>> UpdateEntityAsync(
+        Task<Response<RoleDto>> UpdateRoleAsync(
             Guid id,
             RoleUpdateDto updatePayload);
 
-        Task<Response<RoleDto>> DeleteEntityAsync(
+        Task<Response<RoleDto>> DeleteRoleAsync(
             Guid id);
 
         Task<Response<RoleDto>> GetRoleByNameAsync(string roleName);

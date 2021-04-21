@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Administration
 {
     public interface IApprovalHistoryService : IEntityServiceBase
     {
-        Task<Response<List<ApprovalHistoryDto>>> GetEntitiesAsync(
+        Task<Response<List<ApprovalHistoryDto>>> GetApprovalHistoriesAsync(
             Request<ApprovalHistoriesCriteria> request);
 
         Task<Response<ApprovalHistoryStatisticsDto>> GetApprovalStatisticsAsync(
@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Administration
         Task<Response<List<ApprovalHistoryDto>>> GetLatestApprovalHistoriesAsync(
             Request<ApprovalHistoriesCriteria> request);
 
-        Task<Response<List<EntityStatusDto>>> GetEntitiesStatusAsync(
+        Task<Response<List<EntityStatusDto>>> GetEntityStatusesAsync(
             Request<EntityStatusCriteria> request);
     }
 }

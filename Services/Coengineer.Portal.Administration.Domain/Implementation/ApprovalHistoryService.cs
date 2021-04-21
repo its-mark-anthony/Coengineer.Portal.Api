@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Administration
         public ApprovalHistoryService(AdministrationDbContext context, IMapper mapper)
             : base(context, mapper) { }
 
-        public async Task<Response<List<ApprovalHistoryDto>>> GetEntitiesAsync(
+        public async Task<Response<List<ApprovalHistoryDto>>> GetApprovalHistoriesAsync(
             Request<ApprovalHistoriesCriteria> request)
         {
             var query = new GetApprovalHistoriesQuery(DbContext, request);
@@ -88,27 +88,7 @@ namespace Coengineer.Portal.Administration
             return Response<List<ApprovalHistoryDto>>.Success(latestHistories, latestHistories.Count);
         }
 
-        public async Task<Response<ApprovalHistoryDto>> CreateEntityAsync(
-            ApprovalHistoryCreateDto payload)
-        {
-            var entity = Mapper.Map<ApprovalHistory>(payload);
-            var command = new CreateEntitiesCommand<ApprovalHistory>(DbContext, entity);
-            var response = await command.ExecuteAsync();
-            if (response.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<ApprovalHistoryDto>.BadRequestError(error);
-            }
-
-            var createdEntity = Mapper.Map<ApprovalHistoryDto>(response.Data.FirstOrDefault());
-            return Response<ApprovalHistoryDto>.Success(createdEntity);
-        }
-
-        public async Task<Response<List<EntityStatusDto>>> GetEntitiesStatusAsync(
+        public async Task<Response<List<EntityStatusDto>>> GetEntityStatusesAsync(
             Request<EntityStatusCriteria> request)
         {
             var query = new GetEntityStatusesQuery(DbContext, request);

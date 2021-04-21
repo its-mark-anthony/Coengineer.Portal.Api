@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] ModulesCriteria criteria)
         {
             var request = new Request<ModulesCriteria>(criteria);
-            var entities = await _moduleService.GetEntitiesAsync(request);
+            var entities = await _moduleService.GetModulesAsync(request);
             return Ok(entities);
         }
 

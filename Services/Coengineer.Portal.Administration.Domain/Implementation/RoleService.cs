@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Administration.Domain
         public RoleService(AdministrationDbContext context, IMapper mapper)
             : base(context, mapper) { }
 
-        public async Task<Response<RoleDto>> GetEntityAsync(Guid id)
+        public async Task<Response<RoleDto>> GetRoleAsync(Guid id)
         {
             var request = new Request<RolesCriteria>(new RolesCriteria() { Id = id });
             var query = new GetRolesQuery(DbContext, request);
@@ -36,7 +36,7 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<RoleDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<List<RoleDto>>> GetEntitiesAsync(
+        public async Task<Response<List<RoleDto>>> GetRolesAsync(
             Request<RolesCriteria> request)
         {
             var queryRequest = new GetRolesQuery(DbContext, request);
@@ -55,7 +55,7 @@ namespace Coengineer.Portal.Administration.Domain
                 Mapper.Map<List<RoleDto>>(queryResult.Data), queryResult.TotalCount);
         }
 
-        public async Task<Response<RoleDto>> CreateEntityAsync(
+        public async Task<Response<RoleDto>> CreateRoleAsync(
             RoleCreateDto createPayload)
         {
             var validationErrors = ValidateProperties(createPayload);
@@ -70,24 +70,13 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             // Execute creation
-            var entity = Mapper.Map<Role>(createPayload);
-            var command = new CreateEntitiesCommand<Role>(DbContext, entity);
-            var response = await command.ExecuteAsync();
-            if (response.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<RoleDto>.BadRequestError(error);
-            }
-
-            var mappedEntity = Mapper.Map<RoleDto>(response.Data.FirstOrDefault());
-            return Response<RoleDto>.Success(mappedEntity);
+            return await CreateEntityAsync<
+                Role,
+                RoleCreateDto,
+                RoleDto>(createPayload);
         }
 
-        public async Task<Response<RoleDto>> UpdateEntityAsync(
+        public async Task<Response<RoleDto>> UpdateRoleAsync(
             Guid id,
             RoleUpdateDto updatePayload)
         {
@@ -102,88 +91,22 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<RoleDto>.UnprocessableEntityError(error);
             }
 
-            // Get the entity details first
-            var request = new Request<RolesCriteria>(new RolesCriteria() { Id = id });
-            var query = new GetRolesQuery(DbContext, request);
-            var getResponse = await query.ExecuteQueryAsync();
-            if (getResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = getResponse.ErrorMessage
-                };
-                return Response<RoleDto>.BadRequestError(error);
-            }
-            if (getResponse.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
-                };
-                return Response<RoleDto>.UnprocessableEntityError(error);
-            }
-
             // Execute update entity
-            var dbEntity = Mapper.Map(updatePayload, getResponse.Data.FirstOrDefault());
-            var command = new UpdateEntitiesCommand<Role>(DbContext, dbEntity);
-            var updateResponse = await command.ExecuteAsync();
-            if (updateResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = updateResponse.ErrorMessage
-                };
-                return Response<RoleDto>.BadRequestError(error);
-            }
-
-            var mappedEntity = Mapper.Map<RoleDto>(updateResponse.Data.FirstOrDefault());
-            return Response<RoleDto>.Success(mappedEntity);
+            return await UpdateEntityAsync<
+                Role,
+                RoleUpdateDto,
+                RolesCriteria,
+                RoleDto>(id, updatePayload);
         }
 
-        public async Task<Response<RoleDto>> DeleteEntityAsync(
+        public async Task<Response<RoleDto>> DeleteRoleAsync(
             Guid id)
         {
-            // Get the entity details first
-            var request = new Request<RolesCriteria>(new RolesCriteria() { Id = id });
-            var query = new GetRolesQuery(DbContext, request);
-            var getResponse = await query.ExecuteQueryAsync();
-            if (getResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = getResponse.ErrorMessage
-                };
-                return Response<RoleDto>.BadRequestError(error);
-            }
-            if (getResponse.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
-                };
-                return Response<RoleDto>.UnprocessableEntityError(error);
-            }
-
             // Execute deletion
-            var command = new DeleteEntitiesCommand<Role>(DbContext, getResponse.Data.FirstOrDefault());
-            var deleteResponse = await command.ExecuteAsync();
-            if (deleteResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = deleteResponse.ErrorMessage
-                };
-                return Response<RoleDto>.BadRequestError(error);
-            }
-
-            var mappedEntity = Mapper.Map<RoleDto>(deleteResponse.Data.FirstOrDefault());
-            return Response<RoleDto>.Success(mappedEntity);
+            return await DeleteEntityAsync<
+                Role,
+                RolesCriteria,
+                RoleDto>(id);
         }
 
         public async Task<Response<RoleDto>> GetRoleByNameAsync(string roleName)

@@ -1,7 +1,10 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using AutoMapper;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
@@ -18,125 +21,153 @@ namespace Coengineer.Portal.Core
             Mapper = mapper;
         }
 
-        /// <summary>
-        /// Generates response entity based with 200 response code
-        /// </summary>
-        /// <param name="data">Data to be generated</param>
-        public ServiceEntityResponse<TEntity> ResponseEntity<TEntity>(TEntity data)
+        protected async Task<Response<TDetailsDto>> CreateEntityAsync<TEntity, TCreateDto, TDetailsDto>(
+            TCreateDto createEntity)
+            where TEntity : DbEntityBase, new()
+            where TCreateDto : class, new()
+            where TDetailsDto : EntityBaseDto, new()
         {
-            return ResponseEntity(ResponseStatusCode.Ok, data);
-        }
-
-        /// <summary>
-        /// Generates response entity without status code
-        /// </summary>
-        /// <param name="statusCode">Status code to be provided</param>
-        /// <param name="data">Data to be generated</param>
-        public ServiceEntityResponse<TEntity> ResponseEntity<TEntity>(ResponseStatusCode statusCode, TEntity data)
-        {
-            return new ServiceEntityResponse<TEntity>(statusCode, data);
-        }
-
-        /// <summary>
-        /// Generates response collection entity with default 200 status code
-        /// </summary>
-        /// <param name="data">Collection data to be created</param>
-        /// <param name="totalCount">Total records count of the entity</param>
-        public ServiceCollectionResponse<TEntity> ResponseCollection<TEntity>(List<TEntity> data, int totalCount)
-        {
-            return ResponseCollection(ResponseStatusCode.Ok, data, totalCount);
-        }
-
-        /// <summary>
-        /// Generates response empty collection entity with default 200 status code
-        /// </summary>
-        public ServiceCollectionResponse<TEntity> ResponseEmptyCollection<TEntity>()
-        {
-            return new ServiceCollectionResponse<TEntity>();
-        }
-
-        /// <summary>
-        /// Generates response collection entity without status code
-        /// </summary>
-        /// <param name="statusCode">Status code to be set</param>
-        /// <param name="data">Collection data to be created</param>
-        /// <param name="totalCount">Total records count of the entity</param>
-        public ServiceCollectionResponse<TEntity> ResponseCollection<TEntity>(ResponseStatusCode statusCode, List<TEntity> data, int totalCount)
-        {
-            return new ServiceCollectionResponse<TEntity>(statusCode, data, totalCount);
-        }
-
-        /// <summary>
-        /// Generates response entity error with 500 status code
-        /// </summary>
-        /// <param name="errors">Errors to be provided</param>
-        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(params Error[] errors)
-        {
-            return ResponseEntityError<TEntity>(ResponseStatusCode.InternalServerError, errors);
-        }
-
-        /// <summary>
-        /// Generate response unprocessable entity with error message
-        /// </summary>
-        /// <param name="errorMessage">Error message provided</param>
-        public ServiceEntityResponse<TEntity> ResponseUnprocessableEntity<TEntity>(string errorMessage)
-        {
-            var error = new Error()
+            try
             {
-                Code = ErrorCode.UnprocessableEntity,
-                Message = errorMessage
-            };
-            return ResponseEntityError<TEntity>(ResponseStatusCode.UnprocessableEntity, error);
-        }
+                var createPayload = Mapper.Map<TEntity>(createEntity);
+                var createRequest = new CreateEntitiesCommand<TEntity>(DbContext, createPayload);
+                var createResult = await createRequest.ExecuteAsync();
+                if (createResult.Failed)
+                {
+                    var error = new Error()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = createResult.ErrorMessage
+                    };
+                    return Response<TDetailsDto>.BadRequestError(error);
+                }
 
-        /// <summary>
-        /// Generate response unprocessable entities with error message
-        /// </summary>
-        /// <param name="errorMessage">Error message provided</param>
-        public ServiceCollectionResponse<TEntity> ResponseUnprocessableEntities<TEntity>(string errorMessage)
-        {
-            var error = new Error()
+                var mappedEntity = Mapper.Map<TEntity, TDetailsDto>(
+                    createResult.Data?.FirstOrDefault());
+
+                return Response<TDetailsDto>.Success(mappedEntity);
+            }
+            catch (Exception ex)
             {
-                Code = ErrorCode.UnprocessableEntity,
-                Message = errorMessage
-            };
-            return ResponseCollectionError<TEntity>(ResponseStatusCode.UnprocessableEntity, error);
+                var error = new Error()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return Response<TDetailsDto>.GatewayTimeoutError(error);
+            }
         }
 
-        /// <summary>
-        /// Generates response entity error without status code
-        /// </summary>
-        /// <param name="statusCode">Status code to be provided</param>
-        /// <param name="errors">Errors to be provided</param>
-        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(ResponseStatusCode statusCode, params Error[] errors)
+        protected async Task<Response<TDetailsDto>> UpdateEntityAsync<TEntity, TUpdateDto, TCriteria, TDetailsDto>(
+            Guid id,
+            TUpdateDto updateEntity)
+            where TEntity : DbEntityBase, new()
+            where TUpdateDto : class, new()
+            where TCriteria : class, ISearchCriteria
+            where TDetailsDto : EntityBaseDto, new()
         {
-            return new ServiceEntityResponse<TEntity>(statusCode, errors);
+            try
+            {
+                // Get the entity details first
+                var queryCriteria = new Request<TCriteria>();
+                queryCriteria.Criteria.Id = id;
+
+                var queryRequest = new GetEntitiesQuery<TEntity, TCriteria>(DbContext, queryCriteria);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                var obtainedEntity = queryResult.Data?.FirstOrDefault();
+                if (queryResult.Failed || Equals(obtainedEntity, null))
+                {
+                    var error = new Error()
+                    {
+                        Code = ErrorCode.NotFound,
+                        Message = queryResult.ErrorMessage
+                    };
+                    return Response<TDetailsDto>.UnprocessableEntityError(error);
+                }
+
+                // Update entity
+                var dbEntity = Mapper.Map(updateEntity, obtainedEntity);
+                var updateRequest = new UpdateEntitiesCommand<TEntity>(DbContext, dbEntity);
+                var updateResult = await updateRequest.ExecuteAsync();
+                if (updateResult.Failed)
+                {
+                    var error = new Error()
+                    {
+                        Code = ErrorCode.DatabaseError,
+                        Message = updateResult.ErrorMessage
+                    };
+                    return Response<TDetailsDto>.UnprocessableEntityError(error);
+                }
+
+                var mappedEntity = Mapper.Map<TEntity, TDetailsDto>(
+                    updateResult.Data?.FirstOrDefault());
+
+                return Response<TDetailsDto>.Success(mappedEntity);
+            }
+            catch (Exception ex)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return Response<TDetailsDto>.GatewayTimeoutError(error);
+            }
         }
 
-        /// <summary>
-        /// Generates response collection error with default 500 status code
-        /// </summary>
-        /// <param name="errors">Errors to be provided</param>
-        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(params Error[] errors)
+        protected async Task<Response<TDetailsDto>> DeleteEntityAsync<TEntity, TCriteria, TDetailsDto>(Guid id)
+            where TEntity : DbEntityBase, new()
+            where TCriteria : class, ISearchCriteria
+            where TDetailsDto : EntityBaseDto, new()
         {
-            return ResponseCollectionError<TEntity>(ResponseStatusCode.InternalServerError, errors);
+            try
+            {
+                // Get the entity details first
+                var queryCriteria = new Request<TCriteria>();
+                queryCriteria.Criteria.Id = id;
+
+                var queryRequest = new GetEntitiesQuery<TEntity, TCriteria>(DbContext, queryCriteria);
+                var queryResult = await queryRequest.ExecuteQueryAsync();
+                var obtainedEntity = queryResult.Data?.FirstOrDefault();
+                if (queryResult.Failed || Equals(obtainedEntity, null))
+                {
+                    var error = new Error()
+                    {
+                        Code = ErrorCode.NotFound,
+                        Message = queryResult.ErrorMessage
+                    };
+                    return Response<TDetailsDto>.UnprocessableEntityError(error);
+                }
+
+                // Execute deletion of entity
+                var deleteRequest = new DeleteEntitiesCommand<TEntity>(DbContext, obtainedEntity);
+                var deleteResult = await deleteRequest.ExecuteAsync();
+                if (deleteResult.Failed)
+                {
+                    var error = new Error()
+                    {
+                        Code = ErrorCode.NotFound,
+                        Message = queryResult.ErrorMessage
+                    };
+                    return Response<TDetailsDto>.UnprocessableEntityError(error);
+                }
+
+                var mappedEntity = Mapper.Map<TEntity, TDetailsDto>(
+                    deleteResult.Data?.FirstOrDefault());
+
+                return Response<TDetailsDto>.Success(mappedEntity);
+            }
+            catch (Exception ex)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return Response<TDetailsDto>.GatewayTimeoutError(error);
+            }
         }
 
-        /// <summary>
-        /// Generates response collection entity with status code
-        /// </summary>
-        /// <param name="statusCode">Status code to be set</param>
-        /// <param name="errors">Errors to be provided</param>
-        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(ResponseStatusCode statusCode, params Error[] errors)
-        {
-            return new ServiceCollectionResponse<TEntity>(statusCode, errors);
-        }
-
-        /// <summary>
-        /// Validates all the properties accross entity and throws UnProcessableException when failed
-        /// </summary>
-        /// <typeparam name="TEntity">Entity type to be checked</typeparam>
-        /// <param name="entity">Entity to be validated</param>
         protected IList<string> ValidateProperties<TEntity>(TEntity entity)
         {
             if (Equals(entity, null)) return null;
@@ -149,11 +180,6 @@ namespace Coengineer.Portal.Core
             return null;
         }
 
-        /// <summary>
-        /// Validates Entity Properties and return the validation results
-        /// </summary>
-        /// <typeparam name="TEntity">Entity type to be checked</typeparam>
-        /// <param name="entity">Entity to be validated</param>
         private IList<ApiValidationResult> ValidateEntityProperties<TEntity>(TEntity entity)
         {
             if (Equals(entity, null)) return null;

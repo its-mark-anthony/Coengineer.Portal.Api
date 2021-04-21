@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] ReportsCriteria criteria)
         {
             var dbRequest = new Request<ReportsCriteria>(criteria);
-            var approvers = await _reportsService.GetEntitiesAsync(dbRequest);
+            var approvers = await _reportsService.GetReportsAsync(dbRequest);
             return Ok(approvers);
         }
 
@@ -32,14 +32,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var entity = await _reportsService.GetEntityAsync(id);
+            var entity = await _reportsService.GetReportAsync(id);
             return Ok(entity);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] ReportCreateDto payload)
         {
-            var entity = await _reportsService.CreateEntityAsync(payload);
+            var entity = await _reportsService.CreateReportAsync(payload);
             return Ok(entity);
         }
 
@@ -47,7 +47,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ReportUpdateDto payload)
         {
-            var entity = await _reportsService.UpdateEntityAsync(id, payload);
+            var entity = await _reportsService.UpdateReportAsync(id, payload);
             return Ok(entity);
         }
 
@@ -55,7 +55,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var entity = await _reportsService.DeleteEntityAsync(id);
+            var entity = await _reportsService.DeleteReportAsync(id);
             return Ok(entity);
         }
 

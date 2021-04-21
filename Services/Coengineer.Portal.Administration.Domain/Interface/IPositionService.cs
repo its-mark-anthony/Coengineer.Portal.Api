@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Administration
 {
     public interface IPositionService : IEntityServiceBase
     {
-        Task<Response<List<PositionDto>>> GetEntitiesAsync(
+        Task<Response<List<PositionDto>>> GetPositionsAsync(
             Request<PositionsCriteria> request);
     }
 }

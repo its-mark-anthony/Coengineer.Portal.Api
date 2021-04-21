@@ -19,7 +19,7 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper)
                 : base(context, mapper) { }
 
-        public async Task<Response<List<ProjectManagerDto>>> GetEntitiesAsync(
+        public async Task<Response<List<ProjectManagerDto>>> GetProjectManagersAsync(
             Request<ProjectManagersCriteria> request)
         {
             request.Criteria.IncludeUser = true;
@@ -41,7 +41,7 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<List<ProjectManagerDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
 
-        public async Task<Response<ProjectManagerDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<Response<ProjectManagerDetailsDto>> GetProjectManagerAsync(Guid id)
         {
             var request = new Request<ProjectManagersCriteria>(new ProjectManagersCriteria() {
                 Id = id

@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] PositionsCriteria criteria)
         {
             var request = new Request<PositionsCriteria>(criteria);
-            var entities = await _positionService.GetEntitiesAsync(request);
+            var entities = await _positionService.GetPositionsAsync(request);
             return Ok(entities);
         }
     }

@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] CompaniesCriteria criteria)
         {
             var request = new Request<CompaniesCriteria>(criteria);
-            var entities = await _companyService.GetEntitiesAsync(request);
+            var entities = await _companyService.GetCompaniesAsync(request);
             return Ok(entities);
         }
 
@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var entity = await _companyService.GetEntityAsync(id);
+            var entity = await _companyService.GetCompanyAsync(id);
             return Ok(entity);
         }
 

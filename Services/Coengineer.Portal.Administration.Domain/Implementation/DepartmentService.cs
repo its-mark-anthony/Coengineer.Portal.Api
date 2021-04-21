@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Administration
             IMapper mapper)
                 : base(context, mapper) { }
 
-        public async Task<Response<List<DepartmentDto>>> GetEntitiesAsync(
+        public async Task<Response<List<DepartmentDto>>> GetDepartmentsAsync(
             Request<DepartmentsCriteria> request)
         {
             var query = new GetDepartmentsQuery(DbContext, request);

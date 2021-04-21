@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Administration.Domain
 {
     public interface IJobService : IEntityServiceBase
     {
-        Task<Response<List<JobDto>>> GetEntitiesAsync(
+        Task<Response<List<JobDto>>> GetJobsAsync(
             Request<JobsCriteria> request);
 
         Task<Response<JobConnectionDto>> GetConnectionAsync();

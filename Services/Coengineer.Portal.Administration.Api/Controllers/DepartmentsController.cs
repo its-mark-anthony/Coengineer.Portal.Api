@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] DepartmentsCriteria criteria)
         {
             var request = new Request<DepartmentsCriteria>(criteria);
-            var entities = await _departmentService.GetEntitiesAsync(request);
+            var entities = await _departmentService.GetDepartmentsAsync(request);
             return Ok(entities);
         }
     }

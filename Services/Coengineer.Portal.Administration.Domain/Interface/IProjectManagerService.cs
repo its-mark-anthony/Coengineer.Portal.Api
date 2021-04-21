@@ -9,9 +9,9 @@ namespace Coengineer.Portal.Administration.Domain
 {
     public interface IProjectManagerService : IEntityServiceBase
     {
-        Task<Response<List<ProjectManagerDto>>> GetEntitiesAsync(
+        Task<Response<List<ProjectManagerDto>>> GetProjectManagersAsync(
             Request<ProjectManagersCriteria> request);
 
-        Task<Response<ProjectManagerDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<ProjectManagerDetailsDto>> GetProjectManagerAsync(Guid id);
     }
 }
