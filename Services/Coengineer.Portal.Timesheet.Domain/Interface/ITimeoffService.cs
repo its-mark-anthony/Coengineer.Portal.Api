@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -8,30 +9,30 @@ namespace Coengineer.Portal.Timesheet.Domain
 {
     public interface ITimeoffService : IEntityServiceBase
     {
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<TimeoffDetailsDto>> GetEntityAsync(Guid id);
 
-        Task<ServiceCollectionResponse<TimeoffDto>> GetEntitiesAsync(
+        Task<Response<List<TimeoffDto>>> GetEntitiesAsync(
             Request<TimeoffsCriteria> request);
 
-        Task<ServiceCollectionResponse<TimeoffDetailsDto>> CreateTimeOffRangeAsync(
+        Task<Response<List<TimeoffDetailsDto>>> CreateTimeOffRangeAsync(
             TimeoffCreateDetailsDto createEntity);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> UpdateEntityAsync(
+        Task<Response<TimeoffDetailsDto>> UpdateEntityAsync(
             Guid id,
             TimeoffUpdateDto updateEntity);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> DeleteEntityAsync(Guid id);
+        Task<Response<TimeoffDetailsDto>> DeleteEntityAsync(Guid id);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id);
+        Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails);
+        Task<Response<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails);
+        Task<Response<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails);
 
-        Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> SearchApprovalQueueAsync(
+        Task<Response<List<TimeoffApprovalQueueDto>>> SearchApprovalQueueAsync(
             Request<TimeoffsCriteria> request);
 
-        Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(
+        Task<Response<List<TimeoffReportResponseDto>>> GetTimeoffReportsAsync(
             Request<TimeoffsCriteria> request);
     }
 }
