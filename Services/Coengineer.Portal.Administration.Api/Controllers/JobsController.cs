@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Administration.Api
         public async Task<IActionResult> SearchAsync(
             [FromBody] JobsCriteria criteria)
         {
-            var dbRequest = new DbRequest<JobsCriteria>(criteria);
+            var dbRequest = new Request<JobsCriteria>(criteria);
             var entities = await _jobService.GetEntitiesAsync(dbRequest);
             return Ok(entities);
         }

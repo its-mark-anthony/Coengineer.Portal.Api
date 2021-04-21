@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] UsersCriteria criteria)
         {
-            var dbRequest = new DbRequest<UsersCriteria>(criteria);
+            var dbRequest = new Request<UsersCriteria>(criteria);
             var projects = await _userService.GetEntitiesAsync(dbRequest);
             return Ok(projects);
         }
@@ -65,7 +65,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] UserRolesCriteria criteria,
             Guid id)
         {
-            var dbRequest = new DbRequest<UserRolesCriteria>(criteria);
+            var dbRequest = new Request<UserRolesCriteria>(criteria);
             var projects = await _userService.GetUserRolesAsync(id, dbRequest);
             return Ok(projects);
         }
@@ -92,7 +92,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] UserProjectsCriteria criteria,
             Guid id)
         {
-            var dbRequest = new DbRequest<UserProjectsCriteria>(criteria);
+            var dbRequest = new Request<UserProjectsCriteria>(criteria);
             var projects = await _userService.GetUserProjectsAsync(id, dbRequest);
             return Ok(projects);
         }
@@ -119,7 +119,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] UserModuleApprovalPathsCriteria criteria,
             Guid id)
         {
-            var dbRequest = new DbRequest<UserModuleApprovalPathsCriteria>(criteria);
+            var dbRequest = new Request<UserModuleApprovalPathsCriteria>(criteria);
             var userApprovalPaths = await _userService.GetUserModuleApprovalPathsAsync(id, dbRequest);
             return Ok(userApprovalPaths);
         }
@@ -154,7 +154,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] UserSettingsCriteria criteria,
             Guid id)
         {
-            var request = new DbRequest<UserSettingsCriteria>(criteria);
+            var request = new Request<UserSettingsCriteria>(criteria);
             var entities = await _userService.GetUserSettingsAsync(id, request);
             return Ok(entities);
         }

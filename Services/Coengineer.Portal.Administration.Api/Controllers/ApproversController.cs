@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] ApproversCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApproversCriteria>(criteria);
+            var dbRequest = new Request<ApproversCriteria>(criteria);
             var approvers = await _approverService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }

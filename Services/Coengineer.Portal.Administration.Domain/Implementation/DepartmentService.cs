@@ -16,23 +16,23 @@ namespace Coengineer.Portal.Administration
             IMapper mapper)
                 : base(context, mapper) { }
 
-        public async Task<ServiceCollectionResponse<DepartmentDto>> GetEntitiesAsync(
-            DbRequest<DepartmentsCriteria> request)
+        public async Task<Response<List<DepartmentDto>>> GetEntitiesAsync(
+            Request<DepartmentsCriteria> request)
         {
             var query = new GetDepartmentsQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<DepartmentDto>(error);
+                return Response<List<DepartmentDto>>.BadRequestError(error);
             }
 
-            var mappedEntities = Mapper.Map<List<DepartmentDto>>(response.Result);
-            return ResponseCollection(mappedEntities, response.TotalCount);
+            var mappedEntities = Mapper.Map<List<DepartmentDto>>(response.Data);
+            return Response<List<DepartmentDto>>.Success(mappedEntities, response.TotalCount);
         }
     }
 }

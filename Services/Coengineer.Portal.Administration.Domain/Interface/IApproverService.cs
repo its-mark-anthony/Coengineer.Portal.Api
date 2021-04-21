@@ -1,27 +1,29 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
     public interface IApproverService : IEntityServiceBase
     {
-        Task<ServiceCollectionResponse<ApproverDto>> GetEntitiesAsync(
-            DbRequest<ApproversCriteria> request);
+        Task<Response<List<ApproverDto>>> GetEntitiesAsync(
+            Request<ApproversCriteria> request);
 
-        Task<ServiceEntityResponse<ApproverDto>> GetEntityAsync(Guid id);
+        Task<Response<ApproverDto>> GetEntityAsync(Guid id);
 
-        Task<ServiceEntityResponse<ApproverDto>> CreateEntityAsync(
+        Task<Response<ApproverDto>> CreateEntityAsync(
             ApproverCreateDto createPayload);
 
-        Task<ServiceEntityResponse<ApproverDto>> UpdateEntityAsync(
+        Task<Response<ApproverDto>> UpdateEntityAsync(
             Guid id, ApproverUpdateDto updatePayload);
 
-        Task<ServiceEntityResponse<ApproverDto>> DeleteEntityAsync(Guid entityId);
+        Task<Response<ApproverDto>> DeleteEntityAsync(Guid entityId);
 
-        Task<ServiceEntityResponse<ApproverDto>> GetApproverByUserAsync(Guid userId);
+        Task<Response<ApproverDto>> GetApproverByUserAsync(Guid userId);
 
-        Task<ServiceCollectionResponse<UserDto>> GetAvailableUsersAsync();
+        Task<Response<List<UserDto>>> GetAvailableUsersAsync();
     }
 }

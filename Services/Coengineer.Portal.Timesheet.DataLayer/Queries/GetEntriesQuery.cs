@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public GetEntriesQuery(
             TimesheetDbContext context,
-            DbRequest<TimesheetEntriesCriteria> request)
+            Request<TimesheetEntriesCriteria> request)
                 : base(request)
         {
             _context = context;

@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] CompaniesCriteria criteria)
         {
-            var request = new DbRequest<CompaniesCriteria>(criteria);
+            var request = new Request<CompaniesCriteria>(criteria);
             var entities = await _companyService.GetEntitiesAsync(request);
             return Ok(entities);
         }
@@ -50,7 +50,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             Guid id,
             [FromBody] CompanySettingsCriteria criteria)
         {
-            var request = new DbRequest<CompanySettingsCriteria>(criteria);
+            var request = new Request<CompanySettingsCriteria>(criteria);
             var entities = await _companyService.GetCompanySettingsAsync(id, request);
             return Ok(entities);
         }

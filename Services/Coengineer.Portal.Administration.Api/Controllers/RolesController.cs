@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] RolesCriteria criteria)
         {
-            var dbRequest = new DbRequest<RolesCriteria>(criteria);
+            var dbRequest = new Request<RolesCriteria>(criteria);
             var entities = await _roleService.GetEntitiesAsync(dbRequest);
             return Ok(entities);
         }
@@ -65,7 +65,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] RolePermissionsCriteria criteria,
             Guid id)
         {
-            var dbRequest = new DbRequest<RolePermissionsCriteria>(criteria);
+            var dbRequest = new Request<RolePermissionsCriteria>(criteria);
             var entities = await _roleService.GetRolePermissionsAsync(id, dbRequest);
             return Ok(entities);
         }

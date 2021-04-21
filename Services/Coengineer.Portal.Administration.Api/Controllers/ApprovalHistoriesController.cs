@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] ApprovalHistoriesCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApprovalHistoriesCriteria>(criteria);
+            var dbRequest = new Request<ApprovalHistoriesCriteria>(criteria);
             var histories = await _approvalHistoryService.GetEntitiesAsync(dbRequest);
             return Ok(histories);
         }
@@ -33,7 +33,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchApprovalStatisticsAsync(
             [FromBody] ApprovalHistoriesCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApprovalHistoriesCriteria>(criteria);
+            var dbRequest = new Request<ApprovalHistoriesCriteria>(criteria);
             var histories = await _approvalHistoryService.GetApprovalStatisticsAsync(dbRequest);
             return Ok(histories);
         }
@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchLatestApprovalHistoriesAsync(
             [FromBody] ApprovalHistoriesCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApprovalHistoriesCriteria>(criteria);
+            var dbRequest = new Request<ApprovalHistoriesCriteria>(criteria);
             var histories = await _approvalHistoryService.GetLatestApprovalHistoriesAsync(dbRequest);
             return Ok(histories);
         }
@@ -53,7 +53,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchEntitiesStatus(
             [FromBody] EntityStatusCriteria criteria)
         {
-            var request = new DbRequest<EntityStatusCriteria>(criteria);
+            var request = new Request<EntityStatusCriteria>(criteria);
             var entitiesStatus = await _approvalHistoryService.GetEntitiesStatusAsync(request);
             return Ok(entitiesStatus);
         }

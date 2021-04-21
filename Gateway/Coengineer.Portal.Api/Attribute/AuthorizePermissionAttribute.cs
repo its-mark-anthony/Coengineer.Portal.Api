@@ -17,7 +17,6 @@ namespace Coengineer.Portal.Api
             _permissions = permissions;
         }
 
-
         public void OnAuthorization(AuthorizationFilterContext context)
         {
             if (!context.HttpContext.User.Identity.IsAuthenticated) { return; }
@@ -36,9 +35,9 @@ namespace Coengineer.Portal.Api
             var apiResponse = new ServiceResponseBase()
             {
                 StatusCode = ResponseStatusCode.Forbidden,
-                Errors = new List<ErrorBase>()
+                Errors = new List<Error>()
                 {
-                    new ErrorBase()
+                    new Error()
                     {
                         Code = ErrorCode.Forbidden,
                         Message = Resource.GetString(CoreResource.RequestForbidden)

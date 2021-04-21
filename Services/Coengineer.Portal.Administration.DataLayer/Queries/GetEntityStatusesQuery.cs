@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetEntityStatusesQuery(
             AdministrationDbContext context,
-            DbRequest<EntityStatusCriteria> request)
+            Request<EntityStatusCriteria> request)
             : base(request)
         {
             _context = context;
@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             if (moduleInfo == null)
                 return null;
 
-            var historyRequest = new DbRequest<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
+            var historyRequest = new Request<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
             {
                 ModuleCode = Criteria.ModuleCode,
                 UserIds = Criteria.UserIds,
@@ -40,11 +40,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             var historyResponse = await historyQuery.ExecuteQueryAsync();
             if (historyResponse.Failed)
                 throw new Exception(historyResponse.ErrorMessage);
-            if (historyResponse.Result.IsNullOrEmpty())
+            if (historyResponse.Data.IsNullOrEmpty())
                 return new List<EntityStatus>().AsQueryable();
 
-            var histories = historyResponse.Result;
-            var userPathRequest = new DbRequest<UserModuleApprovalPathsCriteria>(new UserModuleApprovalPathsCriteria()
+            var histories = historyResponse.Data;
+            var userPathRequest = new Request<UserModuleApprovalPathsCriteria>(new UserModuleApprovalPathsCriteria()
             {
                 ModuleId = moduleInfo.Id,
                 UserIds = histories.Select(history => history.UserId).Distinct(),
@@ -55,11 +55,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             var userPathResponse = await userPathQuery.ExecuteQueryAsync();
             if (userPathResponse.Failed)
                 throw new Exception(userPathResponse.ErrorMessage);
-            if (userPathResponse.Result.IsNullOrEmpty())
+            if (userPathResponse.Data.IsNullOrEmpty())
                 return new List<EntityStatus>().AsQueryable();
 
-            var userPaths = userPathResponse.Result;
-            var approverRequest = new DbRequest<ApproversCriteria>(new ApproversCriteria()
+            var userPaths = userPathResponse.Data;
+            var approverRequest = new Request<ApproversCriteria>(new ApproversCriteria()
             {
                 ApproverIds = histories
                     .Where(history => history.ApproverId.HasValue) 
@@ -70,10 +70,10 @@ namespace Coengineer.Portal.Administration.DataLayer
             var approverResponse = await approverQuery.ExecuteQueryAsync();
             if (approverResponse.Failed)
                 throw new Exception(approverResponse.ErrorMessage);
-            if (approverResponse.Result.IsNullOrEmpty())
+            if (approverResponse.Data.IsNullOrEmpty())
                 return null;
 
-            var approvers = approverResponse.Result;
+            var approvers = approverResponse.Data;
             var entityStatuses = histories
                 .AsEnumerable()
                 .GroupBy(history => history.EntityId)

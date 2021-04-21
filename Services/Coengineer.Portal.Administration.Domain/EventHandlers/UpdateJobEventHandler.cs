@@ -44,7 +44,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             if (@event.Job.Id.HasValue)
             {
-                var queryRequest = new DbRequest<JobsCriteria>(new JobsCriteria() { Id = (Guid)@event.Job.Id });
+                var queryRequest = new Request<JobsCriteria>(new JobsCriteria() { Id = (Guid)@event.Job.Id });
                 var queryPayload = new GetJobsQuery(_context, queryRequest);
                 var queryResult = await queryPayload.ExecuteQueryAsync();
                 if (queryResult.Failed)
@@ -53,8 +53,8 @@ namespace Coengineer.Portal.Administration.Domain
                     return;
                 }
 
-                jobAlreadyExist = !queryResult.Result.IsNullOrEmpty();
-                jobDetails = queryResult.Result.FirstOrDefault() ?? new Job();
+                jobAlreadyExist = !queryResult.Data.IsNullOrEmpty();
+                jobDetails = queryResult.Data.FirstOrDefault() ?? new Job();
                 jobDetails.Id = (Guid)@event.Job.Id;
             }
             var mappedEntity = _mapper.Map(@event.Job, jobDetails);
@@ -68,7 +68,7 @@ namespace Coengineer.Portal.Administration.Domain
                     _logger.LogError(updateResult.ErrorMessage);
                     return;
                 }
-                NotifyJobChange(updateResult.Result?.ToList()?.FirstOrDefault());
+                NotifyJobChange(updateResult.Data?.ToList()?.FirstOrDefault());
             }
             else
             {
@@ -80,7 +80,7 @@ namespace Coengineer.Portal.Administration.Domain
                     _logger.LogError(createResult.ErrorMessage);
                     return;
                 }
-                NotifyJobChange(createResult.Result?.ToList()?.FirstOrDefault());
+                NotifyJobChange(createResult.Data?.ToList()?.FirstOrDefault());
             }
         }
 

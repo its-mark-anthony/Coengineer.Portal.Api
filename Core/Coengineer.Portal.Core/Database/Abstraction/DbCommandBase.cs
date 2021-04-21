@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Core
     public abstract class DbCommandBase<TEntity>
         where TEntity : class, new()
     {
-        public async virtual Task<DbResult<TEntity>> ExecuteAsync()
+        public async virtual Task<Result<TEntity>> ExecuteAsync()
         {
             try
             {
@@ -15,14 +15,14 @@ namespace Coengineer.Portal.Core
             }
             catch (DatabaseAccessException exception)
             {
-                return DbResult<TEntity>.Error(exception.Message);
+                return Result<TEntity>.Error(exception.Message);
             }
             catch (Exception exception)
             {
-                return DbResult<TEntity>.Error(exception.Message, CommandStatus.Critical);
+                return Result<TEntity>.Error(exception.Message, CommandStatus.Critical);
             }
         }
 
-        protected abstract Task<DbResult<TEntity>> PerformCommandAsync();
+        protected abstract Task<Result<TEntity>> PerformCommandAsync();
     }
 }

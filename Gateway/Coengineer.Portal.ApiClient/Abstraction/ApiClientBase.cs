@@ -74,7 +74,7 @@ namespace Coengineer.Portal.ApiClient
         protected ServiceCollectionResponse<TEntity> MapApiErrorCollectionResponse<TEntity>(string error)
         {
             return new ServiceCollectionResponse<TEntity>(
-                new ErrorBase()
+                new Error()
                 {
                     Message = error,
                     Code = ErrorCode.InternalServerError
@@ -86,7 +86,7 @@ namespace Coengineer.Portal.ApiClient
         /// </summary>
         /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
         /// <param name="errors">Error to be mapped on the response</param>
-        protected ServiceCollectionResponse<TEntity> MapApiErrorCollectionResponse<TEntity>(ErrorBase[] errors)
+        protected ServiceCollectionResponse<TEntity> MapApiErrorCollectionResponse<TEntity>(Error[] errors)
         {
             return new ServiceCollectionResponse<TEntity>(errors);
         }
@@ -99,7 +99,7 @@ namespace Coengineer.Portal.ApiClient
         protected ServiceEntityResponse<TEntity> MapApiErrorEntityResponse<TEntity>(string error)
         {
             return new ServiceEntityResponse<TEntity>(
-                new ErrorBase()
+                new Error()
                 {
                     Message = error,
                     Code = ErrorCode.InternalServerError
@@ -111,7 +111,7 @@ namespace Coengineer.Portal.ApiClient
         /// </summary>
         /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
         /// <param name="errors">Error to be mapped on the response</param>
-        protected ServiceEntityResponse<TEntity> MapApiErrorEntityResponse<TEntity>(ErrorBase[] errors)
+        protected ServiceEntityResponse<TEntity> MapApiErrorEntityResponse<TEntity>(Error[] errors)
         {
             return new ServiceEntityResponse<TEntity>(errors);
         }
@@ -125,7 +125,7 @@ namespace Coengineer.Portal.ApiClient
         {
             return new ServiceEntityResponse<TEntity>(
                 ResponseStatusCode.UnprocessableEntity,
-                new ErrorBase()
+                new Error()
                 {
                     Message = errorMessage,
                     Code = ErrorCode.UnprocessableEntity
@@ -136,7 +136,7 @@ namespace Coengineer.Portal.ApiClient
         {
             return new ServiceCollectionResponse<TEntity>(
                 ResponseStatusCode.UnprocessableEntity,
-                new ErrorBase()
+                new Error()
                 {
                     Message = errorMessage,
                     Code = ErrorCode.UnprocessableEntity

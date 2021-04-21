@@ -1,13 +1,13 @@
-﻿using AutoMapper;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
-using Coengineer.Portal.Administration.DataLayer;
-using System.Threading.Tasks;
-using System;
-using Coengineer.Portal.Shared;
-using Coengineer.Portal.Core.Properties;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
+using AutoMapper;
+using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -19,8 +19,8 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper)
                 : base(context, mapper) { }
 
-        public async Task<ServiceCollectionResponse<ProjectManagerDto>> GetEntitiesAsync(
-            DbRequest<ProjectManagersCriteria> request)
+        public async Task<Response<List<ProjectManagerDto>>> GetEntitiesAsync(
+            Request<ProjectManagersCriteria> request)
         {
             request.Criteria.IncludeUser = true;
             request.Criteria.IncludeUserProjectManagers = true;
@@ -29,38 +29,38 @@ namespace Coengineer.Portal.Administration.Domain
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.RetrieveAllError)
                 };
-                return ResponseCollectionError<ProjectManagerDto>(error);
+                return Response<List<ProjectManagerDto>>.BadRequestError(error);
             }
 
-            var mappedEntities = Mapper.Map<List<ProjectManagerDto>>(queryResult.Result);
-            return ResponseCollection(mappedEntities, queryResult.TotalCount);
+            var mappedEntities = Mapper.Map<List<ProjectManagerDto>>(queryResult.Data);
+            return Response<List<ProjectManagerDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
 
-        public async Task<ServiceEntityResponse<ProjectManagerDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<Response<ProjectManagerDetailsDto>> GetEntityAsync(Guid id)
         {
-            var request = new DbRequest<ProjectManagersCriteria>(new ProjectManagersCriteria() {
+            var request = new Request<ProjectManagersCriteria>(new ProjectManagersCriteria() {
                 Id = id
             });
             var queryRequest = new GetProjectManagersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Result.IsNullOrEmpty())
+            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.RetrieveByIdError, id)
                 };
-                return ResponseEntityError<ProjectManagerDetailsDto>(error);
+                return Response<ProjectManagerDetailsDto>.BadRequestError(error);
             }
 
-            var projectManager = queryResult.Result.FirstOrDefault();
+            var projectManager = queryResult.Data.FirstOrDefault();
             var mappedEntity = Mapper.Map<ProjectManager, ProjectManagerDetailsDto>(projectManager);
-            return ResponseEntity(mappedEntity);
+            return Response<ProjectManagerDetailsDto>.Success(mappedEntity);
         }
     }
 }

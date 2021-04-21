@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] TimeoffsCriteria criteria)
         {
-            var dbRequest = new DbRequest<TimeoffsCriteria>(criteria);
+            var dbRequest = new Request<TimeoffsCriteria>(criteria);
             var response = await _timeoffService.GetEntitiesAsync(dbRequest);
             return Ok(response);
         }
@@ -91,7 +91,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         public async Task<IActionResult> SearchApprovalQueueAsync(
             [FromBody] TimeoffsCriteria criteria)
         {
-            var request = new DbRequest<TimeoffsCriteria>(criteria);
+            var request = new Request<TimeoffsCriteria>(criteria);
             var response = await _timeoffService.SearchApprovalQueueAsync(request);
             return Ok(response);
         }
@@ -101,7 +101,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         public async Task<IActionResult> SearchTimeoffReportsAsync(
             [FromBody] TimeoffsCriteria criteria)
         {
-            var request = new DbRequest<TimeoffsCriteria>(criteria);
+            var request = new Request<TimeoffsCriteria>(criteria);
             var response = await _timeoffService.GetTimeoffReportsAsync(request);
             return Ok(response);
         }

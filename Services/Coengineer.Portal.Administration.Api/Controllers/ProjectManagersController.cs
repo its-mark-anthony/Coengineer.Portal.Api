@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Coengineer.Portal.Administration.Domain;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] ProjectManagersCriteria criteria)
         {
-            var dbRequest = new DbRequest<ProjectManagersCriteria>(criteria);
+            var dbRequest = new Request<ProjectManagersCriteria>(criteria);
             var managers = await _projectManagerService.GetEntitiesAsync(dbRequest);
             return Ok(managers);
         }

@@ -15,27 +15,27 @@ namespace Coengineer.Portal.Administration
         public ApprovalHistoryService(AdministrationDbContext context, IMapper mapper)
             : base(context, mapper) { }
 
-        public async Task<ServiceCollectionResponse<ApprovalHistoryDto>> GetEntitiesAsync(
-            DbRequest<ApprovalHistoriesCriteria> request)
+        public async Task<Response<List<ApprovalHistoryDto>>> GetEntitiesAsync(
+            Request<ApprovalHistoriesCriteria> request)
         {
             var query = new GetApprovalHistoriesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<ApprovalHistoryDto>(error);
+                return Response<List<ApprovalHistoryDto>>.BadRequestError(error);
             }
 
-            var entities = Mapper.Map<List<ApprovalHistoryDto>>(response.Result);
-            return ResponseCollection(entities, response.TotalCount);
+            var entities = Mapper.Map<List<ApprovalHistoryDto>>(response.Data);
+            return Response<List<ApprovalHistoryDto>>.Success(entities, response.TotalCount);
         }
 
-        public async Task<ServiceEntityResponse<ApprovalHistoryStatisticsDto>> GetApprovalStatisticsAsync(
-            DbRequest<ApprovalHistoriesCriteria> request)
+        public async Task<Response<ApprovalHistoryStatisticsDto>> GetApprovalStatisticsAsync(
+            Request<ApprovalHistoriesCriteria> request)
         {
             request.Criteria.ActionStatuses = new[] { ActionStatus.Approve, ActionStatus.Reject };
 
@@ -43,15 +43,15 @@ namespace Coengineer.Portal.Administration
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseEntityError<ApprovalHistoryStatisticsDto>(error);
+                return Response<ApprovalHistoryStatisticsDto>.BadRequestError(error);
             }
 
-            var entities = Mapper.Map<List<ApprovalHistoryDto>>(response.Result);
+            var entities = Mapper.Map<List<ApprovalHistoryDto>>(response.Data);
             var historyStatistics = new ApprovalHistoryStatisticsDto()
             {
                 Approvals = entities.Where(entity => entity.ActionStatus == ActionStatus.Approve)
@@ -62,33 +62,33 @@ namespace Coengineer.Portal.Administration
                     .Count()
             };
 
-            return ResponseEntity(historyStatistics);
+            return Response<ApprovalHistoryStatisticsDto>.Success(historyStatistics);
         }
 
-        public async Task<ServiceCollectionResponse<ApprovalHistoryDto>> GetLatestApprovalHistoriesAsync(
-            DbRequest<ApprovalHistoriesCriteria> request)
+        public async Task<Response<List<ApprovalHistoryDto>>> GetLatestApprovalHistoriesAsync(
+            Request<ApprovalHistoriesCriteria> request)
         {
             var query = new GetApprovalHistoriesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<ApprovalHistoryDto>(error);
+                return Response<List<ApprovalHistoryDto>>.BadRequestError(error);
             }
 
-            var histories = Mapper.Map<List<ApprovalHistoryDto>>(response.Result);
+            var histories = Mapper.Map<List<ApprovalHistoryDto>>(response.Data);
             var latestHistories = histories.GroupBy(history => history.EntityId)
                 .Select(historyPerEntity => historyPerEntity.LastOrDefault())
                 .ToList();
 
-            return ResponseCollection(latestHistories, latestHistories.Count);
+            return Response<List<ApprovalHistoryDto>>.Success(latestHistories, latestHistories.Count);
         }
 
-        public async Task<ServiceEntityResponse<ApprovalHistoryDto>> CreateEntityAsync(
+        public async Task<Response<ApprovalHistoryDto>> CreateEntityAsync(
             ApprovalHistoryCreateDto payload)
         {
             var entity = Mapper.Map<ApprovalHistory>(payload);
@@ -96,33 +96,35 @@ namespace Coengineer.Portal.Administration
             var response = await command.ExecuteAsync();
             if (response.Failed)
             {
-                return ResponseEntityError<ApprovalHistoryDto>(new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
-                });
+                };
+                return Response<ApprovalHistoryDto>.BadRequestError(error);
             }
 
-            var createdEntity = Mapper.Map<ApprovalHistoryDto>(response.Result.FirstOrDefault());
-            return ResponseEntity(createdEntity);
+            var createdEntity = Mapper.Map<ApprovalHistoryDto>(response.Data.FirstOrDefault());
+            return Response<ApprovalHistoryDto>.Success(createdEntity);
         }
 
-        public async Task<ServiceCollectionResponse<EntityStatusDto>> GetEntitiesStatusAsync(
-            DbRequest<EntityStatusCriteria> request)
+        public async Task<Response<List<EntityStatusDto>>> GetEntitiesStatusAsync(
+            Request<EntityStatusCriteria> request)
         {
             var query = new GetEntityStatusesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                return ResponseCollectionError<EntityStatusDto>(new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
-                });
+                };
+                return Response<List<EntityStatusDto>>.BadRequestError(error);
             }
 
-            var entitiesStatus = Mapper.Map<List<EntityStatusDto>>(response.Result);
-            return ResponseCollection(entitiesStatus, entitiesStatus.Count);
+            var entitiesStatus = Mapper.Map<List<EntityStatusDto>>(response.Data);
+            return Response<List<EntityStatusDto>>.Success(entitiesStatus, entitiesStatus.Count);
         }
     }
 }

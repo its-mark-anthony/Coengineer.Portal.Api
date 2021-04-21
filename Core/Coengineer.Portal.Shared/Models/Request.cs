@@ -1,43 +1,31 @@
 ﻿using System;
 using System.Text;
-using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.Core
+namespace Coengineer.Portal.Shared
 {
-    public class DbRequest<TCriteria> : IDbRequest<TCriteria>
+    public class Request<TCriteria> : IDbRequest<TCriteria>
         where TCriteria : ISearchCriteria
     {
         public TCriteria Criteria { get; set; }
         public string QueryCriteria { get; set; }
 
-        public DbRequest(
-            string query = "")
+        public Request(string query = "")
         {
             QueryCriteria = query;
             Criteria = query.DeserializeEntity<TCriteria>() ?? Activator.CreateInstance<TCriteria>();
         }
 
-        public DbRequest(
-            TCriteria criteria)
+        public Request(TCriteria criteria)
         {
             QueryCriteria = criteria?.SerializeEntity();
             Criteria = criteria;
         }
 
-        /// <summary>
-        /// Converts the db request into parameterquery with appended endpoint
-        /// </summary>
-        /// <param name="endpoint">Endpoint to append on the request parameter query</param>
-        /// <returns>Parameter query string</returns>
         public string ToParameterQueryString(string endpoint)
         {
             return $"{endpoint}?{ToParameterQueryString()}";
         }
 
-        /// <summary>
-        /// Converts the db request into parameterquery
-        /// </summary>
-        /// <returns>Parameter query string</returns>
         public string ToParameterQueryString()
         {
             var queryParameter = new StringBuilder();

@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Core
     {
         public ResponseStatusCode StatusCode { get; set; }
 
-        public List<ErrorBase> Errors { get; set; } = new List<ErrorBase>();
+        public List<Error> Errors { get; set; } = new List<Error>();
 
         public bool IsSuccessful => Errors.Count == 0;
     }

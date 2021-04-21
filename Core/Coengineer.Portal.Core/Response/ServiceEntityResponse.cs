@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Core
             Data = data;
         }
 
-        public ServiceEntityResponse(ResponseStatusCode statusCode, params ErrorBase[] errors)
+        public ServiceEntityResponse(ResponseStatusCode statusCode, params Error[] errors)
         {
             StatusCode = statusCode;
             Errors.AddRange(errors);
@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Core
         {
         }
 
-        public ServiceEntityResponse(params ErrorBase[] errors) : this(ResponseStatusCode.InternalServerError, errors)
+        public ServiceEntityResponse(params Error[] errors) : this(ResponseStatusCode.InternalServerError, errors)
         {
         }
 
