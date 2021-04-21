@@ -93,7 +93,7 @@ namespace Coengineer.Portal.Administration
 
             var mappedEntity = Mapper.Map<CompanyDetailsDto>(createResult.Data.FirstOrDefault());
             var userSettingCategories = CreateDefaultCompanySettings(mappedEntity.Id);
-            if (!userSettingCategories.Result.IsSuccessful)
+            if (!userSettingCategories.Result.Succeeded)
             {
                 var error = new Error()
                 {

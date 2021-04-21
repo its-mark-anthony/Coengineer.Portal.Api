@@ -123,7 +123,7 @@ namespace Coengineer.Portal.Administration
 
             var mappedEntity = Mapper.Map<UserDetailsDto>(createResult.Data.FirstOrDefault());
             var userSettingCategories = CreateDefaultUserSettings(mappedEntity.Id);
-            if (!userSettingCategories.Result.IsSuccessful)
+            if (!userSettingCategories.Result.Succeeded)
             {
                 var error = new Error()
                 {
@@ -231,11 +231,11 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = deleteResponse.ErrorMessage
                 };
-                return ResponseEntityError<UserDetailsDto>(error);
+                return Response<UserDetailsDto>.BadRequestError(error);
             }
 
             var mappedEntity = Mapper.Map<UserDetailsDto>(deleteResponse.Data.FirstOrDefault());
-            return ResponseEntity(mappedEntity);
+            return Response<UserDetailsDto>.Success(mappedEntity);
         }
 
         public async Task<Response<UserIdentityDto>> GetUserIdentityByIdAsync(Guid id)
@@ -258,12 +258,12 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseEntityError<UserIdentityDto>(error);
+                return Response<UserIdentityDto>.BadRequestError(error);
             }
 
             var user = Mapper.Map<UserIdentityDto>(response.Data.FirstOrDefault());
 
-            return ResponseEntity(user);
+            return Response<UserIdentityDto>.Success(user);
         }
 
         public async Task<Response<UserIdentityDto>> GetUserIdentityAsync()
@@ -282,10 +282,11 @@ namespace Coengineer.Portal.Administration
                 });
                 var queryRequest = new GetUsersQuery(DbContext, request);
                 var queryResult = await queryRequest.ExecuteQueryAsync();
-                return ResponseEntity(Mapper.Map<UserIdentityDto>(queryResult.Data.FirstOrDefault()));
+                return Response<UserIdentityDto>.Success(
+                    Mapper.Map<UserIdentityDto>(queryResult.Data.FirstOrDefault()));
             }
             var queryResult = await queryUserFunc();
-            if (queryResult.IsSuccessful && !Equals(queryResult.Data, null))
+            if (queryResult.Succeeded && !Equals(queryResult.Data, null))
             {
                 return queryResult;
             }
@@ -301,7 +302,7 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = createResult.ErrorMessage
                 };
-                return ResponseEntityError<UserIdentityDto>(error);
+                return Response<UserIdentityDto>.BadRequestError(error);
             }
 
             // Need to manually update the user context for savechanges process.
@@ -311,14 +312,14 @@ namespace Coengineer.Portal.Administration
 
             // Create UserRole Permission Relationship
             var queryRole = await _roleService.GetRoleByNameAsync(RolePermissionConstants.RoleInternalUser);
-            if (!queryRole.IsSuccessful || Equals(queryRole.Data, null))
+            if (!queryRole.Succeeded || Equals(queryRole.Data, null))
             {
                 var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseEntityError<UserIdentityDto>(error);
+                return Response<UserIdentityDto>.BadRequestError(error);
             }
 
             var userRole = new UserRole()
@@ -335,14 +336,14 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = createUserRoleResult.ErrorMessage
                 };
-                return ResponseEntityError<UserIdentityDto>(error);
+                return Response<UserIdentityDto>.BadRequestError(error);
             }
 
             // Reprocess query to get the latest content including all the required permissions
             return await queryUserFunc();
         }
 
-        public async Task<Response<List<UserRoleDto>> GetUserRolesAsync(
+        public async Task<Response<List<UserRoleDto>>> GetUserRolesAsync(
             Guid userId,
             Request<UserRolesCriteria> request)
         {
@@ -359,11 +360,12 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseCollectionError<UserRoleDto>(error);
+                return Response<List<UserRoleDto>>.BadRequestError(error);
             }
 
             var mappedEntities = Mapper.Map<List<UserRoleDto>>(queryResult.Data);
-            return ResponseCollection(mappedEntities, queryResult.TotalCount);
+            return Response<List<UserRoleDto>>.Success(
+                mappedEntities, queryResult.TotalCount);
         }
 
         public async Task<Response<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId)
@@ -382,7 +384,7 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.CreateEntityError)
                 };
-                return ResponseEntityError<UserRoleDto>(error);
+                return Response<UserRoleDto>.BadRequestError(error);
             }
 
             // Need to obtain the whole user role in order for the 
@@ -400,13 +402,13 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseEntityError<UserRoleDto>(error);
+                return Response<UserRoleDto>.BadRequestError(error);
             }
 
             var userMappedEntity = Mapper.Map<UserRole, UserRoleDto>(queryResult.Data.FirstOrDefault());
             _eventBus.Publish(new UpdateApproverEvent() { UserId = userId });
 
-            return ResponseEntity(userMappedEntity);
+            return Response<UserRoleDto>.Success(userMappedEntity);
         }
 
         public async Task<Response<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId)
@@ -425,7 +427,7 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseEntityError<UserRoleDto>(error);
+                return Response<UserRoleDto>.BadRequestError(error);
             }
 
             // Execute entity deletion
@@ -439,16 +441,16 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DeleteEntityError, userId)
                 };
-                return ResponseEntityError<UserRoleDto>(error);
+                return Response<UserRoleDto>.BadRequestError(error);
             }
 
             var mappedEntity = Mapper.Map<UserRole, UserRoleDto>(deleteResult.Data.FirstOrDefault());
             _eventBus.Publish(new UpdateApproverEvent() { UserId = userId });
 
-            return ResponseEntity(mappedEntity);
+            return Response<UserRoleDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<List<UserProjectDto>> GetUserProjectsAsync(
+        public async Task<Response<List<UserProjectDto>>> GetUserProjectsAsync(
             Guid userId,
             Request<UserProjectsCriteria> request)
         {
@@ -464,11 +466,12 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseCollectionError<UserProjectDto>(error);
+                return Response<List<UserProjectDto>>.BadRequestError(error);
             }
 
             var mappedEntities = Mapper.Map<List<UserProjectDto>>(queryResult.Data);
-            return ResponseCollection(mappedEntities, queryResult.TotalCount);
+            return Response<List<UserProjectDto>>.Success(
+                mappedEntities, queryResult.TotalCount);
         }
 
         public async Task<Response<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId)
@@ -488,7 +491,7 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.CreateEntityError)
                 };
-                return ResponseEntityError<UserProjectDto>(error);
+                return Response<UserProjectDto>.BadRequestError(error);
             }
 
             // Need to obtain the whole user project in order for the 
@@ -508,12 +511,12 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseEntityError<UserProjectDto>(error);
+                return Response<UserProjectDto>.BadRequestError(error);
             }
 
             var queryUserProject = queryResult.Data.FirstOrDefault();
             var userMappedEntity = Mapper.Map<UserProject, UserProjectDto>(queryUserProject);
-            return ResponseEntity(userMappedEntity);
+            return Response<UserProjectDto>.Success(userMappedEntity);
         }
 
         public async Task<Response<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId)
@@ -531,7 +534,7 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseEntityError<UserProjectDto>(error);
+                return Response<UserProjectDto>.BadRequestError(error);
             }
 
             // Execute entity deletion
@@ -545,14 +548,14 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DeleteEntityError, userId)
                 };
-                return ResponseEntityError<UserProjectDto>(error);
+                return Response<UserProjectDto>.BadRequestError(error);
             }
 
             var userMappedEntity = Mapper.Map<UserProject, UserProjectDto>(deleteResult.Data.FirstOrDefault());
-            return ResponseEntity(userMappedEntity);
+            return Response<UserProjectDto>.Success(userMappedEntity);
         }
 
-        public async Task<Response<List<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
+        public async Task<Response<List<UserModuleApprovalPathDto>>> GetUserModuleApprovalPathsAsync(
             Guid userId,
             Request<UserModuleApprovalPathsCriteria> request)
         {
@@ -570,11 +573,11 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseCollectionError<UserModuleApprovalPathDto>(error);
+                return Response<List<UserModuleApprovalPathDto>>.BadRequestError(error);
             }
 
             var mappedEntities = Mapper.Map<List<UserModuleApprovalPathDto>>(queryResult.Data);
-            return ResponseCollection(mappedEntities, queryResult.TotalCount);
+            return Response<List<UserModuleApprovalPathDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
 
         public async Task<Response<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
@@ -598,7 +601,7 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.CreateEntityError)
                 };
-                return ResponseEntityError<UserModuleApprovalPathDto>(error);
+                return Response<UserModuleApprovalPathDto>.BadRequestError(error);
             }
 
             // Need to obtain the whole entity details in order for the 
@@ -619,12 +622,12 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseEntityError<UserModuleApprovalPathDto>(error);
+                return Response<UserModuleApprovalPathDto>.BadRequestError(error);
             }
 
             var userMappedEntity = Mapper.Map<UserModuleApprovalPath, UserModuleApprovalPathDto>(
                 queryResult.Data.FirstOrDefault());
-            return ResponseEntity(userMappedEntity);
+            return Response<UserModuleApprovalPathDto>.Success(userMappedEntity);
         }
 
         public async Task<Response<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
@@ -650,7 +653,7 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseEntityError<UserModuleApprovalPathDto>(error);
+                return Response<UserModuleApprovalPathDto>.BadRequestError(error);
             }
 
             // Execute entity deletion
@@ -664,12 +667,12 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DeleteEntityError, userId)
                 };
-                return ResponseEntityError<UserModuleApprovalPathDto>(error);
+                return Response<UserModuleApprovalPathDto>.BadRequestError(error);
             }
 
             var userMappedEntity = Mapper.Map<UserModuleApprovalPath, UserModuleApprovalPathDto>(
                 queryResult.Data?.FirstOrDefault());
-            return ResponseEntity(userMappedEntity);
+            return Response<UserModuleApprovalPathDto>.Success(userMappedEntity);
         }
 
         public async Task<Response<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(Guid id, Guid moduleId)
@@ -681,7 +684,9 @@ namespace Coengineer.Portal.Administration
             var userModuleApprovalPathQuery = new GetUserModuleApprovalPathsQuery(DbContext, request);
             var userModuleApprovalPathResponse = await userModuleApprovalPathQuery.ExecuteQueryAsync();
             if (userModuleApprovalPathResponse.Failed || userModuleApprovalPathResponse.Data.IsNullOrEmpty())
-                return ResponseEntity<ApprovalPathDetailsDto>(null);
+            {
+                return Response<ApprovalPathDetailsDto>.Success(null);
+            }
 
             var approvalPathId = userModuleApprovalPathResponse.Data.FirstOrDefault().ApprovalPathId;
             var pathRequest = new Request<ApprovalPathsCriteria>(new ApprovalPathsCriteria() {
@@ -698,16 +703,18 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseEntityError<ApprovalPathDetailsDto>(error);
+                return Response<ApprovalPathDetailsDto>.BadRequestError(error);
             }
             if (approverResult.Data == null)
-                return ResponseEntity<ApprovalPathDetailsDto>(null);
+            {
+                return Response<ApprovalPathDetailsDto>.Success(null);
+            }
 
             var approvalPath = approverResult.Data.FirstOrDefault();
-            return ResponseEntity(Mapper.Map<ApprovalPathDetailsDto>(approvalPath));
+            return Response<ApprovalPathDetailsDto>.Success(Mapper.Map<ApprovalPathDetailsDto>(approvalPath));
         }
 
-        public async Task<Response<List<SettingCategoryDto>> GetUserSettingsAsync(
+        public async Task<Response<List<SettingCategoryDto>>> GetUserSettingsAsync(
             Guid id,
             Request<UserSettingsCriteria> request)
         {
@@ -723,14 +730,14 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<SettingCategoryDto>(error);
+                return Response<List<SettingCategoryDto>>.BadRequestError(error);
             }
 
             var mappedEntities = Mapper.Map<List<SettingCategoryDto>>(response.Data);
-            return ResponseCollection(mappedEntities, response.TotalCount);
+            return Response<List<SettingCategoryDto>>.Success(mappedEntities, response.TotalCount);
         }
 
-        public async Task<Response<List<SettingCategoryDto>> UpdateUserSettingsAsync(
+        public async Task<Response<List<SettingCategoryDto>>> UpdateUserSettingsAsync(
             Guid id,
             SettingCategoriesUpdateDto payload)
         {
@@ -744,13 +751,17 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<SettingCategoryDto>(error);
+                return Response<List<SettingCategoryDto>>.BadRequestError(error);
             }
 
             if (response.Data.IsNullOrEmpty())
             {
-                return ResponseUnprocessableEntities<SettingCategoryDto>(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
+                };
+                return Response<List<SettingCategoryDto>>.UnprocessableEntityError(error);
             }
 
             var user = response.Data.FirstOrDefault();
@@ -766,7 +777,7 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = deleteResponse.ErrorMessage
                 };
-                return ResponseCollectionError<SettingCategoryDto>(error);
+                return Response<List<SettingCategoryDto>>.BadRequestError(error);
             }
 
             var categoryOrder = 0;
@@ -790,7 +801,7 @@ namespace Coengineer.Portal.Administration
                         Code = ErrorCode.DatabaseError,
                         Message = createResponse.ErrorMessage
                     };
-                    return ResponseCollectionError<SettingCategoryDto>(error);
+                    return Response<List<SettingCategoryDto>>.BadRequestError(error);
                 }
 
                 var categories = createResponse.Data.Select(userSettingCategory => userSettingCategory.SettingCategory);
@@ -798,7 +809,7 @@ namespace Coengineer.Portal.Administration
                 settingCategories.AddRange(entities);
             }
 
-            return ResponseCollection(settingCategories, settingCategories.Count);
+            return Response<List<SettingCategoryDto>>.Success(settingCategories, settingCategories.Count);
         }
 
         public async Task<Response<UserDetailsDto>> ActivateUserAsync(
@@ -814,12 +825,16 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = queryResponse.ErrorMessage
                 };
-                return ResponseEntityError<UserDetailsDto>(error);
+                return Response<UserDetailsDto>.BadRequestError(error);
             }
             if (queryResponse.Data.IsNullOrEmpty())
             {
-                return ResponseUnprocessableEntity<UserDetailsDto>(
-                    CoreResource.UnprocessableEntityError);
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
+                };
+                return Response<UserDetailsDto>.UnprocessableEntityError(error);
             }
 
             var entity = queryResponse.Data.FirstOrDefault();
@@ -834,11 +849,11 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = queryResponse.ErrorMessage
                 };
-                return ResponseEntityError<UserDetailsDto>(error);
+                return Response<UserDetailsDto>.BadRequestError(error);
             }
 
             var updatedEntity = Mapper.Map<UserDetailsDto>(commandResponse.Data.FirstOrDefault());
-            return ResponseEntity(updatedEntity);
+            return Response<UserDetailsDto>.Success(updatedEntity);
         }
 
         public async Task<Response<UserDetailsDto>> DeactivateUserAsync(
@@ -854,12 +869,16 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = queryResponse.ErrorMessage
                 };
-                return ResponseEntityError<UserDetailsDto>(error);
+                return Response<UserDetailsDto>.BadRequestError(error);
             }
             if (queryResponse.Data.IsNullOrEmpty())
             {
-                return ResponseUnprocessableEntity<UserDetailsDto>(
-                    CoreResource.UnprocessableEntityError);
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
+                };
+                return Response<UserDetailsDto>.UnprocessableEntityError(error);
             }
 
             var approverRequest = new Request<ApproversCriteria>(new ApproversCriteria()
@@ -892,14 +911,14 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = queryResponse.ErrorMessage
                 };
-                return ResponseEntityError<UserDetailsDto>(error);
+                return Response<UserDetailsDto>.BadRequestError(error);
             }
 
             var updatedEntity = Mapper.Map<UserDetailsDto>(commandResponse.Data.FirstOrDefault());
-            return ResponseEntity(updatedEntity);
+            return Response<UserDetailsDto>.Success(updatedEntity);
         }
 
-        private async Task<Response<List<UserSettingCategory>> CreateDefaultUserSettings(Guid userId)
+        private async Task<Response<List<UserSettingCategory>>> CreateDefaultUserSettings(Guid userId)
         {
             var userSettingCategory = new UserSettingCategory()
             {
@@ -942,11 +961,11 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<UserSettingCategory>(error);
+                return Response<List<UserSettingCategory>>.BadRequestError(error);
             }
 
             var entities = response.Data.ToList();
-            return ResponseCollection(entities, response.TotalCount);
+            return Response<List<UserSettingCategory>>.Success(entities, response.TotalCount);
         }
     }
 }
