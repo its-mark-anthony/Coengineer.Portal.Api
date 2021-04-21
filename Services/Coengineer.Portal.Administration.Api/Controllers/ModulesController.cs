@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] ModulesCriteria criteria)
         {
-            var request = new DbRequest<ModulesCriteria>(criteria);
+            var request = new Request<ModulesCriteria>(criteria);
             var entities = await _moduleService.GetEntitiesAsync(request);
             return Ok(entities);
         }

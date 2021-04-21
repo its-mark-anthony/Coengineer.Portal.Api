@@ -38,7 +38,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] TimesheetsCriteria criteria)
         {
-            var dbRequest = new DbRequest<TimesheetsCriteria>(criteria);
+            var dbRequest = new Request<TimesheetsCriteria>(criteria);
             var timesheets = await _timesheetService.GetEntitiesAsync(dbRequest);
             return Ok(timesheets);
         }
@@ -96,7 +96,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         public async Task<IActionResult> SearchApprovalQueueAsync(
             [FromBody] TimesheetsCriteria criteria)
         {
-            var request = new DbRequest<TimesheetsCriteria>(criteria);
+            var request = new Request<TimesheetsCriteria>(criteria);
             var response = await _timesheetService.SearchApprovalQueueAsync(request);
             return Ok(response);
         }
@@ -106,7 +106,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         public async Task<IActionResult> SearchTimesheetOverdueAsync(
             [FromBody] TimesheetsCriteria criteria)
         {
-            var request = new DbRequest<TimesheetsCriteria>(criteria);
+            var request = new Request<TimesheetsCriteria>(criteria);
             var response = await _timesheetService.SearchTimesheetOverdueAsync(request);
             return Ok(response);
         }
@@ -116,7 +116,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         public async Task<IActionResult> SearchTimesheetReportsAsync(
             [FromBody] TimesheetsCriteria criteria)
         {
-            var dbRequest = new DbRequest<TimesheetsCriteria>(criteria);
+            var dbRequest = new Request<TimesheetsCriteria>(criteria);
             var response = await _timesheetService.GetTimesheetReportsAsync(dbRequest);
             return Ok(response);
         }
@@ -126,7 +126,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         public async Task<IActionResult> SearchTimesheetEntryTaskHoursAsync(
             [FromBody] TimesheetEntriesCriteria criteria)
         {
-            var request = new DbRequest<TimesheetEntriesCriteria>(criteria);
+            var request = new Request<TimesheetEntriesCriteria>(criteria);
             var response = await _timesheetEntryService.GetEntryTaskActualHoursAsync(request);
             return Ok(response);
         }

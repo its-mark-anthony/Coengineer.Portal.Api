@@ -17,12 +17,12 @@ namespace Coengineer.Portal.Core
             return new ServiceEntityResponse<TEntity>(statusCode, data);
         }
 
-        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(params ErrorBase[] errors)
+        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(params Error[] errors)
         {
             return ResponseEntityError<TEntity>(ResponseStatusCode.InternalServerError, errors);
         }
 
-        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(ResponseStatusCode statusCode, params ErrorBase[] errors)
+        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(ResponseStatusCode statusCode, params Error[] errors)
         {
             return new ServiceEntityResponse<TEntity>(statusCode, errors);
         }
@@ -37,12 +37,12 @@ namespace Coengineer.Portal.Core
             return new ServiceCollectionResponse<TEntity>(statusCode, data, totalCount);
         }
 
-        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(params ErrorBase[] errors)
+        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(params Error[] errors)
         {
             return ResponseCollectionError<TEntity>(ResponseStatusCode.InternalServerError, errors);
         }
 
-        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(ResponseStatusCode statusCode, params ErrorBase[] errors)
+        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(ResponseStatusCode statusCode, params Error[] errors)
         {
             return new ServiceCollectionResponse<TEntity>(statusCode, errors);
         }

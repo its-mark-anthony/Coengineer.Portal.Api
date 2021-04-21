@@ -17,13 +17,13 @@ namespace Coengineer.Portal.Timesheet.Domain
         { }
 
         public async Task<ServiceCollectionResponse<TaskActualHoursDto>> GetEntryTaskActualHoursAsync(
-            DbRequest<TimesheetEntriesCriteria> request)
+            Request<TimesheetEntriesCriteria> request)
         {
             var query = new GetTimesheetTaskHoursQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return ResponseCollectionError<TaskActualHoursDto>(error);
             }
 
-            return ResponseCollection(Mapper.Map<List<TaskActualHoursDto>>(response.Result), response.TotalCount);
+            return ResponseCollection(Mapper.Map<List<TaskActualHoursDto>>(response.Data), response.TotalCount);
         }
     }
 }

@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] ApprovalPathsCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApprovalPathsCriteria>(criteria);
+            var dbRequest = new Request<ApprovalPathsCriteria>(criteria);
             var approvers = await _approvalPathService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }
@@ -66,7 +66,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             Guid id,
             [FromBody] ApprovalPathItemsCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApprovalPathItemsCriteria>(criteria);
+            var dbRequest = new Request<ApprovalPathItemsCriteria>(criteria);
             var projects = await _approvalPathService.GetApprovalPathItemsAsync(id, dbRequest);
             return Ok(projects);
         }

@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public GetTimesheetsQuery(
             TimesheetDbContext context,
-            DbRequest<TimesheetsCriteria> request)
+            Request<TimesheetsCriteria> request)
             : base(request)
         {
             _context = context;

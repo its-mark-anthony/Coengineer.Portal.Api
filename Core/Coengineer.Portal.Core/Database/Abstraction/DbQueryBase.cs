@@ -20,22 +20,22 @@ namespace Coengineer.Portal.Core
             Criteria = _request?.Criteria ?? Activator.CreateInstance<TCriteria>();
         }
 
-        public virtual async Task<DbResult<IQueryable<TEntity>>> ExecuteQueryAsync()
+        public virtual async Task<Result<IQueryable<TEntity>>> ExecuteQueryAsync()
         {
             try
             {
                 var resultQuery = await PerformQueryAsync();
                 var filteredQuery = await FilterEntitiesAsync(resultQuery);
 
-                return DbResult<IQueryable<TEntity>>.Success(filteredQuery, TotalCount);
+                return Result<IQueryable<TEntity>>.Success(filteredQuery, TotalCount);
             }
             catch (DatabaseAccessException exception)
             {
-                return DbResult<IQueryable<TEntity>>.Error(exception.Message);
+                return Result<IQueryable<TEntity>>.Error(exception.Message);
             }
             catch (Exception exception)
             {
-                return DbResult<IQueryable<TEntity>>.Error(exception.Message, CommandStatus.Critical);
+                return Result<IQueryable<TEntity>>.Error(exception.Message, CommandStatus.Critical);
             }
         }
 

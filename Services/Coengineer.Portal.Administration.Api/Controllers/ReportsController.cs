@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] ReportsCriteria criteria)
         {
-            var dbRequest = new DbRequest<ReportsCriteria>(criteria);
+            var dbRequest = new Request<ReportsCriteria>(criteria);
             var approvers = await _reportsService.GetEntitiesAsync(dbRequest);
             return Ok(approvers);
         }
@@ -64,7 +64,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> SearchModuleTemplatesAsync(
             [FromBody] ModuleTemplatesCriteria criteria)
         {
-            var dbRequest = new DbRequest<ModuleTemplatesCriteria>(criteria);
+            var dbRequest = new Request<ModuleTemplatesCriteria>(criteria);
             var approvers = await _reportsService.GetModuleTemplatesAsync(dbRequest);
             return Ok(approvers);
         }

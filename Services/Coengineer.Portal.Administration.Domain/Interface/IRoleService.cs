@@ -1,31 +1,33 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
     public interface IRoleService : IEntityServiceBase
     {
-        Task<ServiceEntityResponse<RoleDto>> GetEntityAsync(Guid id);
+        Task<Response<RoleDto>> GetEntityAsync(Guid id);
 
-        Task<ServiceCollectionResponse<RoleDto>> GetEntitiesAsync(
-            DbRequest<RolesCriteria> request);
+        Task<Response<List<RoleDto>>> GetEntitiesAsync(
+            Request<RolesCriteria> request);
 
-        Task<ServiceEntityResponse<RoleDto>> CreateEntityAsync(
+        Task<Response<RoleDto>> CreateEntityAsync(
             RoleCreateDto createPayload);
 
-        Task<ServiceEntityResponse<RoleDto>> UpdateEntityAsync(
+        Task<Response<RoleDto>> UpdateEntityAsync(
             Guid id,
             RoleUpdateDto updatePayload);
 
-        Task<ServiceEntityResponse<RoleDto>> DeleteEntityAsync(
+        Task<Response<RoleDto>> DeleteEntityAsync(
             Guid id);
 
-        Task<ServiceEntityResponse<RoleDto>> GetRoleByNameAsync(string roleName);
+        Task<Response<RoleDto>> GetRoleByNameAsync(string roleName);
 
-        Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(
+        Task<Response<List<RolePermissionDto>>> GetRolePermissionsAsync(
             Guid roleId,
-            DbRequest<RolePermissionsCriteria> request);
+            Request<RolePermissionsCriteria> request);
     }
 }

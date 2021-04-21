@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
@@ -10,7 +11,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         Task<ServiceEntityResponse<TimeoffDetailsDto>> GetEntityAsync(Guid id);
 
         Task<ServiceCollectionResponse<TimeoffDto>> GetEntitiesAsync(
-            DbRequest<TimeoffsCriteria> request);
+            Request<TimeoffsCriteria> request);
 
         Task<ServiceCollectionResponse<TimeoffDetailsDto>> CreateTimeOffRangeAsync(
             TimeoffCreateDetailsDto createEntity);
@@ -28,9 +29,9 @@ namespace Coengineer.Portal.Timesheet.Domain
         Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails);
 
         Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> SearchApprovalQueueAsync(
-            DbRequest<TimeoffsCriteria> request);
+            Request<TimeoffsCriteria> request);
 
         Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(
-            DbRequest<TimeoffsCriteria> request);
+            Request<TimeoffsCriteria> request);
     }
 }

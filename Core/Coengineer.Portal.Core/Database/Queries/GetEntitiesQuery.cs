@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Core
 
         public GetEntitiesQuery(
             DbContextBase context,
-            DbRequest<TCriteria> request)
+            Request<TCriteria> request)
                 : base(request)
         {
             _context = context;

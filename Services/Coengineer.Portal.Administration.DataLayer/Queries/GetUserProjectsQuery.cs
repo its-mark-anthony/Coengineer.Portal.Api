@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -12,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetUserProjectsQuery(
             AdministrationDbContext context, 
-            DbRequest<UserProjectsCriteria> request)
+            Request<UserProjectsCriteria> request)
                 : base(request)
         {
             _context = context;

@@ -21,9 +21,9 @@ namespace Coengineer.Portal.Administration
         {
         }
 
-        public async Task<ServiceEntityResponse<ReportDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<Response<ReportDetailsDto>> GetEntityAsync(Guid id)
         {
-            var request = new DbRequest<ReportsCriteria>(new ReportsCriteria()
+            var request = new Request<ReportsCriteria>(new ReportsCriteria()
             {
                 Id = id,
                 IncludeUser = true,
@@ -39,21 +39,22 @@ namespace Coengineer.Portal.Administration
             });
             var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Result.IsNullOrEmpty())
+            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
             {
-                var error = new ErrorBase() {
+                var error = new Error()
+                {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseEntityError<ReportDetailsDto>(error);
+                return Response<ReportDetailsDto>.BadRequestError(error);
             }
 
-            var report = queryResult.Result.FirstOrDefault();
-            return ResponseEntity(Mapper.Map<ReportDetailsDto>(report));
+            var report = queryResult.Data.FirstOrDefault();
+            return Response<ReportDetailsDto>.Success(Mapper.Map<ReportDetailsDto>(report));
         }
 
-        public async Task<ServiceCollectionResponse<ReportDto>> GetEntitiesAsync(
-            DbRequest<ReportsCriteria> request)
+        public async Task<Response<List<ReportDto>>> GetEntitiesAsync(
+            Request<ReportsCriteria> request)
         {
             request.Criteria.IncludeUser = true;
             request.Criteria.IncludeModule = true;
@@ -70,23 +71,29 @@ namespace Coengineer.Portal.Administration
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new ErrorBase() {
+                var error = new Error()
+                {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseCollectionError<ReportDto>(error);
+                return Response<List<ReportDto>>.BadRequestError(error);
             }
 
-            return ResponseCollection(Mapper.Map<List<ReportDto>>(queryResult.Result), queryResult.TotalCount);
+            return Response<List<ReportDto>>.Success(
+                Mapper.Map<List<ReportDto>>(queryResult.Data), queryResult.TotalCount);
         }
 
-        public async Task<ServiceEntityResponse<ReportDetailsDto>> CreateEntityAsync(ReportCreateDto payload)
+        public async Task<Response<ReportDetailsDto>> CreateEntityAsync(ReportCreateDto payload)
         {
             var validationErrors = ValidateProperties(payload);
             if (!validationErrors.IsNullOrEmpty())
             {
-                return ResponseUnprocessableEntity<ReportDetailsDto>(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                };
+                return Response<ReportDetailsDto>.UnprocessableEntityError(error);
             }
 
             var createPayload = Mapper.Map<Report>(payload);
@@ -97,25 +104,25 @@ namespace Coengineer.Portal.Administration
             var createResult = await createRequest.ExecuteAsync();
             if (createResult.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.CreateEntityError)
                 };
-                return ResponseEntityError<ReportDetailsDto>(error);
+                return Response<ReportDetailsDto>.BadRequestError(error);
             }
 
-            var report = createResult.Result.FirstOrDefault();
+            var report = createResult.Data.FirstOrDefault();
             var columns = await SaveReportColumns(report.Id, payload.ReportColumns);
             var rowGroups = await SaveReportRowGroup(report.Id, columns, payload.ReportRowGroups);
 
             var mappedEntity = Mapper.Map<ReportDetailsDto>(report);
-            return ResponseEntity(mappedEntity);
+            return Response<ReportDetailsDto>.Success(mappedEntity);
         }
 
-        public async Task<ServiceEntityResponse<ReportDetailsDto>> UpdateEntityAsync(Guid id, ReportUpdateDto payload)
+        public async Task<Response<ReportDetailsDto>> UpdateEntityAsync(Guid id, ReportUpdateDto payload)
         {
-            var request = new DbRequest<ReportsCriteria>(new ReportsCriteria()
+            var request = new Request<ReportsCriteria>(new ReportsCriteria()
             {
                 Id = id,
                 IncludeColumns = true,
@@ -126,17 +133,24 @@ namespace Coengineer.Portal.Administration
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new ErrorBase() {
+                var error = new Error()
+                {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseEntityError<ReportDetailsDto>(error);
+                return Response<ReportDetailsDto>.BadRequestError(error);
+            }
+            if (queryResult.Data.IsNullOrEmpty())
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
+                };
+                return Response<ReportDetailsDto>.UnprocessableEntityError(error);
             }
 
-            if (queryResult.Result.IsNullOrEmpty())
-                return ResponseUnprocessableEntity<ReportDetailsDto>(Resource.GetString(CoreResource.EntityNotFound, id));
-
-            var queryReport = queryResult.Result.FirstOrDefault();
+            var queryReport = queryResult.Data.FirstOrDefault();
             var removedReportFilterColumnGroups = queryReport.ReportFilterColumnGroups
                 .Where(reportFilterColumnGroup => !payload.ReportFilterColumnGroups
                     .Any(payloadReportFilterColumnGroup => payloadReportFilterColumnGroup.Id == reportFilterColumnGroup.Id))
@@ -214,54 +228,60 @@ namespace Coengineer.Portal.Administration
             var updateResult = await updateRequest.ExecuteAsync();
             if (updateResult.Failed)
             {
-                var error = new ErrorBase() {
+                var error = new Error()
+                {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.UpdateEntityError, "report")
                 };
-                return ResponseEntityError<ReportDetailsDto>(error);
+                return Response<ReportDetailsDto>.BadRequestError(error);
             }
 
             var columns = await SaveReportColumns(id, payload.ReportColumns);
             var rowGroups = await SaveReportRowGroup(id, columns, payload.ReportRowGroups);
 
-            return ResponseEntity(Mapper.Map<ReportDetailsDto>(updateResult.Result.FirstOrDefault()));
+            return Response<ReportDetailsDto>.Success(
+                Mapper.Map<ReportDetailsDto>(updateResult.Data.FirstOrDefault()));
         }
 
-        public async Task<ServiceEntityResponse<ReportDetailsDto>> DeleteEntityAsync(Guid id)
+        public async Task<Response<ReportDetailsDto>> DeleteEntityAsync(Guid id)
         {
-            var request = new DbRequest<ReportsCriteria>(new ReportsCriteria() { Id = id });
+            var request = new Request<ReportsCriteria>(new ReportsCriteria() { Id = id });
             var query = new GetReportsQuery(DbContext, request);
             var getResponse = await query.ExecuteQueryAsync();
             if (getResponse.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = getResponse.ErrorMessage
                 };
-                return ResponseEntityError<ReportDetailsDto>(error);
+                return Response<ReportDetailsDto>.BadRequestError(error);
             }
-            if (getResponse.Result.IsNullOrEmpty())
+            if (getResponse.Data.IsNullOrEmpty())
             {
-                return ResponseUnprocessableEntity<ReportDetailsDto>(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
+                };
+                return Response<ReportDetailsDto>.UnprocessableEntityError(error);
             }
 
             // Execute deletion
-            var command = new DeleteEntitiesCommand<Report>(DbContext, getResponse.Result.FirstOrDefault());
+            var command = new DeleteEntitiesCommand<Report>(DbContext, getResponse.Data.FirstOrDefault());
             var deleteResponse = await command.ExecuteAsync();
             if (deleteResponse.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = deleteResponse.ErrorMessage
                 };
-                return ResponseEntityError<ReportDetailsDto>(error);
+                return Response<ReportDetailsDto>.BadRequestError(error);
             }
 
-            var mappedEntity = Mapper.Map<ReportDetailsDto>(deleteResponse.Result.FirstOrDefault());
-            return ResponseEntity(mappedEntity);
+            var mappedEntity = Mapper.Map<ReportDetailsDto>(deleteResponse.Data.FirstOrDefault());
+            return Response<ReportDetailsDto>.Success(mappedEntity);
         }
 
         private async Task<IEnumerable<ReportColumn>> SaveReportColumns(
@@ -280,7 +300,7 @@ namespace Coengineer.Portal.Administration
             var createCommand = new CreateEntitiesCommand<ReportColumn>(DbContext, columns.ToArray());
             var createResponse = await createCommand.ExecuteAsync();
             if (!createResponse.Failed)
-                return createResponse.Result;
+                return createResponse.Data;
 
             return null;
         }
@@ -314,27 +334,28 @@ namespace Coengineer.Portal.Administration
                 forCreationRowGroups.ToArray());
             var createRowGroupsResponse = await createRowGroupsCommand.ExecuteAsync();
             if (!createRowGroupsResponse.Failed)
-                return createRowGroupsResponse.Result;
+                return createRowGroupsResponse.Data;
 
             return null;
         }
 
-        public async Task<ServiceCollectionResponse<ModuleTemplateDto>> GetModuleTemplatesAsync(
-            DbRequest<ModuleTemplatesCriteria> request)
+        public async Task<Response<List<ModuleTemplateDto>>> GetModuleTemplatesAsync(
+            Request<ModuleTemplatesCriteria> request)
         {
             var query = new GetModuleTemplatesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseCollectionError<ModuleTemplateDto>(error);
+                return Response<List<ModuleTemplateDto>>.BadRequestError(error);
             }
 
-            return ResponseCollection(Mapper.Map<List<ModuleTemplateDto>>(response.Result), response.TotalCount);
+            return Response<List<ModuleTemplateDto>>.Success(
+                Mapper.Map<List<ModuleTemplateDto>>(response.Data), response.TotalCount);
         }
     }
 }

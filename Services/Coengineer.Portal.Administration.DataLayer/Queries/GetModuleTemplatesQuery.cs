@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetModuleTemplatesQuery(
             AdministrationDbContext context,
-            DbRequest<ModuleTemplatesCriteria> request)
+            Request<ModuleTemplatesCriteria> request)
                 : base(request)
         {
             _context = context;

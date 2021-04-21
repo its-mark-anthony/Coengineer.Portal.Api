@@ -40,7 +40,7 @@ namespace Coengineer.Portal.Administration.Domain
             jobProcess.NotifyJobStart();
 
             var entity = _mapper.Map<ApprovalHistory>(@event.ApprovalHistoryCreate);
-            var queryRequest = new DbRequest<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
+            var queryRequest = new Request<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
             {
                 EntityId = entity.EntityId
             });
@@ -54,7 +54,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             entity.BatchNumber = 1;
-            var lastQuery = queryResponse.Result.LastOrDefault();
+            var lastQuery = queryResponse.Data.LastOrDefault();
             if (lastQuery != null)
             {
                 if (entity.EntityStatus == ApprovalStatus.Drafted

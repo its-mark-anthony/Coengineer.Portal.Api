@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetApproversQuery(
             AdministrationDbContext context,
-            DbRequest<ApproversCriteria> request)
+            Request<ApproversCriteria> request)
                 : base(request)
         {
             _context = context;

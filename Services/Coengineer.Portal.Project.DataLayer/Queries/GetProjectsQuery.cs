@@ -12,7 +12,9 @@ namespace Coengineer.Portal.Project.DataLayer
     {
         private readonly ProjectDbContext _context;
 
-        public GetProjectsQuery(ProjectDbContext context, DbRequest<ProjectsCriteria> request)
+        public GetProjectsQuery(
+            ProjectDbContext context,
+            Request<ProjectsCriteria> request)
             : base(request)
         {
             _context = context;

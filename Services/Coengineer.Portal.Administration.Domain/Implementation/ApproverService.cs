@@ -18,46 +18,46 @@ namespace Coengineer.Portal.Administration
             : base(context, mapper) { }
 
 
-        public async Task<ServiceCollectionResponse<ApproverDto>> GetEntitiesAsync(
-            DbRequest<ApproversCriteria> request)
+        public async Task<Response<List<ApproverDto>>> GetEntitiesAsync(
+            Request<ApproversCriteria> request)
         {
             var approverQuery = new GetApproversQuery(DbContext, request);
             var approverResult = await approverQuery.ExecuteQueryAsync();
             if (approverResult.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = approverResult.ErrorMessage
                 };
-                return ResponseCollectionError<ApproverDto>(error);
+                return Response<List<ApproverDto>>.BadRequestError(error);
             }
 
-            var mappedResult = Mapper.Map<List<ApproverDto>>(approverResult.Result);
-            return ResponseCollection(mappedResult, approverResult.TotalCount);
+            var mappedResult = Mapper.Map<List<ApproverDto>>(approverResult.Data);
+            return Response<List<ApproverDto>>.Success(mappedResult, approverResult.TotalCount);
         }
 
-        public async Task<ServiceEntityResponse<ApproverDto>> GetEntityAsync(Guid id)
+        public async Task<Response<ApproverDto>> GetEntityAsync(Guid id)
         {
             var approverCriteria = new ApproversCriteria() { Id = id };
-            var request = new DbRequest<ApproversCriteria>(approverCriteria);
+            var request = new Request<ApproversCriteria>(approverCriteria);
             var approverQuery = new GetApproversQuery(DbContext, request);
             var approverResult = await approverQuery.ExecuteQueryAsync();
             if (approverResult.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = approverResult.ErrorMessage
                 };
-                return ResponseEntityError<ApproverDto>(error);
+                return Response<ApproverDto>.BadRequestError(error);
             }
 
-            var mappedResult = Mapper.Map<ApproverDto>(approverResult.Result.FirstOrDefault());
-            return ResponseEntity(mappedResult);
+            var mappedResult = Mapper.Map<ApproverDto>(approverResult.Data.FirstOrDefault());
+            return Response<ApproverDto>.Success(mappedResult);
         }
 
-        public async Task<ServiceEntityResponse<ApproverDto>> CreateEntityAsync(
+        public async Task<Response<ApproverDto>> CreateEntityAsync(
             ApproverCreateDto createPayload)
         {
             var entity = Mapper.Map<Approver>(createPayload);
@@ -65,142 +65,154 @@ namespace Coengineer.Portal.Administration
             var response = await command.ExecuteAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseEntityError<ApproverDto>(error);
+                return Response<ApproverDto>.BadRequestError(error);
             }
 
-            return ResponseEntity(Mapper.Map<ApproverDto>(response.Result.FirstOrDefault()));
+            return Response<ApproverDto>.Success(Mapper.Map<ApproverDto>(response.Data.FirstOrDefault()));
         }
 
-        public async Task<ServiceEntityResponse<ApproverDto>> UpdateEntityAsync(
+        public async Task<Response<ApproverDto>> UpdateEntityAsync(
             Guid id, ApproverUpdateDto updatePayload)
         {
             var validationErrors = ValidateProperties(updatePayload);
             if (!validationErrors.IsNullOrEmpty())
             {
-                return ResponseUnprocessableEntity<ApproverDto>(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
+                };
+                return Response<ApproverDto>.UnprocessableEntityError(error);
             }
 
             // Get the entity details first
-            var request = new DbRequest<ApproversCriteria>(new ApproversCriteria() { Id = id });
+            var request = new Request<ApproversCriteria>(new ApproversCriteria() { Id = id });
             var query = new GetApproversQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseEntityError<ApproverDto>(error);
+                return Response<ApproverDto>.BadRequestError(error);
             }
-            if (response.Result.IsNullOrEmpty())
+            if (response.Data.IsNullOrEmpty())
             {
-                return ResponseUnprocessableEntity<ApproverDto>(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
+                };
+                return Response<ApproverDto>.UnprocessableEntityError(error);
             }
 
             // Execute update entity
-            var dbEntity = Mapper.Map(updatePayload, response.Result.FirstOrDefault());
+            var dbEntity = Mapper.Map(updatePayload, response.Data.FirstOrDefault());
             var command = new UpdateEntitiesCommand<Approver>(DbContext, dbEntity);
             var updateResponse = await command.ExecuteAsync();
             if (updateResponse.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = updateResponse.ErrorMessage
                 };
-                return ResponseEntityError<ApproverDto>(error);
+                return Response<ApproverDto>.BadRequestError(error);
             }
 
             var mappedEntity = Mapper.Map<ApproverDto>(dbEntity);
-            return ResponseEntity(mappedEntity);
+            return Response<ApproverDto>.Success(mappedEntity);
         }
 
-        public async Task<ServiceEntityResponse<ApproverDto>> DeleteEntityAsync(Guid entityId)
+        public async Task<Response<ApproverDto>> DeleteEntityAsync(Guid entityId)
         {
-            var request = new DbRequest<ApproversCriteria>(new ApproversCriteria() { Id = entityId });
+            var request = new Request<ApproversCriteria>(new ApproversCriteria() { Id = entityId });
             var query = new GetApproversQuery(DbContext, request);
             var getResponse = await query.ExecuteQueryAsync();
             if (getResponse.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = getResponse.ErrorMessage
                 };
-                return ResponseEntityError<ApproverDto>(error);
+                return Response<ApproverDto>.BadRequestError(error);
             }
-            if (getResponse.Result.IsNullOrEmpty())
+            if (getResponse.Data.IsNullOrEmpty())
             {
-                return ResponseUnprocessableEntity<ApproverDto>(
-                    Resource.GetString(CoreResource.EntityNotFound, entityId));
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.EntityNotFound, entityId)
+                };
+                return Response<ApproverDto>.UnprocessableEntityError(error);
             }
 
             // Execute deletion
-            var command = new DeleteEntitiesCommand<Approver>(DbContext, getResponse.Result.FirstOrDefault());
+            var command = new DeleteEntitiesCommand<Approver>(DbContext, getResponse.Data.FirstOrDefault());
             var deleteResponse = await command.ExecuteAsync();
             if (deleteResponse.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = deleteResponse.ErrorMessage
                 };
-                return ResponseEntityError<ApproverDto>(error);
+                return Response<ApproverDto>.BadRequestError(error);
             }
 
-            var mappedEntity = Mapper.Map<ApproverDto>(getResponse.Result.FirstOrDefault());
-            return ResponseEntity(mappedEntity);
+            var mappedEntity = Mapper.Map<ApproverDto>(getResponse.Data.FirstOrDefault());
+            return Response<ApproverDto>.Success(mappedEntity);
         }
 
-        public async Task<ServiceEntityResponse<ApproverDto>> GetApproverByUserAsync(Guid userId)
+        public async Task<Response<ApproverDto>> GetApproverByUserAsync(Guid userId)
         {
             var queryCriteria = new ApproversCriteria() { UserId = userId };
-            var queryRequest = new DbRequest<ApproversCriteria>(queryCriteria);
+            var queryRequest = new Request<ApproversCriteria>(queryCriteria);
             var query = new GetApproversQuery(DbContext, queryRequest);
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(AdministrationResource.ApproverRetrieveByUserIdError)
                 };
-                return ResponseEntityError<ApproverDto>(error);
+                return Response<ApproverDto>.BadRequestError(error);
             }
 
-            var mappedResult = Mapper.Map<ApproverDto>(result.Result.FirstOrDefault());
-            return ResponseEntity(mappedResult);
+            var mappedResult = Mapper.Map<ApproverDto>(result.Data.FirstOrDefault());
+            return Response<ApproverDto>.Success(mappedResult);
         }
 
-        public async Task<ServiceCollectionResponse<UserDto>> GetAvailableUsersAsync()
+        public async Task<Response<List<UserDto>>> GetAvailableUsersAsync()
         {
             var queryCriteria = new UsersCriteria()
             {
                 AvailableForApprover = true
             };
-            var queryRequest = new DbRequest<UsersCriteria>(queryCriteria);
+            var queryRequest = new Request<UsersCriteria>(queryCriteria);
             var query = new GetUsersQuery(DbContext, queryRequest);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = queryResult.ErrorMessage
                 };
-                return ResponseCollectionError<UserDto>(error);
+                return Response<List<UserDto>>.BadRequestError(error);
             }
 
-            var mappedResult = Mapper.Map<IEnumerable<UserDto>>(queryResult.Result);
-            return ResponseCollection(mappedResult.ToList(), queryResult.TotalCount);
+            var mappedResult = Mapper.Map<IEnumerable<UserDto>>(queryResult.Data);
+            return Response<List<UserDto>>.Success(mappedResult.ToList(), queryResult.TotalCount);
         }
     }
 }

@@ -1,24 +1,26 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
     public interface ICompanyService : IEntityServiceBase
     {
-        Task<ServiceEntityResponse<CompanyDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<CompanyDetailsDto>> GetEntityAsync(Guid id);
 
-        Task<ServiceCollectionResponse<CompanyDto>> GetEntitiesAsync(
-            DbRequest<CompaniesCriteria> request);
+        Task<Response<List<CompanyDto>>> GetEntitiesAsync(
+            Request<CompaniesCriteria> request);
 
-        Task<ServiceCollectionResponse<HolidayDto>> GetHolidaysAsync(Guid id);
+        Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id);
 
-        Task<ServiceCollectionResponse<SettingCategoryDto>> GetCompanySettingsAsync(
+        Task<Response<List<SettingCategoryDto>>> GetCompanySettingsAsync(
             Guid id,
-            DbRequest<CompanySettingsCriteria> request);
+            Request<CompanySettingsCriteria> request);
 
-        Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateCompanySettingsAsync(
+        Task<Response<List<SettingCategoryDto>>> UpdateCompanySettingsAsync(
             Guid id,
             SettingCategoriesUpdateDto payload);
     }

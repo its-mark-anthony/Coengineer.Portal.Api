@@ -1,12 +1,14 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
     public interface IPositionService : IEntityServiceBase
     {
-        Task<ServiceCollectionResponse<PositionDto>> GetEntitiesAsync(
-            DbRequest<PositionsCriteria> request);
+        Task<Response<List<PositionDto>>> GetEntitiesAsync(
+            Request<PositionsCriteria> request);
     }
 }

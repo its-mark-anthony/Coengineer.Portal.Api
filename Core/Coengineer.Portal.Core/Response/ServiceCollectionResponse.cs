@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Core
             TotalCount = totalCount;
         }
 
-        public ServiceCollectionResponse(ResponseStatusCode statusCode, params ErrorBase[] errors)
+        public ServiceCollectionResponse(ResponseStatusCode statusCode, params Error[] errors)
         {
             StatusCode = statusCode;
             Errors.AddRange(errors);
@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Core
         {
         }
 
-        public ServiceCollectionResponse(params ErrorBase[] errors) : this(ResponseStatusCode.InternalServerError, errors)
+        public ServiceCollectionResponse(params Error[] errors) : this(ResponseStatusCode.InternalServerError, errors)
         {
         }
 

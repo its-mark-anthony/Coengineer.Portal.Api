@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public GetTimeoffsQuery(
             TimesheetDbContext context,
-            DbRequest<TimeoffsCriteria> request)
+            Request<TimeoffsCriteria> request)
                 : base(request)
         {
             _context = context;

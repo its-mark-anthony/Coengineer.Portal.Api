@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
@@ -10,7 +11,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         Task<ServiceEntityResponse<TimesheetDetailsDto>> GetEntityAsync(Guid id);
 
         Task<ServiceCollectionResponse<TimesheetDto>> GetEntitiesAsync(
-            DbRequest<TimesheetsCriteria> request);
+            Request<TimesheetsCriteria> request);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetByDateAsync(
             string date,
@@ -35,16 +36,14 @@ namespace Coengineer.Portal.Timesheet.Domain
             Guid id,
             TimesheetStatusDetailsUpdateDto rejectPayload);
 
-        // TODO(apascual): I think you can adjust all of this by using the criteria given on the timesheets
-        // try to leverage it so we will only be using 1 lists
         Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> SearchApprovalQueueAsync(
-            DbRequest<TimesheetsCriteria> request);
+            Request<TimesheetsCriteria> request);
 
         Task<ServiceCollectionResponse<TimesheetOverdueDto>> SearchTimesheetOverdueAsync(
-            DbRequest<TimesheetsCriteria> request);
+            Request<TimesheetsCriteria> request);
 
         Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(
-            DbRequest<TimesheetsCriteria> request);
+            Request<TimesheetsCriteria> request);
 
         Task<ServiceEntityResponse<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id);
     }

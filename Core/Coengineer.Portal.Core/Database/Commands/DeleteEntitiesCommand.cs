@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Core
             _context = context;
         }
 
-        protected async override Task<DbResult<IEnumerable<TEntity>>> PerformCommandAsync()
+        protected async override Task<Result<IEnumerable<TEntity>>> PerformCommandAsync()
         {
             var entityTable = _context.Set<TEntity>();
 
@@ -27,10 +27,10 @@ namespace Coengineer.Portal.Core
             {
                 // TODO(apascual): Change the error message here and define for common implementation
                 var errorMessage = Resource.GetString(AdministrationResource.UserDeletionError);
-                return DbResult<IEnumerable<TEntity>>.Error(errorMessage);
+                return Result<IEnumerable<TEntity>>.Error(errorMessage);
             }
 
-            return DbResult<IEnumerable<TEntity>>.Success(_payload, _payload.Count());
+            return Result<IEnumerable<TEntity>>.Success(_payload, _payload.Count());
         }
     }
 }

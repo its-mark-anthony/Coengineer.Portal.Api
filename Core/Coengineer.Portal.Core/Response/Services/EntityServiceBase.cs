@@ -70,7 +70,7 @@ namespace Coengineer.Portal.Core
         /// Generates response entity error with 500 status code
         /// </summary>
         /// <param name="errors">Errors to be provided</param>
-        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(params ErrorBase[] errors)
+        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(params Error[] errors)
         {
             return ResponseEntityError<TEntity>(ResponseStatusCode.InternalServerError, errors);
         }
@@ -81,7 +81,7 @@ namespace Coengineer.Portal.Core
         /// <param name="errorMessage">Error message provided</param>
         public ServiceEntityResponse<TEntity> ResponseUnprocessableEntity<TEntity>(string errorMessage)
         {
-            var error = new ErrorBase()
+            var error = new Error()
             {
                 Code = ErrorCode.UnprocessableEntity,
                 Message = errorMessage
@@ -95,7 +95,7 @@ namespace Coengineer.Portal.Core
         /// <param name="errorMessage">Error message provided</param>
         public ServiceCollectionResponse<TEntity> ResponseUnprocessableEntities<TEntity>(string errorMessage)
         {
-            var error = new ErrorBase()
+            var error = new Error()
             {
                 Code = ErrorCode.UnprocessableEntity,
                 Message = errorMessage
@@ -108,7 +108,7 @@ namespace Coengineer.Portal.Core
         /// </summary>
         /// <param name="statusCode">Status code to be provided</param>
         /// <param name="errors">Errors to be provided</param>
-        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(ResponseStatusCode statusCode, params ErrorBase[] errors)
+        public ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(ResponseStatusCode statusCode, params Error[] errors)
         {
             return new ServiceEntityResponse<TEntity>(statusCode, errors);
         }
@@ -117,7 +117,7 @@ namespace Coengineer.Portal.Core
         /// Generates response collection error with default 500 status code
         /// </summary>
         /// <param name="errors">Errors to be provided</param>
-        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(params ErrorBase[] errors)
+        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(params Error[] errors)
         {
             return ResponseCollectionError<TEntity>(ResponseStatusCode.InternalServerError, errors);
         }
@@ -127,7 +127,7 @@ namespace Coengineer.Portal.Core
         /// </summary>
         /// <param name="statusCode">Status code to be set</param>
         /// <param name="errors">Errors to be provided</param>
-        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(ResponseStatusCode statusCode, params ErrorBase[] errors)
+        public ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(ResponseStatusCode statusCode, params Error[] errors)
         {
             return new ServiceCollectionResponse<TEntity>(statusCode, errors);
         }

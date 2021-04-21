@@ -9,14 +9,14 @@ namespace Coengineer.Portal.Core
         ServiceEntityResponse<TEntity> ResponseEntity<TEntity>(TEntity data);
         ServiceEntityResponse<TEntity> ResponseEntity<TEntity>(ResponseStatusCode statusCode, TEntity data);
 
-        ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(params ErrorBase[] errors);
-        ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(ResponseStatusCode statusCode, params ErrorBase[] errors);
+        ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(params Error[] errors);
+        ServiceEntityResponse<TEntity> ResponseEntityError<TEntity>(ResponseStatusCode statusCode, params Error[] errors);
 
         // Collection entities
         ServiceCollectionResponse<TEntity> ResponseCollection<TEntity>(List<TEntity> data, int totalCount);
         ServiceCollectionResponse<TEntity> ResponseCollection<TEntity>(ResponseStatusCode statusCode, List<TEntity> data, int totalCount);
 
-        ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(params ErrorBase[] errors);
-        ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(ResponseStatusCode statusCode, params ErrorBase[] errors);
+        ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(params Error[] errors);
+        ServiceCollectionResponse<TEntity> ResponseCollectionError<TEntity>(ResponseStatusCode statusCode, params Error[] errors);
     }
 }
