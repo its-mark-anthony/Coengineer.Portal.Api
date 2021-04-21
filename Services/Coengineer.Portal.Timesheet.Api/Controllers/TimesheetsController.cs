@@ -29,7 +29,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var timesheet = await _timesheetService.GetEntityAsync(id);
+            var timesheet = await _timesheetService.GetTimesheetAsync(id);
             return Ok(timesheet);
         }
 
@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             [FromBody] TimesheetsCriteria criteria)
         {
             var dbRequest = new Request<TimesheetsCriteria>(criteria);
-            var timesheets = await _timesheetService.GetEntitiesAsync(dbRequest);
+            var timesheets = await _timesheetService.GetTimesheetsAsync(dbRequest);
             return Ok(timesheets);
         }
 

@@ -9,19 +9,19 @@ namespace Coengineer.Portal.Project.Domain
 {
     public interface IProjectService : IEntityServiceBase
     {
-        Task<Response<ProjectDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<ProjectDetailsDto>> GetProjectAsync(Guid id);
 
-        Task<Response<List<ProjectDto>>> GetEntitiesAsync(
+        Task<Response<List<ProjectDto>>> GetProjectsAsync(
             Request<ProjectsCriteria> request);
 
-        Task<Response<ProjectDetailsDto>> CreateEntityAsync(
+        Task<Response<ProjectDetailsDto>> CreateProjectAsync(
             ProjectCreateDto createPayload);
 
-        Task<Response<ProjectDetailsDto>> UpdateEntityAsync(
+        Task<Response<ProjectDetailsDto>> UpdateProjectAsync(
             Guid id,
             ProjectUpdateDto updatePayload);
 
-        Task<Response<ProjectDetailsDto>> DeleteEntityAsync(Guid id);
+        Task<Response<ProjectDetailsDto>> DeleteProjectAsync(Guid id);
 
         Task<Response<List<ProjectDto>>> GetProjectsUsingTasks(
             Request<ProjectsCriteria> criteria);

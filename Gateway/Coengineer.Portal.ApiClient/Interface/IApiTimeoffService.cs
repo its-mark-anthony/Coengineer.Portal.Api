@@ -1,7 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -12,22 +13,22 @@ namespace Coengineer.Portal.ApiClient
         TimeoffUpdateDto,
         TimeoffsCriteria>
     {
-        Task<ServiceCollectionResponse<TimeoffDetailsDto>> CreateTimeOffRangeAsync(TimeoffCreateDto payload);
+        Task<Response<List<TimeoffDetailsDto>>> CreateTimeOffRangeAsync(TimeoffCreateDto payload);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id);
+        Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id);
 
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetTimeoffApprovalPathAsync();
+        Task<Response<ApprovalPathDetailsDto>> GetTimeoffApprovalPathAsync();
 
-        Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> SearchTimeoffApprovalQueueAsync(
+        Task<Response<List<TimeoffApprovalQueueDto>>> SearchTimeoffApprovalQueueAsync(
             TimeoffApprovalsCriteria criteria);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffStatusUpdate approveInfo);
+        Task<Response<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffStatusUpdate approveInfo);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffStatusUpdate rejectInfo);
+        Task<Response<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffStatusUpdate rejectInfo);
 
-        Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync();
+        Task<Response<TimeoffStatisticsDto>> GetApprovalStatisticsAsync();
 
-        Task<ServiceCollectionResponse<TimeoffReportResponseDto>> SearchTimeoffReportsAsync(
+        Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(
             TimeoffsCriteria criteria);
     }
 }

@@ -1,6 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
@@ -13,31 +13,31 @@ namespace Coengineer.Portal.ApiClient
         ApprovalPathUpdateDto,
         ApprovalPathsCriteria>
     {
-        Task<ServiceCollectionResponse<ApprovalPathItemDto>> SearchApprovalPathItemsAsync(
+        Task<Response<List<ApprovalPathItemDto>>> SearchApprovalPathItemsAsync(
             Guid approvalPathId,
             ApprovalPathItemsCriteria criteria);
 
-        Task<ServiceEntityResponse<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
+        Task<Response<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
             Guid approvalPathId,
             ApprovalPathItemCreateDto payload);
 
-        Task<ServiceEntityResponse<ApprovalPathItemDto>> UpdateApprovalPathItemAsync(
+        Task<Response<ApprovalPathItemDto>> UpdateApprovalPathItemAsync(
             Guid id,
             Guid itemId,
             ApprovalPathItemUpdateDto payload);
 
-        Task<ServiceEntityResponse<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
+        Task<Response<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
             Guid approvalPathId,
             Guid approvalPathItemId);
 
-        Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetPathSummaryByModuleAsync(
+        Task<Response<List<ApprovalPathSummaryDto>>> GetPathSummaryByModuleAsync(
             Guid moduleId);
 
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
+        Task<Response<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
             Guid userId,
             Guid moduleId);
 
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> CloneAsync(
+        Task<Response<ApprovalPathDetailsDto>> CloneAsync(
             Guid id,
             ApprovalPathCloneDto payload);
     }

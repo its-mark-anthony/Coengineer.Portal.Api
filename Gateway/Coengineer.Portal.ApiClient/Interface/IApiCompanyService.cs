@@ -1,7 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -13,13 +14,13 @@ namespace Coengineer.Portal.ApiClient
             CompanyUpdateDto,
             CompaniesCriteria>
     {
-        Task<ServiceCollectionResponse<HolidayDto>> GetHolidaysAsync(Guid id);
+        Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id);
 
-        Task<ServiceCollectionResponse<SettingCategoryDto>> SearchSettingsAsync(
+        Task<Response<List<SettingCategoryDto>>> SearchSettingsAsync(
             Guid id,
             CompanySettingsCriteria criteria);
 
-        Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateSettingsAsync(
+        Task<Response<List<SettingCategoryDto>>> UpdateSettingsAsync(
             Guid id,
             SettingCategoriesUpdateDto payload);
     }

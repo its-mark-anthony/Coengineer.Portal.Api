@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -11,6 +12,6 @@ namespace Coengineer.Portal.ApiClient
         JobSaveDto,
         JobsCriteria>
     {
-        Task<ServiceEntityResponse<JobConnectionDto>> GetConnectionAsync();
+        Task<Response<JobConnectionDto>> GetConnectionAsync();
     }
 }

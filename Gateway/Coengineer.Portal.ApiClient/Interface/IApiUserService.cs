@@ -1,6 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
@@ -13,53 +13,53 @@ namespace Coengineer.Portal.ApiClient
         UserUpdateDto,
         UsersCriteria>
     {
-        Task<ServiceCollectionResponse<UserRoleDto>> SearchUserRolesAsync(
+        Task<Response<List<UserRoleDto>>> SearchUserRolesAsync(
             Guid userId,
             UserRolesCriteria criteria);
 
-        Task<ServiceEntityResponse<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
+        Task<Response<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
 
-        Task<ServiceEntityResponse<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId);
+        Task<Response<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId);
 
-        Task<ServiceCollectionResponse<UserProjectDto>> SearchUserProjectsAsync(
+        Task<Response<List<UserProjectDto>>> SearchUserProjectsAsync(
             Guid userId,
             UserProjectsCriteria criteria);
 
-        Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
+        Task<Response<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
 
-        Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
+        Task<Response<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
 
-        Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> SearchUserModuleApprovalPathsAsync(
+        Task<Response<List<UserModuleApprovalPathDto>>> SearchUserModuleApprovalPathsAsync(
             Guid userId,
             UserModuleApprovalPathsCriteria criteria);
 
-        Task<ServiceEntityResponse<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
+        Task<Response<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
             Guid moduleId);
 
-        Task<ServiceEntityResponse<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
+        Task<Response<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
             Guid moduleId);
 
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
+        Task<Response<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
             Guid userId,
             Guid moduleId,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<ServiceCollectionResponse<SettingCategoryDto>> SearchSettingsAsync(
+        Task<Response<List<SettingCategoryDto>>> SearchSettingsAsync(
             Guid id,
             UserSettingsCriteria criteria);
 
-        Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateSettingsAsync(
+        Task<Response<List<SettingCategoryDto>>> UpdateSettingsAsync(
             Guid id,
             SettingCategoriesUpdateDto payload);
 
-        Task<ServiceEntityResponse<UserDetailsDto>> ActivateUserAsync(
+        Task<Response<UserDetailsDto>> ActivateUserAsync(
             Guid id);
 
-        Task<ServiceEntityResponse<UserDetailsDto>> DeactivateUserAsync(
+        Task<Response<UserDetailsDto>> DeactivateUserAsync(
             Guid id);
     }
 }

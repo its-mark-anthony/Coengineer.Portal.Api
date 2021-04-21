@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -12,15 +14,15 @@ namespace Coengineer.Portal.ApiClient
         ReportUpdateDto,
         ReportsCriteria>
     {
-        Task<ServiceEntityResponse<GenerateReportResponseDto>> GenerateAsync(
+        Task<Response<GenerateReportResponseDto>> GenerateAsync(
             Guid id, 
             GenerateReportRequestDto payload);
 
-        Task<ServiceEntityResponse<ExportReportResponseDto>> ExportAsync(
+        Task<Response<ExportReportResponseDto>> ExportAsync(
             Guid id, 
             ExportReportRequestDto payload);
 
-        Task<ServiceCollectionResponse<ModuleTemplateDto>> SearchModuleTemplatesAsync(
+        Task<Response<List<ModuleTemplateDto>>> SearchModuleTemplatesAsync(
             ModuleTemplatesCriteria criteria);
     }
 }

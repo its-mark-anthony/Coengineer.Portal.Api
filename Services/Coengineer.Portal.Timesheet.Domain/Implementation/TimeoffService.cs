@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             _eventBus = eventBus;
         }
 
-        public async Task<Response<TimeoffDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<Response<TimeoffDetailsDto>> GetTimeOffAsync(Guid id)
         {
             var request = new Request<TimeoffsCriteria>(new TimeoffsCriteria() { Id = id });
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
@@ -47,7 +47,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return Response<TimeoffDetailsDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<List<TimeoffDto>>> GetEntitiesAsync(
+        public async Task<Response<List<TimeoffDto>>> GetTimeOffsAsync(
             Request<TimeoffsCriteria> request)
         {
             request.Criteria.SortTimeoff = true;
@@ -133,7 +133,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return Response<List<TimeoffDetailsDto>>.Success(createdEntities, createResult.TotalCount);
         }
 
-        public async Task<Response<TimeoffDetailsDto>> UpdateEntityAsync(
+        public async Task<Response<TimeoffDetailsDto>> UpdateTimeOffAsync(
             Guid id,
             TimeoffUpdateDto updateEntity)
         {
@@ -196,13 +196,13 @@ namespace Coengineer.Portal.Timesheet.Domain
                 JobType = JobType.UpdateTimeoff
             });
 
-            var entityResponse = await GetEntityAsync(id);
+            var entityResponse = await GetTimeOffAsync(id);
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
         }
 
-        public async Task<Response<TimeoffDetailsDto>> DeleteEntityAsync(Guid id)
+        public async Task<Response<TimeoffDetailsDto>> DeleteTimeOffAsync(Guid id)
         {
             var request = new Request<TimeoffsCriteria>(new TimeoffsCriteria() { Id = id });
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
@@ -268,7 +268,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 JobType = JobType.CancelTimeoff
             });
 
-            var entityResponse = await GetEntityAsync(id);
+            var entityResponse = await GetTimeOffAsync(id);
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
@@ -300,7 +300,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 JobType = JobType.ApproveTimeoff
             });
 
-            var entityResponse = await GetEntityAsync(id);
+            var entityResponse = await GetTimeOffAsync(id);
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
@@ -332,7 +332,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 JobType = JobType.RejectTimeoff
             });
 
-            var entityResponse = await GetEntityAsync(id);
+            var entityResponse = await GetTimeOffAsync(id);
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;

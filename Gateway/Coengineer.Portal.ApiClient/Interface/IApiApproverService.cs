@@ -1,7 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -12,8 +13,8 @@ namespace Coengineer.Portal.ApiClient
         ApproverUpdateDto,
         ApproversCriteria>
     {
-        Task<ServiceEntityResponse<ApproverDto>> GetApproverByUserAsync(Guid userId);
+        Task<Response<ApproverDto>> GetApproverByUserAsync(Guid userId);
 
-        Task<ServiceCollectionResponse<UserDto>> GetAvailableUsersAsync();
+        Task<Response<List<UserDto>>> GetAvailableUsersAsync();
     }
 }

@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             [FromBody] TimeoffsCriteria criteria)
         {
             var dbRequest = new Request<TimeoffsCriteria>(criteria);
-            var response = await _timeoffService.GetEntitiesAsync(dbRequest);
+            var response = await _timeoffService.GetTimeOffsAsync(dbRequest);
             return Ok(response);
         }
 
@@ -35,7 +35,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var response = await _timeoffService.GetEntityAsync(id);
+            var response = await _timeoffService.GetTimeOffAsync(id);
             return Ok(response);
         }
 
@@ -50,7 +50,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] TimeoffUpdateDto updateEntity)
         {
-            var updatedEntity = await _timeoffService.UpdateEntityAsync(id, updateEntity);
+            var updatedEntity = await _timeoffService.UpdateTimeOffAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
@@ -66,7 +66,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _timeoffService.DeleteEntityAsync(id);
+            var deletedEntity = await _timeoffService.DeleteTimeOffAsync(id);
             return Ok(deletedEntity);
         }
 
