@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -24,7 +23,7 @@ namespace Coengineer.Portal.ApiClient
         {
         }
 
-        public async Task<ServiceEntityResponse<JobConnectionDto>> GetConnectionAsync()
+        public async Task<Response<JobConnectionDto>> GetConnectionAsync()
         {
             try
             {

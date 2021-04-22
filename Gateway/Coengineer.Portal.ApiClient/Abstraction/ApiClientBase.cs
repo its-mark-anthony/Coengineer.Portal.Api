@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Reflection;
@@ -43,107 +44,6 @@ namespace Coengineer.Portal.ApiClient
         }
 
         /// <summary>
-        /// Maps the API entity collection success response
-        /// </summary>
-        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
-        /// <param name="content">HTTP content to be mapped</param>
-        protected async Task<ServiceCollectionResponse<TEntity>> MapApiCollectionResponseAsync<TEntity>(HttpContent content)
-        {
-            if (Equals(content, null)) return null;
-            var contentJson = await content.ReadAsStringAsync();
-            return contentJson.DeserializeEntity<ServiceCollectionResponse<TEntity>>();
-        }
-
-        /// <summary>
-        /// Maps the API entity success response
-        /// </summary>
-        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
-        /// <param name="content">HTTP content to be mapped</param>
-        protected async Task<ServiceEntityResponse<TEntity>> MapApiEntityResponseAsync<TEntity>(HttpContent content)
-        {
-            if (Equals(content, null)) return null;
-            var contentJson = await content.ReadAsStringAsync();
-            return contentJson.DeserializeEntity<ServiceEntityResponse<TEntity>>();
-        }
-
-        /// <summary>
-        /// Maps the API error entity collection response
-        /// </summary>
-        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
-        /// <param name="errorMessage">Error message to display</param>
-        protected ServiceCollectionResponse<TEntity> MapApiErrorCollectionResponse<TEntity>(string error)
-        {
-            return new ServiceCollectionResponse<TEntity>(
-                new Error()
-                {
-                    Message = error,
-                    Code = ErrorCode.InternalServerError
-                });
-        }
-
-        /// <summary>
-        /// Maps the API error entity collection response
-        /// </summary>
-        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
-        /// <param name="errors">Error to be mapped on the response</param>
-        protected ServiceCollectionResponse<TEntity> MapApiErrorCollectionResponse<TEntity>(Error[] errors)
-        {
-            return new ServiceCollectionResponse<TEntity>(errors);
-        }
-
-        /// <summary>
-        /// Maps the API error entity response
-        /// </summary>
-        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
-        /// <param name="errorMessage">Error message to display</param>
-        protected ServiceEntityResponse<TEntity> MapApiErrorEntityResponse<TEntity>(string error)
-        {
-            return new ServiceEntityResponse<TEntity>(
-                new Error()
-                {
-                    Message = error,
-                    Code = ErrorCode.InternalServerError
-                });
-        }
-
-        /// <summary>
-        /// Maps the API error entity response
-        /// </summary>
-        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
-        /// <param name="errors">Error to be mapped on the response</param>
-        protected ServiceEntityResponse<TEntity> MapApiErrorEntityResponse<TEntity>(Error[] errors)
-        {
-            return new ServiceEntityResponse<TEntity>(errors);
-        }
-
-        /// <summary>
-        /// Maps the API unprocessable entity response
-        /// </summary>
-        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
-        /// <param name="errorMessage">Error message to display</param>
-        protected ServiceEntityResponse<TEntity> MapApiUnprocessableEntityResponse<TEntity>(string errorMessage)
-        {
-            return new ServiceEntityResponse<TEntity>(
-                ResponseStatusCode.UnprocessableEntity,
-                new Error()
-                {
-                    Message = errorMessage,
-                    Code = ErrorCode.UnprocessableEntity
-                });
-        }
-
-        protected ServiceCollectionResponse<TEntity> MapApiUnprocessableCollectionResponse<TEntity>(string errorMessage)
-        {
-            return new ServiceCollectionResponse<TEntity>(
-                ResponseStatusCode.UnprocessableEntity,
-                new Error()
-                {
-                    Message = errorMessage,
-                    Code = ErrorCode.UnprocessableEntity
-                });
-        }
-
-        /// <summary>
         /// Serialized entity payload to its corresponding type
         /// </summary>
         /// <typeparam name="TEntity">Entity type to be serialized</typeparam>
@@ -157,6 +57,90 @@ namespace Coengineer.Portal.ApiClient
             byteContent.Headers.ContentType = new MediaTypeHeaderValue("application/json");
 
             return byteContent;
+        }
+
+        /// <summary>
+        /// Maps the API entity collection success response
+        /// </summary>
+        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
+        /// <param name="content">HTTP content to be mapped</param>
+        protected async Task<Response<List<TEntity>>> MapApiCollectionResponseAsync<TEntity>(HttpContent content)
+        {
+            if (Equals(content, null)) return null;
+            var contentJson = await content.ReadAsStringAsync();
+            return contentJson.DeserializeEntity<Response<List<TEntity>>>();
+        }
+
+        /// <summary>
+        /// Maps the API entity success response
+        /// </summary>
+        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
+        /// <param name="content">HTTP content to be mapped</param>
+        protected async Task<Response<TEntity>> MapApiEntityResponseAsync<TEntity>(HttpContent content)
+        {
+            if (Equals(content, null)) return null;
+            var contentJson = await content.ReadAsStringAsync();
+            return contentJson.DeserializeEntity<Response<TEntity>>();
+        }
+
+        /// <summary>
+        /// Maps the API error entity collection response
+        /// </summary>
+        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
+        /// <param name="errorMessage">Error message to display</param>
+        protected Response<List<TEntity>> MapApiErrorCollectionResponse<TEntity>(string errorMessage)
+        {
+            var error = new Error()
+            {
+                Code = ErrorCode.InternalServerError,
+                Message = errorMessage
+            };
+            return Response<List<TEntity>>.InternalServerError(error);
+        }
+
+        /// <summary>
+        /// Maps the API error entity response
+        /// </summary>
+        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
+        /// <param name="errorMessage">Error message to display</param>
+        protected Response<TEntity> MapApiErrorEntityResponse<TEntity>(string errorMessage)
+        {
+            var error = new Error()
+            {
+                Code = ErrorCode.InternalServerError,
+                Message = errorMessage
+            };
+            return Response<TEntity>.InternalServerError(error);
+        }
+
+        /// <summary>
+        /// Maps the API unprocessable entity response
+        /// </summary>
+        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
+        /// <param name="errorMessage">Error message to display</param>
+        protected Response<TEntity> MapApiUnprocessableEntityResponse<TEntity>(string errorMessage)
+        {
+            var error = new Error()
+            {
+                Code = ErrorCode.UnprocessableEntity,
+                Message = errorMessage
+            };
+            return Response<TEntity>.UnprocessableEntityError(error);
+        }
+
+        /// <summary>
+        /// Maps the API unprocessable collection response
+        /// </summary>
+        /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
+        /// <param name="errorMessage">Error message to display</param>
+        protected Response<List<TEntity>> MapApiUnprocessableCollectionResponse<TEntity>(string errorMessage)
+        {
+            var error = new Error()
+            {
+                Code = ErrorCode.UnprocessableEntity,
+                Message = errorMessage
+            };
+            return Response<List<TEntity>>.UnprocessableEntityError(error);
         }
     }
 }

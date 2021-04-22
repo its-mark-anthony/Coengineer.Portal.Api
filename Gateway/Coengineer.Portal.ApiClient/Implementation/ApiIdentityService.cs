@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -25,7 +24,7 @@ namespace Coengineer.Portal.ApiClient
         /// <summary>
         /// Gets currently logged in user identity
         /// </summary>
-        public async Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync()
+        public async Task<Response<UserIdentityDto>> GetUserIdentityAsync()
         {
             try
             {

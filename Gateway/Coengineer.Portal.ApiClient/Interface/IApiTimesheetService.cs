@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
@@ -41,7 +40,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<TimesheetStatisticsDto>> GetApprovalStatisticsAsync();
 
-        Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(TimesheetsCriteria request);
+        Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(TimesheetsCriteria request);
 
         Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id);
     }

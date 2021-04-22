@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -28,7 +29,7 @@ namespace Coengineer.Portal.ApiClient
             _logger = logger;
         }
 
-        public async Task<ServiceEntityResponse<ApproverDto>> GetApproverByUserAsync(Guid userId)
+        public async Task<Response<ApproverDto>> GetApproverByUserAsync(Guid userId)
         {
             try
             {
@@ -46,7 +47,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<UserDto>> GetAvailableUsersAsync()
+        public async Task<Response<List<UserDto>>> GetAvailableUsersAsync()
         {
             try
             {

@@ -43,7 +43,7 @@ namespace Coengineer.Portal.ApiClient
             _apiUserService = apiUserService;
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAsync(Guid id)
+        public async Task<Response<TimesheetDetailsDto>> GetTimesheetAsync(Guid id)
         {
             try
             {
@@ -62,7 +62,7 @@ namespace Coengineer.Portal.ApiClient
                     EntityIds = new[] { id }
                 };
                 var timeoffApprovalInfo = await _apiApprovalHistoryService.SearchEntityApprovalInformation(statusCriteria);
-                if (!timeoffApprovalInfo.IsSuccessful)
+                if (!timeoffApprovalInfo.Succeeded)
                 {
                     throw new Exception(string.Join(", ", timeoffApprovalInfo.Errors.Select(error => error.Message)));
                 }
@@ -83,7 +83,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(string date)
+        public async Task<Response<TimesheetDetailsDto>> GetTimesheetByDateAsync(string date)
         {
             try
             {
@@ -98,7 +98,7 @@ namespace Coengineer.Portal.ApiClient
                     EntityIds = new[] { timesheetResponse.Data.Id }
                 };
                 var timeoffApprovalInfo = await _apiApprovalHistoryService.SearchEntityApprovalInformation(statusCriteria);
-                if (!timeoffApprovalInfo.IsSuccessful)
+                if (!timeoffApprovalInfo.Succeeded)
                 {
                     throw new Exception(string.Join(", ", timeoffApprovalInfo.Errors.Select(error => error.Message)));
                 }
@@ -118,7 +118,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetDto>> SearchTimesheetsAsync(
+        public async Task<Response<List<TimesheetDto>>> SearchTimesheetsAsync(
             TimesheetsCriteria criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
@@ -141,7 +141,7 @@ namespace Coengineer.Portal.ApiClient
                         LatestHistoryOnly = true
                     };
                     var historyResponse = await _apiApprovalHistoryService.SearchEntitiesAsync(historyCriteria);
-                    if (!historyResponse.IsSuccessful)
+                    if (!historyResponse.Succeeded)
                     {
                         throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
                     }
@@ -161,7 +161,7 @@ namespace Coengineer.Portal.ApiClient
                     EntityIds = timesheetsResponse.Data.Select(timesheet => timesheet.Id).Distinct()
                 };
                 var timesheetApprovalInfo = await _apiApprovalHistoryService.SearchEntityApprovalInformation(statusCriteria);
-                if (!timesheetApprovalInfo.IsSuccessful)
+                if (!timesheetApprovalInfo.Succeeded)
                 {
                     throw new Exception(string.Join(", ", timesheetApprovalInfo.Errors.Select(error => error.Message)));
                 }
@@ -181,7 +181,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
+        public async Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
         {
             try
             {
@@ -207,14 +207,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SubmitTimesheetAsync(
+        public async Task<Response<TimesheetDetailsDto>> SubmitTimesheetAsync(
             Guid id,
             TimesheetStatusUpdateDto payload)
         {
             try
             {
                 var timesheetResponse = await GetTimesheetAsync(id);
-                if (!timesheetResponse.IsSuccessful)
+                if (!timesheetResponse.Succeeded)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
                 }
@@ -251,14 +251,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> ReopenTimesheetAsync(
+        public async Task<Response<TimesheetDetailsDto>> ReopenTimesheetAsync(
             Guid id,
             TimesheetStatusUpdateDto reopenPayload)
         {
             try
             {
                 var timesheetResponse = await GetTimesheetAsync(id);
-                if (!timesheetResponse.IsSuccessful)
+                if (!timesheetResponse.Succeeded)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
                 }
@@ -296,12 +296,12 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetTimesheetApprovalPathAsync()
+        public async Task<Response<ApprovalPathDetailsDto>> GetTimesheetApprovalPathAsync()
         {
             try
             {
                 var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timesheet);
-                if (!moduleResponse.IsSuccessful)
+                if (!moduleResponse.Succeeded)
                 {
                     throw new Exception(Resource.GetString(
                         CoreResource.RetrieveByIdError,
@@ -316,7 +316,7 @@ namespace Coengineer.Portal.ApiClient
                     user.UserId,
                     moduleResponse.Data.Id,
                     requester);
-                if (!approversResponse.IsSuccessful)
+                if (!approversResponse.Succeeded)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
                         $"approvers/user={ user.UserId }&moduleId={ moduleResponse.Data.Id }"));
 
@@ -329,14 +329,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> SearchTimesheetApprovalQueueAsync(
+        public async Task<Response<List<TimesheetApprovalQueueDto>>> SearchTimesheetApprovalQueueAsync(
             TimesheetApprovalsCriteria criteria)
         {
             try
             {
                 var approvalPathSummaries = await GetApprovalPathSummariesAsync();
                 if (approvalPathSummaries.ApprovalPathSummaries.IsNullOrEmpty())
-                    return new ServiceCollectionResponse<TimesheetApprovalQueueDto>();
+                    return Response<List<TimesheetApprovalQueueDto>>.Success(new List<TimesheetApprovalQueueDto>());
 
                 var userIdsUnderApprover = approvalPathSummaries.ApprovalPathSummaries
                     .SelectMany(pathSummary => pathSummary.UserIds)
@@ -359,7 +359,7 @@ namespace Coengineer.Portal.ApiClient
                     LatestHistoryOnly = true
                 };
                 var historyResponse = await _apiApprovalHistoryService.SearchEntitiesAsync(historyCriteria);
-                if (!historyResponse.IsSuccessful)
+                if (!historyResponse.Succeeded)
                 {
                     throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
                 }
@@ -375,7 +375,7 @@ namespace Coengineer.Portal.ApiClient
                     EntityIds = entityIds
                 };
                 var timesheetApprovalInfo = await _apiApprovalHistoryService.SearchEntityApprovalInformation(statusCriteria);
-                if (!timesheetApprovalInfo.IsSuccessful)
+                if (!timesheetApprovalInfo.Succeeded)
                 {
                     throw new Exception(string.Join(", ", timesheetApprovalInfo.Errors.Select(error => error.Message)));
                 }
@@ -383,7 +383,7 @@ namespace Coengineer.Portal.ApiClient
                 var timesheetsInfo = timesheetApprovalInfo.Data;
                 var approverResponse = await _apiApproverService
                     .GetApproverByUserAsync(UserContext.GetInstance().UserId);
-                if (!approverResponse.IsSuccessful)
+                if (!approverResponse.Succeeded)
                     throw new Exception(string.Join(", ", approverResponse.Errors.Select(err => err.Message)));
 
                 var approver = approverResponse.Data;
@@ -402,7 +402,7 @@ namespace Coengineer.Portal.ApiClient
                 };
 
                 var offHistoryResponse = await _apiApprovalHistoryService.SearchEntitiesAsync(offHistoryRequest);
-                if (!offHistoryResponse.IsSuccessful)
+                if (!offHistoryResponse.Succeeded)
                 {
                     throw new Exception(string.Join(", ", offHistoryResponse.Errors.Select(error => error.Message)));
                 }
@@ -439,7 +439,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetOverdueDto>> SearchTimesheetOverdueAsync(
+        public async Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
             TimesheetsCriteria criteria)
         {
             try
@@ -451,7 +451,7 @@ namespace Coengineer.Portal.ApiClient
                 };
                 var getHistoryResponse = await _apiApprovalHistoryService
                     .SearchEntitiesAsync(historyCriteria);
-                if (!getHistoryResponse.IsSuccessful)
+                if (!getHistoryResponse.Succeeded)
                     throw new Exception(string.Join(", ", getHistoryResponse.Errors.Select(err => err.Message)));
 
                 var offHistoryRequest = new ApprovalHistoriesCriteria()
@@ -461,7 +461,7 @@ namespace Coengineer.Portal.ApiClient
                     UserIds = historyCriteria.UserIds
                 };
                 var offHistoryResponse = await _apiApprovalHistoryService.SearchEntitiesAsync(offHistoryRequest);
-                if (!offHistoryResponse.IsSuccessful)
+                if (!offHistoryResponse.Succeeded)
                 {
                     throw new Exception(string.Join(", ", offHistoryResponse.Errors.Select(error => error.Message)));
                 }
@@ -482,14 +482,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(
+        public async Task<Response<TimesheetDetailsDto>> ApproveTimesheetAsync(
             Guid id,
             TimesheetStatusUpdateDto approveInfo)
         {
             try
             {
                 var timesheetResponse = await GetTimesheetAsync(id);
-                if (!timesheetResponse.IsSuccessful)
+                if (!timesheetResponse.Succeeded)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
                 }
@@ -503,7 +503,7 @@ namespace Coengineer.Portal.ApiClient
 
                 var currentUserId = UserContext.GetInstance().UserId;
                 var approverResponse = await _apiApproverService.GetApproverByUserAsync(currentUserId);
-                if (!approverResponse.IsSuccessful)
+                if (!approverResponse.Succeeded)
                 {
                     throw new Exception(string.Join(", ", approverResponse.Errors.Select(error => error.Message)));
                 }
@@ -531,14 +531,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> RejectTimesheetAsync(
+        public async Task<Response<TimesheetDetailsDto>> RejectTimesheetAsync(
             Guid id,
             TimesheetStatusUpdateDto rejectInfo)
         {
             try
             {
                 var timesheetResponse = await GetTimesheetAsync(id);
-                if (!timesheetResponse.IsSuccessful)
+                if (!timesheetResponse.Succeeded)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
                 }
@@ -552,7 +552,7 @@ namespace Coengineer.Portal.ApiClient
 
                 var currentUserId = UserContext.GetInstance().UserId;
                 var approverResponse = await _apiApproverService.GetApproverByUserAsync(currentUserId);
-                if (!approverResponse.IsSuccessful)
+                if (!approverResponse.Succeeded)
                 {
                     throw new Exception(string.Join(", ", approverResponse.Errors.Select(error => error.Message)));
                 }
@@ -578,33 +578,33 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync()
+        public async Task<Response<TimesheetStatisticsDto>> GetApprovalStatisticsAsync()
         {
             try
             {
                 var userId = UserContext.GetInstance().UserId;
                 var approver = await _apiApproverService.GetApproverByUserAsync(userId);
-                if (!approver.IsSuccessful)
+                if (!approver.Succeeded)
                 {
                     throw new Exception(Resource.GetString(CoreResource.DatabaseIssue));
                 }
                 else if (approver.Data == null)
                 {
                     _logger.LogError($"GetApprovalStatisticsAsync - User is not an approver ({userId})");    // TODO: Replace this
-                    return new ServiceEntityResponse<TimesheetStatisticsDto>(new TimesheetStatisticsDto());
+                    return Response<TimesheetStatisticsDto>.Success(new TimesheetStatisticsDto());
                 }
 
                 var statistics = new TimesheetStatisticsDto();
                 var historyStatisticsResponse = await _apiApprovalHistoryService
                     .SearchApprovalStatisticsAsync(approver.Data.Id, ModuleCode.Timesheet);
-                if (!historyStatisticsResponse.IsSuccessful)
+                if (!historyStatisticsResponse.Succeeded)
                     throw new Exception(string.Join(", ", historyStatisticsResponse.Errors.Select(err => err.Message)));
 
                 statistics.Approvals = historyStatisticsResponse.Data.Approvals;
                 statistics.Rejections = historyStatisticsResponse.Data.Rejections;
 
                 var forApprovalsResponse = await SearchTimesheetApprovalQueueAsync(new TimesheetApprovalsCriteria());
-                if (!forApprovalsResponse.IsSuccessful)
+                if (!forApprovalsResponse.Succeeded)
                     throw new Exception(string.Join(", ", forApprovalsResponse.Errors.Select(err => err.Message)));
 
                 statistics.Pendings = forApprovalsResponse.Data
@@ -612,7 +612,7 @@ namespace Coengineer.Portal.ApiClient
                 statistics.PendingOthers = forApprovalsResponse.Data
                     .Count(queue => queue.PendingApprover != PendingApproverType.Mine);
 
-                return new ServiceEntityResponse<TimesheetStatisticsDto>(statistics);
+                return Response<TimesheetStatisticsDto>.Success(statistics);
             }
             catch (Exception exception)
             {
@@ -621,7 +621,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(TimesheetsCriteria criteria)
+        public async Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(TimesheetsCriteria criteria)
         {
             try
             {
@@ -644,7 +644,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetWeekRangeAsync(
+        public async Task<Response<TimesheetDetailsDto>> GetUserTimesheetWeekRangeAsync(
             Guid userId,
             string date)
         {
@@ -662,7 +662,7 @@ namespace Coengineer.Portal.ApiClient
                     EntityIds = new[] { timesheetResponse.Data.Id }
                 };
                 var timeoffApprovalInfo = await _apiApprovalHistoryService.SearchEntityApprovalInformation(statusCriteria);
-                if (!timeoffApprovalInfo.IsSuccessful)
+                if (!timeoffApprovalInfo.Succeeded)
                 {
                     throw new Exception(string.Join(", ", timeoffApprovalInfo.Errors.Select(error => error.Message)));
                 }
@@ -682,7 +682,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id)
+        public async Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id)
         {
             try
             {
@@ -701,8 +701,8 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        private async Task<ServiceEntityResponse<TimesheetDetailsDto>> MapTaskToTimesheetDailiesAsync(
-            ServiceEntityResponse<TimesheetDetailsDto> timesheetResponse)
+        private async Task<Response<TimesheetDetailsDto>> MapTaskToTimesheetDailiesAsync(
+            Response<TimesheetDetailsDto> timesheetResponse)
         {
             var tasksIds = (timesheetResponse.Data != null && timesheetResponse.Data.TimesheetDailies != null) ?
                             timesheetResponse.Data.TimesheetDailies
@@ -750,7 +750,7 @@ namespace Coengineer.Portal.ApiClient
         private async Task<ApprovalPathSummaryListDto> GetApprovalPathSummariesAsync()
         {
             var moduleResponse = await _apiModuleService.GetModuleByCodeAsync(ModuleCode.Timesheet);
-            if (!moduleResponse.IsSuccessful)
+            if (!moduleResponse.Succeeded)
             {
                 throw new Exception(Resource.GetString(
                     CoreResource.RetrieveByIdError,
@@ -760,7 +760,7 @@ namespace Coengineer.Portal.ApiClient
 
             var approvalPathSummaryResponse = await _apiApprovalPathService.GetPathSummaryByModuleAsync(
                 moduleResponse.Data.Id);
-            if (!approvalPathSummaryResponse.IsSuccessful)
+            if (!approvalPathSummaryResponse.Succeeded)
             {
                 throw new Exception(Resource.GetString(
                     CoreResource.RetrieveByIdError,

@@ -1,7 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -28,7 +28,7 @@ namespace Coengineer.Portal.ApiClient
             _logger = logger;
         }
 
-        public async Task<ServiceCollectionResponse<HolidayDto>> GetHolidaysAsync(Guid id)
+        public async Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id)
         {
             try
             {
@@ -46,7 +46,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<SettingCategoryDto>> SearchSettingsAsync(
+        public async Task<Response<List<SettingCategoryDto>>> SearchSettingsAsync(
             Guid id,
             CompanySettingsCriteria criteria)
         {
@@ -66,7 +66,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateSettingsAsync(
+        public async Task<Response<List<SettingCategoryDto>>> UpdateSettingsAsync(
             Guid id,
             SettingCategoriesUpdateDto payload)
         {

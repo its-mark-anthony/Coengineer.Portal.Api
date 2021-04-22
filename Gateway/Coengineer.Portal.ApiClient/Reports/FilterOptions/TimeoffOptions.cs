@@ -26,7 +26,7 @@ namespace Coengineer.Portal.ApiClient
             var timeoffsResponse = await _apiTimeoff.SearchEntitiesAsync(
                 new TimeoffsCriteria(), 
                 ApiRequester.Admin);
-            if (!timeoffsResponse.IsSuccessful || timeoffsResponse.Data.IsNullOrEmpty())
+            if (!timeoffsResponse.Succeeded || timeoffsResponse.Data.IsNullOrEmpty())
                 return new List<TimeoffDto>();
             return timeoffsResponse.Data;
         }

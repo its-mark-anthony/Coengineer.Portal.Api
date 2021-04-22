@@ -26,7 +26,7 @@ namespace Coengineer.Portal.ApiClient
             var timesheetsResponse = await _apiTimesheetService.SearchTimesheetsAsync(
                 new TimesheetsCriteria(),
                 ApiRequester.Admin);
-            if (!timesheetsResponse.IsSuccessful || timesheetsResponse.Data.IsNullOrEmpty())
+            if (!timesheetsResponse.Succeeded || timesheetsResponse.Data.IsNullOrEmpty())
                 return new List<TimesheetDto>();
             return timesheetsResponse.Data;
         }

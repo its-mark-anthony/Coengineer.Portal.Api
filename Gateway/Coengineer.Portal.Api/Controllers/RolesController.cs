@@ -1,8 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -17,9 +17,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteRoles)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
     public class RolesController : ApiControllerBase
     {
         private readonly IApiRoleService _apiRoleService;
@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("search")]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<RoleDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<RoleDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.RoleView)]
         public async Task<IActionResult> SearchAsync(
             [FromBody] RolesCriteria criteria)
@@ -58,8 +58,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<RoleDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<RoleDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.RoleView)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
@@ -72,8 +72,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
-        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<RoleDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<RoleDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.RoleEdit)]
         public async Task<IActionResult> CreateAsync([FromBody] RoleCreateDto payload)
         {
@@ -88,9 +88,9 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.NotFound)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<RoleDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<RoleDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<RoleDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.RoleEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] RoleUpdateDto payload)
         {
@@ -104,8 +104,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be deleted.</param>
         [HttpDelete]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<RoleDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<RoleDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<RoleDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.RoleEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
@@ -120,8 +120,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("{id}/permissions/search")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<RolePermissionDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<RolePermissionDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<RolePermissionDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<RolePermissionDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.RoleView)]
         public async Task<IActionResult> SearchRolePermissionsAsync(
             [FromBody] RolePermissionsCriteria criteria,

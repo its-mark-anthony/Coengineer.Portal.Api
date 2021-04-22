@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -23,7 +24,7 @@ namespace Coengineer.Portal.ApiClient
             _logger = logger;
         }
 
-        public async Task<ServiceCollectionResponse<TaskActualHoursDto>> GetTaskActualHoursAsync(
+        public async Task<Response<List<TaskActualHoursDto>>> GetTaskActualHoursAsync(
             TimesheetEntriesCriteria criteria)
         {
             try

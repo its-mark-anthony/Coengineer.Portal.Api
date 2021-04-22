@@ -35,7 +35,7 @@ namespace Coengineer.Portal.ApiClient
             var usersResponse = await _apiUserService.SearchEntitiesAsync(
                 new UsersCriteria(), 
                 ApiRequester.Admin);
-            if (!usersResponse.IsSuccessful || usersResponse.Data.IsNullOrEmpty())
+            if (!usersResponse.Succeeded || usersResponse.Data.IsNullOrEmpty())
                 return new List<UserDto>();
             return  usersResponse.Data;
         }

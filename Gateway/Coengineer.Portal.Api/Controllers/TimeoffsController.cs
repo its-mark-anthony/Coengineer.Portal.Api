@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
@@ -17,9 +18,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteTimeOffs)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.InternalServerError)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
     public class TimeoffsController : ApiControllerBase
     {
         private readonly IApiTimeoffService _apiTimeoffService;
@@ -44,7 +45,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("search")]
         [AuthorizePermission(PermissionCode.TimeOffView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimeoffDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
             [FromBody] TimeoffsCriteria criteria)
         {
@@ -59,7 +60,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("{id}")]
         [AuthorizePermission(PermissionCode.TimeOffView)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var requester = UserContext.GetInstance().HasPermission(PermissionCode.TimeOffManage)
@@ -74,8 +75,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CreateTimeOffRangeAsync([FromBody] TimeoffCreateDto payload)
         {
             var response = await _apiTimeoffService.CreateTimeOffRangeAsync(payload);
@@ -90,8 +91,8 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPut]
         [Route("{id}")]
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] TimeoffUpdateDto payload)
         {
             var response = await _apiTimeoffService.UpdateEntityAsync(id, payload);
@@ -105,7 +106,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("cancel/{id}")]
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> CancelAsync(Guid id)
         {
             var response = await _apiTimeoffService.CancelTimeoffAsync(id);
@@ -119,7 +120,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpDelete]
         [Route("{id}")]
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             var response = await _apiTimeoffService.DeleteEntityAsync(id);
@@ -132,7 +133,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("approval-path")]
         [AuthorizePermission(PermissionCode.TimeOffView)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ApprovalPathDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ApprovalPathDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetApprovalPathAsync()
         {
             var response = await _apiTimeoffService.GetTimeoffApprovalPathAsync();
@@ -146,7 +147,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("approval-queue")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffApprovalQueueDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimeoffApprovalQueueDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchApprovalQueueAsync(
             [FromBody] TimeoffApprovalsCriteria criteria)
         {
@@ -162,8 +163,8 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("{id}/approve")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimeoffStatusUpdate approveInfo)
         {
             var response = await _apiTimeoffService.ApproveTimeoffAsync(id, approveInfo);
@@ -178,8 +179,8 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("{id}/reject")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimeoffStatusUpdate rejectInfo)
         {
             var response = await _apiTimeoffService.RejectTimeoffAsync(id, rejectInfo);
@@ -192,7 +193,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("approval-statistics")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<TimeoffStatisticsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimeoffStatisticsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetApprovalStatisticsAsync()
         {
             var response = await _apiTimeoffService.GetApprovalStatisticsAsync();
@@ -207,7 +208,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("users/{userId}/search")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<TimeoffDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimeoffDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetUserTimeoffsAsync(
             Guid userId,
             [FromBody] TimeoffsCriteria criteria)
