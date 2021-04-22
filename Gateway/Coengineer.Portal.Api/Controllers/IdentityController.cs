@@ -1,7 +1,6 @@
 ﻿using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -16,9 +15,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteIdentity)]
-    [ProducesResponseType(typeof(ServiceEntityResponse<Error>), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceEntityResponse<Error>), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceEntityResponse<Error>), (int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
     public class IdentityController : ApiControllerBase
     {
         private readonly IApiIdentityService _apiIdentityService;
@@ -40,7 +39,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// Gets the identity of the current logged in user
         /// </summary>
         [HttpGet]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserIdentityDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserIdentityDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetUserIdentityAsync()
         {
             var response = await _apiIdentityService.GetUserIdentityAsync();

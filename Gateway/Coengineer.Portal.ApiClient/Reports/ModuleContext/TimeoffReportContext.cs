@@ -47,11 +47,11 @@ namespace Coengineer.Portal.ApiClient
             TimeoffReportDto timeoffPayload = ConvertToEntity<TimeoffReportDto>(payload);
             var userPayload = ReportConverter.ConvertToUserReport(timeoffPayload);
             var userCriteria = ReportConverter.CreateReportDbRequest(userPayload);
-            var userReponse = new ServiceCollectionResponse<UserDto>();
+            var userReponse = new Response<List<UserDto>>();
             if (userCriteria != null)
             {
                 userReponse = await _apiUsersService.SearchEntitiesAsync(userCriteria,ApiRequester.Admin);
-                if (userReponse.IsSuccessful && userReponse.Data.Any())
+                if (userReponse.Succeeded && userReponse.Data.Any())
                     timeoffPayload.UserIds = userReponse.Data.Select(user => user.Id);
                 else
                     return new GenerateReportResponseDto();
@@ -60,7 +60,7 @@ namespace Coengineer.Portal.ApiClient
             // Get Timeoffs via Request Query
             var timeoffRequest = ReportConverter.CreateReportDbRequest(timeoffPayload);
             var timeoffResponse = await _apiTimeoffService.SearchTimeoffReportsAsync(timeoffRequest);
-            if (!timeoffResponse.IsSuccessful)
+            if (!timeoffResponse.Succeeded)
                 throw new Exception(Resource.GetString(CoreResource.RetrieveAllErrorModule, "timeoffs"));
 
             //  Retrieve Data

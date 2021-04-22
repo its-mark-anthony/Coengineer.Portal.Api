@@ -1,8 +1,7 @@
-﻿using System;
+﻿using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -17,9 +16,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteApprovalHistories)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
     public class ApprovalHistoryController : ApiControllerBase
     {
         private readonly IApiApprovalHistoryService _apiApprovalHistoryService;
@@ -45,7 +44,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("search")]
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
         [AuthorizePermission(PermissionCode.TimesheetEdit)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<ApprovalHistoryDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
             [FromBody] ApprovalHistoriesCriteria criteria)
         {

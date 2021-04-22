@@ -37,14 +37,14 @@ namespace Coengineer.Portal.ApiClient
             _apiTaskHoursService = apiTaskHoursService;
         }
 
-        public override async Task<ServiceCollectionResponse<ProjectDto>> SearchEntitiesAsync(
+        public override async Task<Response<List<ProjectDto>>> SearchEntitiesAsync(
             ProjectsCriteria request,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
                 var baseResponse = await base.SearchEntitiesAsync(request, requester);
-                if (!baseResponse.IsSuccessful || baseResponse.Data.IsNullOrEmpty())
+                if (!baseResponse.Succeeded || baseResponse.Data.IsNullOrEmpty())
                     return baseResponse;
 
                 var companyCriteria = new CompaniesCriteria()
@@ -94,14 +94,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public override async Task<ServiceEntityResponse<ProjectDetailsDto>> GetEntityAsync(
+        public override async Task<Response<ProjectDetailsDto>> GetEntityAsync(
             Guid id,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
                 var baseResponse = await base.GetEntityAsync(id, requester);
-                if (!baseResponse.IsSuccessful || baseResponse.Data == null)
+                if (!baseResponse.Succeeded || baseResponse.Data == null)
                     return baseResponse;
 
                 if (baseResponse.Data.CompanyId.HasValue)
@@ -109,7 +109,7 @@ namespace Coengineer.Portal.ApiClient
                     var companyResponse = await _apiCompanyService.GetEntityAsync(
                         baseResponse.Data.CompanyId.Value,
                         ApiRequester.Admin);
-                    if (companyResponse.IsSuccessful && companyResponse.Data != null)
+                    if (companyResponse.Succeeded && companyResponse.Data != null)
                     {
                         baseResponse.Data.Company = companyResponse.Data;
                         baseResponse.Data.CompanyName = companyResponse.Data.Name;
@@ -121,7 +121,7 @@ namespace Coengineer.Portal.ApiClient
                     var projectManagerResponse = await _apiProjectManagerService.GetEntityAsync(
                         baseResponse.Data.ProjectManagerId.Value,
                         ApiRequester.Admin);
-                    if (projectManagerResponse.IsSuccessful && projectManagerResponse.Data != null)
+                    if (projectManagerResponse.Succeeded && projectManagerResponse.Data != null)
                     {
                         baseResponse.Data.ProjectManager = projectManagerResponse.Data;
                         baseResponse.Data.ProjectManagerName = projectManagerResponse.Data.UserFullName;
@@ -138,7 +138,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ProjectDto>> CloneProjectAsync(
+        public async Task<Response<ProjectDto>> CloneProjectAsync(
             Guid id,
             ProjectCloneDto payload,
             ApiRequester requester = ApiRequester.Secured)
@@ -159,7 +159,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ProjectTaskDto>> SearchProjectTasksAsync(
+        public async Task<Response<List<ProjectTaskDto>>> SearchProjectTasksAsync(
             Guid id, 
             TasksCriteria criteria)
         {
@@ -183,7 +183,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ProjectTaskDto>> GetProjectTaskAsync(Guid id, Guid taskId)
+        public async Task<Response<ProjectTaskDto>> GetProjectTaskAsync(Guid id, Guid taskId)
         {
             try
             {
@@ -204,7 +204,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ProjectTaskDto>> SaveProjectTasksAsync(
+        public async Task<Response<List<ProjectTaskDto>>> SaveProjectTasksAsync(
             Guid id,
             ProjectTaskSaveListDto tasksPayload)
         {
@@ -224,7 +224,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ProjectTaskDto>> CreateProjectTaskAsync(
+        public async Task<Response<ProjectTaskDto>> CreateProjectTaskAsync(
             Guid id,
             ProjectTaskCreateDto createPayload)
         {
@@ -245,7 +245,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ProjectTaskDto>> UpdateProjectTaskAsync(
+        public async Task<Response<ProjectTaskDto>> UpdateProjectTaskAsync(
             Guid id,
             Guid taskId,
             ProjectTaskUpdateDto updatePayload)
@@ -267,7 +267,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ProjectTaskDto>> DeleteProjectTaskAsync(Guid id, Guid taskId)
+        public async Task<Response<ProjectTaskDto>> DeleteProjectTaskAsync(Guid id, Guid taskId)
         {
             try
             {
@@ -286,7 +286,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ProjectDto>> SearchProjectsByTasks(ProjectsCriteria criteria)
+        public async Task<Response<List<ProjectDto>>> SearchProjectsByTasks(ProjectsCriteria criteria)
         {
             try
             {
@@ -311,7 +311,7 @@ namespace Coengineer.Portal.ApiClient
             var allTasks = TaskUtility.GetAllTasks(tasks);
             var entriesCriteria = new TimesheetEntriesCriteria() { TaskIds = allTasks.Select(task => task.Id) };
             var taskActualHoursResponse = await _apiTaskHoursService.GetTaskActualHoursAsync(entriesCriteria);
-            if (taskActualHoursResponse.IsSuccessful && !taskActualHoursResponse.Data.IsNullOrEmpty())
+            if (taskActualHoursResponse.Succeeded && !taskActualHoursResponse.Data.IsNullOrEmpty())
             {
                 var taskActualHours = taskActualHoursResponse.Data;
                 TaskUtility.UpdateTaskActualHours(tasks, taskActualHours);
@@ -323,7 +323,7 @@ namespace Coengineer.Portal.ApiClient
             var allTasks = TaskUtility.GetAllTasks(tasks);
             var entriesCriteria =  new TimesheetEntriesCriteria() { TaskIds = allTasks.Select(task => task.Id) };
             var taskActualHoursResponse = await _apiTaskHoursService.GetTaskActualHoursAsync(entriesCriteria);
-            if (taskActualHoursResponse.IsSuccessful && !taskActualHoursResponse.Data.IsNullOrEmpty())
+            if (taskActualHoursResponse.Succeeded && !taskActualHoursResponse.Data.IsNullOrEmpty())
             {
                 var taskActualHours = taskActualHoursResponse.Data;
                 TaskUtility.UpdateTaskActualHours(tasks, taskActualHours);

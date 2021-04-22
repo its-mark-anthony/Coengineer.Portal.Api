@@ -1,6 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
@@ -8,24 +8,24 @@ namespace Coengineer.Portal.ApiClient
     public interface IApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto, TCriteria> : IApiClientBase
         where TCriteria : ISearchCriteria
     {
-        Task<ServiceCollectionResponse<TEntityDto>> SearchEntitiesAsync(
+        Task<Response<List<TEntityDto>>> SearchEntitiesAsync(
             TCriteria request,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<ServiceEntityResponse<TEntityDetailsDto>> GetEntityAsync(
+        Task<Response<TEntityDetailsDto>> GetEntityAsync(
             Guid id, 
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<ServiceEntityResponse<TEntityDetailsDto>> CreateEntityAsync(
+        Task<Response<TEntityDetailsDto>> CreateEntityAsync(
             TCreateDto payload, 
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<ServiceEntityResponse<TEntityDetailsDto>> UpdateEntityAsync(
+        Task<Response<TEntityDetailsDto>> UpdateEntityAsync(
             Guid id, 
             TUpdateDto payload, 
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<ServiceEntityResponse<TEntityDetailsDto>> DeleteEntityAsync(
+        Task<Response<TEntityDetailsDto>> DeleteEntityAsync(
             Guid id, 
             ApiRequester requester = ApiRequester.Secured);
     }

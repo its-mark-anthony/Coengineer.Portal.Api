@@ -1,8 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -17,9 +17,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteCompanies)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.InternalServerError)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
     public class CompaniesController : ApiControllerBase
     {
         private readonly IApiCompanyService _apiCompanyService;
@@ -44,7 +44,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("search")]
         [AuthorizePermission(PermissionCode.CompanyView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<CompanyDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<CompanyDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
             [FromBody] CompaniesCriteria criteria)
         {
@@ -59,7 +59,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("{id}")]
         [AuthorizePermission(PermissionCode.CompanyView)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<CompanyDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<CompanyDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiCompanyService.GetEntityAsync(id, ApiRequester.Admin);
@@ -73,7 +73,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("{id}/holidays")]
         [AuthorizePermission(PermissionCode.CompanyView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<HolidayDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<HolidayDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetPublicHolidays(Guid id)
         {
             var response = await _apiCompanyService.GetHolidaysAsync(id);
@@ -87,7 +87,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("{id}/settings/search")]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<SettingCategoryDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.CompanyManage)]
         public async Task<IActionResult> SearchSettingsAsync(
             Guid id,
@@ -104,7 +104,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="payload">Setting update payload</param>
         [HttpPut]
         [Route("{id}/settings")]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<SettingCategoryDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.CompanyManage)]
         public async Task<IActionResult> UpdateSettingsAsync(Guid id, [FromBody] SettingCategoriesUpdateDto payload)
         {

@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -30,7 +32,7 @@ namespace Coengineer.Portal.ApiClient
             _apiProjectService = apiProjectService;
         }
 
-        public override async Task<ServiceEntityResponse<UserDetailsDto>> GetEntityAsync(
+        public override async Task<Response<UserDetailsDto>> GetEntityAsync(
             Guid id,
             ApiRequester requester = ApiRequester.Secured)
         {
@@ -57,7 +59,7 @@ namespace Coengineer.Portal.ApiClient
                         .Distinct()
                 };
                 var projectResults = await _apiProjectService.SearchEntitiesAsync(projectCriteria, ApiRequester.Admin);
-                if (!projectResults.IsSuccessful) return userResponse;
+                if (!projectResults.Succeeded) return userResponse;
 
                 userResponse.Data.Projects = projectResults.Data;
             }
@@ -65,7 +67,7 @@ namespace Coengineer.Portal.ApiClient
             return userResponse;
         }
 
-        public async Task<ServiceCollectionResponse<UserRoleDto>> SearchUserRolesAsync(
+        public async Task<Response<List<UserRoleDto>>> SearchUserRolesAsync(
             Guid userId,
             UserRolesCriteria criteria)
         {
@@ -85,7 +87,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId)
+        public async Task<Response<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId)
         {
             try
             {
@@ -103,7 +105,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId)
+        public async Task<Response<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId)
         {
             try
             {
@@ -121,7 +123,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<UserProjectDto>> SearchUserProjectsAsync(
+        public async Task<Response<List<UserProjectDto>>> SearchUserProjectsAsync(
             Guid userId,
             UserProjectsCriteria criteria)
         {
@@ -151,9 +153,9 @@ namespace Coengineer.Portal.ApiClient
                 var projectResults = await _apiProjectService.SearchEntitiesAsync(
                     projectCriteria,
                     ApiRequester.Admin);
-                if (!projectResults.IsSuccessful)
+                if (!projectResults.Succeeded)
                 {
-                    return MapApiErrorCollectionResponse<UserProjectDto>(projectResults.Errors.ToArray());
+                    return Response<List<UserProjectDto>>.InternalServerError(projectResults.Errors.ToArray());
                 }
 
                 var responseData = await MapApiCollectionResponseAsync<UserProjectDto>(apiResponse.Content);
@@ -174,7 +176,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId)
+        public async Task<Response<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId)
         {
             try
             {
@@ -186,9 +188,9 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 var project = await _apiProjectService.GetEntityAsync(projectId, ApiRequester.Admin);
-                if (!project.IsSuccessful)
+                if (!project.Succeeded)
                 {
-                    return MapApiErrorEntityResponse<UserProjectDto>(project.Errors.ToArray());
+                    return Response<UserProjectDto>.InternalServerError(project.Errors.ToArray());
                 }
 
                 var responseData = await MapApiEntityResponseAsync<UserProjectDto>(apiResponse.Content);
@@ -202,7 +204,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId)
+        public async Task<Response<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId)
         {
             try
             {
@@ -220,7 +222,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> SearchUserModuleApprovalPathsAsync(
+        public async Task<Response<List<UserModuleApprovalPathDto>>> SearchUserModuleApprovalPathsAsync(
             Guid userId,
             UserModuleApprovalPathsCriteria criteria)
         {
@@ -240,7 +242,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
+        public async Task<Response<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
             Guid moduleId)
@@ -261,7 +263,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
+        public async Task<Response<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
             Guid moduleId)
@@ -282,7 +284,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
+        public async Task<Response<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
             Guid userId,
             Guid moduleId,
             ApiRequester requester = ApiRequester.Secured)
@@ -304,7 +306,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<SettingCategoryDto>> SearchSettingsAsync(
+        public async Task<Response<List<SettingCategoryDto>>> SearchSettingsAsync(
             Guid id,
             UserSettingsCriteria criteria)
         {
@@ -324,7 +326,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateSettingsAsync(
+        public async Task<Response<List<SettingCategoryDto>>> UpdateSettingsAsync(
             Guid id,
             SettingCategoriesUpdateDto payload)
         {
@@ -336,7 +338,7 @@ namespace Coengineer.Portal.ApiClient
                 MapApiErrorCollectionResponse<SettingCategoryDto>(apiResponse.ReasonPhrase);
         }
 
-        public async Task<ServiceEntityResponse<UserDetailsDto>> ActivateUserAsync(
+        public async Task<Response<UserDetailsDto>> ActivateUserAsync(
             Guid id)
         {
             var apiEndpoint = $"/{ApiRoute}/{id}/activate";
@@ -347,7 +349,7 @@ namespace Coengineer.Portal.ApiClient
                 MapApiErrorEntityResponse<UserDetailsDto>(apiResponse.ReasonPhrase);
         }
 
-        public async Task<ServiceEntityResponse<UserDetailsDto>> DeactivateUserAsync(
+        public async Task<Response<UserDetailsDto>> DeactivateUserAsync(
             Guid id)
         {
             var apiEndpoint = $"/{ApiRoute}/{id}/deactivate";

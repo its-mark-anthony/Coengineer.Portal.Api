@@ -29,6 +29,11 @@ namespace Coengineer.Portal.Shared
             };
         }
 
+        public static Response<TData> InternalServerError(params Error[] errors)
+        {
+            return Error(HttpStatusCode.InternalServerError, errors);
+        }
+
         public static Response<TData> BadRequestError(params Error[] errors)
         {
             return Error(HttpStatusCode.BadRequest, errors);
@@ -42,6 +47,11 @@ namespace Coengineer.Portal.Shared
         public static Response<TData> UnprocessableEntityError(params Error[] errors)
         {
             return Error(HttpStatusCode.UnprocessableEntity, errors);
+        }
+
+        public static Response<TData> ForbiddenError(params Error[] errors)
+        {
+            return Error(HttpStatusCode.Forbidden, errors);
         }
 
         public static Response<TData> Error(HttpStatusCode code, params Error[] errors)

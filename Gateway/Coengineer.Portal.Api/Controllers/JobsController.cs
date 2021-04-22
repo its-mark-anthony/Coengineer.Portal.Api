@@ -1,8 +1,7 @@
-﻿using System;
+﻿using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -17,9 +16,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteJobs)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
     public class JobsController : ApiControllerBase
     {
         private readonly IApiJobService _apiJobService;
@@ -42,7 +41,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         [HttpGet]
         [Route("connection")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<JobConnectionDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<JobConnectionDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.JobView)]
         public async Task<IActionResult> GetConnectionAsync()
         {
@@ -56,7 +55,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
         [Route("search")]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<JobDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<JobDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.JobView)]
         public async Task<IActionResult> SearchAsync(
             [FromBody] JobsCriteria criteria)

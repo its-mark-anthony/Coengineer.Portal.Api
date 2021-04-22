@@ -10,7 +10,6 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
-using NodaTime;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -65,7 +64,7 @@ namespace Coengineer.Portal.ApiClient
                 });
         }
 
-        public override async Task<ServiceEntityResponse<ReportDetailsDto>> GetEntityAsync(
+        public override async Task<Response<ReportDetailsDto>> GetEntityAsync(
             Guid id,
             ApiRequester requester = ApiRequester.Secured)
         {
@@ -104,7 +103,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<GenerateReportResponseDto>> GenerateAsync(
+        public async Task<Response<GenerateReportResponseDto>> GenerateAsync(
             Guid id,
             GenerateReportRequestDto payload)
         {
@@ -115,15 +114,15 @@ namespace Coengineer.Portal.ApiClient
 
             var report = MapApiEntityResponseAsync<ReportDetailsDto>(getReportResponse.Content).Result.Data;
             var reportData = await _reportGenerator.GenerateAsync(report.Module.Code, payload.Data, report);
-            return new ServiceEntityResponse<GenerateReportResponseDto>(reportData);
+            return Response<GenerateReportResponseDto>.Success(reportData);
         }
 
-        public async Task<ServiceEntityResponse<ExportReportResponseDto>> ExportAsync(
+        public async Task<Response<ExportReportResponseDto>> ExportAsync(
             Guid id,
             ExportReportRequestDto payload)
         {
             if (payload.FileType == FileType.None)
-                return new ServiceEntityResponse<ExportReportResponseDto>(new ExportReportResponseDto());
+                return Response<ExportReportResponseDto>.Success(new ExportReportResponseDto());
 
             // Get Report via Report ID
             var getReportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
@@ -147,7 +146,7 @@ namespace Coengineer.Portal.ApiClient
                     FileBytes = Convert.ToBase64String(fileBytes)
                 };
 
-                return new ServiceEntityResponse<ExportReportResponseDto>(exportFileDto);
+                return Response<ExportReportResponseDto>.Success(exportFileDto);
             }
             catch (Exception ex)
             {
@@ -156,7 +155,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ModuleTemplateDto>> SearchModuleTemplatesAsync(
+        public async Task<Response<List<ModuleTemplateDto>>> SearchModuleTemplatesAsync(
             ModuleTemplatesCriteria criteria)
         {
             try

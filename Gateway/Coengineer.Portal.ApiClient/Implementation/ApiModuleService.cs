@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -23,7 +22,7 @@ namespace Coengineer.Portal.ApiClient
         {
         }
 
-        public async Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(ModuleCode code)
+        public async Task<Response<ModuleDto>> GetModuleByCodeAsync(ModuleCode code)
         {
             try
             {

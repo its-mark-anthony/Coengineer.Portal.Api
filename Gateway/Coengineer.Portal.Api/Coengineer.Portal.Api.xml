@@ -4,37 +4,43 @@
         <name>Coengineer.Portal.Api</name>
     </assembly>
     <members>
-        <member name="M:Coengineer.Portal.Api.ApiControllerBase.ApiResponse``1(Coengineer.Portal.Core.ServiceEntityResponse{``0})">
+        <member name="M:Coengineer.Portal.Api.ApiControllerBase.ApiResponse``1(Coengineer.Portal.Shared.Response{``0})">
             <summary>
             Converts the API response to JSON Entity Equivalent
             </summary>
             <typeparam name="TEntity">Entity type to be mapped</typeparam>
             <param name="response">Response to be converted</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.ApiControllerBase.ApiResponse``1(Coengineer.Portal.Core.ServiceCollectionResponse{``0})">
+        <member name="M:Coengineer.Portal.Api.ApiControllerBase.ApiResponse``1(Coengineer.Portal.Shared.Response{System.Collections.Generic.List{``0}})">
             <summary>
             Converts the API response to JSON Collection Equivalent
             </summary>
             <typeparam name="TEntity">Entity type to be mapped</typeparam>
             <param name="response">Response to be converted</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.ApiControllerBase.MapApiSuccessResponse``1(Coengineer.Portal.Core.ServiceEntityResponse{``0})">
+        <member name="M:Coengineer.Portal.Api.ApiControllerBase.MapApiSuccessResponse``1(Coengineer.Portal.Shared.Response{``0})">
             <summary>
             Map the API Entity Successful Response
             </summary>
             <typeparam name="TEntity">Entity type to be mapped</typeparam>
             <param name="response">Response to be converted</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.ApiControllerBase.MapApiSuccessResponse``1(Coengineer.Portal.Core.ServiceCollectionResponse{``0})">
+        <member name="M:Coengineer.Portal.Api.ApiControllerBase.MapApiSuccessResponse``1(Coengineer.Portal.Shared.Response{System.Collections.Generic.List{``0}})">
             <summary>
             Map the API Collection Entity Successful Response
             </summary>
             <typeparam name="TEntity">Entity type to be mapped</typeparam>
             <param name="response">Response to be converted</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.ApiControllerBase.MapApiErrorResponse(Coengineer.Portal.Core.ServiceResponseBase)">
+        <member name="M:Coengineer.Portal.Api.ApiControllerBase.MapApiErrorResponse``1(Coengineer.Portal.Shared.Response{``0})">
             <summary>
             Map the API Error Response
+            </summary>
+            <param name="response">Response to be converted</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.ApiControllerBase.MapApiErrorResponse``1(Coengineer.Portal.Shared.Response{System.Collections.Generic.List{``0}})">
+            <summary>
+            Map the API List Error Response
             </summary>
             <param name="response">Response to be converted</param>
         </member>

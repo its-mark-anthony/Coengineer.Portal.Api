@@ -1,4 +1,6 @@
-﻿using Coengineer.Portal.Core;
+﻿using System.Collections.Generic;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -20,9 +22,9 @@ namespace Coengineer.Portal.Api
         /// </summary>
         /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
         /// <param name="response">Response to be converted</param>
-        protected ObjectResult ApiResponse<TEntity>(ServiceEntityResponse<TEntity> response)
+        protected ObjectResult ApiResponse<TEntity>(Response<TEntity> response)
         {
-            return response.IsSuccessful ?
+            return response.Succeeded ?
                 MapApiSuccessResponse(response) :
                 MapApiErrorResponse(response);
         }
@@ -32,9 +34,9 @@ namespace Coengineer.Portal.Api
         /// </summary>
         /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
         /// <param name="response">Response to be converted</param>
-        protected ObjectResult ApiResponse<TEntity>(ServiceCollectionResponse<TEntity> response)
+        protected ObjectResult ApiResponse<TEntity>(Response<List<TEntity>> response)
         {
-            return response.IsSuccessful ?
+            return response.Succeeded ?
                 MapApiSuccessResponse(response) :
                 MapApiErrorResponse(response);
         }
@@ -44,7 +46,7 @@ namespace Coengineer.Portal.Api
         /// </summary>
         /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
         /// <param name="response">Response to be converted</param>
-        private ObjectResult MapApiSuccessResponse<TEntity>(ServiceEntityResponse<TEntity> response)
+        private ObjectResult MapApiSuccessResponse<TEntity>(Response<TEntity> response)
         {
             return StatusCode((int)response.StatusCode, response);
         }
@@ -54,7 +56,7 @@ namespace Coengineer.Portal.Api
         /// </summary>
         /// <typeparam name="TEntity">Entity type to be mapped</typeparam>
         /// <param name="response">Response to be converted</param>
-        private ObjectResult MapApiSuccessResponse<TEntity>(ServiceCollectionResponse<TEntity> response)
+        private ObjectResult MapApiSuccessResponse<TEntity>(Response<List<TEntity>> response)
         {
             return StatusCode((int)response.StatusCode, response);
         }
@@ -63,7 +65,17 @@ namespace Coengineer.Portal.Api
         /// Map the API Error Response
         /// </summary>
         /// <param name="response">Response to be converted</param>
-        private ObjectResult MapApiErrorResponse(ServiceResponseBase response)
+        private ObjectResult MapApiErrorResponse<TEntity>(Response<TEntity> response)
+        {
+            // TODO(apascual): Try to improve the error message return to API
+            return StatusCode((int)response.StatusCode, response);
+        }
+
+        /// <summary>
+        /// Map the API List Error Response
+        /// </summary>
+        /// <param name="response">Response to be converted</param>
+        private ObjectResult MapApiErrorResponse<TEntity>(Response<List<TEntity>> response)
         {
             // TODO(apascual): Try to improve the error message return to API
             return StatusCode((int)response.StatusCode, response);

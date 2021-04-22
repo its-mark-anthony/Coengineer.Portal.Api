@@ -1,7 +1,7 @@
-﻿using System.Net;
+﻿using System.Collections.Generic;
+using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -16,9 +16,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteDepartments)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.InternalServerError)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
     public class DepartmentsController : ApiControllerBase
     {
         private readonly IApiDepartmentService _apiDepartmentService;
@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("search")]
         [AuthorizePermission(PermissionCode.DepartmentView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<DepartmentDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<DepartmentDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
             [FromBody] DepartmentsCriteria criteria)
         {

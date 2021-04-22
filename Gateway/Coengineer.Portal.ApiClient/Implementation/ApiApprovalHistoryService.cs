@@ -28,7 +28,7 @@ namespace Coengineer.Portal.ApiClient
 
         }
 
-        public async Task<ServiceEntityResponse<ApprovalHistoryStatisticsDto>> SearchApprovalStatisticsAsync(
+        public async Task<Response<ApprovalHistoryStatisticsDto>> SearchApprovalStatisticsAsync(
             Guid approverId,
             ModuleCode moduleCode)
         {
@@ -53,7 +53,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ApprovalHistoryDto>> SearchLatestApprovalHistoriesAsync(
+        public async Task<Response<List<ApprovalHistoryDto>>> SearchLatestApprovalHistoriesAsync(
             IEnumerable<Guid> entityIds)
         {
             try
@@ -77,7 +77,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<EntityStatusDto>> SearchEntityApprovalInformation(
+        public async Task<Response<List<EntityStatusDto>>> SearchEntityApprovalInformation(
             EntityStatusCriteria criteria)
         {
             try
