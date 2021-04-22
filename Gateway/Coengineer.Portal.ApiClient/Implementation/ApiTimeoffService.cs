@@ -55,10 +55,18 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+                var response = await ApiHttpClient(requester).GetAsync($"/{ApiRoute}/{id}");
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
+
+                var timeoffResponse = await MapApiEntityResponseAsync<TimeoffDetailsDto>(response.Content);
+                if (timeoffResponse.Data == null)
+                    return timeoffResponse;
+
                 var statusCriteria = new EntityStatusCriteria()
                 {
                     ModuleCode = ModuleCode.Timeoff,
-                    EntityIds = new[] { id }
+                    EntityIds = new[] { timeoffResponse.Data.Id }
                 };
                 var timeoffApprovalInfo = await _apiApprovalHistoryService.SearchEntityApprovalInformation(statusCriteria);
                 if (!timeoffApprovalInfo.Succeeded)
@@ -72,12 +80,6 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 var entitiesStatus = timeoffApprovalInfo.Data.FirstOrDefault();
-                var response = await ApiHttpClient(requester).GetAsync($"/{ApiRoute}/{id}");
-                if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
-
-                var timeoffResponse = await MapApiEntityResponseAsync<TimeoffDetailsDto>(response.Content);
-
                 timeoffResponse.Data.Status = entitiesStatus.Status;
                 timeoffResponse.Data.PendingApproverId = entitiesStatus.PendingApproverId;
                 timeoffResponse.Data.PendingApproverName = entitiesStatus.PendingApproverName;
@@ -231,7 +233,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var timeoffResponse = await GetEntityAsync(id);
-                if (!timeoffResponse.Succeeded)
+                if (!timeoffResponse.Succeeded || timeoffResponse.Data == null)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
                 }
@@ -266,7 +268,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var timeoffResponse = await GetEntityAsync(id);
-                if (!timeoffResponse.Succeeded)
+                if (!timeoffResponse.Succeeded || timeoffResponse.Data == null)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
                 }
@@ -443,7 +445,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var timeoffResponse = await GetEntityAsync(id, ApiRequester.Admin);
-                if (!timeoffResponse.Succeeded)
+                if (!timeoffResponse.Succeeded || timeoffResponse.Data == null)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
                 }
@@ -494,7 +496,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var timeoffResponse = await GetEntityAsync(id, ApiRequester.Admin);
-                if (!timeoffResponse.Succeeded)
+                if (!timeoffResponse.Succeeded || timeoffResponse.Data == null)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
                 }

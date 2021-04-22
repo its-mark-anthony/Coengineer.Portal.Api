@@ -55,6 +55,8 @@ namespace Coengineer.Portal.ApiClient
 
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(
                     apiTimesheetResponse.Content);
+                if (timesheetResponse.Data == null)
+                    return timesheetResponse;
 
                 var statusCriteria = new EntityStatusCriteria()
                 {
@@ -92,6 +94,9 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, date));
 
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+                if (timesheetResponse.Data == null)
+                    return timesheetResponse;
+
                 var statusCriteria = new EntityStatusCriteria()
                 {
                     ModuleCode = ModuleCode.Timesheet,
@@ -214,7 +219,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var timesheetResponse = await GetTimesheetAsync(id);
-                if (!timesheetResponse.Succeeded)
+                if (!timesheetResponse.Succeeded || timesheetResponse.Data == null)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
                 }
@@ -258,7 +263,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var timesheetResponse = await GetTimesheetAsync(id);
-                if (!timesheetResponse.Succeeded)
+                if (!timesheetResponse.Succeeded || timesheetResponse.Data == null)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
                 }
@@ -489,7 +494,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var timesheetResponse = await GetTimesheetAsync(id);
-                if (!timesheetResponse.Succeeded)
+                if (!timesheetResponse.Succeeded || timesheetResponse.Data == null)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
                 }
@@ -538,7 +543,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var timesheetResponse = await GetTimesheetAsync(id);
-                if (!timesheetResponse.Succeeded)
+                if (!timesheetResponse.Succeeded || timesheetResponse.Data == null)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
                 }
@@ -656,6 +661,9 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, date));
 
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+                if (timesheetResponse.Data == null)
+                    return timesheetResponse;
+
                 var statusCriteria = new EntityStatusCriteria()
                 {
                     ModuleCode = ModuleCode.Timesheet,
