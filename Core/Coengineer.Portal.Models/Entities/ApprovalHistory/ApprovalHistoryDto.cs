@@ -18,8 +18,12 @@ namespace Coengineer.Portal.Models
 
         public string Comment { get; set; }
 
+        public string CreatedBy { get; set; }
+
         public ModuleCode ModuleCode { get; set; }
 
         public int BatchNumber { get; set; }
+
+        public Guid UserId { get; set; }
     }
 }

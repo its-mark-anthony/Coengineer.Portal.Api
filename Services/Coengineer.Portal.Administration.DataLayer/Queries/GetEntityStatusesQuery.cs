@@ -61,7 +61,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var userPaths = userPathResponse.Data;
             var approverRequest = new Request<ApproversCriteria>(new ApproversCriteria()
             {
-                ApproverIds = histories
+                Ids = histories
                     .Where(history => history.ApproverId.HasValue) 
                     .Select(history => history.ApproverId.Value)
                     .Distinct()
