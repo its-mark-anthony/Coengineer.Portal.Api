@@ -12,8 +12,19 @@ namespace Coengineer.Portal.Administration
     public class ApprovalHistoryService
         : EntityServiceBase<AdministrationDbContext>, IApprovalHistoryService
     {
-        public ApprovalHistoryService(AdministrationDbContext context, IMapper mapper)
-            : base(context, mapper) { }
+        private readonly IUserService _userService;
+        private readonly IApproverService _approverService;
+
+        public ApprovalHistoryService(
+            IUserService userService,
+            IApproverService approverService,
+            AdministrationDbContext context,
+            IMapper mapper)
+            : base(context, mapper)
+        {
+            _userService = userService;
+            _approverService = approverService;
+        }
 
         public async Task<Response<List<ApprovalHistoryDto>>> GetApprovalHistoriesAsync(
             Request<ApprovalHistoriesCriteria> request)
@@ -31,6 +42,35 @@ namespace Coengineer.Portal.Administration
             }
 
             var entities = Mapper.Map<List<ApprovalHistoryDto>>(response.Data);
+            var userIds = entities
+                .Where(history => !history.ApproverId.HasValue)
+                .Select(history => history.UserId)
+                .Distinct();
+            var approverIds = entities
+                .Where(history => history.ApproverId.HasValue)
+                .Select(history => history.ApproverId.Value)
+                .Distinct();
+
+            var userResponse = await _userService.GetUsersAsync(new Request<UsersCriteria>(
+                new UsersCriteria()
+                {
+                    Ids = userIds
+                }));
+            var approverResponse = await _approverService.GetApproversAsync(new Request<ApproversCriteria>(
+                new ApproversCriteria()
+                {
+                    Ids = approverIds
+                }));
+
+            entities.ForEach(history =>
+            {
+                history.CreatedBy = history.ApproverId.HasValue ?
+                    (approverResponse.Data.FirstOrDefault(
+                        approver => approver.Id.Equals(history.ApproverId.Value))?.Name ?? string.Empty) :
+                    (userResponse.Data.FirstOrDefault(
+                        user => user.Id.Equals(history.UserId))?.FullName ?? string.Empty);
+            });
+
             return Response<List<ApprovalHistoryDto>>.Success(entities, response.TotalCount);
         }
 
