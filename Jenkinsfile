@@ -4,7 +4,6 @@ if (!env.DOCKER_HUB_REGISTRY ||
     !env.DOCKER_SOCK ||
     !env.DOCKER_BIN ||
     !env.DATABASE_HOST ||
-    !env.HELM_CHARTS_PATH ||
     !params.TARGET_BRANCH) {
   error("You must provide all build parameters to run this job.")
 }
