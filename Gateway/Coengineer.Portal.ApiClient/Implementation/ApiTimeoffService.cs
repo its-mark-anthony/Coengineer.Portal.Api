@@ -73,17 +73,12 @@ namespace Coengineer.Portal.ApiClient
                 {
                     throw new Exception(string.Join(", ", timeoffApprovalInfo.Errors.Select(error => error.Message)));
                 }
-                if (timeoffApprovalInfo.Data.IsNullOrEmpty())
-                {
-                    return MapApiUnprocessableEntityResponse<TimeoffDetailsDto>(
-                        Resource.GetString("Entity with id {0} doesn't have any status.", id));
-                }
 
                 var entitiesStatus = timeoffApprovalInfo.Data.FirstOrDefault();
-                timeoffResponse.Data.Status = entitiesStatus.Status;
-                timeoffResponse.Data.PendingApproverId = entitiesStatus.PendingApproverId;
-                timeoffResponse.Data.PendingApproverName = entitiesStatus.PendingApproverName;
-                timeoffResponse.Data.IsForFinalApprove = entitiesStatus.IsForFinalApprove;
+                timeoffResponse.Data.Status = entitiesStatus?.Status ?? ApprovalStatus.WaitingForApproval;
+                timeoffResponse.Data.PendingApproverId = entitiesStatus?.PendingApproverId;
+                timeoffResponse.Data.PendingApproverName = entitiesStatus?.PendingApproverName;
+                timeoffResponse.Data.IsForFinalApprove = entitiesStatus?.IsForFinalApprove ?? false;
 
                 return timeoffResponse;
             }
@@ -142,17 +137,11 @@ namespace Coengineer.Portal.ApiClient
                 {
                     throw new Exception(string.Join(", ", timeoffApprovalInfo.Errors.Select(error => error.Message)));
                 }
-                if (timeoffApprovalInfo.Data.IsNullOrEmpty())
-                {
-                    return MapApiUnprocessableCollectionResponse<TimeoffDto>(
-                        Resource.GetString("Entity with id {0} doesn't have any status.",
-                            string.Join(",", statusCriteria.EntityIds)));
-                }
 
                 foreach (var timeoff in timeoffsResponse.Data)
                 {
                     var historyDetails = timeoffApprovalInfo.Data.FirstOrDefault(detail => detail.EntityId == timeoff.Id);
-                    timeoff.Status = historyDetails.Status;
+                    timeoff.Status = historyDetails?.Status ?? ApprovalStatus.WaitingForApproval;
                 }
 
                 return timeoffsResponse;
