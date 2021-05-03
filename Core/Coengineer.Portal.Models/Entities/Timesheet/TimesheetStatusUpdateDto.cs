@@ -1,12 +1,7 @@
-﻿using System;
-using Coengineer.Portal.Shared;
-
-namespace Coengineer.Portal.Models
+﻿namespace Coengineer.Portal.Models
 {
-    public class TimesheetStatusUpdateDto
+    public class TimesheetStatusUpdateDto : JobReferenceDto
     {
-
         public string Comment { get; set; }
-
     }
 }

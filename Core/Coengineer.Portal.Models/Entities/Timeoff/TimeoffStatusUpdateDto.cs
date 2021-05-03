@@ -1,6 +1,6 @@
 ﻿namespace Coengineer.Portal.Models
 {
-    public class TimeoffStatusUpdate
+    public class TimeoffStatusUpdateDto : JobReferenceDto
     {
         public string Comment { get; set; }
     }

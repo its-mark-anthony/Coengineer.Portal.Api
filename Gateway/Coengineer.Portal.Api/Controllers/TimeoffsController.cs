@@ -103,13 +103,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// Cancel the timeoff by id    
         /// </summary>
         /// <param name="id">Id of the target entity to be cancelled.</param>
+        /// <param name="jobReference">Job Reference Object</param>
         [HttpPost]
         [Route("cancel/{id}")]
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
         [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> CancelAsync(Guid id)
+        public async Task<IActionResult> CancelAsync(Guid id, [FromBody] JobReferenceDto jobReference)
         {
-            var response = await _apiTimeoffService.CancelTimeoffAsync(id);
+            var response = await _apiTimeoffService.CancelTimeoffAsync(id, jobReference);
             return ApiResponse(response);
         }
 
@@ -165,7 +166,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.TimeOffManage)]
         [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimeoffStatusUpdate approveInfo)
+        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimeoffStatusUpdateDto approveInfo)
         {
             var response = await _apiTimeoffService.ApproveTimeoffAsync(id, approveInfo);
             return ApiResponse(response);
@@ -181,7 +182,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.TimeOffManage)]
         [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimeoffStatusUpdate rejectInfo)
+        public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimeoffStatusUpdateDto rejectInfo)
         {
             var response = await _apiTimeoffService.RejectTimeoffAsync(id, rejectInfo);
             return ApiResponse(response);

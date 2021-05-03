@@ -10,6 +10,8 @@ namespace Coengineer.Portal.Models
 
         public Guid? ResourceId { get; set; }
 
+        public object ResourceObject { get; set; }
+
         public string Title { get; set; }
 
         public string Description { get; set; }

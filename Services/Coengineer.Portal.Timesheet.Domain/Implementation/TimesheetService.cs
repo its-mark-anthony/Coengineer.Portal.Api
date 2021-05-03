@@ -217,7 +217,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.SubmitTimesheet
+                JobType = JobType.SubmitTimesheet,
+                JobReferenceObject = payload.ReferenceObject
             });
 
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
@@ -247,7 +248,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.SubmitTimesheet
+                JobType = JobType.SubmitTimesheet,
+                JobReferenceObject = submitPayload.StatusUpdate.ReferenceObject
             });
 
             var entityResponse = await GetTimesheetAsync(id);
@@ -279,7 +281,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.ReOpenTimesheet
+                JobType = JobType.ReOpenTimesheet,
+                JobReferenceObject = reopenPayload.StatusUpdate.ReferenceObject
             });
 
             var entityResponse = await GetTimesheetAsync(id);
@@ -313,7 +316,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.ApproveTimesheet
+                JobType = JobType.ApproveTimesheet,
+                JobReferenceObject = approvePayload.StatusUpdate.ReferenceObject
             });
 
             var entityResponse = await GetTimesheetAsync(id);
@@ -347,7 +351,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.RejectTimesheet
+                JobType = JobType.RejectTimesheet,
+                JobReferenceObject = rejectPayload.StatusUpdate.ReferenceObject
             });
 
             var entityResponse = await GetTimesheetAsync(id);

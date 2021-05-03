@@ -124,7 +124,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                 {
                     ApprovalHistoryCreate = approvalHistory,
                     JobId = job.Id.Value,
-                    JobType = JobType.CreateTimeoff
+                    JobType = JobType.CreateTimeoff,
+                    JobReferenceObject = createEntity.ReferenceObject
                 });
 
                 createdEntity.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
@@ -193,7 +194,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.UpdateTimeoff
+                JobType = JobType.UpdateTimeoff,
+                JobReferenceObject = updateEntity.ReferenceObject
             });
 
             var entityResponse = await GetTimeOffAsync(id);
@@ -244,7 +246,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return Response<TimeoffDetailsDto>.Success(mappedEntiy);
         }
 
-        public async Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id)
+        public async Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id, JobReferenceDto jobReference)
         {
             var approvalHistory = new ApprovalHistoryCreateDto()
             {
@@ -265,7 +267,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.CancelTimeoff
+                JobType = JobType.CancelTimeoff,
+                JobReferenceObject = jobReference
             });
 
             var entityResponse = await GetTimeOffAsync(id);
@@ -297,7 +300,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.ApproveTimeoff
+                JobType = JobType.ApproveTimeoff,
+                JobReferenceObject = approveDetails.StatusUpdate.ReferenceObject
             });
 
             var entityResponse = await GetTimeOffAsync(id);
@@ -329,7 +333,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.RejectTimeoff
+                JobType = JobType.RejectTimeoff,
+                JobReferenceObject = rejectDetails.StatusUpdate.ReferenceObject
             });
 
             var entityResponse = await GetTimeOffAsync(id);

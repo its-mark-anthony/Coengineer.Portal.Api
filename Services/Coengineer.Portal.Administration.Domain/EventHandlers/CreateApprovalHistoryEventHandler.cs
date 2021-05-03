@@ -35,7 +35,8 @@ namespace Coengineer.Portal.Administration.Domain
             var jobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(@event.JobType, @event.JobId)
-                .UpdateJobInfo(@event.ApprovalHistoryCreate.EntityId, @event.ApprovalHistoryCreate);
+                .UpdateResourceInfo(@event.ApprovalHistoryCreate.EntityId, @event.ApprovalHistoryCreate)
+                .UpdateReferenceInfo(@event.JobReferenceObject);
 
             jobProcess.NotifyJobStart();
 

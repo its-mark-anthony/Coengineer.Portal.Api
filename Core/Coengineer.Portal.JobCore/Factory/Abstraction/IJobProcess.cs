@@ -9,7 +9,9 @@ namespace Coengineer.Portal.JobCore
 
         IJobProcess<TData> UpdateJobId(Guid jobId);
 
-        IJobProcess<TData> UpdateJobInfo(Guid resourceId, TData data);
+        IJobProcess<TData> UpdateResourceInfo(Guid resourceId, TData data);
+
+        IJobProcess<TData> UpdateReferenceInfo(object data);
 
         IJobProcess<TData> NotifyJobStart();
 

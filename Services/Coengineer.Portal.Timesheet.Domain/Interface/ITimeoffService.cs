@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         Task<Response<TimeoffDetailsDto>> DeleteTimeOffAsync(Guid id);
 
-        Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id);
+        Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id, JobReferenceDto jobReference);
 
         Task<Response<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails);
 
