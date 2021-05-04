@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.Domain;
@@ -56,9 +55,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("{id}/cancel")]
-        public async Task<IActionResult> CancelAsync(Guid id)
+        public async Task<IActionResult> CancelAsync(Guid id, [FromBody] JobReferenceDto jobReference)
         {
-            var cancelledEntity = await _timeoffService.CancelTimeoffAsync(id);
+            var cancelledEntity = await _timeoffService.CancelTimeoffAsync(id, jobReference);
             return Ok(cancelledEntity);
         }
 

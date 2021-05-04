@@ -4,7 +4,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetSaveDto
+    public class TimesheetSaveDto : JobReferenceDto
     {
         public Guid? Id { get; set; }
 

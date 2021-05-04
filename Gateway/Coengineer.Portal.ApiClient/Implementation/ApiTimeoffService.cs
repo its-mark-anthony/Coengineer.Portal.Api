@@ -186,7 +186,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(string.Join(", ", getHistoryResponse.Errors.Select(err => err.Message)));
 
                 var createPayload = _mapper.Map<TimeoffCreateDetailsDto>(payload);
-                createPayload.Ids = getHistoryResponse.Data.Select(history => history.EntityId).Distinct(); ;
+                createPayload.Ids = getHistoryResponse.Data.Select(history => history.EntityId).Distinct();
 
                 var apiEndpoint = $"/{ApiRoute}";
                 var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(createPayload));
@@ -252,7 +252,7 @@ namespace Coengineer.Portal.ApiClient
         /// Cancels Timeoff based on id provided
         /// </summary>
         /// <param name="id">Id to be cancelled</param>
-        public async Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id)
+        public async Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id, JobReferenceDto jobReference)
         {
             try
             {
@@ -276,7 +276,8 @@ namespace Coengineer.Portal.ApiClient
                         Resource.GetString(TimeoffResource.TimeoffApprovalError, timeoff.Status));
                 }
 
-                var cancelResponse = await ApiHttpClient(ApiRequester.Admin).PostAsync($"/{ApiRoute}/{id}/cancel", null);
+                var cancelResponse = await ApiHttpClient(ApiRequester.Admin).PostAsync($"/{ApiRoute}/{id}/cancel",
+                    SerializeRequestPayload(jobReference));
                 if (!cancelResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(TimeoffResource.TimeoffCancelError, id));
 
@@ -429,7 +430,7 @@ namespace Coengineer.Portal.ApiClient
         /// </summary>
         /// <param name="id">Id of the time off to be approved</param>
         /// <param name="approveInfo">Update payload of the timeoff</param>
-        public async Task<Response<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffStatusUpdate approveInfo)
+        public async Task<Response<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffStatusUpdateDto approveInfo)
         {
             try
             {
@@ -480,7 +481,7 @@ namespace Coengineer.Portal.ApiClient
         /// </summary>
         /// <param name="id">Id of the time off to be rejected</param>
         /// <param name="rejectInfo">Reject payload of the timeoff</param>
-        public async Task<Response<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffStatusUpdate rejectInfo)
+        public async Task<Response<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffStatusUpdateDto rejectInfo)
         {
             try
             {

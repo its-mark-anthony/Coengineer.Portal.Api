@@ -8,6 +8,6 @@ namespace Coengineer.Portal.Models
 
         public Guid ApproverId { get; set; }
 
-        public TimeoffStatusUpdate StatusUpdate { get; set; }
+        public TimeoffStatusUpdateDto StatusUpdate { get; set; }
     }
 }

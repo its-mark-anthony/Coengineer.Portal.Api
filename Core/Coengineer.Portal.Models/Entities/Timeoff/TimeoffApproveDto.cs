@@ -11,6 +11,6 @@ namespace Coengineer.Portal.Models
 
         public ApprovalStatus ApprovalStatus { get; set; }
 
-        public TimeoffStatusUpdate StatusUpdate { get; set; }
+        public TimeoffStatusUpdateDto StatusUpdate { get; set; }
     }
 }

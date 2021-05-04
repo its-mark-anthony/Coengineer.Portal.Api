@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffUpdateDto
+    public class TimeoffUpdateDto : JobReferenceDto
     {
         public TimeoffType Type { get; set; }
 

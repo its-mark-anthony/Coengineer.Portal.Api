@@ -3,7 +3,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffCreateDto
+    public class TimeoffCreateDto : JobReferenceDto
     {
         public TimeoffType Type { get; set; }
 

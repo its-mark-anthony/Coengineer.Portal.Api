@@ -561,11 +561,12 @@
             <param name="id">Id of the target entity to be updated.</param>
             <param name="payload">Payload to update the entity.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.CancelAsync(System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.CancelAsync(System.Guid,Coengineer.Portal.Models.JobReferenceDto)">
             <summary>
             Cancel the timeoff by id    
             </summary>
             <param name="id">Id of the target entity to be cancelled.</param>
+            <param name="jobReference">Job Reference Object</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.DeleteAsync(System.Guid)">
             <summary>
@@ -584,14 +585,14 @@
             </summary>
             <param name="criteria">Search criteria for filtering</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.ApproveAsync(System.Guid,Coengineer.Portal.Models.TimeoffStatusUpdate)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.ApproveAsync(System.Guid,Coengineer.Portal.Models.TimeoffStatusUpdateDto)">
             <summary>
             Approves a single Timeoff
             </summary>
             <param name="id">Entity Id to approve</param>
             <param name="approveInfo">Status update information</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.RejectAsync(System.Guid,Coengineer.Portal.Models.TimeoffStatusUpdate)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.RejectAsync(System.Guid,Coengineer.Portal.Models.TimeoffStatusUpdateDto)">
             <summary>
             Rejects the timeoff
             </summary>
