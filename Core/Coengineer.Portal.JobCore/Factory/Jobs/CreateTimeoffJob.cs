@@ -36,7 +36,7 @@ namespace Coengineer.Portal.JobCore
         public IJobProcess<TData> UpdateResourceInfo(Guid resourceId, TData data)
         {
             _jobDetails.ResourceId = resourceId;
-            _jobDetails.ReferenceObject = data;
+            _jobDetails.ResourceObject = data;
             return this;
         }
 

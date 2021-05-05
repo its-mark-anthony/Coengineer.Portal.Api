@@ -406,14 +406,14 @@ namespace Coengineer.Portal.ApiClient
                 foreach (var timeoff in timeoffsQueue.Data)
                 {
                     var historyDetails = timeoffApprovalInfo.Data.FirstOrDefault(detail => detail.EntityId == timeoff.Id);
-                    timeoff.Status = historyDetails.Status;
-                    timeoff.ProcessedById = historyDetails.LastApproverId;
-                    timeoff.ProcessedBy = historyDetails.LastApproverName;
-                    timeoff.NextApproverId = historyDetails.PendingApproverId;
-                    timeoff.NextApprover = historyDetails.PendingApproverName;
-                    timeoff.PendingApprover = historyDetails.PendingApproverId.HasValue
+                    timeoff.Status = historyDetails?.Status ?? ApprovalStatus.WaitingForApproval;
+                    timeoff.ProcessedById = historyDetails?.LastApproverId;
+                    timeoff.ProcessedBy = historyDetails?.LastApproverName;
+                    timeoff.NextApproverId = historyDetails?.PendingApproverId;
+                    timeoff.NextApprover = historyDetails?.PendingApproverName;
+                    timeoff.PendingApprover = historyDetails != null && historyDetails.PendingApproverId.HasValue
                         && historyDetails.PendingApproverId.Value == approver.Id
-                            ? PendingApproverType.Mine : PendingApproverType.Unknown;
+                            ? PendingApproverType.Mine : PendingApproverType.Unknown; ;
                 }
 
                 return timeoffsQueue;
