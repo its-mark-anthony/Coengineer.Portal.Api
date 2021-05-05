@@ -401,7 +401,6 @@ namespace Coengineer.Portal.ApiClient
                     return Response<List<TimesheetApprovalQueueDto>>.Success(new List<TimesheetApprovalQueueDto>());
 
                 criteria.Ids = entityIds;
-
                 var offHistoryRequest = new ApprovalHistoriesCriteria()
                 {
                     ModuleCode = ModuleCode.Timeoff,

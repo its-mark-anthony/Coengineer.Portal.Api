@@ -396,7 +396,6 @@ namespace Coengineer.Portal.ApiClient
                     return Response<List<TimeoffApprovalQueueDto>>.Success(new List<TimeoffApprovalQueueDto>());
 
                 criteria.Ids = entityIds;
-
                 var timeoffsQueueResponse = await ApiHttpClient(ApiRequester.Admin) 
                     .PostAsync($"/{ApiRoute}/approval-queue", SerializeRequestPayload(criteria));
                 if (!timeoffsQueueResponse.IsSuccessStatusCode)
