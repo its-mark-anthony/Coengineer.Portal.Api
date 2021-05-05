@@ -397,6 +397,9 @@ namespace Coengineer.Portal.ApiClient
                     entityIds = entityIds.Where(entityId =>
                             timesheetsInfo.Any(info => info.EntityId == entityId && info.PendingApproverId == approver.Id));
                 }
+                if (entityIds.IsNullOrEmpty())
+                    return Response<List<TimesheetApprovalQueueDto>>.Success(new List<TimesheetApprovalQueueDto>());
+
                 criteria.Ids = entityIds;
 
                 var offHistoryRequest = new ApprovalHistoriesCriteria()
