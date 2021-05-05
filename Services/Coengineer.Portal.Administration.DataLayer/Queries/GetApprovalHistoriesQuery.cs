@@ -69,8 +69,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     mergedExpression = Equals(mergedExpression, null) ?
                         lambdaExpression : mergedExpression.OrElse(lambdaExpression);
                 }
-
-                query = query.Where(mergedExpression);
+                query = mergedExpression != null ? query.Where(mergedExpression) : query;
             }
             else if (Criteria.LatestHistoryOnly)
             {
