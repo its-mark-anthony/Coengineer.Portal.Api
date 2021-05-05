@@ -392,6 +392,9 @@ namespace Coengineer.Portal.ApiClient
                     entityIds = entityIds.Where(entityId =>
                             timeoffsInfo.Any(info => info.EntityId == entityId && info.PendingApproverId == approver.Id));
                 }
+                if (entityIds.IsNullOrEmpty())
+                    return Response<List<TimeoffApprovalQueueDto>>.Success(new List<TimeoffApprovalQueueDto>());
+
                 criteria.Ids = entityIds;
 
                 var timeoffsQueueResponse = await ApiHttpClient(ApiRequester.Admin) 
