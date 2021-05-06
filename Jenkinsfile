@@ -30,8 +30,10 @@ def target_version = params.TARGET_VERSION;
 def helm_chart_namespace = params.HELM_CHART_NAMESPACE;
 def helm_chart_version = params.HELM_CHART_VERSION;
 def helm_chart_local_path = params.HELM_CHART_LOCAL_PATH;
+def enable_debugging = params.DEBUG_MODE;
 
 // Assign local variables
+def git_repository = "github.com/Coengineeer-Pty-Ltd/Coengineer.Portal.Api.git";
 def build_slave_image_name = "coengineer/jnlp-slave-api";
 def jenkins_slave_image_name = "${docker_hub_registry}/${build_slave_image_name}:latest"; // NB: Image must be built manually before first jenkins run
 def build_target = "";
@@ -96,7 +98,7 @@ podTemplate(
                     userRemoteConfigs: [
                         [
                             credentialsId: git_credentials_id,
-                            url: 'https://github.com/Coengineeer-Pty-Ltd/Coengineer.Portal.Api.git'
+                            url: "https://${git_repository}"
                         ]
                     ]
                 ])
@@ -218,9 +220,36 @@ podTemplate(
                     }
                 }
             }
+
+            // Tag all changes
+            if (target_version) {
+                stage('Tag version to git') {
+                    echo "Deploying tag ${target_version} to Git Repository."
+
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: git_credentials_id,
+                            usernameVariable: 'USERNAME',
+                            passwordVariable: 'PASSWORD'
+                        )
+                    ]) {
+
+                        sh("git tag ${target_version}")
+                        sh("git push https://${USERNAME}:${PASSWORD}@${git_repository} -f ${target_version}")
+                    }
+                }
+            }
         }
         catch (e) {
-            echo "Unexpected error occured deploying ${image_definitions}."
+            echo "Unexpected error occured deploying ${image_namespace}/${image_name}."
+            currentBuild.result = "BUILD FAILED"
+
+            if (enable_debugging) {
+                stage('Debug failed build') {
+                    echo "Sleeping 10 minutes. Try kubectl exec -it <pod-name> /bin/bash to figure out what went wrong."
+                    sh "sleep 600"
+                }
+            }
         }
     }
 }
