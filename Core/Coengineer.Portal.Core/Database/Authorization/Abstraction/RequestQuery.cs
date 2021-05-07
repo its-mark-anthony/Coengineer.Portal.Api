@@ -12,30 +12,18 @@ namespace Coengineer.Portal.Core
             successorRequestQuery = requestQuery;
         }
 
-        public abstract RequestQueryInfo<TEntity> ProcessEntityRequest(RequestQueryInfo<TEntity> query);
+        public abstract RequestQueryInfo<IQueryable<TEntity>> ProcessRequest(RequestQueryInfo<IQueryable<TEntity>> queryEntities);
 
-        public abstract RequestQueryInfo<IQueryable<TEntity>> ProcessCollectionRequest(RequestQueryInfo<IQueryable<TEntity>> queryEntities);
-
-        public abstract bool HasAuthorization(Type queryType = null);
-
-        /// <summary>
-        /// Process successor entity request
-        /// </summary>
-        /// <param name="queryEntity">Entity query to be processed</param>
-        protected RequestQueryInfo<TEntity> ProcessSuccessorEntityRequest(RequestQueryInfo<TEntity> queryEntity)
-        {
-            if (!ValidateRequestInfo(queryEntity) || Equals(successorRequestQuery, null)) return queryEntity;
-            return successorRequestQuery.ProcessEntityRequest(queryEntity);
-        }
+        public abstract bool AuthorizeTrimming(RequestSecurityBit securityBit, Type queryType = null);
 
         /// <summary>
         /// Process successor collection request
         /// </summary>
         /// <param name="queryEntities">Entities query to be processed</param>
-        protected RequestQueryInfo<IQueryable<TEntity>> ProcessSuccessorCollectionRequest(RequestQueryInfo<IQueryable<TEntity>> queryEntities)
+        protected RequestQueryInfo<IQueryable<TEntity>> ProcessSuccessorRequest(RequestQueryInfo<IQueryable<TEntity>> queryEntities)
         {
             if (!ValidateRequestInfo(queryEntities) || Equals(successorRequestQuery, null)) return queryEntities;
-            return successorRequestQuery.ProcessCollectionRequest(queryEntities);
+            return successorRequestQuery.ProcessRequest(queryEntities);
         }
 
         /// <summary>

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Linq;
 using Coengineer.Portal.Shared;
 
@@ -13,33 +12,12 @@ namespace Coengineer.Portal.Core
         {
         }
 
-        public override RequestQueryInfo<TEntity> ProcessEntityRequest(RequestQueryInfo<TEntity> requestInfo)
+        public override RequestQueryInfo<IQueryable<TEntity>> ProcessRequest(
+            RequestQueryInfo<IQueryable<TEntity>> requestInfo)
         {
             if (!ValidateRequestInfo(requestInfo)) return requestInfo;
 
-            var isCompanyAuthorize = HasAuthorization();
-            if (isCompanyAuthorize)
-            {
-                // Filter company item
-                var userContext = UserContext.GetInstance();
-                var isAuthorized = (requestInfo.Data as IDbEntityAuthorizeCompany).CompanyId == userContext.CompanyId;
-                if (!isAuthorized)
-                {
-                    requestInfo.Data = default;
-                    requestInfo.TotalCount = 0;
-                }
-                return requestInfo;
-            }
-
-            // Process parent chain request
-            return ProcessSuccessorEntityRequest(requestInfo);
-        }
-
-        public override RequestQueryInfo<IQueryable<TEntity>> ProcessCollectionRequest(RequestQueryInfo<IQueryable<TEntity>> requestInfo)
-        {
-            if (!ValidateRequestInfo(requestInfo)) return requestInfo;
-
-            var isCompanyAuthorize = HasAuthorization();
+            var isCompanyAuthorize = AuthorizeTrimming(requestInfo.SecurityBit);
             if (isCompanyAuthorize)
             {
                 // Populate the expression objects to be queried
@@ -67,16 +45,16 @@ namespace Coengineer.Portal.Core
             }
 
             // Process parent chain request
-            return ProcessSuccessorCollectionRequest(requestInfo);
+            return ProcessSuccessorRequest(requestInfo);
         }
 
-        public override bool HasAuthorization(Type queryType = null)
+        public override bool AuthorizeTrimming(RequestSecurityBit securityBit, Type queryType = null)
         {
             var entityType = typeof(TEntity);
             if (Equals(entityType, null)) return false;
 
             var authorizeCompany = entityType.GetInterface(nameof(IDbEntityAuthorizeCompany));
-            return !Equals(authorizeCompany, null);
+            return !Equals(authorizeCompany, null) && securityBit.HasFlag(RequestSecurityBit.Company);
         }
     }
 }

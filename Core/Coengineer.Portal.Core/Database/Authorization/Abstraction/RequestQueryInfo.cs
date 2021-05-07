@@ -8,12 +8,19 @@ namespace Coengineer.Portal.Core
 
         public TData Data { get; set; }
 
+        public RequestSecurityBit SecurityBit { get; set; }
+
         public int TotalCount { get; set; } = 0;
 
-        public RequestQueryInfo(Type queryType, TData data, int totalCount)
+        public RequestQueryInfo(
+            Type queryType, 
+            TData data,
+            RequestSecurityBit securityBit,
+            int totalCount)
         {
             QueryType = queryType;
             Data = data;
+            SecurityBit = securityBit;
             TotalCount = totalCount;
         }
     }

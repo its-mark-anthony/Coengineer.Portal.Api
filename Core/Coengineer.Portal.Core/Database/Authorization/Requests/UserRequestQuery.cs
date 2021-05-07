@@ -12,33 +12,12 @@ namespace Coengineer.Portal.Core
         {
         }
 
-        public override RequestQueryInfo<TEntity> ProcessEntityRequest(RequestQueryInfo<TEntity> requestInfo)
+        public override RequestQueryInfo<IQueryable<TEntity>> ProcessRequest(
+            RequestQueryInfo<IQueryable<TEntity>> requestInfo)
         {
             if (!ValidateRequestInfo(requestInfo)) return requestInfo;
 
-            var isUserAuthorizable = HasAuthorization();
-            if (isUserAuthorizable)
-            {
-                // Filter user items
-                var userContext = UserContext.GetInstance();
-                var isAuthorized = (requestInfo.Data as IDbEntityAuthorizeUser).UserId == userContext.UserId;
-                if (!isAuthorized)
-                {
-                    requestInfo.Data = default;
-                    requestInfo.TotalCount = 0;
-                }
-                return requestInfo;
-            }
-
-            // Process parent chain request
-            return ProcessSuccessorEntityRequest(requestInfo);
-        }
-
-        public override RequestQueryInfo<IQueryable<TEntity>> ProcessCollectionRequest(RequestQueryInfo<IQueryable<TEntity>> requestInfo)
-        {
-            if (!ValidateRequestInfo(requestInfo)) return requestInfo;
-
-            var isUserAuthorizable = HasAuthorization();
+            var isUserAuthorizable = AuthorizeTrimming(requestInfo.SecurityBit);
             if (isUserAuthorizable)
             {
                 // Populate the expression objects to be queried
@@ -64,16 +43,16 @@ namespace Coengineer.Portal.Core
             }
 
             // Process parent chain request
-            return ProcessSuccessorCollectionRequest(requestInfo);
+            return ProcessSuccessorRequest(requestInfo);
         }
 
-        public override bool HasAuthorization(Type queryType = null)
+        public override bool AuthorizeTrimming(RequestSecurityBit securityBit, Type queryType = null)
         {
             var entityType = typeof(TEntity);
             if (Equals(entityType, null)) return false;
 
             var authorizeUserType = entityType.GetInterface(nameof(IDbEntityAuthorizeUser));
-            return !Equals(authorizeUserType, null);
+            return !Equals(authorizeUserType, null) && securityBit.HasFlag(RequestSecurityBit.User);
         }
     }
 }

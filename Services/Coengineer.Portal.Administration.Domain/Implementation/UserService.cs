@@ -205,17 +205,10 @@ namespace Coengineer.Portal.Administration
             // Get the user identity and return immediately once it was found
             async Task<Response<UserIdentityDto>> queryUserFunc()
             {
-                var request = new Request<UsersCriteria>(new UsersCriteria()
-                {
-                    Email = _userContext.Email,
-                    IncludeCompany = true,
-                    IncludeDepartment = true,
-                    IncludePosition = true,
-                    IncludeRoles = true,
-                    IncludePermissions = true,
-                });
-                var queryRequest = new GetUsersQuery(DbContext, request);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
+                var queryRequest = new GetUserIdentityQuery(DbContext, _userContext.Email);
+                var queryResult = await queryRequest
+                    .TrimSecurity(RequestSecurityBit.Company)
+                    .ExecuteQueryAsync();
                 return Response<UserIdentityDto>.Success(
                     Mapper.Map<UserIdentityDto>(queryResult.Data.FirstOrDefault()));
             }
