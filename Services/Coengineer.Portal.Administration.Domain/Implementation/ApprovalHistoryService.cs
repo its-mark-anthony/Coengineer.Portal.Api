@@ -121,7 +121,9 @@ namespace Coengineer.Portal.Administration
             }
 
             var histories = Mapper.Map<List<ApprovalHistoryDto>>(response.Data);
-            var latestHistories = histories.GroupBy(history => history.EntityId)
+            var latestHistories = histories
+                .OrderBy(history => history.ApprovedOn)
+                .GroupBy(history => history.EntityId)
                 .Select(historyPerEntity => historyPerEntity.LastOrDefault())
                 .ToList();
 

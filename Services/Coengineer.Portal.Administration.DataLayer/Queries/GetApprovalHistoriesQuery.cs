@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             query = query.
                 IncludeOrderByCollection(
                     new OrderByCollection<ApprovalHistory>(
-                        SortOrder.Ascending,
+                        SortOrder.Descending,
                         property => property.ApprovedOn));
 
             if (Criteria.LatestBatchOnly)
