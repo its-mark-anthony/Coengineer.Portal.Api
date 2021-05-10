@@ -82,7 +82,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     var approvalSequenceNumber = entityHistories
                         .Where(history => history.ActionStatus == ActionStatus.Approve)
                         .Count() + 1;
-                    var lastHistory = entityHistories.LastOrDefault();
+                    var lastHistory = entityHistories.OrderBy(history => history.ApprovedOn).LastOrDefault();
                     var lastApprover = lastHistory.ApproverId.HasValue ?
                         approvers.FirstOrDefault(approver => approver.Id == lastHistory.ApproverId.Value) : null;
                     var userPath = userPaths.FirstOrDefault(userPath => userPath.UserId == lastHistory.UserId);

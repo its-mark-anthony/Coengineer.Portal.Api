@@ -163,8 +163,6 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return Response<TimesheetDetailsDto>.BadRequestError(error);
                 }
                 responseId = createResult.Data.FirstOrDefault().Id;
-
-
             }
 
             if (!entryForDeletion.IsNullOrEmpty())
@@ -236,7 +234,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                 EntityStatus = ApprovalStatus.WaitingForApproval,
                 ActionStatus = ActionStatus.Submit,
                 EntityId = id,
-                UserId = submitPayload.UserId
+                UserId = submitPayload.UserId,
+                Comment = submitPayload.StatusUpdate.Comment
             };
 
             var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
@@ -269,7 +268,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                 EntityStatus = ApprovalStatus.Reopened,
                 ActionStatus = ActionStatus.Reopen,
                 EntityId = id,
-                UserId = reopenPayload.UserId
+                UserId = reopenPayload.UserId,
+                Comment = reopenPayload.StatusUpdate.Comment
             };
 
             var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
