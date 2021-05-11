@@ -228,7 +228,8 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 var timeoff = timeoffResponse.Data;
-                if (timeoff.Status != ApprovalStatus.WaitingForApproval)
+                if (timeoff.Status != ApprovalStatus.WaitingForApproval
+                    && timeoff.Status != ApprovalStatus.Rejected)
                 {
                     return MapApiUnprocessableEntityResponse<TimeoffDetailsDto>(
                         Resource.GetString(TimeoffResource.TimeoffApprovalError, timeoff.Status));
