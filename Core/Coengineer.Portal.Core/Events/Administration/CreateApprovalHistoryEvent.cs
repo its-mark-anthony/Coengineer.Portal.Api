@@ -12,5 +12,7 @@ namespace Coengineer.Portal.Core
         public Guid JobId { get; set; }
 
         public JobType JobType { get; set; }
+
+        public object JobReferenceObject { get; set; }
     }
 }

@@ -1,10 +1,12 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
@@ -33,11 +35,61 @@ namespace Coengineer.Portal.Administration.Domain
             var jobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(@event.JobType, @event.JobId)
-                .UpdateJobInfo(@event.ApprovalHistoryCreate.EntityId, @event.ApprovalHistoryCreate);
+                .UpdateResourceInfo(@event.ApprovalHistoryCreate.EntityId, @event.ApprovalHistoryCreate)
+                .UpdateReferenceInfo(@event.JobReferenceObject);
 
             jobProcess.NotifyJobStart();
 
             var entity = _mapper.Map<ApprovalHistory>(@event.ApprovalHistoryCreate);
+            var queryRequest = new Request<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
+            {
+                EntityId = entity.EntityId
+            });
+            var query = new GetApprovalHistoriesQuery(_context, queryRequest);
+            var queryResponse = await query.ExecuteQueryAsync();
+            if (queryResponse.Failed)
+            {
+                _logger.LogError(queryResponse.ErrorMessage);
+                jobProcess.NotifyJobFailure();
+                return;
+            }
+
+            entity.BatchNumber = 1;
+            var latestQuery = queryResponse.Data
+                .OrderBy(history => history.ApprovedOn)
+                .LastOrDefault();
+            if (latestQuery != null)
+            {
+                if (entity.EntityStatus == ApprovalStatus.Drafted
+                    && latestQuery.EntityStatus != ApprovalStatus.Drafted)
+                {
+                    jobProcess.NotifyJobCompletion();
+                    return;
+                }
+
+                if (latestQuery.EntityStatus == ApprovalStatus.Drafted
+                    && entity.EntityStatus == ApprovalStatus.Drafted)
+                {
+                    latestQuery.Comment = entity.Comment;
+                    latestQuery.ApprovedOn = entity.ApprovedOn;
+
+                    var updateCommand = new UpdateEntitiesCommand<ApprovalHistory>(_context, latestQuery);
+                    var updateResponse = await updateCommand.ExecuteAsync();
+                    if (updateResponse.Failed)
+                    {
+                        _logger.LogError(updateResponse.ErrorMessage);
+                        jobProcess.NotifyJobFailure();
+                        return;
+                    }
+                }
+                else
+                {
+                    entity.BatchNumber = latestQuery.BatchNumber;
+                    if (entity.ActionStatus == ActionStatus.Submit)
+                        entity.BatchNumber += 1;
+                }
+            }
+
             var command = new CreateEntitiesCommand<ApprovalHistory>(_context, entity);
             var response = await command.ExecuteAsync();
             if (response.Failed)

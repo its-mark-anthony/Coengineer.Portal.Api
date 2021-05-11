@@ -34,8 +34,7 @@ namespace Coengineer.Portal.ApiClient
             dynamic payload,
             ReportDetailsDto report)
         {
-            var paging = new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumPageSize);
-            GenerateReportResponseDto generatedReport = await GenerateAsync(payload, report, paging);
+            GenerateReportResponseDto generatedReport = await GenerateAsync(payload, report);
 
             IEnumerable<TimesheetReportResponseDto> timesheetReports = generatedReport.Entities
                 .Select(timesheetReport => (TimesheetReportResponseDto)ConvertToEntity<TimesheetReportResponseDto>(timesheetReport));
@@ -45,19 +44,18 @@ namespace Coengineer.Portal.ApiClient
 
         public override async Task<GenerateReportResponseDto> GenerateAsync(
             dynamic payload,
-            ReportDetailsDto report,
-            Paging paging)
+            ReportDetailsDto report)
         {
             TimesheetReportDto timesheetPayload = ConvertToEntity<TimesheetReportDto>(payload);
             var userPayload = ReportConverter.ConvertToUserReport(timesheetPayload);
             var userCriteria = ReportConverter.CreateReportDbRequest(userPayload);
-            var userReponse = new ServiceCollectionResponse<UserDto>();
+            var userReponse = new Response<List<UserDto>>();
             if (userCriteria != null)
             {
-                userReponse = await _apiUsersService.GetEntitiesAsync(
-                    new DbRequest<UsersCriteria>(userCriteria),
+                userReponse = await _apiUsersService.SearchEntitiesAsync(
+                    userCriteria,
                     ApiRequester.Admin);
-                if (userReponse.IsSuccessful && userReponse.Data.Any())
+                if (userReponse.Succeeded && userReponse.Data.Any())
                     timesheetPayload.UserIds = userReponse.Data.Select(user => user.Id);
                 else
                     return new GenerateReportResponseDto();
@@ -68,13 +66,11 @@ namespace Coengineer.Portal.ApiClient
                 taskIds = new List<Guid>(timesheetPayload.TaskNames);
 
             var projectRequest = new ProjectsCriteria();
-            var projectResponse = new ServiceCollectionResponse<ProjectDto>();
+            var projectResponse = new Response<List<ProjectDto>>();
             if (!timesheetPayload.ProjectNames.IsNullOrEmpty())
             {
                 projectRequest = new ProjectsCriteria() { Ids = timesheetPayload.ProjectNames };
-                projectResponse = await _apiProjectService.GetEntitiesAsync(
-                    new DbRequest<ProjectsCriteria>(projectRequest),
-                    ApiRequester.Admin);
+                projectResponse = await _apiProjectService.SearchEntitiesAsync(projectRequest, ApiRequester.Admin);
                 foreach (var project in projectResponse.Data)
                     taskIds.AddRange(GetTasks(project.Tasks).Select(task => task.Id).ToArray());
                 if (taskIds.IsNullOrEmpty()) taskIds.Add(Guid.Empty);
@@ -86,7 +82,7 @@ namespace Coengineer.Portal.ApiClient
             timesheetCriteria.TaskIds = taskIds.Distinct();
 
             var timesheetResponse = await _apiTimesheetService.GetTimesheetReportsAsync(timesheetCriteria);
-            if (!timesheetResponse.IsSuccessful)
+            if (!timesheetResponse.Succeeded)
                 throw new Exception(Resource.GetString(CoreResource.RetrieveAllErrorModule, "timesheets"));
 
             //  Retrieve Data
@@ -102,9 +98,7 @@ namespace Coengineer.Portal.ApiClient
                         .AsEnumerable()
                 };
 
-                userReponse = await _apiUsersService.GetEntitiesAsync(
-                    new DbRequest<UsersCriteria>(userCriteria),
-                    ApiRequester.Admin);
+                userReponse = await _apiUsersService.SearchEntitiesAsync(userCriteria, ApiRequester.Admin);
             }
             if (projectResponse.Data.IsNullOrEmpty())
             {
@@ -114,8 +108,8 @@ namespace Coengineer.Portal.ApiClient
                         .Select(report => report.TaskId.Value)
                         .Distinct()
                 };
-                projectResponse = await _apiProjectService.SearchProject(projectRequest);
-                if (!projectResponse.IsSuccessful)
+                projectResponse = await _apiProjectService.SearchProjectsByTasks(projectRequest);
+                if (!projectResponse.Succeeded)
                     return new GenerateReportResponseDto();
             }
 

@@ -21,9 +21,10 @@ namespace Coengineer.Portal.Administration
             IMapper mapper)
                 : base(context, mapper) { }
 
-        public async Task<ServiceEntityResponse<CompanyDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<Response<CompanyDetailsDto>> GetCompanyAsync(Guid id)
         {
-            var request = new DbRequest<CompaniesCriteria>(new CompaniesCriteria() {
+            var request = new Request<CompaniesCriteria>(new CompaniesCriteria()
+            {
                 Id = id,
                 IncludeSettings = true,
                 SortSettings = true
@@ -32,45 +33,49 @@ namespace Coengineer.Portal.Administration
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.RetrieveByIdError, id)
                 };
-                return ResponseEntityError<CompanyDetailsDto>(error);
+                return Response<CompanyDetailsDto>.BadRequestError(error);
             }
 
-            var mappedEntity = Mapper.Map<CompanyDetailsDto>(response.Result.FirstOrDefault());
-            return ResponseEntity(mappedEntity);
+            var mappedEntity = Mapper.Map<CompanyDetailsDto>(response.Data.FirstOrDefault());
+            return Response<CompanyDetailsDto>.Success(mappedEntity);
         }
 
-        public async Task<ServiceCollectionResponse<CompanyDto>> GetEntitiesAsync(
-            DbRequest<CompaniesCriteria> request)
+        public async Task<Response<List<CompanyDto>>> GetCompaniesAsync(
+            Request<CompaniesCriteria> request)
         {
             var query = new GetCompaniesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<CompanyDto>(error);
+                return Response<List<CompanyDto>>.BadRequestError(error);
             }
 
-            var mappedEntities = Mapper.Map<List<CompanyDto>>(response.Result);
-            return ResponseCollection(mappedEntities, response.TotalCount);
+            var mappedEntities = Mapper.Map<List<CompanyDto>>(response.Data);
+            return Response<List<CompanyDto>>.Success(mappedEntities, response.TotalCount);
         }
 
-        public async Task<ServiceEntityResponse<CompanyDetailsDto>> CreateEntityAsync(
+        public async Task<Response<CompanyDetailsDto>> CreateEntityAsync(
             CompanyCreateDto createEntity)
         {
             var validationErrors = ValidateProperties(createEntity);
             if (!validationErrors.IsNullOrEmpty())
             {
-                return ResponseUnprocessableEntity<CompanyDetailsDto>(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
+                };
+                return Response<CompanyDetailsDto>.UnprocessableEntityError(error);
             }
 
             var createPayload = Mapper.Map<Company>(createEntity);
@@ -78,24 +83,24 @@ namespace Coengineer.Portal.Administration
             var createResult = await createRequest.ExecuteAsync();
             if (createResult.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.CreateEntityError)
                 };
-                return ResponseEntityError<CompanyDetailsDto>(error);
+                return Response<CompanyDetailsDto>.BadRequestError(error);
             }
 
-            var mappedEntity = Mapper.Map<CompanyDetailsDto>(createResult.Result.FirstOrDefault());
+            var mappedEntity = Mapper.Map<CompanyDetailsDto>(createResult.Data.FirstOrDefault());
             var userSettingCategories = CreateDefaultCompanySettings(mappedEntity.Id);
-            if (!userSettingCategories.Result.IsSuccessful)
+            if (!userSettingCategories.Result.Succeeded)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.CreateEntityError)
                 };
-                return ResponseEntityError<CompanyDetailsDto>(error);
+                return Response<CompanyDetailsDto>.BadRequestError(error);
             }
 
             var mappedSettingCategories = Mapper.Map<List<SettingCategoryDto>>(
@@ -104,11 +109,11 @@ namespace Coengineer.Portal.Administration
                     .ToList());
             mappedEntity.SettingCategories = mappedSettingCategories;
 
-            return ResponseEntity(mappedEntity);
+            return Response<CompanyDetailsDto>.Success(mappedEntity);
         }
 
         // TODO (JES): Added ID in parameter for future reference
-        public async Task<ServiceCollectionResponse<HolidayDto>> GetHolidaysAsync(Guid id)
+        public async Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id)
         {
             var loggedUser = UserContext.GetInstance();
             var timeZone = loggedUser.TimeZone;
@@ -119,22 +124,22 @@ namespace Coengineer.Portal.Administration
                 .FirstOrDefault(location => location.ZoneId.Equals(timeZone));
             if (zoneLocation == null)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(AdministrationResource.ZoneLocationNotFound, timeZone)
                 };
-                return ResponseCollectionError<HolidayDto>(error);
+                return Response<List<HolidayDto>>.BadRequestError(error);
             }
 
             if (!Enum.TryParse<CountryCode>(zoneLocation.CountryCode, out var countryCodeEnum))
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(AdministrationResource.CountryNotFound, zoneLocation.CountryCode)
                 };
-                return ResponseCollectionError<HolidayDto>(error);
+                return Response<List<HolidayDto>>.BadRequestError(error);
             }
 
             // TODO (Elliot): Add Convertion of ZoneId (zoneLocation.ZoneId) to County Code (Ex: AUS-NSW for Australia/Sydney)
@@ -145,19 +150,19 @@ namespace Coengineer.Portal.Administration
             var holidayList = publicHolidays
                 .GroupBy(holiday => holiday.Date)
                 .Select(holidayGroup => new HolidayDto()
-                 {
-                     Date = NodatimeUtility.ConvertDateTimeToInstant(holidayGroup.Key),
-                     Name = string.Join(", ",
+                {
+                    Date = NodatimeUtility.ConvertDateTimeToInstant(holidayGroup.Key),
+                    Name = string.Join(", ",
                         holidayGroup.Select(holiday => holiday.Global ? holiday.LocalName : holiday.Name)),
-                     Type = HolidayType.Public
-                 }).ToList();
+                    Type = HolidayType.Public
+                }).ToList();
 
-            return await Task.Run(() => ResponseCollection(holidayList, holidayList.Count));
+            return await Task.Run(() => Response<List<HolidayDto>>.Success(holidayList, holidayList.Count));
         }
 
-        public async Task<ServiceCollectionResponse<SettingCategoryDto>> GetCompanySettingsAsync(
+        public async Task<Response<List<SettingCategoryDto>>> GetCompanySettingsAsync(
             Guid id,
-            DbRequest<CompanySettingsCriteria> request)
+            Request<CompanySettingsCriteria> request)
         {
             request.Criteria.CompanyId = id;
             request.Criteria.SortSettings = true;
@@ -166,42 +171,46 @@ namespace Coengineer.Portal.Administration
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<SettingCategoryDto>(error);
+                return Response<List<SettingCategoryDto>>.BadRequestError(error);
             }
 
-            var mappedEntities = Mapper.Map<List<SettingCategoryDto>>(response.Result);
-            return ResponseCollection(mappedEntities, response.TotalCount);
+            var mappedEntities = Mapper.Map<List<SettingCategoryDto>>(response.Data);
+            return Response<List<SettingCategoryDto>>.Success(mappedEntities, response.TotalCount);
         }
 
-        public async Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateCompanySettingsAsync(
+        public async Task<Response<List<SettingCategoryDto>>> UpdateCompanySettingsAsync(
             Guid id,
             SettingCategoriesUpdateDto payload)
         {
-            var request = new DbRequest<CompaniesCriteria>(new CompaniesCriteria() { Id = id, IncludeSettings = true });
+            var request = new Request<CompaniesCriteria>(new CompaniesCriteria() { Id = id, IncludeSettings = true });
             var query = new GetCompaniesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<SettingCategoryDto>(error);
+                return Response<List<SettingCategoryDto>>.BadRequestError(error);
             }
 
-            if (response.Result.IsNullOrEmpty())
+            if (response.Data.IsNullOrEmpty())
             {
-                return ResponseUnprocessableEntities<SettingCategoryDto>(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
+                };
+                return Response<List<SettingCategoryDto>>.UnprocessableEntityError(error);
             }
 
-            var company = response.Result.FirstOrDefault();
+            var company = response.Data.FirstOrDefault();
             foreach (var companySetting in company.CompanySettingCategories)
                 companySetting.SettingCategory = null;
 
@@ -209,12 +218,12 @@ namespace Coengineer.Portal.Administration
             var deleteResponse = await deleteCommand.ExecuteAsync();
             if (deleteResponse.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = deleteResponse.ErrorMessage
                 };
-                return ResponseCollectionError<SettingCategoryDto>(error);
+                return Response<List<SettingCategoryDto>>.BadRequestError(error);
             }
 
             var categoryOrder = 0;
@@ -233,24 +242,25 @@ namespace Coengineer.Portal.Administration
                 var createResponse = await createCommand.ExecuteAsync();
                 if (createResponse.Failed)
                 {
-                    var error = new ErrorBase()
+                    var error = new Error()
                     {
                         Code = ErrorCode.DatabaseError,
                         Message = createResponse.ErrorMessage
                     };
-                    return ResponseCollectionError<SettingCategoryDto>(error);
+                    return Response<List<SettingCategoryDto>>.BadRequestError(error);
                 }
 
-                var categories = createResponse.Result.Select(companySettingCategory => companySettingCategory.SettingCategory);
+                var categories = createResponse.Data.Select(companySettingCategory => companySettingCategory.SettingCategory);
                 var entities = Mapper.Map<List<SettingCategoryDto>>(categories);
                 settingCategories.AddRange(entities);
             }
 
-            return ResponseCollection(settingCategories, settingCategories.Count);
+            return Response<List<SettingCategoryDto>>.Success(settingCategories, settingCategories.Count);
         }
 
-        private async Task<ServiceCollectionResponse<CompanySettingCategory>> CreateDefaultCompanySettings(Guid companyId)
+        private async Task<Response<List<CompanySettingCategory>>> CreateDefaultCompanySettings(Guid companyId)
         {
+            // TODO: Improve this implementation, it shouldn't be statically declared in the class.
             var companySettingCategory = new CompanySettingCategory()
             {
                 CompanyId = companyId,
@@ -305,16 +315,16 @@ namespace Coengineer.Portal.Administration
             var response = await command.ExecuteAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<CompanySettingCategory>(error);
+                return Response<List<CompanySettingCategory>>.BadRequestError(error);
             }
 
-            var entities = response.Result.ToList();
-            return ResponseCollection(entities, response.TotalCount);
+            var entities = response.Data.ToList();
+            return Response<List<CompanySettingCategory>>.Success(entities, response.TotalCount);
         }
     }
 }

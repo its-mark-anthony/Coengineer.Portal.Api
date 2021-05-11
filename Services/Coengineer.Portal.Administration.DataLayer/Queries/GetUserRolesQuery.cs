@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -12,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetUserRolesQuery(
             AdministrationDbContext context, 
-            DbRequest<UserRolesCriteria> request)
+            Request<UserRolesCriteria> request)
                 : base(request)
         {
             _context = context;

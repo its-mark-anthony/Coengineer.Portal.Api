@@ -18,14 +18,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _companyService = companyService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] CompaniesCriteria criteria)
         {
-            var request = new DbRequest<CompaniesCriteria>(query, page, pageSize);
-            var entities = await _companyService.GetEntitiesAsync(request);
+            var request = new Request<CompaniesCriteria>(criteria);
+            var entities = await _companyService.GetCompaniesAsync(request);
             return Ok(entities);
         }
 
@@ -33,7 +32,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var entity = await _companyService.GetEntityAsync(id);
+            var entity = await _companyService.GetCompanyAsync(id);
             return Ok(entity);
         }
 
@@ -45,14 +44,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(response);
         }
 
-        [HttpGet]
-        [Route("{id}/settings")]
-        public async Task<IActionResult> GetCompanySettingsAsync(Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("{id}/settings/search")]
+        public async Task<IActionResult> GetCompanySettingsAsync(
+            Guid id,
+            [FromBody] CompanySettingsCriteria criteria)
         {
-            var request = new DbRequest<CompanySettingsCriteria>(query, page, pageSize);
+            var request = new Request<CompanySettingsCriteria>(criteria);
             var entities = await _companyService.GetCompanySettingsAsync(id, request);
             return Ok(entities);
         }

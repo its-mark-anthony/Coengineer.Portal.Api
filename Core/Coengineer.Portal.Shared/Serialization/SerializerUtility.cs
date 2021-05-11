@@ -26,6 +26,7 @@ namespace Coengineer.Portal.Shared
             // Add object converters other than declared types
             options.Converters.Add(new ObjectConverter());
             options.Converters.Add(new ListKeyValuePairConverter());
+            options.Converters.Add(new PagingConverter());
             return options;
         }
     }

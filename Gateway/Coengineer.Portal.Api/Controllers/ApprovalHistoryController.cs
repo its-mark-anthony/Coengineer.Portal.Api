@@ -1,8 +1,7 @@
-﻿using System;
+﻿using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -17,9 +16,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteApprovalHistories)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
     public class ApprovalHistoryController : ApiControllerBase
     {
         private readonly IApiApprovalHistoryService _apiApprovalHistoryService;
@@ -38,22 +37,18 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of approvers
+        /// Searches the list of approvers
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
         [AuthorizePermission(PermissionCode.TimesheetEdit)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [ProducesResponseType(typeof(Response<List<ApprovalHistoryDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ApprovalHistoriesCriteria criteria)
         {
-            var request = new DbRequest<ApprovalHistoriesCriteria>(query, page, pageSize);
-            var response = await _apiApprovalHistoryService.GetEntitiesAsync(request);
+            var response = await _apiApprovalHistoryService.SearchEntitiesAsync(criteria);
             return ApiResponse(response);
         }
     }

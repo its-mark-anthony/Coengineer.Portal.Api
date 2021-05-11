@@ -1,6 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using System.Threading.Tasks;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
@@ -18,14 +16,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _positionService = positionService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] PositionsCriteria criteria)
         {
-            var request = new DbRequest<PositionsCriteria>(query, page, pageSize);
-            var entities = await _positionService.GetEntitiesAsync(request);
+            var request = new Request<PositionsCriteria>(criteria);
+            var entities = await _positionService.GetPositionsAsync(request);
             return Ok(entities);
         }
     }

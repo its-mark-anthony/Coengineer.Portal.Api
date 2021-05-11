@@ -26,14 +26,13 @@ namespace Coengineer.Portal.Administration.Api
             return Ok(entities);
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] JobsCriteria criteria)
         {
-            var dbRequest = new DbRequest<JobsCriteria>(query, page, pageSize);
-            var entities = await _jobService.GetEntitiesAsync(dbRequest);
+            var dbRequest = new Request<JobsCriteria>(criteria);
+            var entities = await _jobService.GetJobsAsync(dbRequest);
             return Ok(entities);
         }
     }

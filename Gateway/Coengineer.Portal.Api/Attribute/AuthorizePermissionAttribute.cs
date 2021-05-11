@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -17,7 +16,6 @@ namespace Coengineer.Portal.Api
             _permissions = permissions;
         }
 
-
         public void OnAuthorization(AuthorizationFilterContext context)
         {
             if (!context.HttpContext.User.Identity.IsAuthenticated) { return; }
@@ -33,19 +31,14 @@ namespace Coengineer.Portal.Api
 
         private ObjectResult MapApiErrorResponse()
         {
-            var apiResponse = new ServiceResponseBase()
-            {
-                StatusCode = ResponseStatusCode.Forbidden,
-                Errors = new List<ErrorBase>()
+            var response = Response<Error>.ForbiddenError(
+                new Error()
                 {
-                    new ErrorBase()
-                    {
-                        Code = ErrorCode.Forbidden,
-                        Message = Resource.GetString(CoreResource.RequestForbidden)
-                    }
-                }
-            };
-            return new ObjectResult(apiResponse) { StatusCode = (int)apiResponse.StatusCode };
+                    Code = ErrorCode.Forbidden,
+                    Message = Resource.GetString(CoreResource.RequestForbidden)
+                });
+
+            return new ObjectResult(response) { StatusCode = (int)ResponseStatusCode.Forbidden };
         }
     }
 }

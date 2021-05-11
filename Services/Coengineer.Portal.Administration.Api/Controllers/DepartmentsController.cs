@@ -1,6 +1,4 @@
-﻿using System;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using System.Threading.Tasks;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
@@ -18,14 +16,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _departmentService = departmentService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] DepartmentsCriteria criteria)
         {
-            var request = new DbRequest<DepartmentsCriteria>(query, page, pageSize);
-            var entities = await _departmentService.GetEntitiesAsync(request);
+            var request = new Request<DepartmentsCriteria>(criteria);
+            var entities = await _departmentService.GetDepartmentsAsync(request);
             return Ok(entities);
         }
     }

@@ -9,6 +9,8 @@ namespace Coengineer.Portal.Models
 
         public Guid? ModuleId { get; set; }
 
+        public IEnumerable<Guid> UserIds { get; set; }
+
         public IEnumerable<Guid> ApprovalPathIds { get; set; }
 
 
@@ -17,6 +19,8 @@ namespace Coengineer.Portal.Models
         public bool IncludeModule { get; set; }
 
         public bool IncludeApprovalPath { get; set; }
+
+        public bool IncludeApprovalPathItems { get; set; }
 
         
         public bool SortApprovalPathItems { get; set; }

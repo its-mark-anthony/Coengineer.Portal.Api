@@ -18,14 +18,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _userService = userService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] UsersCriteria criteria)
         {
-            var dbRequest = new DbRequest<UsersCriteria>(query, page, pageSize);
-            var projects = await _userService.GetEntitiesAsync(dbRequest);
+            var dbRequest = new Request<UsersCriteria>(criteria);
+            var projects = await _userService.GetUsersAsync(dbRequest);
             return Ok(projects);
         }
 
@@ -33,14 +32,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var user = await _userService.GetEntityAsync(id);
+            var user = await _userService.GetUserAsync(id);
             return Ok(user);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] UserCreateDto createEntity)
         {
-            var createdEntity = await _userService.CreateEntityAsync(createEntity);
+            var createdEntity = await _userService.CreateUserAsync(createEntity);
             return Ok(createdEntity);
         }
 
@@ -48,7 +47,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] UserUpdateDto updateEntity)
         {
-            var updatedEntity = await _userService.UpdateEntityAsync(id, updateEntity);
+            var updatedEntity = await _userService.UpdateUserAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
@@ -60,15 +59,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpGet]
-        [Route("{id}/roles")]
-        public async Task<IActionResult> GetUserRolesAsync(
-            Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("{id}/roles/search")]
+        public async Task<IActionResult> SearchUserRolesAsync(
+            [FromBody] UserRolesCriteria criteria,
+            Guid id)
         {
-            var dbRequest = new DbRequest<UserRolesCriteria>(query, page, pageSize);
+            var dbRequest = new Request<UserRolesCriteria>(criteria);
             var projects = await _userService.GetUserRolesAsync(id, dbRequest);
             return Ok(projects);
         }
@@ -89,15 +86,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpGet]
-        [Route("{id}/projects")]
-        public async Task<IActionResult> GetUserProjectsAsync(
-            Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("{id}/projects/search")]
+        public async Task<IActionResult> SearchUserProjectsAsync(
+            [FromBody] UserProjectsCriteria criteria,
+            Guid id)
         {
-            var dbRequest = new DbRequest<UserProjectsCriteria>(query, page, pageSize);
+            var dbRequest = new Request<UserProjectsCriteria>(criteria);
             var projects = await _userService.GetUserProjectsAsync(id, dbRequest);
             return Ok(projects);
         }
@@ -118,15 +113,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpGet]
-        [Route("{id}/approval-paths")]
-        public async Task<IActionResult> GetUserApprovalPathsAsync(
-            Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("{id}/approval-paths/search")]
+        public async Task<IActionResult> SearchUserApprovalPathsAsync(
+            [FromBody] UserModuleApprovalPathsCriteria criteria,
+            Guid id)
         {
-            var dbRequest = new DbRequest<UserModuleApprovalPathsCriteria>(query, page, pageSize);
+            var dbRequest = new Request<UserModuleApprovalPathsCriteria>(criteria);
             var userApprovalPaths = await _userService.GetUserModuleApprovalPathsAsync(id, dbRequest);
             return Ok(userApprovalPaths);
         }
@@ -155,14 +148,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entities);
         }
 
-        [HttpGet]
-        [Route("{id}/settings")]
-        public async Task<IActionResult> GetUserSettingsAsync(Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("{id}/settings/search")]
+        public async Task<IActionResult> SearchUserSettingsAsync(
+            [FromBody] UserSettingsCriteria criteria,
+            Guid id)
         {
-            var request = new DbRequest<UserSettingsCriteria>(query, page, pageSize);
+            var request = new Request<UserSettingsCriteria>(criteria);
             var entities = await _userService.GetUserSettingsAsync(id, request);
             return Ok(entities);
         }

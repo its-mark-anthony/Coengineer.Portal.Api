@@ -19,8 +19,6 @@ namespace Coengineer.Portal.Models
 
         public Instant? MaximumDate { get; set; }
 
-        public Guid? NotId { get; set; }
-
         public string Comment { get; set; }
 
         public IEnumerable<TimeoffType> Types { get; set; }

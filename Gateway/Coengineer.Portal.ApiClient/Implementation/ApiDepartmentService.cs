@@ -13,8 +13,6 @@ namespace Coengineer.Portal.ApiClient
             DepartmentsCriteria>,
         IApiDepartmentService
     {
-        private readonly ILogger<ApiDepartmentService> _logger;
-
         public ApiDepartmentService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
@@ -22,7 +20,6 @@ namespace Coengineer.Portal.ApiClient
             ILogger<ApiDepartmentService> logger) :
                 base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteDepartments)
         {
-            _logger = logger;
         }
     }
 }

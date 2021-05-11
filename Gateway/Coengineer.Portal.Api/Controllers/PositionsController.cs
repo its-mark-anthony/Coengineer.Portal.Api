@@ -1,8 +1,7 @@
-﻿using System;
+﻿using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -17,9 +16,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRoutePositions)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.InternalServerError)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
     public class PositionsController : ApiControllerBase
     {
         private readonly IApiPositionService _apiPositionService;
@@ -38,21 +37,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of positions
+        /// Search the list of positions
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [AuthorizePermission(PermissionCode.PositionView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<PositionDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [ProducesResponseType(typeof(Response<List<PositionDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] PositionsCriteria criteria)
         {
-            var dbRequest = new DbRequest<PositionsCriteria>(query, page, pageSize);
-            var response = await _apiPositionService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
+            var response = await _apiPositionService.SearchEntitiesAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
     }

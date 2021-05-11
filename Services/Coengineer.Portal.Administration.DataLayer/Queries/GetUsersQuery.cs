@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetUsersQuery(
             AdministrationDbContext context,
-            DbRequest<UsersCriteria> request)
+            Request<UsersCriteria> request)
                 : base(request)
         {
             _context = context;

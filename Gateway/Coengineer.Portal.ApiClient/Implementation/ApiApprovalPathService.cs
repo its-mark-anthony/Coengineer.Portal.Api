@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -25,14 +26,14 @@ namespace Coengineer.Portal.ApiClient
         {
         }
 
-        public async Task<ServiceCollectionResponse<ApprovalPathItemDto>> GetApprovalPathItemsAsync(
+        public async Task<Response<List<ApprovalPathItemDto>>> SearchApprovalPathItemsAsync(
             Guid approvalPathId,
-            DbRequest<ApprovalPathItemsCriteria> request)
+            ApprovalPathItemsCriteria criteria)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{approvalPathId}/items";
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString(apiEndpoint));
+                var apiEndpoint = $"/{ApiRoute}/{approvalPathId}/items/search";
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<ApprovalPathItemDto>(apiResponse.Content) :
@@ -45,7 +46,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
+        public async Task<Response<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
             Guid approvalPathId, 
             ApprovalPathItemCreateDto payload)
         {
@@ -65,7 +66,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathItemDto>> UpdateApprovalPathItemAsync(
+        public async Task<Response<ApprovalPathItemDto>> UpdateApprovalPathItemAsync(
             Guid id,
             Guid itemId,
             ApprovalPathItemUpdateDto payload)
@@ -86,7 +87,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
+        public async Task<Response<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
             Guid approvalPathId, 
             Guid approvalPathItemId)
         {
@@ -106,7 +107,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetPathSummaryByModuleAsync(
+        public async Task<Response<List<ApprovalPathSummaryDto>>> GetPathSummaryByModuleAsync(
             Guid moduleId)
         {
             try
@@ -126,7 +127,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
+        public async Task<Response<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
             Guid userId,
             Guid moduleId)
         {
@@ -147,7 +148,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<ApprovalPathDetailsDto>> CloneAsync(
+        public async Task<Response<ApprovalPathDetailsDto>> CloneAsync(
             Guid id,
             ApprovalPathCloneDto payload)
         {

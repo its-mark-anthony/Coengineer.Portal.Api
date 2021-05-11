@@ -32,7 +32,7 @@ namespace Coengineer.Portal.ApiClient
             ReportDetailsDto report)
         {
             var paging = new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumPageSize);
-            GenerateReportResponseDto generatedReport = await GenerateAsync(payload, report, paging);
+            GenerateReportResponseDto generatedReport = await GenerateAsync(payload, report);
 
             IEnumerable<TimeoffReportResponseDto> timeoffReports = generatedReport.Entities
                 .Select(timeoffReport => (TimeoffReportResponseDto)ConvertToEntity<TimeoffReportResponseDto>(timeoffReport));
@@ -42,18 +42,16 @@ namespace Coengineer.Portal.ApiClient
 
         public override async Task<GenerateReportResponseDto> GenerateAsync(
             dynamic payload,
-            ReportDetailsDto report,
-            Paging paging)
+            ReportDetailsDto report)
         {
             TimeoffReportDto timeoffPayload = ConvertToEntity<TimeoffReportDto>(payload);
             var userPayload = ReportConverter.ConvertToUserReport(timeoffPayload);
             var userCriteria = ReportConverter.CreateReportDbRequest(userPayload);
-            var userReponse = new ServiceCollectionResponse<UserDto>();
+            var userReponse = new Response<List<UserDto>>();
             if (userCriteria != null)
             {
-                userReponse = await _apiUsersService.GetEntitiesAsync(
-                    new DbRequest<UsersCriteria>(userCriteria), ApiRequester.Admin);
-                if (userReponse.IsSuccessful && userReponse.Data.Any())
+                userReponse = await _apiUsersService.SearchEntitiesAsync(userCriteria,ApiRequester.Admin);
+                if (userReponse.Succeeded && userReponse.Data.Any())
                     timeoffPayload.UserIds = userReponse.Data.Select(user => user.Id);
                 else
                     return new GenerateReportResponseDto();
@@ -61,9 +59,8 @@ namespace Coengineer.Portal.ApiClient
 
             // Get Timeoffs via Request Query
             var timeoffRequest = ReportConverter.CreateReportDbRequest(timeoffPayload);
-            var timeoffResponse = await _apiTimeoffService.GetTimeoffReportsAsync(
-                new DbRequest<TimeoffsCriteria>(timeoffRequest));
-            if (!timeoffResponse.IsSuccessful)
+            var timeoffResponse = await _apiTimeoffService.SearchTimeoffReportsAsync(timeoffRequest);
+            if (!timeoffResponse.Succeeded)
                 throw new Exception(Resource.GetString(CoreResource.RetrieveAllErrorModule, "timeoffs"));
 
             //  Retrieve Data
@@ -77,9 +74,7 @@ namespace Coengineer.Portal.ApiClient
                         .Distinct()
                         .AsEnumerable()
                 };
-                userReponse = await _apiUsersService.GetEntitiesAsync(
-                    new DbRequest<UsersCriteria>(userCriteria),
-                    ApiRequester.Admin);
+                userReponse = await _apiUsersService.SearchEntitiesAsync(userCriteria, ApiRequester.Admin);
             }
 
             var users = userReponse.Data;

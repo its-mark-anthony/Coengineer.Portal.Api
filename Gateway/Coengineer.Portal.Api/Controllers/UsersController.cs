@@ -1,8 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -17,9 +17,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteUsers)]
-    [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceEntityResponse<ErrorBase>), (int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
     public class UsersController : ApiControllerBase
     {
         private readonly IApiUserService _apiUserService;
@@ -38,21 +38,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of users
+        /// Search the list of users
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<UserDto>), (int)HttpStatusCode.OK)]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
+        [ProducesResponseType(typeof(Response<List<UserDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserManage)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] UsersCriteria criteria)
         {
-            var dbRequest = new DbRequest<UsersCriteria>(query, page, pageSize);
-            var response = await _apiUserService.GetEntitiesAsync(dbRequest);
+            var response = await _apiUserService.SearchEntitiesAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -62,8 +58,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<UserDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserDetailsDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.UserEdit)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
@@ -78,9 +74,9 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.NotFound)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<UserDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserDetailsDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<UserDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.UserEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] UserUpdateDto payload)
         {
@@ -94,8 +90,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be deleted.</param>
         [HttpDelete]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<UserDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserDetailsDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
@@ -104,25 +100,20 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the user associated roles
+        /// Search the user associated roles
         /// </summary>
         /// <param name="id">User id of the user</param>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("{id}/roles")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserRoleDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserRoleDto>), (int)HttpStatusCode.NotFound)]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("{id}/roles/search")]
+        [ProducesResponseType(typeof(Response<UserRoleDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserRoleDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.UserManage)]
-        public async Task<IActionResult> GetUserRolesAsync(
+        public async Task<IActionResult> SearchUserRolesAsync(
             Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] UserRolesCriteria criteria)
         {
-            var dbRequest = new DbRequest<UserRolesCriteria>(query, page, pageSize);
-            var response = await _apiUserService.GetUserRolesAsync(id, dbRequest);
+            var response = await _apiUserService.SearchUserRolesAsync(id, criteria);
             return ApiResponse(response);
         }
 
@@ -133,7 +124,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="roleId">Role id to be assigned to the user</param>
         [HttpPost]
         [Route("{id}/roles/{roleId}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserRoleDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserRoleDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> AssignUserRoleAsync(Guid id, Guid roleId)
         {
@@ -148,7 +139,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="roleId">Role id to be removed from user</param>
         [HttpDelete]
         [Route("{id}/roles/{roleId}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserRoleDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserRoleDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> DeleteUserRoleAsync(Guid id, Guid roleId)
         {
@@ -157,25 +148,20 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the user associated projects
+        /// Search the user associated projects
         /// </summary>
         /// <param name="id">User id of the user</param>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("{id}/projects")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.NotFound)]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("{id}/projects/search")]
+        [ProducesResponseType(typeof(Response<UserProjectDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserProjectDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.UserManage)]
-        public async Task<IActionResult> GetUserProjectsAsync(
+        public async Task<IActionResult> SearchUserProjectsAsync(
             Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] UserProjectsCriteria criteria)
         {
-            var dbRequest = new DbRequest<UserProjectsCriteria>(query, page, pageSize);
-            var response = await _apiUserService.GetUserProjectsAsync(id, dbRequest);
+            var response = await _apiUserService.SearchUserProjectsAsync(id, criteria);
             return ApiResponse(response);
         }
 
@@ -186,7 +172,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="projectId">Project id to be assigned to the user</param>
         [HttpPost]
         [Route("{id}/projects/{projectId}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserProjectDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> AssignUserProjectAsync(Guid id, Guid projectId)
         {
@@ -201,7 +187,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="projectId">Project id to be removed from user</param>
         [HttpDelete]
         [Route("{id}/projects/{projectId}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserProjectDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserProjectDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> DeleteUserProjectAsync(Guid id, Guid projectId)
         {
@@ -210,25 +196,20 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the user associated approval paths
+        /// Search the user associated approval paths
         /// </summary>
         /// <param name="id">Id of the user where to obtain the approval-paths</param>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("{id}/approval-paths")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserModuleApprovalPathDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserModuleApprovalPathDto>), (int)HttpStatusCode.NotFound)]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("{id}/approval-paths/search")]
+        [ProducesResponseType(typeof(Response<UserModuleApprovalPathDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserModuleApprovalPathDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.UserManage)]
-        public async Task<IActionResult> GetUserModuleApprovalPathsAsync(
+        public async Task<IActionResult> SearchUserModuleApprovalPathsAsync(
             Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] UserModuleApprovalPathsCriteria criteria)
         {
-            var dbRequest = new DbRequest<UserModuleApprovalPathsCriteria>(query, page, pageSize);
-            var response = await _apiUserService.GetUserModuleApprovalPathsAsync(id, dbRequest);
+            var response = await _apiUserService.SearchUserModuleApprovalPathsAsync(id, criteria);
             return ApiResponse(response);
         }
 
@@ -240,7 +221,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="moduleId">Module of the approval path to be assigned on the user</param>
         [HttpPost]
         [Route("{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserModuleApprovalPathDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserModuleApprovalPathDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> AssignUserModuleApprovalPathAsync(
             Guid id,
@@ -259,7 +240,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="moduleId">Module id to be deleted on the user</param>
         [HttpDelete]
         [Route("{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserModuleApprovalPathDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserModuleApprovalPathDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> DeleteUserModuleApprovalPathAsync(
             Guid id,
@@ -271,24 +252,19 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets user's settings
+        /// Search user's settings
         /// </summary>
         /// <param name="id">User id</param>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("{id}/settings")]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<SettingCategoryDto>), (int)HttpStatusCode.OK)]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("{id}/settings/search")]
+        [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserView)]
-        public async Task<IActionResult> GetSettingsAsync(
-            Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        public async Task<IActionResult> SearchSettingsAsync(
+            [FromBody] UserSettingsCriteria criteria,
+            Guid id)
         {
-            var dbRequest = new DbRequest<UserSettingsCriteria>(query, page, pageSize);
-            var response = await _apiUserService.GetSettingsAsync(id, dbRequest);
+            var response = await _apiUserService.SearchSettingsAsync(id, criteria);
             return ApiResponse(response);
         }
 
@@ -297,10 +273,9 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">ID of the user to update it's setting</param>
         /// <param name="payload">Setting update payload</param>
-        /// <returns></returns>
         [HttpPut]
         [Route("{id}/settings")]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<SettingCategoryDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserEdit)]
         public async Task<IActionResult> UpdateSettingsAsync(Guid id, [FromBody] SettingCategoriesUpdateDto payload)
         {
@@ -315,7 +290,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPut]
         [Route("{id}/activate")]
         [AuthorizePermission(PermissionCode.UserManage)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> ActivateUserAsync(Guid id)
         {
             var response = await _apiUserService.ActivateUserAsync(id);
@@ -329,7 +304,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPut]
         [Route("{id}/deactivate")]
         [AuthorizePermission(PermissionCode.UserManage)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<UserDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DeactivateUserAsync(Guid id)
         {
             var response = await _apiUserService.DeactivateUserAsync(id);

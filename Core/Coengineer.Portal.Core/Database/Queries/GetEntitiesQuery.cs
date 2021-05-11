@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Core
 
         public GetEntitiesQuery(
             DbContextBase context,
-            DbRequest<TCriteria> request)
+            Request<TCriteria> request)
                 : base(request)
         {
             _context = context;
@@ -20,7 +20,10 @@ namespace Coengineer.Portal.Core
 
         protected async override Task<IQueryable<TEntity>> PerformQueryAsync()
         {
-            var entityTable = _context.Set<TEntity>().AsQueryable();
+            var entityTable = _context.Set<TEntity>()
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    entity => entity.Id.Equals(Criteria.Id.Value))
+                .AsQueryable();
             return await Task.Run(() => entityTable);
         }
     }

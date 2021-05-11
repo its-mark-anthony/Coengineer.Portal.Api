@@ -13,6 +13,8 @@ namespace Coengineer.Portal.Models
 
         public Guid? UserId { get; set; }
 
+        public Guid? ApproverId { get; set; }
+
         public Instant? DateEntry { get; set; }
 
         public Instant? WeekStartEntry { get; set; }
@@ -25,7 +27,10 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<Guid> TaskIds { get; set; }
 
+        public IEnumerable<Guid> TimeoffIds { get; set; }
+
         public IEnumerable<ApprovalStatus> Statuses { get; set; }
+
 
         // Includes
         public bool IncludeDaily { get; set; }

@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public GetTimesheetsQuery(
             TimesheetDbContext context,
-            DbRequest<TimesheetsCriteria> request)
+            Request<TimesheetsCriteria> request)
             : base(request)
         {
             _context = context;
@@ -24,7 +24,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         protected override async Task<IQueryable<Timesheet>> PerformQueryAsync()
         {
             var dateToday = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
-            var nonApprovedStatuses = CommonUtility.GetUnsubmittedStatuses();
             var timesheets = _context.Timesheets
                 .AsNoTracking()
 
@@ -36,10 +35,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     timesheet => timesheet.Id == Criteria.Id)
+                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
+                    timesheet => Criteria.Ids.Contains(timesheet.Id))
                 .ConditionalWhere(() => Criteria.UserId.HasValue,
                     timesheet => timesheet.UserId == Criteria.UserId)
-                .ConditionalWhere(() => !Criteria.Statuses.IsNullOrEmpty(),
-                    timesheet => Criteria.Statuses.Contains(timesheet.Status))
                 .ConditionalWhere(() => !Criteria.UserIds.IsNullOrEmpty(),
                     timesheet => Criteria.UserIds.Contains(timesheet.UserId))
                 .ConditionalWhere(() => Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue,
@@ -49,9 +48,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .ConditionalWhere(() => Criteria.WeekStartEntry.HasValue,
                     timesheet => Criteria.WeekStartEntry.Value >= timesheet.DateFrom
                         && Criteria.WeekStartEntry.Value <= timesheet.DateTo)
-                .ConditionalWhere(() => Criteria.IsOverdue,
-                    timesheet => timesheet.DateTo < dateToday
-                        && nonApprovedStatuses.Contains(timesheet.Status))
                 .ConditionalWhere(() => !Criteria.TaskIds.IsNullOrEmpty(),
                     timesheet => timesheet.TimesheetDailies
                     .Any(timesheetDaily => timesheetDaily.TimesheetEntries

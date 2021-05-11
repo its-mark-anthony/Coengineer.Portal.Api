@@ -4,10 +4,10 @@ namespace Coengineer.Portal.Models
 {
     public class TimeoffRejectDto
     {
-        public int ApproverSequenceNumber { get; set; }
+        public Guid UserId { get; set; }
 
         public Guid ApproverId { get; set; }
 
-        public TimeoffStatusUpdate StatusUpdate { get; set; }
+        public TimeoffStatusUpdateDto StatusUpdate { get; set; }
     }
 }

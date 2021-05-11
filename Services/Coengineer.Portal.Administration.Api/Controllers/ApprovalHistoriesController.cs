@@ -18,39 +18,44 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _approvalHistoryService = approvalHistoryService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ApprovalHistoriesCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApprovalHistoriesCriteria>(query, page, pageSize);
-            var histories = await _approvalHistoryService.GetEntitiesAsync(dbRequest);
+            var dbRequest = new Request<ApprovalHistoriesCriteria>(criteria);
+            var histories = await _approvalHistoryService.GetApprovalHistoriesAsync(dbRequest);
             return Ok(histories);
         }
 
-        [HttpGet]
+        [HttpPost]
         [Route("statistics")]
-        public async Task<IActionResult> GetApprovalStatisticsAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        public async Task<IActionResult> SearchApprovalStatisticsAsync(
+            [FromBody] ApprovalHistoriesCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApprovalHistoriesCriteria>(query, page, pageSize);
+            var dbRequest = new Request<ApprovalHistoriesCriteria>(criteria);
             var histories = await _approvalHistoryService.GetApprovalStatisticsAsync(dbRequest);
             return Ok(histories);
         }
 
-        [HttpGet]
+        [HttpPost]
         [Route("latest")]
-        public async Task<IActionResult> GetLatestApprovalHistoriesAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        public async Task<IActionResult> SearchLatestApprovalHistoriesAsync(
+            [FromBody] ApprovalHistoriesCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApprovalHistoriesCriteria>(query, page, pageSize);
+            var dbRequest = new Request<ApprovalHistoriesCriteria>(criteria);
             var histories = await _approvalHistoryService.GetLatestApprovalHistoriesAsync(dbRequest);
             return Ok(histories);
+        }
+
+        [HttpPost]
+        [Route("entities/status")]
+        public async Task<IActionResult> SearchEntitiesStatus(
+            [FromBody] EntityStatusCriteria criteria)
+        {
+            var request = new Request<EntityStatusCriteria>(criteria);
+            var entitiesStatus = await _approvalHistoryService.GetEntityStatusesAsync(request);
+            return Ok(entitiesStatus);
         }
     }
 }

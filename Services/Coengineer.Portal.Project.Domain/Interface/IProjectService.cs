@@ -1,53 +1,55 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Project.Domain
 {
     public interface IProjectService : IEntityServiceBase
     {
-        Task<ServiceEntityResponse<ProjectDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<ProjectDetailsDto>> GetProjectAsync(Guid id);
 
-        Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesAsync(
-            DbRequest<ProjectsCriteria> request);
+        Task<Response<List<ProjectDto>>> GetProjectsAsync(
+            Request<ProjectsCriteria> request);
 
-        Task<ServiceEntityResponse<ProjectDetailsDto>> CreateEntityAsync(
+        Task<Response<ProjectDetailsDto>> CreateProjectAsync(
             ProjectCreateDto createPayload);
 
-        Task<ServiceEntityResponse<ProjectDetailsDto>> UpdateEntityAsync(
+        Task<Response<ProjectDetailsDto>> UpdateProjectAsync(
             Guid id,
             ProjectUpdateDto updatePayload);
 
-        Task<ServiceEntityResponse<ProjectDetailsDto>> DeleteEntityAsync(Guid id);
+        Task<Response<ProjectDetailsDto>> DeleteProjectAsync(Guid id);
 
-        Task<ServiceCollectionResponse<ProjectDto>> GetEntitiesFromChild(
-            DbRequest<ProjectsCriteria> criteria);
+        Task<Response<List<ProjectDto>>> GetProjectsUsingTasks(
+            Request<ProjectsCriteria> criteria);
 
-        Task<ServiceEntityResponse<ProjectDto>> CloneEntityAsync(
+        Task<Response<ProjectDto>> CloneEntityAsync(
             Guid id,
             ProjectCloneDto payload);
 
-        Task<ServiceCollectionResponse<ProjectTaskDto>> GetTasksAsync(
-            DbRequest<TasksCriteria> request);
+        Task<Response<List<ProjectTaskDto>>> GetTasksAsync(
+            Request<TasksCriteria> request);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> GetTaskAsync(
+        Task<Response<ProjectTaskDto>> GetTaskAsync(
             Guid id,
             Guid taskId);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> DeleteTaskAsync(
+        Task<Response<ProjectTaskDto>> DeleteTaskAsync(
             Guid id,
             Guid taskId);
 
-        Task<ServiceCollectionResponse<ProjectTaskDto>> SaveTaskAsync(
+        Task<Response<List<ProjectTaskDto>>> SaveTaskAsync(
             Guid id,
             ProjectTaskSaveListDto tasksPayload);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> CreateTaskAsync(
+        Task<Response<ProjectTaskDto>> CreateTaskAsync(
             Guid id,
             ProjectTaskCreateDto createPayload);
 
-        Task<ServiceEntityResponse<ProjectTaskDto>> UpdateTaskAsync(
+        Task<Response<ProjectTaskDto>> UpdateTaskAsync(
             Guid id,
             Guid taskId,
             ProjectTaskUpdateDto updatePayload);

@@ -13,8 +13,6 @@ namespace Coengineer.Portal.ApiClient
             PositionsCriteria>,
         IApiPositionService
     {
-        private readonly ILogger<ApiPositionService> _logger;
-
         public ApiPositionService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
@@ -22,7 +20,6 @@ namespace Coengineer.Portal.ApiClient
             ILogger<ApiPositionService> logger) :
                 base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRoutePositions)
         {
-            _logger = logger;
         }
     }
 }

@@ -10,34 +10,27 @@ namespace Coengineer.Portal.Core
         {
         }
 
-        public override RequestQueryInfo<TEntity> ProcessEntityRequest(RequestQueryInfo<TEntity> requestInfo)
+        public override RequestQueryInfo<IQueryable<TEntity>> ProcessRequest(
+            RequestQueryInfo<IQueryable<TEntity>> requestInfo)
         {
             if (!ValidateRequestInfo(requestInfo)) return requestInfo;
 
             // Skip security when the query has bypass security attribute
-            var hasAdminAuthority = HasAuthorization(requestInfo.QueryType);
+            var hasAdminAuthority = AuthorizeTrimming(requestInfo.SecurityBit, requestInfo.QueryType);
             if (hasAdminAuthority) return requestInfo;
 
             // Process parent chain request
-            return ProcessSuccessorEntityRequest(requestInfo);
+            return ProcessSuccessorRequest(requestInfo);
         }
 
-        public override RequestQueryInfo<IQueryable<TEntity>> ProcessCollectionRequest(RequestQueryInfo<IQueryable<TEntity>> requestInfo)
+        public override bool AuthorizeTrimming(RequestSecurityBit securityBit, Type queryType = null)
         {
-            if (!ValidateRequestInfo(requestInfo)) return requestInfo;
-
-            // Skip security when the query has bypass security attribute
-            var hasAdminAuthority = HasAuthorization(requestInfo.QueryType);
-            if (hasAdminAuthority) return requestInfo;
-
-            // Process parent chain request
-            return ProcessSuccessorCollectionRequest(requestInfo);
-        }
-
-        public override bool HasAuthorization(Type queryType = null)
-        {
+            // Return immediate when bypass security query is true
+            // since its coming from gateway
+            // TODO(apascual): Check on how to remove this and implement the standard for
+            // trimming security in the query instead
             var userContext = UserContext.GetInstance();
-            return userContext.BypassSecurityQuery;
+            return userContext.BypassSecurityQuery || !securityBit.HasFlag(RequestSecurityBit.Admin);
         }
     }
 }

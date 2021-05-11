@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -9,7 +10,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         private readonly AdministrationDbContext _context;
 
-        public GetModulesQuery(AdministrationDbContext context, DbRequest<ModulesCriteria> request)
+        public GetModulesQuery(AdministrationDbContext context, Request<ModulesCriteria> request)
             : base(request)
         {
             _context = context;

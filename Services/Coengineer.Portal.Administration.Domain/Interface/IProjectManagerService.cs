@@ -1,15 +1,17 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public interface IProjectManagerService : IEntityServiceBase
     {
-        Task<ServiceCollectionResponse<ProjectManagerDto>> GetEntitiesAsync(
-            DbRequest<ProjectManagersCriteria> request);
+        Task<Response<List<ProjectManagerDto>>> GetProjectManagersAsync(
+            Request<ProjectManagersCriteria> request);
 
-        Task<ServiceEntityResponse<ProjectManagerDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<ProjectManagerDetailsDto>> GetProjectManagerAsync(Guid id);
     }
 }

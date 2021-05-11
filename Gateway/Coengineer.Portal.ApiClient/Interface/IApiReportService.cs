@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -13,16 +14,15 @@ namespace Coengineer.Portal.ApiClient
         ReportUpdateDto,
         ReportsCriteria>
     {
-        Task<ServiceEntityResponse<GenerateReportResponseDto>> GenerateAsync(
+        Task<Response<GenerateReportResponseDto>> GenerateAsync(
             Guid id, 
-            GenerateReportRequestDto payload, 
-            Paging paging);
+            GenerateReportRequestDto payload);
 
-        Task<ServiceEntityResponse<ExportReportResponseDto>> ExportAsync(
+        Task<Response<ExportReportResponseDto>> ExportAsync(
             Guid id, 
             ExportReportRequestDto payload);
 
-        Task<ServiceCollectionResponse<ModuleTemplateDto>> GetModuleTemplatesAsync(
-            DbRequest<ModuleTemplatesCriteria> request);
+        Task<Response<List<ModuleTemplateDto>>> SearchModuleTemplatesAsync(
+            ModuleTemplatesCriteria criteria);
     }
 }

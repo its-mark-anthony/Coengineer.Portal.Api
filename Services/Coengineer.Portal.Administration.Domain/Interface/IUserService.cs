@@ -1,76 +1,78 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
     public interface IUserService : IEntityServiceBase
     {
-        Task<ServiceCollectionResponse<UserDto>> GetEntitiesAsync(
-            DbRequest<UsersCriteria> request);
+        Task<Response<List<UserDto>>> GetUsersAsync(
+            Request<UsersCriteria> request);
 
-        Task<ServiceEntityResponse<UserDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<UserDetailsDto>> GetUserAsync(Guid id);
 
-        Task<ServiceEntityResponse<UserDetailsDto>> CreateEntityAsync(
+        Task<Response<UserDetailsDto>> CreateUserAsync(
             UserCreateDto createEntity);
 
-        Task<ServiceEntityResponse<UserDetailsDto>> UpdateEntityAsync(
+        Task<Response<UserDetailsDto>> UpdateUserAsync(
             Guid id,
             UserUpdateDto updatePayload);
 
-        Task<ServiceEntityResponse<UserDetailsDto>> DeleteEntityAsync(Guid id);
+        Task<Response<UserDetailsDto>> DeleteEntityAsync(Guid id);
 
-        Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync();
+        Task<Response<UserIdentityDto>> GetUserIdentityAsync();
 
-        Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityByIdAsync(Guid id);
+        Task<Response<UserIdentityDto>> GetUserIdentityByIdAsync(Guid id);
 
-        Task<ServiceCollectionResponse<UserRoleDto>> GetUserRolesAsync(
+        Task<Response<List<UserRoleDto>>> GetUserRolesAsync(
             Guid userId,
-            DbRequest<UserRolesCriteria> request);
+            Request<UserRolesCriteria> request);
 
-        Task<ServiceEntityResponse<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
+        Task<Response<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
 
-        Task<ServiceEntityResponse<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId);
+        Task<Response<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId);
 
-        Task<ServiceCollectionResponse<UserProjectDto>> GetUserProjectsAsync(
+        Task<Response<List<UserProjectDto>>> GetUserProjectsAsync(
             Guid userId,
-            DbRequest<UserProjectsCriteria> request);
+            Request<UserProjectsCriteria> request);
 
-        Task<ServiceEntityResponse<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
+        Task<Response<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
 
-        Task<ServiceEntityResponse<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
+        Task<Response<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
 
-        Task<ServiceCollectionResponse<UserModuleApprovalPathDto>> GetUserModuleApprovalPathsAsync(
+        Task<Response<List<UserModuleApprovalPathDto>>> GetUserModuleApprovalPathsAsync(
             Guid userId,
-            DbRequest<UserModuleApprovalPathsCriteria> request);
+            Request<UserModuleApprovalPathsCriteria> request);
 
-        Task<ServiceEntityResponse<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
-            Guid userId,
-            Guid approvalPathId,
-            Guid moduleId);
-
-        Task<ServiceEntityResponse<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
+        Task<Response<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
             Guid moduleId);
 
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
+        Task<Response<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
+            Guid userId,
+            Guid approvalPathId,
+            Guid moduleId);
+
+        Task<Response<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
             Guid id,
             Guid moduleId);
 
-        Task<ServiceCollectionResponse<SettingCategoryDto>> GetUserSettingsAsync(
+        Task<Response<List<SettingCategoryDto>>> GetUserSettingsAsync(
             Guid id,
-            DbRequest<UserSettingsCriteria> request);
+            Request<UserSettingsCriteria> request);
 
-        Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateUserSettingsAsync(
+        Task<Response<List<SettingCategoryDto>>> UpdateUserSettingsAsync(
             Guid id,
             SettingCategoriesUpdateDto payload);
 
-        Task<ServiceEntityResponse<UserDetailsDto>> ActivateUserAsync(
+        Task<Response<UserDetailsDto>> ActivateUserAsync(
             Guid id);
 
-        Task<ServiceEntityResponse<UserDetailsDto>> DeactivateUserAsync(
+        Task<Response<UserDetailsDto>> DeactivateUserAsync(
             Guid id);
     }
 }

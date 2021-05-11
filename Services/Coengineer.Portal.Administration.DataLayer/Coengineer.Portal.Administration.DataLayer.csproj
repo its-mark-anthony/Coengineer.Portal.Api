@@ -7,6 +7,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Scripts\202103120913_AddJobResourceObject..sql" />
     <EmbeddedResource Include="Scripts\202103160926_AddStatusInApprovalPathItems..sql" />
+    <EmbeddedResource Include="Scripts\202104060940_AddBatchNumberInHistories.sql" />
+    <EmbeddedResource Include="Scripts\202105031626_MoveReferenceObjectToResourceObject.sql" />
   </ItemGroup>
 
   <ItemGroup>

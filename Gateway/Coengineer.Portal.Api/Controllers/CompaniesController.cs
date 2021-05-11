@@ -1,8 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -17,9 +17,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteCompanies)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.InternalServerError)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
     public class CompaniesController : ApiControllerBase
     {
         private readonly IApiCompanyService _apiCompanyService;
@@ -38,21 +38,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of companies
+        /// Search the list of companies
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [AuthorizePermission(PermissionCode.CompanyView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<CompanyDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [ProducesResponseType(typeof(Response<List<CompanyDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] CompaniesCriteria criteria)
         {
-            var dbRequest = new DbRequest<CompaniesCriteria>(query, page, pageSize);
-            var response = await _apiCompanyService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
+            var response = await _apiCompanyService.SearchEntitiesAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -63,7 +59,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("{id}")]
         [AuthorizePermission(PermissionCode.CompanyView)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<CompanyDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<CompanyDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiCompanyService.GetEntityAsync(id, ApiRequester.Admin);
@@ -73,10 +69,11 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Gets public holidays base on logged user's timezone
         /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}/holidays")]
         [AuthorizePermission(PermissionCode.CompanyView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<HolidayDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<HolidayDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetPublicHolidays(Guid id)
         {
             var response = await _apiCompanyService.GetHolidaysAsync(id);
@@ -84,24 +81,19 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets user's settings
+        /// Search user's settings
         /// </summary>
         /// <param name="id">User id</param>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("{id}/settings")]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<SettingCategoryDto>), (int)HttpStatusCode.OK)]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("{id}/settings/search")]
+        [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.CompanyManage)]
-        public async Task<IActionResult> GetSettingsAsync(
+        public async Task<IActionResult> SearchSettingsAsync(
             Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] CompanySettingsCriteria criteria)
         {
-            var dbRequest = new DbRequest<CompanySettingsCriteria>(query, page, pageSize);
-            var response = await _apiCompanyService.GetSettingsAsync(id, dbRequest);
+            var response = await _apiCompanyService.SearchSettingsAsync(id, criteria);
             return ApiResponse(response);
         }
 
@@ -110,10 +102,9 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">ID of the user to update it's setting</param>
         /// <param name="payload">Setting update payload</param>
-        /// <returns></returns>
         [HttpPut]
         [Route("{id}/settings")]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<SettingCategoryDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.CompanyManage)]
         public async Task<IActionResult> UpdateSettingsAsync(Guid id, [FromBody] SettingCategoriesUpdateDto payload)
         {

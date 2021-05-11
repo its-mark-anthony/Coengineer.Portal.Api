@@ -69,10 +69,8 @@ namespace Coengineer.Portal.Shared
             //var baseReader = options.GetConverter(typeof(JsonElement)) as JsonConverter<JsonElement>;
             //return baseReader?.Read(ref reader, typeToConvert, options);
 
-            using (JsonDocument document = JsonDocument.ParseValue(ref reader))
-            {
-                return document.RootElement.Clone();
-            }
+            using JsonDocument document = JsonDocument.ParseValue(ref reader);
+            return document.RootElement.Clone();
         }
 
         public override void Write(Utf8JsonWriter writer, object value, JsonSerializerOptions options)

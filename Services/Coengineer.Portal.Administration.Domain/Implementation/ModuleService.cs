@@ -18,41 +18,41 @@ namespace Coengineer.Portal.Administration
             IMapper mapper)
                 : base(context, mapper) { }
 
-        public async Task<ServiceCollectionResponse<ModuleDto>> GetEntitiesAsync(
-            DbRequest<ModulesCriteria> request)
+        public async Task<Response<List<ModuleDto>>> GetModulesAsync(
+            Request<ModulesCriteria> request)
         {
             var query = new GetModulesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<ModuleDto>(error);
+                return Response<List<ModuleDto>>.BadRequestError(error);
             }
 
-            var mappedEntities = Mapper.Map<List<ModuleDto>>(response.Result);
-            return ResponseCollection(mappedEntities, response.TotalCount);
+            var mappedEntities = Mapper.Map<List<ModuleDto>>(response.Data);
+            return Response<List<ModuleDto>>.Success(mappedEntities, response.TotalCount);
         }
 
-        public async Task<ServiceEntityResponse<ModuleDto>> GetModuleByCodeAsync(ModuleCode code)
+        public async Task<Response<ModuleDto>> GetModuleByCodeAsync(ModuleCode code)
         {
-            var request = new DbRequest<ModulesCriteria>(new ModulesCriteria() { Code = code });
+            var request = new Request<ModulesCriteria>(new ModulesCriteria() { Code = code });
             var queryRequest = new GetModulesQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new ErrorBase() {
+                var error = new Error() {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseEntityError<ModuleDto>(error);
+                return Response<ModuleDto>.BadRequestError(error);
             }
 
-            var module = queryResult.Result.FirstOrDefault();
-            return ResponseEntity(Mapper.Map<ModuleDto>(module));
+            var module = queryResult.Data.FirstOrDefault();
+            return Response<ModuleDto>.Success(Mapper.Map<ModuleDto>(module));
         }
     }
 }

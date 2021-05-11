@@ -10,7 +10,6 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
-using NodaTime;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -65,7 +64,7 @@ namespace Coengineer.Portal.ApiClient
                 });
         }
 
-        public override async Task<ServiceEntityResponse<ReportDetailsDto>> GetEntityAsync(
+        public override async Task<Response<ReportDetailsDto>> GetEntityAsync(
             Guid id,
             ApiRequester requester = ApiRequester.Secured)
         {
@@ -104,10 +103,9 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceEntityResponse<GenerateReportResponseDto>> GenerateAsync(
+        public async Task<Response<GenerateReportResponseDto>> GenerateAsync(
             Guid id,
-            GenerateReportRequestDto payload,
-            Paging paging)
+            GenerateReportRequestDto payload)
         {
             // Get Report via Report ID
             var getReportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
@@ -115,16 +113,16 @@ namespace Coengineer.Portal.ApiClient
                 throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
 
             var report = MapApiEntityResponseAsync<ReportDetailsDto>(getReportResponse.Content).Result.Data;
-            var reportData = await _reportGenerator.GenerateAsync(report.Module.Code, payload.Data, report, paging);
-            return new ServiceEntityResponse<GenerateReportResponseDto>(reportData);
+            var reportData = await _reportGenerator.GenerateAsync(report.Module.Code, payload.Data, report);
+            return Response<GenerateReportResponseDto>.Success(reportData);
         }
 
-        public async Task<ServiceEntityResponse<ExportReportResponseDto>> ExportAsync(
+        public async Task<Response<ExportReportResponseDto>> ExportAsync(
             Guid id,
             ExportReportRequestDto payload)
         {
             if (payload.FileType == FileType.None)
-                return new ServiceEntityResponse<ExportReportResponseDto>(new ExportReportResponseDto());
+                return Response<ExportReportResponseDto>.Success(new ExportReportResponseDto());
 
             // Get Report via Report ID
             var getReportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
@@ -144,11 +142,11 @@ namespace Coengineer.Portal.ApiClient
                 var exportFileDto = new ExportReportResponseDto()
                 {
                     FileType = payload.FileType,
-                    FileName = @$"{ report.Name.ToPascalCase() }_{ Guid.NewGuid().ToString() }",
+                    FileName = @$"{ report.Name.ToPascalCase() }_{ Guid.NewGuid() }",
                     FileBytes = Convert.ToBase64String(fileBytes)
                 };
 
-                return new ServiceEntityResponse<ExportReportResponseDto>(exportFileDto);
+                return Response<ExportReportResponseDto>.Success(exportFileDto);
             }
             catch (Exception ex)
             {
@@ -157,14 +155,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<ModuleTemplateDto>> GetModuleTemplatesAsync(
-            DbRequest<ModuleTemplatesCriteria> request)
+        public async Task<Response<List<ModuleTemplateDto>>> SearchModuleTemplatesAsync(
+            ModuleTemplatesCriteria criteria)
         {
             try
             {
-                var apiEndPoint = $"/{ ApiRoute }/module-templates";
+                var apiEndPoint = $"/{ ApiRoute }/module-templates/search";
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .GetAsync(request.ToParameterQueryString(apiEndPoint));
+                    .PostAsync(apiEndPoint, SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<ModuleTemplateDto>(apiResponse.Content) :

@@ -35,7 +35,7 @@ namespace Coengineer.Portal.ApiClient
             if (!_httpClientOptions.HasUserInformation)
             {
                 var identityResult = await _apiAdministrationService.GetUserIdentityAsync();
-                if (identityResult.IsSuccessful && !Equals(identityResult.Data, null))
+                if (identityResult.Succeeded && !Equals(identityResult.Data, null))
                 {
                     _httpClientOptions.SetUserInformation(identityResult.Data.UserId, identityResult.Data.CompanyId);
                     UpdateUserContext(identityResult.Data);

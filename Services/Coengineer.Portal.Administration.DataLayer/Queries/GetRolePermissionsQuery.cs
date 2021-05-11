@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -11,7 +12,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetRolePermissionsQuery(
             AdministrationDbContext context, 
-            DbRequest<RolePermissionsCriteria> request)
+            Request<RolePermissionsCriteria> request)
                 : base(request)
         {
             _context = context;

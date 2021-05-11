@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -9,7 +10,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         private readonly AdministrationDbContext _context;
 
-        public GetRolesQuery(AdministrationDbContext context, DbRequest<RolesCriteria> request)
+        public GetRolesQuery(AdministrationDbContext context, Request<RolesCriteria> request)
             : base(request)
         {
             _context = context;

@@ -1,8 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -17,9 +17,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteApprovers)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
     public class ApproversController : ApiControllerBase
     {
         private readonly IApiApproverService _apiApproverService;
@@ -38,21 +38,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of approvers
+        /// Search the list of approvers
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<ApproverDto>), (int)HttpStatusCode.OK)]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
+        [ProducesResponseType(typeof(Response<List<ApproverDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApproverView)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ApproversCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApproversCriteria>(query, page, pageSize);
-            var response = await _apiApproverService.GetEntitiesAsync(dbRequest);
+            var response = await _apiApproverService.SearchEntitiesAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -62,8 +58,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ApproverDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ApproverDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ApproverView)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
@@ -76,8 +72,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ApproverDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ApproverDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ApproverEdit)]
         public async Task<IActionResult> CreateAsync([FromBody] ApproverCreateDto payload)
         {
@@ -92,9 +88,9 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ApproverDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ApproverDto>), (int)HttpStatusCode.NotFound)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ApproverDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ApproverEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ApproverUpdateDto payload)
         {
@@ -108,8 +104,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be deleted.</param>
         [HttpDelete]
         [Route("{id}")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ApproverDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ApproverDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ApproverEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
@@ -122,7 +118,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         [HttpGet]
         [Route("available-users")]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<UserDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<UserDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApproverEdit)]
         public async Task<IActionResult> GetAvailableUsersAsync()
         {

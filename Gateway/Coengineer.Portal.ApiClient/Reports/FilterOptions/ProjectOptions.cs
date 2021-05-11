@@ -41,10 +41,10 @@ namespace Coengineer.Portal.ApiClient
 
         protected override async Task<IEnumerable<ProjectDto>> GetEntitiesAsync()
         {
-            var projectResponse = await _apiProjectService.GetEntitiesAsync(
-                new DbRequest<ProjectsCriteria>(), 
+            var projectResponse = await _apiProjectService.SearchEntitiesAsync(
+                new ProjectsCriteria(), 
                 ApiRequester.Admin);
-            if (!projectResponse.IsSuccessful || projectResponse.Data.IsNullOrEmpty())
+            if (!projectResponse.Succeeded || projectResponse.Data.IsNullOrEmpty())
                 return new List<ProjectDto>();
             return projectResponse.Data;
         }

@@ -1,57 +1,59 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration
 {
     public interface IApprovalPathService : IEntityServiceBase
     {
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<ApprovalPathDetailsDto>> GetApprovalPathAsync(Guid id);
 
-        Task<ServiceCollectionResponse<ApprovalPathDto>> GetEntitiesAsync(
-            DbRequest<ApprovalPathsCriteria> request);
+        Task<Response<List<ApprovalPathDto>>> GetApprovalPathsAsync(
+            Request<ApprovalPathsCriteria> request);
 
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> CreateEntityAsync(
+        Task<Response<ApprovalPathDetailsDto>> CreateApprovalPathAsync(
             ApprovalPathCreateDto createEntity);
 
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> UpdateEntityAsync(
+        Task<Response<ApprovalPathDetailsDto>> UpdateApprovalPathAsync(
             Guid id, ApprovalPathUpdateDto updateEntity);
 
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> DeleteEntityAsync(Guid entityId);
+        Task<Response<ApprovalPathDetailsDto>> DeleteApprovalPathAsync(Guid entityId);
 
-        Task<ServiceCollectionResponse<ApprovalPathItemDto>> GetApprovalPathItemsAsync(
+        Task<Response<List<ApprovalPathItemDto>>> GetApprovalPathItemsAsync(
             Guid approvalPathId,
-            DbRequest<ApprovalPathItemsCriteria> request);
+            Request<ApprovalPathItemsCriteria> request);
 
-        Task<ServiceEntityResponse<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
+        Task<Response<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
             Guid approvalPathId,
             ApprovalPathItemCreateDto payload);
 
-        Task<ServiceEntityResponse<ApprovalPathItemDto>> UpdateApprovalPathItemAsync(
+        Task<Response<ApprovalPathItemDto>> UpdateApprovalPathItemAsync(
             Guid id,
             Guid itemId,
             ApprovalPathItemUpdateDto payload);
 
-        Task<ServiceEntityResponse<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
+        Task<Response<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
             Guid approvalPathId, 
             Guid approvalPathItemId);
 
-        Task<ServiceEntityResponse<ApprovalPathItemDto>> DeactivateApprovalPathItemAsync(
+        Task<Response<ApprovalPathItemDto>> DeactivateApprovalPathItemAsync(
             Guid approvalPathId,
             Guid approvalPathItemId);
 
-        Task<ServiceCollectionResponse<ApprovalPathSummaryDto>> GetSummaryByModuleAsync(
+        Task<Response<List<ApprovalPathSummaryDto>>> GetSummaryByModuleAsync(
             Guid moduleId);
 
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
+        Task<Response<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
             Guid userId,
             Guid moduleId);
 
-        Task<ServiceCollectionResponse<ApprovalPathDetailsDto>> GetEntitiesByApproverAsync(
+        Task<Response<List<ApprovalPathDetailsDto>>> GetEntitiesByApproverAsync(
             Guid approverId);
 
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> CloneApprovalPathAsync(
+        Task<Response<ApprovalPathDetailsDto>> CloneApprovalPathAsync(
             Guid id,
             ApprovalPathCloneDto payload);
     }

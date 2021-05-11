@@ -1,8 +1,7 @@
-﻿using System;
+﻿using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -17,9 +16,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteJobs)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
     public class JobsController : ApiControllerBase
     {
         private readonly IApiJobService _apiJobService;
@@ -42,7 +41,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         [HttpGet]
         [Route("connection")]
-        [ProducesResponseType(typeof(ServiceEntityResponse<JobConnectionDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<JobConnectionDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.JobView)]
         public async Task<IActionResult> GetConnectionAsync()
         {
@@ -51,21 +50,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of jobs
+        /// Search the list of jobs
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<JobDto>), (int)HttpStatusCode.OK)]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
+        [ProducesResponseType(typeof(Response<List<JobDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.JobView)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] JobsCriteria criteria)
         {
-            var dbRequest = new DbRequest<JobsCriteria>(query, page, pageSize);
-            var response = await _apiJobService.GetEntitiesAsync(dbRequest);
+            var response = await _apiJobService.SearchEntitiesAsync(criteria);
             return ApiResponse(response);
         }
     }

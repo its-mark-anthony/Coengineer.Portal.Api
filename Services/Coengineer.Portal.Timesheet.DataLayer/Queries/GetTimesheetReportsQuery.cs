@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public GetTimesheetReportsQuery(
             TimesheetDbContext context,
-            DbRequest<TimesheetsCriteria> request)
+            Request<TimesheetsCriteria> request)
             : base(request)
         {
             _context = context;
@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         protected override async Task<IQueryable<Timesheet>> PerformQueryAsync()
         {
-            var dbRequest = new DbRequest<TimesheetsCriteria>(Criteria);
+            var dbRequest = new Request<TimesheetsCriteria>(Criteria);
             var mainQuery = new GetTimesheetsQuery(_context, dbRequest);
             var timesheetResponse = await mainQuery.ExecuteQueryAsync();
             if (timesheetResponse.Failed)
@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 throw new Exception(timesheetResponse.ErrorMessage);
             }
 
-            var timesheets = timesheetResponse.Result;
+            var timesheets = timesheetResponse.Data;
 
             if (Criteria.IncludeDaily)
             {

@@ -1,44 +1,38 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
     public interface ITimeoffService : IEntityServiceBase
     {
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> GetEntityAsync(Guid id);
+        Task<Response<TimeoffDetailsDto>> GetTimeOffAsync(Guid id);
 
-        Task<ServiceCollectionResponse<TimeoffDto>> GetEntitiesAsync(
-            DbRequest<TimeoffsCriteria> request);
+        Task<Response<List<TimeoffDto>>> GetTimeOffsAsync(
+            Request<TimeoffsCriteria> request);
 
-        Task<ServiceCollectionResponse<TimeoffDetailsDto>> CreateTimeOffRangeAsync(
-            TimeoffCreateDto createEntity);
+        Task<Response<List<TimeoffDetailsDto>>> CreateTimeOffRangeAsync(
+            TimeoffCreateDetailsDto createEntity);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> UpdateEntityAsync(
+        Task<Response<TimeoffDetailsDto>> UpdateTimeOffAsync(
             Guid id,
             TimeoffUpdateDto updateEntity);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> DeleteEntityAsync(Guid id);
+        Task<Response<TimeoffDetailsDto>> DeleteTimeOffAsync(Guid id);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id);
+        Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id, JobReferenceDto jobReference);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails);
+        Task<Response<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails);
 
-        Task<ServiceEntityResponse<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails);
+        Task<Response<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails);
 
-        Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueSummaryAsync(
-            DbRequest<TimeoffsCriteria> request, 
-            ApprovalPathSummaryListDto payload);
+        Task<Response<List<TimeoffApprovalQueueDto>>> SearchApprovalQueueAsync(
+            Request<TimeoffsCriteria> request);
 
-        Task<ServiceCollectionResponse<TimeoffApprovalQueueDto>> GetApprovalQueueAsync(
-            DbRequest<TimeoffsCriteria> request, 
-            ApprovalPathSummaryListDto payload);
-
-        Task<ServiceEntityResponse<TimeoffStatisticsDto>> GetApprovalStatisticsAsync(
-            ApprovalPathSummaryListDto pathSummaryList);
-
-        Task<ServiceCollectionResponse<TimeoffReportResponseDto>> GetTimeoffReportsAsync(
-            DbRequest<TimeoffsCriteria> request);
+        Task<Response<List<TimeoffReportResponseDto>>> GetTimeoffReportsAsync(
+            Request<TimeoffsCriteria> request);
     }
 }

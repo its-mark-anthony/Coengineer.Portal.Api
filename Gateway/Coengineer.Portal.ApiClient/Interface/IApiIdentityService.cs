@@ -1,11 +1,11 @@
 ﻿using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
     public interface IApiIdentityService
     {
-        Task<ServiceEntityResponse<UserIdentityDto>> GetUserIdentityAsync();
+        Task<Response<UserIdentityDto>> GetUserIdentityAsync();
     }
 }

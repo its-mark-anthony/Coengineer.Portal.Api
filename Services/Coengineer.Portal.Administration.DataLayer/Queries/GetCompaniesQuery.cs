@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetCompaniesQuery(
             AdministrationDbContext context,
-            DbRequest<CompaniesCriteria> request)
+            Request<CompaniesCriteria> request)
                 : base(request)
         {
             _context = context;
@@ -29,6 +29,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     company => company.Id.Equals(Criteria.Id.Value))
+                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
+                    company => Criteria.Ids.Contains(company.Id))
                 
                 .AsNoTracking();
 

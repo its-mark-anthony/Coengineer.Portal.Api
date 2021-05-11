@@ -1,7 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -28,7 +28,7 @@ namespace Coengineer.Portal.ApiClient
             _logger = logger;
         }
 
-        public async Task<ServiceCollectionResponse<HolidayDto>> GetHolidaysAsync(Guid id)
+        public async Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id)
         {
             try
             {
@@ -46,14 +46,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<SettingCategoryDto>> GetSettingsAsync(
+        public async Task<Response<List<SettingCategoryDto>>> SearchSettingsAsync(
             Guid id,
-            DbRequest<CompanySettingsCriteria> request)
+            CompanySettingsCriteria criteria)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{id}/settings";
-                var apiResponse = await ApiHttpClient().GetAsync(request.ToParameterQueryString(apiEndpoint));
+                var apiEndpoint = $"/{ApiRoute}/{id}/settings/search";
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint,SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :
@@ -66,7 +66,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<ServiceCollectionResponse<SettingCategoryDto>> UpdateSettingsAsync(
+        public async Task<Response<List<SettingCategoryDto>>> UpdateSettingsAsync(
             Guid id,
             SettingCategoriesUpdateDto payload)
         {

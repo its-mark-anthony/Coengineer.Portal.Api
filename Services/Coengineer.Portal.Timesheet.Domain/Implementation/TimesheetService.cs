@@ -30,28 +30,29 @@ namespace Coengineer.Portal.Timesheet.Domain
             _timeoffService = timeoffService;
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetEntityAsync(Guid id)
+        public async Task<Response<TimesheetDetailsDto>> GetTimesheetAsync(Guid id)
         {
-            var request = new DbRequest<TimesheetsCriteria>() { Criteria = new TimesheetsCriteria() { Id = id } };
+            var request = new Request<TimesheetsCriteria>() { Criteria = new TimesheetsCriteria() { Id = id } };
             request.Criteria.IncludeSortChildren(true, true);
 
             var query = new GetTimesheetsQuery(DbContext, request);
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = result.ErrorMessage
                 };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
+                return Response<TimesheetDetailsDto>.BadRequestError(error);
             }
 
-            return ResponseEntity(Mapper.Map<TimesheetDetailsDto>(result.Result.FirstOrDefault()));
+            var mappedEntity = Mapper.Map<TimesheetDetailsDto>(result.Data.FirstOrDefault());
+            return Response<TimesheetDetailsDto>.Success(mappedEntity);
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetDto>> GetEntitiesAsync(
-            DbRequest<TimesheetsCriteria> request)
+        public async Task<Response<List<TimesheetDto>>> GetTimesheetsAsync(
+            Request<TimesheetsCriteria> request)
         {
             request.Criteria.SortTimesheet = true;
             request.Criteria.IncludeSortChildren(true, false);
@@ -61,24 +62,29 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             if (queryResult.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = queryResult.ErrorMessage
                 };
-                return ResponseCollectionError<TimesheetDto>(error);
+                return Response<List<TimesheetDto>>.BadRequestError(error);
             }
 
-            return ResponseCollection(Mapper.Map<List<TimesheetDto>>(queryResult.Result), queryResult.TotalCount);
+            var mappedEntities = Mapper.Map<List<TimesheetDto>>(queryResult.Data);
+            return Response<List<TimesheetDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
+        public async Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
         {
             var validationErrors = ValidateProperties(payload);
             if (!validationErrors.IsNullOrEmpty())
             {
-                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
+                };
+                return Response<TimesheetDetailsDto>.BadRequestError(error);
             }
 
             var responseId = Guid.Empty;
@@ -86,7 +92,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             if (payload.Id.HasValue && !Equals(payload.Id, Guid.Empty))
             {
-                var request = new DbRequest<TimesheetsCriteria>()
+                var request = new Request<TimesheetsCriteria>()
                 {
                     Criteria = new TimesheetsCriteria() { Id = payload.Id.Value }
                 };
@@ -97,7 +103,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 if (result.Failed)
                     return null;
 
-                timesheet = result.Result.FirstOrDefault();
+                timesheet = result.Data.FirstOrDefault();
                 timesheet.TimesheetDailies = timesheet.TimesheetDailies.Select(daily =>
                 {
                     daily.TimesheetEntries = daily.TimesheetEntries.ToList();
@@ -134,14 +140,14 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
-                    var error = new ErrorBase()
+                    var error = new Error()
                     {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(TimesheetResource.TimesheetUpdateError)
+                        Message = updateResult.ErrorMessage
                     };
-                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                    return Response<TimesheetDetailsDto>.BadRequestError(error);
                 }
-                responseId = updateResult.Result.FirstOrDefault().Id;
+                responseId = updateResult.Data.FirstOrDefault().Id;
             }
             else
             {
@@ -149,14 +155,14 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var createResult = await createRequest.ExecuteAsync();
                 if (createResult.Failed)
                 {
-                    var error = new ErrorBase()
+                    var error = new Error()
                     {
                         Code = ErrorCode.DatabaseError,
-                        Message = Resource.GetString(TimesheetResource.TimesheetCreationError)
+                        Message = createResult.ErrorMessage
                     };
-                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                    return Response<TimesheetDetailsDto>.BadRequestError(error);
                 }
-                responseId = createResult.Result.FirstOrDefault().Id;
+                responseId = createResult.Data.FirstOrDefault().Id;
             }
 
             if (!entryForDeletion.IsNullOrEmpty())
@@ -165,12 +171,12 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var deleteResponse = await command.ExecuteAsync();
                 if (deleteResponse.Failed)
                 {
-                    var error = new ErrorBase()
+                    var error = new Error()
                     {
                         Code = ErrorCode.DatabaseError,
                         Message = deleteResponse.ErrorMessage
                     };
-                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                    return Response<TimesheetDetailsDto>.BadRequestError(error);
                 }
             }
 
@@ -180,70 +186,24 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var deleteResponse = await command.ExecuteAsync();
                 if (deleteResponse.Failed)
                 {
-                    var error = new ErrorBase()
+                    var error = new Error()
                     {
                         Code = ErrorCode.DatabaseError,
                         Message = deleteResponse.ErrorMessage
                     };
-                    return ResponseEntityError<TimesheetDetailsDto>(error);
+                    return Response<TimesheetDetailsDto>.BadRequestError(error);
                 }
             }
 
-            return await GetEntityAsync(responseId);
-        }
-
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> SubmitTimesheetAsync(
-            Guid id,
-            TimesheetStatusUpdateDto submitPayload)
-        {
-            var request = new DbRequest<TimesheetsCriteria>() { Criteria = new TimesheetsCriteria() { Id = id } };
-            var queryRequest = new GetTimesheetsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-
-            if (queryResult.Failed)
-            {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
-            }
-
-            if (queryResult.Result.IsNullOrEmpty())
-            {
-                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
-            }
-
-            var timesheet = queryResult.Result.FirstOrDefault();
-            if (timesheet.Status != ApprovalStatus.NotSubmitted &&
-                timesheet.Status != ApprovalStatus.Reopened)
-            {
-                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
-                    Resource.GetString(TimesheetResource.SubmitUnopenedError, timesheet.Status));
-            }
-
-            timesheet.Status = ApprovalStatus.WaitingForApproval;
-            timesheet.ApprovalSequenceNumber = 1;
-            var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
-            var updateResult = await updateRequest.ExecuteAsync();
-            if (updateResult.Failed)
-            {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(TimesheetResource.TimesheetUpdateError)
-                };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
-            }
-
+            var entityResponse = await GetTimesheetAsync(responseId);
             var approvalHistory = new ApprovalHistoryCreateDto()
             {
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleCode = ModuleCode.Timesheet,
-                Status = ApprovalStatus.Submitted,
-                EntityId = id
+                EntityStatus = ApprovalStatus.Drafted,
+                ActionStatus = ActionStatus.Draft,
+                EntityId = entityResponse.Data.Id,
+                UserId = entityResponse.Data.UserId
             };
 
             var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
@@ -255,67 +215,61 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.SubmitTimesheet
+                JobType = JobType.SubmitTimesheet,
+                JobReferenceObject = payload.ReferenceObject
             });
 
-            var entityResponse = await GetEntityAsync(id);
+            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
+            return entityResponse;
+        }
+
+        public async Task<Response<TimesheetDetailsDto>> SubmitTimesheetAsync(
+            Guid id,
+            TimesheetStatusDetailsUpdateDto submitPayload)
+        {
+            var approvalHistory = new ApprovalHistoryCreateDto()
+            {
+                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                ModuleCode = ModuleCode.Timesheet,
+                EntityStatus = ApprovalStatus.WaitingForApproval,
+                ActionStatus = ActionStatus.Submit,
+                EntityId = id,
+                UserId = submitPayload.UserId,
+                Comment = submitPayload.StatusUpdate.Comment
+            };
+
+            var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+                .InitializeFactories(_eventBus)
+                .GetJobFactory(JobType.SubmitTimesheet);
+            var job = approvalJobProcess.GetJobInfo();
+
+            _eventBus.Publish(new CreateApprovalHistoryEvent()
+            {
+                ApprovalHistoryCreate = approvalHistory,
+                JobId = job.Id.Value,
+                JobType = JobType.SubmitTimesheet,
+                JobReferenceObject = submitPayload.StatusUpdate.ReferenceObject
+            });
+
+            var entityResponse = await GetTimesheetAsync(id);
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> ReopenTimesheetAsync(
+        public async Task<Response<TimesheetDetailsDto>> ReopenTimesheetAsync(
             Guid id,
-            TimesheetStatusUpdateDto reopenPayload)
+            TimesheetStatusDetailsUpdateDto reopenPayload)
         {
-            var request = new DbRequest<TimesheetsCriteria>() { Criteria = new TimesheetsCriteria() { Id = id } };
-            var query = new GetTimesheetsQuery(DbContext, request);
-            var result = await query.ExecuteQueryAsync();
-
-            if (result.Failed)
-            {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
-            }
-
-            if (result.Result.IsNullOrEmpty())
-            {
-                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
-            }
-
-            var timesheet = result.Result.FirstOrDefault();
-            if (!new[] { ApprovalStatus.Approved, ApprovalStatus.Rejected, ApprovalStatus.WaitingForApproval }
-                .Contains(timesheet.Status))
-            {
-                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
-                    Resource.GetString(TimesheetResource.ReopenApprovedError, timesheet.Status));
-            }
-
-            timesheet.Status = ApprovalStatus.Reopened;
-            timesheet.ApprovalSequenceNumber = 0;
-            var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
-            var updateResult = await updateRequest.ExecuteAsync();
-            if (updateResult.Failed)
-            {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(TimesheetResource.TimesheetUpdateError)
-                };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
-            }
-
             var approvalHistory = new ApprovalHistoryCreateDto()
             {
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleCode = ModuleCode.Timesheet,
-                Status = ApprovalStatus.Reopened,
-                EntityId = id
+                EntityStatus = ApprovalStatus.Reopened,
+                ActionStatus = ActionStatus.Reopen,
+                EntityId = id,
+                UserId = reopenPayload.UserId,
+                Comment = reopenPayload.StatusUpdate.Comment
             };
 
             var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
@@ -327,78 +281,30 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.ReOpenTimesheet
+                JobType = JobType.ReOpenTimesheet,
+                JobReferenceObject = reopenPayload.StatusUpdate.ReferenceObject
             });
 
-            var entityResponse = await GetEntityAsync(id);
+            var entityResponse = await GetTimesheetAsync(id);
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(
+        public async Task<Response<TimesheetDetailsDto>> ApproveTimesheetAsync(
             Guid id,
-            TimesheetApproveDto approvePayload)
+            TimesheetStatusDetailsUpdateDto approvePayload)
         {
-            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria()
-            {
-                Id = id,
-                Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval }
-            });
-            var query = new GetTimesheetsQuery(DbContext, request);
-            var result = await query.ExecuteQueryAsync();
-            if (result.Failed)
-            {
-                var error = new ErrorBase() {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
-            }
-
-            if (result.Result.IsNullOrEmpty())
-            {
-                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
-            }
-
-            var timesheet = result.Result.FirstOrDefault();
-            if (timesheet.Status != ApprovalStatus.WaitingForApproval)
-            {
-                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
-                    Resource.GetString(TimesheetResource.ApproveError, timesheet.Status));
-            }
-
-            if (timesheet.ApprovalSequenceNumber >= approvePayload.FinalApprovalSequence)
-            {
-                timesheet.Status = ApprovalStatus.Approved;
-                timesheet.ApprovalSequenceNumber = approvePayload.FinalApprovalSequence;
-            }
-            else
-            {
-                timesheet.Status = ApprovalStatus.WaitingForApproval;
-                timesheet.ApprovalSequenceNumber += 1;
-            }
-
-            var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
-            var updateResult = await updateRequest.ExecuteAsync();
-            if (updateResult.Failed)
-            {
-                var error = new ErrorBase() {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(TimesheetResource.TimesheetUpdateError)
-                };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
-            }
-
             var approvalHistory = new ApprovalHistoryCreateDto()
             {
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleCode = ModuleCode.Timesheet,
-                Status = ApprovalStatus.Approved,
+                EntityStatus = approvePayload.ApprovalStatus,
+                ActionStatus = ActionStatus.Approve,
                 EntityId = id,
                 ApproverId = approvePayload.ApproverId,
-                Comment = approvePayload.StatusUpdate.Comment
+                Comment = approvePayload.StatusUpdate.Comment,
+                UserId = approvePayload.UserId
             };
 
             var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
@@ -410,69 +316,30 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.ApproveTimesheet
+                JobType = JobType.ApproveTimesheet,
+                JobReferenceObject = approvePayload.StatusUpdate.ReferenceObject
             });
 
-            var entityResponse = await GetEntityAsync(id);
+            var entityResponse = await GetTimesheetAsync(id);
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> RejectTimesheetAsync(
+        public async Task<Response<TimesheetDetailsDto>> RejectTimesheetAsync(
             Guid id,
-            TimesheetRejectDto rejectPayload)
+            TimesheetStatusDetailsUpdateDto rejectPayload)
         {
-            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria()
-            {
-                Id = id,
-                Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval }
-            });
-            var query = new GetTimesheetsQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-            {
-                var error = new ErrorBase() {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
-            }
-
-            if (response.Result.IsNullOrEmpty())
-            {
-                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
-            }
-
-            var timesheet = response.Result.FirstOrDefault();
-            if (timesheet.Status != ApprovalStatus.WaitingForApproval)
-            {
-                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
-                    Resource.GetString(TimesheetResource.RejectError, timesheet.Status));
-            }
-
-            timesheet.ApprovalSequenceNumber = 0;
-            timesheet.Status = ApprovalStatus.Rejected;
-            var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
-            var updateResult = await updateRequest.ExecuteAsync();
-            if (updateResult.Failed)
-            {
-                var error = new ErrorBase() {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(TimesheetResource.TimesheetUpdateError)
-                };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
-            }
-
             var approvalHistory = new ApprovalHistoryCreateDto()
             {
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleCode = ModuleCode.Timesheet,
-                Status = ApprovalStatus.Rejected,
+                EntityStatus = ApprovalStatus.Rejected,
+                ActionStatus = ActionStatus.Reject,
                 EntityId = id,
                 ApproverId = rejectPayload.ApproverId,
-                Comment = rejectPayload.StatusUpdate.Comment
+                Comment = rejectPayload.StatusUpdate.Comment,
+                UserId = rejectPayload.UserId
             };
 
             var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
@@ -484,48 +351,19 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.RejectTimesheet
+                JobType = JobType.RejectTimesheet,
+                JobReferenceObject = rejectPayload.StatusUpdate.ReferenceObject
             });
 
-            var entityResponse = await GetEntityAsync(id);
+            var entityResponse = await GetTimesheetAsync(id);
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueSummaryAsync(
-            DbRequest<TimesheetsCriteria> request,
-            ApprovalPathSummaryListDto payload)
+        public async Task<Response<List<TimesheetApprovalQueueDto>>> SearchApprovalQueueAsync(
+            Request<TimesheetsCriteria> request)
         {
-            request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
-            request.Criteria.SortTimesheet = true;
-            request.Criteria.IncludeSortChildren(true, true);
-            request.Criteria.Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval };
-
-            var query = new GetTimesheetApprovalQuery(DbContext, request, payload);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-            {
-                var error = new ErrorBase() {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return ResponseCollectionError<TimesheetApprovalQueueDto>(error);
-            }
-
-            var timesheets = response.Result;
-            if (timesheets.IsNullOrEmpty())
-                return ResponseEmptyCollection<TimesheetApprovalQueueDto>();
-
-            var queues = await UpdateTimesheetApprovalInfoAsync<TimesheetApprovalQueueDto>(timesheets, payload);
-            return ResponseCollection(queues.ToList(), response.TotalCount);
-        }
-
-        public async Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetApprovalQueueAsync(
-            DbRequest<TimesheetsCriteria> request,
-            ApprovalPathSummaryListDto payload)
-        {
-            request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
             request.Criteria.SortTimesheet = true;
             request.Criteria.IncludeSortChildren(true, true);
 
@@ -533,27 +371,22 @@ namespace Coengineer.Portal.Timesheet.Domain
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase() {
+                var error = new Error() {
                     Code = ErrorCode.DatabaseError,
                     Message = Resource.GetString(CoreResource.DatabaseIssue)
                 };
-                return ResponseCollectionError<TimesheetApprovalQueueDto>(error);
+                return Response<List<TimesheetApprovalQueueDto>>.BadRequestError(error);
             }
 
-            var timesheets = response.Result;
-            if (timesheets.IsNullOrEmpty())
-                return ResponseEmptyCollection<TimesheetApprovalQueueDto>();
-
-            var queues = await UpdateTimesheetApprovalInfoAsync<TimesheetApprovalQueueDto>(timesheets, payload, true);
-            return ResponseCollection(queues.ToList(), response.TotalCount);
+            var timesheetsQueue = await UpdateTimesheetTimeoffInfoAsync<TimesheetApprovalQueueDto>(
+                response.Data,
+                request.Criteria.TimeoffIds);
+            return Response<List<TimesheetApprovalQueueDto>>.Success(timesheetsQueue.ToList(), response.TotalCount);
         }
 
-        public async Task<ServiceCollectionResponse<TimesheetOverdueDto>> GetTimesheetOverdueAsync(
-            DbRequest<TimesheetsCriteria> request,
-            ApprovalPathSummaryListDto payload)
+        public async Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
+            Request<TimesheetsCriteria> request)
         {
-            request.Criteria.UserIds = payload.ApprovalPathSummaries.SelectMany(summary => summary.UserIds);
-            request.Criteria.Statuses = CommonUtility.GetUnsubmittedStatuses();
             request.Criteria.IsOverdue = true;
             request.Criteria.SortTimesheet = true;
             request.Criteria.IncludeSortChildren(true, true);
@@ -562,42 +395,23 @@ namespace Coengineer.Portal.Timesheet.Domain
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
+                    Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<TimesheetOverdueDto>(error);
+                return Response<List<TimesheetOverdueDto>>.BadRequestError(error);
             }
 
-            var timesheets = response.Result;
-            if (timesheets.IsNullOrEmpty())
-                return ResponseEmptyCollection<TimesheetOverdueDto>();
+            var overdueTimesheets = await UpdateTimesheetTimeoffInfoAsync<TimesheetOverdueDto>(
+                response.Data,
+                request.Criteria.TimeoffIds);
 
-            var overdues = await UpdateTimesheetApprovalInfoAsync<TimesheetOverdueDto>(timesheets, payload, true);
-            return ResponseCollection(overdues.ToList(), response.TotalCount);
+            return Response<List<TimesheetOverdueDto>>.Success(overdueTimesheets.ToList(), response.TotalCount);
         }
 
-        public async Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync(
-            ApprovalPathSummaryListDto pathSummaryList)
-        {
-            var statistics = new TimesheetStatisticsDto();
-            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() {
-                Statuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval }
-            });
-            var myPending = await GetApprovalQueueSummaryAsync(request, pathSummaryList);
-            statistics.Pendings = myPending.TotalCount;
-
-            var allPending = await GetApprovalQueueAsync(request, pathSummaryList);
-            statistics.PendingOthers = allPending.Data
-                .Count(allPendingTimesheet =>
-                    !myPending.Data.Any(myPendingTimesheet => myPendingTimesheet.Id == allPendingTimesheet.Id));
-
-            return ResponseEntity(statistics);
-        }
-
-        public async Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(
-            DbRequest<TimesheetsCriteria> criteria)
+        public async Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
+            Request<TimesheetsCriteria> criteria)
         {
             criteria.Criteria.SortTimesheet = true;
             criteria.Criteria.IncludeSortChildren(true, true);
@@ -606,15 +420,15 @@ namespace Coengineer.Portal.Timesheet.Domain
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = queryResult.ErrorMessage
                 };
-                return ResponseCollectionError<TimesheetReportResponseDto>(error);
+                return Response<List<TimesheetReportResponseDto>>.BadRequestError(error);
             }
 
-            var timesheets = queryResult.Result;
+            var timesheets = queryResult.Data;
             var timesheetReports = new List<TimesheetReportResponseDto>();
             foreach (var timesheet in timesheets)
             {
@@ -631,17 +445,17 @@ namespace Coengineer.Portal.Timesheet.Domain
                 }
             }
 
-            return ResponseCollection(timesheetReports, timesheetReports.Count);
+            return Response<List<TimesheetReportResponseDto>>.Success(timesheetReports, timesheetReports.Count);
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetByDateAsync(
+        public async Task<Response<TimesheetDetailsDto>> GetUserTimesheetByDateAsync(
             string dateString,
             Guid? userId = null)
         {
-            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria()
+            var request = new Request<TimesheetsCriteria>(new TimesheetsCriteria()
             {
                 WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
-                UserId = userId.HasValue ? userId.Value : UserContext.GetInstance().UserId
+                UserId = userId ?? UserContext.GetInstance().UserId
             });
             request.Criteria.IncludeSortChildren(true, true);
 
@@ -649,39 +463,45 @@ namespace Coengineer.Portal.Timesheet.Domain
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = result.ErrorMessage
                 };
-                return ResponseEntityError<TimesheetDetailsDto>(error);
+                return Response<TimesheetDetailsDto>.BadRequestError(error);
             }
 
-            return ResponseEntity(Mapper.Map<TimesheetDetailsDto>(result.Result.FirstOrDefault()));
+            var mappedEntity = Mapper.Map<TimesheetDetailsDto>(result.Data.FirstOrDefault());
+            return Response<TimesheetDetailsDto>.Success(mappedEntity);
         }
 
-        public async Task<ServiceEntityResponse<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id)
+        public async Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id)
         {
-            var request = new DbRequest<TimesheetsCriteria>(new TimesheetsCriteria() { Id = id });
+            var request = new Request<TimesheetsCriteria>(new TimesheetsCriteria() { Id = id });
             request.Criteria.IncludeSortChildren(true, true);
 
             var query = new GetTimesheetsQuery(DbContext, request);
             var getResponse = await query.ExecuteQueryAsync();
             if (getResponse.Failed)
             {
-                return ResponseEntityError<TimesheetDetailsDto>(new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = getResponse.ErrorMessage
-                });
+                };
+                return Response<TimesheetDetailsDto>.BadRequestError(error);
             }
-            if (getResponse.Result.IsNullOrEmpty())
+            if (getResponse.Data.IsNullOrEmpty())
             {
-                return ResponseUnprocessableEntity<TimesheetDetailsDto>(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
+                };
+                return Response<TimesheetDetailsDto>.UnprocessableEntityError(error);
             }
 
-            var timesheet = getResponse.Result.FirstOrDefault();
+            var timesheet = getResponse.Data.FirstOrDefault();
             var weekRange = NodatimeUtility.GetWeekRangeByDate(Instant.FromDateTimeOffset(DateTimeOffset.UtcNow));
             var dateFromString = NodatimeUtility.ConvertToDateString(weekRange.MinDate.Value);
 
@@ -723,11 +543,12 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var deleteResponse = await deleteCommand.ExecuteAsync();
                 if (deleteResponse.Failed)
                 {
-                    return ResponseEntityError<TimesheetDetailsDto>(new ErrorBase()
+                    var error = new Error()
                     {
                         Code = ErrorCode.DatabaseError,
                         Message = deleteResponse.ErrorMessage
-                    });
+                    };
+                    return Response<TimesheetDetailsDto>.BadRequestError(error);
                 }
                 payload = new TimesheetSaveDto() { Id = oldTimesheet.Id, TimesheetDailies = clonedDailies };
             }
@@ -782,10 +603,9 @@ namespace Coengineer.Portal.Timesheet.Domain
             return destination;
         }
 
-        private async Task<IEnumerable<TEntity>> UpdateTimesheetApprovalInfoAsync<TEntity>(
+        private async Task<IEnumerable<TEntity>> UpdateTimesheetTimeoffInfoAsync<TEntity>(
             IEnumerable<DataLayer.Timesheet> timesheets,
-            ApprovalPathSummaryListDto approvalPathSummaries,
-            bool isAllInfo = false)
+            IEnumerable<Guid> timeoffIds)
                 where TEntity : IApprovable, IApprovalDto, new()
         {
             var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.ToList(),
@@ -799,37 +619,20 @@ namespace Coengineer.Portal.Timesheet.Domain
                 UserIds = timesheets.Select(timesheet => timesheet.UserId)
             };
 
-            var timeoffRequest = new DbRequest<TimeoffsCriteria>(timeoffCriteria);
-            var timeoffs = await _timeoffService.GetEntitiesAsync(timeoffRequest);
+            var timeoffRequest = new Request<TimeoffsCriteria>(timeoffCriteria);
+            var timeoffs = await _timeoffService.GetTimeOffsAsync(timeoffRequest);
             var entityList = new List<TEntity>();
 
             foreach (var timesheet in timesheets)
             {
                 var timesheetEntity = Mapper.Map<TEntity>(timesheet);
                 var timeoffData = timeoffs.Data
-                    .Where(timeoff => timeoff.UserId == timesheet.UserId &&
-                        (timeoff.DateEntry >= timesheet.DateFrom && timeoff.DateEntry <= timesheet.DateTo));
+                    .Where(timeoff => timeoff.UserId == timesheet.UserId
+                        && (timeoff.DateEntry >= timesheet.DateFrom && timeoff.DateEntry <= timesheet.DateTo)
+                        && timeoffIds.Contains(timeoff.Id));
 
                 timeoffs.Data.Where(timeoff => timeoff.UserId == timesheet.UserId);
                 timesheetEntity.TimeoffDuration = timeoffData.Sum(timeoff => timeoff.DurationInHours);
-                if (isAllInfo)
-                {
-                    timesheetEntity.PendingApprover = approvalPathSummaries.ApprovalPathSummaries
-                        .FirstOrDefault(pathSummary =>
-                            pathSummary.UserIds
-                                .Contains(timesheet.UserId)).ApprovalOrderNumber == timesheet.ApprovalSequenceNumber ?
-                                    PendingApproverType.Mine : PendingApproverType.Unknown;
-                    var nextApprover = ApprovalUtility.GetNextApprover(
-                        timesheet.ApprovalSequenceNumber,
-                        timesheet.UserId,
-                        approvalPathSummaries.ApprovalPathSummaries);
-                    if (nextApprover != null)
-                    {
-                        timesheetEntity.NextApproverId = nextApprover.User.Id;
-                        timesheetEntity.NextApprover = nextApprover.User.FullName;
-                    }
-                }
-
                 entityList.Add(timesheetEntity);
             }
 

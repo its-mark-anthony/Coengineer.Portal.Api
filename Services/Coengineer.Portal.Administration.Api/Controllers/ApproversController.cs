@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
@@ -18,14 +17,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _approverService = approverService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ApproversCriteria criteria)
         {
-            var dbRequest = new DbRequest<ApproversCriteria>(query, page, pageSize);
-            var approvers = await _approverService.GetEntitiesAsync(dbRequest);
+            var dbRequest = new Request<ApproversCriteria>(criteria);
+            var approvers = await _approverService.GetApproversAsync(dbRequest);
             return Ok(approvers);
         }
 
@@ -33,14 +31,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var entity = await _approverService.GetEntityAsync(id);
+            var entity = await _approverService.GetApproverAsync(id);
             return Ok(entity);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] ApproverCreateDto createEntity)
         {
-            var createdEntity = await _approverService.CreateEntityAsync(createEntity);
+            var createdEntity = await _approverService.CreateApproverAsync(createEntity);
             return Ok(createdEntity);
         }
 
@@ -48,7 +46,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ApproverUpdateDto updateEntity)
         {
-            var updatedEntity = await _approverService.UpdateEntityAsync(id, updateEntity);
+            var updatedEntity = await _approverService.UpdateApproverAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 

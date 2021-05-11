@@ -12,80 +12,141 @@ namespace Coengineer.Portal.Administration
     public class ApprovalHistoryService
         : EntityServiceBase<AdministrationDbContext>, IApprovalHistoryService
     {
-        public ApprovalHistoryService(AdministrationDbContext context, IMapper mapper)
-            : base(context, mapper) { }
+        private readonly IUserService _userService;
+        private readonly IApproverService _approverService;
 
-        public async Task<ServiceCollectionResponse<ApprovalHistoryDto>> GetEntitiesAsync(
-            DbRequest<ApprovalHistoriesCriteria> request)
+        public ApprovalHistoryService(
+            IUserService userService,
+            IApproverService approverService,
+            AdministrationDbContext context,
+            IMapper mapper)
+            : base(context, mapper)
         {
-            var query = new GetApprovalHistoriesQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-            {
-                var error = new ErrorBase()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return ResponseCollectionError<ApprovalHistoryDto>(error);
-            }
-
-            var entities = Mapper.Map<List<ApprovalHistoryDto>>(response.Result);
-            return ResponseCollection(entities, response.TotalCount);
+            _userService = userService;
+            _approverService = approverService;
         }
 
-        public async Task<ServiceEntityResponse<ApprovalHistoryStatisticsDto>> GetApprovalStatisticsAsync(
-            DbRequest<ApprovalHistoriesCriteria> request)
+        public async Task<Response<List<ApprovalHistoryDto>>> GetApprovalHistoriesAsync(
+            Request<ApprovalHistoriesCriteria> request)
         {
-            request.Criteria.Statuses = new[] { ApprovalStatus.Approved, ApprovalStatus.Rejected };
+            var query = new GetApprovalHistoriesQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = response.ErrorMessage
+                };
+                return Response<List<ApprovalHistoryDto>>.BadRequestError(error);
+            }
+
+            var entities = Mapper.Map<List<ApprovalHistoryDto>>(response.Data);
+            var userIds = entities
+                .Where(history => !history.ApproverId.HasValue)
+                .Select(history => history.UserId)
+                .Distinct();
+            var approverIds = entities
+                .Where(history => history.ApproverId.HasValue)
+                .Select(history => history.ApproverId.Value)
+                .Distinct();
+
+            var userResponse = await _userService.GetUsersAsync(new Request<UsersCriteria>(
+                new UsersCriteria()
+                {
+                    Ids = userIds
+                }));
+            var approverResponse = await _approverService.GetApproversAsync(new Request<ApproversCriteria>(
+                new ApproversCriteria()
+                {
+                    Ids = approverIds
+                }));
+
+            entities.ForEach(history =>
+            {
+                history.CreatedBy = history.ApproverId.HasValue ?
+                    (approverResponse.Data.FirstOrDefault(
+                        approver => approver.Id.Equals(history.ApproverId.Value))?.Name ?? string.Empty) :
+                    (userResponse.Data.FirstOrDefault(
+                        user => user.Id.Equals(history.UserId))?.FullName ?? string.Empty);
+            });
+
+            return Response<List<ApprovalHistoryDto>>.Success(entities, response.TotalCount);
+        }
+
+        public async Task<Response<ApprovalHistoryStatisticsDto>> GetApprovalStatisticsAsync(
+            Request<ApprovalHistoriesCriteria> request)
+        {
+            request.Criteria.ActionStatuses = new[] { ActionStatus.Approve, ActionStatus.Reject };
 
             var query = new GetApprovalHistoriesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseEntityError<ApprovalHistoryStatisticsDto>(error);
+                return Response<ApprovalHistoryStatisticsDto>.BadRequestError(error);
             }
 
-            var entities = Mapper.Map<List<ApprovalHistoryDto>>(response.Result);
+            var entities = Mapper.Map<List<ApprovalHistoryDto>>(response.Data);
             var historyStatistics = new ApprovalHistoryStatisticsDto()
             {
-                Approvals = entities.Where(entity => entity.Status == ApprovalStatus.Approved)
+                Approvals = entities.Where(entity => entity.ActionStatus == ActionStatus.Approve)
                     .GroupBy(entity => entity.EntityId)
                     .Count(),
-                Rejections = entities.Where(entity => entity.Status == ApprovalStatus.Rejected)
+                Rejections = entities.Where(entity => entity.ActionStatus == ActionStatus.Reject)
                     .GroupBy(entity => entity.EntityId)
                     .Count()
             };
 
-            return ResponseEntity(historyStatistics);
+            return Response<ApprovalHistoryStatisticsDto>.Success(historyStatistics);
         }
 
-        public async Task<ServiceCollectionResponse<ApprovalHistoryDto>> GetLatestApprovalHistoriesAsync(
-            DbRequest<ApprovalHistoriesCriteria> request)
+        public async Task<Response<List<ApprovalHistoryDto>>> GetLatestApprovalHistoriesAsync(
+            Request<ApprovalHistoriesCriteria> request)
         {
             var query = new GetApprovalHistoriesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return ResponseCollectionError<ApprovalHistoryDto>(error);
+                return Response<List<ApprovalHistoryDto>>.BadRequestError(error);
             }
 
-            var histories = Mapper.Map<List<ApprovalHistoryDto>>(response.Result);
-            var latestHistories = histories.GroupBy(history => history.EntityId)
+            var histories = Mapper.Map<List<ApprovalHistoryDto>>(response.Data);
+            var latestHistories = histories
+                .OrderBy(history => history.ApprovedOn)
+                .GroupBy(history => history.EntityId)
                 .Select(historyPerEntity => historyPerEntity.LastOrDefault())
                 .ToList();
 
-            return ResponseCollection(latestHistories, latestHistories.Count);
+            return Response<List<ApprovalHistoryDto>>.Success(latestHistories, latestHistories.Count);
+        }
+
+        public async Task<Response<List<EntityStatusDto>>> GetEntityStatusesAsync(
+            Request<EntityStatusCriteria> request)
+        {
+            var query = new GetEntityStatusesQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = response.ErrorMessage
+                };
+                return Response<List<EntityStatusDto>>.BadRequestError(error);
+            }
+
+            var entitiesStatus = Mapper.Map<List<EntityStatusDto>>(response.Data);
+            return Response<List<EntityStatusDto>>.Success(entitiesStatus, entitiesStatus.Count);
         }
     }
 }

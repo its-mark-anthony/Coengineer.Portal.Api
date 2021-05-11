@@ -17,14 +17,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _moduleService = moduleService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ModulesCriteria criteria)
         {
-            var request = new DbRequest<ModulesCriteria>(query, page, pageSize);
-            var entities = await _moduleService.GetEntitiesAsync(request);
+            var request = new Request<ModulesCriteria>(criteria);
+            var entities = await _moduleService.GetModulesAsync(request);
             return Ok(entities);
         }
 

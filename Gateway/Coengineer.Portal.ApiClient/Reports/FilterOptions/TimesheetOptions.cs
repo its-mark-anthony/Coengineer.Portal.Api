@@ -23,10 +23,10 @@ namespace Coengineer.Portal.ApiClient
 
         protected async override Task<IEnumerable<TimesheetDto>> GetEntitiesAsync()
         {
-            var timesheetsResponse = await _apiTimesheetService.GetTimesheetsAsync(
-                new DbRequest<TimesheetsCriteria>(), 
+            var timesheetsResponse = await _apiTimesheetService.SearchTimesheetsAsync(
+                new TimesheetsCriteria(),
                 ApiRequester.Admin);
-            if (!timesheetsResponse.IsSuccessful || timesheetsResponse.Data.IsNullOrEmpty())
+            if (!timesheetsResponse.Succeeded || timesheetsResponse.Data.IsNullOrEmpty())
                 return new List<TimesheetDto>();
             return timesheetsResponse.Data;
         }

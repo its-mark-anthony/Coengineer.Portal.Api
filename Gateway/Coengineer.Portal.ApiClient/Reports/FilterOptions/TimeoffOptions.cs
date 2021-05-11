@@ -23,10 +23,10 @@ namespace Coengineer.Portal.ApiClient
 
         protected async override Task<IEnumerable<TimeoffDto>> GetEntitiesAsync()
         {
-            var timeoffsResponse = await _apiTimeoff.GetEntitiesAsync(
-                new DbRequest<TimeoffsCriteria>(), 
+            var timeoffsResponse = await _apiTimeoff.SearchEntitiesAsync(
+                new TimeoffsCriteria(), 
                 ApiRequester.Admin);
-            if (!timeoffsResponse.IsSuccessful || timeoffsResponse.Data.IsNullOrEmpty())
+            if (!timeoffsResponse.Succeeded || timeoffsResponse.Data.IsNullOrEmpty())
                 return new List<TimeoffDto>();
             return timeoffsResponse.Data;
         }

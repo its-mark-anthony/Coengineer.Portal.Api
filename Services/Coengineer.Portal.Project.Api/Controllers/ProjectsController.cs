@@ -21,14 +21,13 @@ namespace Coengineer.Portal.Project.Api.Controllers
             _projectService = projectService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex, 
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ProjectsCriteria criteria)
         {
-            var dbRequest = new DbRequest<ProjectsCriteria>(query, page, pageSize);
-            var projects = await _projectService.GetEntitiesAsync(dbRequest);
+            var dbRequest = new Request<ProjectsCriteria>(criteria);
+            var projects = await _projectService.GetProjectsAsync(dbRequest);
             return Ok(projects);
         }
 
@@ -36,14 +35,14 @@ namespace Coengineer.Portal.Project.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var project = await _projectService.GetEntityAsync(id);
+            var project = await _projectService.GetProjectAsync(id);
             return Ok(project);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto createEntity)
         {
-            var createdEntity = await _projectService.CreateEntityAsync(createEntity);
+            var createdEntity = await _projectService.CreateProjectAsync(createEntity);
             return Ok(createdEntity);
         }
 
@@ -51,7 +50,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto updateEntity)
         {
-            var updatedEntity = await _projectService.UpdateEntityAsync(id, updateEntity);
+            var updatedEntity = await _projectService.UpdateProjectAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
@@ -59,16 +58,16 @@ namespace Coengineer.Portal.Project.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _projectService.DeleteEntityAsync(id);
+            var deletedEntity = await _projectService.DeleteProjectAsync(id);
             return Ok(deletedEntity);
         }
 
         [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchProject([FromBody] ProjectsCriteria criteria)
+        [Route("search-by-tasks")]
+        public async Task<IActionResult> SearchProjectsUsingTasks([FromBody] ProjectsCriteria criteria)
         {
-            var request = new DbRequest<ProjectsCriteria>(criteria);
-            var projects = await _projectService.GetEntitiesFromChild(request);
+            var request = new Request<ProjectsCriteria>(criteria);
+            var projects = await _projectService.GetProjectsUsingTasks(request);
             return Ok(projects);
         }
 
@@ -80,15 +79,13 @@ namespace Coengineer.Portal.Project.Api.Controllers
             return Ok(clonedEntity);
         }
 
-        [HttpGet]
-        [Route("{id}/tasks")]
+        [HttpPost]
+        [Route("{id}/tasks/search")]
         public async Task<IActionResult> GetTasksAsync(
-            Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+            [FromBody] TasksCriteria criteria,
+            Guid id)
         {
-            var dbRequest = new DbRequest<TasksCriteria>(query, page, pageSize);
+            var dbRequest = new Request<TasksCriteria>(criteria);
             dbRequest.Criteria.ProjectId = id == Guid.Empty ? null : (Guid?)id;
             var response = await _projectService.GetTasksAsync(dbRequest);
             return Ok(response);

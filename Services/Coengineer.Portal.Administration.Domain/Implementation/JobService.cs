@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.Domain
             _environmentSettings = environmentSettings;
         }
 
-        public async Task<ServiceEntityResponse<JobConnectionDto>> GetConnectionAsync()
+        public async Task<Response<JobConnectionDto>> GetConnectionAsync()
         {
             var userContext = UserContext.GetInstance();
 
@@ -40,26 +40,26 @@ namespace Coengineer.Portal.Administration.Domain
                 Expiry = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow).Plus(Duration.FromDays(1))
             };
 
-            return await Task.Run(() => ResponseEntity(jobConnection));
+            return await Task.Run(() => Response<JobConnectionDto>.Success(jobConnection));
         }
 
-        public async Task<ServiceCollectionResponse<JobDto>> GetEntitiesAsync(
-            DbRequest<JobsCriteria> request)
+        public async Task<Response<List<JobDto>>> GetJobsAsync(
+            Request<JobsCriteria> request)
         {
             var queryRequest = new GetJobsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new ErrorBase()
+                var error = new Error()
                 {
                     Code = ErrorCode.DatabaseError,
                     Message = queryResult.ErrorMessage
                 };
-                return ResponseCollectionError<JobDto>(error);
+                return Response<List<JobDto>>.BadRequestError(error);
             }
 
-            var mappedEntities = Mapper.Map<List<JobDto>>(queryResult.Result);
-            return ResponseCollection(mappedEntities, queryResult.TotalCount);
+            var mappedEntities = Mapper.Map<List<JobDto>>(queryResult.Data);
+            return Response<List<JobDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
     }
 }

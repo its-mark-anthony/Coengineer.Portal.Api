@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public GetTasksQuery(
             ProjectDbContext context,
-            DbRequest<TasksCriteria> request)
+            Request<TasksCriteria> request)
                 : base(request)
         {
             _context = context;

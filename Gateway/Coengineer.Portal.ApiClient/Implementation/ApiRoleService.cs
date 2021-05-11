@@ -1,7 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -24,14 +24,14 @@ namespace Coengineer.Portal.ApiClient
         {
         }
 
-        public async Task<ServiceCollectionResponse<RolePermissionDto>> GetRolePermissionsAsync(
+        public async Task<Response<List<RolePermissionDto>>> SearchRolePermissionsAsync(
             Guid roleId,
-            DbRequest<RolePermissionsCriteria> request)
+            RolePermissionsCriteria criteria)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{roleId}/permissions";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                var apiEndpoint = $"/{ApiRoute}/{roleId}/permissions/search";
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<RolePermissionDto>(apiResponse.Content) :

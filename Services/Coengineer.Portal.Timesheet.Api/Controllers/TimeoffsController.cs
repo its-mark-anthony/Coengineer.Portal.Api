@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.Domain;
@@ -21,14 +20,13 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             _timeoffService = taskService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] TimeoffsCriteria criteria)
         {
-            var dbRequest = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
-            var response = await _timeoffService.GetEntitiesAsync(dbRequest);
+            var dbRequest = new Request<TimeoffsCriteria>(criteria);
+            var response = await _timeoffService.GetTimeOffsAsync(dbRequest);
             return Ok(response);
         }
 
@@ -36,12 +34,12 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var response = await _timeoffService.GetEntityAsync(id);
+            var response = await _timeoffService.GetTimeOffAsync(id);
             return Ok(response);
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateTimeOffRangeAsync([FromBody] TimeoffCreateDto createEntity)
+        public async Task<IActionResult> CreateTimeOffRangeAsync([FromBody] TimeoffCreateDetailsDto createEntity)
         {
             var createdEntity = await _timeoffService.CreateTimeOffRangeAsync(createEntity);
             return Ok(createdEntity);
@@ -51,15 +49,15 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] TimeoffUpdateDto updateEntity)
         {
-            var updatedEntity = await _timeoffService.UpdateEntityAsync(id, updateEntity);
+            var updatedEntity = await _timeoffService.UpdateTimeOffAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
         [HttpPost]
-        [Route("cancel/{id}")]
-        public async Task<IActionResult> CancelAsync(Guid id)
+        [Route("{id}/cancel")]
+        public async Task<IActionResult> CancelAsync(Guid id, [FromBody] JobReferenceDto jobReference)
         {
-            var cancelledEntity = await _timeoffService.CancelTimeoffAsync(id);
+            var cancelledEntity = await _timeoffService.CancelTimeoffAsync(id, jobReference);
             return Ok(cancelledEntity);
         }
 
@@ -67,7 +65,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _timeoffService.DeleteEntityAsync(id);
+            var deletedEntity = await _timeoffService.DeleteTimeOffAsync(id);
             return Ok(deletedEntity);
         }
 
@@ -88,48 +86,21 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpPost]
-        [Route("approval-queue-summary")]
-        public async Task<IActionResult> GetApprovalQueueSummaryAsync(
-            [FromBody] ApprovalPathSummaryListDto payload,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
-        {
-            var request = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
-            var response = await _timeoffService.GetApprovalQueueSummaryAsync(request, payload);
-            return Ok(response);
-        }
-
-        [HttpPost]
         [Route("approval-queue")]
-        public async Task<IActionResult> GetApprovalQueueAsync(
-            [FromBody] ApprovalPathSummaryListDto payload,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        public async Task<IActionResult> SearchApprovalQueueAsync(
+            [FromBody] TimeoffsCriteria criteria)
         {
-            var request = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
-            var response = await _timeoffService.GetApprovalQueueAsync(request, payload);
+            var request = new Request<TimeoffsCriteria>(criteria);
+            var response = await _timeoffService.SearchApprovalQueueAsync(request);
             return Ok(response);
         }
 
         [HttpPost]
-        [Route("approval-statistics")]
-        public async Task<IActionResult> GetApprovalStatisticsAsync(
-            [FromBody] ApprovalPathSummaryListDto pathSummaryList)
+        [Route("search-reports")]
+        public async Task<IActionResult> SearchTimeoffReportsAsync(
+            [FromBody] TimeoffsCriteria criteria)
         {
-            var response = await _timeoffService.GetApprovalStatisticsAsync(pathSummaryList);
-            return Ok(response);
-        }
-
-        [HttpGet]
-        [Route("reports")]
-        public async Task<IActionResult> GetTimeoffReportsAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
-        {
-            var request = new DbRequest<TimeoffsCriteria>(query, page, pageSize);
+            var request = new Request<TimeoffsCriteria>(criteria);
             var response = await _timeoffService.GetTimeoffReportsAsync(request);
             return Ok(response);
         }

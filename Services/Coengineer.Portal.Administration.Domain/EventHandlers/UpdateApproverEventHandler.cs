@@ -38,7 +38,7 @@ namespace Coengineer.Portal.Administration.Domain
         public async Task Handle(UpdateApproverEvent @event)
         {
             var userIdentityResponse = await _userService.GetUserIdentityByIdAsync(@event.UserId);
-            if (!userIdentityResponse.IsSuccessful)
+            if (!userIdentityResponse.Succeeded)
             {
                 _logger.LogError(string.Join(", ", userIdentityResponse.Errors));
                 return;
@@ -47,7 +47,7 @@ namespace Coengineer.Portal.Administration.Domain
                 return;
 
             var approverResponse = await _approverService.GetApproverByUserAsync(@event.UserId);
-            if (!approverResponse.IsSuccessful)
+            if (!approverResponse.Succeeded)
             {
                 _logger.LogError(string.Join(", ", approverResponse.Errors));
                 return;
@@ -65,8 +65,8 @@ namespace Coengineer.Portal.Administration.Domain
                     return;
 
                 var approverCreate = new ApproverCreateDto() { UserId = @event.UserId };
-                var createResponse = await _approverService.CreateEntityAsync(approverCreate);
-                if (!createResponse.IsSuccessful)
+                var createResponse = await _approverService.CreateApproverAsync(approverCreate);
+                if (!createResponse.Succeeded)
                 {
                     _logger.LogError(string.Join(", ", createResponse.Errors));
                     return;
@@ -79,13 +79,13 @@ namespace Coengineer.Portal.Administration.Domain
 
                 var approvalPathResponse = await _approvalPathService.GetEntitiesByApproverAsync(approver.Id);
                 var deleteResponse = await _approverService.DeleteEntityAsync(approver.Id);
-                if (!deleteResponse.IsSuccessful)
+                if (!deleteResponse.Succeeded)
                 {
                     _logger.LogError(string.Join(", ", deleteResponse.Errors));
                     return;
                 }
 
-                if (approvalPathResponse.IsSuccessful)
+                if (approvalPathResponse.Succeeded)
                 {
                     var itemsForDeletion = approvalPathResponse.Data
                         .SelectMany(path => path.ApprovalPathItems)

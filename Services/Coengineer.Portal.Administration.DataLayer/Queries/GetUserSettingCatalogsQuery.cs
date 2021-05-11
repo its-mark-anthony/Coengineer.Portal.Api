@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetUserSettingCatalogsQuery(
             AdministrationDbContext context,
-            DbRequest<UserSettingsCriteria> request)
+            Request<UserSettingsCriteria> request)
                 : base(request)
         {
             _context = context;

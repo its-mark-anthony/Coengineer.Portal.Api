@@ -1,10 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net;
-using System.Net.Http;
-using System.Reflection.Metadata;
 using System.Threading.Tasks;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -19,9 +17,9 @@ namespace Coengineer.Portal.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteReports)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Unauthorized)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.Forbidden)]
-    [ProducesResponseType(typeof(ServiceResponseBase), (int)HttpStatusCode.InternalServerError)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
     public class ReportsController : ApiControllerBase
     {
         private readonly IApiReportService _apiReportService;
@@ -40,21 +38,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of reports
+        /// Search the list of reports
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("search")]
         [AuthorizePermission(PermissionCode.ReportView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<ReportDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.MaximumPageSize)
+        [ProducesResponseType(typeof(Response<List<ReportDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ReportsCriteria criteria)
         {
-            var dbRequest = new DbRequest<ReportsCriteria>(query, page, pageSize);
-            var response = await _apiReportService.GetEntitiesAsync(dbRequest, ApiRequester.Admin);
+            var response = await _apiReportService.SearchEntitiesAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -65,7 +59,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("{id}")]
         [AuthorizePermission(PermissionCode.ReportView)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ReportDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<ReportDetailsDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiReportService.GetEntityAsync(id, ApiRequester.Admin);
@@ -78,8 +72,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
         [AuthorizePermission(PermissionCode.ReportEdit)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ReportDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ReportDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CreateAsync([FromBody] ReportCreateDto payload)
         {
             var response = await _apiReportService.CreateEntityAsync(payload, ApiRequester.Admin);
@@ -94,8 +88,8 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPut]
         [Route("{id}")]
         [AuthorizePermission(PermissionCode.ReportEdit)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ReportDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ReportDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ReportUpdateDto payload)
         {
             var response = await _apiReportService.UpdateEntityAsync(id, payload, ApiRequester.Admin);
@@ -109,7 +103,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpDelete]
         [Route("{id}")]
         [AuthorizePermission(PermissionCode.ReportEdit)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ReportDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             var response = await _apiReportService.DeleteEntityAsync(id, ApiRequester.Admin);
@@ -121,20 +115,15 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Report Id to generate</param>
         /// <param name="payload">Report payload for filtering</param>
-        /// <param name="page">Page Number</param>
-        /// <param name="pageSize">Data count per page</param>
         [HttpPost]
         [Route("{id}/generate")]
         [AuthorizePermission(PermissionCode.ReportManage)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<GenerateReportResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<GenerateReportResponseDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GenerateReportAsync(
             Guid id,
-            [FromBody] GenerateReportRequestDto payload,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.MaximumPageSize)
+            [FromBody] GenerateReportRequestDto payload)
         {
-            var paging = new Paging(page, pageSize);
-            var response = await _apiReportService.GenerateAsync(id, payload, paging);
+            var response = await _apiReportService.GenerateAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -146,7 +135,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("{id}/export")]
         [AuthorizePermission(PermissionCode.ReportManage)]
-        [ProducesResponseType(typeof(ServiceEntityResponse<ExportReportResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ExportReportResponseDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> ExportReportAsync(
             Guid id,
             [FromBody] ExportReportRequestDto payload)
@@ -156,22 +145,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of all module report templates
+        /// Search the list of all module report templates
         /// </summary>
-        /// <param name="query">Query string to filter. Defaults to all if not provided.</param>
-        /// <param name="page">Page to display. Defaults to first page if not provided.</param>
-        /// <param name="pageSize">Number of records to display per page. Default to max(1000) if not provided.</param>
-        [HttpGet]
-        [Route("module-templates")]
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("module-templates/search")]
         [AuthorizePermission(PermissionCode.ReportView)]
-        [ProducesResponseType(typeof(ServiceCollectionResponse<ModuleTemplateDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetTemplatesAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [ProducesResponseType(typeof(Response<List<ModuleTemplateDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchTemplatesAsync(
+            [FromBody] ModuleTemplatesCriteria criteria)
         {
-            var dbRequest = new DbRequest<ModuleTemplatesCriteria>(query, page, pageSize);
-            var response = await _apiReportService.GetModuleTemplatesAsync(dbRequest);
+            var response = await _apiReportService.SearchModuleTemplatesAsync(criteria);
             return ApiResponse(response);
         }
     }

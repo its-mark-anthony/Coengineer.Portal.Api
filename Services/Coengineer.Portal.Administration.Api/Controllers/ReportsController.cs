@@ -18,14 +18,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _reportsService = reportsService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] ReportsCriteria criteria)
         {
-            var dbRequest = new DbRequest<ReportsCriteria>(query, page, pageSize);
-            var approvers = await _reportsService.GetEntitiesAsync(dbRequest);
+            var dbRequest = new Request<ReportsCriteria>(criteria);
+            var approvers = await _reportsService.GetReportsAsync(dbRequest);
             return Ok(approvers);
         }
 
@@ -33,14 +32,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var entity = await _reportsService.GetEntityAsync(id);
+            var entity = await _reportsService.GetReportAsync(id);
             return Ok(entity);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] ReportCreateDto payload)
         {
-            var entity = await _reportsService.CreateEntityAsync(payload);
+            var entity = await _reportsService.CreateReportAsync(payload);
             return Ok(entity);
         }
 
@@ -48,7 +47,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ReportUpdateDto payload)
         {
-            var entity = await _reportsService.UpdateEntityAsync(id, payload);
+            var entity = await _reportsService.UpdateReportAsync(id, payload);
             return Ok(entity);
         }
 
@@ -56,18 +55,16 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var entity = await _reportsService.DeleteEntityAsync(id);
+            var entity = await _reportsService.DeleteReportAsync(id);
             return Ok(entity);
         }
 
-        [HttpGet]
-        [Route("module-templates")]
-        public async Task<IActionResult> GetModuleTemplatesAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("module-templates/search")]
+        public async Task<IActionResult> SearchModuleTemplatesAsync(
+            [FromBody] ModuleTemplatesCriteria criteria)
         {
-            var dbRequest = new DbRequest<ModuleTemplatesCriteria>(query, page, pageSize);
+            var dbRequest = new Request<ModuleTemplatesCriteria>(criteria);
             var approvers = await _reportsService.GetModuleTemplatesAsync(dbRequest);
             return Ok(approvers);
         }

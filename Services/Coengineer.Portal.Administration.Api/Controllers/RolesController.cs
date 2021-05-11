@@ -18,14 +18,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _roleService = roleService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAllAsync(
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchAsync(
+            [FromBody] RolesCriteria criteria)
         {
-            var dbRequest = new DbRequest<RolesCriteria>(query, page, pageSize);
-            var entities = await _roleService.GetEntitiesAsync(dbRequest);
+            var dbRequest = new Request<RolesCriteria>(criteria);
+            var entities = await _roleService.GetRolesAsync(dbRequest);
             return Ok(entities);
         }
 
@@ -33,14 +32,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
-            var entity = await _roleService.GetEntityAsync(id);
+            var entity = await _roleService.GetRoleAsync(id);
             return Ok(entity);
         }
 
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] RoleCreateDto createEntity)
         {
-            var createdEntity = await _roleService.CreateEntityAsync(createEntity);
+            var createdEntity = await _roleService.CreateRoleAsync(createEntity);
             return Ok(createdEntity);
         }
 
@@ -48,7 +47,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] RoleUpdateDto updateEntity)
         {
-            var updatedEntity = await _roleService.UpdateEntityAsync(id, updateEntity);
+            var updatedEntity = await _roleService.UpdateRoleAsync(id, updateEntity);
             return Ok(updatedEntity);
         }
 
@@ -56,19 +55,17 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var deletedEntity = await _roleService.DeleteEntityAsync(id);
+            var deletedEntity = await _roleService.DeleteRoleAsync(id);
             return Ok(deletedEntity);
         }
 
-        [HttpGet]
-        [Route("{id}/permissions")]
-        public async Task<IActionResult> GetRolePermissionsAsync(
-            Guid id,
-            string query,
-            int page = ApiConstants.DefaultPageIndex,
-            int pageSize = ApiConstants.DefaultPageSize)
+        [HttpPost]
+        [Route("{id}/permissions/search")]
+        public async Task<IActionResult> SearchRolePermissionsAsync(
+            [FromBody] RolePermissionsCriteria criteria,
+            Guid id)
         {
-            var dbRequest = new DbRequest<RolePermissionsCriteria>(query, page, pageSize);
+            var dbRequest = new Request<RolePermissionsCriteria>(criteria);
             var entities = await _roleService.GetRolePermissionsAsync(id, dbRequest);
             return Ok(entities);
         }

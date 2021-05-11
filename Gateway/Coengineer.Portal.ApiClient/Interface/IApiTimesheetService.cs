@@ -1,49 +1,47 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
     public interface IApiTimesheetService
     {
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetAsync(Guid id);
+        Task<Response<TimesheetDetailsDto>> GetTimesheetAsync(Guid id);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetTimesheetByDateAsync(string date);
+        Task<Response<TimesheetDetailsDto>> GetTimesheetByDateAsync(string date);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> GetUserTimesheetWeekRangeAsync(
+        Task<Response<TimesheetDetailsDto>> GetUserTimesheetWeekRangeAsync(
             Guid userId,
             string date);
 
-        Task<ServiceCollectionResponse<TimesheetDto>> GetTimesheetsAsync(
-            DbRequest<TimesheetsCriteria> request, 
+        Task<Response<List<TimesheetDto>>> SearchTimesheetsAsync(
+            TimesheetsCriteria request,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload);
+        Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> SubmitTimesheetAsync(Guid id, TimesheetStatusUpdateDto payload);
+        Task<Response<TimesheetDetailsDto>> SubmitTimesheetAsync(Guid id, TimesheetStatusUpdateDto payload);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> ReopenTimesheetAsync(Guid id, TimesheetStatusUpdateDto reopenPayload);
+        Task<Response<TimesheetDetailsDto>> ReopenTimesheetAsync(Guid id, TimesheetStatusUpdateDto reopenPayload);
 
-        Task<ServiceEntityResponse<ApprovalPathDetailsDto>> GetTimesheetApprovalPathAsync();
+        Task<Response<ApprovalPathDetailsDto>> GetTimesheetApprovalPathAsync();
 
-        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueSummaryAsync(
-            DbRequest<TimesheetsCriteria> request);
+        Task<Response<List<TimesheetApprovalQueueDto>>> SearchTimesheetApprovalQueueAsync(
+            TimesheetApprovalsCriteria request);
 
-        Task<ServiceCollectionResponse<TimesheetApprovalQueueDto>> GetTimesheetApprovalQueueAsync(
-            DbRequest<TimesheetsCriteria> request);
+        Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
+            TimesheetsCriteria request);
 
-        Task<ServiceCollectionResponse<TimesheetOverdueDto>> GetTimesheetOverdueAsync(
-            DbRequest<TimesheetsCriteria> request);
+        Task<Response<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetStatusUpdateDto approveInfo);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetStatusUpdateDto approveInfo);
+        Task<Response<TimesheetDetailsDto>> RejectTimesheetAsync(Guid id, TimesheetStatusUpdateDto rejectInfo);
 
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> RejectTimesheetAsync(Guid id, TimesheetStatusUpdateDto rejectInfo);
+        Task<Response<TimesheetStatisticsDto>> GetApprovalStatisticsAsync();
 
-        Task<ServiceEntityResponse<TimesheetStatisticsDto>> GetApprovalStatisticsAsync();
+        Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(TimesheetsCriteria request);
 
-        Task<ServiceCollectionResponse<TimesheetReportResponseDto>> GetTimesheetReportsAsync(TimesheetsCriteria request);
-
-        Task<ServiceEntityResponse<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id);
+        Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id);
     }
 }

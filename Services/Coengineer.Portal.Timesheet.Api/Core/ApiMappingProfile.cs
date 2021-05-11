@@ -26,6 +26,7 @@ namespace Coengineer.Portal.Timesheet.Api
 
             CreateMap<Timeoff, TimeoffDto>(MemberList.Destination).ReverseMap();
             CreateMap<Timeoff, TimeoffCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Timeoff, TimeoffCreateDetailsDto>(MemberList.Destination).ReverseMap();
             CreateMap<Timeoff, TimeoffUpdateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Timeoff, TimeoffDetailsDto>(MemberList.Destination).ReverseMap();
             CreateMap<Timeoff, TimeoffApprovalQueueDto>(MemberList.Destination).ReverseMap();
