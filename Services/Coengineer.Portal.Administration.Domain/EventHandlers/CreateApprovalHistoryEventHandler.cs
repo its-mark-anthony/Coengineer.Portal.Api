@@ -55,23 +55,25 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             entity.BatchNumber = 1;
-            var lastQuery = queryResponse.Data.LastOrDefault();
-            if (lastQuery != null)
+            var latestQuery = queryResponse.Data
+                .OrderBy(a => a.ApprovedOn)
+                .LastOrDefault();
+            if (latestQuery != null)
             {
                 if (entity.EntityStatus == ApprovalStatus.Drafted
-                    && lastQuery.EntityStatus != ApprovalStatus.Drafted)
+                    && latestQuery.EntityStatus != ApprovalStatus.Drafted)
                 {
                     jobProcess.NotifyJobCompletion();
                     return;
                 }
 
-                if (lastQuery.EntityStatus == ApprovalStatus.Drafted
+                if (latestQuery.EntityStatus == ApprovalStatus.Drafted
                     && entity.EntityStatus == ApprovalStatus.Drafted)
                 {
-                    lastQuery.Comment = entity.Comment;
-                    lastQuery.ApprovedOn = entity.ApprovedOn;
+                    latestQuery.Comment = entity.Comment;
+                    latestQuery.ApprovedOn = entity.ApprovedOn;
 
-                    var updateCommand = new UpdateEntitiesCommand<ApprovalHistory>(_context, lastQuery);
+                    var updateCommand = new UpdateEntitiesCommand<ApprovalHistory>(_context, latestQuery);
                     var updateResponse = await updateCommand.ExecuteAsync();
                     if (updateResponse.Failed)
                     {
@@ -82,7 +84,7 @@ namespace Coengineer.Portal.Administration.Domain
                 }
                 else
                 {
-                    entity.BatchNumber = lastQuery.BatchNumber;
+                    entity.BatchNumber = latestQuery.BatchNumber;
                     if (entity.ActionStatus == ActionStatus.Submit)
                         entity.BatchNumber += 1;
                 }
