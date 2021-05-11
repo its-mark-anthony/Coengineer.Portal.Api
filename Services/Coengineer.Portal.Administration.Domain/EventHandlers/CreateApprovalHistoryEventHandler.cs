@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             entity.BatchNumber = 1;
             var latestQuery = queryResponse.Data
-                .OrderBy(a => a.ApprovedOn)
+                .OrderBy(history => history.ApprovedOn)
                 .LastOrDefault();
             if (latestQuery != null)
             {
