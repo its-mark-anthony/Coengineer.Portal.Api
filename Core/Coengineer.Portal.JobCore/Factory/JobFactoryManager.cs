@@ -15,6 +15,7 @@ namespace Coengineer.Portal.JobCore
             _eventBus = eventBus;
             _jobFactories = new Dictionary<JobType, IJobProcess<TData>>()
             {
+                { JobType.SaveTimesheet, new SaveTimesheetJob<TData>(_eventBus) },
                 { JobType.ApproveTimesheet, new ApproveTimesheetJob<TData>(_eventBus) },
                 { JobType.SubmitTimesheet, new SubmitTimesheetJob<TData>(_eventBus) },
                 { JobType.ReOpenTimesheet, new ReopenTimesheetJob<TData>(_eventBus) },
