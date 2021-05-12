@@ -94,10 +94,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                     {
                         EntityId = lastHistory.EntityId,
                         Status = lastHistory.EntityStatus,
-                        LastApproverId = lastApprover?.Id,
+                        LastApproverUserId = lastApprover?.UserId,
                         LastApproverName = lastApprover == null
                             ? null : $"{lastApprover.User.FirstName} {lastApprover.User.LastName}".Trim(),
-                        PendingApproverId = pendingApprover?.Id,
+                        PendingApproverUserId = pendingApprover?.UserId,
                         PendingApproverName = pendingApprover == null
                             ? null :  $"{pendingApprover?.User.FirstName} {pendingApprover?.User.LastName}".Trim(),
                         IsForFinalApprove = approvalSequenceNumber == userPath?.ApprovalPath.ApprovalPathItems.Count()

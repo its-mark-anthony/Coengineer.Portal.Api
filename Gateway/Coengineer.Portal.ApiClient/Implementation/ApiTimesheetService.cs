@@ -72,7 +72,7 @@ namespace Coengineer.Portal.ApiClient
                 var entitiesStatus = timeoffApprovalInfo.Data.FirstOrDefault();
 
                 timesheetResponse.Data.Status = entitiesStatus?.Status ?? ApprovalStatus.Drafted;
-                timesheetResponse.Data.PendingApproverId = entitiesStatus?.PendingApproverId;
+                timesheetResponse.Data.PendingApproverUserId = entitiesStatus?.PendingApproverUserId;
                 timesheetResponse.Data.PendingApproverName = entitiesStatus?.PendingApproverName;
                 timesheetResponse.Data.IsForFinalApprove = entitiesStatus?.IsForFinalApprove ?? false;
 
@@ -110,7 +110,7 @@ namespace Coengineer.Portal.ApiClient
 
                 var entitiesStatus = timeoffApprovalInfo.Data.FirstOrDefault();
                 timesheetResponse.Data.Status = entitiesStatus?.Status ?? ApprovalStatus.Drafted;
-                timesheetResponse.Data.PendingApproverId = entitiesStatus?.PendingApproverId;
+                timesheetResponse.Data.PendingApproverUserId = entitiesStatus?.PendingApproverUserId;
                 timesheetResponse.Data.PendingApproverName = entitiesStatus?.PendingApproverName;
                 timesheetResponse.Data.IsForFinalApprove = entitiesStatus?.IsForFinalApprove ?? false;
 
@@ -395,7 +395,7 @@ namespace Coengineer.Portal.ApiClient
                 if (criteria.SummaryOnly)
                 {
                     entityIds = entityIds.Where(entityId =>
-                            timesheetsInfo.Any(info => info.EntityId == entityId && info.PendingApproverId == approver.Id));
+                            timesheetsInfo.Any(info => info.EntityId == entityId && info.PendingApproverUserId == approver.UserId));
                 }
                 if (entityIds.IsNullOrEmpty())
                     return Response<List<TimesheetApprovalQueueDto>>.Success(new List<TimesheetApprovalQueueDto>());
@@ -428,12 +428,12 @@ namespace Coengineer.Portal.ApiClient
                 {
                     var historyDetails = timesheetApprovalInfo.Data.FirstOrDefault(detail => detail.EntityId == timesheet.Id);
                     timesheet.Status = historyDetails?.Status ?? ApprovalStatus.Drafted;
-                    timesheet.ProcessedById = historyDetails?.LastApproverId;
+                    timesheet.ProcessedByUserId = historyDetails?.LastApproverUserId;
                     timesheet.ProcessedBy = historyDetails?.LastApproverName;
-                    timesheet.NextApproverId = historyDetails?.PendingApproverId;
+                    timesheet.NextApproverUserId = historyDetails?.PendingApproverUserId;
                     timesheet.NextApprover = historyDetails?.PendingApproverName;
-                    timesheet.PendingApprover = historyDetails != null && historyDetails.PendingApproverId.HasValue
-                        && historyDetails.PendingApproverId.Value == approver.Id
+                    timesheet.PendingApprover = historyDetails != null && historyDetails.PendingApproverUserId.HasValue
+                        && historyDetails.PendingApproverUserId.Value == approver.UserId
                             ? PendingApproverType.Mine : PendingApproverType.Unknown;
                 }
 
@@ -679,7 +679,7 @@ namespace Coengineer.Portal.ApiClient
 
                 var entitiesStatus = timeoffApprovalInfo.Data.FirstOrDefault();
                 timesheetResponse.Data.Status = entitiesStatus?.Status ?? ApprovalStatus.Drafted;
-                timesheetResponse.Data.PendingApproverId = entitiesStatus?.PendingApproverId;
+                timesheetResponse.Data.PendingApproverUserId = entitiesStatus?.PendingApproverUserId;
                 timesheetResponse.Data.PendingApproverName = entitiesStatus?.PendingApproverName;
                 timesheetResponse.Data.IsForFinalApprove = entitiesStatus?.IsForFinalApprove ?? false;
 

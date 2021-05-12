@@ -13,11 +13,11 @@ namespace Coengineer.Portal.Models
 
         public decimal TotalWorkHours => TotalHours + TimeoffDuration;
 
-        public Guid? NextApproverId { get; set; }
+        public Guid? NextApproverUserId { get; set; }
 
         public string NextApprover { get; set; }
 
-        public Guid? ProcessedById { get; set; }
+        public Guid? ProcessedByUserId { get; set; }
 
         public string ProcessedBy { get; set; }
     }

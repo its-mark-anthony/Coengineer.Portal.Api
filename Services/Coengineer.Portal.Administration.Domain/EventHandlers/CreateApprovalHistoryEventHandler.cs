@@ -81,6 +81,9 @@ namespace Coengineer.Portal.Administration.Domain
                         jobProcess.NotifyJobFailure();
                         return;
                     }
+
+                    jobProcess.NotifyJobCompletion();
+                    return;
                 }
                 else
                 {
