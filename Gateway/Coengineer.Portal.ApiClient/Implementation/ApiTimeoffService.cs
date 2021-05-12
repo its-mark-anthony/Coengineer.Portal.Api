@@ -76,7 +76,7 @@ namespace Coengineer.Portal.ApiClient
 
                 var entitiesStatus = timeoffApprovalInfo.Data.FirstOrDefault();
                 timeoffResponse.Data.Status = entitiesStatus?.Status ?? ApprovalStatus.WaitingForApproval;
-                timeoffResponse.Data.PendingApproverId = entitiesStatus?.PendingApproverId;
+                timeoffResponse.Data.PendingApproverUserId = entitiesStatus?.PendingApproverUserId;
                 timeoffResponse.Data.PendingApproverName = entitiesStatus?.PendingApproverName;
                 timeoffResponse.Data.IsForFinalApprove = entitiesStatus?.IsForFinalApprove ?? false;
 
@@ -201,7 +201,7 @@ namespace Coengineer.Portal.ApiClient
                 foreach (var timeoff in timeoffsResponse.Data)
                 {
                     timeoff.Status = ApprovalStatus.WaitingForApproval;
-                    timeoff.PendingApproverId = firstApprover.Id;
+                    timeoff.PendingApproverUserId = firstApprover.UserId;
                     timeoff.PendingApproverName = firstApprover.User.FullName;
                 }
 
@@ -391,7 +391,7 @@ namespace Coengineer.Portal.ApiClient
                 if (criteria.SummaryOnly)
                 {
                     entityIds = entityIds.Where(entityId =>
-                            timeoffsInfo.Any(info => info.EntityId == entityId && info.PendingApproverId == approver.Id));
+                            timeoffsInfo.Any(info => info.EntityId == entityId && info.PendingApproverUserId == approver.UserId));
                 }
                 if (entityIds.IsNullOrEmpty())
                     return Response<List<TimeoffApprovalQueueDto>>.Success(new List<TimeoffApprovalQueueDto>());
@@ -410,12 +410,12 @@ namespace Coengineer.Portal.ApiClient
                 {
                     var historyDetails = timeoffApprovalInfo.Data.FirstOrDefault(detail => detail.EntityId == timeoff.Id);
                     timeoff.Status = historyDetails?.Status ?? ApprovalStatus.WaitingForApproval;
-                    timeoff.ProcessedById = historyDetails?.LastApproverId;
+                    timeoff.ProcessedByUserId = historyDetails?.LastApproverUserId;
                     timeoff.ProcessedBy = historyDetails?.LastApproverName;
-                    timeoff.NextApproverId = historyDetails?.PendingApproverId;
+                    timeoff.NextApproverUserId = historyDetails?.PendingApproverUserId;
                     timeoff.NextApprover = historyDetails?.PendingApproverName;
-                    timeoff.PendingApprover = historyDetails != null && historyDetails.PendingApproverId.HasValue
-                        && historyDetails.PendingApproverId.Value == approver.Id
+                    timeoff.PendingApprover = historyDetails != null && historyDetails.PendingApproverUserId.HasValue
+                        && historyDetails.PendingApproverUserId.Value == approver.UserId
                             ? PendingApproverType.Mine : PendingApproverType.Unknown; ;
                 }
 
