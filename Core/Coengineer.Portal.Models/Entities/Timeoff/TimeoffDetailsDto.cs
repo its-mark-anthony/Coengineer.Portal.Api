@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
 {
     public class TimeoffDetailsDto : TimeoffDto
     {
-        public Guid? PendingApproverId { get; set; }
+        public Guid? PendingApproverUserId { get; set; }
         
         public string PendingApproverName { get; set; }
 

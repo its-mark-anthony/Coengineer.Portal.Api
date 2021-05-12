@@ -4,11 +4,11 @@ namespace Coengineer.Portal.Models
 {
     public interface IApprovable
     {
-        Guid? ProcessedById { get; set; }
+        Guid? ProcessedByUserId { get; set; }
 
         string ProcessedBy { get; set; }
 
-        Guid? NextApproverId { get; set; }
+        Guid? NextApproverUserId { get; set; }
 
         string NextApprover { get; set; }
     }
