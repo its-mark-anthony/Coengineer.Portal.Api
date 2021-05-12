@@ -23,7 +23,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var query = _context.Approvers
                 .Include(approver => approver.User)
-                .Where(entity => entity.User.Status == ActivationStatus.Active)
+                .ConditionalWhere(() => Criteria.ActiveUsersOnly,
+                    entity => entity.User.Status == ActivationStatus.Active)
 
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     approver => approver.Id.Equals(Criteria.Id.Value))

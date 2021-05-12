@@ -59,7 +59,8 @@ namespace Coengineer.Portal.Administration
             var approverResponse = await _approverService.GetApproversAsync(new Request<ApproversCriteria>(
                 new ApproversCriteria()
                 {
-                    Ids = approverIds
+                    Ids = approverIds,
+                    ActiveUsersOnly = false
                 }));
 
             entities.ForEach(history =>
