@@ -208,14 +208,14 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
                 .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.SubmitTimesheet);
+                .GetJobFactory(JobType.SaveTimesheet);
             var job = approvalJobProcess.GetJobInfo();
 
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
                 ApprovalHistoryCreate = approvalHistory,
                 JobId = job.Id.Value,
-                JobType = JobType.SubmitTimesheet,
+                JobType = JobType.SaveTimesheet,
                 JobReferenceObject = payload.ReferenceObject
             });
 
