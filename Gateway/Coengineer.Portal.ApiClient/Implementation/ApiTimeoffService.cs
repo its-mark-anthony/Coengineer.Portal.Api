@@ -177,6 +177,7 @@ namespace Coengineer.Portal.ApiClient
 
                 var historyCriteria = new ApprovalHistoriesCriteria()
                 {
+                    ModuleCode = ModuleCode.Timeoff,
                     UserIds = new[] { userId },
                     EntityStatuses = new[] { ApprovalStatus.Drafted, ApprovalStatus.WaitingForApproval, ApprovalStatus.Approved },
                     LatestHistoryOnly = true
@@ -344,6 +345,7 @@ namespace Coengineer.Portal.ApiClient
 
                 var historyCriteria = new ApprovalHistoriesCriteria()
                 {
+                    ModuleCode = ModuleCode.Timeoff,
                     EntityStatuses = criteria.Statuses.IsNullOrEmpty()
                         ? new[] { ApprovalStatus.WaitingForApproval } : criteria.Statuses,
                     EntityIds = criteria.Id.HasValue
@@ -582,6 +584,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var historyCriteria = new ApprovalHistoriesCriteria()
                 {
+                    ModuleCode = ModuleCode.Timeoff,
                     EntityStatuses = new[] { ApprovalStatus.WaitingForApproval, ApprovalStatus.Approved },
                     LatestHistoryOnly = true
                 };

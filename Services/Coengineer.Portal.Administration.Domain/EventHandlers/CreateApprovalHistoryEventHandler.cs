@@ -43,7 +43,8 @@ namespace Coengineer.Portal.Administration.Domain
             var entity = _mapper.Map<ApprovalHistory>(@event.ApprovalHistoryCreate);
             var queryRequest = new Request<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
             {
-                EntityId = entity.EntityId
+                ModuleCode = entity.ModuleCode,
+                EntityId = entity.EntityId,
             });
             var query = new GetApprovalHistoriesQuery(_context, queryRequest);
             var queryResponse = await query.ExecuteQueryAsync();
