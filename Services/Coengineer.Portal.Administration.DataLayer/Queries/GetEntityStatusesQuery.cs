@@ -64,7 +64,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Ids = histories
                     .Where(history => history.ApproverId.HasValue) 
                     .Select(history => history.ApproverId.Value)
-                    .Distinct()
+                    .Distinct(),
+                ActiveUsersOnly = false
             });
             var approverQuery = new GetApproversQuery(_context, approverRequest);
             var approverResponse = await approverQuery.ExecuteQueryAsync();
