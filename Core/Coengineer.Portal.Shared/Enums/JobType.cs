@@ -7,6 +7,7 @@ namespace Coengineer.Portal.Shared
     {
         None = 0,
 
+        SaveTimesheet,
         SubmitTimesheet,
         ReOpenTimesheet,
         RejectTimesheet,
