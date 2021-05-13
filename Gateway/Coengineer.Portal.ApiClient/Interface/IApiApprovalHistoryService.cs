@@ -18,9 +18,6 @@ namespace Coengineer.Portal.ApiClient
             Guid approverId,
             ModuleCode moduleCode);
 
-        Task<Response<List<ApprovalHistoryDto>>> SearchLatestApprovalHistoriesAsync(
-            IEnumerable<Guid> entityIds);
-
         Task<Response<List<EntityStatusDto>>> SearchEntityApprovalInformation(
             EntityStatusCriteria request);
     }

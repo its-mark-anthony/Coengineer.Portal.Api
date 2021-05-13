@@ -53,30 +53,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ApprovalHistoryDto>>> SearchLatestApprovalHistoriesAsync(
-            IEnumerable<Guid> entityIds)
-        {
-            try
-            {
-                var criteria = new ApprovalHistoriesCriteria()
-                {
-                    EntityIds = entityIds,
-                    LatestBatchOnly = true
-                };
-                var response = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync($"/{ ApiRoute }/latest", SerializeRequestPayload(criteria));
-                if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ApiRoute}/latest"));
-
-                return await MapApiCollectionResponseAsync<ApprovalHistoryDto>(response.Content);
-            }
-            catch (Exception exception)
-            {
-                logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<ApprovalHistoryDto>(exception.Message);
-            }
-        }
-
         public async Task<Response<List<EntityStatusDto>>> SearchEntityApprovalInformation(
             EntityStatusCriteria criteria)
         {
