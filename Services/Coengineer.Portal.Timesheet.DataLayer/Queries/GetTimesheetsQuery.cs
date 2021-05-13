@@ -54,7 +54,9 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         .Any(timesheetEntry =>
                             Criteria.TaskIds.Contains(timesheetEntry.TaskId)
                         )
-                    ));
+                    ))
+                .ConditionalWhere(() => Criteria.IsOverdue,
+                    timesheet => timesheet.DateTo < dateToday);
 
             if (Criteria.SortTimesheet)
             {
