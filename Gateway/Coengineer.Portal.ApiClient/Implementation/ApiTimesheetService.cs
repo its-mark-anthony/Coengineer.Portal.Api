@@ -454,7 +454,8 @@ namespace Coengineer.Portal.ApiClient
                 var historyCriteria = new ApprovalHistoriesCriteria()
                 {
                     EntityStatuses = CommonUtility.GetUnsubmittedStatuses(),
-                    LatestHistoryOnly = true
+                    LatestHistoryOnly = true,
+                    ModuleCode = ModuleCode.Timesheet
                 };
                 var getHistoryResponse = await _apiApprovalHistoryService
                     .SearchEntitiesAsync(historyCriteria);

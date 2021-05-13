@@ -74,6 +74,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             else if (Criteria.LatestHistoryOnly)
             {
                 var lastestHistory = query
+                    .OrderBy(history => history.ApprovedOn)
                     .GroupBy(history => history.EntityId)
                     .Select(groupedHistory => new
                     {
