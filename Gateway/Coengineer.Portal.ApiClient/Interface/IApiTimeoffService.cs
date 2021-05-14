@@ -20,7 +20,8 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<ApprovalPathDetailsDto>> GetTimeoffApprovalPathAsync();
 
         Task<Response<List<TimeoffApprovalQueueDto>>> SearchTimeoffApprovalQueueAsync(
-            TimeoffApprovalsCriteria criteria);
+            TimeoffsCriteria criteria,
+            bool summaryOnly = false);
 
         Task<Response<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffStatusUpdateDto approveInfo);
 

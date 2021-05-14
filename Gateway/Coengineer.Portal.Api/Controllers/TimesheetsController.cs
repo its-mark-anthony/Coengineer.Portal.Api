@@ -147,9 +147,25 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.TimesheetManage)]
         [ProducesResponseType(typeof(Response<List<TimesheetApprovalQueueDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchApprovalQueueAsync(
-            [FromBody] TimesheetApprovalsCriteria criteria)
+            [FromBody] TimesheetsCriteria criteria)
         {
             var response = await _apiTimesheetService.SearchTimesheetApprovalQueueAsync(criteria);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Search timesheets for Approval of the currently logged approver
+        /// </summary>
+        /// <param name="criteria"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("approval-queue-summary")]
+        [AuthorizePermission(PermissionCode.TimesheetManage)]
+        [ProducesResponseType(typeof(Response<List<TimesheetApprovalQueueDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchApprovalQueueSummaryAsync(
+            [FromBody] TimesheetsCriteria criteria)
+        {
+            var response = await _apiTimesheetService.SearchTimesheetApprovalQueueAsync(criteria, true);
             return ApiResponse(response);
         }
 

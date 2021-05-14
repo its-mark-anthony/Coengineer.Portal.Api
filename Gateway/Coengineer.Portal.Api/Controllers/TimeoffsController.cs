@@ -142,7 +142,7 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search all the Timeoffs for Approval by the currently logged approver
+        /// Search all the Timeoffs for Approval by the currently logged approval path
         /// </summary>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
@@ -150,9 +150,24 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.TimeOffManage)]
         [ProducesResponseType(typeof(Response<List<TimeoffApprovalQueueDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchApprovalQueueAsync(
-            [FromBody] TimeoffApprovalsCriteria criteria)
+            [FromBody] TimeoffsCriteria criteria)
         {
             var response = await _apiTimeoffService.SearchTimeoffApprovalQueueAsync(criteria);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Search all the Timeoffs for Approval by the currently logged approver
+        /// </summary>
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("approval-queue-summary")]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
+        [ProducesResponseType(typeof(Response<List<TimeoffApprovalQueueDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchApprovalQueueSummaryAsync(
+            [FromBody] TimeoffsCriteria criteria)
+        {
+            var response = await _apiTimeoffService.SearchTimeoffApprovalQueueAsync(criteria, true);
             return ApiResponse(response);
         }
 
