@@ -29,7 +29,8 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<ApprovalPathDetailsDto>> GetTimesheetApprovalPathAsync();
 
         Task<Response<List<TimesheetApprovalQueueDto>>> SearchTimesheetApprovalQueueAsync(
-            TimesheetApprovalsCriteria request);
+            TimesheetsCriteria request,
+            bool summaryOnly = false);
 
         Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
             TimesheetsCriteria request);

@@ -579,7 +579,13 @@
             Retrieves the Approval Path for the currently logged user
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchApprovalQueueAsync(Coengineer.Portal.Models.TimeoffApprovalsCriteria)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchApprovalQueueAsync(Coengineer.Portal.Models.TimeoffsCriteria)">
+            <summary>
+            Search all the Timeoffs for Approval by the currently logged approval path
+            </summary>
+            <param name="criteria">Search criteria for filtering</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchApprovalQueueSummaryAsync(Coengineer.Portal.Models.TimeoffsCriteria)">
             <summary>
             Search all the Timeoffs for Approval by the currently logged approver
             </summary>
@@ -666,11 +672,18 @@
             Get Approval Path of the Currently Logged User
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchApprovalQueueAsync(Coengineer.Portal.Models.TimesheetApprovalsCriteria)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchApprovalQueueAsync(Coengineer.Portal.Models.TimesheetsCriteria)">
             <summary>
             Search timesheets for Approval of the currently logged approval path
             </summary>
             <param name="criteria">Search criteria for filtering</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchApprovalQueueSummaryAsync(Coengineer.Portal.Models.TimesheetsCriteria)">
+            <summary>
+            Search timesheets for Approval of the currently logged approver
+            </summary>
+            <param name="criteria"></param>
+            <returns></returns>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetsCriteria)">
             <summary>

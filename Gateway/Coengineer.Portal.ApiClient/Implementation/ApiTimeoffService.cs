@@ -327,7 +327,8 @@ namespace Coengineer.Portal.ApiClient
         /// </summary>
         /// <param name="request">Request payload to be obtained</param>
         public async Task<Response<List<TimeoffApprovalQueueDto>>> SearchTimeoffApprovalQueueAsync(
-            TimeoffApprovalsCriteria criteria)
+            TimeoffsCriteria criteria,
+            bool summaryOnly = false)
         {
             try
             {
@@ -390,7 +391,7 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(string.Join(", ", approverResponse.Errors.Select(err => err.Message)));
 
                 var approver = approverResponse.Data;
-                if (criteria.SummaryOnly)
+                if (summaryOnly)
                 {
                     entityIds = entityIds.Where(entityId =>
                             timeoffsInfo.Any(info => info.EntityId == entityId && info.PendingApproverUserId == approver.UserId));
@@ -559,7 +560,7 @@ namespace Coengineer.Portal.ApiClient
                 statistics.Approvals = historyStatisticsResponse.Data.Approvals;
                 statistics.Rejections = historyStatisticsResponse.Data.Rejections;
 
-                var forApprovalsResponse = await SearchTimeoffApprovalQueueAsync(new TimeoffApprovalsCriteria());
+                var forApprovalsResponse = await SearchTimeoffApprovalQueueAsync(new TimeoffsCriteria());
                 if (!forApprovalsResponse.Succeeded)
                     throw new Exception(string.Join(", ", forApprovalsResponse.Errors.Select(err => err.Message)));
 
