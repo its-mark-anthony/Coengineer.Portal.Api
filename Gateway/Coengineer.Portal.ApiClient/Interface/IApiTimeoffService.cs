@@ -25,7 +25,11 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffStatusUpdateDto approveInfo);
 
+        Task<Response<List<TimeoffDetailsDto>>> ApproveBulkTimeoffAsync(TimeoffBulkStatusUpdateDto bulkApproveInfo);
+
         Task<Response<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffStatusUpdateDto rejectInfo);
+
+        Task<Response<List<TimeoffDetailsDto>>> RejectBulkTimeoffAsync(TimeoffBulkStatusUpdateDto bulkRejectInfo);
 
         Task<Response<TimeoffStatisticsDto>> GetApprovalStatisticsAsync();
 

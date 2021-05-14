@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
 {
     public class JobDto : EntityBaseDto, IAuditableCreate, IAutditableUpdate
     {
-        public Guid ResourceId { get; set; }
+        public Guid? ResourceId { get; set; }
 
         public object ResourceObject { get; set; }
 

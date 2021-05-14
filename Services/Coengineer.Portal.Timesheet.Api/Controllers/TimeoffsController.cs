@@ -78,10 +78,26 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpPost]
+        [Route("bulk-approve")]
+        public async Task<IActionResult> ApproveBulkAsync([FromBody] TimeoffBulkApproveDto bulkApproveDetails)
+        {
+            var response = await _timeoffService.ApproveBulkTimeoffAsync(bulkApproveDetails);
+            return Ok(response);
+        }
+
+        [HttpPost]
         [Route("{id}/reject")]
         public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimeoffRejectDto rejectDetails)
         {
             var response = await _timeoffService.RejectTimeoffAsync(id, rejectDetails);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("bulk-reject")]
+        public async Task<IActionResult> RejectBulkAsync([FromBody] TimeoffBulkRejectDto bulkRejectDetails)
+        {
+            var response = await _timeoffService.RejectBulkTimeoffAsync(bulkRejectDetails);
             return Ok(response);
         }
 

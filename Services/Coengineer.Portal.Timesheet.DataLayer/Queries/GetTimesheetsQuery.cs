@@ -23,7 +23,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         protected override async Task<IQueryable<Timesheet>> PerformQueryAsync()
         {
-            var dateToday = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
             var timesheets = _context.Timesheets
                 .AsNoTracking()
 
@@ -54,9 +53,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         .Any(timesheetEntry =>
                             Criteria.TaskIds.Contains(timesheetEntry.TaskId)
                         )
-                    ))
-                .ConditionalWhere(() => Criteria.IsOverdue,
-                    timesheet => timesheet.DateTo < dateToday);
+                    ));
 
             if (Criteria.SortTimesheet)
             {

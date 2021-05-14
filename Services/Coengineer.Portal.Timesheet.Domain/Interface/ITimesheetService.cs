@@ -33,9 +33,15 @@ namespace Coengineer.Portal.Timesheet.Domain
             Guid id,
             TimesheetStatusDetailsUpdateDto approvePayload);
 
+        Task<Response<List<TimesheetDetailsDto>>> ApproveBulkTimesheetAsync(
+            TimesheetBulkApproveDto bulkApproveDetails);
+
         Task<Response<TimesheetDetailsDto>> RejectTimesheetAsync(
             Guid id,
             TimesheetStatusDetailsUpdateDto rejectPayload);
+
+        Task<Response<List<TimesheetDetailsDto>>> RejectBulkTimesheetAsync(
+            TimesheetBulkRejectDto bulkRejectPayload);
 
         Task<Response<List<TimesheetApprovalQueueDto>>> SearchApprovalQueueAsync(
             Request<TimesheetsCriteria> request);

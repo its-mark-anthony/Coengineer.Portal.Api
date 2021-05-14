@@ -37,7 +37,11 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetStatusUpdateDto approveInfo);
 
+        Task<Response<List<TimesheetDetailsDto>>> ApproveBulkTimesheetAsync(TimesheetBulkStatusUpdateDto approvalBulkInfo);
+
         Task<Response<TimesheetDetailsDto>> RejectTimesheetAsync(Guid id, TimesheetStatusUpdateDto rejectInfo);
+
+        Task<Response<List<TimesheetDetailsDto>>> RejectBulkTimesheetAsync(TimesheetBulkStatusUpdateDto approvalBulkInfo);
 
         Task<Response<TimesheetStatisticsDto>> GetApprovalStatisticsAsync();
 

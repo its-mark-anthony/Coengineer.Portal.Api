@@ -103,7 +103,7 @@ namespace Coengineer.Portal.ApiClient
                         ModuleCode = ModuleCode.Timeoff,
                         EntityStatuses = criteria.Statuses,
                         EntityIds = criteria.Id.HasValue
-                            ? new[] { criteria.Id.Value } : null,
+                            ? new[] { criteria.Id.Value } : criteria.Ids,
                         UserIds = criteria.UserId.HasValue
                             ? new[] { criteria.UserId.Value } : criteria.UserIds,
                         ApproverIds = criteria.ApproverId.HasValue
@@ -142,6 +142,7 @@ namespace Coengineer.Portal.ApiClient
                 {
                     var historyDetails = timeoffApprovalInfo.Data.FirstOrDefault(detail => detail.EntityId == timeoff.Id);
                     timeoff.Status = historyDetails?.Status ?? ApprovalStatus.WaitingForApproval;
+                    timeoff.IsForFinalApprove = historyDetails?.IsForFinalApprove ?? false;
                 }
 
                 return timeoffsResponse;
@@ -482,6 +483,57 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<List<TimeoffDetailsDto>>> ApproveBulkTimeoffAsync(TimeoffBulkStatusUpdateDto bulkApproveInfo)
+        {
+            try
+            {
+                var currentUserId = UserContext.GetInstance().UserId;
+                var approverResponse = await _apiApproverService.GetApproverByUserAsync(currentUserId);
+                if (!approverResponse.Succeeded)
+                {
+                    throw new Exception(string.Join(", ", approverResponse.Errors.Select(error => error.Message)));
+                }
+
+                var request = new TimeoffsCriteria() {
+                    Ids = bulkApproveInfo.Ids,
+                    Statuses = new[] { ApprovalStatus.WaitingForApproval }
+                };
+                var timeoffs = await SearchEntitiesAsync(request, ApiRequester.Admin);
+                if (timeoffs.Data.Count != bulkApproveInfo.Ids.Count())
+                {
+                    return MapApiUnprocessableEntityResponse<List<TimeoffDetailsDto>>(
+                        Resource.GetString(TimeoffResource.TimeoffsApproveUnprocessableStatus));
+                }
+
+                var approvalDetails = new List<BulkStatusChangeDto>();
+                var bulkApprovalDetails = _mapper.Map<TimeoffBulkApproveDto>(bulkApproveInfo);
+                bulkApprovalDetails.ApproverId = approverResponse.Data.Id;
+                foreach (var timeoff in timeoffs.Data)
+                {
+                    approvalDetails.Add(new BulkStatusChangeDto()
+                    {
+                        Id = timeoff.Id,
+                        UserId = timeoff.UserId,
+                        ApprovalStatus = timeoff.IsForFinalApprove
+                            ? ApprovalStatus.Approved : ApprovalStatus.WaitingForApproval
+                    });
+                }
+                bulkApprovalDetails.TimeoffApproves = approvalDetails;
+
+                var approveResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync($"/{ApiRoute}/bulk-approve", SerializeRequestPayload(bulkApprovalDetails));
+                if (!approveResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(TimeoffResource.TimeoffsApprovalError));
+
+                return await MapApiCollectionResponseAsync<TimeoffDetailsDto>(approveResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<TimeoffDetailsDto>>(exception.Message);
+            }
+        }
+
         /// <summary>
         /// Rejects the timeoff based on information provided
         /// </summary>
@@ -528,6 +580,56 @@ namespace Coengineer.Portal.ApiClient
             {
                 _logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<TimeoffDetailsDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<List<TimeoffDetailsDto>>> RejectBulkTimeoffAsync(TimeoffBulkStatusUpdateDto bulkRejectInfo)
+        {
+            try
+            {
+                var currentUserId = UserContext.GetInstance().UserId;
+                var approverResponse = await _apiApproverService.GetApproverByUserAsync(currentUserId);
+                if (!approverResponse.Succeeded)
+                {
+                    throw new Exception(string.Join(", ", approverResponse.Errors.Select(error => error.Message)));
+                }
+
+                var request = new TimeoffsCriteria()
+                {
+                    Ids = bulkRejectInfo.Ids,
+                    Statuses = new[] { ApprovalStatus.WaitingForApproval }
+                };
+                var timeoffs = await SearchEntitiesAsync(request, ApiRequester.Admin);
+                if (timeoffs.Data.Count != bulkRejectInfo.Ids.Count())
+                {
+                    return MapApiUnprocessableEntityResponse<List<TimeoffDetailsDto>>(
+                        Resource.GetString(TimeoffResource.TimeoffsRejectUnprocessableStatus));
+                }
+
+                var rejectDetails = new List<BulkStatusChangeDto>();
+                var bulkRejectionDetails = _mapper.Map<TimeoffBulkRejectDto>(bulkRejectInfo);
+                bulkRejectionDetails.ApproverId = approverResponse.Data.Id;
+                foreach (var timeoff in timeoffs.Data)
+                {
+                    rejectDetails.Add(new BulkStatusChangeDto()
+                    {
+                        Id = timeoff.Id,
+                        UserId = timeoff.UserId
+                    });
+                }
+                bulkRejectionDetails.TimeoffRejects = rejectDetails;
+
+                var rejectResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync($"/{ApiRoute}/bulk-reject", SerializeRequestPayload(bulkRejectionDetails));
+                if (!rejectResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(TimeoffResource.TimeoffRejectError));
+
+                return await MapApiCollectionResponseAsync<TimeoffDetailsDto>(rejectResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<TimeoffDetailsDto>>(exception.Message);
             }
         }
 
