@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -7,7 +8,7 @@ namespace Coengineer.Portal.Core
 {
     public class CreateApprovalHistoryEvent : IntegrationEvent, IEventJob
     {
-        public ApprovalHistoryCreateDto ApprovalHistoryCreate { get; set; }
+        public IEnumerable<ApprovalHistoryCreateDto> ApprovalHistoryCreates { get; set; }
 
         public Guid JobId { get; set; }
 

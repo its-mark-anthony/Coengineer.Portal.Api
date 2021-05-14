@@ -188,6 +188,21 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Approves a bulk Timeoffs
+        /// </summary>
+        /// <param name="bulkApproveInfo">Bulk Status Update Information</param>
+        [HttpPost]
+        [Route("bulk-approve")]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
+        [ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> ApproveBulkAsync([FromBody] TimeoffBulkStatusUpdateDto bulkApproveInfo)
+        {
+            var response = await _apiTimeoffService.ApproveBulkTimeoffAsync(bulkApproveInfo);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Rejects the timeoff
         /// </summary>
         /// <param name="id">Id of the timeoff to be rejected</param>
@@ -200,6 +215,21 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimeoffStatusUpdateDto rejectInfo)
         {
             var response = await _apiTimeoffService.RejectTimeoffAsync(id, rejectInfo);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Rejects the timeoff
+        /// </summary>
+        /// <param name="bulkRejectInfo">Reject payload</param>
+        [HttpPost]
+        [Route("bulk-reject")]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
+        [ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> RejectBulkAsync([FromBody] TimeoffBulkStatusUpdateDto bulkRejectInfo)
+        {
+            var response = await _apiTimeoffService.RejectBulkTimeoffAsync(bulkRejectInfo);
             return ApiResponse(response);
         }
 

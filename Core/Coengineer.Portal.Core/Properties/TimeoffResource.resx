@@ -147,7 +147,22 @@
   <data name="TimeoffRejectError" xml:space="preserve">
     <value>Cannot reject timeoff with {0} status</value>
   </data>
+  <data name="TimeoffsApprovalError" xml:space="preserve">
+    <value>Timeoffs bulk approval ended with an error</value>
+  </data>
+  <data name="TimeoffsApproveUnprocessableStatus" xml:space="preserve">
+    <value>Approval ended with an issue: One or more time-offs has an invalid status</value>
+  </data>
+  <data name="TimeoffsRejectUnprocessableStatus" xml:space="preserve">
+    <value>Rejection ended with an issue: One or more time-offs has an invalid status</value>
+  </data>
   <data name="TimeoffUpdateError" xml:space="preserve">
     <value>Saving timeoff {0} update error</value>
+  </data>
+  <data name="TimesheetsApproveUnprocessableStatus" xml:space="preserve">
+    <value>Approval ended with an issue: One or more timesheets has an invalid status</value>
+  </data>
+  <data name="TimesheetsRejectUnprocessableStatus" xml:space="preserve">
+    <value>Rejection ended with an issue: One or more timesheets has an invalid status</value>
   </data>
 </root>

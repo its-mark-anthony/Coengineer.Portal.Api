@@ -151,11 +151,56 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Timeoffs bulk approval ended with an error.
+        /// </summary>
+        public static string TimeoffsApprovalError {
+            get {
+                return ResourceManager.GetString("TimeoffsApprovalError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Approval ended with an issue: One or more time-offs has an invalid status.
+        /// </summary>
+        public static string TimeoffsApproveUnprocessableStatus {
+            get {
+                return ResourceManager.GetString("TimeoffsApproveUnprocessableStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rejection ended with an issue: One or more time-offs has an invalid status.
+        /// </summary>
+        public static string TimeoffsRejectUnprocessableStatus {
+            get {
+                return ResourceManager.GetString("TimeoffsRejectUnprocessableStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Saving timeoff {0} update error.
         /// </summary>
         public static string TimeoffUpdateError {
             get {
                 return ResourceManager.GetString("TimeoffUpdateError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Approval ended with an issue: One or more timesheets has an invalid status.
+        /// </summary>
+        public static string TimesheetsApproveUnprocessableStatus {
+            get {
+                return ResourceManager.GetString("TimesheetsApproveUnprocessableStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rejection ended with an issue: One or more timesheets has an invalid status.
+        /// </summary>
+        public static string TimesheetsRejectUnprocessableStatus {
+            get {
+                return ResourceManager.GetString("TimesheetsRejectUnprocessableStatus", resourceCulture);
             }
         }
     }

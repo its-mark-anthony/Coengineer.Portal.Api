@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 {
     public class Job : DbEntityBase, IDbEntityAuthorizeCompany
     {
-        public Guid ResourceId { get; set; }
+        public Guid? ResourceId { get; set; }
 
         public object ResourceObject { get; set; }
 
