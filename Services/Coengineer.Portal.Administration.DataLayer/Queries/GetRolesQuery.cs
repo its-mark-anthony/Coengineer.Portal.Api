@@ -24,7 +24,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Name),
                     role => role.Name.Equals(Criteria.Name))
                 .WherePropertyContains(
-                    (Criteria.Name, role => role.Name),
                     (Criteria.Description, role => role.Description));
 
             return await Task.Run(() => query);
