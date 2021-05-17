@@ -27,7 +27,11 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         Task<Response<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails);
 
+        Task<Response<List<TimeoffDetailsDto>>> ApproveBulkTimeoffAsync(TimeoffBulkApproveDto bulkApproveDetails);
+
         Task<Response<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails);
+
+        Task<Response<List<TimeoffDetailsDto>>> RejectBulkTimeoffAsync(TimeoffBulkRejectDto bulkRejectDetails);
 
         Task<Response<List<TimeoffApprovalQueueDto>>> SearchApprovalQueueAsync(
             Request<TimeoffsCriteria> request);

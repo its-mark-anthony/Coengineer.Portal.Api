@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
@@ -32,75 +33,84 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task Handle(CreateApprovalHistoryEvent @event)
         {
+            Guid? resourceId = null;
+            ApprovalHistoryCreateDto resourceObject = null;
+            if (@event.ApprovalHistoryCreates.Count() == 1)
+            {
+                resourceId = (Guid?)@event.ApprovalHistoryCreates.FirstOrDefault().EntityId;
+                resourceObject = @event.ApprovalHistoryCreates.FirstOrDefault();
+            }
+
             var jobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(@event.JobType, @event.JobId)
-                .UpdateResourceInfo(@event.ApprovalHistoryCreate.EntityId, @event.ApprovalHistoryCreate)
+                .UpdateResourceInfo(resourceId, resourceObject)
                 .UpdateReferenceInfo(@event.JobReferenceObject);
 
             jobProcess.NotifyJobStart();
 
-            var entity = _mapper.Map<ApprovalHistory>(@event.ApprovalHistoryCreate);
-            var queryRequest = new Request<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
+            foreach (var approvalCreate in @event.ApprovalHistoryCreates)
             {
-                ModuleCode = entity.ModuleCode,
-                EntityId = entity.EntityId,
-            });
-            var query = new GetApprovalHistoriesQuery(_context, queryRequest);
-            var queryResponse = await query.ExecuteQueryAsync();
-            if (queryResponse.Failed)
-            {
-                _logger.LogError(queryResponse.ErrorMessage);
-                jobProcess.NotifyJobFailure();
-                return;
-            }
-
-            entity.BatchNumber = 1;
-            var latestQuery = queryResponse.Data
-                .OrderBy(history => history.ApprovedOn)
-                .LastOrDefault();
-            if (latestQuery != null)
-            {
-                if (entity.EntityStatus == ApprovalStatus.Drafted
-                    && latestQuery.EntityStatus != ApprovalStatus.Drafted)
+                var entity = _mapper.Map<ApprovalHistory>(approvalCreate);
+                var queryRequest = new Request<ApprovalHistoriesCriteria>(new ApprovalHistoriesCriteria()
                 {
-                    jobProcess.NotifyJobCompletion();
+                    ModuleCode = entity.ModuleCode,
+                    EntityId = entity.EntityId,
+                });
+                var query = new GetApprovalHistoriesQuery(_context, queryRequest);
+                var queryResponse = await query.ExecuteQueryAsync();
+                if (queryResponse.Failed)
+                {
+                    _logger.LogError(queryResponse.ErrorMessage);
+                    jobProcess.NotifyJobFailure();
                     return;
                 }
 
-                if (latestQuery.EntityStatus == ApprovalStatus.Drafted
-                    && entity.EntityStatus == ApprovalStatus.Drafted)
+                entity.BatchNumber = 1;
+                var latestQuery = queryResponse.Data
+                    .OrderBy(history => history.ApprovedOn)
+                    .LastOrDefault();
+                if (latestQuery != null)
                 {
-                    latestQuery.Comment = entity.Comment;
-                    latestQuery.ApprovedOn = entity.ApprovedOn;
-
-                    var updateCommand = new UpdateEntitiesCommand<ApprovalHistory>(_context, latestQuery);
-                    var updateResponse = await updateCommand.ExecuteAsync();
-                    if (updateResponse.Failed)
+                    if (entity.EntityStatus == ApprovalStatus.Drafted
+                        && latestQuery.EntityStatus != ApprovalStatus.Drafted)
                     {
-                        _logger.LogError(updateResponse.ErrorMessage);
-                        jobProcess.NotifyJobFailure();
-                        return;
+                        continue;
                     }
 
-                    jobProcess.NotifyJobCompletion();
+                    if (latestQuery.EntityStatus == ApprovalStatus.Drafted
+                        && entity.EntityStatus == ApprovalStatus.Drafted)
+                    {
+                        latestQuery.Comment = entity.Comment;
+                        latestQuery.ApprovedOn = entity.ApprovedOn;
+
+                        var updateCommand = new UpdateEntitiesCommand<ApprovalHistory>(_context, latestQuery);
+                        var updateResponse = await updateCommand.ExecuteAsync();
+                        if (updateResponse.Failed)
+                        {
+                            _logger.LogError(updateResponse.ErrorMessage);
+                            jobProcess.NotifyJobFailure();
+                            return;
+                        }
+
+                        continue;
+                    }
+                    else
+                    {
+                        entity.BatchNumber = latestQuery.BatchNumber;
+                        if (entity.ActionStatus == ActionStatus.Submit)
+                            entity.BatchNumber += 1;
+                    }
+                }
+
+                var command = new CreateEntitiesCommand<ApprovalHistory>(_context, entity);
+                var response = await command.ExecuteAsync();
+                if (response.Failed)
+                {
+                    _logger.LogError(response.ErrorMessage);
+                    jobProcess.NotifyJobFailure();
                     return;
                 }
-                else
-                {
-                    entity.BatchNumber = latestQuery.BatchNumber;
-                    if (entity.ActionStatus == ActionStatus.Submit)
-                        entity.BatchNumber += 1;
-                }
-            }
-
-            var command = new CreateEntitiesCommand<ApprovalHistory>(_context, entity);
-            var response = await command.ExecuteAsync();
-            if (response.Failed)
-            {
-                _logger.LogError(response.ErrorMessage);
-                jobProcess.NotifyJobFailure();
-                return;
             }
 
             jobProcess.NotifyJobCompletion();

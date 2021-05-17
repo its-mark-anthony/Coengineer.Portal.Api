@@ -174,12 +174,29 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search criteria for filtering</param>
         [HttpPost]
-        [Route("overdue")]
+        [Route("approval-overdue")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
+        [ProducesResponseType(typeof(Response<List<TimesheetOverdueDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchTimesheetApprovalOverdueAsync(
+            [FromBody] TimesheetsCriteria criteria)
+        {
+            var response = await _apiTimesheetService.SearchTimesheetOverdueAsync(criteria);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Search overdued timesheets
+        /// </summary>
+        /// <param name="criteria"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("overdue")]
+        [AuthorizePermission(PermissionCode.TimesheetView)]
         [ProducesResponseType(typeof(Response<List<TimesheetOverdueDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchTimesheetOverdueAsync(
             [FromBody] TimesheetsCriteria criteria)
         {
+            criteria.UserIds = new[] { userContext.UserId };
             var response = await _apiTimesheetService.SearchTimesheetOverdueAsync(criteria);
             return ApiResponse(response);
         }
@@ -201,11 +218,25 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Bulk Approves timesheets
+        /// </summary>
+        /// <param name="approvalBulkInfo">Approve Bulk Information</param>
+        [HttpPost]
+        [Route("bulk-approve")]
+        [AuthorizePermission(PermissionCode.TimesheetManage)]
+        [ProducesResponseType(typeof(Response<List<TimesheetDetailsDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimesheetDetailsDto>>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> ApproveBulkAsync([FromBody] TimesheetBulkStatusUpdateDto approvalBulkInfo)
+        {
+            var response = await _apiTimesheetService.ApproveBulkTimesheetAsync(approvalBulkInfo);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Rejects a timesheet
         /// </summary>
         /// <param name="id">Entity Id to reject</param>
         /// <param name="rejectInfo">Rejection information</param>
-        /// <returns></returns>
         [HttpPost]
         [Route("{id}/reject")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
@@ -214,6 +245,22 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimesheetStatusUpdateDto rejectInfo)
         {
             var response = await _apiTimesheetService.RejectTimesheetAsync(id, rejectInfo);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Rejects bulk timesheets
+        /// </summary>
+        /// <param name="rejectBulkInfo">Reject Bulk Information</param>
+        [HttpPost]
+        [Route("bulk-reject")]
+        [AuthorizePermission(PermissionCode.TimesheetManage)]
+        [ProducesResponseType(typeof(Response<List<TimesheetDetailsDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimesheetDetailsDto>>), (int)HttpStatusCode.UnprocessableEntity)]
+
+        public async Task<IActionResult>  RejectBulkAsync([FromBody] TimesheetBulkStatusUpdateDto rejectBulkInfo)
+        {
+            var response = await _apiTimesheetService.RejectBulkTimesheetAsync(rejectBulkInfo);
             return ApiResponse(response);
         }
 

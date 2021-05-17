@@ -598,12 +598,24 @@
             <param name="id">Entity Id to approve</param>
             <param name="approveInfo">Status update information</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.ApproveBulkAsync(Coengineer.Portal.Models.TimeoffBulkStatusUpdateDto)">
+            <summary>
+            Approves a bulk Timeoffs
+            </summary>
+            <param name="bulkApproveInfo">Bulk Status Update Information</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.RejectAsync(System.Guid,Coengineer.Portal.Models.TimeoffStatusUpdateDto)">
             <summary>
             Rejects the timeoff
             </summary>
             <param name="id">Id of the timeoff to be rejected</param>
             <param name="rejectInfo">Reject payload</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.RejectBulkAsync(Coengineer.Portal.Models.TimeoffBulkStatusUpdateDto)">
+            <summary>
+            Rejects the timeoff
+            </summary>
+            <param name="bulkRejectInfo">Reject payload</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetApprovalStatisticsAsync">
             <summary>
@@ -685,11 +697,18 @@
             <param name="criteria"></param>
             <returns></returns>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetsCriteria)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetApprovalOverdueAsync(Coengineer.Portal.Models.TimesheetsCriteria)">
             <summary>
             Search overdued timesheets under the same approval path
             </summary>
             <param name="criteria">Search criteria for filtering</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetsCriteria)">
+            <summary>
+            Search overdued timesheets
+            </summary>
+            <param name="criteria"></param>
+            <returns></returns>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.ApproveAsync(System.Guid,Coengineer.Portal.Models.TimesheetStatusUpdateDto)">
             <summary>
@@ -698,13 +717,24 @@
             <param name="id">Entity Id to approve</param>
             <param name="approveInfo">Status update information</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.ApproveBulkAsync(Coengineer.Portal.Models.TimesheetBulkStatusUpdateDto)">
+            <summary>
+            Bulk Approves timesheets
+            </summary>
+            <param name="approvalBulkInfo">Approve Bulk Information</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.RejectAsync(System.Guid,Coengineer.Portal.Models.TimesheetStatusUpdateDto)">
             <summary>
             Rejects a timesheet
             </summary>
             <param name="id">Entity Id to reject</param>
             <param name="rejectInfo">Rejection information</param>
-            <returns></returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.RejectBulkAsync(Coengineer.Portal.Models.TimesheetBulkStatusUpdateDto)">
+            <summary>
+            Rejects bulk timesheets
+            </summary>
+            <param name="rejectBulkInfo">Reject Bulk Information</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetApprovalStatisticsAsync">
             <summary>

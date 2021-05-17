@@ -213,7 +213,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = approvalHistory,
+                ApprovalHistoryCreates = new[] { approvalHistory },
                 JobId = job.Id.Value,
                 JobType = JobType.SaveTimesheet,
                 JobReferenceObject = payload.ReferenceObject
@@ -245,7 +245,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = approvalHistory,
+                ApprovalHistoryCreates = new[] { approvalHistory },
                 JobId = job.Id.Value,
                 JobType = JobType.SubmitTimesheet,
                 JobReferenceObject = submitPayload.StatusUpdate.ReferenceObject
@@ -279,7 +279,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = approvalHistory,
+                ApprovalHistoryCreates = new[] { approvalHistory },
                 JobId = job.Id.Value,
                 JobType = JobType.ReOpenTimesheet,
                 JobReferenceObject = reopenPayload.StatusUpdate.ReferenceObject
@@ -314,7 +314,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = approvalHistory,
+                ApprovalHistoryCreates = new[] { approvalHistory },
                 JobId = job.Id.Value,
                 JobType = JobType.ApproveTimesheet,
                 JobReferenceObject = approvePayload.StatusUpdate.ReferenceObject
@@ -324,6 +324,60 @@ namespace Coengineer.Portal.Timesheet.Domain
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
+        }
+
+        public async Task<Response<List<TimesheetDetailsDto>>> ApproveBulkTimesheetAsync(
+            TimesheetBulkApproveDto bulkApproveDetails)
+        {
+            var histories = new List<ApprovalHistoryCreateDto>();
+            foreach (var approveDetail in bulkApproveDetails.TimesheetApproves)
+            {
+                histories.Add(new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timesheet,
+                    EntityStatus = approveDetail.ApprovalStatus,
+                    ActionStatus = ActionStatus.Approve,
+                    EntityId = approveDetail.Id,
+                    ApproverId = bulkApproveDetails.ApproverId,
+                    Comment = bulkApproveDetails.Comment,
+                    UserId = approveDetail.UserId
+                });
+            }
+
+            var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+                .InitializeFactories(_eventBus)
+                .GetJobFactory(JobType.ApproveTimesheet);
+
+            var job = approvalJobProcess.GetJobInfo();
+            _eventBus.Publish(new CreateApprovalHistoryEvent()
+            {
+                ApprovalHistoryCreates = histories,
+                JobId = job.Id.Value,
+                JobType = JobType.ApproveTimesheet,
+                JobReferenceObject = bulkApproveDetails.ReferenceObject
+            });
+
+            var getQuery = new GetTimesheetsQuery(DbContext, new Request<TimesheetsCriteria>(new TimesheetsCriteria()
+            {
+                Ids = bulkApproveDetails.TimesheetApproves
+                    .Select(timesheet => timesheet.Id).Distinct()
+            }));
+            var getResponse = await getQuery.ExecuteQueryAsync();
+            if (getResponse.Failed)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = getResponse.ErrorMessage
+                };
+                return Response<List<TimesheetDetailsDto>>.BadRequestError(error);
+            }
+
+            var entities = Mapper.Map<List<TimesheetDetailsDto>>(getResponse.Data);
+            entities.ForEach(entity => entity.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type });
+
+            return Response<List<TimesheetDetailsDto>>.Success(entities);
         }
 
         public async Task<Response<TimesheetDetailsDto>> RejectTimesheetAsync(
@@ -349,7 +403,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             _eventBus.Publish(new CreateApprovalHistoryEvent()
             {
-                ApprovalHistoryCreate = approvalHistory,
+                ApprovalHistoryCreates = new[] { approvalHistory },
                 JobId = job.Id.Value,
                 JobType = JobType.RejectTimesheet,
                 JobReferenceObject = rejectPayload.StatusUpdate.ReferenceObject
@@ -359,6 +413,60 @@ namespace Coengineer.Portal.Timesheet.Domain
             entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
 
             return entityResponse;
+        }
+
+        public async Task<Response<List<TimesheetDetailsDto>>> RejectBulkTimesheetAsync(
+            TimesheetBulkRejectDto bulkRejectPayload)
+        {
+            var histories = new List<ApprovalHistoryCreateDto>();
+            foreach (var rejectDetails in bulkRejectPayload.TimesheetRejects)
+            {
+                histories.Add(new ApprovalHistoryCreateDto()
+                {
+                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    ModuleCode = ModuleCode.Timesheet,
+                    EntityStatus = ApprovalStatus.Rejected,
+                    ActionStatus = ActionStatus.Reject,
+                    EntityId = rejectDetails.Id,
+                    ApproverId = bulkRejectPayload.ApproverId,
+                    Comment = bulkRejectPayload.Comment,
+                    UserId = rejectDetails.UserId
+                });
+            }
+
+            var rejectJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+                .InitializeFactories(_eventBus)
+                .GetJobFactory(JobType.RejectTimesheet);
+
+            var job = rejectJobProcess.GetJobInfo();
+            _eventBus.Publish(new CreateApprovalHistoryEvent()
+            {
+                ApprovalHistoryCreates = histories,
+                JobId = job.Id.Value,
+                JobType = JobType.RejectTimesheet,
+                JobReferenceObject = bulkRejectPayload.ReferenceObject
+            });
+
+            var getQuery = new GetTimesheetsQuery(DbContext, new Request<TimesheetsCriteria>(new TimesheetsCriteria()
+            {
+                Ids = bulkRejectPayload.TimesheetRejects
+                    .Select(timesheet => timesheet.Id).Distinct()
+            }));
+            var getResponse = await getQuery.ExecuteQueryAsync();
+            if (getResponse.Failed)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = getResponse.ErrorMessage
+                };
+                return Response<List<TimesheetDetailsDto>>.BadRequestError(error);
+            }
+
+            var entities = Mapper.Map<List<TimesheetDetailsDto>>(getResponse.Data);
+            entities.ForEach(entity => entity.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type });
+
+            return Response<List<TimesheetDetailsDto>>.Success(entities);
         }
 
         public async Task<Response<List<TimesheetApprovalQueueDto>>> SearchApprovalQueueAsync(
@@ -387,11 +495,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
             Request<TimesheetsCriteria> request)
         {
-            request.Criteria.IsOverdue = true;
-            request.Criteria.SortTimesheet = true;
-            request.Criteria.IncludeSortChildren(true, true);
-
-            var query = new GetTimesheetsQuery(DbContext, request);
+            var query = new GetOverdueTimesheetsQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
             {
