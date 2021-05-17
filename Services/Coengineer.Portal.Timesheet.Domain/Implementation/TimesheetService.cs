@@ -712,6 +712,10 @@ namespace Coengineer.Portal.Timesheet.Domain
             IEnumerable<Guid> timeoffIds)
                 where TEntity : IApprovable, IApprovalDto, new()
         {
+            var entityList = new List<TEntity>();
+            if (timesheets.IsNullOrEmpty())
+                return entityList;
+
             var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.ToList(),
                 nameof(TimesheetDetailsDto.DateFrom),
                 nameof(TimesheetDetailsDto.DateTo));
@@ -722,11 +726,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                 DateTo = minMaxDates.MaxDate,
                 UserIds = timesheets.Select(timesheet => timesheet.UserId)
             };
-
             var timeoffRequest = new Request<TimeoffsCriteria>(timeoffCriteria);
             var timeoffs = await _timeoffService.GetTimeOffsAsync(timeoffRequest);
-            var entityList = new List<TEntity>();
-
             foreach (var timesheet in timesheets)
             {
                 var timesheetEntity = Mapper.Map<TEntity>(timesheet);

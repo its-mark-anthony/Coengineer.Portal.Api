@@ -132,6 +132,9 @@ namespace Coengineer.Portal.ApiClient
                     ModuleCode = ModuleCode.Timeoff,
                     EntityIds = timeoffsResponse.Data.Select(timeoff => timeoff.Id).Distinct()
                 };
+                if (statusCriteria.EntityIds.IsNullOrEmpty())
+                    return Response<List<TimeoffDto>>.Success(new List<TimeoffDto>());
+
                 var timeoffApprovalInfo = await _apiApprovalHistoryService.SearchEntityApprovalInformation(statusCriteria);
                 if (!timeoffApprovalInfo.Succeeded)
                 {
