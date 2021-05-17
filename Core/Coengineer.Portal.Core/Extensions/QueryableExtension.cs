@@ -165,6 +165,8 @@ namespace Coengineer.Portal.Core
 
             foreach (var property in properties)
             {
+                if (string.IsNullOrWhiteSpace(property.keyword)) continue;
+
                 var propertyInfo = property.propertyInfo;
                 if (propertyInfo == null || propertyInfo.PropertyType != typeof(string))
                 {
