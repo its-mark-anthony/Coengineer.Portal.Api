@@ -201,15 +201,7 @@ namespace Coengineer.Portal.ApiClient
                         Resource.GetString(CoreResource.CreateEntityError, apiEndpoint));
                 }
 
-                var firstApprover = pathApproval.Data.ApprovalPathItems.FirstOrDefault().Approver;
                 var timeoffsResponse = await MapApiCollectionResponseAsync<TimeoffDetailsDto>(apiResponse.Content);
-                foreach (var timeoff in timeoffsResponse.Data)
-                {
-                    timeoff.Status = ApprovalStatus.WaitingForApproval;
-                    timeoff.PendingApproverUserId = firstApprover.UserId;
-                    timeoff.PendingApproverName = firstApprover.User.FullName;
-                }
-
                 return timeoffsResponse;
             }
             catch (Exception exception)
