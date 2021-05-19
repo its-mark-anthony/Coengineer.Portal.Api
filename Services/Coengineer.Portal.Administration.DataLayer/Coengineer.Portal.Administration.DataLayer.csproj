@@ -10,6 +10,7 @@
     <EmbeddedResource Include="Scripts\202104060940_AddBatchNumberInHistories.sql" />
     <EmbeddedResource Include="Scripts\202105031626_MoveReferenceObjectToResourceObject.sql" />
     <EmbeddedResource Include="Scripts\202105170948_RemoveUserRelationship.sql" />
+    <EmbeddedResource Include="Scripts\202105190741_ChangeJobResourceIdToNullable.sql" />
   </ItemGroup>
 
   <ItemGroup>
