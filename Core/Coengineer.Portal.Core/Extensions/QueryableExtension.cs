@@ -186,7 +186,10 @@ namespace Coengineer.Portal.Core
                 mergedExpressions = Equals(mergedExpressions, null) ?
                     lambdaExpression : mergedExpressions.OrElse(lambdaExpression);
             }
-            return source.Where(mergedExpressions);
+
+            return Equals(mergedExpressions, null) ? 
+                source :
+                source.Where(mergedExpressions);
         }
 
         /// <summary>
