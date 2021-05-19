@@ -100,7 +100,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         lambdaExpression : mergedExpression.OrElse(lambdaExpression);
                 }
 
-                query = query.Where(mergedExpression);
+                query = mergedExpression != null ? query.Where(mergedExpression) : query;
             }
 
             query = query

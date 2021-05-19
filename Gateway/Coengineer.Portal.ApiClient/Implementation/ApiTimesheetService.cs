@@ -166,6 +166,9 @@ namespace Coengineer.Portal.ApiClient
                     ModuleCode = ModuleCode.Timesheet,
                     EntityIds = timesheetsResponse.Data.Select(timesheet => timesheet.Id).Distinct()
                 };
+                if (statusCriteria.EntityIds.IsNullOrEmpty())
+                    return Response<List<TimesheetDto>>.Success(new List<TimesheetDto>());
+
                 var timesheetApprovalInfo = await _apiApprovalHistoryService.SearchEntityApprovalInformation(statusCriteria);
                 if (!timesheetApprovalInfo.Succeeded)
                 {

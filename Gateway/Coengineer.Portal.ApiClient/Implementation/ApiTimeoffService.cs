@@ -132,6 +132,9 @@ namespace Coengineer.Portal.ApiClient
                     ModuleCode = ModuleCode.Timeoff,
                     EntityIds = timeoffsResponse.Data.Select(timeoff => timeoff.Id).Distinct()
                 };
+                if (statusCriteria.EntityIds.IsNullOrEmpty())
+                    return Response<List<TimeoffDto>>.Success(new List<TimeoffDto>());
+
                 var timeoffApprovalInfo = await _apiApprovalHistoryService.SearchEntityApprovalInformation(statusCriteria);
                 if (!timeoffApprovalInfo.Succeeded)
                 {
@@ -198,15 +201,7 @@ namespace Coengineer.Portal.ApiClient
                         Resource.GetString(CoreResource.CreateEntityError, apiEndpoint));
                 }
 
-                var firstApprover = pathApproval.Data.ApprovalPathItems.FirstOrDefault().Approver;
                 var timeoffsResponse = await MapApiCollectionResponseAsync<TimeoffDetailsDto>(apiResponse.Content);
-                foreach (var timeoff in timeoffsResponse.Data)
-                {
-                    timeoff.Status = ApprovalStatus.WaitingForApproval;
-                    timeoff.PendingApproverUserId = firstApprover.UserId;
-                    timeoff.PendingApproverName = firstApprover.User.FullName;
-                }
-
                 return timeoffsResponse;
             }
             catch (Exception exception)
