@@ -13,9 +13,10 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid EntityId { get; set; }
 
+        // TODO(apascual): We don't need this isnt? since we are only making it dynamically implemented
         public ApprovalStatus EntityStatus { get; set; }
 
-        public ActionStatus ActionStatus { get; set; }
+        public ApprovalAction ActionStatus { get; set; }
 
         public Instant ApprovedOn { get; set; }
 

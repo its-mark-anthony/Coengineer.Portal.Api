@@ -109,7 +109,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 {
                     ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                     ModuleCode = ModuleCode.Timeoff,
-                    ActionStatus = ActionStatus.Submit,
+                    ActionStatus = ApprovalAction.Submit,
                     EntityStatus = ApprovalStatus.WaitingForApproval,
                     EntityId = createdEntity.Id,
                     UserId = UserContext.GetInstance().UserId
@@ -180,7 +180,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleCode = ModuleCode.Timeoff,
                 EntityStatus = ApprovalStatus.WaitingForApproval,
-                ActionStatus = ActionStatus.Submit,
+                ActionStatus = ApprovalAction.Submit,
                 EntityId = timeoff.Id,
                 UserId = timeoff.UserId
             };
@@ -253,7 +253,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleCode = ModuleCode.Timeoff,
                 EntityStatus = ApprovalStatus.Cancelled,
-                ActionStatus = ActionStatus.Cancel,
+                ActionStatus = ApprovalAction.Cancel,
                 EntityId = id,
                 UserId = UserContext.GetInstance().UserId
             };
@@ -284,7 +284,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleCode = ModuleCode.Timeoff,
                 EntityStatus = approveDetails.ApprovalStatus,
-                ActionStatus = ActionStatus.Approve,
+                ActionStatus = ApprovalAction.Approve,
                 EntityId = id,
                 ApproverId = approveDetails.ApproverId,
                 Comment = approveDetails.StatusUpdate.Comment,
@@ -320,7 +320,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                     ModuleCode = ModuleCode.Timeoff,
                     EntityStatus = timeofApprovalDetails.ApprovalStatus,
-                    ActionStatus = ActionStatus.Approve,
+                    ActionStatus = ApprovalAction.Approve,
                     EntityId = timeofApprovalDetails.Id,
                     ApproverId = bulkApproveDetails.ApproverId,
                     Comment = bulkApproveDetails.Comment,
@@ -369,7 +369,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleCode = ModuleCode.Timeoff,
                 EntityStatus = ApprovalStatus.Rejected,
-                ActionStatus = ActionStatus.Reject,
+                ActionStatus = ApprovalAction.Reject,
                 EntityId = id,
                 ApproverId = rejectDetails.ApproverId,
                 Comment = rejectDetails.StatusUpdate.Comment,
@@ -405,7 +405,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                     ModuleCode = ModuleCode.Timeoff,
                     EntityStatus = ApprovalStatus.Rejected,
-                    ActionStatus = ActionStatus.Reject,
+                    ActionStatus = ApprovalAction.Reject,
                     EntityId = timeofRejectDetails.Id,
                     ApproverId = bulkRejectDetails.ApproverId,
                     Comment = bulkRejectDetails.Comment,

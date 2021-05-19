@@ -98,7 +98,7 @@ namespace Coengineer.Portal.Administration.Domain
                     else
                     {
                         entity.BatchNumber = latestQuery.BatchNumber;
-                        if (entity.ActionStatus == ActionStatus.Submit)
+                        if (entity.ActionStatus == ApprovalAction.Submit)
                             entity.BatchNumber += 1;
                     }
                 }

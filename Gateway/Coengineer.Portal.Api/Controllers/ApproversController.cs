@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="logger">Data logger</param>
         /// <param name="apiApproverService">API Approver Service</param>
         public ApproversController(
-            ILogger<ProjectsController> logger,
+            ILogger<ApproversController> logger,
             IApiApproverService apiApproverService)
             : base(logger)
         {

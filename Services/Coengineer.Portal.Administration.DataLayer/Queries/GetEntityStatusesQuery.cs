@@ -81,7 +81,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(entityHistories =>
                 {
                     var approvalSequenceNumber = entityHistories
-                        .Where(history => history.ActionStatus == ActionStatus.Approve)
+                        .Where(history => history.ActionStatus == ApprovalAction.Approve)
                         .Count() + 1;
                     var lastHistory = entityHistories.OrderBy(history => history.ApprovedOn).LastOrDefault();
                     var lastApprover = lastHistory.ApproverId.HasValue ?

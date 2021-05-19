@@ -3,7 +3,7 @@
 namespace Coengineer.Portal.Shared
 {
     [JsonConverter(typeof(JsonStringEnumConverter))]
-    public enum ActionStatus
+    public enum ApprovalAction
     {
         None = 0,
         Draft = 1,
