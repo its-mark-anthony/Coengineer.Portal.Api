@@ -10,6 +10,7 @@ namespace Coengineer.Portal.Administration.Api
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<IApproverService, ApproverService>();
+            services.AddScoped<IApprovalService, ApprovalService>();
             services.AddScoped<IApprovalPathService, ApprovalPathService>();
             services.AddScoped<IApprovalHistoryService, ApprovalHistoryService>();
             services.AddScoped<IModuleService, ModuleService>();

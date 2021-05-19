@@ -49,7 +49,7 @@
             Approvers controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalHistoryController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiApprovalHistoryService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalHistoryController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ApprovalHistoryController},Coengineer.Portal.ApiClient.IApiApprovalHistoryService)">
             <summary>
             Constructor
             </summary>
@@ -67,7 +67,7 @@
             Approval Path controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiApprovalPathService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ApprovalPathsController},Coengineer.Portal.ApiClient.IApiApprovalPathService)">
             <summary>
             Constructor
             </summary>
@@ -141,12 +141,30 @@
             <param name="id">Approval path id to clone</param>
             <param name="payload">Approval path details</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ApprovalsController">
+            <summary>
+            Approvers controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ApprovalsController},Coengineer.Portal.ApiClient.IApiApprovalService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="logger">Data logger</param>
+            <param name="apiApprovalService">API Approvals Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.SearchEntityApprovalStatusAsync(Coengineer.Portal.Models.ApprovalStatusRequestDto)">
+            <summary>
+            Searches the approval status of the given request
+            </summary>
+            <param name="request">Approval status request body</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ApproversController">
             <summary>
             Approvers controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApproversController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiApproverService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApproversController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ApproversController},Coengineer.Portal.ApiClient.IApiApproverService)">
             <summary>
             Constructor
             </summary>

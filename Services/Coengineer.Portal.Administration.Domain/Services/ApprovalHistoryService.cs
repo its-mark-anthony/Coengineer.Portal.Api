@@ -78,7 +78,7 @@ namespace Coengineer.Portal.Administration
         public async Task<Response<ApprovalHistoryStatisticsDto>> GetApprovalStatisticsAsync(
             Request<ApprovalHistoriesCriteria> request)
         {
-            request.Criteria.ActionStatuses = new[] { ActionStatus.Approve, ActionStatus.Reject };
+            request.Criteria.ActionStatuses = new[] { ApprovalAction.Approve, ApprovalAction.Reject };
 
             var query = new GetApprovalHistoriesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
@@ -95,10 +95,10 @@ namespace Coengineer.Portal.Administration
             var entities = Mapper.Map<List<ApprovalHistoryDto>>(response.Data);
             var historyStatistics = new ApprovalHistoryStatisticsDto()
             {
-                Approvals = entities.Where(entity => entity.ActionStatus == ActionStatus.Approve)
+                Approvals = entities.Where(entity => entity.ActionStatus == ApprovalAction.Approve)
                     .GroupBy(entity => entity.EntityId)
                     .Count(),
-                Rejections = entities.Where(entity => entity.ActionStatus == ActionStatus.Reject)
+                Rejections = entities.Where(entity => entity.ActionStatus == ApprovalAction.Reject)
                     .GroupBy(entity => entity.EntityId)
                     .Count()
             };

@@ -29,7 +29,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="logger">Data logger</param>
         /// <param name="apiApprovalHistoryService">API Approval History Service</param>
         public ApprovalHistoryController(
-            ILogger<ProjectsController> logger,
+            ILogger<ApprovalHistoryController> logger,
             IApiApprovalHistoryService apiApprovalHistoryService)
             : base(logger)
         {

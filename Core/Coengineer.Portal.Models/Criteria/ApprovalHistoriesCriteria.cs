@@ -6,11 +6,16 @@ namespace Coengineer.Portal.Models
 {
     public class ApprovalHistoriesCriteria : EntityBaseCriteria
     {
+        public Guid? EntityId { get; set; }
+
         public ModuleCode? ModuleCode { get; set; }
 
-        public ApprovalStatus? EntityStatus { get; set; }
 
-        public Guid? EntityId { get; set; }
+
+
+
+
+        public ApprovalStatus? EntityStatus { get; set; }
 
         public Guid? ApproverId { get; set; }
 
@@ -26,6 +31,6 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<ApprovalStatus> EntityStatuses { get; set; }
 
-        public IEnumerable<ActionStatus> ActionStatuses { get; set; }
+        public IEnumerable<ApprovalAction> ActionStatuses { get; set; }
     }
 }
