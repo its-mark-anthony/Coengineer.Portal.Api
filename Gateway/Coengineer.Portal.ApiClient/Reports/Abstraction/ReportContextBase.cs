@@ -20,7 +20,7 @@ namespace Coengineer.Portal.ApiClient
             dynamic payload,
             ReportDetailsDto report);
 
-        protected TEntity ConvertToEntity<TEntity>(dynamic dynamicData)
+        protected static TEntity ConvertToEntity<TEntity>(dynamic dynamicData)
             where TEntity : new()
         {
             if (dynamicData is null) return new TEntity();
@@ -81,7 +81,7 @@ namespace Coengineer.Portal.ApiClient
             return groupReportData;
         }
 
-        private TEntityClass SetValue<TEntityClass>(
+        private static TEntityClass SetValue<TEntityClass>(
             string propertyName,
             object propertyValue,
             TEntityClass classObject)

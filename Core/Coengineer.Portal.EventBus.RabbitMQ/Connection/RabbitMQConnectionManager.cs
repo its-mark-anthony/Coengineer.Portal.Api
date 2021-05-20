@@ -16,7 +16,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
 
         private IConnection _connection;
         private bool _disposed;
-        private object _syncRoot = new object();
+        private readonly object _syncRoot = new();
 
         public RabbitMQConnectionManager(
             IConnectionFactory connectionFactory,

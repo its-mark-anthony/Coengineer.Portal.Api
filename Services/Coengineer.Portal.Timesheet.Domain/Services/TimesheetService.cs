@@ -736,8 +736,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                         && (timeoff.DateEntry >= timesheet.DateFrom && timeoff.DateEntry <= timesheet.DateTo)
                         && timeoffIds.Contains(timeoff.Id));
 
-                timeoffs.Data.Where(timeoff => timeoff.UserId == timesheet.UserId);
-                timesheetEntity.TimeoffDuration = timeoffData.Sum(timeoff => timeoff.DurationInHours);
+                var timesheetOff = timeoffs.Data.Where(timeoff => timeoff.UserId == timesheet.UserId);
+                timesheetEntity.TimeoffDuration = timesheetOff.Sum(timeoff => timeoff.DurationInHours);
                 entityList.Add(timesheetEntity);
             }
 

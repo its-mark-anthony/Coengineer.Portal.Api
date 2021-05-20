@@ -20,15 +20,14 @@ namespace Coengineer.Portal.Core
         {
             get
             {
-                return $"Server={this.Host};" +
-                        $"Initial Catalog={this.Database};" +
-                        $"User ID={this.User};" +
-                        $"Password={this.Password};" +
-                        $"Persist Security Info=True;" +
-                        $"MultipleActiveResultSets=True;" +
-                        $"Encrypt = True;" +
-                        $"TrustServerCertificate={(this.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ? "True" : "False")};" +
-                        $"Connection Timeout = 30;";
+                return $"Server={Host};" +
+                        $"Port={Port};" +
+                        $"Database={Database};" +
+                        $"User ID={User};" +
+                        $"Password={Password};" +
+                        $"Pooling={Pooling};" +
+                        $"SslMode={(Host.Equals("localhost") ? "Prefer" : "Require")};" +
+                        "CommandTimeout=0;";
             }
         }
     }

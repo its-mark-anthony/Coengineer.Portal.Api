@@ -12,8 +12,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             var connectionString = "Integrated Security=true;Pooling=true;";
 
             // Return the whole db context for configuration
-            DbContextOptionsBuilder<DbContextBase> _opt = new DbContextOptionsBuilder<DbContextBase>();
-            _opt.UseSqlServer(connectionString);
+            DbContextOptionsBuilder<DbContextBase> _opt = new();
+            _opt.UseNpgsql(connectionString);
             return new AdministrationDbContext(_opt.Options);
         }
     }
