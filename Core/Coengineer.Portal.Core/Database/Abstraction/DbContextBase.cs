@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
@@ -10,6 +11,7 @@ namespace Coengineer.Portal.Core
 {
     public class DbContextBase : DbContext
     {
+        private readonly IDbConfig _dbConfig;
 
         public DbContextBase(DbContextOptions<DbContextBase> options)
             : base(options)
@@ -17,14 +19,19 @@ namespace Coengineer.Portal.Core
         }
 
         public DbContextBase(IDbConfig dbConfig)
-            : base(new DbContextOptionsBuilder<DbContext>().UseSqlServer(dbConfig.ConnectionString).Options)
+            : base(new DbContextOptionsBuilder<DbContext>().UseNpgsql(
+                dbConfig.ConnectionString,
+                opt => opt.MigrationsHistoryTable("EfMigrationHistory".ToSnakeCase()))
+                  .UseSnakeCaseNamingConvention().Options)
         {
+            _dbConfig = dbConfig;
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ConfigureNodaTime();
             modelBuilder.ExecuteSeedInterfaces();
+            modelBuilder.UseSnakeCase();
 
             base.OnModelCreating(modelBuilder);
         }
@@ -76,7 +83,7 @@ namespace Coengineer.Portal.Core
         /// </summary>
         private void StartDbUpMigration()
         {
-            var connectionString = Database.GetDbConnection().ConnectionString;
+            var connectionString = _dbConfig.ConnectionString;
             var assembly = GetType().Assembly;
 
             DbUpMigration.Start(connectionString, assembly);
@@ -88,7 +95,7 @@ namespace Coengineer.Portal.Core
         /// <typeparam name="TEntity">Type of the entity</typeparam>
         /// <param name="entity">Target entity instance to be updated</param>
         /// <param name="entityState">Entity state of saving</param>
-        private void UpdateEntityBaseInfo<TEntity>(TEntity entity, EntityState entityState)
+        private static void UpdateEntityBaseInfo<TEntity>(TEntity entity, EntityState entityState)
         {
             if (Equals(entity, null)) return;
 
@@ -120,7 +127,7 @@ namespace Coengineer.Portal.Core
         /// </summary>
         /// <typeparam name="TEntity">Type of the entity</typeparam>
         /// <param name="entity">Target entity to apply the User information</param>
-        private void UpdateEntityUserAuthority<TEntity>(TEntity entity)
+        private static void UpdateEntityUserAuthority<TEntity>(TEntity entity)
         {
             if (Equals(entity, null)) return;
 
@@ -136,7 +143,7 @@ namespace Coengineer.Portal.Core
         /// </summary>
         /// <typeparam name="TEntity">Type of the entity</typeparam>
         /// <param name="entity">Target entity to apply the Company information</param>
-        private void UpdateEntityCompanyAuthority<TEntity>(TEntity entity)
+        private static void UpdateEntityCompanyAuthority<TEntity>(TEntity entity)
         {
             if (Equals(entity, null)) return;
 

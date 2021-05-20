@@ -466,7 +466,7 @@ namespace Coengineer.Portal.Administration
                 .Where(summary => !summary.UserIds.IsNullOrEmpty())
                 .ToList();
 
-            return Response<List<ApprovalPathSummaryDto>>.Success(summaryList, summaryList.Count());
+            return Response<List<ApprovalPathSummaryDto>>.Success(summaryList, summaryList.Count);
         }
 
         public async Task<Response<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
@@ -610,7 +610,7 @@ namespace Coengineer.Portal.Administration
                 Mapper.Map<ApprovalPathDetailsDto>(commandResponse.Data.FirstOrDefault()));
         }
 
-        private void UpdateSequenceNumber(IEnumerable<ApprovalPathItem> approvalPathItems)
+        private static void UpdateSequenceNumber(IEnumerable<ApprovalPathItem> approvalPathItems)
         {
             if (approvalPathItems.IsNullOrEmpty()) return;
 

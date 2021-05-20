@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Administration.Api
             {
                 var logger = service.GetRequiredService<ILogger<EventBusJobRabbitMQ>>();
                 var rabbitMQConnection = service.GetRequiredService<IRabbitMqConnectionManager>();
-                int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
+                _ = int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
 
                 return new EventBusJobRabbitMQ(
                     rabbitMQConnection,

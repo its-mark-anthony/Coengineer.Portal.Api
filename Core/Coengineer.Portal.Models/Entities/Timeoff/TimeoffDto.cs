@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Models
 
         public DayType Range { get; set; }
 
-        public Instant? DateEntry { get; set; }
+        public Instant DateEntry { get; set; }
 
         public string Comment { get; set; }
 

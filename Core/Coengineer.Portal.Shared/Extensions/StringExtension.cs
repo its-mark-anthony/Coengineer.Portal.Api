@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Shared
             if (string.IsNullOrWhiteSpace(input)) return input;
 
             input = input.ToPascalCase();
-            return $"{ Char.ToLowerInvariant(input[0]) }{ input.Substring(1) }";
+            return $"{ Char.ToLowerInvariant(input[0]) }{ input[1..] }";
         }
 
         /// <summary>
@@ -41,14 +41,14 @@ namespace Coengineer.Portal.Shared
         {
             if (string.IsNullOrWhiteSpace(input)) return input;
 
-            StringBuilder builder = new StringBuilder();
+            StringBuilder builder = new();
             foreach (var word in input.Split(" "))
             {
                 foreach (var dashWord in word.Split("-"))
                 {
                     if (string.IsNullOrWhiteSpace(dashWord)) continue;
 
-                    var pascalDashWord = $"{ dashWord[0].ToString().ToUpper() }{ dashWord.Substring(1) }";
+                    var pascalDashWord = $"{ dashWord[0].ToString().ToUpper() }{ dashWord[1..] }";
                     builder.Append(pascalDashWord);
                 }
             }

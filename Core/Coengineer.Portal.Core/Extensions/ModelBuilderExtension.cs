@@ -2,6 +2,7 @@
 using System.Linq;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using NodaTime;
 
@@ -16,19 +17,23 @@ namespace Coengineer.Portal.Core
         {
             foreach (var entity in modelBuilder.Model.GetEntityTypes())
             {
-                entity.SetTableName(entity.GetTableName().ToSnakeCase());
+                var tableName = entity.GetTableName().ToSnakeCase();
+                var schema = entity.GetSchema();
+                var storeObjectIdentifier = StoreObjectIdentifier.Table(tableName, schema);
+
+                entity.SetTableName(tableName);
 
                 foreach (var property in entity.GetProperties())
-                    property.SetColumnName(property.GetColumnName().ToSnakeCase());
+                    property.SetColumnName(property.GetColumnName(storeObjectIdentifier).ToSnakeCase());
 
                 foreach (var key in entity.GetKeys())
                     key.SetName(key.GetName().ToSnakeCase());
 
                 foreach (var key in entity.GetForeignKeys())
-                    key.PrincipalKey.SetName(key.PrincipalKey.GetName().ToSnakeCase());
+                    key.SetConstraintName(key.GetConstraintName().ToSnakeCase());
 
                 foreach (var index in entity.GetIndexes())
-                    index.SetName(index.GetName().ToSnakeCase());
+                    index.SetDatabaseName(index.GetDatabaseName().ToSnakeCase());
             }
         }
 

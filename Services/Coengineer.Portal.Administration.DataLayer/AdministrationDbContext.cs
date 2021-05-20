@@ -28,6 +28,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public DbSet<ReportFilter> ReportFilters { get; set; }
         public DbSet<ReportFilterColumnGroup> ReportFilterColumnGroups { get; set; }
+        public DbSet<ReportRowGroup> ReportRowGroups { get; set; }
 
         public DbSet<Role> Roles { get; set; }
         public DbSet<Permission> Permissions { get; set; }

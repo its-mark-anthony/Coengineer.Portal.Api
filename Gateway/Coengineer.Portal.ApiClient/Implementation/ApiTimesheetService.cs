@@ -832,7 +832,7 @@ namespace Coengineer.Portal.ApiClient
                                 .Select(daily => daily.TimesheetEntries.Select(entry => entry.TaskId))
                                 .SelectMany(taskGroup => taskGroup)
                                 .Distinct() : new List<Guid>();
-            if (tasksIds.Count() == 0)
+            if (tasksIds.IsNullOrEmpty())
                 return timesheetResponse;
 
             var taskCriteria = new TasksCriteria() { Ids = tasksIds };
@@ -850,7 +850,7 @@ namespace Coengineer.Portal.ApiClient
             return timesheetResponse;
         }
 
-        private void ValidateTimesheetEntities(TimesheetSaveDto payload)
+        private static void ValidateTimesheetEntities(TimesheetSaveDto payload)
         {
             if (payload.TimesheetDailies.IsNullOrEmpty()) { return; }
 
