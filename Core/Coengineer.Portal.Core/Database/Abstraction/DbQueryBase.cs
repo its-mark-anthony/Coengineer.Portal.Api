@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Models;
@@ -32,22 +33,22 @@ namespace Coengineer.Portal.Core
             SecurityBit = RequestSecurityBit.Admin | RequestSecurityBit.Company | RequestSecurityBit.User;
         }
 
-        public virtual async Task<Result<IQueryable<TEntity>>> ExecuteQueryAsync()
+        public virtual async Task<Result<IEnumerable<TEntity>>> ExecuteQueryAsync()
         {
             try
             {
                 var resultQuery = await PerformQueryAsync();
                 var filteredQuery = await FilterEntitiesAsync(resultQuery);
 
-                return Result<IQueryable<TEntity>>.Success(filteredQuery, TotalCount);
+                return Result<IEnumerable<TEntity>>.Success(filteredQuery?.AsEnumerable(), TotalCount);
             }
             catch (DatabaseAccessException exception)
             {
-                return Result<IQueryable<TEntity>>.Error(exception.Message);
+                return Result<IEnumerable<TEntity>>.Error(exception.Message);
             }
             catch (Exception exception)
             {
-                return Result<IQueryable<TEntity>>.Error(exception.Message, CommandStatus.Critical);
+                return Result<IEnumerable<TEntity>>.Error(exception.Message, CommandStatus.Critical);
             }
         }
 

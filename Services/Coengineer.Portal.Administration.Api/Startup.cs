@@ -29,9 +29,9 @@ namespace Coengineer.Portal.Administration.Api
                     .ConfigureAuthentication()
                     .ConfigureResponseCompression()
                     .ConfigureServices()
-                    .ConfigureEventBus();
-                    //.ConfigureEventHandlers()
-                    //.ConfigureEventSubscribers();
+                    .ConfigureEventBus()
+                    .ConfigureEventHandlers()
+                    .ConfigureEventSubscribers();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

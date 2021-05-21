@@ -35,7 +35,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             if (Criteria.IncludeDaily)
             {
                 timesheets = timesheets
-                    .AsEnumerable()
                     .Select(timesheet =>
                     {
                         timesheet.TimesheetDailies = timesheet.TimesheetDailies
@@ -64,11 +63,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         }
 
                         return timesheet;
-                    })
-                    .AsQueryable();
+                    });
             }
 
-            return await Task.Run(() => timesheets);
+            return await Task.Run(() => timesheets.AsQueryable());
         }
     }
 }
