@@ -487,9 +487,6 @@ namespace Coengineer.Portal.Administration
             Request<UserModuleApprovalPathsCriteria> request)
         {
             request.Criteria.UserId = userId;
-            request.Criteria.IncludeUser = true;
-            request.Criteria.IncludeApprovalPath = true;
-            request.Criteria.IncludeModule = true;
 
             var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -535,10 +532,7 @@ namespace Coengineer.Portal.Administration
             // roles to be updated on the response
             var request = new Request<UserModuleApprovalPathsCriteria>(new UserModuleApprovalPathsCriteria()
             {
-                UserId = userId,
-                IncludeUser = true,
-                IncludeModule = true,
-                IncludeApprovalPath = true
+                UserId = userId
             });
             var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -566,10 +560,7 @@ namespace Coengineer.Portal.Administration
             {
                 UserId = userId,
                 ModuleId = moduleId,
-                ApprovalPathIds = new List<Guid>() { approvalPathId },
-                IncludeUser = true,
-                IncludeApprovalPath = true,
-                IncludeModule = true
+                ApprovalPathIds = new List<Guid>() { approvalPathId }
             });
             var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();

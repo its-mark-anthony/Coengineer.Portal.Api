@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
-using System.Reflection;
 using Coengineer.Portal.Shared;
-using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Core
 {

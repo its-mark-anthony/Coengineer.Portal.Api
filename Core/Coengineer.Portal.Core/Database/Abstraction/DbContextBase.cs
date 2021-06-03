@@ -30,6 +30,7 @@ namespace Coengineer.Portal.Core
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ConfigureNodaTime();
+            modelBuilder.ConfigureObjectTypes();
             modelBuilder.ExecuteSeedInterfaces();
             modelBuilder.UseSnakeCase();
 
@@ -95,7 +96,7 @@ namespace Coengineer.Portal.Core
         /// <typeparam name="TEntity">Type of the entity</typeparam>
         /// <param name="entity">Target entity instance to be updated</param>
         /// <param name="entityState">Entity state of saving</param>
-        private static void UpdateEntityBaseInfo<TEntity>(TEntity entity, EntityState entityState)
+        private void UpdateEntityBaseInfo<TEntity>(TEntity entity, EntityState entityState)
         {
             if (Equals(entity, null)) return;
 
@@ -127,7 +128,7 @@ namespace Coengineer.Portal.Core
         /// </summary>
         /// <typeparam name="TEntity">Type of the entity</typeparam>
         /// <param name="entity">Target entity to apply the User information</param>
-        private static void UpdateEntityUserAuthority<TEntity>(TEntity entity)
+        private void UpdateEntityUserAuthority<TEntity>(TEntity entity)
         {
             if (Equals(entity, null)) return;
 
@@ -143,7 +144,7 @@ namespace Coengineer.Portal.Core
         /// </summary>
         /// <typeparam name="TEntity">Type of the entity</typeparam>
         /// <param name="entity">Target entity to apply the Company information</param>
-        private static void UpdateEntityCompanyAuthority<TEntity>(TEntity entity)
+        private void UpdateEntityCompanyAuthority<TEntity>(TEntity entity)
         {
             if (Equals(entity, null)) return;
 

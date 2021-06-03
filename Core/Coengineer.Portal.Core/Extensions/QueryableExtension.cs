@@ -157,7 +157,7 @@ namespace Coengineer.Portal.Core
 
             Expression<Func<TEntity, bool>> mergedExpressions = default;
             var parameterExpression = Expression.Parameter(typeof(TEntity), "entity");
-            var likeMethodInfo = typeof(DbFunctionsExtensions).GetMethod("Like",
+            var likeMethodInfo = typeof(DbFunctionsExtensions).GetMethod("ILike",
                 BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
                 null,
                 new[] { typeof(DbFunctions), typeof(string), typeof(string) },
@@ -215,6 +215,53 @@ namespace Coengineer.Portal.Core
                 .ToArray();
 
             return source.WherePropertyLike(filteredProperties);
+        }
+
+        public static PropertyInfo ConvertExpressionToPropertyInfo<TEntity>(
+            Expression<Func<TEntity, object>> expression)
+        {
+            if (expression.Body is MemberExpression)
+            {
+                return (PropertyInfo)((MemberExpression)expression.Body).Member;
+            }
+            else
+            {
+                var op = ((UnaryExpression)expression.Body).Operand;
+                return (PropertyInfo)((MemberExpression)op).Member;
+            }
+        } 
+
+        public static IQueryable<TSource> WherePropertyExists<TSource, TTarget>(
+            this IQueryable<TSource> source,
+            IEnumerable<TTarget> target,
+            params (Expression<Func<TSource, object>> sourceSelector, 
+                Expression<Func<TTarget, object>> targetSelector)[] properties)
+        {
+            if (source == null) { return source; }
+
+            var filteredProperties = properties
+                .Select(property => (ConvertExpressionToPropertyInfo(property.sourceSelector), property.targetSelector))
+                .ToArray();
+
+            Expression<Func<TSource, bool>> existsExpression = default;
+            target.ToList().ForEach(targetElement =>
+            {
+                var expressionRawObjects = new List<KeyValuePair<string, object>>();
+                foreach (var property in filteredProperties)
+                {
+                    expressionRawObjects.Add(KeyValuePair.Create(
+                        property.Item1.Name, property.targetSelector.Compile()(targetElement)));
+                }
+                var andExpression = ExpressionManager<TSource>
+                    .InitializeFactories()
+                    .GetExpressionOperator(ExpressionConstants.AndOperator, expressionRawObjects)
+                    .BuildExpression();
+
+                existsExpression = Equals(existsExpression, null) ?
+                    andExpression : existsExpression.OrElse(andExpression);
+            });
+
+            return source.Where(existsExpression);
         }
 
         /// <summary>

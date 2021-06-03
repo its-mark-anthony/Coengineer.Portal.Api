@@ -5,6 +5,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
+    [Obsolete("Use the ApiClientBase instead. For Reference: Check IApiApprovalPathService")]
     public interface IApiClientFactoryBase<TEntityDto, TEntityDetailsDto, TCreateDto, TUpdateDto, TCriteria> : IApiClientBase
         where TCriteria : ISearchCriteria
     {

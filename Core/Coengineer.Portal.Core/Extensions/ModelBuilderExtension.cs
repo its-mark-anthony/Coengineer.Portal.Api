@@ -77,6 +77,30 @@ namespace Coengineer.Portal.Core
         }
 
         /// <summary>
+        /// Configures object type elements
+        /// </summary>
+        public static void ConfigureObjectTypes(this ModelBuilder modelBuilder)
+        {
+            var objectConverter = new ValueConverter<object, string>(
+                objectValue => objectValue.SerializeEntity(),
+                stringValue => stringValue.DeserializeEntity<object>());
+
+            foreach (var entity in modelBuilder.Model.GetEntityTypes())
+            {
+                var objectTypeProps = entity.ClrType.GetProperties()
+                    .Where(clrProperty => clrProperty.PropertyType == typeof(object));
+
+                foreach (var property in objectTypeProps)
+                {
+                    var entityTypeBuilder = modelBuilder.Entity(entity.ClrType);
+                    entityTypeBuilder
+                        .Property(property.Name)
+                        .HasConversion(objectConverter);
+                }
+            }
+        }
+
+        /// <summary>
         /// Execute Seeds that implements IDbSeed interface
         /// </summary>
         public static void ExecuteSeedInterfaces(this ModelBuilder modelBuilder)

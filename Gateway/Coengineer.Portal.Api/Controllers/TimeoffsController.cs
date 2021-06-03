@@ -128,123 +128,123 @@ namespace Coengineer.Portal.Api.Controllers
             return ApiResponse(response);
         }
 
-        /// <summary>
-        /// Retrieves the Approval Path for the currently logged user
-        /// </summary>
-        [HttpGet]
-        [Route("approval-path")]
-        [AuthorizePermission(PermissionCode.TimeOffView)]
-        [ProducesResponseType(typeof(Response<ApprovalPathDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetApprovalPathAsync()
-        {
-            var response = await _apiTimeoffService.GetTimeoffApprovalPathAsync();
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Retrieves the Approval Path for the currently logged user
+        ///// </summary>
+        //[HttpGet]
+        //[Route("approval-path")]
+        //[AuthorizePermission(PermissionCode.TimeOffView)]
+        //[ProducesResponseType(typeof(Response<ApprovalPathDto>), (int)HttpStatusCode.OK)]
+        //public async Task<IActionResult> GetApprovalPathAsync()
+        //{
+        //    var response = await _apiTimeoffService.GetTimeoffApprovalPathAsync();
+        //    return ApiResponse(response);
+        //}
 
-        /// <summary>
-        /// Search all the Timeoffs for Approval by the currently logged approval path
-        /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("approval-queue")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(Response<List<TimeoffApprovalQueueDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchApprovalQueueAsync(
-            [FromBody] TimeoffsCriteria criteria)
-        {
-            var response = await _apiTimeoffService.SearchTimeoffApprovalQueueAsync(criteria);
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Search all the Timeoffs for Approval by the currently logged approval path
+        ///// </summary>
+        ///// <param name="criteria">Search criteria for filtering</param>
+        //[HttpPost]
+        //[Route("approval-queue")]
+        //[AuthorizePermission(PermissionCode.TimeOffManage)]
+        //[ProducesResponseType(typeof(Response<List<TimeoffApprovalQueueDto>>), (int)HttpStatusCode.OK)]
+        //public async Task<IActionResult> SearchApprovalQueueAsync(
+        //    [FromBody] TimeoffsCriteria criteria)
+        //{
+        //    var response = await _apiTimeoffService.SearchTimeoffApprovalQueueAsync(criteria);
+        //    return ApiResponse(response);
+        //}
 
-        /// <summary>
-        /// Search all the Timeoffs for Approval by the currently logged approver
-        /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("approval-queue-summary")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(Response<List<TimeoffApprovalQueueDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchApprovalQueueSummaryAsync(
-            [FromBody] TimeoffsCriteria criteria)
-        {
-            var response = await _apiTimeoffService.SearchTimeoffApprovalQueueAsync(criteria, true);
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Search all the Timeoffs for Approval by the currently logged approver
+        ///// </summary>
+        ///// <param name="criteria">Search criteria for filtering</param>
+        //[HttpPost]
+        //[Route("approval-queue-summary")]
+        //[AuthorizePermission(PermissionCode.TimeOffManage)]
+        //[ProducesResponseType(typeof(Response<List<TimeoffApprovalQueueDto>>), (int)HttpStatusCode.OK)]
+        //public async Task<IActionResult> SearchApprovalQueueSummaryAsync(
+        //    [FromBody] TimeoffsCriteria criteria)
+        //{
+        //    var response = await _apiTimeoffService.SearchTimeoffApprovalQueueAsync(criteria, true);
+        //    return ApiResponse(response);
+        //}
 
-        /// <summary>
-        /// Approves a single Timeoff
-        /// </summary>
-        /// <param name="id">Entity Id to approve</param>
-        /// <param name="approveInfo">Status update information</param>
-        [HttpPost]
-        [Route("{id}/approve")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimeoffStatusUpdateDto approveInfo)
-        {
-            var response = await _apiTimeoffService.ApproveTimeoffAsync(id, approveInfo);
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Approves a single Timeoff
+        ///// </summary>
+        ///// <param name="id">Entity Id to approve</param>
+        ///// <param name="approveInfo">Status update information</param>
+        //[HttpPost]
+        //[Route("{id}/approve")]
+        //[AuthorizePermission(PermissionCode.TimeOffManage)]
+        //[ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
+        //[ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        //public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimeoffStatusUpdateDto approveInfo)
+        //{
+        //    var response = await _apiTimeoffService.ApproveTimeoffAsync(id, approveInfo);
+        //    return ApiResponse(response);
+        //}
 
-        /// <summary>
-        /// Approves a bulk Timeoffs
-        /// </summary>
-        /// <param name="bulkApproveInfo">Bulk Status Update Information</param>
-        [HttpPost]
-        [Route("bulk-approve")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> ApproveBulkAsync([FromBody] TimeoffBulkStatusUpdateDto bulkApproveInfo)
-        {
-            var response = await _apiTimeoffService.ApproveBulkTimeoffAsync(bulkApproveInfo);
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Approves a bulk Timeoffs
+        ///// </summary>
+        ///// <param name="bulkApproveInfo">Bulk Status Update Information</param>
+        //[HttpPost]
+        //[Route("bulk-approve")]
+        //[AuthorizePermission(PermissionCode.TimeOffManage)]
+        //[ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.OK)]
+        //[ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.UnprocessableEntity)]
+        //public async Task<IActionResult> ApproveBulkAsync([FromBody] TimeoffBulkStatusUpdateDto bulkApproveInfo)
+        //{
+        //    var response = await _apiTimeoffService.ApproveBulkTimeoffAsync(bulkApproveInfo);
+        //    return ApiResponse(response);
+        //}
 
-        /// <summary>
-        /// Rejects the timeoff
-        /// </summary>
-        /// <param name="id">Id of the timeoff to be rejected</param>
-        /// <param name="rejectInfo">Reject payload</param>
-        [HttpPost]
-        [Route("{id}/reject")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimeoffStatusUpdateDto rejectInfo)
-        {
-            var response = await _apiTimeoffService.RejectTimeoffAsync(id, rejectInfo);
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Rejects the timeoff
+        ///// </summary>
+        ///// <param name="id">Id of the timeoff to be rejected</param>
+        ///// <param name="rejectInfo">Reject payload</param>
+        //[HttpPost]
+        //[Route("{id}/reject")]
+        //[AuthorizePermission(PermissionCode.TimeOffManage)]
+        //[ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.OK)]
+        //[ProducesResponseType(typeof(Response<TimeoffDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        //public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimeoffStatusUpdateDto rejectInfo)
+        //{
+        //    var response = await _apiTimeoffService.RejectTimeoffAsync(id, rejectInfo);
+        //    return ApiResponse(response);
+        //}
 
-        /// <summary>
-        /// Rejects the timeoff
-        /// </summary>
-        /// <param name="bulkRejectInfo">Reject payload</param>
-        [HttpPost]
-        [Route("bulk-reject")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> RejectBulkAsync([FromBody] TimeoffBulkStatusUpdateDto bulkRejectInfo)
-        {
-            var response = await _apiTimeoffService.RejectBulkTimeoffAsync(bulkRejectInfo);
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Rejects the timeoff
+        ///// </summary>
+        ///// <param name="bulkRejectInfo">Reject payload</param>
+        //[HttpPost]
+        //[Route("bulk-reject")]
+        //[AuthorizePermission(PermissionCode.TimeOffManage)]
+        //[ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.OK)]
+        //[ProducesResponseType(typeof(Response<List<TimeoffDetailsDto>>), (int)HttpStatusCode.UnprocessableEntity)]
+        //public async Task<IActionResult> RejectBulkAsync([FromBody] TimeoffBulkStatusUpdateDto bulkRejectInfo)
+        //{
+        //    var response = await _apiTimeoffService.RejectBulkTimeoffAsync(bulkRejectInfo);
+        //    return ApiResponse(response);
+        //}
 
-        /// <summary>
-        /// Gets the approver's timeoff statistics based on the provided query
-        /// </summary>
-        [HttpGet]
-        [Route("approval-statistics")]
-        [AuthorizePermission(PermissionCode.TimeOffManage)]
-        [ProducesResponseType(typeof(Response<TimeoffStatisticsDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetApprovalStatisticsAsync()
-        {
-            var response = await _apiTimeoffService.GetApprovalStatisticsAsync();
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Gets the approver's timeoff statistics based on the provided query
+        ///// </summary>
+        //[HttpGet]
+        //[Route("approval-statistics")]
+        //[AuthorizePermission(PermissionCode.TimeOffManage)]
+        //[ProducesResponseType(typeof(Response<TimeoffStatisticsDto>), (int)HttpStatusCode.OK)]
+        //public async Task<IActionResult> GetApprovalStatisticsAsync()
+        //{
+        //    var response = await _apiTimeoffService.GetApprovalStatisticsAsync();
+        //    return ApiResponse(response);
+        //}
 
         /// <summary>
         /// Search User's Timeoff for Approver's View

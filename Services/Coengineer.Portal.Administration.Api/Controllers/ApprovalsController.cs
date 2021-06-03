@@ -19,6 +19,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
+        [Route("actions")]
+        public async Task<IActionResult> DispatchApprovalActionsAsync([FromBody] ApprovalActionRequestsDto request)
+        {
+            var status = await _approvalService.DispatchApprovalActionsAsync(request);
+            return Ok(status);
+        }
+
+        [HttpPost]
         [Route("entity-status")]
         public async Task<IActionResult> SearchApprovalStatusAsync([FromBody] ApprovalStatusRequestDto request)
         {
@@ -26,34 +34,29 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(status);
         }
 
-        //[HttpPost]
-        //[Route("statistics")]
-        //public async Task<IActionResult> SearchApprovalStatisticsAsync(
-        //    [FromBody] ApprovalHistoriesCriteria criteria)
-        //{
-        //    var dbRequest = new Request<ApprovalHistoriesCriteria>(criteria);
-        //    var histories = await _approvalHistoryService.GetApprovalStatisticsAsync(dbRequest);
-        //    return Ok(histories);
-        //}
+        [HttpPost]
+        [Route("entity-statuses")]
+        public async Task<IActionResult> SearchApprovalStatusesAsync([FromBody] ApprovalStatusesRequestDto request)
+        {
+            var status = await _approvalService.GetApprovalStatusesAsync(request);
+            return Ok(status);
+        }
 
-        //[HttpPost]
-        //[Route("latest")]
-        //public async Task<IActionResult> SearchLatestApprovalHistoriesAsync(
-        //    [FromBody] ApprovalHistoriesCriteria criteria)
-        //{
-        //    var dbRequest = new Request<ApprovalHistoriesCriteria>(criteria);
-        //    var histories = await _approvalHistoryService.GetLatestApprovalHistoriesAsync(dbRequest);
-        //    return Ok(histories);
-        //}
+        [HttpPost]
+        [Route("queues")]
+        public async Task<IActionResult> SearchApprovalQueuesAsync([FromBody] ApprovalQueueCriteria criteria)
+        {
+            var request = new Request<ApprovalQueueCriteria>(criteria);
+            var status = await _approvalService.GetApprovalQueueAsync(request);
+            return Ok(status);
+        }
 
-        //[HttpPost]
-        //[Route("entities/status")]
-        //public async Task<IActionResult> SearchEntitiesStatus(
-        //    [FromBody] EntityStatusCriteria criteria)
-        //{
-        //    var request = new Request<EntityStatusCriteria>(criteria);
-        //    var entitiesStatus = await _approvalHistoryService.GetEntityStatusesAsync(request);
-        //    return Ok(entitiesStatus);
-        //}
+        [HttpPost]
+        [Route("statistics")]
+        public async Task<IActionResult> SearchApprovalStatisticsAsync([FromBody] ApprovalStatisticsRequestDto request)
+        {
+            var status = await _approvalService.GetApprovalStatistics(request);
+            return Ok(status);
+        }
     }
 }

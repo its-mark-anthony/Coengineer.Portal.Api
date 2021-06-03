@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Data.Entity;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -21,6 +22,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override async Task<IQueryable<Job>> PerformQueryAsync()
         {
             var query = _context.Jobs
+                .Include(job => job.Tasks)
                 .ConditionalWhere(() => Criteria.Id.HasValue, job => job.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => !string.IsNullOrEmpty(Criteria.InitiatorName),
                     job => job.CreatedBy.Equals(Criteria.InitiatorName))

@@ -3,6 +3,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
+    [Obsolete("Use ApprovalStatus class instead")]
     public class EntityStatus
     {
         public Guid EntityId { get; set; }

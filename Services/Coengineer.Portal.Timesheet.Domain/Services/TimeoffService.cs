@@ -115,7 +115,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     UserId = UserContext.GetInstance().UserId
                 };
 
-                var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+                var approvalJobProcess = JobFactoryManager
                     .InitializeFactories(_eventBus)
                     .GetJobFactory(JobType.CreateTimeoff);
                 var job = approvalJobProcess.GetJobInfo();
@@ -185,7 +185,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 UserId = timeoff.UserId
             };
 
-            var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+            var approvalJobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(JobType.UpdateTimeoff);
             var job = approvalJobProcess.GetJobInfo();
@@ -258,7 +258,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 UserId = UserContext.GetInstance().UserId
             };
 
-            var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+            var approvalJobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(JobType.CancelTimeoff);
             var job = approvalJobProcess.GetJobInfo();
@@ -291,7 +291,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 UserId = approveDetails.UserId
             };
 
-            var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+            var approvalJobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(JobType.ApproveTimeoff);
             var job = approvalJobProcess.GetJobInfo();
@@ -328,7 +328,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 });
             }
 
-            var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+            var approvalJobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(JobType.ApproveTimeoff);
             var job = approvalJobProcess.GetJobInfo();
@@ -376,7 +376,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 UserId = rejectDetails.UserId
             };
 
-            var approvalJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+            var approvalJobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(JobType.RejectTimeoff);
             var job = approvalJobProcess.GetJobInfo();
@@ -413,7 +413,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 });
             }
 
-            var rejectJobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+            var rejectJobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(JobType.RejectTimeoff);
 

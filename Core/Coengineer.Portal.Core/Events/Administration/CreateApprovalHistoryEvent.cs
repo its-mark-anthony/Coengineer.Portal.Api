@@ -6,6 +6,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
+    [Obsolete("Use ExecuteApprovalActionEvent instead.")]
     public class CreateApprovalHistoryEvent : IntegrationEvent, IEventJob
     {
         public IEnumerable<ApprovalHistoryCreateDto> ApprovalHistoryCreates { get; set; }

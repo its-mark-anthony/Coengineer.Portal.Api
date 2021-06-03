@@ -1,10 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
@@ -56,6 +56,17 @@ namespace Coengineer.Portal.Administration.Domain
                 jobAlreadyExist = !queryResult.Data.IsNullOrEmpty();
                 jobDetails = queryResult.Data.FirstOrDefault() ?? new Job();
                 jobDetails.Id = (Guid)@event.Job.Id;
+
+                // TODO(apascual): As of now we want to delete all associated
+                // task for specific job, however, in the future we may want to consider
+                // updating the task and notify the changes to client side, in that case
+                // we want to iterate to update individual data for the task.
+                if (!jobDetails.Tasks.IsNullOrEmpty())
+                {
+                    var existingTasks = new DeleteEntitiesCommand<JobTask>(
+                        _context, jobDetails.Tasks.ToArray());
+                    await existingTasks.ExecuteAsync();
+                }
             }
             var mappedEntity = _mapper.Map(@event.Job, jobDetails);
 

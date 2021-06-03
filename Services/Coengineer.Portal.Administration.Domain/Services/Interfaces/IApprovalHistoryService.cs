@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Administration
         Task<Response<List<ApprovalHistoryDto>>> GetApprovalHistoriesAsync(
             Request<ApprovalHistoriesCriteria> request);
 
-        Task<Response<ApprovalHistoryStatisticsDto>> GetApprovalStatisticsAsync(
+        Task<Response<ApprovalStatisticsDto>> GetApprovalStatisticsAsync(
             Request<ApprovalHistoriesCriteria> request);
 
         Task<Response<List<ApprovalHistoryDto>>> GetLatestApprovalHistoriesAsync(

@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -23,8 +24,12 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = _context.UserModuleApprovalPaths
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     userApprovalPath => userApprovalPath.Id.Equals(Criteria.Id))
+
                 .ConditionalWhere(() => Criteria.ModuleId.HasValue,
                     userApprovalPath => userApprovalPath.ModuleId.Equals(Criteria.ModuleId))
+                .ConditionalWhere(() => Criteria.EntityType.HasValue,
+                    userApprovalPath => userApprovalPath.Module.Code == Criteria.EntityType)
+
                 .ConditionalWhere(() => Criteria.UserId.HasValue,
                     userApprovalPath => userApprovalPath.UserId.Equals(Criteria.UserId))
                 .ConditionalWhere(() => !Criteria.UserIds.IsNullOrEmpty(),
@@ -33,18 +38,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => !Criteria.ApprovalPathIds.IsNullOrEmpty(),
                     userApprovalPath => Criteria.ApprovalPathIds.Contains(userApprovalPath.ApprovalPathId))
 
-                .ConditionalInclude(() => Criteria.IncludeUser,
-                    userApprovalPath => userApprovalPath.User)
-                .ConditionalInclude(() => Criteria.IncludeModule,
-                    userApprovalPath => userApprovalPath.Module)
-                .ConditionalInclude(() => Criteria.IncludeApprovalPath && !Criteria.IncludeApprovalPathItems,
-                    userApprovalPath => userApprovalPath.ApprovalPath)
-                .ConditionalInclude(() => Criteria.IncludeApprovalPath && Criteria.IncludeApprovalPathItems,
-                    userPath => userPath.ApprovalPath,
-                    path => path.ApprovalPathItems,
-                    item => item.Approver,
-                    approver => approver.User);
-
+                .Include(entity => entity.User)
+                .Include(entity => entity.Module)
+                .Include(entity => entity.ApprovalPath)
+                    .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
+                        .ThenInclude(approvalPathItem => approvalPathItem.Approver)
+                            .ThenInclude(approver => approver.User);
             return await Task.Run(() => query);
         }
     }

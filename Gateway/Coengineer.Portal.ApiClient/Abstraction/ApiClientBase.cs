@@ -1,14 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -18,13 +18,25 @@ namespace Coengineer.Portal.ApiClient
         private readonly IHttpClientOptions _httpClientOptions;
 
         protected string ApiRoute { get; }
+        protected ILogger<ApiClientBase> Logger { get; }
+        protected IMapper Mapper { get; }
 
-        public ApiClientBase(HttpClient httpClient, IHttpClientOptions httpClientOptions, string baseUrl, string baseRoute)
+        public ApiClientBase(
+            HttpClient httpClient, 
+            IHttpClientOptions httpClientOptions, 
+            string baseUrl, 
+            string baseRoute,
+            IMapper mapper = null,
+            ILogger<ApiClientBase> logger = null)
         {
             _apiHttpClient = httpClient;
             _apiHttpClient.BaseAddress = new Uri(baseUrl);
             _httpClientOptions = httpClientOptions;
+
             ApiRoute = baseRoute;
+            Mapper = mapper;
+            Logger = logger;
+            // TODO(apascual): Remove the logger and mapper to null when all the inherted classes has been updated
         }
 
         /// <summary>
@@ -142,5 +154,82 @@ namespace Coengineer.Portal.ApiClient
             };
             return Response<List<TEntity>>.UnprocessableEntityError(error);
         }
+
+        /// <summary>
+        /// Creates the entity based on payload
+        /// </summary>
+        /// <param name="payload">Payload of the entity to be created</param>
+        protected async Task<Response<TDetailsDto>> CreateEntityAsync<TDetailsDto, TCreateDto>(
+            TCreateDto payload, 
+            ApiRequester requester = ApiRequester.Secured)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}";
+                var apiResponse = await ApiHttpClient(requester)
+                    .PostAsync(apiEndpoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception(
+                        Resource.GetString(CoreResource.CreateEntityError, apiEndpoint));
+                }
+                return await MapApiEntityResponseAsync<TDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                return MapApiErrorEntityResponse<TDetailsDto>(exception.Message);
+            }
+        }
+
+        /// <summary>
+        /// Updates the entity based on payload
+        /// </summary>
+        /// <param name="id">Id of the entity to be updated</param>
+        /// <param name="payload">Target payload to be set</param>
+        protected async Task<Response<TDetailsDto>> UpdateEntityAsync<TDetailsDto, TUpdateDto>(
+            Guid id,
+            TUpdateDto payload,
+            ApiRequester requester = ApiRequester.Secured)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}";
+                var apiResponse = await ApiHttpClient(requester)
+                    .PutAsync(apiEndpoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, ApiRoute, id));
+                }
+                return await MapApiEntityResponseAsync<TDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                return MapApiErrorEntityResponse<TDetailsDto>(exception.Message);
+            }
+        }
+
+        /// <summary>
+        /// Deletes entity based on id provided
+        /// </summary>
+        /// <param name="id">Id of the entity to be deleted</param>
+        protected async Task<Response<TDetailsDto>> DeleteEntityAsync<TDetailsDto>(
+            Guid id, 
+            ApiRequester requester = ApiRequester.Secured)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}";
+                var apiResponse = await ApiHttpClient(requester).DeleteAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, ApiRoute, id));
+                }
+                return await MapApiEntityResponseAsync<TDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                return MapApiErrorEntityResponse<TDetailsDto>(exception.Message);
+            }
+        } 
     }
 }

@@ -124,6 +124,24 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to process approval action {0} without creating the entity..
+        /// </summary>
+        public static string InvalidApprovalRequestActionOnEmpty {
+            get {
+                return ResourceManager.GetString("InvalidApprovalRequestActionOnEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to process similar approval action {0} based on the previous state of the entity..
+        /// </summary>
+        public static string InvalidApprovalRequestActionOnState {
+            get {
+                return ResourceManager.GetString("InvalidApprovalRequestActionOnState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Current status is not for {0} status change..
         /// </summary>
         public static string InvalidStatusForUpdate {
