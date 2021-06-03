@@ -41,11 +41,10 @@ namespace Coengineer.Portal.Administration.Domain
                 resourceObject = @event.ApprovalHistoryCreates.FirstOrDefault();
             }
 
-            var jobProcess = JobFactoryManager<ApprovalHistoryCreateDto>
+            var jobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(@event.JobType, @event.JobId)
-                .UpdateResourceInfo(resourceId, resourceObject)
-                .UpdateReferenceInfo(@event.JobReferenceObject);
+                .UpdateReferenceObject(@event.JobReferenceObject);
 
             jobProcess.NotifyJobStart();
 
@@ -62,7 +61,7 @@ namespace Coengineer.Portal.Administration.Domain
                 if (queryResponse.Failed)
                 {
                     _logger.LogError(queryResponse.ErrorMessage);
-                    jobProcess.NotifyJobFailure();
+                    //jobProcess.NotifyJobFailure();
                     return;
                 }
 
@@ -89,7 +88,7 @@ namespace Coengineer.Portal.Administration.Domain
                         if (updateResponse.Failed)
                         {
                             _logger.LogError(updateResponse.ErrorMessage);
-                            jobProcess.NotifyJobFailure();
+                            //jobProcess.NotifyJobFailure();
                             return;
                         }
 
@@ -108,7 +107,7 @@ namespace Coengineer.Portal.Administration.Domain
                 if (response.Failed)
                 {
                     _logger.LogError(response.ErrorMessage);
-                    jobProcess.NotifyJobFailure();
+                    //jobProcess.NotifyJobFailure();
                     return;
                 }
             }

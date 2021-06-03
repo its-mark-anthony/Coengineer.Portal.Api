@@ -1,4 +1,5 @@
 ﻿using System;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -6,14 +7,20 @@ namespace Coengineer.Portal.Models
     {
         public string UserFullName { get; set; }
 
-        public dynamic ResourceObject { get; set; }
+        public Guid EntityId { get; set; }
 
-        public Guid PreviousApproverId { get; set; }
+        public ModuleCode EntityType { get; set; }
 
-        public ApproverDto PreviousApprover { get; set; }
+        public dynamic EntityObject { get; set; }
 
-        public Guid NextApproverId { get; set; }
+        public ApprovalStatus ApprovalStatus { get; set; }
 
-        public ApproverDto NextApprover { get; set; }
+        public Guid? PreviousApproverId { get; set; }
+
+        public string PreviousApprover { get; set; }
+
+        public Guid? NextApproverId { get; set; }
+
+        public string NextApprover { get; set; }
     }
 }

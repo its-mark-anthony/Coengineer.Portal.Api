@@ -37,6 +37,24 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Dispatches an approval action based on the request payload provided
+        /// </summary>
+        /// <param name="request">Approval action request payload</param>
+        [HttpPost]
+        [Route("actions")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
+        [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> DispatchApprovalActionsAsync(
+            [FromBody] ApprovalActionRequestsDto request)
+        {
+            var response = await _apiApprovalService.DispatchApprovalActionsAsync(request);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Searches the approval status of the given request
         /// </summary>
         /// <param name="request">Approval status request body</param>
@@ -46,11 +64,65 @@ namespace Coengineer.Portal.Api.Controllers
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
-        [ProducesResponseType(typeof(Response<List<ApprovalStatusDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ApprovalStatusDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchEntityApprovalStatusAsync(
             [FromBody] ApprovalStatusRequestDto request)
         {
             var response = await _apiApprovalService.SearchApprovalStatusAsync(request);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Searches the approval statuses of the given entities
+        /// </summary>
+        /// <param name="request">Approval status request body</param>
+        [HttpPost]
+        [Route("entity-statuses")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
+        [ProducesResponseType(typeof(Response<List<ApprovalStatusDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchEntityApprovalStatusesAsync(
+            [FromBody] ApprovalStatusesRequestDto request)
+        {
+            var response = await _apiApprovalService.SearchApprovalStatusesAsync(request);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Searches the approval queues based on the payload provided
+        /// </summary>
+        /// <param name="criteria">Approval Queue Body Request</param>
+        [HttpPost]
+        [Route("queues")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffManage,
+            PermissionCode.TimesheetManage
+        )]
+        [ProducesResponseType(typeof(Response<List<ApprovalQueueDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchEntityApprovalQueuesAsync(
+            [FromBody] ApprovalQueueCriteriaDto criteria)
+        {
+            var response = await _apiApprovalService.SearchApprovalQueuesAsync(criteria);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Searchs the approval statistics of the currently logged in approver
+        /// </summary>
+        /// <param name="request">Approval statistics request payload</param>
+        [HttpPost]
+        [Route("statistics")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffManage,
+            PermissionCode.TimesheetManage
+        )]
+        [ProducesResponseType(typeof(Response<ApprovalStatisticsDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchApprovalStatisticsAsync(
+            [FromBody] ApprovalStatisticsRequestDto request)
+        {
+            var response = await _apiApprovalService.SearchApprovalStatisticsAsync(request);
             return ApiResponse(response);
         }
     }

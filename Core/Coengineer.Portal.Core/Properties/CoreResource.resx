@@ -138,6 +138,12 @@
   <data name="FieldNotExistError" xml:space="preserve">
     <value>Field '{0}' does not exist in {1} model</value>
   </data>
+  <data name="InvalidApprovalRequestActionOnEmpty" xml:space="preserve">
+    <value>Unable to process approval action {0} without creating the entity.</value>
+  </data>
+  <data name="InvalidApprovalRequestActionOnState" xml:space="preserve">
+    <value>Unable to process similar approval action {0} based on the previous state of the entity.</value>
+  </data>
   <data name="InvalidStatusForUpdate" xml:space="preserve">
     <value>Current status is not for {0} status change.</value>
   </data>

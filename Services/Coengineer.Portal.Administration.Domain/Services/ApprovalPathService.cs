@@ -427,9 +427,7 @@ namespace Coengineer.Portal.Administration
             var userPathRequest = new Request<UserModuleApprovalPathsCriteria>(new UserModuleApprovalPathsCriteria()
             {
                 ModuleId = moduleId,
-                ApprovalPathIds = approvalPathIds,
-                IncludeApprovalPath = true,
-                IncludeUser = true
+                ApprovalPathIds = approvalPathIds
             });
             var userPathQuery = new GetUserModuleApprovalPathsQuery(DbContext, userPathRequest);
             var userPathResponse = await userPathQuery.ExecuteQueryAsync();

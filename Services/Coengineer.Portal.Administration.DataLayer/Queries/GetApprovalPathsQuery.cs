@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -27,10 +28,27 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     approvalPath => approvalPath.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
-                    approvalPath => Criteria.Ids.Contains(approvalPath.Id))
-                .ConditionalWhere(() => Criteria.IncludeApprovalPathItems && Criteria.UserId.HasValue,
-                    approvalPath => approvalPath.ApprovalPathItems
-                        .Any(item => item.Approver.UserId == Criteria.UserId.Value));
+                    approvalPath => Criteria.Ids.Contains(approvalPath.Id));
+                //.ConditionalWhere(() => Criteria.IncludeApprovalPathItems && Criteria.UserId.HasValue,
+                //    approvalPath => approvalPath.ApprovalPathItems
+                //        .Any(item => item.Approver.UserId == Criteria.UserId.Value));
+
+            if (Criteria.EntityType.HasValue)
+            {
+                var userModuleQuery = _context.UserModuleApprovalPaths
+                    .Include(entity => entity.Module)
+                    .Where(entity => entity.Module.Code == Criteria.EntityType.Value)
+                    .ConditionalWhere(() => Criteria.UserId.HasValue,
+                        entity => entity.UserId == Criteria.UserId.Value)
+                    .AsEnumerable();
+
+                if (userModuleQuery != null)
+                {
+                    query = query
+                        .WherePropertyExists(userModuleQuery, 
+                            (source => source.Id, target => target.ApprovalPathId));
+                }
+            }
 
             if (Criteria.SortApprovalItems && Criteria.IncludeApprovalPathItems)
             {

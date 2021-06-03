@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -9,20 +10,10 @@ namespace Coengineer.Portal.Models
 
         public Guid? ModuleId { get; set; }
 
+        public ModuleCode? EntityType { get; set; }
+
         public IEnumerable<Guid> UserIds { get; set; }
 
         public IEnumerable<Guid> ApprovalPathIds { get; set; }
-
-
-        public bool IncludeUser { get; set; }
-
-        public bool IncludeModule { get; set; }
-
-        public bool IncludeApprovalPath { get; set; }
-
-        public bool IncludeApprovalPathItems { get; set; }
-
-        
-        public bool SortApprovalPathItems { get; set; }
     }
 }

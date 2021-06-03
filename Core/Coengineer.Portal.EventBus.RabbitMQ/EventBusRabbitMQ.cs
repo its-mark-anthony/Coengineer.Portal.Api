@@ -211,7 +211,11 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                     if (Equals(handler, null)) continue;
 
                     var eventHandlerService = _serviceProvider.GetService(subscription.HandlerType);
-                    if (Equals(eventHandlerService, null)) continue;
+                    if (Equals(eventHandlerService, null))
+                    {
+                        _logger.LogError("----- ERROR Unable to find the handler service provided. Please register it as a Service.");
+                        continue;
+                    }
 
                     var eventType = _subscriptionManager.GetEventTypeFor(eventName);
                     var integrationEvent = message.DeserializeEntity(eventType);

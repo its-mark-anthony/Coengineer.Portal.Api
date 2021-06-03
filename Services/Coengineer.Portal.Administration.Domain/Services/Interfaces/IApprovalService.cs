@@ -1,29 +1,25 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public interface IApprovalService
+    public interface IApprovalService : IEntityServiceBase
     {
-        // GetApprovers: Get all the users with Manage Permission
+        Task<Response<JobSummaryDto>> DispatchApprovalActionsAsync(ApprovalActionRequestsDto request);
+
         Task<Response<List<ApproverDto>>> GetApproversAsync(Request<ApproversCriteria> request);
 
-        // GetApprovalHistories: Gets the approval histories of the entity provided (ApprovalRequestDto),
         Task<Response<List<ApprovalHistoryDto>>> GetApprovalHistoriesAsync(Request<ApprovalHistoriesCriteria> request);
 
-        // GetApprovalStatus: Get approval status of the entity provided (ApprovalRequestDto),
+        Task<Response<List<ApprovalStatusDto>>> GetApprovalStatusesAsync(ApprovalStatusesRequestDto request);
+
         Task<Response<ApprovalStatusDto>> GetApprovalStatusAsync(ApprovalStatusRequestDto request);
 
-        // DispatchApprovalActionAsync: Will dispatch the corresponding action based on factory method provided
-        Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(ApprovalActionRequestDto request);
+        Task<Response<List<ApprovalQueueDto>>> GetApprovalQueueAsync(Request<ApprovalQueueCriteria> request);
 
-        // With these 2 endpoint, we need to use the factory method since each data should populate resourceobject
-        // GetApprovalQueueAsync: Get approvals queue of that is currently pending to me
-        Task<Response<List<ApprovalQueueDto>>> GetApprovalQueueAsync();
-
-        // GetOthersApprovalQueueAsync: Get approvals queue of others that is being part of my approval path
-        Task<Response<List<ApprovalQueueDto>>> GetOthersApprovalQueueAsync();
+        Task<Response<ApprovalStatisticsDto>> GetApprovalStatistics(ApprovalStatisticsRequestDto request);
     }
 }

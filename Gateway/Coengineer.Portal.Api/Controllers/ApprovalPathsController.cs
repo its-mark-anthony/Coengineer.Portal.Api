@@ -45,10 +45,9 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("search")]
         [ProducesResponseType(typeof(Response<List<ApprovalPathDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApprovalPathView)]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] ApprovalPathsCriteria criteria)
+        public async Task<IActionResult> SearchAsync([FromBody] ApprovalPathsCriteriaDto criteria)
         {
-            var response = await _apiApprovalPathService.SearchEntitiesAsync(criteria);
+            var response = await _apiApprovalPathService.SearchApprovalPathsAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -63,7 +62,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApprovalPathView)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiApprovalPathService.GetEntityAsync(id);
+            var response = await _apiApprovalPathService.GetApprovalPathAsync(id);
             return ApiResponse(response);
         }
 
@@ -77,7 +76,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> CreateAsync([FromBody] ApprovalPathCreateDto payload)
         {
-            var response = await _apiApprovalPathService.CreateEntityAsync(payload);
+            var response = await _apiApprovalPathService.CreateApprovalPathAsync(payload);
             return ApiResponse(response);
         }
 
@@ -94,7 +93,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ApprovalPathUpdateDto payload)
         {
-            var response = await _apiApprovalPathService.UpdateEntityAsync(id, payload);
+            var response = await _apiApprovalPathService.UpdateApprovalPathAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -109,7 +108,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiApprovalPathService.DeleteEntityAsync(id);
+            var response = await _apiApprovalPathService.DeleteApprovalPathAsync(id);
             return ApiResponse(response);
         }
 

@@ -19,5 +19,7 @@ namespace Coengineer.Portal.Shared
         CancelTimeoff,
         RejectTimeoff,
         ApproveTimeoff,
+
+        Approval
     }
 }

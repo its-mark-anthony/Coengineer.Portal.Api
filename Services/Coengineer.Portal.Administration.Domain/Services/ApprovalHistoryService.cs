@@ -75,7 +75,7 @@ namespace Coengineer.Portal.Administration
             return Response<List<ApprovalHistoryDto>>.Success(entities, response.TotalCount);
         }
 
-        public async Task<Response<ApprovalHistoryStatisticsDto>> GetApprovalStatisticsAsync(
+        public async Task<Response<ApprovalStatisticsDto>> GetApprovalStatisticsAsync(
             Request<ApprovalHistoriesCriteria> request)
         {
             request.Criteria.ActionStatuses = new[] { ApprovalAction.Approve, ApprovalAction.Reject };
@@ -89,21 +89,21 @@ namespace Coengineer.Portal.Administration
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return Response<ApprovalHistoryStatisticsDto>.BadRequestError(error);
+                return Response<ApprovalStatisticsDto>.BadRequestError(error);
             }
 
             var entities = Mapper.Map<List<ApprovalHistoryDto>>(response.Data);
-            var historyStatistics = new ApprovalHistoryStatisticsDto()
+            var historyStatistics = new ApprovalStatisticsDto()
             {
-                Approvals = entities.Where(entity => entity.ActionStatus == ApprovalAction.Approve)
+                Approved = entities.Where(entity => entity.ActionStatus == ApprovalAction.Approve)
                     .GroupBy(entity => entity.EntityId)
                     .Count(),
-                Rejections = entities.Where(entity => entity.ActionStatus == ApprovalAction.Reject)
+                Rejected = entities.Where(entity => entity.ActionStatus == ApprovalAction.Reject)
                     .GroupBy(entity => entity.EntityId)
                     .Count()
             };
 
-            return Response<ApprovalHistoryStatisticsDto>.Success(historyStatistics);
+            return Response<ApprovalStatisticsDto>.Success(historyStatistics);
         }
 
         public async Task<Response<List<ApprovalHistoryDto>>> GetLatestApprovalHistoriesAsync(

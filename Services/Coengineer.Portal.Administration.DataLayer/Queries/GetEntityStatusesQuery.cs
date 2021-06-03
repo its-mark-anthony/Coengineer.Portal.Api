@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
+    [Obsolete("Use GetApprovalStatusesQuery instead")]
     public class GetEntityStatusesQuery : DbQueryBase<EntityStatus, EntityStatusCriteria>
     {
         private readonly AdministrationDbContext _context;
@@ -47,9 +48,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var userPathRequest = new Request<UserModuleApprovalPathsCriteria>(new UserModuleApprovalPathsCriteria()
             {
                 ModuleId = moduleInfo.Id,
-                UserIds = histories.Select(history => history.UserId).Distinct(),
-                IncludeApprovalPath = true,
-                IncludeApprovalPathItems = true
+                UserIds = histories.Select(history => history.UserId).Distinct()
             });
             var userPathQuery = new GetUserModuleApprovalPathsQuery(_context, userPathRequest);
             var userPathResponse = await userPathQuery.ExecuteQueryAsync();
