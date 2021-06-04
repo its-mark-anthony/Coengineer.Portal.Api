@@ -154,8 +154,6 @@ namespace Coengineer.Portal.Administration.Api
                     opt => opt.MapFrom(source => source.Company.Name))
                 .ReverseMap();
             CreateMap<Job, JobSaveDto>(MemberList.Destination).ReverseMap();
-
-            CreateMap<EntityStatus, EntityStatusDto>(MemberList.Destination).ReverseMap();
         }
     }
 }

@@ -20,5 +20,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid? NextApproverId { get; set; }
 
         public string NextApprover { get; set; }
+
+        public bool isPendingOnOthers { get; set; }
     }
 }

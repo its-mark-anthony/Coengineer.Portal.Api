@@ -5,7 +5,7 @@ namespace Coengineer.Portal.Models
 {
     public class ApprovalQueueCriteria : EntityBaseCriteria
     {
-        public Guid ApproverUserId { get; set; }
+        public Guid? ApproverUserId { get; set; }
         
         public bool Others { get; set; }
 

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
@@ -8,12 +9,16 @@ namespace Coengineer.Portal.Api
 {
     public abstract class ApiControllerBase : ControllerBase
     {
+        protected readonly IMapper mapper;
         protected readonly ILogger logger;
         protected readonly IUserContext userContext;
 
-        public ApiControllerBase(ILogger<ApiControllerBase> logger)
+        public ApiControllerBase(
+            ILogger<ApiControllerBase> logger,
+            IMapper mapper = null)
         {
             this.logger = logger;
+            this.mapper = mapper;
             userContext = UserContext.GetInstance();
         }
 

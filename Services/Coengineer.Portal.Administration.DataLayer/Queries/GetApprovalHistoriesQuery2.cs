@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -12,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetApprovalHistoriesQuery2(
             AdministrationDbContext context,
-            Request<ApprovalHistoriesCriteria> dbRequest = null)
+            Request<ApprovalHistoriesCriteria> dbRequest)
                 : base(dbRequest)
         {
             _context = context;
@@ -21,16 +22,21 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<ApprovalHistory>> PerformQueryAsync()
         {
             var query = _context.ApprovalHistories
+                .ConditionalWhere(() => Criteria.UserId.HasValue,
+                    history => history.UserId.Equals(Criteria.UserId.Value))
                 .ConditionalWhere(() => Criteria.ModuleCode.HasValue,
                     history => history.ModuleCode.Equals(Criteria.ModuleCode.Value))
                 .ConditionalWhere(() => Criteria.EntityId.HasValue,
                     history => history.EntityId.Equals(Criteria.EntityId.Value));
 
-            query = query.
-                IncludeOrderByCollection(
-                    new OrderByCollection<ApprovalHistory>(
-                        SortOrder.Descending,
-                        property => property.ApprovedOn));
+            if (Criteria.LatestHistoryOnly)
+            {
+                var laterHistory = query
+                    .OrderByDescending(history => history.CreatedOn)
+                    .OrderByDescending(history => history.BatchNumber)
+                    .FirstOrDefault();
+                return new List<ApprovalHistory>() { laterHistory }.AsQueryable();
+            }
             return await Task.Run(() => query);
         }
     }

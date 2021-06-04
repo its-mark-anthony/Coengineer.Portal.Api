@@ -43,15 +43,6 @@ namespace Coengineer.Portal.Administration
             Guid approvalPathId,
             Guid approvalPathItemId);
 
-        [Obsolete("Func has been moved to approvals controller.")]
-        Task<Response<List<ApprovalPathSummaryDto>>> GetSummaryByModuleAsync(
-            Guid moduleId);
-
-        [Obsolete("Func has been moved to approvals controller.")]
-        Task<Response<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
-            Guid userId,
-            Guid moduleId);
-
         Task<Response<List<ApprovalPathDetailsDto>>> GetEntitiesByApproverAsync(
             Guid approverId);
 

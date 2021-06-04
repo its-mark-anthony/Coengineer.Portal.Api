@@ -38,14 +38,5 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
             Guid approvalPathId,
             Guid approvalPathItemId);
-
-        [Obsolete("Use the Approvals Controller in getting approval queue")]
-        Task<Response<List<ApprovalPathSummaryDto>>> GetPathSummaryByModuleAsync(
-            Guid moduleId);
-
-        [Obsolete("Use the Approvals Controller in getting approval queue")]
-        Task<Response<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
-            Guid userId,
-            Guid moduleId);
     }
 }

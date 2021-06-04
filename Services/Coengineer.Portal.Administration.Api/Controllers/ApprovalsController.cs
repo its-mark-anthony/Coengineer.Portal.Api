@@ -43,6 +43,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
+        [Route("statistics")]
+        public async Task<IActionResult> SearchApprovalStatisticsAsync([FromBody] ApprovalStatisticsRequestDto request)
+        {
+            var status = await _approvalService.GetApprovalStatistics(request);
+            return Ok(status);
+        }
+
+        [HttpPost]
         [Route("queues")]
         public async Task<IActionResult> SearchApprovalQueuesAsync([FromBody] ApprovalQueueCriteria criteria)
         {
@@ -52,10 +60,11 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        [Route("statistics")]
-        public async Task<IActionResult> SearchApprovalStatisticsAsync([FromBody] ApprovalStatisticsRequestDto request)
+        [Route("histories")]
+        public async Task<IActionResult> SearchApprovalHistoriesAsync([FromBody] ApprovalHistoriesCriteria criteria)
         {
-            var status = await _approvalService.GetApprovalStatistics(request);
+            var request = new Request<ApprovalHistoriesCriteria>(criteria);
+            var status = await _approvalService.GetApprovalHistoriesAsync(request);
             return Ok(status);
         }
     }

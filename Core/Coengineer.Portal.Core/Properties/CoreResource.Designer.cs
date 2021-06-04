@@ -88,6 +88,24 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Create Timeoffs..
+        /// </summary>
+        public static string CreateTimeoff {
+            get {
+                return ResourceManager.GetString("CreateTimeoff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create Timesheet..
+        /// </summary>
+        public static string CreateTimesheet {
+            get {
+                return ResourceManager.GetString("CreateTimesheet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sorry, something went wrong. Unable to process your request..
         /// </summary>
         public static string DatabaseIssue {
@@ -133,11 +151,29 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to approve entity without approver permission..
+        /// </summary>
+        public static string InvalidApprovalRequestActionOnNonApprover {
+            get {
+                return ResourceManager.GetString("InvalidApprovalRequestActionOnNonApprover", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to process similar approval action {0} based on the previous state of the entity..
         /// </summary>
         public static string InvalidApprovalRequestActionOnState {
             get {
                 return ResourceManager.GetString("InvalidApprovalRequestActionOnState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to process Draft action when no user provided and no previous history has been done..
+        /// </summary>
+        public static string InvalidApprovalRequestActionOnUser {
+            get {
+                return ResourceManager.GetString("InvalidApprovalRequestActionOnUser", resourceCulture);
             }
         }
         
@@ -273,6 +309,15 @@ namespace Coengineer.Portal.Core.Properties {
         public static string SubmitEntityError {
             get {
                 return ResourceManager.GetString("SubmitEntityError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Successfully Saved..
+        /// </summary>
+        public static string SuccessfullySaved {
+            get {
+                return ResourceManager.GetString("SuccessfullySaved", resourceCulture);
             }
         }
         

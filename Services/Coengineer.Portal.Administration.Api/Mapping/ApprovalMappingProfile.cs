@@ -9,8 +9,6 @@ namespace Coengineer.Portal.Administration.Api
         public ApprovalMappingProfile()
         {
             CreateMap<ApprovalHistory, ApprovalHistoryDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ApprovalHistory, ApprovalHistoryCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ApprovalHistory, ApprovalHistoryUpdateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Approver, ApproverDto>(MemberList.Destination).ReverseMap();
             CreateMap<Approver, ApproverCreateDto>(MemberList.Destination).ReverseMap();

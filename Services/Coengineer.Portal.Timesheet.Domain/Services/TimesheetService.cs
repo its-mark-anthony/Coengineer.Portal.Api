@@ -87,6 +87,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return Response<TimesheetDetailsDto>.BadRequestError(error);
             }
 
+            // TODO: Improve this, put all the functionalities in Command Level in DataLayer
+            // to scope the saving of timesheet
             var responseId = Guid.Empty;
             var timesheet = new DataLayer.Timesheet();
 
@@ -194,302 +196,46 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return Response<TimesheetDetailsDto>.BadRequestError(error);
                 }
             }
-
             var entityResponse = await GetTimesheetAsync(responseId);
-            var approvalHistory = new ApprovalHistoryCreateDto()
-            {
-                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleCode = ModuleCode.Timesheet,
-                EntityStatus = ApprovalStatus.Drafted,
-                ActionStatus = ApprovalAction.Draft,
-                EntityId = entityResponse.Data.Id,
-                UserId = entityResponse.Data.UserId
-            };
 
-            var approvalJobProcess = JobFactoryManager
+            // Create Associated Job
+            var jobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.SaveTimesheet);
-            var job = approvalJobProcess.GetJobInfo();
+                .GetJobFactory(JobType.Approval);
+            var job = jobProcess.GetJobInfo();
 
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
+            var jobTask = jobProcess.GenerateTaskProcessor();
+            jobTask
+                .SetResourceId(entityResponse.Data.Id)
+                .SetDescription(Resource.GetString(CoreResource.CreateTimesheet))
+                .SetInformation(Resource.GetString(CoreResource.SuccessfullySaved))
+                .SetStatus(JobStatus.Completed);
+
+            // Dispatch the creation of approval history
+            var eventPayload = new ExecuteApprovalActionEvent()
             {
-                ApprovalHistoryCreates = new[] { approvalHistory },
-                JobId = job.Id.Value,
-                JobType = JobType.SaveTimesheet,
-                JobReferenceObject = payload.ReferenceObject
-            });
-
-            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
-            return entityResponse;
-        }
-
-        public async Task<Response<TimesheetDetailsDto>> SubmitTimesheetAsync(
-            Guid id,
-            TimesheetStatusDetailsUpdateDto submitPayload)
-        {
-            var approvalHistory = new ApprovalHistoryCreateDto()
-            {
-                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleCode = ModuleCode.Timesheet,
-                EntityStatus = ApprovalStatus.WaitingForApproval,
-                ActionStatus = ApprovalAction.Submit,
-                EntityId = id,
-                UserId = submitPayload.UserId,
-                Comment = submitPayload.StatusUpdate.Comment
-            };
-
-            var approvalJobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.SubmitTimesheet);
-            var job = approvalJobProcess.GetJobInfo();
-
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
-            {
-                ApprovalHistoryCreates = new[] { approvalHistory },
-                JobId = job.Id.Value,
-                JobType = JobType.SubmitTimesheet,
-                JobReferenceObject = submitPayload.StatusUpdate.ReferenceObject
-            });
-
-            var entityResponse = await GetTimesheetAsync(id);
-            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
-
-            return entityResponse;
-        }
-
-        public async Task<Response<TimesheetDetailsDto>> ReopenTimesheetAsync(
-            Guid id,
-            TimesheetStatusDetailsUpdateDto reopenPayload)
-        {
-            var approvalHistory = new ApprovalHistoryCreateDto()
-            {
-                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleCode = ModuleCode.Timesheet,
-                EntityStatus = ApprovalStatus.Reopened,
-                ActionStatus = ApprovalAction.Reopen,
-                EntityId = id,
-                UserId = reopenPayload.UserId,
-                Comment = reopenPayload.StatusUpdate.Comment
-            };
-
-            var approvalJobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.ReOpenTimesheet);
-            var job = approvalJobProcess.GetJobInfo();
-
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
-            {
-                ApprovalHistoryCreates = new[] { approvalHistory },
-                JobId = job.Id.Value,
-                JobType = JobType.ReOpenTimesheet,
-                JobReferenceObject = reopenPayload.StatusUpdate.ReferenceObject
-            });
-
-            var entityResponse = await GetTimesheetAsync(id);
-            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
-
-            return entityResponse;
-        }
-
-        public async Task<Response<TimesheetDetailsDto>> ApproveTimesheetAsync(
-            Guid id,
-            TimesheetStatusDetailsUpdateDto approvePayload)
-        {
-            var approvalHistory = new ApprovalHistoryCreateDto()
-            {
-                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleCode = ModuleCode.Timesheet,
-                EntityStatus = approvePayload.ApprovalStatus,
-                ActionStatus = ApprovalAction.Approve,
-                EntityId = id,
-                ApproverId = approvePayload.ApproverId,
-                Comment = approvePayload.StatusUpdate.Comment,
-                UserId = approvePayload.UserId
-            };
-
-            var approvalJobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.ApproveTimesheet);
-            var job = approvalJobProcess.GetJobInfo();
-
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
-            {
-                ApprovalHistoryCreates = new[] { approvalHistory },
-                JobId = job.Id.Value,
-                JobType = JobType.ApproveTimesheet,
-                JobReferenceObject = approvePayload.StatusUpdate.ReferenceObject
-            });
-
-            var entityResponse = await GetTimesheetAsync(id);
-            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
-
-            return entityResponse;
-        }
-
-        public async Task<Response<List<TimesheetDetailsDto>>> ApproveBulkTimesheetAsync(
-            TimesheetBulkApproveDto bulkApproveDetails)
-        {
-            var histories = new List<ApprovalHistoryCreateDto>();
-            foreach (var approveDetail in bulkApproveDetails.TimesheetApproves)
-            {
-                histories.Add(new ApprovalHistoryCreateDto()
+                Requests = new List<ApprovalActionRequestDto>()
                 {
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    ModuleCode = ModuleCode.Timesheet,
-                    EntityStatus = approveDetail.ApprovalStatus,
-                    ActionStatus = ApprovalAction.Approve,
-                    EntityId = approveDetail.Id,
-                    ApproverId = bulkApproveDetails.ApproverId,
-                    Comment = bulkApproveDetails.Comment,
-                    UserId = approveDetail.UserId
-                });
-            }
-
-            var approvalJobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.ApproveTimesheet);
-
-            var job = approvalJobProcess.GetJobInfo();
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
-            {
-                ApprovalHistoryCreates = histories,
-                JobId = job.Id.Value,
-                JobType = JobType.ApproveTimesheet,
-                JobReferenceObject = bulkApproveDetails.ReferenceObject
-            });
-
-            var getQuery = new GetTimesheetsQuery(DbContext, new Request<TimesheetsCriteria>(new TimesheetsCriteria()
-            {
-                Ids = bulkApproveDetails.TimesheetApproves
-                    .Select(timesheet => timesheet.Id).Distinct()
-            }));
-            var getResponse = await getQuery.ExecuteQueryAsync();
-            if (getResponse.Failed)
-            {
-                var error = new Error()
+                    new ApprovalActionRequestDto()
+                    {
+                        Action = ApprovalAction.Draft,
+                        UserId = entityResponse.Data.UserId,
+                        EntityId = entityResponse.Data.Id,
+                        EntityType = ModuleCode.Timesheet
+                    }
+                },
+                JobSummary = new JobSummaryDto()
                 {
-                    Code = ErrorCode.DatabaseError,
-                    Message = getResponse.ErrorMessage
-                };
-                return Response<List<TimesheetDetailsDto>>.BadRequestError(error);
-            }
-
-            var entities = Mapper.Map<List<TimesheetDetailsDto>>(getResponse.Data);
-            entities.ForEach(entity => entity.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type });
-
-            return Response<List<TimesheetDetailsDto>>.Success(entities);
-        }
-
-        public async Task<Response<TimesheetDetailsDto>> RejectTimesheetAsync(
-            Guid id,
-            TimesheetStatusDetailsUpdateDto rejectPayload)
-        {
-            var approvalHistory = new ApprovalHistoryCreateDto()
-            {
-                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleCode = ModuleCode.Timesheet,
-                EntityStatus = ApprovalStatus.Rejected,
-                ActionStatus = ApprovalAction.Reject,
-                EntityId = id,
-                ApproverId = rejectPayload.ApproverId,
-                Comment = rejectPayload.StatusUpdate.Comment,
-                UserId = rejectPayload.UserId
+                    Id = job.Id.Value,
+                    Type = JobType.Approval,
+                    ReferenceObject = payload.ReferenceObject
+                }
             };
+            _eventBus.Publish(eventPayload);
 
-            var approvalJobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.RejectTimesheet);
-            var job = approvalJobProcess.GetJobInfo();
-
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
-            {
-                ApprovalHistoryCreates = new[] { approvalHistory },
-                JobId = job.Id.Value,
-                JobType = JobType.RejectTimesheet,
-                JobReferenceObject = rejectPayload.StatusUpdate.ReferenceObject
-            });
-
-            var entityResponse = await GetTimesheetAsync(id);
-            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
-
+            // Attach the job to action response
+            entityResponse.Data.JobSummary = eventPayload.JobSummary;
             return entityResponse;
-        }
-
-        public async Task<Response<List<TimesheetDetailsDto>>> RejectBulkTimesheetAsync(
-            TimesheetBulkRejectDto bulkRejectPayload)
-        {
-            var histories = new List<ApprovalHistoryCreateDto>();
-            foreach (var rejectDetails in bulkRejectPayload.TimesheetRejects)
-            {
-                histories.Add(new ApprovalHistoryCreateDto()
-                {
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    ModuleCode = ModuleCode.Timesheet,
-                    EntityStatus = ApprovalStatus.Rejected,
-                    ActionStatus = ApprovalAction.Reject,
-                    EntityId = rejectDetails.Id,
-                    ApproverId = bulkRejectPayload.ApproverId,
-                    Comment = bulkRejectPayload.Comment,
-                    UserId = rejectDetails.UserId
-                });
-            }
-
-            var rejectJobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.RejectTimesheet);
-
-            var job = rejectJobProcess.GetJobInfo();
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
-            {
-                ApprovalHistoryCreates = histories,
-                JobId = job.Id.Value,
-                JobType = JobType.RejectTimesheet,
-                JobReferenceObject = bulkRejectPayload.ReferenceObject
-            });
-
-            var getQuery = new GetTimesheetsQuery(DbContext, new Request<TimesheetsCriteria>(new TimesheetsCriteria()
-            {
-                Ids = bulkRejectPayload.TimesheetRejects
-                    .Select(timesheet => timesheet.Id).Distinct()
-            }));
-            var getResponse = await getQuery.ExecuteQueryAsync();
-            if (getResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = getResponse.ErrorMessage
-                };
-                return Response<List<TimesheetDetailsDto>>.BadRequestError(error);
-            }
-
-            var entities = Mapper.Map<List<TimesheetDetailsDto>>(getResponse.Data);
-            entities.ForEach(entity => entity.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type });
-
-            return Response<List<TimesheetDetailsDto>>.Success(entities);
-        }
-
-        public async Task<Response<List<TimesheetApprovalQueueDto>>> SearchApprovalQueueAsync(
-            Request<TimesheetsCriteria> request)
-        {
-            request.Criteria.SortTimesheet = true;
-            request.Criteria.IncludeSortChildren(true, true);
-
-            var query = new GetTimesheetsQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-            {
-                var error = new Error() {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<List<TimesheetApprovalQueueDto>>.BadRequestError(error);
-            }
-
-            var timesheetsQueue = await UpdateTimesheetTimeoffInfoAsync<TimesheetApprovalQueueDto>(
-                response.Data,
-                request.Criteria.TimeoffIds);
-            return Response<List<TimesheetApprovalQueueDto>>.Success(timesheetsQueue.ToList(), response.TotalCount);
         }
 
         public async Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
@@ -727,7 +473,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 UserIds = timesheets.Select(timesheet => timesheet.UserId)
             };
             var timeoffRequest = new Request<TimeoffsCriteria>(timeoffCriteria);
-            var timeoffs = await _timeoffService.GetTimeOffsAsync(timeoffRequest);
+            var timeoffs = await _timeoffService.SearchTimeoffsAsync(timeoffRequest);
             foreach (var timesheet in timesheets)
             {
                 var timesheetEntity = Mapper.Map<TEntity>(timesheet);

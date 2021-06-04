@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Linq;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
@@ -98,22 +96,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         {
             var deletedEntity = await _approvalPathService.DeleteApprovalPathItemAsync(id, approvalPathItemId);
             return Ok(deletedEntity);
-        }
-
-        [HttpGet]
-        [Route("summary/{moduleId}")]
-        public async Task<IActionResult> GetSummaryByModuleAsync(Guid moduleId)
-        {
-            var response = await _approvalPathService.GetSummaryByModuleAsync(moduleId);
-            return Ok(response);
-        }
-
-        [HttpGet]
-        [Route("users/{userId}/modules/{moduleId}")]
-        public async Task<IActionResult> GetUserApprovalPathAsync(Guid userId, Guid moduleId)
-        {
-            var response = await _approvalPathService.GetUserApprovalPathAsync(userId, moduleId);
-            return Ok(response);
         }
 
         [HttpPost]

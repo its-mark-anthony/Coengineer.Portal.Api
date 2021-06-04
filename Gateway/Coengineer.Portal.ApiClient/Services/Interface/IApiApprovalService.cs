@@ -17,9 +17,12 @@ namespace Coengineer.Portal.ApiClient
             ApprovalStatusesRequestDto request);
 
         Task<Response<List<ApprovalQueueDto>>> SearchApprovalQueuesAsync(
-            ApprovalQueueCriteriaDto request);
+            ApprovalQueueCriteria request);
 
         Task<Response<ApprovalStatisticsDto>> SearchApprovalStatisticsAsync(
             ApprovalStatisticsRequestDto request);
+
+        Task<Response<List<ApprovalHistoryDto>>> SearchApprovalHistoriesAsync(
+            ApprovalHistoriesCriteria request);
     }
 }

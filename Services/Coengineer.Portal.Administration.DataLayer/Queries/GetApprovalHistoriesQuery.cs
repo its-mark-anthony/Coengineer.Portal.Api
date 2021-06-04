@@ -8,6 +8,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
+    [Obsolete("Use GetApprovalHistoriesQuery2 instead, and the associated service is ApprovalService")]
     public class GetApprovalHistoriesQuery : DbQueryBase<ApprovalHistory, ApprovalHistoriesCriteria>
     {
         private readonly AdministrationDbContext _context;

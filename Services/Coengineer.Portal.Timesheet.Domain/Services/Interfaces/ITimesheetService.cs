@@ -18,34 +18,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             string date,
             Guid? userId = null);
 
-        Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(
-            TimesheetSaveDto payload);
-
-        Task<Response<TimesheetDetailsDto>> SubmitTimesheetAsync(
-            Guid id,
-            TimesheetStatusDetailsUpdateDto submitPayload);
-
-        Task<Response<TimesheetDetailsDto>> ReopenTimesheetAsync(
-            Guid id,
-            TimesheetStatusDetailsUpdateDto reopenPayload);
-
-        Task<Response<TimesheetDetailsDto>> ApproveTimesheetAsync(
-            Guid id,
-            TimesheetStatusDetailsUpdateDto approvePayload);
-
-        Task<Response<List<TimesheetDetailsDto>>> ApproveBulkTimesheetAsync(
-            TimesheetBulkApproveDto bulkApproveDetails);
-
-        Task<Response<TimesheetDetailsDto>> RejectTimesheetAsync(
-            Guid id,
-            TimesheetStatusDetailsUpdateDto rejectPayload);
-
-        Task<Response<List<TimesheetDetailsDto>>> RejectBulkTimesheetAsync(
-            TimesheetBulkRejectDto bulkRejectPayload);
-
-        Task<Response<List<TimesheetApprovalQueueDto>>> SearchApprovalQueueAsync(
-            Request<TimesheetsCriteria> request);
-
         Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
             Request<TimesheetsCriteria> request);
 
@@ -53,5 +25,33 @@ namespace Coengineer.Portal.Timesheet.Domain
             Request<TimesheetsCriteria> request);
 
         Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id);
+
+        Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(
+            TimesheetSaveDto payload);
+
+        //Task<Response<TimesheetDetailsDto>> SubmitTimesheetAsync(
+        //    Guid id,
+        //    TimesheetStatusDetailsUpdateDto submitPayload);
+
+        //Task<Response<TimesheetDetailsDto>> ReopenTimesheetAsync(
+        //    Guid id,
+        //    TimesheetStatusDetailsUpdateDto reopenPayload);
+
+        //Task<Response<TimesheetDetailsDto>> ApproveTimesheetAsync(
+        //    Guid id,
+        //    TimesheetStatusDetailsUpdateDto approvePayload);
+
+        //Task<Response<List<TimesheetDetailsDto>>> ApproveBulkTimesheetAsync(
+        //    TimesheetBulkApproveDto bulkApproveDetails);
+
+        //Task<Response<TimesheetDetailsDto>> RejectTimesheetAsync(
+        //    Guid id,
+        //    TimesheetStatusDetailsUpdateDto rejectPayload);
+
+        //Task<Response<List<TimesheetDetailsDto>>> RejectBulkTimesheetAsync(
+        //    TimesheetBulkRejectDto bulkRejectPayload);
+
+        //Task<Response<List<TimesheetApprovalQueueDto>>> SearchApprovalQueueAsync(
+        //    Request<TimesheetsCriteria> request);
     }
 }
