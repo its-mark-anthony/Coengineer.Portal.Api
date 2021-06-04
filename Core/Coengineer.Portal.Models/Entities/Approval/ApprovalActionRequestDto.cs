@@ -5,7 +5,10 @@ namespace Coengineer.Portal.Models
 {
     public class ApprovalActionRequestDto
     {
-        public Guid? UserId { get; set; }       // This should be populated during Draft / Submit
+        /// <summary>
+        /// NOTE: This should be populated during Draft
+        /// </summary>
+        public Guid? UserId { get; set; }
 
         public Guid EntityId { get; set; }
 

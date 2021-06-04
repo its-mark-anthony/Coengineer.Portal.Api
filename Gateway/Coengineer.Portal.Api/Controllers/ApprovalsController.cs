@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -26,12 +27,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Constructor
         /// </summary>
+        /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
         /// <param name="apiApprovalService">API Approvals Service</param>
         public ApprovalsController(
+            IMapper mapper,
             ILogger<ApprovalsController> logger,
             IApiApprovalService apiApprovalService)
-            : base(logger)
+            : base(logger, mapper)
         {
             _apiApprovalService = apiApprovalService;
         }
@@ -104,7 +107,8 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> SearchEntityApprovalQueuesAsync(
             [FromBody] ApprovalQueueCriteriaDto criteria)
         {
-            var response = await _apiApprovalService.SearchApprovalQueuesAsync(criteria);
+            var apiCritera = mapper.Map<ApprovalQueueCriteria>(criteria);
+            var response = await _apiApprovalService.SearchApprovalQueuesAsync(apiCritera);
             return ApiResponse(response);
         }
 

@@ -161,47 +161,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ApprovalPathSummaryDto>>> GetPathSummaryByModuleAsync(
-            Guid moduleId)
-        {
-            try
-            {
-                // approval-path/summary/{moduleId}
-                var apiEndPoint = $"/{ ApiRoute }/summary/{moduleId}";
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndPoint);
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
-
-                return await MapApiCollectionResponseAsync<ApprovalPathSummaryDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<ApprovalPathSummaryDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<ApprovalPathDetailsDto>> GetUserApprovalPathAsync(
-            Guid userId,
-            Guid moduleId)
-        {
-            try
-            {
-                // approval-path/summary/{moduleId}
-                var apiEndPoint = $"/{ ApiRoute }/users/{userId}/modules/{moduleId}";
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndPoint);
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
-
-                return await MapApiEntityResponseAsync<ApprovalPathDetailsDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ApprovalPathDetailsDto>(exception.Message);
-            }
-        }
-
         public async Task<Response<ApprovalPathDetailsDto>> CloneAsync(
             Guid id,
             ApprovalPathCloneDto payload)

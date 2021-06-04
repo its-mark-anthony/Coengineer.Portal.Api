@@ -8,39 +8,30 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiTimesheetService
     {
-        Task<Response<TimesheetDetailsDto>> GetTimesheetAsync(Guid id);
+        Task<Response<List<TimesheetDto>>> SearchTimesheetsAsync(
+            TimesheetsCriteria request,
+            ApiRequester requester = ApiRequester.Secured);
+
+        Task<Response<TimesheetDetailsDto>> GetTimesheetAsync(
+            Guid id,
+            ApiRequester requester = ApiRequester.Secured);
 
         Task<Response<TimesheetDetailsDto>> GetTimesheetByDateAsync(string date);
 
-        Task<Response<TimesheetDetailsDto>> GetUserTimesheetWeekRangeAsync(
-            Guid userId,
-            string date);
+        Task<Response<TimesheetDetailsDto>> GetUserTimesheetWeekRangeAsync(Guid userId, string date);
 
-        Task<Response<List<TimesheetDto>>> SearchTimesheetsAsync(
-            TimesheetsCriteriaDto request,
+        Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(
+            TimesheetSaveDto payload,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload);
-
-        [Obsolete("Use the ApprovalsController")]
-        Task<Response<TimesheetDetailsDto>> SubmitTimesheetAsync(Guid id, TimesheetStatusUpdateDto payload);
-
-        [Obsolete("Use the ApprovalsController")]
-        Task<Response<TimesheetDetailsDto>> ReopenTimesheetAsync(Guid id, TimesheetStatusUpdateDto reopenPayload);
-
-        [Obsolete("Use the ApprovalPathsController")]
-        Task<Response<ApprovalPathDetailsDto>> GetTimesheetApprovalPathAsync();
-
+        // TODO: Remove the pagination in overdue criteria including the possible request from client side
+        // We need to limit the Client side to what kind of request they could create.
+        // Also create another function to separate the obtainment of Others overdue
         Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
-            TimesheetsCriteria request);
+            TimesheetsCriteria request,
+            ApiRequester requester = ApiRequester.Secured);
 
-        [Obsolete("Use the ApprovalsController")]
-        Task<Response<TimesheetDetailsDto>> ApproveTimesheetAsync(Guid id, TimesheetStatusUpdateDto approveInfo);
-
-        [Obsolete("Use the ApprovalsController")]
-        Task<Response<TimesheetDetailsDto>> RejectTimesheetAsync(Guid id, TimesheetStatusUpdateDto rejectInfo);
-
-         Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(TimesheetsCriteria request);
+        Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(TimesheetsCriteria request);
 
         Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id);
     }

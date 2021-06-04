@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -12,12 +13,15 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiApprovalService : ApiClientBase, IApiApprovalService
     {
+        private readonly IServiceProvider _serviceProvider;
+
         public ApiApprovalService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
             IMapper mapper,
-            ILogger<ApiApprovalService> logger) :
+            ILogger<ApiApprovalService> logger,
+            IServiceProvider serviceProvider) :
           base(httpClient, 
               httpClientOptions, 
               apiConfig.AdministrationUrl, 
@@ -25,6 +29,7 @@ namespace Coengineer.Portal.ApiClient
               mapper, 
               logger)
         {
+            _serviceProvider = serviceProvider;
         }
 
         public async Task<Response<JobSummaryDto>> DispatchApprovalActionsAsync(ApprovalActionRequestsDto request)
@@ -82,22 +87,45 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<ApprovalQueueDto>>> SearchApprovalQueuesAsync(
-            ApprovalQueueCriteriaDto request)
+            ApprovalQueueCriteria request)
         {
             try
             {
-                var mappedRequest = Mapper.Map<ApprovalQueueCriteria>(request);
-                mappedRequest.ApproverUserId = UserContext.GetInstance().UserId;
-
+                request.ApproverUserId = request.ApproverUserId ?? UserContext.GetInstance().UserId;
                 var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/queues", 
-                    SerializeRequestPayload(mappedRequest));
+                    SerializeRequestPayload(request));
 
-                // TODO(apascual): Add a factory method here to request from other resources of the object
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    return MapApiErrorEntityResponse<List<ApprovalQueueDto>>(apiResponse.ReasonPhrase);
+                }
 
+                // Group records to get the benefit of its performance
+                var approvalResources = new List<EntityBaseDto>();
+                var approvalQueues = await MapApiEntityResponseAsync<List<ApprovalQueueDto>>(apiResponse.Content);
+                var entityRecordGroups = approvalQueues.Data
+                    .GroupBy(entity => entity.EntityType)
+                    .ToList();
 
-                return apiResponse.IsSuccessStatusCode ?
-                    await MapApiEntityResponseAsync<List<ApprovalQueueDto>>(apiResponse.Content) :
-                    MapApiErrorEntityResponse<List<ApprovalQueueDto>>(apiResponse.ReasonPhrase);
+                entityRecordGroups.ForEach(group =>
+                {
+                    var entityRecordIds = group.Select(entity => entity.EntityId).ToList();
+                    var approvalFactory = ApprovalEntityCreator
+                        .InitializeFactories(_serviceProvider)
+                        .GetApprovalEntity(group.Key);
+                    var obtainedRecords = approvalFactory.GetEntitiesAsync<EntityBaseDto>(entityRecordIds).Result;
+                    approvalResources.AddRange(obtainedRecords);
+                });
+
+                // Update the corresponding reference of the approval queue object
+                if (!approvalResources.IsNullOrEmpty())
+                {
+                    approvalQueues.Data.ForEach(dataRecord =>
+                    {
+                        dataRecord.EntityObject = approvalResources.Find(entity => entity.Id == dataRecord.EntityId);
+                    });
+                }
+                return approvalQueues;
             }
             catch (Exception exception)
             {
@@ -123,6 +151,25 @@ namespace Coengineer.Portal.ApiClient
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<ApprovalStatisticsDto>(exception.Message);
             }
-        } 
+        }
+
+        public async Task<Response<List<ApprovalHistoryDto>>> SearchApprovalHistoriesAsync(
+            ApprovalHistoriesCriteria request)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/histories",
+                    SerializeRequestPayload(request));
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiCollectionResponseAsync<ApprovalHistoryDto>(apiResponse.Content) :
+                    MapApiErrorCollectionResponse<ApprovalHistoryDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ApprovalHistoryDto>(exception.Message);
+            }
+        }
     }
 }

@@ -6,41 +6,16 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiTimeoffService : IApiClientFactoryBase<
-        TimeoffDto,
-        TimeoffDetailsDto,
-        TimeoffCreateDto,
-        TimeoffUpdateDto,
-        TimeoffsCriteria>
+    public interface IApiTimeoffService : IApiClientBase
     {
-        Task<Response<List<TimeoffDetailsDto>>> CreateTimeOffRangeAsync(TimeoffCreateDto payload);
+        Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(TimeoffsCriteria criteria, ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id, JobReferenceDto jobReference);
+        Task<Response<TimeoffDto>> GetTimeoffAsync(Guid id, ApiRequester requester = ApiRequester.Secured);
 
-        [Obsolete("Use the ApprovalsController")]
-        Task<Response<ApprovalPathDetailsDto>> GetTimeoffApprovalPathAsync();
+        Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(TimeoffsCriteria criteria);
 
-        [Obsolete("Use the ApprovalsController")]
-        Task<Response<List<TimeoffApprovalQueueDto>>> SearchTimeoffApprovalQueueAsync(
-            TimeoffsCriteria criteria,
-            bool summaryOnly = false);
+        Task<Response<TimeoffRangeDto>> CreateTimeoffAsync(TimeoffCreateDto payload);
 
-        [Obsolete("Use the ApprovalsController")]
-        Task<Response<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffStatusUpdateDto approveInfo);
-
-        [Obsolete("Use the ApprovalsController")]
-        Task<Response<List<TimeoffDetailsDto>>> ApproveBulkTimeoffAsync(TimeoffBulkStatusUpdateDto bulkApproveInfo);
-
-        [Obsolete("Use the ApprovalsController")]
-        Task<Response<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffStatusUpdateDto rejectInfo);
-
-        [Obsolete("Use the ApprovalsController")]
-        Task<Response<List<TimeoffDetailsDto>>> RejectBulkTimeoffAsync(TimeoffBulkStatusUpdateDto bulkRejectInfo);
-
-        [Obsolete("Use the ApprovalsController")]
-        Task<Response<TimeoffStatisticsDto>> GetApprovalStatisticsAsync();
-
-        Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(
-            TimeoffsCriteria criteria);
+        Task<Response<TimeoffDto>> UpdateTimeoffAsync(Guid id, TimeoffUpdateDto payload);
     }
 }

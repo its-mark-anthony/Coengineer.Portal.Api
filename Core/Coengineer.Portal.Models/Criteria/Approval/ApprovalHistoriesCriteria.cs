@@ -8,10 +8,11 @@ namespace Coengineer.Portal.Models
     {
         public Guid? EntityId { get; set; }
 
+        public Guid? UserId { get; set; }
+
         public ModuleCode? ModuleCode { get; set; }
 
-
-
+        public bool LatestHistoryOnly { get; set; }
 
 
 
@@ -20,8 +21,6 @@ namespace Coengineer.Portal.Models
         public Guid? ApproverId { get; set; }
 
         public bool LatestBatchOnly { get; set; }
-
-        public bool LatestHistoryOnly { get; set; }
 
         public IEnumerable<Guid> UserIds { get; set; }
 

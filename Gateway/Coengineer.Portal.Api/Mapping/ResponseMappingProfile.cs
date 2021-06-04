@@ -88,11 +88,6 @@ namespace Coengineer.Portal.Api
             CreateMap<ProjectDto, ProjectSummaryDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<TimeoffCreateDto, TimeoffCreateDetailsDto>(MemberList.Destination).ReverseMap();
-
-            CreateMap<TimeoffBulkApproveDto, TimeoffBulkStatusUpdateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<TimeoffBulkRejectDto, TimeoffBulkStatusUpdateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<TimesheetBulkApproveDto, TimesheetBulkStatusUpdateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<TimesheetBulkRejectDto, TimesheetBulkStatusUpdateDto>(MemberList.Destination).ReverseMap();
         }
     }
 }

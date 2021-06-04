@@ -44,24 +44,6 @@
             </summary>
             <param name="response">Response to be converted</param>
         </member>
-        <member name="T:Coengineer.Portal.Api.Controllers.ApprovalHistoryController">
-            <summary>
-            Approvers controller class
-            </summary>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalHistoryController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ApprovalHistoryController},Coengineer.Portal.ApiClient.IApiApprovalHistoryService)">
-            <summary>
-            Constructor
-            </summary>
-            <param name="logger">Data logger</param>
-            <param name="apiApprovalHistoryService">API Approval History Service</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalHistoryController.SearchAsync(Coengineer.Portal.Models.ApprovalHistoriesCriteria)">
-            <summary>
-            Searches the list of approvers
-            </summary>
-            <param name="criteria">Search criteria for filtering</param>
-        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ApprovalPathsController">
             <summary>
             Approval Path controller class
@@ -146,10 +128,11 @@
             Approvers controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ApprovalsController},Coengineer.Portal.ApiClient.IApiApprovalService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ApprovalsController},Coengineer.Portal.ApiClient.IApiApprovalService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiApprovalService">API Approvals Service</param>
         </member>
@@ -571,20 +554,28 @@
             Timeoff controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimeoffsController},Coengineer.Portal.ApiClient.IApiTimeoffService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimeoffsController},Coengineer.Portal.ApiClient.IApiTimeoffService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiTimeoffService">API Timeoff Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchAsync(Coengineer.Portal.Models.TimeoffsCriteria)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchTimeoffsAsync(Coengineer.Portal.Models.TimeoffsCriteria)">
             <summary>
             Search the list of timeoffs
             </summary>
             <param name="criteria">Search criteria for filtering</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetByIdAsync(System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchUserTimeoffsAsync(System.Guid,Coengineer.Portal.Models.TimeoffsCriteriaDto)">
+            <summary>
+            Search User's Timeoff for Approver's View
+            </summary>
+            <param name="userId">Owner ID of the Timeoffs</param>
+            <param name="criteria">Search criteria for filtering</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetTimeoffAsync(System.Guid)">
             <summary>
             Gets the timeoff details by id
             </summary>
@@ -596,81 +587,37 @@
             </summary>
             <param name="payload">Entity payload to create.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.UpdateAsync(System.Guid,Coengineer.Portal.Models.TimeoffUpdateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.UpdateTimeoffAsync(System.Guid,Coengineer.Portal.Models.TimeoffUpdateDto)">
             <summary>
             Updates the timeoff by id
             </summary>
             <param name="id">Id of the target entity to be updated.</param>
             <param name="payload">Payload to update the entity.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.CancelAsync(System.Guid,Coengineer.Portal.Models.JobReferenceDto)">
-            <summary>
-            Cancel the timeoff by id    
-            </summary>
-            <param name="id">Id of the target entity to be cancelled.</param>
-            <param name="jobReference">Job Reference Object</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.DeleteAsync(System.Guid)">
-            <summary>
-            Deletes the timeoff by id
-            </summary>
-            <param name="id">Id of the target entity to be deleted.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetUserTimeoffsAsync(System.Guid,Coengineer.Portal.Models.TimeoffsCriteria)">
-            <summary>
-            Search User's Timeoff for Approver's View
-            </summary>
-            <param name="userId">Owner ID of the Timeoffs</param>
-            <param name="criteria">Search criteria for filtering</param>
-        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimesheetsController">
             <summary>
             Timesheets controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimesheetsController},Coengineer.Portal.ApiClient.IApiTimesheetService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimesheetsController},Coengineer.Portal.ApiClient.IApiTimesheetService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiTimesheetService">API Timesheets Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchAsync(Coengineer.Portal.Models.TimesheetsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetsAsync(Coengineer.Portal.Models.TimesheetsCriteriaDto)">
             <summary>
             Search the list of timesheets
             </summary>
             <param name="criteria">Search criteria for filtering</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetByIdAsync(System.Guid)">
-            <summary>
-            Gets the timesheet details by id
-            </summary>
-            <param name="id">Id of the entity to obtain.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetWeekRange(System.String)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetTimesheetByWeekRangeAsync(System.String)">
             <summary>
             Gets the week range of the timesheet
             </summary>
             <param name="date">Specific date for the current week covered.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SaveAsync(Coengineer.Portal.Models.TimesheetSaveDto)">
-            <summary>
-            Saves the timesheet
-            </summary>
-            <param name="payload">Payload of the entity to be saved.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetApprovalOverdueAsync(Coengineer.Portal.Models.TimesheetsCriteria)">
-            <summary>
-            Search overdued timesheets under the same approval path
-            </summary>
-            <param name="criteria">Search criteria for filtering</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetsCriteria)">
-            <summary>
-            Search overdued timesheets
-            </summary>
-            <param name="criteria"></param>
-            <returns></returns>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetUserWeekRangeAsync(System.Guid,System.String)">
             <summary>
@@ -678,6 +625,31 @@
             </summary>
             <param name="userId">User id of the target timesheet</param>
             <param name="date">Specific date for the current week covered.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetTimesheetAsync(System.Guid)">
+            <summary>
+            Gets the timesheet details by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SaveTimesheetAsync(Coengineer.Portal.Models.TimesheetSaveDto)">
+            <summary>
+            Saves the timesheet
+            </summary>
+            <param name="payload">Payload of the entity to be saved.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetsCriteriaDto)">
+            <summary>
+            Search overdued timesheets
+            </summary>
+            <param name="criteria"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchOthersTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetsCriteriaDto)">
+            <summary>
+            Search overdued timesheets under the same approval path
+            </summary>
+            <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.CloneTimesheetAsync(System.Guid)">
             <summary>

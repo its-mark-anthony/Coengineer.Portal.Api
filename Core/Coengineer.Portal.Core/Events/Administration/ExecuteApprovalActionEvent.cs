@@ -7,6 +7,9 @@ namespace Coengineer.Portal.Core
 {
     public class ExecuteApprovalActionEvent : IntegrationEvent
     {
+        /// <summary>
+        /// The approver user identification
+        /// </summary>
         public Guid? ApproverUserId { get; set; }
 
         public IEnumerable<ApprovalActionRequestDto> Requests { get; set; }

@@ -28,26 +28,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             _eventBus = eventBus;
         }
 
-        public async Task<Response<TimeoffDetailsDto>> GetTimeOffAsync(Guid id)
-        {
-            var request = new Request<TimeoffsCriteria>(new TimeoffsCriteria() { Id = id });
-            var queryRequest = new GetTimeoffsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<TimeoffDetailsDto>.BadRequestError(error);
-            }
-
-            var mappedEntity = Mapper.Map<TimeoffDetailsDto>(queryResult.Data.FirstOrDefault());
-            return Response<TimeoffDetailsDto>.Success(mappedEntity);
-        }
-
-        public async Task<Response<List<TimeoffDto>>> GetTimeOffsAsync(
+        public async Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(
             Request<TimeoffsCriteria> request)
         {
             request.Criteria.SortTimeoff = true;
@@ -67,406 +48,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return Response<List<TimeoffDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
 
-        public async Task<Response<List<TimeoffDetailsDto>>> CreateTimeOffRangeAsync(
-            TimeoffCreateDetailsDto createEntity)
-        {
-            var isDateOverlap = await CheckTimeoffDateOverlap(
-                createEntity.DateFrom,
-                createEntity.DateTo,
-                createEntity.Ids);
-            if (isDateOverlap)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
-                };
-                return Response<List<TimeoffDetailsDto>>.UnprocessableEntityError(error);
-            }
-            var payloads = new List<Timeoff>();
-            var betweenDates = NodatimeUtility.GetDatesInBetween(createEntity.DateFrom, createEntity.DateTo);
-            foreach (var date in betweenDates)
-            {
-                var payload = Mapper.Map<Timeoff>(createEntity);
-                payload.DateEntry = date;
-                payloads.Add(payload);
-            }
-            var createRequest = new CreateEntitiesCommand<Timeoff>(DbContext, payloads.ToArray());
-            var createResult = await createRequest.ExecuteAsync();
-            if (createResult.Failed)
-            {
-                var error = new Error() {
-                    Code = ErrorCode.DatabaseError,
-                    Message = createResult.ErrorMessage
-                };
-                return Response<List<TimeoffDetailsDto>>.BadRequestError(error);
-            }
-
-            var createdEntities = Mapper.Map<List<TimeoffDetailsDto>>(createResult.Data);
-            foreach (var createdEntity in createdEntities)
-            {
-                var approvalHistory = new ApprovalHistoryCreateDto()
-                {
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    ModuleCode = ModuleCode.Timeoff,
-                    ActionStatus = ApprovalAction.Submit,
-                    EntityStatus = ApprovalStatus.WaitingForApproval,
-                    EntityId = createdEntity.Id,
-                    UserId = UserContext.GetInstance().UserId
-                };
-
-                var approvalJobProcess = JobFactoryManager
-                    .InitializeFactories(_eventBus)
-                    .GetJobFactory(JobType.CreateTimeoff);
-                var job = approvalJobProcess.GetJobInfo();
-
-                _eventBus.Publish(new CreateApprovalHistoryEvent()
-                {
-                    ApprovalHistoryCreates = new[] { approvalHistory },
-                    JobId = job.Id.Value,
-                    JobType = JobType.CreateTimeoff,
-                    JobReferenceObject = createEntity.ReferenceObject
-                });
-
-                createdEntity.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
-            }
-
-            return Response<List<TimeoffDetailsDto>>.Success(createdEntities, createResult.TotalCount);
-        }
-
-        public async Task<Response<TimeoffDetailsDto>> UpdateTimeOffAsync(
-            Guid id,
-            TimeoffUpdateDto updateEntity)
-        {
-            var request = new Request<TimeoffsCriteria>(new TimeoffsCriteria() { Id = id });
-            var queryRequest = new GetTimeoffsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<TimeoffDetailsDto>.BadRequestError(error);
-            }
-            if (queryResult.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
-                };
-                return Response<TimeoffDetailsDto>.UnprocessableEntityError(error);
-            }
-
-            var timeoff = queryResult.Data.FirstOrDefault();
-            Mapper.Map(updateEntity, timeoff);
-
-            var updateRequest = new UpdateEntitiesCommand<Timeoff>(DbContext, timeoff);
-            var updateResult = await updateRequest.ExecuteAsync();
-
-            if (updateResult.Failed)
-            {
-                var error = new Error() {
-                    Code = ErrorCode.DatabaseError,
-                    Message = updateResult.ErrorMessage
-                };
-                return Response<TimeoffDetailsDto>.BadRequestError(error);
-            }
-
-            var approvalHistory = new ApprovalHistoryCreateDto()
-            {
-                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleCode = ModuleCode.Timeoff,
-                EntityStatus = ApprovalStatus.WaitingForApproval,
-                ActionStatus = ApprovalAction.Submit,
-                EntityId = timeoff.Id,
-                UserId = timeoff.UserId
-            };
-
-            var approvalJobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.UpdateTimeoff);
-            var job = approvalJobProcess.GetJobInfo();
-
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
-            {
-                ApprovalHistoryCreates = new[] { approvalHistory },
-                JobId = job.Id.Value,
-                JobType = JobType.UpdateTimeoff,
-                JobReferenceObject = updateEntity.ReferenceObject
-            });
-
-            var entityResponse = await GetTimeOffAsync(id);
-            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
-
-            return entityResponse;
-        }
-
-        public async Task<Response<TimeoffDetailsDto>> DeleteTimeOffAsync(Guid id)
-        {
-            var request = new Request<TimeoffsCriteria>(new TimeoffsCriteria() { Id = id });
-            var queryRequest = new GetTimeoffsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<TimeoffDetailsDto>.BadRequestError(error);
-            }
-            if (queryResult.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
-                };
-                return Response<TimeoffDetailsDto>.UnprocessableEntityError(error);
-            }
-
-            var timeoff = queryResult.Data.FirstOrDefault();
-            var deleteRequest = new DeleteEntitiesCommand<Timeoff>(DbContext, timeoff);
-            var deleteResult = await deleteRequest.ExecuteAsync();
-
-            if (deleteResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = deleteResult.ErrorMessage
-                };
-                return Response<TimeoffDetailsDto>.BadRequestError(error);
-            }
-
-            var mappedEntiy = Mapper.Map<TimeoffDetailsDto>(deleteResult.Data);
-            return Response<TimeoffDetailsDto>.Success(mappedEntiy);
-        }
-
-        public async Task<Response<TimeoffDetailsDto>> CancelTimeoffAsync(Guid id, JobReferenceDto jobReference)
-        {
-            var approvalHistory = new ApprovalHistoryCreateDto()
-            {
-                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleCode = ModuleCode.Timeoff,
-                EntityStatus = ApprovalStatus.Cancelled,
-                ActionStatus = ApprovalAction.Cancel,
-                EntityId = id,
-                UserId = UserContext.GetInstance().UserId
-            };
-
-            var approvalJobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.CancelTimeoff);
-            var job = approvalJobProcess.GetJobInfo();
-
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
-            {
-                ApprovalHistoryCreates = new[] { approvalHistory },
-                JobId = job.Id.Value,
-                JobType = JobType.CancelTimeoff,
-                JobReferenceObject = jobReference
-            });
-
-            var entityResponse = await GetTimeOffAsync(id);
-            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
-
-            return entityResponse;
-        }
-
-        public async Task<Response<TimeoffDetailsDto>> ApproveTimeoffAsync(Guid id, TimeoffApproveDto approveDetails)
-        {
-            var approvalHistory = new ApprovalHistoryCreateDto()
-            {
-                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleCode = ModuleCode.Timeoff,
-                EntityStatus = approveDetails.ApprovalStatus,
-                ActionStatus = ApprovalAction.Approve,
-                EntityId = id,
-                ApproverId = approveDetails.ApproverId,
-                Comment = approveDetails.StatusUpdate.Comment,
-                UserId = approveDetails.UserId
-            };
-
-            var approvalJobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.ApproveTimeoff);
-            var job = approvalJobProcess.GetJobInfo();
-
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
-            {
-                ApprovalHistoryCreates = new[] { approvalHistory },
-                JobId = job.Id.Value,
-                JobType = JobType.ApproveTimeoff,
-                JobReferenceObject = approveDetails.StatusUpdate.ReferenceObject
-            });
-
-            var entityResponse = await GetTimeOffAsync(id);
-            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
-
-            return entityResponse;
-        }
-
-        public async Task<Response<List<TimeoffDetailsDto>>> ApproveBulkTimeoffAsync(TimeoffBulkApproveDto bulkApproveDetails)
-        {
-            var histories = new List<ApprovalHistoryCreateDto>();
-            foreach (var timeofApprovalDetails in bulkApproveDetails.TimeoffApproves)
-            {
-                histories.Add( new ApprovalHistoryCreateDto()
-                {
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    ModuleCode = ModuleCode.Timeoff,
-                    EntityStatus = timeofApprovalDetails.ApprovalStatus,
-                    ActionStatus = ApprovalAction.Approve,
-                    EntityId = timeofApprovalDetails.Id,
-                    ApproverId = bulkApproveDetails.ApproverId,
-                    Comment = bulkApproveDetails.Comment,
-                    UserId = timeofApprovalDetails.UserId
-                });
-            }
-
-            var approvalJobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.ApproveTimeoff);
-            var job = approvalJobProcess.GetJobInfo();
-
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
-            {
-                ApprovalHistoryCreates = histories,
-                JobId = job.Id.Value,
-                JobType = JobType.ApproveTimeoff,
-                JobReferenceObject = bulkApproveDetails.ReferenceObject
-            });
-
-            var getQuery = new GetTimeoffsQuery(DbContext, new Request<TimeoffsCriteria>(new TimeoffsCriteria() {
-                Ids = bulkApproveDetails.TimeoffApproves
-                    .Select(timeoff => timeoff.Id).Distinct()
-            }));
-            var getResponse = await getQuery.ExecuteQueryAsync();
-            if (getResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = getResponse.ErrorMessage
-                };
-                return Response<List<TimeoffDetailsDto>>.BadRequestError(error);
-            }
-
-            var entities = Mapper.Map<List<TimeoffDetailsDto>>(getResponse.Data);
-            entities.ForEach(entity => entity.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type });
-
-            return Response<List<TimeoffDetailsDto>>.Success(entities);
-        }
-
-        public async Task<Response<TimeoffDetailsDto>> RejectTimeoffAsync(Guid id, TimeoffRejectDto rejectDetails)
-        {
-            var approvalHistory = new ApprovalHistoryCreateDto()
-            {
-                ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                ModuleCode = ModuleCode.Timeoff,
-                EntityStatus = ApprovalStatus.Rejected,
-                ActionStatus = ApprovalAction.Reject,
-                EntityId = id,
-                ApproverId = rejectDetails.ApproverId,
-                Comment = rejectDetails.StatusUpdate.Comment,
-                UserId = rejectDetails.UserId
-            };
-
-            var approvalJobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.RejectTimeoff);
-            var job = approvalJobProcess.GetJobInfo();
-
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
-            {
-                ApprovalHistoryCreates = new[] { approvalHistory },
-                JobId = job.Id.Value,
-                JobType = JobType.RejectTimeoff,
-                JobReferenceObject = rejectDetails.StatusUpdate.ReferenceObject
-            });
-
-            var entityResponse = await GetTimeOffAsync(id);
-            entityResponse.Data.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type };
-
-            return entityResponse;
-        }
-
-        public async Task<Response<List<TimeoffDetailsDto>>> RejectBulkTimeoffAsync(TimeoffBulkRejectDto bulkRejectDetails)
-        {
-            var histories = new List<ApprovalHistoryCreateDto>();
-            foreach (var timeofRejectDetails in bulkRejectDetails.TimeoffRejects)
-            {
-                histories.Add(new ApprovalHistoryCreateDto()
-                {
-                    ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    ModuleCode = ModuleCode.Timeoff,
-                    EntityStatus = ApprovalStatus.Rejected,
-                    ActionStatus = ApprovalAction.Reject,
-                    EntityId = timeofRejectDetails.Id,
-                    ApproverId = bulkRejectDetails.ApproverId,
-                    Comment = bulkRejectDetails.Comment,
-                    UserId = timeofRejectDetails.UserId
-                });
-            }
-
-            var rejectJobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.RejectTimeoff);
-
-            var job = rejectJobProcess.GetJobInfo();
-            _eventBus.Publish(new CreateApprovalHistoryEvent()
-            {
-                ApprovalHistoryCreates = histories,
-                JobId = job.Id.Value,
-                JobType = JobType.RejectTimeoff,
-                JobReferenceObject = bulkRejectDetails.ReferenceObject
-            });
-
-            var getQuery = new GetTimeoffsQuery(DbContext, new Request<TimeoffsCriteria>(new TimeoffsCriteria()
-            {
-                Ids = bulkRejectDetails.TimeoffRejects
-                    .Select(timeoff => timeoff.Id).Distinct()
-            }));
-            var getResponse = await getQuery.ExecuteQueryAsync();
-            if (getResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = getResponse.ErrorMessage
-                };
-                return Response<List<TimeoffDetailsDto>>.BadRequestError(error);
-            }
-
-            var entities = Mapper.Map<List<TimeoffDetailsDto>>(getResponse.Data);
-            entities.ForEach(entity => entity.JobSummary = new JobSummaryDto() { Id = job.Id.Value, Type = job.Type });
-
-            return Response<List<TimeoffDetailsDto>>.Success(entities);
-        }
-
-        public async Task<Response<List<TimeoffApprovalQueueDto>>> SearchApprovalQueueAsync(
-            Request<TimeoffsCriteria> request)
-        {
-            var query = new GetTimeoffsQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-            {
-                var error = new Error() {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<TimeoffApprovalQueueDto>>.BadRequestError(error);
-            }
-
-            var timeoffsQueue = Mapper.Map<List<TimeoffApprovalQueueDto>>(response.Data);
-            return Response<List<TimeoffApprovalQueueDto>>.Success(timeoffsQueue, response.TotalCount);
-        }
-
-        public async Task<Response<List<TimeoffReportResponseDto>>> GetTimeoffReportsAsync(
+        public async Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(
             Request<TimeoffsCriteria> request)
         {
             request.Criteria.SortTimeoff = true;
@@ -487,7 +69,113 @@ namespace Coengineer.Portal.Timesheet.Domain
             return Response<List<TimeoffReportResponseDto>>.Success(timeoffReport, queryResult.TotalCount);
         }
 
-        private async Task<bool> CheckTimeoffDateOverlap(Instant dateFrom, Instant dateTo, IEnumerable<Guid> IdsToAvoid)
+        public async Task<Response<TimeoffDto>> GetTimeOffAsync(Guid id)
+        {
+            var request = new Request<TimeoffsCriteria>(new TimeoffsCriteria() { Id = id });
+            var queryRequest = new GetTimeoffsQuery(DbContext, request);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (queryResult.Failed)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = queryResult.ErrorMessage
+                };
+                return Response<TimeoffDto>.BadRequestError(error);
+            }
+
+            var mappedEntity = Mapper.Map<TimeoffDto>(queryResult.Data.FirstOrDefault());
+            return Response<TimeoffDto>.Success(mappedEntity);
+        }
+
+        public async Task<Response<TimeoffRangeDto>> CreateTimeoffAsync(TimeoffCreateDetailsDto createEntity)
+        {
+            // Validates the overllapping dates first before creating the actual result
+            var isDateOverlap = await ValidateOverlappingDates(
+                createEntity.DateFrom,
+                createEntity.DateTo,
+                createEntity.Ids);
+            if (isDateOverlap)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
+                };
+                return Response<TimeoffRangeDto>.UnprocessableEntityError(error);
+            }
+            var payloads = new List<Timeoff>();
+            var betweenDates = NodatimeUtility.GetDatesInBetween(createEntity.DateFrom, createEntity.DateTo);
+            foreach (var date in betweenDates)
+            {
+                var payload = Mapper.Map<Timeoff>(createEntity);
+                payload.DateEntry = date;
+                payloads.Add(payload);
+            }
+            var createRequest = new CreateEntitiesCommand<Timeoff>(DbContext, payloads.ToArray());
+            var createResult = await createRequest.ExecuteAsync();
+            if (createResult.Failed)
+            {
+                var error = new Error() {
+                    Code = ErrorCode.DatabaseError,
+                    Message = createResult.ErrorMessage
+                };
+                return Response<TimeoffRangeDto>.BadRequestError(error);
+            }
+
+            // Create the associated job for the Submit
+            var jobProcess = JobFactoryManager
+                .InitializeFactories(_eventBus)
+                .GetJobFactory(JobType.Approval);
+            var job = jobProcess.GetJobInfo();
+            var actionRequests = new List<ApprovalActionRequestDto>();
+
+            foreach (var createdTimeoff in createResult.Data.ToList())
+            {
+                jobProcess
+                    .GenerateTaskProcessor()
+                    .SetResourceId(createdTimeoff.Id)
+                    .SetDescription(Resource.GetString(CoreResource.CreateTimeoff))
+                    .SetInformation(Resource.GetString(CoreResource.SuccessfullySaved))
+                    .SetStatus(JobStatus.Completed);
+
+                actionRequests.Add(new ApprovalActionRequestDto()
+                {
+                    Action = ApprovalAction.Submit,
+                    UserId = createdTimeoff.UserId,
+                    EntityId = createdTimeoff.Id,
+                    EntityType = ModuleCode.Timeoff
+                });
+            }
+
+            // Dispatch the creation of approval history
+            var eventPayload = new ExecuteApprovalActionEvent()
+            {
+                Requests = actionRequests,
+                JobSummary = new JobSummaryDto()
+                {
+                    Id = job.Id.Value,
+                    Type = JobType.Approval,
+                    ReferenceObject = createEntity.ReferenceObject
+                }
+            };
+            _eventBus.Publish(eventPayload);
+
+            // Construct response payload based on the job summary information
+            var timeoffRange = new TimeoffRangeDto()
+            {
+                Timeoffs = Mapper.Map<List<TimeoffDto>>(createResult.Data),
+                JobSummary = eventPayload.JobSummary
+            };
+            return Response<TimeoffRangeDto>.Success(timeoffRange);
+        }
+
+        public async Task<Response<TimeoffDto>> UpdateTimeOffAsync(Guid id, TimeoffUpdateDto updateEntity)
+        {
+            return await UpdateEntityAsync<Timeoff, TimeoffUpdateDto, TimeoffsCriteria, TimeoffDto>(id, updateEntity);
+        }
+
+        private async Task<bool> ValidateOverlappingDates(Instant dateFrom, Instant dateTo, IEnumerable<Guid> IdsToAvoid)
         {
             var request = new Request<TimeoffsCriteria>(new TimeoffsCriteria()
             {

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.Domain;
@@ -25,22 +24,22 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             _timesheetEntryService = timesheetEntryService;
         }
 
-        [HttpGet]
-        [Route("{id}")]
-        public async Task<IActionResult> GetAsync(Guid id)
-        {
-            var timesheet = await _timesheetService.GetTimesheetAsync(id);
-            return Ok(timesheet);
-        }
-
         [HttpPost]
         [Route("search")]
-        public async Task<IActionResult> SearchAsync(
+        public async Task<IActionResult> SearchTimesheetsAsync(
             [FromBody] TimesheetsCriteria criteria)
         {
             var dbRequest = new Request<TimesheetsCriteria>(criteria);
             var timesheets = await _timesheetService.GetTimesheetsAsync(dbRequest);
             return Ok(timesheets);
+        }
+
+        [HttpGet]
+        [Route("{id}")]
+        public async Task<IActionResult> GetTimesheetAsync(Guid id)
+        {
+            var timesheet = await _timesheetService.GetTimesheetAsync(id);
+            return Ok(timesheet);
         }
 
         [HttpGet]
@@ -57,64 +56,6 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         {
             var entity = await _timesheetService.SaveTimesheetAsync(payload);
             return Ok(entity);
-        }
-
-        [HttpPost]
-        [Route("{id}/submit")]
-        public async Task<IActionResult> SubmitAsync(Guid id, [FromBody] TimesheetStatusDetailsUpdateDto submitPayload)
-        {
-            var entity = await _timesheetService.SubmitTimesheetAsync(id, submitPayload);
-            return Ok(entity);
-        }
-
-        [HttpPost]
-        [Route("{id}/reopen")]
-        public async Task<IActionResult> ReopenAsync(Guid id, [FromBody] TimesheetStatusDetailsUpdateDto reopenPayload)
-        {
-            var entity = await _timesheetService.ReopenTimesheetAsync(id, reopenPayload);
-            return Ok(entity);
-        }
-
-        [HttpPost]
-        [Route("{id}/approve")]
-        public async Task<IActionResult> ApproveAsync(Guid id, [FromBody] TimesheetStatusDetailsUpdateDto approvePayload)
-        {
-            var response = await _timesheetService.ApproveTimesheetAsync(id, approvePayload);
-            return Ok(response);
-        }
-
-        [HttpPost]
-        [Route("bulk-approve")]
-        public async Task<IActionResult> ApproveBulkAsync([FromBody] TimesheetBulkApproveDto bulkApproveDetails)
-        {
-            var response = await _timesheetService.ApproveBulkTimesheetAsync(bulkApproveDetails);
-            return Ok(response);
-        }
-
-        [HttpPost]
-        [Route("{id}/reject")]
-        public async Task<IActionResult> RejectAsync(Guid id, [FromBody] TimesheetStatusDetailsUpdateDto rejectPayload)
-        {
-            var response = await _timesheetService.RejectTimesheetAsync(id, rejectPayload);
-            return Ok(response);
-        }
-
-        [HttpPost]
-        [Route("bulk-reject")]
-        public async Task<IActionResult> RejectBulkAsync([FromBody] TimesheetBulkRejectDto bulkRejectPayload)
-        {
-            var response = await _timesheetService.RejectBulkTimesheetAsync(bulkRejectPayload);
-            return Ok(response);
-        }
-
-        [HttpPost]
-        [Route("approval-queue")]
-        public async Task<IActionResult> SearchApprovalQueueAsync(
-            [FromBody] TimesheetsCriteria criteria)
-        {
-            var request = new Request<TimesheetsCriteria>(criteria);
-            var response = await _timesheetService.SearchApprovalQueueAsync(request);
-            return Ok(response);
         }
 
         [HttpPost]

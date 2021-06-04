@@ -22,5 +22,7 @@ namespace Coengineer.Portal.Models
         public Guid? NextApproverId { get; set; }
 
         public string NextApprover { get; set; }
+
+        public bool isPendingOnOthers { get; set; }
     }
 }

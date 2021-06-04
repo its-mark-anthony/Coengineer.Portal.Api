@@ -1,5 +1,4 @@
 ﻿using System;
-using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -16,9 +15,6 @@ namespace Coengineer.Portal.Models
         public Instant DateTo { get; set; }
 
         public decimal TotalHours { get; set; }
-
-        [NotMapped]
-        public bool IsForFinalApprove { get; set; }
 
         // Audit
         public Instant CreatedOn { get; set; }

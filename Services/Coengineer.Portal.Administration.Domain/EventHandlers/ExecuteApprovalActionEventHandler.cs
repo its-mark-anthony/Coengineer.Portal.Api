@@ -66,7 +66,7 @@ namespace Coengineer.Portal.Administration.Domain
 
                 // Get approval history of the entity requested
                 var approvalCriteria = new ApprovalHistoriesCriteria() { EntityId = request.EntityId };
-                var approvalQuery = new GetApprovalHistoriesQuery(_context, new Request<ApprovalHistoriesCriteria>(approvalCriteria));
+                var approvalQuery = new GetApprovalHistoriesQuery2(_context, new Request<ApprovalHistoriesCriteria>(approvalCriteria));
                 var approvalResponse = approvalQuery.ExecuteQueryAsync().Result;
                 if (approvalResponse.Failed)
                 {
@@ -113,7 +113,8 @@ namespace Coengineer.Portal.Administration.Domain
                 }
 
                 // Validate Action on request
-                var (isRequestValid, errorMessage) = ValidateRequestAction(request, latestHistories);
+                var (isRequestValid, errorMessage) = ValidateRequestAction(
+                    request, latestHistories, @event.ApproverUserId);
                 if (!isRequestValid)
                 {
                     _logger.LogError(errorMessage);
@@ -131,7 +132,7 @@ namespace Coengineer.Portal.Administration.Domain
                 // TODO(apascual): Always set the ApprovedOn for now, but once this one was modified in
                 // database, just remove this line.
                 requestModel.ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
-                if (@event.ApproverUserId.HasValue)
+                if (@event.ApproverUserId.HasValue && requestModel.ActionStatus != ApprovalAction.Draft)
                 {
                     var approverCriteria = new ApproversCriteria() { UserId = @event.ApproverUserId.Value };
                     var approverQuery = new GetApproversQuery(_context, new Request<ApproversCriteria>(approverCriteria));
@@ -198,7 +199,8 @@ namespace Coengineer.Portal.Administration.Domain
 
         private (bool, string) ValidateRequestAction(
             ApprovalActionRequestDto request,
-            IEnumerable<ApprovalHistory> histories)
+            IEnumerable<ApprovalHistory> histories,
+            Guid? approverUserId)
         {
             var latestHistory = histories
                 .OrderByDescending(entity => entity.CreatedOn)
@@ -207,12 +209,31 @@ namespace Coengineer.Portal.Administration.Domain
             // Validate action when there are no history created yet.
             if (latestHistory == null)
             {
+                if (request.Action == ApprovalAction.Draft &&
+                    !request.UserId.HasValue)
+                {
+                    return (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnUser));
+                }
+
                 return request.Action == ApprovalAction.Draft ? 
                     (true, string.Empty) :
                     (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnEmpty, request.Action.ToString()));
             }
 
-            // Validate submit action
+            // Validate if user is a approver when action is Approve
+            if (request.Action == ApprovalAction.Approve && approverUserId.HasValue)
+            {
+                var approverRequest = new ApproversCriteria() { UserId = approverUserId };
+                var approverQuery = new GetApproversQuery(_context, new Request<ApproversCriteria>(approverRequest));
+                var approverResult = approverQuery.ExecuteQueryAsync().Result;
+                if (approverResult.Data.IsNullOrEmpty())
+                {
+                    return (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnNonApprover));
+                }
+                return (true, string.Empty);
+            }
+
+            // Validate approval action since this action can execute multiple times
             if (request.Action == ApprovalAction.Draft ||
                 request.Action == ApprovalAction.Approve)
             {

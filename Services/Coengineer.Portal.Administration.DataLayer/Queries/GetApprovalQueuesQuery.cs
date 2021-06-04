@@ -87,7 +87,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     NextApprover = nextApprover == null ? null : $"{nextApprover?.User?.FirstName} {nextApprover?.User?.LastName}",
                     NextApproverId = nextApprover?.Id,
                     PreviousApprover = previousApprover == null ? null : $"{previousApprover?.User?.FirstName} {previousApprover?.User?.LastName}",
-                    PreviousApproverId = previousApprover?.Id
+                    PreviousApproverId = previousApprover?.Id,
+                    isPendingOnOthers = Criteria.ApproverUserId == nextApprover?.UserId
                 };
                 approvalQueueList.Add(approvalQueueItem);
             });

@@ -24,7 +24,7 @@ namespace Coengineer.Portal.ApiClient
         protected async override Task<IEnumerable<TimesheetDto>> GetEntitiesAsync()
         {
             var timesheetsResponse = await _apiTimesheetService.SearchTimesheetsAsync(
-                new TimesheetsCriteriaDto(),
+                new TimesheetsCriteria(),
                 ApiRequester.Admin);
             if (!timesheetsResponse.Succeeded || timesheetsResponse.Data.IsNullOrEmpty())
                 return new List<TimesheetDto>();

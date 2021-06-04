@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
@@ -23,7 +22,7 @@ namespace Coengineer.Portal.ApiClient
 
         protected async override Task<IEnumerable<TimeoffDto>> GetEntitiesAsync()
         {
-            var timeoffsResponse = await _apiTimeoff.SearchEntitiesAsync(
+            var timeoffsResponse = await _apiTimeoff.SearchTimeoffsAsync(
                 new TimeoffsCriteria(), 
                 ApiRequester.Admin);
             if (!timeoffsResponse.Succeeded || timeoffsResponse.Data.IsNullOrEmpty())
