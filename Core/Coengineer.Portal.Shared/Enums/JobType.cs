@@ -6,20 +6,6 @@ namespace Coengineer.Portal.Shared
     public enum JobType
     {
         None = 0,
-
-        SaveTimesheet,
-        SubmitTimesheet,
-        ReOpenTimesheet,
-        RejectTimesheet,
-        ApproveTimesheet,
-
-
-        CreateTimeoff,
-        UpdateTimeoff,
-        CancelTimeoff,
-        RejectTimeoff,
-        ApproveTimeoff,
-
         Approval
     }
 }

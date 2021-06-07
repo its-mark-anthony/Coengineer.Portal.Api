@@ -15,6 +15,10 @@ namespace Coengineer.Portal.ApiClient
                 {
                     ModuleCode.Timesheet, 
                     new TimesheetApprovalEntity(serviceProvider.GetService(typeof(IApiTimesheetService)) as IApiTimesheetService) 
+                },
+                {
+                    ModuleCode.Timeoff,
+                    new TimeoffApprovalEntity(serviceProvider.GetService(typeof(IApiTimeoffService)) as IApiTimeoffService)
                 }
             };
         }
