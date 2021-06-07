@@ -71,8 +71,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
                 // Skip record when obtaining others and next approver is me, also
                 // skip when request is mine but the approver is others.
-                var skipRecord = Criteria.Others && nextApprover.UserId == Criteria.ApproverUserId
-                    || !Criteria.Others && nextApprover?.UserId != Criteria.ApproverUserId;
+                var skipRecord = Criteria.Others && nextApprover.UserId == Criteria.ApproverUserId || 
+                    !Criteria.Others && nextApprover?.UserId != Criteria.ApproverUserId;
                 if (skipRecord)
                 {
                     return;
@@ -88,7 +88,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     NextApproverId = nextApprover?.Id,
                     PreviousApprover = previousApprover == null ? null : $"{previousApprover?.User?.FirstName} {previousApprover?.User?.LastName}",
                     PreviousApproverId = previousApprover?.Id,
-                    isPendingOnOthers = Criteria.ApproverUserId == nextApprover?.UserId
+                    isPendingOnOthers = Criteria.ApproverUserId != nextApprover?.UserId
                 };
                 approvalQueueList.Add(approvalQueueItem);
             });

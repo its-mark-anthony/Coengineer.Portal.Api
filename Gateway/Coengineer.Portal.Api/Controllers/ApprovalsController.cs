@@ -129,5 +129,24 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiApprovalService.SearchApprovalStatisticsAsync(request);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Searches the approval histories based on criteria
+        /// </summary>
+        /// <param name="request">Approval histories criteria</param>
+        [HttpPost]
+        [Route("histories")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
+        [ProducesResponseType(typeof(Response<List<ApprovalHistoryDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchEntityApprovalHistoriesAsync(
+            [FromBody] ApprovalHistoriesCriteriaDto request)
+        {
+            var apiCritera = mapper.Map<ApprovalHistoriesCriteria>(request);
+            var response = await _apiApprovalService.SearchApprovalHistoriesAsync(apiCritera);
+            return ApiResponse(response);
+        }
     }
 }
