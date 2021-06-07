@@ -22,11 +22,14 @@ namespace Coengineer.Portal.Project.DataLayer
 
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
-
+            // TODO: Replace Multiple Include..ThenInclude
             var query = _context.Projects
-                .ConditionalInclude(() => Criteria.IncludeTasks,
-                    project => project.Tasks)
-
+                .Include(project => project.Tasks)
+                    .ThenInclude(task => task.Tasks)
+                        .ThenInclude(task => task.Tasks)
+                            .ThenInclude(task => task.Tasks)
+                                .ThenInclude(task => task.Tasks)
+                                    .ThenInclude(task => task.Tasks)
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     project => project.Id.Equals(Criteria.Id.Value))
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
@@ -43,30 +46,10 @@ namespace Coengineer.Portal.Project.DataLayer
                     project => project.StartDate >= Criteria.StartDate)
                 .ConditionalWhere(() => Criteria.EndDate.HasValue,
                     project => project.EndDate <= Criteria.EndDate)
-                .AsNoTracking();
+                .OrderBy(entity => entity.Name)
+                .AsQueryable();
 
-            if (Criteria.SortProjects)
-            {
-                query = query
-                    .IncludeOrderByCollection(
-                        new OrderByCollection<Project>(
-                            SortOrder.Ascending,
-                            entity => entity.Name));
-            }
-
-            if (Criteria.IncludeTasks && Criteria.SortTasks)
-            {
-                query = query
-                    .ToHashSet()
-                    .Select(project =>
-                    {
-                        project.Tasks = LoadTasks(project.Tasks);
-                        return project;
-                    })
-                    .AsQueryable();
-            }
-
-            return await System.Threading.Tasks.Task.Run(() => query);
+            return await System.Threading.Tasks.Task.Run(() => query.AsQueryable());
         }
 
         // TODO: Remove this once LoadTreeEntity() is completed
