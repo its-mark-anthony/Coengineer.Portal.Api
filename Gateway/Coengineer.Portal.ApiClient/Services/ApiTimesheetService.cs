@@ -62,7 +62,8 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 // Get all the timesheets based from the obtained approval histories
-                var entityIdList = new List<Guid>(criteria.Ids);
+                var entityIdList = new List<Guid>();
+                if (!criteria.Ids.IsNullOrEmpty()) entityIdList.AddRange(criteria.Ids);
                 entityIdList.AddRange(approvalHistories.Select(entity => entity.EntityId));
                 criteria.Ids = entityIdList.AsEnumerable();
 
