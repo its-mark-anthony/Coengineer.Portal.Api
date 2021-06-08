@@ -166,6 +166,12 @@
             </summary>
             <param name="request">Approval statistics request payload</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.SearchEntityApprovalHistoriesAsync(Coengineer.Portal.Models.ApprovalHistoriesCriteriaDto)">
+            <summary>
+            Searches the approval histories based on criteria
+            </summary>
+            <param name="request">Approval histories criteria</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ApproversController">
             <summary>
             Approvers controller class

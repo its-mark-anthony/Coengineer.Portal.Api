@@ -5,8 +5,8 @@ namespace Coengineer.Portal.Models
 {
     public class ApprovalPathsCriteriaDto : EntityBaseCriteria
     {
-        public Guid UserId { get; set; }
+        public Guid? UserId { get; set; }
 
-        public ModuleCode EntityType { get; set; }
+        public ModuleCode? EntityType { get; set; }
     }
 }
