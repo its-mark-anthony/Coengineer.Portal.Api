@@ -13,6 +13,8 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<ApprovalPathDetailsDto>> GetApprovalPathAsync(Guid id);
 
+        Task<Response<ApprovalPathDetailsDto>> GetApprovalPathByCodeAsync(ModuleCode moduleCode);
+
         Task<Response<ApprovalPathDetailsDto>> CreateApprovalPathAsync(ApprovalPathCreateDto payload);
 
         Task<Response<ApprovalPathDetailsDto>> UpdateApprovalPathAsync(Guid id, ApprovalPathUpdateDto payload);

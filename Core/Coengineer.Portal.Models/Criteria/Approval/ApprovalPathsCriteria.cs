@@ -10,7 +10,5 @@ namespace Coengineer.Portal.Models
         public ModuleCode? EntityType { get; set; }
 
         public bool IncludeApprovalPathItems { get; set; }
-
-        public bool SortApprovalItems { get; set; }
     }
 }

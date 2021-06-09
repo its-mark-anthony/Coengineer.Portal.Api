@@ -49,5 +49,8 @@ namespace Coengineer.Portal.Administration
         Task<Response<ApprovalPathDetailsDto>> CloneApprovalPathAsync(
             Guid id,
             ApprovalPathCloneDto payload);
+
+        Task<Response<ApprovalPathDetailsDto>> GetApprovalPathByCodeAsync(
+            ModuleCode moduleCode);
     }
 }
