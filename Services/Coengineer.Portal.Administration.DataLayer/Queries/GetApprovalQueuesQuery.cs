@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetApprovalQueuesQuery(
             AdministrationDbContext context,
             Request<ApprovalQueueCriteria> request)
-            : base(request)
+            : base(request, RequestFilterBit.None)
         {
             _context = context;
         }
@@ -38,32 +38,49 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(entity => entity.User)
                 .AsEnumerable();
 
-            // Gets all Waiting for approvals list
-            var latestApprovalHistories = _context.ApprovalHistories
-                .Where(entity => entity.ModuleCode == Criteria.EntityType
-                    && usersAssigned.Any(user => user.Id == entity.UserId))
+            // Gets all Waiting for approvals list id and set the pagination for it
+            // because we cannot call the groupBy clause here since it will be loaded all records in memory that takes forever.
+            // However, the issue on this one is its fully dependent on CreatedOn, so once the
+            // CreatedOn is incorrectly added in the database, the record will mess up
+            var orderedHistories = _context.ApprovalHistories
+                .Where(entity => entity.ModuleCode == Criteria.EntityType &&
+                    usersAssigned.Any(user => user.Id == entity.UserId))
                 .Include(entity => entity.User)
-                .OrderByDescending(entity => entity.BatchNumber)
-                .OrderByDescending(entity => entity.CreatedOn)
-                .AsEnumerable()
-                .GroupBy(entity => entity.EntityId)
-                .Select(group => group.FirstOrDefault())
-                .Where(entity => entity.EntityStatus == ApprovalStatus.WaitingForApproval);
+                .Include(entity => entity.Approver)
+                .OrderByDescending(entity => entity.CreatedOn);
 
-            if (latestApprovalHistories.IsNullOrEmpty())
+            var pendingHistories = orderedHistories
+                .Where(source => !orderedHistories.Any(target =>
+                    source.EntityId == target.EntityId &&
+                    source.BatchNumber <= target.BatchNumber &&
+                    source.CreatedOn < target.CreatedOn))
+                .Where(source => source.EntityStatus == ApprovalStatus.WaitingForApproval);
+
+            // TODO(apascual): Compare this query result against the pendingApprovalsQuery on unit test
+            //var testGroup = _context.ApprovalHistories
+            //    .Where(entity => entity.ModuleCode == Criteria.EntityType &&
+            //        usersAssigned.Any(user => user.Id == entity.UserId))
+            //    .Include(entity => entity.User)
+            //    .OrderByDescending(entity => entity.BatchNumber)
+            //    .OrderByDescending(entity => entity.CreatedOn)
+            //    .AsEnumerable()
+            //    .GroupBy(entity => entity.EntityId)
+            //    .Select(group => group.OrderByDescending(item => item.BatchNumber).FirstOrDefault())
+            //    .Where(source => source.EntityStatus == ApprovalStatus.WaitingForApproval)
+            //    .ToList();
+
+            TotalCount = pendingHistories.Count();
+            pendingHistories = pendingHistories.ApplyPaging(Criteria?.Paging);
+
+            if (pendingHistories.IsNullOrEmpty())
             {
                 return new List<ApprovalQueueItem>().AsQueryable();
             }
 
-            // Gets corresponding approver pending information
             var approvalQueueList = new List<ApprovalQueueItem>();
-            latestApprovalHistories.ToList().ForEach(history =>
+            var pendingsHistoryList = await pendingHistories.ToListAsync();
+            pendingsHistoryList.ForEach(history =>
             {
-                var previousApprover = new GetApprovalQueueApproverQuery(
-                    _context, MovementType.Backward, history)
-                    .ExecuteQueryAsync()
-                    .Result.Data.FirstOrDefault();
-
                 var nextApprover = new GetApprovalQueueApproverQuery(
                     _context, MovementType.Forward, history)
                     .ExecuteQueryAsync()
@@ -71,28 +88,38 @@ namespace Coengineer.Portal.Administration.DataLayer
 
                 // Skip record when obtaining others and next approver is me, also
                 // skip when request is mine but the approver is others.
-                var skipRecord = Criteria.Others && nextApprover.UserId == Criteria.ApproverUserId || 
+                var skipRecord = Criteria.Others && nextApprover?.UserId == Criteria.ApproverUserId ||
                     !Criteria.Others && nextApprover?.UserId != Criteria.ApproverUserId;
                 if (skipRecord)
                 {
                     return;
                 }
 
+                var previousApprover = new GetApprovalQueueApproverQuery(
+                    _context, MovementType.Backward, history)
+                    .ExecuteQueryAsync()
+                    .Result.Data.FirstOrDefault();
+
                 var approvalQueueItem = new ApprovalQueueItem()
                 {
-                    UserFullName = $"{history?.User?.FirstName} {history?.User?.LastName}",
+                    UserFullName = GenerateFullNameByUser(history?.User),
                     EntityId = history.EntityId,
                     EntityType = history.ModuleCode,
                     ApprovalStatus = history.EntityStatus,
-                    NextApprover = nextApprover == null ? null : $"{nextApprover?.User?.FirstName} {nextApprover?.User?.LastName}",
+                    NextApprover = nextApprover == null ? null : GenerateFullNameByUser(nextApprover?.User),
                     NextApproverId = nextApprover?.Id,
-                    PreviousApprover = previousApprover == null ? null : $"{previousApprover?.User?.FirstName} {previousApprover?.User?.LastName}",
+                    PreviousApprover = previousApprover == null ? null : GenerateFullNameByUser(previousApprover?.User),
                     PreviousApproverId = previousApprover?.Id,
                     isPendingOnOthers = Criteria.ApproverUserId != nextApprover?.UserId
                 };
                 approvalQueueList.Add(approvalQueueItem);
             });
-            return await Task.Run(() => approvalQueueList.AsQueryable());
+            return approvalQueueList.AsQueryable();
+        }
+
+        private string GenerateFullNameByUser(User user)
+        {
+            return $"{user?.FirstName} {user?.LastName}";
         }
     }
 }
