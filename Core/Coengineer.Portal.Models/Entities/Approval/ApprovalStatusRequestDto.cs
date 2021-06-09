@@ -7,7 +7,6 @@ namespace Coengineer.Portal.Models
     {
         public Guid EntityId { get; set; }
 
-        // TODO(apascual): Change this to EntityType
         public ModuleCode EntityType { get; set; }
     }
 }

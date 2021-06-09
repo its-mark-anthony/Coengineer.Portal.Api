@@ -11,8 +11,8 @@ namespace Coengineer.Portal.Core
     public abstract class DbQueryBase<TEntity> : DbQueryBase<TEntity, CustomCriteria>
         where TEntity : class, new()
     {
-        public DbQueryBase()
-            : base(new Request<CustomCriteria>())
+        public DbQueryBase(RequestFilterBit? filterBit = null)
+            : base(new Request<CustomCriteria>(), filterBit)
         {
         }
     }
@@ -25,12 +25,14 @@ namespace Coengineer.Portal.Core
         protected IDbRequest<TCriteria> Request { get; }
         protected TCriteria Criteria { get; }
         protected RequestSecurityBit SecurityBit { get; private set; }
+        protected RequestFilterBit FilterBit { get; private set; }
 
-        public DbQueryBase(IDbRequest<TCriteria> _request)
+        public DbQueryBase(IDbRequest<TCriteria> _request, RequestFilterBit? filterBit = null)
         {
             Request = _request ?? Activator.CreateInstance<IDbRequest<TCriteria>>();
             Criteria = _request?.Criteria ?? Activator.CreateInstance<TCriteria>();
             SecurityBit = RequestSecurityBit.Admin | RequestSecurityBit.Company | RequestSecurityBit.User;
+            FilterBit = filterBit ?? RequestFilterBit.Paging | RequestFilterBit.Sorting;
         }
 
         public virtual async Task<Result<IEnumerable<TEntity>>> ExecuteQueryAsync()
@@ -68,9 +70,13 @@ namespace Coengineer.Portal.Core
                         GetType(), existingQuery, SecurityBit, TotalCount)).Data
                     .ApplyFiltering(Criteria.Keyword);
 
-            TotalCount = filteredQuery.Count();
-            var query = filteredQuery.ApplyPaging(Criteria?.Paging);
-            return await Task.Run(() => query.AsNoTracking());
+            if (FilterBit.HasFlag(RequestFilterBit.Paging))
+            {
+                TotalCount = filteredQuery.Count();
+                var query = filteredQuery.ApplyPaging(Criteria?.Paging);
+                return await Task.Run(() => query.AsNoTracking());
+            }
+            return await Task.Run(() => filteredQuery.AsNoTracking());
         }
     }
 }

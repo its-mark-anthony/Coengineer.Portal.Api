@@ -69,7 +69,7 @@ namespace Coengineer.Portal.Administration.Domain
         public async Task<Response<List<ApprovalHistoryDto>>> GetApprovalHistoriesAsync(
             Request<ApprovalHistoriesCriteria> request)
         {
-            var query = new GetApprovalHistoriesQuery2(DbContext, request);
+            var query = new GetApprovalHistoriesQuery(DbContext, request);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)
             {

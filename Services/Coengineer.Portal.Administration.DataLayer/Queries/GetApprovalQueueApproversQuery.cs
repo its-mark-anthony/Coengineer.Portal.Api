@@ -12,34 +12,27 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         private readonly AdministrationDbContext _context;
         private readonly MovementType _movementType;
-        private readonly ApprovalHistory _history;
+        private readonly ApprovalHistory _latestHistory;
 
         public GetApprovalQueueApproverQuery(
             AdministrationDbContext context,
             MovementType movementType,
-            ApprovalHistory history)
+            ApprovalHistory latestHistory)
         {
             _context = context;
             _movementType = movementType;
-            _history = history;
+            _latestHistory = latestHistory;
         }
 
         protected async override Task<IQueryable<Approver>> PerformQueryAsync()
         {
+            if (_movementType == MovementType.Backward)
+            {
+                return new List<Approver>() { _latestHistory?.Approver }.AsQueryable();
+            }
+
             // TODO(apascual): Add Caching mechanism here for getting the list of approval path and histories
             ApprovalPathItem associatedItem;
-
-            // Gets the related histories from recent history
-            var relatedHistories = _context.ApprovalHistories
-                .Where(entity => entity.EntityId == _history.EntityId
-                    && entity.ModuleCode == _history.ModuleCode
-                    && entity.BatchNumber == _history.BatchNumber);
-
-            // Gets latest history
-            var latestHistory = relatedHistories
-                .OrderByDescending(entity => entity.BatchNumber)
-                .OrderByDescending(entity => entity.CreatedOn)
-                .FirstOrDefault();
 
             // Gets the related approval path based on the recent history information
             var relatedApprovalPath = _context.UserModuleApprovalPaths
@@ -48,9 +41,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
                         .ThenInclude(approvalPathItem => approvalPathItem.Approver)
                             .ThenInclude(approver => approver.User)
-                .Where(entity => entity.UserId == _history.UserId
-                    && entity.Module.Code == _history.ModuleCode)
-                .FirstOrDefault()?.ApprovalPath;
+                .Where(entity => entity.UserId == _latestHistory.UserId
+                    && entity.Module.Code == _latestHistory.ModuleCode)
+                .Select(entity => entity.ApprovalPath)
+                .FirstOrDefault();
 
             var approvalPathItems = relatedApprovalPath?.ApprovalPathItems
                 .OrderBy(entity => entity.ApprovalOrderNumber)
@@ -62,22 +56,19 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
 
             // Filter only histories which was done by the approvers and not by user
-            var filteredHistories = relatedHistories.ToList()
-                .FindAll(history => approvalPathItems.Any(approvalItem => approvalItem.ApproverId == history.ApproverId));
+            var relatedHistoryCount = await _context.ApprovalHistories
+                .Where(entity => entity.EntityId == _latestHistory.EntityId &&
+                    entity.ModuleCode == _latestHistory.ModuleCode &&
+                    entity.BatchNumber == _latestHistory.BatchNumber)
+                .WherePropertyExists(approvalPathItems,
+                    (source => source.ApproverId, target => target.ApproverId))
+                .CountAsync();
 
-            if (_movementType == MovementType.Backward)
-            {
-                associatedItem = filteredHistories.Count() > 1 ?
-                                approvalPathItems[Math.Max(filteredHistories.Count() - 2, 0)] :
-                                null;
-            }
-            else
-            {
-                associatedItem = latestHistory?.EntityStatus == ApprovalStatus.WaitingForApproval ?
-                    approvalPathItems[Math.Max(filteredHistories.Count() - 1, 0)] :
-                    null;
-            }
-            return await Task.Run(() => new List<Approver>() { associatedItem?.Approver }.AsQueryable());
+            associatedItem = _latestHistory.EntityStatus == ApprovalStatus.WaitingForApproval ?
+                approvalPathItems[Math.Max(relatedHistoryCount - 1, 0)] :
+                null;
+
+            return new List<Approver>() { associatedItem?.Approver }.AsQueryable();
         }
     }
 }
