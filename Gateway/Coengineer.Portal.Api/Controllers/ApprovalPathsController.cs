@@ -202,5 +202,19 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiApprovalPathService.CloneAsync(id, payload);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Retrieves the Approval Path of the currently logged user based from module code
+        /// </summary>
+        /// <param name="moduleCode">Module Code</param>
+        [HttpGet]
+        [Route("details")]
+        [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ApprovalPathView)]
+        public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] ModuleCode moduleCode)
+        {
+            var response = await _apiApprovalPathService.GetApprovalPathByCodeAsync(moduleCode);
+            return ApiResponse(response);
+        }
     }
 }

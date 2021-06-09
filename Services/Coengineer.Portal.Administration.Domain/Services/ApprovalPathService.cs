@@ -24,8 +24,7 @@ namespace Coengineer.Portal.Administration
             var criteria = new ApprovalPathsCriteria()
             {
                 Id = id,
-                IncludeApprovalPathItems = true,
-                SortApprovalItems = true
+                IncludeApprovalPathItems = true
             };
             var request = new Request<ApprovalPathsCriteria>(criteria);
             var query = new GetApprovalPathsQuery(DbContext, request);
@@ -493,6 +492,39 @@ namespace Coengineer.Portal.Administration
 
             return Response<ApprovalPathDetailsDto>.Success(
                 Mapper.Map<ApprovalPathDetailsDto>(commandResponse.Data.FirstOrDefault()));
+        }
+
+        public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathByCodeAsync(ModuleCode moduleCode)
+        {
+            var request = new Request<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
+            {
+                EntityType = moduleCode,
+                UserId = UserContext.GetInstance().UserId,
+                IncludeApprovalPathItems = true
+            });
+            var query = new GetApprovalPathsQuery(DbContext, request);
+            var response = await query.ExecuteQueryAsync();
+            if (response.Failed)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = response.ErrorMessage
+                };
+                return Response<ApprovalPathDetailsDto>.BadRequestError(error);
+            }
+            if (response.Data.IsNullOrEmpty())
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString(CoreResource.EntityNotFound, moduleCode)
+                };
+                return Response<ApprovalPathDetailsDto>.UnprocessableEntityError(error);
+            }
+
+            var entity = Mapper.Map<ApprovalPathDetailsDto>(response.Data.FirstOrDefault());
+            return Response<ApprovalPathDetailsDto>.Success(entity);
         }
 
         private static void UpdateSequenceNumber(IEnumerable<ApprovalPathItem> approvalPathItems)

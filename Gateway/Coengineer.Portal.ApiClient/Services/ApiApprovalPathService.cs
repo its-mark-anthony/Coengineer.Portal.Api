@@ -62,6 +62,24 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathByCodeAsync(ModuleCode moduleCode)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/details?moduleCode={moduleCode}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiEntityResponseAsync<ApprovalPathDetailsDto>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<ApprovalPathDetailsDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalPathDetailsDto>(exception.Message);
+            }
+        }
+
         public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathAsync(Guid id)
         {
             try

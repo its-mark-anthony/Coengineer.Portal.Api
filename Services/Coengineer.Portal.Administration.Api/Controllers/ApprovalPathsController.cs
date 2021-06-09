@@ -105,5 +105,13 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await _approvalPathService.CloneApprovalPathAsync(id, payload);
             return Ok(response);
         }
+
+        [HttpGet]
+        [Route("details")]
+        public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] ModuleCode moduleCode)
+        {
+            var response = await _approvalPathService.GetApprovalPathByCodeAsync(moduleCode);
+            return Ok(response);
+        }
     }
 }

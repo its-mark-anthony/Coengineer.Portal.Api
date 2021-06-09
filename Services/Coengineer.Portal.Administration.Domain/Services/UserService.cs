@@ -609,8 +609,7 @@ namespace Coengineer.Portal.Administration
             var approvalPathId = userModuleApprovalPathResponse.Data.FirstOrDefault().ApprovalPathId;
             var pathRequest = new Request<ApprovalPathsCriteria>(new ApprovalPathsCriteria() {
                 Id = approvalPathId,
-                IncludeApprovalPathItems = true,
-                SortApprovalItems = true
+                IncludeApprovalPathItems = true
             });
             var approverQuery = new GetApprovalPathsQuery(DbContext, pathRequest);
             var approverResult = await approverQuery.ExecuteQueryAsync();

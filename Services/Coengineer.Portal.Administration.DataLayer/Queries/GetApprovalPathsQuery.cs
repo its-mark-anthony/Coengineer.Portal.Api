@@ -50,7 +50,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 }
             }
 
-            if (Criteria.SortApprovalItems && Criteria.IncludeApprovalPathItems)
+            if (Criteria.IncludeApprovalPathItems)
             {
                 query = query
                     .AsEnumerable()
