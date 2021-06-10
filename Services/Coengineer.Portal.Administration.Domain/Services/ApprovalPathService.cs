@@ -513,15 +513,6 @@ namespace Coengineer.Portal.Administration
                 };
                 return Response<ApprovalPathDetailsDto>.BadRequestError(error);
             }
-            if (response.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, moduleCode)
-                };
-                return Response<ApprovalPathDetailsDto>.UnprocessableEntityError(error);
-            }
 
             var entity = Mapper.Map<ApprovalPathDetailsDto>(response.Data.FirstOrDefault());
             return Response<ApprovalPathDetailsDto>.Success(entity);
