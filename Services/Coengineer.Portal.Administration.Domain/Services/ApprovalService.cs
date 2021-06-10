@@ -124,7 +124,7 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<ApprovalStatusDto>.BadRequestError(error);
             }
 
-            var mappedResult = Mapper.Map<ApprovalStatusDto>(queryResult.Data);
+            var mappedResult = Mapper.Map<ApprovalStatusDto>(queryResult.Data?.FirstOrDefault());
             return Response<ApprovalStatusDto>.Success(mappedResult, queryResult.TotalCount);
         }
 
