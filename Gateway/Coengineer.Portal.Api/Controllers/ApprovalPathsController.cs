@@ -210,7 +210,10 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("details")]
         [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ApprovalPathView)]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
         public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] ModuleCode moduleCode)
         {
             var response = await _apiApprovalPathService.GetApprovalPathByCodeAsync(moduleCode);

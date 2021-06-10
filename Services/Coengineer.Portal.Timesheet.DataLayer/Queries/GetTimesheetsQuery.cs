@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -83,7 +84,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                                 new OrderByCollection<TimesheetDaily, TimesheetEntry>(
                                     SortOrder.Ascending,
                                     entity => entity.TimesheetEntries,
-                                    entity => entity.TimeIn));
+                                    entity => entity.TimeIn))
+                            .ToHashSet();
                         return timesheet;
                     })
                     .AsQueryable();

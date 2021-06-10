@@ -42,11 +42,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                         entity => entity.UserId == Criteria.UserId.Value)
                     .AsEnumerable();
 
-                if (userModuleQuery != null)
+                if (!userModuleQuery.IsNullOrEmpty())
                 {
                     query = query
                         .WherePropertyExists(userModuleQuery, 
                             (source => source.Id, target => target.ApprovalPathId));
+                }
+                else
+                {
+                    query = query.Where(approvalPath => false);
                 }
             }
 
