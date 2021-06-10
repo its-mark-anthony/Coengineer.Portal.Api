@@ -71,7 +71,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             TotalCount = pendingHistories.Count();
             pendingHistories = pendingHistories.ApplyPaging(Criteria?.Paging);
-
             if (pendingHistories.IsNullOrEmpty())
             {
                 return new List<ApprovalQueueItem>().AsQueryable();
@@ -92,6 +91,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     !Criteria.Others && nextApprover?.UserId != Criteria.ApproverUserId;
                 if (skipRecord)
                 {
+                    TotalCount -= 1;
                     return;
                 }
 
