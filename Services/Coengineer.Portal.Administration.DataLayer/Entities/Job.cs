@@ -34,6 +34,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Company Company { get; set; }
 
-        public virtual IEnumerable<JobTask> Tasks { get; set; }
+        public virtual ICollection<JobTask> Tasks { get; set; }
     }
 }

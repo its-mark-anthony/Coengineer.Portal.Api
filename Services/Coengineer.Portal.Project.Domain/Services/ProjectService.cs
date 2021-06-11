@@ -574,7 +574,7 @@ namespace Coengineer.Portal.Project.Domain
             return null;
         }
 
-        private IEnumerable<DataLayer.Task> ResetEntityIds(IEnumerable<DataLayer.Task> tasks, bool isMain = false)
+        private ICollection<DataLayer.Task> ResetEntityIds(ICollection<DataLayer.Task> tasks, bool isMain = false)
         {
             foreach (var task in tasks)
             {

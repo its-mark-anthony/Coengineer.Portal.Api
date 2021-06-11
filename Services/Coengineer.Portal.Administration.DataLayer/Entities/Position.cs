@@ -10,6 +10,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public PositionType Type { get; set; }
 
-        public virtual IEnumerable<CompanyPosition> CompanyPositions { get; set; }
+        public virtual ICollection<CompanyPosition> CompanyPositions { get; set; }
     }
 }

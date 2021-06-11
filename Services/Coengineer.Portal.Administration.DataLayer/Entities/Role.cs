@@ -11,8 +11,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public bool IsSystemAdmin { get; set; }
 
-        public virtual IEnumerable<RolePermission> RolePermissions { get; set; }
+        public virtual ICollection<RolePermission> RolePermissions { get; set; }
 
-        public virtual IEnumerable<UserRole> UserRoles { get; set; }
+        public virtual ICollection<UserRole> UserRoles { get; set; }
     }
 }

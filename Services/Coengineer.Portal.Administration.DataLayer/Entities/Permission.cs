@@ -12,6 +12,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public PermissionCode Code { get; set; }
 
-        public virtual IEnumerable<RolePermission> RolePermissions { get; set; }
+        public virtual ICollection<RolePermission> RolePermissions { get; set; }
     }
 }
