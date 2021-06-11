@@ -33,6 +33,6 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public Guid? ParentTaskId { get; set; }
 
-        public IEnumerable<Task> Tasks { get; set; }
+        public virtual ICollection<Task> Tasks { get; set; }
     }
 }

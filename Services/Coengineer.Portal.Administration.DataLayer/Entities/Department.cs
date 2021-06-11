@@ -13,6 +13,6 @@ namespace Coengineer.Portal.Administration
 
         public DepartmentType Type { get; set; }
 
-        public virtual IEnumerable<CompanyDepartment> CompanyDepartments { get; set; }
+        public virtual ICollection<CompanyDepartment> CompanyDepartments { get; set; }
     }
 }

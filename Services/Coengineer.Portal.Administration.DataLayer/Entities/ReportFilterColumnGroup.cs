@@ -15,6 +15,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GroupType Type { get; set; }
 
-        public IEnumerable<ReportFilter> ReportFilters { get; set; }
+        public virtual ICollection<ReportFilter> ReportFilters { get; set; }
     }
 }

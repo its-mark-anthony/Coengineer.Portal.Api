@@ -30,7 +30,13 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 throw new Exception(timesheetResponse.ErrorMessage);
             }
 
-            var timesheets = timesheetResponse.Data;
+            var timesheets = timesheetResponse.Data
+                .AsQueryable()
+                .ConditionalWhere(() => Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue,
+                    timesheet => timesheet.TimesheetDailies
+                        .Any(daily => daily.DateEntry >= Criteria.DateFrom.Value
+                            && daily.DateEntry <= Criteria.DateTo.Value))
+                .AsEnumerable();
 
             if (Criteria.IncludeDaily)
             {

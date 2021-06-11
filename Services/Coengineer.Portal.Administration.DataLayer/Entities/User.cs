@@ -38,10 +38,10 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual Position Position { get; set; }
 
-        public virtual IEnumerable<UserRole> UserRoles { get; set; }
+        public virtual ICollection<UserRole> UserRoles { get; set; }
 
-        public virtual IEnumerable<UserProject> UserProjects { get; set; }
+        public virtual ICollection<UserProject> UserProjects { get; set; }
 
-        public virtual IEnumerable<UserSettingCategory> UserSettingCategories { get; set; }
+        public virtual ICollection<UserSettingCategory> UserSettingCategories { get; set; }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -63,7 +64,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                             return approvalPath;
 
                         approvalPath.ApprovalPathItems = approvalPath.ApprovalPathItems
-                            .Where(pathItem => pathItem.Status == ActivationStatus.Active);
+                            .Where(pathItem => pathItem.Status == ActivationStatus.Active)
+                            .ToHashSet();
 
                         return approvalPath;
                     })

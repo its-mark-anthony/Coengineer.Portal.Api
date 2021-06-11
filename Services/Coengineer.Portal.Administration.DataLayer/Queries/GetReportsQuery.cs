@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -69,7 +70,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                                     new OrderByCollection<ReportFilterColumnGroup, ReportFilter>(
                                         SortOrder.Ascending,
                                         entity => entity.ReportFilters,
-                                        property => property.DisplayOrder));
+                                        property => property.DisplayOrder))
+                                .ToHashSet();
                         }
 
                         return report;

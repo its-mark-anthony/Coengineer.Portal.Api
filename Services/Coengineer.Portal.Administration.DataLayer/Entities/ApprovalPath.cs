@@ -9,6 +9,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string Description { get; set; }
 
-        public virtual IEnumerable<ApprovalPathItem> ApprovalPathItems { get; set; }
+        public virtual ICollection <ApprovalPathItem> ApprovalPathItems { get; set; }
     }
 }

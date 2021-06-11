@@ -53,7 +53,7 @@ namespace Coengineer.Portal.Project.DataLayer
         }
 
         // TODO: Remove this once LoadTreeEntity() is completed
-        private IEnumerable<Task> LoadTasks(IEnumerable<Task> tasks)
+        private ICollection<Task> LoadTasks(IEnumerable<Task> tasks)
         {
             var treeTasks = tasks
                 .AsQueryable()

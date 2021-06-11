@@ -22,10 +22,10 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ModuleTemplate ModuleTemplate { get; set; }
 
-        public virtual IEnumerable<ReportColumn> ReportColumns { get; set; }
+        public virtual ICollection<ReportColumn> ReportColumns { get; set; }
 
-        public virtual IEnumerable<ReportFilterColumnGroup> ReportFilterColumnGroups { get; set; }
+        public virtual ICollection<ReportFilterColumnGroup> ReportFilterColumnGroups { get; set; }
 
-        public virtual IEnumerable<ReportRowGroup> ReportRowGroups { get; set; }
+        public virtual ICollection<ReportRowGroup> ReportRowGroups { get; set; }
     }
 }

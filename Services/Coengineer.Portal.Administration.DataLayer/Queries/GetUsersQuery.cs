@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -93,10 +94,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                                 .IncludeOrderByCollection(
                                     new OrderByCollection<Setting>(
                                         SortOrder.Ascending,
-                                        property => property.DisplayOrder));
+                                        property => property.DisplayOrder))
+                                .ToHashSet();
 
                             return userSettingCategory;
-                        });
+                        })
+                        .ToHashSet();
 
                         return user;
                     })

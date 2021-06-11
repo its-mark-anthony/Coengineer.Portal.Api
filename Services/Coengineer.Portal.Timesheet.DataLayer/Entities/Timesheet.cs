@@ -18,6 +18,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         [NotMapped]
         public decimal TotalHours => (TimesheetDailies == null) ? 0m : TimesheetDailies.Sum(entity => entity.TotalHours);
 
-        public virtual IEnumerable<TimesheetDaily> TimesheetDailies { get; set; }
+        public virtual ICollection<TimesheetDaily> TimesheetDailies { get; set; }
     }
 }
