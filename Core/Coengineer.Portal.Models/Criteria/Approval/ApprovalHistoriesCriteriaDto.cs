@@ -7,8 +7,6 @@ namespace Coengineer.Portal.Models
     {
         public Guid? EntityId { get; set; }
 
-        public Guid? UserId { get; set; }
-
         public ModuleCode? ModuleCode { get; set; }
     }
 }

@@ -6,8 +6,6 @@ namespace Coengineer.Portal.Models
 {
     public class JobTaskDto : EntityBaseDto
     {
-        public Guid JobId { get; set; }
-
         public Guid ResourceId { get; set; }
 
         public object ResourceObject { get; set; }

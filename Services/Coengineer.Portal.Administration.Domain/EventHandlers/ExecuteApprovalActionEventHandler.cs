@@ -65,7 +65,7 @@ namespace Coengineer.Portal.Administration.Domain
                     .SetResourceId(request.EntityId);
 
                 // Get approval history of the entity requested
-                var approvalCriteria = new ApprovalHistoriesCriteria() { EntityId = request.EntityId };
+                var approvalCriteria = new ApprovalHistoriesCriteria() { EntityIds = new List<Guid>() { request.EntityId } };
                 var approvalQuery = new GetApprovalHistoriesQuery(_context, new Request<ApprovalHistoriesCriteria>(approvalCriteria));
                 var approvalResponse = approvalQuery.ExecuteQueryAsync().Result;
                 if (approvalResponse.Failed)

@@ -237,7 +237,7 @@ namespace Coengineer.Portal.Core
             params (Expression<Func<TSource, object>> sourceSelector, 
                 Expression<Func<TTarget, object>> targetSelector)[] properties)
         {
-            if (source == null) { return source; }
+            if (source == null || target.IsNullOrEmpty()) { return source; }
 
             var filteredProperties = properties
                 .Select(property => (ConvertExpressionToPropertyInfo(property.sourceSelector), property.targetSelector))

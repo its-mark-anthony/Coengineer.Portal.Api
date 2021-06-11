@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -22,20 +21,26 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<ApprovalHistory>> PerformQueryAsync()
         {
             var query = _context.ApprovalHistories
-                .ConditionalWhere(() => Criteria.UserId.HasValue,
-                    history => history.UserId.Equals(Criteria.UserId.Value))
                 .ConditionalWhere(() => Criteria.ModuleCode.HasValue,
                     history => history.ModuleCode.Equals(Criteria.ModuleCode.Value))
-                .ConditionalWhere(() => Criteria.EntityId.HasValue,
-                    history => history.EntityId.Equals(Criteria.EntityId.Value));
+
+                .WherePropertyExists(Criteria.EntityIds,
+                    (source => source.EntityId, targetId => targetId))
+                .WherePropertyExists(Criteria.UserIds,
+                    (source => source.UserId, targetId => targetId));
 
             if (Criteria.LatestHistoryOnly)
             {
-                var laterHistory = query
-                    .OrderByDescending(history => history.CreatedOn)
-                    .OrderByDescending(history => history.BatchNumber)
-                    .FirstOrDefault();
-                return new List<ApprovalHistory>() { laterHistory }.AsQueryable();
+                var orderedQuery = query
+                    .OrderByDescending(entity => entity.CreatedOn);
+
+                query = orderedQuery
+                    .Where(source => !orderedQuery.Any(target =>
+                        source.EntityId == target.EntityId &&
+                        source.BatchNumber <= target.BatchNumber &&
+                        source.CreatedOn < target.CreatedOn))
+                    .WherePropertyExists(Criteria.EntityStatuses,
+                        (source => source.EntityStatus, targetStatus => targetStatus));
             }
             return await Task.Run(() => query);
         }

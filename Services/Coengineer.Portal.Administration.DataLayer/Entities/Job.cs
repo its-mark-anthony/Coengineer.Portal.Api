@@ -8,8 +8,10 @@ namespace Coengineer.Portal.Administration.DataLayer
 {
     public class Job : DbEntityBase, IDbEntityAuthorizeCompany
     {
+        [Obsolete("Removed this once we deployed the postgresql changes in prod.")]
         public Guid? ResourceId { get; set; }
 
+        [Obsolete("Removed this once we deployed the postgresql changes in prod.")]
         public object ResourceObject { get; set; }
 
         public string Title { get; set; }

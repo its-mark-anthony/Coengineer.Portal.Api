@@ -41,18 +41,19 @@ namespace Coengineer.Portal.ApiClient
             {
                 // Gets the corresponding entity ids from approval histories
                 var approvalHistories = new List<ApprovalHistoryDto>();
+                var userId = requester == ApiRequester.Secured ?
+                        UserContext.GetInstance().UserId :
+                        criteria.UserId;
+
+                var historyCriteria = new ApprovalHistoriesCriteria()
+                {
+                    UserIds = userId.HasValue ? new List<Guid>() { userId.Value } : null,
+                    ModuleCode = ModuleCode.Timesheet,
+                    EntityStatuses = criteria.Statuses,
+                    LatestHistoryOnly = true
+                };
                 if (!criteria.Statuses.IsNullOrEmpty())
                 {
-                    var historyCriteria = new ApprovalHistoriesCriteria()
-                    {
-                        UserId = requester == ApiRequester.Secured ? 
-                            UserContext.GetInstance().UserId :
-                            criteria.UserId,
-                        ModuleCode = ModuleCode.Timesheet,
-                        EntityStatuses = criteria.Statuses,
-                        LatestHistoryOnly = true
-                    };
-
                     var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
                     if (!historyResponse.Succeeded)
                     {
@@ -73,6 +74,18 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
                 }
                 var timesheetResponse = await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
+
+                // Gets the status of each record once the status to get history is not provided
+                if (approvalHistories.IsNullOrEmpty() && criteria.Statuses.IsNullOrEmpty())
+                {
+                    historyCriteria.EntityIds = timesheetResponse.Data?.Select(entity => entity.Id);
+                    var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
+                    if (!historyResponse.Succeeded)
+                    {
+                        throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
+                    }
+                    approvalHistories.AddRange(historyResponse.Data);
+                }
 
                 // Assign the corresponding status of each records
                 timesheetResponse.Data.ForEach(record =>
@@ -169,11 +182,13 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 // Obtain the timesheet approval histories of unsubmitted statuses
+                var userId = requester == ApiRequester.Secured ?
+                    UserContext.GetInstance().UserId :
+                    criteria.UserId;
+
                 var historyCriteria = new ApprovalHistoriesCriteria()
                 {
-                    UserId = requester == ApiRequester.Secured ?
-                        UserContext.GetInstance().UserId :
-                        criteria.UserId,
+                    UserIds = userId.HasValue ? new List<Guid>() { userId.Value } : null,
                     ModuleCode = ModuleCode.Timesheet,
                     EntityStatuses = CommonUtility.GetUnsubmittedStatuses(),
                     LatestHistoryOnly = true
@@ -187,9 +202,6 @@ namespace Coengineer.Portal.ApiClient
                 // Obtain the timeoff statuses
                 var offHistoryRequest = new ApprovalHistoriesCriteria()
                 {
-                    UserId = requester == ApiRequester.Secured ?
-                        UserContext.GetInstance().UserId :
-                        criteria.UserId,
                     ModuleCode = ModuleCode.Timeoff,
                     EntityStatuses = new[] { ApprovalStatus.Approved, ApprovalStatus.WaitingForApproval },
                     UserIds = historyCriteria.UserIds

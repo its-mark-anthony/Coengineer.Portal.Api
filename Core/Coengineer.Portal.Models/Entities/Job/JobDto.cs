@@ -1,15 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class JobDto : EntityBaseDto, IAuditableCreate, IAutditableUpdate
+    public class JobDto : EntityBaseDto, IAuditableCreate
     {
-        public Guid? ResourceId { get; set; }
-
-        public object ResourceObject { get; set; }
-
         public string Title { get; set; }
 
         public string Description { get; set; }
@@ -29,6 +26,8 @@ namespace Coengineer.Portal.Models
         public Instant StartDate { get; set; }
 
         public Instant EndDate { get; set; }
+
+        public ICollection<JobTaskDto> Tasks { get; set; }
 
         public Instant CreatedOn { get; set; }
 

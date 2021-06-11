@@ -41,16 +41,19 @@ namespace Coengineer.Portal.ApiClient
             {
                 // Gets the corresponding entity ids from approval histories
                 var approvalHistories = new List<ApprovalHistoryDto>();
+                var userId = requester == ApiRequester.Secured ?
+                        UserContext.GetInstance().UserId :
+                        criteria.UserId;
+
+                var historyCriteria = new ApprovalHistoriesCriteria()
+                {
+                    UserIds = userId.HasValue ? new List<Guid>() { userId.Value } : null,
+                    ModuleCode = ModuleCode.Timeoff,
+                    EntityStatuses = criteria.Statuses,
+                    LatestHistoryOnly = true
+                };
                 if (!criteria.Statuses.IsNullOrEmpty())
                 {
-                    var historyCriteria = new ApprovalHistoriesCriteria()
-                    {
-                        UserId = requester == ApiRequester.Secured ? UserContext.GetInstance().UserId : null,
-                        ModuleCode = ModuleCode.Timeoff,
-                        EntityStatuses = criteria.Statuses,
-                        LatestHistoryOnly = true
-                    };
-
                     var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
                     if (!historyResponse.Succeeded)
                     {
@@ -72,6 +75,18 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timeoffs"));
                 }
                 var timeoffResponse = await MapApiCollectionResponseAsync<TimeoffDto>(apiResponse.Content);
+
+                // Gets the status of each record once the status to get history is not provided
+                if (approvalHistories.IsNullOrEmpty() && criteria.Statuses.IsNullOrEmpty())
+                {
+                    historyCriteria.EntityIds = timeoffResponse.Data?.Select(entity => entity.Id);
+                    var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
+                    if (!historyResponse.Succeeded)
+                    {
+                        throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
+                    }
+                    approvalHistories.AddRange(historyResponse.Data);
+                }
 
                 // Assign the corresponding status of each records
                 timeoffResponse.Data.ForEach(record =>
@@ -165,7 +180,7 @@ namespace Coengineer.Portal.ApiClient
                 var historyCriteria = new ApprovalHistoriesCriteria()
                 {
                     ModuleCode = ModuleCode.Timeoff,
-                    UserId = UserContext.GetInstance().UserId,
+                    UserIds = new List<Guid>() { UserContext.GetInstance().UserId },
                     EntityStatuses = new[] { ApprovalStatus.Drafted, ApprovalStatus.WaitingForApproval, ApprovalStatus.Approved },
                     LatestHistoryOnly = true
                 };
