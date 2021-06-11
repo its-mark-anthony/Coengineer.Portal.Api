@@ -20,6 +20,7 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<ApprovalPath, ApprovalPathUpdateDto>(MemberList.Destination).ReverseMap();
             CreateMap<ApprovalPath, ApprovalPathDetailsDto>(MemberList.Destination).ReverseMap();
 
+            CreateMap<ApprovalProcessor, ApprovalProcessorDto>(MemberList.Destination).ReverseMap();
             CreateMap<ApprovalStatusItem, ApprovalStatusDto>(MemberList.Destination).ReverseMap();
             CreateMap<ApprovalQueueItem, ApprovalQueueDto>(MemberList.Destination).ReverseMap();
             CreateMap<ApprovalStatistics, ApprovalStatisticsDto>(MemberList.Destination).ReverseMap();

@@ -49,7 +49,7 @@ namespace Coengineer.Portal.JobCore
         public void NotifyJobStart()
         {
             _jobDetails.Information = "Initializing Process.";
-            _jobDetails.Status = JobStatus.Completed;
+            _jobDetails.Status = JobStatus.InProgress;
 
             _eventBus.Publish(new UpdateJobEvent()
             {

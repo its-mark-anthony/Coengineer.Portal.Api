@@ -20,6 +20,8 @@ namespace Coengineer.Portal.Models
 
         public decimal DurationInHours { get; set; }
 
+        public ApprovalProcessorDto ApprovalProcessor { get; set; }
+
         // Audit
         public Instant CreatedOn { get; set; }
 

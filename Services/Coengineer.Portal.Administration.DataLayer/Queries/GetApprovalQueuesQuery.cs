@@ -106,11 +106,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                     EntityId = history.EntityId,
                     EntityType = history.ModuleCode,
                     ApprovalStatus = history.EntityStatus,
-                    NextApprover = nextApprover == null ? null : GenerateFullNameByUser(nextApprover?.User),
-                    NextApproverId = nextApprover?.Id,
-                    PreviousApprover = previousApprover == null ? null : GenerateFullNameByUser(previousApprover?.User),
-                    PreviousApproverId = previousApprover?.Id,
-                    isPendingOnOthers = Criteria.ApproverUserId != nextApprover?.UserId
+                    ApprovalProcessor = new ApprovalProcessor()
+                    {
+                        NextApprover = nextApprover == null ? null : GenerateFullNameByUser(nextApprover?.User),
+                        NextApproverId = nextApprover?.Id,
+                        PreviousApprover = previousApprover == null ? null : GenerateFullNameByUser(previousApprover?.User),
+                        PreviousApproverId = previousApprover?.Id,
+                        isPendingOnOthers = Criteria.ApproverUserId != nextApprover?.UserId
+                    }
                 };
                 approvalQueueList.Add(approvalQueueItem);
             });

@@ -2,9 +2,6 @@
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    /// <summary>
-    /// TODO(apascual): Add this once CE20025-367 is completed
-    /// </summary>
     public class ApprovalProcessor
     {
         public Guid? PreviousApproverId { get; set; }
@@ -15,6 +12,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string NextApprover { get; set; }
 
-        public bool isPendingOnOthers { get; set; }
+        public bool? isPendingOnOthers { get; set; }
     }
 }

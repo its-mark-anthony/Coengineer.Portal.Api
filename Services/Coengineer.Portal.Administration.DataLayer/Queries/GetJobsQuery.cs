@@ -31,7 +31,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.StartDate.HasValue,
                     project => project.StartDate >= Criteria.StartDate)
                 .ConditionalWhere(() => Criteria.EndDate.HasValue,
-                    project => project.EndDate <= Criteria.EndDate);
+                    project => project.EndDate <= Criteria.EndDate)
+
+                .WherePropertyExists(Criteria.Statuses,
+                    (source => source.Status, targetStatus => targetStatus));
 
             return await Task.Run(() => query);
         }

@@ -118,7 +118,7 @@ namespace Coengineer.Portal.ApiClient
 
                 // Obtain and assign the associated approval status of the timesheet
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiTimesheetResponse.Content);
-                await AttachApprovalStatusToResponseAsync(timesheetResponse);
+                await AttachApprovalProcessorToResponseAsync(timesheetResponse);
                 return timesheetResponse;
             }
             catch (Exception exception)
@@ -139,7 +139,7 @@ namespace Coengineer.Portal.ApiClient
 
                 // Obtain and assign the associated approval status of the timesheet
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
-                await AttachApprovalStatusToResponseAsync(timesheetResponse);
+                await AttachApprovalProcessorToResponseAsync(timesheetResponse);
                 return timesheetResponse;
             }
             catch (Exception exception)
@@ -264,7 +264,7 @@ namespace Coengineer.Portal.ApiClient
 
                 // Attach the corresponding approval status of the entity
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
-                await AttachApprovalStatusToResponseAsync(timesheetResponse);
+                await AttachApprovalProcessorToResponseAsync(timesheetResponse);
                 return timesheetResponse;
             }
             catch (Exception exception)
@@ -314,7 +314,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        private async Task AttachApprovalStatusToResponseAsync(Response<TimesheetDetailsDto> response)
+        private async Task AttachApprovalProcessorToResponseAsync(Response<TimesheetDetailsDto> response)
         {
             if (response?.Data == null) { return; }
             var approvalRequest = new ApprovalStatusRequestDto()
@@ -324,6 +324,7 @@ namespace Coengineer.Portal.ApiClient
             };
             var approvalStatus = await _apiApprovalService.SearchApprovalStatusAsync(approvalRequest);
             response.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
+            response.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
         }
     }
 }

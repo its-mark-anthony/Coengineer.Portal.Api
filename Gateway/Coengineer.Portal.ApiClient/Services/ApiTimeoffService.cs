@@ -161,6 +161,7 @@ namespace Coengineer.Portal.ApiClient
                     };
                     var approvalStatus = await _apiApprovalService.SearchApprovalStatusAsync(approvalRequest);
                     timeoffResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
+                    timeoffResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
                 }
                 return timeoffResponse;
             }
