@@ -65,12 +65,12 @@ namespace Coengineer.Portal.ApiClient
             if (!timesheetPayload.TaskNames.IsNullOrEmpty())
                 taskIds = new List<Guid>(timesheetPayload.TaskNames);
 
-            var projectRequest = new ProjectsCriteria();
+            var projectRequest = new ProjectsCriteriaDto();
             var projectResponse = new Response<List<ProjectDto>>();
             if (!timesheetPayload.ProjectNames.IsNullOrEmpty())
             {
-                projectRequest = new ProjectsCriteria() { Ids = timesheetPayload.ProjectNames };
-                projectResponse = await _apiProjectService.SearchEntitiesAsync(projectRequest, ApiRequester.Admin);
+                projectRequest = new ProjectsCriteriaDto() { Ids = timesheetPayload.ProjectNames };
+                projectResponse = await _apiProjectService.SearchProjectsAsync(projectRequest, ApiRequester.Admin);
                 foreach (var project in projectResponse.Data)
                     taskIds.AddRange(GetTasks(project.Tasks).Select(task => task.Id).ToArray());
                 if (taskIds.IsNullOrEmpty()) taskIds.Add(Guid.Empty);
@@ -102,13 +102,13 @@ namespace Coengineer.Portal.ApiClient
             }
             if (projectResponse.Data.IsNullOrEmpty())
             {
-                projectRequest = new ProjectsCriteria()
+                var msProjectRequest = new ProjectsCriteria()
                 {
                     TaskIds = timesheetReports
                         .Select(report => report.TaskId.Value)
                         .Distinct()
                 };
-                projectResponse = await _apiProjectService.SearchProjectsByTasks(projectRequest);
+                projectResponse = await _apiProjectService.SearchProjectsByTasks(msProjectRequest);
                 if (!projectResponse.Succeeded)
                     return new GenerateReportResponseDto();
             }

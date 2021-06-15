@@ -124,7 +124,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> SearchApprovalPathItemsAsync(
             Guid id,
-            [FromBody] ApprovalPathItemsCriteria criteria)
+            [FromBody] ApprovalPathItemsCriteriaDto criteria)
         {
             var response = await _apiApprovalPathService.SearchApprovalPathItemsAsync(id, criteria);
             return ApiResponse(response);

@@ -1,26 +1,46 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
+using AutoMapper;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiJobService : ApiClientFactoryBase<
-        JobDto,
-        JobDto,
-        JobSaveDto,
-        JobSaveDto,
-        JobsCriteria>, IApiJobService
+    public class ApiJobService : ApiClientBase, IApiJobService
     {
         public ApiJobService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
+            IMapper mapper,
             ILogger<ApiJobService> logger) :
-          base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteJobs)
+          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteJobs, mapper, logger)
         {
+        }
+
+        public async Task<Response<List<JobDto>>> SearchJobsAsync(
+            JobsCriteriaDto criteria)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ ApiRoute }/search";
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndPoint,
+                    SerializeRequestPayload(criteria));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
+
+                return await MapApiCollectionResponseAsync<JobDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<JobDto>(exception.Message);
+            }
         }
 
         public async Task<Response<JobConnectionDto>> GetConnectionAsync()
@@ -36,7 +56,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<JobConnectionDto>(exception.Message);
             }
         }

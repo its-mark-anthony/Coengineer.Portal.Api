@@ -52,13 +52,13 @@ namespace Coengineer.Portal.ApiClient
             if (!apiResponseResult.Data.IsNullOrEmpty())
             {
                 // Obtain the projects based on the query from microservice
-                var projectCriteria = new ProjectsCriteria()
+                var projectCriteria = new ProjectsCriteriaDto()
                 {
                     Ids = apiResponseResult.Data
                         .Select(userProject => userProject.ProjectId)
                         .Distinct()
                 };
-                var projectResults = await _apiProjectService.SearchEntitiesAsync(projectCriteria, ApiRequester.Admin);
+                var projectResults = await _apiProjectService.SearchProjectsAsync(projectCriteria, ApiRequester.Admin);
                 if (!projectResults.Succeeded) return userResponse;
 
                 userResponse.Data.Projects = projectResults.Data;
@@ -69,12 +69,13 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<Response<List<UserRoleDto>>> SearchUserRolesAsync(
             Guid userId,
-            UserRolesCriteria criteria)
+            UserRolesCriteriaDto criteria)
         {
             try
             {
+                var apiCriteria = Mapper.Map<UserRolesCriteria>(criteria);
                 var apiEndpoint = $"/{ApiRoute}/{userId}/roles/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(criteria));
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<UserRoleDto>(apiResponse.Content) :
@@ -125,23 +126,24 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<Response<List<UserProjectDto>>> SearchUserProjectsAsync(
             Guid userId,
-            UserProjectsCriteria criteria)
+            UserProjectsCriteriaDto criteria)
         {
             try
             {
+                var apiCriteria = Mapper.Map<UserProjectsCriteria>(criteria);
                 var apiEndpoint = $"/{ApiRoute}/{userId}/projects/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(criteria));
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     return MapApiErrorCollectionResponse<UserProjectDto>(apiResponse.ReasonPhrase);
                 }
 
                 // Create the query to get all projects from microservice
-                var projectCriteria = new ProjectsCriteria();
+                var projectCriteria = new ProjectsCriteriaDto();
                 var apiResponseResult = await MapApiCollectionResponseAsync<UserProjectDto>(apiResponse.Content);
                 if (!apiResponseResult.Data.IsNullOrEmpty())
                 {
-                    projectCriteria = new ProjectsCriteria()
+                    projectCriteria = new ProjectsCriteriaDto()
                     {
                         Ids = apiResponseResult.Data
                             .Select(userProject => userProject.ProjectId)
@@ -150,7 +152,7 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 // Obtain the projects based on the query from microservice
-                var projectResults = await _apiProjectService.SearchEntitiesAsync(
+                var projectResults = await _apiProjectService.SearchProjectsAsync(
                     projectCriteria,
                     ApiRequester.Admin);
                 if (!projectResults.Succeeded)
@@ -187,7 +189,7 @@ namespace Coengineer.Portal.ApiClient
                     return MapApiErrorEntityResponse<UserProjectDto>(apiResponse.ReasonPhrase);
                 }
 
-                var project = await _apiProjectService.GetEntityAsync(projectId, ApiRequester.Admin);
+                var project = await _apiProjectService.GetProjectAsync(projectId, ApiRequester.Admin);
                 if (!project.Succeeded)
                 {
                     return Response<UserProjectDto>.InternalServerError(project.Errors.ToArray());
@@ -308,12 +310,13 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<Response<List<SettingCategoryDto>>> SearchSettingsAsync(
             Guid id,
-            UserSettingsCriteria criteria)
+            UserSettingsCriteriaDto criteria)
         {
             try
             {
+                var apiCriteria = Mapper.Map<UserSettingsCriteria>(criteria);
                 var apiEndpoint = $"/{ApiRoute}/{id}/settings/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(criteria));
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :

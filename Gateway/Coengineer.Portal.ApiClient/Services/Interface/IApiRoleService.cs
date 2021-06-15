@@ -15,6 +15,6 @@ namespace Coengineer.Portal.ApiClient
     {
         Task<Response<List<RolePermissionDto>>> SearchRolePermissionsAsync(
             Guid roleId,
-            RolePermissionsCriteria criteria);
+            RolePermissionsCriteriaDto criteria);
     }
 }

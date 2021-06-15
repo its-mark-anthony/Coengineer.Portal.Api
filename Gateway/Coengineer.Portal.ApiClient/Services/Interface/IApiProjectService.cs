@@ -1,18 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiProjectService : IApiClientFactoryBase<
-        ProjectDto,
-        ProjectDetailsDto,
-        ProjectCreateDto,
-        ProjectUpdateDto,
-        ProjectsCriteria>
+    public interface IApiProjectService : IApiClientBase
     {
         Task<Response<ProjectDto>> CloneProjectAsync(
             Guid id,
@@ -46,5 +40,23 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<List<ProjectDto>>> SearchProjectsByTasks(
             ProjectsCriteria criteria);
+
+        Task<Response<List<ProjectDto>>> SearchProjectsAsync(
+            ProjectsCriteriaDto criteria,
+            ApiRequester requester = ApiRequester.Secured);
+
+        Task<Response<ProjectDetailsDto>> GetProjectAsync(
+            Guid id,
+            ApiRequester requester = ApiRequester.Secured);
+
+        Task<Response<ProjectDetailsDto>> CreateProjectAsync(
+            ProjectCreateDto payload);
+
+        Task<Response<ProjectDetailsDto>> UpdateProjectAsync(
+            Guid id,
+            ProjectUpdateDto payload);
+
+        Task<Response<ProjectDetailsDto>> DeleteProjectAsync(
+            Guid id);
     }
 }

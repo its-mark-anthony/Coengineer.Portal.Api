@@ -6,15 +6,26 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiApproverService: IApiClientFactoryBase<
-        ApproverDto,
-        ApproverDto,
-        ApproverCreateDto,
-        ApproverUpdateDto,
-        ApproversCriteria>
+    public interface IApiApproverService : IApiClientBase
     {
         Task<Response<ApproverDto>> GetApproverByUserAsync(Guid userId);
 
         Task<Response<List<UserDto>>> GetAvailableUsersAsync();
+
+        Task<Response<ApproverDto>> GetApproverAsync(
+            Guid id);
+
+        Task<Response<List<ApproverDto>>> SearchApproversAsync(
+            ApproversCriteriaDto criteria);
+
+        Task<Response<ApproverDto>> CreateApproverAsync(
+            ApproverCreateDto payload);
+
+        Task<Response<ApproverDto>> UpdateApproverAsync(
+            Guid id,
+            ApproverUpdateDto payload);
+
+        Task<Response<ApproverDto>> DeleteApproverAsync(
+            Guid id);
     }
 }

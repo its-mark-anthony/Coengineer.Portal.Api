@@ -46,9 +46,10 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<List<RoleDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.RoleView)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] RolesCriteria criteria)
+            [FromBody] RolesCriteriaDto criteria)
         {
-            var response = await _apiRoleService.SearchEntitiesAsync(criteria);
+            var apiCriteria = mapper.Map<RolesCriteria>(criteria);
+            var response = await _apiRoleService.SearchEntitiesAsync(apiCriteria);
             return ApiResponse(response);
         }
 
@@ -124,7 +125,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<RolePermissionDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.RoleView)]
         public async Task<IActionResult> SearchRolePermissionsAsync(
-            [FromBody] RolePermissionsCriteria criteria,
+            [FromBody] RolePermissionsCriteriaDto criteria,
             Guid id)
         {
             var response = await _apiRoleService.SearchRolePermissionsAsync(id, criteria);

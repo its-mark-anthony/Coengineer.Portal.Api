@@ -6,22 +6,21 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiCompanyService
-        : IApiClientFactoryBase<
-            CompanyDto,
-            CompanyDetailsDto,
-            CompanyCreateDto, 
-            CompanyUpdateDto,
-            CompaniesCriteria>
+    public interface IApiCompanyService : IApiClientBase
     {
-        Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id);
-
-        Task<Response<List<SettingCategoryDto>>> SearchSettingsAsync(
+        Task<Response<CompanyDetailsDto>> GetCompanyAsync(
             Guid id,
-            CompanySettingsCriteria criteria);
+            ApiRequester requester);
 
-        Task<Response<List<SettingCategoryDto>>> UpdateSettingsAsync(
-            Guid id,
-            SettingCategoriesUpdateDto payload);
+        Task<Response<List<CompanyDto>>> SearchCompaniesAsync(
+            CompaniesCriteria criteria,
+            ApiRequester requester);
+
+        Task<Response<List<CompanyDto>>> SearchCompaniesAsync(
+            CompaniesCriteriaDto criteria,
+            ApiRequester requester);
+
+        Task<Response<List<HolidayDto>>> GetHolidaysAsync(
+            Guid id);
     }
 }

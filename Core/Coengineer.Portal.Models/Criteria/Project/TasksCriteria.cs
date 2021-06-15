@@ -9,6 +9,7 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<Guid> ProjectIds { get; set; }
 
-        public bool IncludeActualHours { get; set; }
+        // TODO (Elliot --- Check if used)
+        //public bool IncludeActualHours { get; set; }
     }
 }

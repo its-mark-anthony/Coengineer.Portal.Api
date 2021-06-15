@@ -58,9 +58,9 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<List<JobDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.JobView)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] JobsCriteria criteria)
+            [FromBody] JobsCriteriaDto criteria)
         {
-            var response = await _apiJobService.SearchEntitiesAsync(criteria);
+            var response = await _apiJobService.SearchJobsAsync(criteria);
             return ApiResponse(response);
         }
     }

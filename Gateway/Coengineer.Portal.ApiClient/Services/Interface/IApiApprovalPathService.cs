@@ -26,7 +26,7 @@ namespace Coengineer.Portal.ApiClient
         // Approval Path Items
         Task<Response<List<ApprovalPathItemDto>>> SearchApprovalPathItemsAsync(
             Guid approvalPathId,
-            ApprovalPathItemsCriteria criteria);
+            ApprovalPathItemsCriteriaDto criteria);
 
         Task<Response<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
             Guid approvalPathId,

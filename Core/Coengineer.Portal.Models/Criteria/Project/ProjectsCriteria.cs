@@ -21,6 +21,7 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<Guid> TaskIds { get; set; }
 
-        public bool IncludeActualHours { get; set; }
+        // TODO (Elliot --- Check if used)
+        //public bool IncludeActualHours { get; set; }
     }
 }

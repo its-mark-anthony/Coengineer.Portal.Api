@@ -16,6 +16,39 @@ namespace Coengineer.Portal.Api
                 .ReverseMap();
             CreateMap<ApprovalPathsCriteriaDto, ApprovalPathsCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<ApprovalQueueCriteriaDto, ApprovalQueueCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ApprovalPathItemsCriteriaDto, ApprovalPathItemsCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<UserModuleApprovalPathsCriteriaDto, UserModuleApprovalPathsCriteria>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ApproversCriteriaDto, ApproversCriteria>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ProjectsCriteriaDto, ProjectsCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<TasksCriteriaDto, TasksCriteria>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ModuleTemplatesCriteriaDto, ModuleTemplatesCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ReportColumnGroupsCriteriaDto, ReportColumnGroupsCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ReportColumnsCriteriaDto, ReportColumnsCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ReportFilterColumnGroupCriteriaDto, ReportFilterColumnGroupCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ReportFiltersCriteriaDto, ReportFiltersCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ReportsCriteriaDto, ReportsCriteria>(MemberList.Destination).ReverseMap();
+
+            CreateMap<UserProjectsCriteriaDto, UserProjectsCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<UserRolesCriteriaDto, UserRolesCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<UsersCriteriaDto, UsersCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<UserSettingsCriteriaDto, UserSettingsCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectManagersCriteriaDto, ProjectManagersCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<PositionsCriteriaDto, PositionsCriteria>(MemberList.Destination).ReverseMap();
+
+            CreateMap<CompaniesCriteriaDto, CompaniesCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<CompanySettingsCriteriaDto, CompanySettingsCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<DepartmentsCriteriaDto, DepartmentsCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<GeneralSettingsCriteriaDto, GeneralSettingsCriteria>(MemberList.Destination).ReverseMap();
+
+            CreateMap<PermissionsCriteriaDto, PermissionsCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<RolePermissionsCriteriaDto, RolePermissionsCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<RolesCriteriaDto, RolesCriteria>(MemberList.Destination).ReverseMap();
+
+            CreateMap<JobsCriteriaDto, JobsCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ModulesCriteriaDto, ModulesCriteria>(MemberList.Destination).ReverseMap();
 
             CreateMap<TimesheetsCriteriaDto, TimesheetsCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<TimeoffsCriteriaDto, TimeoffsCriteria>(MemberList.Destination).ReverseMap();
