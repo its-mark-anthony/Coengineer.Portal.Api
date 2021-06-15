@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -27,12 +28,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Constructor
         /// </summary>
+        /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
         /// <param name="apiUsersService">API Users Service</param>
         public UsersController(
+            IMapper mapper,
             ILogger<IdentityController> logger,
             IApiUserService apiUsersService)
-            : base(logger)
+            : base(logger, mapper)
         {
             _apiUserService = apiUsersService;
         }

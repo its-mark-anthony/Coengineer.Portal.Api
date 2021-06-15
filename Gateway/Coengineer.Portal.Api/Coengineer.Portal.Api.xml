@@ -49,10 +49,11 @@
             Approval Path controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ApprovalPathsController},Coengineer.Portal.ApiClient.IApiApprovalPathService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ApprovalPathsController},Coengineer.Portal.ApiClient.IApiApprovalPathService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiApprovalPathService">API Approval Path Service</param>
         </member>
@@ -183,10 +184,11 @@
             Approvers controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApproversController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ApproversController},Coengineer.Portal.ApiClient.IApiApproverService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApproversController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ApproversController},Coengineer.Portal.ApiClient.IApiApproverService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiApproverService">API Approver Service</param>
         </member>
@@ -231,10 +233,11 @@
             Company controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.CompaniesController},Coengineer.Portal.ApiClient.IApiCompanyService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.CompaniesController},Coengineer.Portal.ApiClient.IApiCompanyService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiCompanyService">API Project Manager Service</param>
         </member>
@@ -261,10 +264,11 @@
             Department controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.DepartmentsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.DepartmentsController},Coengineer.Portal.ApiClient.IApiDepartmentService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.DepartmentsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.DepartmentsController},Coengineer.Portal.ApiClient.IApiDepartmentService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiDepartmentService">API Department Service</param>
         </member>
@@ -289,10 +293,11 @@
             Identity controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.IdentityController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.IdentityController},Coengineer.Portal.ApiClient.IApiIdentityService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.IdentityController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.IdentityController},Coengineer.Portal.ApiClient.IApiIdentityService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiAdministrationService">API Administration Service</param>
         </member>
@@ -306,10 +311,11 @@
             Jobs controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.JobsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiJobService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.JobsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiJobService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiJobService">API Job Service</param>
         </member>
@@ -335,10 +341,11 @@
             Position controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.PositionsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.PositionsController},Coengineer.Portal.ApiClient.IApiPositionService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.PositionsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.PositionsController},Coengineer.Portal.ApiClient.IApiPositionService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiPositionService">API Position Service</param>
         </member>
@@ -353,10 +360,11 @@
             Project controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiProjectService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiProjectService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiProjectService">API Project Service</param>
         </member>
@@ -439,10 +447,11 @@
             Report controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ReportsController},Coengineer.Portal.ApiClient.IApiReportService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ReportsController},Coengineer.Portal.ApiClient.IApiReportService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiReportService">API Report Service</param>
         </member>
@@ -502,10 +511,11 @@
             Roles controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiRoleService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiRoleService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiRoleService">API Role Service</param>
         </member>
@@ -660,10 +670,11 @@
             Users controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.#ctor(Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.IdentityController},Coengineer.Portal.ApiClient.IApiUserService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.IdentityController},Coengineer.Portal.ApiClient.IApiUserService)">
             <summary>
             Constructor
             </summary>
+            <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiUsersService">API Users Service</param>
         </member>
