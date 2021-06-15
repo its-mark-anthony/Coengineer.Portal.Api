@@ -46,9 +46,10 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<List<UserDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] UsersCriteria criteria)
+            [FromBody] UsersCriteriaDto criteria)
         {
-            var response = await _apiUserService.SearchEntitiesAsync(criteria);
+            var apiCriteria = mapper.Map<UsersCriteria>(criteria);
+            var response = await _apiUserService.SearchEntitiesAsync(apiCriteria);
             return ApiResponse(response);
         }
 
@@ -111,7 +112,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> SearchUserRolesAsync(
             Guid id,
-            [FromBody] UserRolesCriteria criteria)
+            [FromBody] UserRolesCriteriaDto criteria)
         {
             var response = await _apiUserService.SearchUserRolesAsync(id, criteria);
             return ApiResponse(response);
@@ -159,7 +160,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> SearchUserProjectsAsync(
             Guid id,
-            [FromBody] UserProjectsCriteria criteria)
+            [FromBody] UserProjectsCriteriaDto criteria)
         {
             var response = await _apiUserService.SearchUserProjectsAsync(id, criteria);
             return ApiResponse(response);
@@ -261,7 +262,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserView)]
         public async Task<IActionResult> SearchSettingsAsync(
-            [FromBody] UserSettingsCriteria criteria,
+            [FromBody] UserSettingsCriteriaDto criteria,
             Guid id)
         {
             var response = await _apiUserService.SearchSettingsAsync(id, criteria);

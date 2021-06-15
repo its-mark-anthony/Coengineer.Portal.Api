@@ -15,7 +15,7 @@ namespace Coengineer.Portal.ApiClient
     {
         Task<Response<List<UserRoleDto>>> SearchUserRolesAsync(
             Guid userId,
-            UserRolesCriteria criteria);
+            UserRolesCriteriaDto criteria);
 
         Task<Response<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
 
@@ -23,7 +23,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<List<UserProjectDto>>> SearchUserProjectsAsync(
             Guid userId,
-            UserProjectsCriteria criteria);
+            UserProjectsCriteriaDto criteria);
 
         Task<Response<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
 
@@ -50,7 +50,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<List<SettingCategoryDto>>> SearchSettingsAsync(
             Guid id,
-            UserSettingsCriteria criteria);
+            UserSettingsCriteriaDto criteria);
 
         Task<Response<List<SettingCategoryDto>>> UpdateSettingsAsync(
             Guid id,

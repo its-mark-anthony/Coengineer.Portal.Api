@@ -13,14 +13,8 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiReportService : ApiClientFactoryBase<
-        ReportDto,
-        ReportDetailsDto,
-        ReportCreateDto,
-        ReportUpdateDto,
-        ReportsCriteria>, IApiReportService
+    public class ApiReportService : ApiClientBase, IApiReportService
     {
-        private readonly ILogger<ApiReportService> _logger;
         private readonly IApiUserService _apiUsersService;
         private readonly IApiProjectService _apiProjectService;
         private readonly IApiTimesheetService _apiTimesheetService;
@@ -31,15 +25,14 @@ namespace Coengineer.Portal.ApiClient
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
+            IMapper mapper,
             ILogger<ApiReportService> logger,
             IApiUserService apiUsersService,
             IApiProjectService apiProjectService,
             IApiTimesheetService apiTimesheetService,
-            IApiTimeoffService apiTimeoffService,
-            IMapper mapper) :
-          base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteReports)
+            IApiTimeoffService apiTimeoffService) :
+          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteReports, mapper, logger)
         {
-            _logger = logger;
             _apiUsersService = apiUsersService;
             _apiProjectService = apiProjectService;
             _apiTimesheetService = apiTimesheetService;
@@ -64,14 +57,13 @@ namespace Coengineer.Portal.ApiClient
                 });
         }
 
-        public override async Task<Response<ReportDetailsDto>> GetEntityAsync(
-            Guid id,
-            ApiRequester requester = ApiRequester.Secured)
+        public async Task<Response<ReportDetailsDto>> GetReportAsync(
+            Guid id)
         {
             try
             {
                 var apiEndpoint = $"/{ ApiRoute }/{id}";
-                var apiResponse = await ApiHttpClient(requester).GetAsync(apiEndpoint);
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
 
@@ -98,7 +90,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<ReportDetailsDto>(exception.Message);
             }
         }
@@ -150,19 +142,20 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex.Message);
+                Logger.LogError(ex.Message);
                 return MapApiErrorEntityResponse<ExportReportResponseDto>(ex.Message);
             }
         }
 
         public async Task<Response<List<ModuleTemplateDto>>> SearchModuleTemplatesAsync(
-            ModuleTemplatesCriteria criteria)
+            ModuleTemplatesCriteriaDto criteria)
         {
             try
             {
+                var apiCriteria = Mapper.Map<ModuleTemplatesCriteria>(criteria);
                 var apiEndPoint = $"/{ ApiRoute }/module-templates/search";
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync(apiEndPoint, SerializeRequestPayload(criteria));
+                    .PostAsync(apiEndPoint, SerializeRequestPayload(apiCriteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<ModuleTemplateDto>(apiResponse.Content) :
@@ -170,9 +163,50 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex.Message);
+                Logger.LogError(ex.Message);
                 return MapApiErrorCollectionResponse<ModuleTemplateDto>(ex.Message);
             }
+        }
+
+        public async Task<Response<List<ReportDto>>> SearchReportsAsync(
+            ReportsCriteriaDto criteria)
+        {
+            try
+            {
+                var apiCriteria = Mapper.Map<ReportsCriteria>(criteria);
+                var apiEndPoint = $"/{ ApiRoute }/search";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).PostAsync(apiEndPoint,
+                    SerializeRequestPayload(apiCriteria));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
+
+                return await MapApiCollectionResponseAsync<ReportDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ReportDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ReportDetailsDto>> CreateReportAsync(
+            ReportCreateDto payload)
+        {
+            return await CreateEntityAsync<ReportDetailsDto, ReportCreateDto>(payload, ApiRequester.Admin);
+        }
+
+
+        public async Task<Response<ReportDetailsDto>> UpdateReportAsync(
+            Guid id,
+            ReportUpdateDto payload)
+        {
+            return await UpdateEntityAsync<ReportDetailsDto, ReportUpdateDto>(id, payload, ApiRequester.Admin);
+        }
+
+        public async Task<Response<ReportDetailsDto>> DeleteReportAsync(
+            Guid id)
+        {
+            return await DeleteEntityAsync<ReportDetailsDto>(id);
         }
     }
 }

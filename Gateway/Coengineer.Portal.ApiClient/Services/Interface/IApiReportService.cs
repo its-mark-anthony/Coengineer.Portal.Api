@@ -7,12 +7,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiReportService : IApiClientFactoryBase<
-        ReportDto, 
-        ReportDetailsDto, 
-        ReportCreateDto, 
-        ReportUpdateDto,
-        ReportsCriteria>
+    public interface IApiReportService : IApiClientBase
     {
         Task<Response<GenerateReportResponseDto>> GenerateAsync(
             Guid id, 
@@ -23,6 +18,22 @@ namespace Coengineer.Portal.ApiClient
             ExportReportRequestDto payload);
 
         Task<Response<List<ModuleTemplateDto>>> SearchModuleTemplatesAsync(
-            ModuleTemplatesCriteria criteria);
+            ModuleTemplatesCriteriaDto criteria);
+
+        Task<Response<ReportDetailsDto>> GetReportAsync(
+            Guid id);
+
+        Task<Response<List<ReportDto>>> SearchReportsAsync(
+            ReportsCriteriaDto criteria);
+
+        Task<Response<ReportDetailsDto>> CreateReportAsync(
+            ReportCreateDto payload);
+
+        Task<Response<ReportDetailsDto>> UpdateReportAsync(
+            Guid id,
+            ReportUpdateDto payload);
+
+        Task<Response<ReportDetailsDto>> DeleteReportAsync(
+            Guid id);
     }
 }

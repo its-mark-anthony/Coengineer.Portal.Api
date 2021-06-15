@@ -1,15 +1,13 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiModuleService : IApiClientFactoryBase<ModuleDto,
-        ModuleDto,
-        ModuleCreateDto,
-        ModuleUpdateDto,
-        ModulesCriteria>
+    public interface IApiModuleService : IApiClientBase
     {
-        Task<Response<ModuleDto>> GetModuleByCodeAsync(ModuleCode code);
+        Task<Response<List<ModuleDto>>> SearchModulesAsync(
+            ModulesCriteriaDto criteria);
     }
 }

@@ -45,9 +45,9 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.DepartmentView)]
         [ProducesResponseType(typeof(Response<List<DepartmentDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] DepartmentsCriteria criteria)
+            [FromBody] DepartmentsCriteriaDto criteria)
         {
-            var response = await _apiDepartmentService.SearchEntitiesAsync(criteria, ApiRequester.Admin);
+            var response = await _apiDepartmentService.SearchDepartmentsAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
     }

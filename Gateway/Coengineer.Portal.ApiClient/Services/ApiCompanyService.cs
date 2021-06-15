@@ -2,30 +2,74 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
+using AutoMapper;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiCompanyService
-        : ApiClientFactoryBase<CompanyDto,
-            CompanyDetailsDto,
-            CompanyCreateDto,
-            CompanyUpdateDto,
-            CompaniesCriteria>,
-        IApiCompanyService
+    public class ApiCompanyService : ApiClientBase, IApiCompanyService
     {
-        private readonly ILogger<ApiCompanyService> _logger;
-
         public ApiCompanyService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
+            IMapper mapper,
             ILogger<ApiCompanyService> logger) :
-                base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteCompanies)
+                base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteCompanies, mapper, logger)
         {
-            _logger = logger;
+        }
+
+        public async Task<Response<CompanyDetailsDto>> GetCompanyAsync(
+            Guid id,
+            ApiRequester requester)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}";
+                var apiResponse = await ApiHttpClient(requester).GetAsync(apiEndpoint);
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiEntityResponseAsync<CompanyDetailsDto>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<CompanyDetailsDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<CompanyDetailsDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<List<CompanyDto>>> SearchCompaniesAsync(
+            CompaniesCriteria criteria,
+            ApiRequester requester)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ ApiRoute }/search";
+                var apiResponse = await ApiHttpClient(requester).PostAsync(apiEndPoint,
+                    SerializeRequestPayload(criteria));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
+
+                return await MapApiCollectionResponseAsync<CompanyDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<CompanyDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<List<CompanyDto>>> SearchCompaniesAsync(
+            CompaniesCriteriaDto criteria,
+            ApiRequester requester)
+        {
+            var apiCriteria = Mapper.Map<CompaniesCriteria>(criteria);
+            return await SearchCompaniesAsync(apiCriteria, requester);
         }
 
         public async Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id)
@@ -41,41 +85,9 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                _logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<HolidayDto>(exception.Message);
             }
-        }
-
-        public async Task<Response<List<SettingCategoryDto>>> SearchSettingsAsync(
-            Guid id,
-            CompanySettingsCriteria criteria)
-        {
-            try
-            {
-                var apiEndpoint = $"/{ApiRoute}/{id}/settings/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint,SerializeRequestPayload(criteria));
-
-                return apiResponse.IsSuccessStatusCode ?
-                    await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :
-                    MapApiErrorCollectionResponse<SettingCategoryDto>(apiResponse.ReasonPhrase);
-            }
-            catch (Exception exception)
-            {
-                logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<SettingCategoryDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<List<SettingCategoryDto>>> UpdateSettingsAsync(
-            Guid id,
-            SettingCategoriesUpdateDto payload)
-        {
-            var apiEndpoint = $"/{ApiRoute}/{id}/settings";
-            var apiResponse = await ApiHttpClient().PutAsync(apiEndpoint, SerializeRequestPayload(payload));
-
-            return apiResponse.IsSuccessStatusCode ?
-                await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :
-                MapApiErrorCollectionResponse<SettingCategoryDto>(apiResponse.ReasonPhrase);
         }
     }
 }

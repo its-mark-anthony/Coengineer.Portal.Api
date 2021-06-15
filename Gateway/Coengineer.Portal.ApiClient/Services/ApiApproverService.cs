@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -10,23 +11,21 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiApproverService : ApiClientFactoryBase<
-        ApproverDto,
-        ApproverDto,
-        ApproverCreateDto,
-        ApproverUpdateDto,
-        ApproversCriteria>, IApiApproverService
+    public class ApiApproverService : ApiClientBase, IApiApproverService
     {
-        private readonly ILogger<ApiApproverService> _logger;
-
         public ApiApproverService(
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
+            IMapper mapper,
             ILogger<ApiApproverService> logger) :
-          base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteApprovers)
+          base(httpClient,
+              httpClientOptions,
+              apiConfig.AdministrationUrl,
+              ApiConstants.ApiRouteApprovers,
+              mapper,
+              logger)
         {
-            _logger = logger;
         }
 
         public async Task<Response<ApproverDto>> GetApproverByUserAsync(Guid userId)
@@ -42,7 +41,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                _logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<ApproverDto>(exception.Message);
             }
         }
@@ -60,9 +59,68 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                _logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<UserDto>(exception.Message);
             }
+        }
+
+        public async Task<Response<List<ApproverDto>>> SearchApproversAsync(
+            ApproversCriteriaDto criteria)
+        {
+            try
+            {
+                var apiCriteria = Mapper.Map<ApproversCriteria>(criteria);
+                var apiEndPoint = $"/{ ApiRoute }/search";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).PostAsync(apiEndPoint,
+                    SerializeRequestPayload(apiCriteria));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
+
+                return await MapApiCollectionResponseAsync<ApproverDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ApproverDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ApproverDto>> GetApproverAsync(
+            Guid id)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiEntityResponseAsync<ApproverDto>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<ApproverDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ApproverDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ApproverDto>> CreateApproverAsync(
+            ApproverCreateDto payload)
+        {
+            return await CreateEntityAsync<ApproverDto, ApproverCreateDto>(payload);
+        }
+
+        public async Task<Response<ApproverDto>> UpdateApproverAsync(
+            Guid id,
+            ApproverUpdateDto payload)
+        {
+            return await UpdateEntityAsync<ApproverDto, ApproverUpdateDto>(id, payload);
+        }
+
+        public async Task<Response<ApproverDto>> DeleteApproverAsync(
+            Guid id)
+        {
+            return await DeleteEntityAsync<ApproverDto>(id);
         }
     }
 }

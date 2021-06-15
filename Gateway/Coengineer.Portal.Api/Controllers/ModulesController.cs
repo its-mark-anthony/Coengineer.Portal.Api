@@ -37,9 +37,9 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(Response<List<ModuleDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ModulesCriteria criteria)
+            [FromBody] ModulesCriteriaDto criteria)
         {
-            var response = await _apiModuleService.SearchEntitiesAsync(criteria);
+            var response = await _apiModuleService.SearchModulesAsync(criteria);
             return ApiResponse(response);
         }
     }

@@ -45,9 +45,9 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.PositionView)]
         [ProducesResponseType(typeof(Response<List<PositionDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] PositionsCriteria criteria)
+            [FromBody] PositionsCriteriaDto criteria)
         {
-            var response = await _apiPositionService.SearchEntitiesAsync(criteria, ApiRequester.Admin);
+            var response = await _apiPositionService.SearchPositionsAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
     }
