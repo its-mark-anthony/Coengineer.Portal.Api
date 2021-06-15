@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
@@ -31,6 +32,31 @@ namespace Coengineer.Portal.Models
                 EntityType = entityType,
                 UserId = userId
             };
+        }
+
+        public static ApprovalActionRequestDto CreateSubmitRequest(
+            Guid userId,
+            Guid entityId,
+            ModuleCode entityType)
+        {
+            return new ApprovalActionRequestDto()
+            {
+                Action = ApprovalAction.Submit,
+                EntityId = entityId,
+                Comment = string.Empty,
+                EntityType = entityType,
+                UserId = userId
+            };
+        }
+
+        public static IList<ApprovalActionRequestDto> CreateDraftAndSubmitRequest(
+            Guid userId,
+            Guid entityId,
+            ModuleCode entityType)
+        {
+            var draftRequest = CreateDraftRequest(userId, entityId, entityType);
+            var submitRequest = CreateSubmitRequest(userId, entityId, entityType);
+            return new List<ApprovalActionRequestDto>() { draftRequest, submitRequest };
         }
     }
 }

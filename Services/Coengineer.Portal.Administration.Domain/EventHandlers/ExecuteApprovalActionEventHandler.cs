@@ -127,8 +127,7 @@ namespace Coengineer.Portal.Administration.Domain
 
                 // Execute Approval History Creation
                 var requestModel = _mapper.Map<ApprovalHistory>(request);
-                requestModel.BatchNumber = request.Action == ApprovalAction.Draft ||
-                    request.Action == ApprovalAction.Submit ?
+                requestModel.BatchNumber = request.Action == ApprovalAction.Draft ?
                     latestBatchNo + 1 : latestBatchNo;
 
                 // TODO(apascual): Always set the ApprovedOn for now, but once this one was modified in

@@ -139,7 +139,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     .SetInformation(Resource.GetString(CoreResource.SuccessfullySaved))
                     .SetStatus(JobStatus.Completed);
 
-                actionRequests.Add(ApprovalActionRequestDto.CreateDraftRequest(
+                actionRequests.AddRange(ApprovalActionRequestDto.CreateDraftAndSubmitRequest(
                     createdTimeoff.UserId,
                     createdTimeoff.Id,
                     ModuleCode.Timeoff));

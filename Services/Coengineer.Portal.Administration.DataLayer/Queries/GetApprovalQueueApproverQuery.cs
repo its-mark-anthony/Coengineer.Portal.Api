@@ -64,8 +64,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                     (source => source.ApproverId, target => target.ApproverId))
                 .CountAsync();
 
+            // Since related history count is the actual count of the one who dispatched the event.
+            // Then we can consider it as next target index.
+            var nextApproverTargetIdx = Math.Max(relatedHistoryCount, 0);
             associatedItem = _latestHistory.EntityStatus == ApprovalStatus.WaitingForApproval ?
-                approvalPathItems[Math.Max(relatedHistoryCount - 1, 0)] :
+                approvalPathItems[nextApproverTargetIdx] :
                 null;
 
             return new List<Approver>() { associatedItem?.Approver }.AsQueryable();

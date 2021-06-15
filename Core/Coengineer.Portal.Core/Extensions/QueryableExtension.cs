@@ -157,7 +157,7 @@ namespace Coengineer.Portal.Core
 
             Expression<Func<TEntity, bool>> mergedExpressions = default;
             var parameterExpression = Expression.Parameter(typeof(TEntity), "entity");
-            var likeMethodInfo = typeof(DbFunctionsExtensions).GetMethod("ILike",
+            var likeMethodInfo = typeof(NpgsqlDbFunctionsExtensions).GetMethod("ILike",
                 BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic,
                 null,
                 new[] { typeof(DbFunctions), typeof(string), typeof(string) },

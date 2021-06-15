@@ -62,9 +62,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalInclude(() => Criteria.IncludeSettings,
                     user => user.UserSettingCategories,
                     userSettingCategory => userSettingCategory.SettingCategory,
-                    settingCategory => settingCategory.Settings)
-
-                .AsNoTracking();
+                    settingCategory => settingCategory.Settings);
 
             // Obtain only those available for approvers
             if (Criteria.AvailableForApprover)
