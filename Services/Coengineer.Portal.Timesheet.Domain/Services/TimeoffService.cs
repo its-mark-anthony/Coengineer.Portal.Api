@@ -139,13 +139,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                     .SetInformation(Resource.GetString(CoreResource.SuccessfullySaved))
                     .SetStatus(JobStatus.Completed);
 
-                actionRequests.Add(new ApprovalActionRequestDto()
-                {
-                    Action = ApprovalAction.Submit,
-                    UserId = createdTimeoff.UserId,
-                    EntityId = createdTimeoff.Id,
-                    EntityType = ModuleCode.Timeoff
-                });
+                actionRequests.Add(ApprovalActionRequestDto.CreateDraftRequest(
+                    createdTimeoff.UserId,
+                    createdTimeoff.Id,
+                    ModuleCode.Timeoff));
             }
 
             // Dispatch the creation of approval history

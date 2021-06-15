@@ -216,13 +216,10 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 Requests = new List<ApprovalActionRequestDto>()
                 {
-                    new ApprovalActionRequestDto()
-                    {
-                        Action = ApprovalAction.Draft,
-                        UserId = entityResponse.Data.UserId,
-                        EntityId = entityResponse.Data.Id,
-                        EntityType = ModuleCode.Timesheet
-                    }
+                    ApprovalActionRequestDto.CreateDraftRequest(
+                        entityResponse.Data.UserId,
+                        entityResponse.Data.Id,
+                        ModuleCode.Timesheet)
                 },
                 JobSummary = new JobSummaryDto()
                 {

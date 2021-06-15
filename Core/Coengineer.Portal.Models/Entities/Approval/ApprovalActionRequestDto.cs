@@ -17,5 +17,20 @@ namespace Coengineer.Portal.Models
         public ApprovalAction Action { get; set; }
 
         public string Comment { get; set; }
+
+        public static ApprovalActionRequestDto CreateDraftRequest(
+            Guid userId,
+            Guid entityId,
+            ModuleCode entityType)
+        {
+            return new ApprovalActionRequestDto()
+            {
+                Action = ApprovalAction.Draft,
+                EntityId = entityId,
+                Comment = string.Empty,
+                EntityType = entityType,
+                UserId = userId
+            };
+        }
     }
 }
