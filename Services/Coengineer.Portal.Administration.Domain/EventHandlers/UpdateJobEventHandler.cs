@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -38,7 +37,6 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task Handle(UpdateJobEvent @event)
         {
-            if (!ValidateAuthentication()) { return; }
             Job jobDetails = null;
             var jobAlreadyExist = false;
 
@@ -95,6 +93,26 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        public async Task<bool> Validate(UpdateJobEvent @event)
+        {
+            var userContext = await UserContext.GetInstanceAsync();
+            if (userContext.UserId == Guid.Empty)
+            {
+                return false;
+            }
+
+            // Validate against the event creation date if the record already exist to prevent duplication
+            var queryRequest = new Request<JobsCriteria>(new JobsCriteria()
+            {
+                StartDate = @event.CreationDate,
+                EndDate = @event.CreationDate.Plus(Duration.FromSeconds(3))
+            });
+            var queryPayload = new GetJobsQuery(_context, queryRequest);
+            var queryResult = await queryPayload.ExecuteQueryAsync();
+            var valueFound = queryResult?.Data?.ToList();
+            return !valueFound.Any();
+        }
+
         private void NotifyJobChange(Job job)
         {
             if (job == null) { return; }
@@ -107,12 +125,6 @@ namespace Coengineer.Portal.Administration.Domain
                 _environmentSettings.RabbitMqWebstompSalt);
 
             _eventBusJob.Publish(routingKey, jobDto);
-        }
-
-        private bool ValidateAuthentication()
-        {
-            var userContext = UserContext.GetInstance();
-            return userContext.UserId != Guid.Empty;
         }
     }
 }

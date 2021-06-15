@@ -222,7 +222,17 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                     var eventHandlerType = typeof(IIntegrationEventHandler<>).MakeGenericType(eventType);
 
                     await Task.Yield();
-                    await (Task)eventHandlerType.GetMethod("Handle").Invoke(eventHandlerService, new object[] { integrationEvent });
+
+                    // We need to handle de-duplication process in rabbitmq.
+                    // See link for more info: https://www.tech693.com/2018/09/how-to-avoid-receiving-same-message.html
+                    // Heartbeat adjustment: https://stackoverflow.com/questions/56886770/how-to-change-rabbitmq-heartbeat-without-restart
+                    var validateMethod = eventHandlerType.GetMethod("Validate");
+                    var validateResult = await (Task<bool>)validateMethod.Invoke(eventHandlerService, new object[] { integrationEvent });
+                    if (validateResult == true)
+                    {
+                        var handleMethod = eventHandlerType.GetMethod("Handle");
+                        await (Task)handleMethod.Invoke(eventHandlerService, new object[] { integrationEvent });
+                    }
                 }
             }
             catch (Exception ex)

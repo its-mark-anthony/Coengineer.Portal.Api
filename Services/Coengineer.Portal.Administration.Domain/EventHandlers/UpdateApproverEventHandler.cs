@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
@@ -123,6 +124,12 @@ namespace Coengineer.Portal.Administration.Domain
                     }
                 }
             }
+        }
+
+        public async Task<bool> Validate(UpdateApproverEvent @event)
+        {
+            var userContext = await UserContext.GetInstanceAsync();
+            return userContext.UserId != Guid.Empty;
         }
     }
 }

@@ -53,6 +53,7 @@ namespace Coengineer.Portal.Administration.Domain
                 .GetJobFactory(@event.JobSummary.Type, @event.JobSummary.Id)
                 .UpdateReferenceObject(@event.JobSummary.ReferenceObject);
 
+            // TODO: Need to improve the processing of the job to be ready to be called multiple times
             jobProcess.NotifyJobStart();
 
             // Process each record on approval action based on approval status
@@ -126,7 +127,8 @@ namespace Coengineer.Portal.Administration.Domain
 
                 // Execute Approval History Creation
                 var requestModel = _mapper.Map<ApprovalHistory>(request);
-                requestModel.BatchNumber = request.Action == ApprovalAction.Submit ?
+                requestModel.BatchNumber = request.Action == ApprovalAction.Draft ||
+                    request.Action == ApprovalAction.Submit ?
                     latestBatchNo + 1 : latestBatchNo;
 
                 // TODO(apascual): Always set the ApprovedOn for now, but once this one was modified in
@@ -141,7 +143,7 @@ namespace Coengineer.Portal.Administration.Domain
                     requestModel.ApproverId = approverResult.Data.FirstOrDefault()?.Id;
                     requestModel.ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
                 }
-                requestModel.UserId = latestHistory?.UserId ?? @event.ApproverUserId.Value;
+                requestModel.UserId = latestHistory?.UserId ?? request.UserId.Value;
                 requestModel.EntityStatus = GetNextApprovalStatus(request,
                     requestModel.UserId, latestHistories.Count()).Result;
 
@@ -161,6 +163,12 @@ namespace Coengineer.Portal.Administration.Domain
                     .SetResourceObject(createResult.Data.FirstOrDefault());
             });
             await Task.Run(() => jobProcess.NotifyJobCompletion());
+        }
+
+        public async Task<bool> Validate(ExecuteApprovalActionEvent @event)
+        {
+            var userContext = await UserContext.GetInstanceAsync();
+            return userContext.UserId != Guid.Empty;
         }
 
         private async Task<ApprovalStatus> GetNextApprovalStatus(

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
+using System.Threading.Tasks;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore.Internal;
@@ -45,6 +46,11 @@ namespace Coengineer.Portal.Core
                 _userContextInstance = new UserContext();
             }
             return _userContextInstance;
+        }
+
+        public static async Task<IUserContext> GetInstanceAsync()
+        {
+            return await Task.Run(() => GetInstance());
         }
 
         /// <summary>

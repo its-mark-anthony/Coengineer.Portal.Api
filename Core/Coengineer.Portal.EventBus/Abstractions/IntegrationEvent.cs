@@ -1,4 +1,5 @@
 ﻿using System;
+using NodaTime;
 
 namespace Coengineer.Portal.EventBus
 {
@@ -7,10 +8,10 @@ namespace Coengineer.Portal.EventBus
         public IntegrationEvent()
         {
             Id = Guid.NewGuid();
-            CreationDate = DateTime.UtcNow;
+            CreationDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
         }
 
-        public IntegrationEvent(Guid id, DateTime creationDate)
+        public IntegrationEvent(Guid id, Instant creationDate)
         {
             Id = id;
             CreationDate = creationDate;
@@ -18,6 +19,6 @@ namespace Coengineer.Portal.EventBus
 
         public Guid Id { get; private set; }
 
-        public DateTime CreationDate { get; private set; }
+        public Instant CreationDate { get; private set; }
     }
 }

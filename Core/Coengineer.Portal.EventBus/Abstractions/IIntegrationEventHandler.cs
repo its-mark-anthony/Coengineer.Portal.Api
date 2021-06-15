@@ -6,6 +6,7 @@ namespace Coengineer.Portal.EventBus
         where TIntegrationEvent : IntegrationEvent
     {
         Task Handle(TIntegrationEvent @event);
+        Task<bool> Validate(TIntegrationEvent @event);
     }
 
     public interface IIntegrationEventHandler
