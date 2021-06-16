@@ -47,7 +47,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiCriteria = Mapper.Map<ApprovalPathsCriteria>(criteria);
+                var apiCriteria = Mapper.Map<RolesCriteria>(criteria);
                 var apiEndpoint = $"/{ApiRoute}/search";
                 var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
 
