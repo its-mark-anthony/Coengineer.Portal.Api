@@ -28,9 +28,10 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+                var apiCriteria = Mapper.Map<JobsCriteria>(criteria);
                 var apiEndPoint = $"/{ ApiRoute }/search";
                 var apiResponse = await ApiHttpClient().PostAsync(apiEndPoint,
-                    SerializeRequestPayload(criteria));
+                    SerializeRequestPayload(apiCriteria));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
 

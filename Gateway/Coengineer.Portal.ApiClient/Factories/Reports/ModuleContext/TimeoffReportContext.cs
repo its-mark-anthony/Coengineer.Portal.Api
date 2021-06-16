@@ -50,7 +50,7 @@ namespace Coengineer.Portal.ApiClient
             var userReponse = new Response<List<UserDto>>();
             if (userCriteria != null)
             {
-                userReponse = await _apiUsersService.SearchEntitiesAsync(userCriteria,ApiRequester.Admin);
+                userReponse = await _apiUsersService.SearchUsersAsync(userCriteria, ApiRequester.Admin);
                 if (userReponse.Succeeded && userReponse.Data.Any())
                     timeoffPayload.UserIds = userReponse.Data.Select(user => user.Id);
                 else
@@ -67,14 +67,14 @@ namespace Coengineer.Portal.ApiClient
             var timeoffReports = timeoffResponse.Data.AsQueryable();
             if (userCriteria == null)
             {
-                userCriteria = new UsersCriteria()
+                userCriteria = new UsersCriteriaDto()
                 {
                     Ids = timeoffResponse.Data
                         .Select(timeoff => timeoff.UserId.Value)
                         .Distinct()
                         .AsEnumerable()
                 };
-                userReponse = await _apiUsersService.SearchEntitiesAsync(userCriteria, ApiRequester.Admin);
+                userReponse = await _apiUsersService.SearchUsersAsync(userCriteria, ApiRequester.Admin);
             }
 
             var users = userReponse.Data;

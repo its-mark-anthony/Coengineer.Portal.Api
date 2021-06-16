@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -12,12 +13,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ApiUserService : ApiClientFactoryBase<
-        UserDto,
-        UserDetailsDto,
-        UserCreateDto,
-        UserUpdateDto,
-        UsersCriteria>, IApiUserService
+    public class ApiUserService : ApiClientBase, IApiUserService
     {
         private readonly IApiProjectService _apiProjectService;
 
@@ -25,20 +21,23 @@ namespace Coengineer.Portal.ApiClient
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
+            IMapper mapper,
             ILogger<ApiUserService> logger,
             IApiProjectService apiProjectService) :
-          base(httpClient, httpClientOptions, logger, apiConfig.AdministrationUrl, ApiConstants.ApiRouteUsers)
+          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteUsers, mapper, logger)
         {
             _apiProjectService = apiProjectService;
         }
 
-        public override async Task<Response<UserDetailsDto>> GetEntityAsync(
-            Guid id,
-            ApiRequester requester = ApiRequester.Secured)
+        public async Task<Response<UserDetailsDto>> GetUserAsync(
+            Guid id)
         {
-            var userResponse = await base.GetEntityAsync(id, requester);
-            if (userResponse.Data == null) return userResponse;
+            var apiUserEndpoint = $"/{ApiRoute}/{id}";
+            var apiResponse = await ApiHttpClient().GetAsync(apiUserEndpoint);
+            if (!apiResponse.IsSuccessStatusCode)
+                MapApiErrorEntityResponse<UserDetailsDto>(apiResponse.ReasonPhrase);
 
+            var userResponse = await MapApiEntityResponseAsync<UserDetailsDto>(apiResponse.Content);
             var apiEndpoint = $"/{ ApiRoute }/{ userResponse.Data.Id }/projects/search";
             var userProjectCriteria = new UserProjectsCriteria() {
                 Paging = new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumDescendantsCount)
@@ -83,7 +82,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<UserRoleDto>(exception.Message);
             }
         }
@@ -101,7 +100,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<UserRoleDto>(exception.Message);
             }
         }
@@ -119,7 +118,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<UserRoleDto>(exception.Message);
             }
         }
@@ -173,7 +172,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<UserProjectDto>(exception.Message);
             }
         }
@@ -201,7 +200,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<UserProjectDto>(exception.Message);
             }
         }
@@ -219,7 +218,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<UserProjectDto>(exception.Message);
             }
         }
@@ -239,7 +238,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<UserModuleApprovalPathDto>(exception.Message);
             }
         }
@@ -260,7 +259,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<UserModuleApprovalPathDto>(exception.Message);
             }
         }
@@ -281,7 +280,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<UserModuleApprovalPathDto>(exception.Message);
             }
         }
@@ -303,7 +302,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<ApprovalPathDetailsDto>(exception.Message);
             }
         }
@@ -324,7 +323,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<SettingCategoryDto>(exception.Message);
             }
         }
@@ -361,6 +360,41 @@ namespace Coengineer.Portal.ApiClient
             return apiResponse.IsSuccessStatusCode ?
                 await MapApiEntityResponseAsync<UserDetailsDto>(apiResponse.Content) :
                 MapApiErrorEntityResponse<UserDetailsDto>(apiResponse.ReasonPhrase);
+        }
+
+        public async Task<Response<List<UserDto>>> SearchUsersAsync(
+            UsersCriteriaDto criteria,
+            ApiRequester requester)
+        {
+            try
+            {
+                var apiCriteria = Mapper.Map<UsersCriteria>(criteria);
+                var apiEndpoint = $"/{ApiRoute}/search";
+                var apiResponse = await ApiHttpClient(requester)
+                    .PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiCollectionResponseAsync<UserDto>(apiResponse.Content) :
+                    MapApiErrorCollectionResponse<UserDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<UserDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<UserDetailsDto>> UpdateUserAsync(
+            Guid id,
+            UserUpdateDto payload)
+        {
+            return await UpdateEntityAsync<UserDetailsDto, UserUpdateDto>(id, payload);
+        }
+
+        public async Task<Response<UserDetailsDto>> DeleteUserAsync(
+            Guid id)
+        {
+            return await DeleteEntityAsync<UserDetailsDto>(id);
         }
     }
 }

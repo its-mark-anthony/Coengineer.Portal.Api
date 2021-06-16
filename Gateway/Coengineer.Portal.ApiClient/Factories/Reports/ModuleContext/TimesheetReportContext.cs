@@ -52,7 +52,7 @@ namespace Coengineer.Portal.ApiClient
             var userReponse = new Response<List<UserDto>>();
             if (userCriteria != null)
             {
-                userReponse = await _apiUsersService.SearchEntitiesAsync(
+                userReponse = await _apiUsersService.SearchUsersAsync(
                     userCriteria,
                     ApiRequester.Admin);
                 if (userReponse.Succeeded && userReponse.Data.Any())
@@ -90,7 +90,7 @@ namespace Coengineer.Portal.ApiClient
             if (userCriteria == null)
             {
                 // Get Users via Timesheet User Ids
-                userCriteria = new UsersCriteria()
+                userCriteria = new UsersCriteriaDto()
                 {
                     Ids = timesheetResponse.Data
                         .Select(timesheet => timesheet.UserId.Value)
@@ -98,7 +98,7 @@ namespace Coengineer.Portal.ApiClient
                         .AsEnumerable()
                 };
 
-                userReponse = await _apiUsersService.SearchEntitiesAsync(userCriteria, ApiRequester.Admin);
+                userReponse = await _apiUsersService.SearchUsersAsync(userCriteria, ApiRequester.Admin);
             }
             if (projectResponse.Data.IsNullOrEmpty())
             {

@@ -9,9 +9,9 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ReportConverter
     {
-        public static UsersCriteria CreateReportDbRequest(UserReportDto userReport)
+        public static UsersCriteriaDto CreateReportDbRequest(UserReportDto userReport)
         {
-            var criteria = new UsersCriteria();
+            var criteria = new UsersCriteriaDto();
 
             if (!userReport
                 .GetType()
