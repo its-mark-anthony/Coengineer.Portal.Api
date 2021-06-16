@@ -144,7 +144,7 @@ namespace Coengineer.Portal.Administration.Domain
                 }
                 requestModel.UserId = latestHistory?.UserId ?? request.UserId.Value;
                 requestModel.EntityStatus = GetNextApprovalStatus(request,
-                    requestModel.UserId, latestHistories.Count()).Result;
+                    requestModel.UserId, latestHistories).Result;
 
                 var createCommand = new CreateEntitiesCommand<ApprovalHistory>(_context, requestModel);
                 var createResult = createCommand.ExecuteAsync().Result;
@@ -173,7 +173,7 @@ namespace Coengineer.Portal.Administration.Domain
         private async Task<ApprovalStatus> GetNextApprovalStatus(
             ApprovalActionRequestDto request,
             Guid requesterUserId,
-            int historyCount)
+            IEnumerable<ApprovalHistory> latestBatchHistories)
         {
             var approvalPathCriteria = new UserModuleApprovalPathsCriteria();
             approvalPathCriteria.UserId = requesterUserId;
@@ -190,12 +190,22 @@ namespace Coengineer.Portal.Administration.Domain
                 return ApprovalStatus.Approved;
             }
 
+            // Get the associated approval action count based on approvers
+            var approvers = approvalPath.ApprovalPath
+                .ApprovalPathItems
+                .Select(path => path.Approver);
+            var approvalHistoryCount = latestBatchHistories
+                .AsQueryable()
+                .WherePropertyExists(approvers,
+                    (source => source.ApproverId, target => target.Id))
+                .Count();
+
             // We need to determine the status of entity based on approval histories
             // because currently, the bypass approver should bypass all approvers inidividually.
             // In addition, once the action take from user is Submit or Approve, the entity is subject
             // for juding the approval status. Otherwise, just change directly the status based on provided map table.
             _approvalActionStateMap.TryGetValue(request.Action, out var approvalState);
-            if (historyCount != approvalPath.ApprovalPath.ApprovalPathItems.Count() &&
+            if ((approvalHistoryCount + 1) != approvalPath.ApprovalPath.ApprovalPathItems.Count() &&
                 (request.Action == ApprovalAction.Submit ||
                 request.Action == ApprovalAction.Approve))
             {
