@@ -59,9 +59,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             var relatedHistoryCount = await _context.ApprovalHistories
                 .Where(entity => entity.EntityId == _latestHistory.EntityId &&
                     entity.ModuleCode == _latestHistory.ModuleCode &&
-                    entity.BatchNumber == _latestHistory.BatchNumber)
-                .WherePropertyExists(approvalPathItems,
-                    (source => source.ApproverId, target => target.ApproverId))
+                    entity.BatchNumber == _latestHistory.BatchNumber &&
+                    entity.ActionStatus == ApprovalAction.Approve)
                 .CountAsync();
 
             // Since related history count is the actual count of the one who dispatched the event.

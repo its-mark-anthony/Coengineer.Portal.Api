@@ -160,6 +160,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to process Approve action on your own entity..
+        /// </summary>
+        public static string InvalidApprovalRequestActionOnSameUser {
+            get {
+                return ResourceManager.GetString("InvalidApprovalRequestActionOnSameUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to process similar approval action {0} based on the previous state of the entity..
         /// </summary>
         public static string InvalidApprovalRequestActionOnState {

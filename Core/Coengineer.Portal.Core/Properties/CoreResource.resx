@@ -150,6 +150,9 @@
   <data name="InvalidApprovalRequestActionOnNonApprover" xml:space="preserve">
     <value>Unable to approve entity without approver permission.</value>
   </data>
+  <data name="InvalidApprovalRequestActionOnSameUser" xml:space="preserve">
+    <value>Unable to process Approve action on your own entity.</value>
+  </data>
   <data name="InvalidApprovalRequestActionOnState" xml:space="preserve">
     <value>Unable to process similar approval action {0} based on the previous state of the entity.</value>
   </data>

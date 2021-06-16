@@ -125,13 +125,17 @@ namespace Coengineer.Portal.Administration.Domain
                     return;
                 }
 
-                // Execute Approval History Creation
+                // Execute Approval History Creation. Also we want to consider the Draft status to increment the batch number
+                // However, if we want to include the submit, because sometimes the user reopened the entity.
+                // We need to check the previous state if its not submitted.
                 var requestModel = _mapper.Map<ApprovalHistory>(request);
-                requestModel.BatchNumber = request.Action == ApprovalAction.Draft ?
+                requestModel.BatchNumber = request.Action == ApprovalAction.Draft ||
+                    (request.Action == ApprovalAction.Submit && latestHistory?.EntityStatus != ApprovalStatus.Drafted)?
                     latestBatchNo + 1 : latestBatchNo;
 
                 // TODO(apascual): Always set the ApprovedOn for now, but once this one was modified in
-                // database, just remove this line.
+                // database, just remove this line. Also we just want to consider Draft because
+                // Approver cannot execute Draft.
                 requestModel.ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
                 if (@event.ApproverUserId.HasValue && requestModel.ActionStatus != ApprovalAction.Draft)
                 {
@@ -142,7 +146,7 @@ namespace Coengineer.Portal.Administration.Domain
                     requestModel.ApproverId = approverResult.Data.FirstOrDefault()?.Id;
                     requestModel.ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
                 }
-                requestModel.UserId = latestHistory?.UserId ?? request.UserId.Value;
+                requestModel.UserId = latestHistory?.UserId ?? request.EntityUserId.Value;
                 requestModel.EntityStatus = GetNextApprovalStatus(request,
                     requestModel.UserId, latestHistories).Result;
 
@@ -191,13 +195,8 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             // Get the associated approval action count based on approvers
-            var approvers = approvalPath.ApprovalPath
-                .ApprovalPathItems
-                .Select(path => path.Approver);
             var approvalHistoryCount = latestBatchHistories
-                .AsQueryable()
-                .WherePropertyExists(approvers,
-                    (source => source.ApproverId, target => target.Id))
+                .Where(history => history.ActionStatus == ApprovalAction.Approve)
                 .Count();
 
             // We need to determine the status of entity based on approval histories
@@ -206,8 +205,7 @@ namespace Coengineer.Portal.Administration.Domain
             // for juding the approval status. Otherwise, just change directly the status based on provided map table.
             _approvalActionStateMap.TryGetValue(request.Action, out var approvalState);
             if ((approvalHistoryCount + 1) != approvalPath.ApprovalPath.ApprovalPathItems.Count() &&
-                (request.Action == ApprovalAction.Submit ||
-                request.Action == ApprovalAction.Approve))
+                (request.Action == ApprovalAction.Submit || request.Action == ApprovalAction.Approve))
             {
                 return ApprovalStatus.WaitingForApproval;
             }
@@ -226,8 +224,7 @@ namespace Coengineer.Portal.Administration.Domain
             // Validate action when there are no history created yet.
             if (latestHistory == null)
             {
-                if (request.Action == ApprovalAction.Draft &&
-                    !request.UserId.HasValue)
+                if (request.Action == ApprovalAction.Draft && !request.EntityUserId.HasValue)
                 {
                     return (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnUser));
                 }

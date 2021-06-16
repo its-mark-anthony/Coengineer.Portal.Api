@@ -7,9 +7,11 @@ namespace Coengineer.Portal.Models
     public class ApprovalActionRequestDto
     {
         /// <summary>
-        /// NOTE: This should be populated during Draft
+        /// NOTE: Default to currently user logged in if not provided from client side.
+        /// This should only be applied on Draft, the rest of the approval histories
+        /// will be based on last created history UserId
         /// </summary>
-        public Guid? UserId { get; set; }
+        public Guid? EntityUserId { get; set; }
 
         public Guid EntityId { get; set; }
 
@@ -30,7 +32,7 @@ namespace Coengineer.Portal.Models
                 EntityId = entityId,
                 Comment = string.Empty,
                 EntityType = entityType,
-                UserId = userId
+                EntityUserId = userId
             };
         }
 
@@ -45,7 +47,7 @@ namespace Coengineer.Portal.Models
                 EntityId = entityId,
                 Comment = string.Empty,
                 EntityType = entityType,
-                UserId = userId
+                EntityUserId = userId
             };
         }
 
