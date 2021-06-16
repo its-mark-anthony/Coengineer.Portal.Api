@@ -6,12 +6,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiUserService : IApiClientFactoryBase<
-        UserDto,
-        UserDetailsDto,
-        UserCreateDto,
-        UserUpdateDto,
-        UsersCriteria>
+    public interface IApiUserService : IApiClientBase
     {
         Task<Response<List<UserRoleDto>>> SearchUserRolesAsync(
             Guid userId,
@@ -60,6 +55,20 @@ namespace Coengineer.Portal.ApiClient
             Guid id);
 
         Task<Response<UserDetailsDto>> DeactivateUserAsync(
+            Guid id);
+
+        Task<Response<List<UserDto>>> SearchUsersAsync(
+            UsersCriteriaDto criteria,
+            ApiRequester requester);
+
+        Task<Response<UserDetailsDto>> GetUserAsync(
+            Guid id);
+
+        Task<Response<UserDetailsDto>> UpdateUserAsync(
+            Guid id,
+            UserUpdateDto payload);
+
+        Task<Response<UserDetailsDto>> DeleteUserAsync(
             Guid id);
     }
 }

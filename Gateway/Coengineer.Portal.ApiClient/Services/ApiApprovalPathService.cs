@@ -49,7 +49,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiCriteria = Mapper.Map<ApprovalPathsCriteria>(criteria);
                 var apiEndpoint = $"/{ApiRoute}/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(criteria));
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<ApprovalPathDto>(apiResponse.Content) :

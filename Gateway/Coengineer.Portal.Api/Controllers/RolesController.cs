@@ -51,8 +51,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] RolesCriteriaDto criteria)
         {
-            var apiCriteria = mapper.Map<RolesCriteria>(criteria);
-            var response = await _apiRoleService.SearchEntitiesAsync(apiCriteria);
+            var response = await _apiRoleService.SearchRolesAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -67,7 +66,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.RoleView)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiRoleService.GetEntityAsync(id);
+            var response = await _apiRoleService.GetRoleAsync(id);
             return ApiResponse(response);
         }
 
@@ -81,7 +80,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.RoleEdit)]
         public async Task<IActionResult> CreateAsync([FromBody] RoleCreateDto payload)
         {
-            var response = await _apiRoleService.CreateEntityAsync(payload);
+            var response = await _apiRoleService.CreateRoleAsync(payload);
             return ApiResponse(response);
         }
 
@@ -98,7 +97,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.RoleEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] RoleUpdateDto payload)
         {
-            var response = await _apiRoleService.UpdateEntityAsync(id, payload);
+            var response = await _apiRoleService.UpdateRoleAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -113,7 +112,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.RoleEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiRoleService.DeleteEntityAsync(id);
+            var response = await _apiRoleService.DeleteRoleAsync(id);
             return ApiResponse(response);
         }
 

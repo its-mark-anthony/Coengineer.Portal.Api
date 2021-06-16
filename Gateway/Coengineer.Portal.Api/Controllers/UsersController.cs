@@ -51,8 +51,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> SearchAsync(
             [FromBody] UsersCriteriaDto criteria)
         {
-            var apiCriteria = mapper.Map<UsersCriteria>(criteria);
-            var response = await _apiUserService.SearchEntitiesAsync(apiCriteria);
+            var response = await _apiUserService.SearchUsersAsync(criteria, ApiRequester.Secured);
             return ApiResponse(response);
         }
 
@@ -67,7 +66,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.UserEdit)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiUserService.GetEntityAsync(id);
+            var response = await _apiUserService.GetUserAsync(id);
             return ApiResponse(response);
         }
 
@@ -84,7 +83,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.UserEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] UserUpdateDto payload)
         {
-            var response = await _apiUserService.UpdateEntityAsync(id, payload);
+            var response = await _apiUserService.UpdateUserAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -99,7 +98,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiUserService.DeleteEntityAsync(id);
+            var response = await _apiUserService.DeleteUserAsync(id);
             return ApiResponse(response);
         }
 
