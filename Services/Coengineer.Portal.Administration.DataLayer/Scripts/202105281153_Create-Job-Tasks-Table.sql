@@ -29,11 +29,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.jobs
-        OWNER to ceadmin;
 
     CREATE INDEX ix_job_tasks_job_id
         ON public.job_tasks USING btree
