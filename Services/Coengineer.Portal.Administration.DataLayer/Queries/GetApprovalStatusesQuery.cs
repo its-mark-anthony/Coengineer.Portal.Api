@@ -13,13 +13,16 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         private readonly AdministrationDbContext _context;
         private readonly ApprovalStatusesRequestDto _request;
+        private readonly Guid _loggedInUserId;
 
         public GetApprovalStatusesQuery(
             AdministrationDbContext context,
-            ApprovalStatusesRequestDto request)
+            ApprovalStatusesRequestDto request,
+            Guid loggedInUserId)
         {
             _context = context;
             _request = request;
+            _loggedInUserId = loggedInUserId;
         }
 
         protected async override Task<IQueryable<ApprovalStatusItem>> PerformQueryAsync()
@@ -98,7 +101,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         NextApproverId = nextApprover?.Id,
                         PreviousApprover = previousApprover == null ? null : previousApprover?.GenerateDisplayName(),
                         PreviousApproverId = previousApprover?.Id,
-                        //isPendingOnOthers = Criteria.UserId != nextApprover?.UserId
+                        isPendingOnOthers = _loggedInUserId != nextApprover?.UserId
                     }
                 };
                 approvalStatuses.Add(approvalStatusItem);

@@ -87,7 +87,8 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<ApprovalStatusDto>>> GetApprovalStatusesAsync(ApprovalStatusesRequestDto request)
         {
-            var query = new GetApprovalStatusesQuery(DbContext, request);
+            var userInstance = await UserContext.GetInstanceAsync();
+            var query = new GetApprovalStatusesQuery(DbContext, request, userInstance.UserId);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -105,6 +106,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<ApprovalStatusDto>> GetApprovalStatusAsync(ApprovalStatusRequestDto request)
         {
+            var userInstance = await UserContext.GetInstanceAsync();
             var queryRequest = new ApprovalStatusesRequestDto()
             {
                 Data = new List<ApprovalStatusRequestDto>()
@@ -112,7 +114,7 @@ namespace Coengineer.Portal.Administration.Domain
                     request
                 }
             };
-            var query = new GetApprovalStatusesQuery(DbContext, queryRequest);
+            var query = new GetApprovalStatusesQuery(DbContext, queryRequest, userInstance.UserId);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
