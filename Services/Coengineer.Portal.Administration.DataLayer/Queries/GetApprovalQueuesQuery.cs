@@ -54,6 +54,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                     source.EntityId == target.EntityId &&
                     source.BatchNumber <= target.BatchNumber &&
                     source.CreatedOn < target.CreatedOn))
+                .ConditionalWhere(() => Criteria.DateFrom.HasValue,
+                    source => source.CreatedOn >= Criteria.DateFrom.Value)
+                .ConditionalWhere(() => Criteria.DateTo.HasValue,
+                    source => source.CreatedOn <= Criteria.DateTo.Value)
                 .ConditionalWhere(() => !Criteria.Statuses.IsNullOrEmpty(),
                     source => Criteria.Statuses.Contains(source.EntityStatus))
                 .ConditionalWhere(() => Criteria.Statuses.IsNullOrEmpty(),
