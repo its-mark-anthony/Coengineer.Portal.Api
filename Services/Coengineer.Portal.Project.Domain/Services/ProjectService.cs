@@ -37,6 +37,8 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             var mappedEntity = Mapper.Map<ProjectDetailsDto>(queryResult.Data.FirstOrDefault());
+            mappedEntity = SortChildTasks(mappedEntity);
+
             return Response<ProjectDetailsDto>.Success(mappedEntity);
         }
 
@@ -57,6 +59,8 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             var mappedEntities = Mapper.Map<List<ProjectDto>>(queryResult.Data);
+            mappedEntities = SortChildTasks(mappedEntities);
+
             return Response<List<ProjectDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
 
@@ -180,6 +184,8 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             var projectDtos = Mapper.Map<List<ProjectDto>>(response.Data);
+            projectDtos = SortChildTasks(projectDtos);
+
             return Response<List<ProjectDto>>.Success(projectDtos, projectDtos.Count);
         }
 
@@ -248,6 +254,13 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             var mappedEntities = Mapper.Map<List<ProjectTaskDto>>(response.Data);
+            mappedEntities = EntityUtility
+                .SortTree(
+                    mappedEntities,
+                    nameof(ProjectTaskDto.Tasks),
+                    SortOrder.Ascending,
+                    nameof(ProjectTaskDto.Name))
+                .ToList();
             return Response<List<ProjectTaskDto>>.Success(mappedEntities, response.TotalCount);
         }
 
@@ -267,6 +280,13 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             var mappedEntity = Mapper.Map<ProjectTaskDto>(response.Data.FirstOrDefault());
+            mappedEntity.Tasks = EntityUtility
+                            .SortTree(
+                                mappedEntity.Tasks,
+                                nameof(ProjectTaskDto.Tasks),
+                                SortOrder.Ascending,
+                                nameof(ProjectTaskDto.Name));
+
             return Response<ProjectTaskDto>.Success(mappedEntity);
         }
 
@@ -609,6 +629,42 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             return true;
+        }
+
+        private List<ProjectDetailsDto> SortChildTasks(List<ProjectDetailsDto> projects)
+        {
+            projects.ForEach(project =>
+            {
+                project = SortChildTasks(project);
+            });
+            return projects;
+        }
+        private ProjectDetailsDto SortChildTasks(ProjectDetailsDto project)
+        {
+            project.Tasks = EntityUtility.SortTree(
+                    project.Tasks,
+                    nameof(project.Tasks),
+                    SortOrder.Ascending,
+                    nameof(ProjectTaskDto.Name));
+            return project;
+        }
+
+        private List<ProjectDto> SortChildTasks(List<ProjectDto> projects)
+        {
+            projects.ForEach(project =>
+            {
+                project = SortChildTasks(project);
+            });
+            return projects;
+        }
+        private ProjectDto SortChildTasks(ProjectDto project)
+        {
+            project.Tasks = EntityUtility.SortTree(
+                    project.Tasks,
+                    nameof(project.Tasks),
+                    SortOrder.Ascending,
+                    nameof(ProjectTaskDto.Name));
+            return project;
         }
     }
 }
