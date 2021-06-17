@@ -11,11 +11,7 @@ BEGIN
         product_version character varying(32) COLLATE pg_catalog."default" NOT NULL,
         CONSTRAINT pk_ef_migration_history PRIMARY KEY (migration_id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.ef_migration_history
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM pg_class WHERE relname = 'schemaversions_schemaversionsid_seq')) THEN
@@ -25,9 +21,6 @@ BEGIN
         MINVALUE 1
         MAXVALUE 2147483647
         CACHE 1;
-
-    ALTER SEQUENCE public.schemaversions_schemaversionsid_seq
-        OWNER TO ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'schemaversions')) THEN
@@ -38,11 +31,7 @@ BEGIN
         applied timestamp without time zone NOT NULL,
         CONSTRAINT pk_schemaversions_id PRIMARY KEY (schemaversionsid)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.schemaversions
-    OWNER to ceadmin;
   ELSEIF (SELECT EXISTS(SELECT FROM information_schema.constraint_column_usage WHERE table_name = 'schemaversions' and constraint_name = 'PK_schemaversions_Id')) THEN
     ALTER TABLE public.schemaversions
     DROP CONSTRAINT "PK_schemaversions_Id";
@@ -72,11 +61,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_approval_histories PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.approval_histories
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'approval_paths')) THEN
@@ -93,11 +78,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_approval_paths PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.approval_paths
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'columns')) THEN
@@ -116,11 +97,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_columns PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.columns
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'companies')) THEN
@@ -137,11 +114,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_companies PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.companies
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'departments')) THEN
@@ -159,11 +132,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_departments PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.departments
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'modules')) THEN
@@ -181,11 +150,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_modules PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.modules
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'permissions')) THEN
@@ -203,11 +168,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_permissions PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.permissions
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'positions')) THEN
@@ -224,11 +185,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_positions PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.positions
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'roles')) THEN
@@ -246,11 +203,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_roles PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.roles
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'setting_categories')) THEN
@@ -268,11 +221,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_setting_categories PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.setting_categories
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'users')) THEN
@@ -299,11 +248,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_users PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.users
-        OWNER to ceadmin;
 
     CREATE INDEX ix_users_company_id
         ON public.users USING btree
@@ -338,11 +283,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.approvers
-        OWNER to ceadmin;
 
     CREATE UNIQUE INDEX ix_approvers_user_id
         ON public.approvers USING btree
@@ -372,11 +313,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE NO ACTION
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.company_departments
-        OWNER to ceadmin;
 
     CREATE INDEX ix_company_departments_department_id
         ON public.company_departments USING btree
@@ -406,11 +343,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE RESTRICT
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.company_positions
-        OWNER to ceadmin;
 
     CREATE INDEX ix_company_positions_position_id
         ON public.company_positions USING btree
@@ -440,11 +373,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.company_setting_categories
-        OWNER to ceadmin;
 
     CREATE INDEX ix_company_setting_categories_company_id
         ON public.company_setting_categories USING btree
@@ -480,11 +409,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_jobs PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.jobs
-        OWNER to ceadmin;
 
     CREATE INDEX ix_jobs_company_id
         ON public.jobs USING btree
@@ -511,11 +436,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.module_templates
-        OWNER to ceadmin;
 
     CREATE INDEX ix_module_templates_module_id
         ON public.module_templates USING btree
@@ -540,11 +461,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.project_managers
-        OWNER to ceadmin;
 
     CREATE UNIQUE INDEX ix_project_managers_user_id
         ON public.project_managers USING btree
@@ -581,11 +498,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.reports
-        OWNER to ceadmin;
 
     CREATE INDEX ix_reports_module_id
         ON public.reports USING btree
@@ -625,11 +538,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE RESTRICT
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.role_permissions
-        OWNER to ceadmin;
 
     CREATE INDEX ix_role_permissions_permission_id
         ON public.role_permissions USING btree
@@ -660,11 +569,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.settings
-        OWNER to ceadmin;
 
     CREATE INDEX ix_settings_setting_category_id
         ON public.settings USING btree
@@ -699,11 +604,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.user_module_approval_paths
-        OWNER to ceadmin;
 
     CREATE INDEX ix_user_module_approval_paths_approval_path_id
         ON public.user_module_approval_paths USING btree
@@ -739,11 +640,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.user_project_managers
-        OWNER to ceadmin;
 
     CREATE INDEX ix_user_project_managers_project_manager_id
         ON public.user_project_managers USING btree
@@ -769,11 +666,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE NO ACTION
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.user_projects
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'user_roles')) THEN
@@ -798,11 +691,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE NO ACTION
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.user_roles
-        OWNER to ceadmin;
 
     CREATE INDEX ix_user_roles_role_id
         ON public.user_roles USING btree
@@ -832,11 +721,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.user_setting_categories
-        OWNER to ceadmin;
 
     CREATE UNIQUE INDEX ix_user_setting_categories_setting_category_id
         ON public.user_setting_categories USING btree
@@ -873,11 +758,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.approval_path_items
-        OWNER to ceadmin;
 
     CREATE INDEX ix_approval_path_items_approval_path_id
         ON public.approval_path_items USING btree
@@ -910,11 +791,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.module_template_column_groups
-        OWNER to ceadmin;
 
     CREATE INDEX ix_module_template_column_groups_module_template_id
         ON public.module_template_column_groups USING btree
@@ -947,11 +824,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.module_template_columns
-        OWNER to ceadmin;
 
     CREATE INDEX ix_module_template_columns_column_id
         ON public.module_template_columns USING btree
@@ -984,11 +857,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.module_template_filter_groups
-        OWNER to ceadmin;
 
     CREATE INDEX ix_module_template_filter_groups_module_template_id
         ON public.module_template_filter_groups USING btree
@@ -1020,11 +889,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.module_template_filters
-        OWNER to ceadmin;
 
     CREATE INDEX ix_module_template_filters_column_id
         ON public.module_template_filters USING btree
@@ -1062,11 +927,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.report_columns
-        OWNER to ceadmin;
 
     CREATE INDEX ix_report_columns_column_id
         ON public.report_columns USING btree
@@ -1099,11 +960,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.report_filter_column_groups
-        OWNER to ceadmin;
 
     CREATE INDEX ix_report_filter_column_groups_report_id
         ON public.report_filter_column_groups USING btree
@@ -1135,11 +992,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.report_filters
-        OWNER to ceadmin;
 
     CREATE INDEX ix_report_filters_column_id
         ON public.report_filters USING btree
@@ -1175,11 +1028,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE CASCADE
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.report_row_groups
-        OWNER to ceadmin;
 
     CREATE UNIQUE INDEX ix_report_row_groups_report_column_id
         ON public.report_row_groups USING btree
