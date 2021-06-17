@@ -1,0 +1,20 @@
+﻿using System;
+using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.Models
+{
+    public class ApprovalQueueDto
+    {
+        public string UserFullName { get; set; }
+
+        public Guid EntityId { get; set; }
+
+        public ModuleCode EntityType { get; set; }
+
+        public dynamic EntityObject { get; set; }
+
+        public ApprovalStatus ApprovalStatus { get; set; }
+
+        public ApprovalProcessorDto ApprovalProcessor { get; set; }
+    }
+}

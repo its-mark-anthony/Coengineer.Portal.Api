@@ -14,8 +14,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual Module Module { get; set; }
 
-        public virtual IEnumerable<ModuleTemplateColumnGroup> ModuleTemplateColumnGroups { get; set; }
+        public virtual ICollection<ModuleTemplateColumnGroup> ModuleTemplateColumnGroups { get; set; }
 
-        public virtual IEnumerable<ModuleTemplateFilterGroup> ModuleTemplateFilterGroups { get; set; }
+        public virtual ICollection<ModuleTemplateFilterGroup> ModuleTemplateFilterGroups { get; set; }
     }
 }

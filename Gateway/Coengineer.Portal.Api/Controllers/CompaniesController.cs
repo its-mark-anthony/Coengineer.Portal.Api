@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -27,12 +28,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Constructor
         /// </summary>
+        /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
         /// <param name="apiCompanyService">API Project Manager Service</param>
         public CompaniesController(
+            IMapper mapper,
             ILogger<CompaniesController> logger,
             IApiCompanyService apiCompanyService)
-                : base(logger)
+                : base(logger, mapper)
         {
             _apiCompanyService = apiCompanyService;
         }
@@ -46,9 +49,10 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.CompanyView)]
         [ProducesResponseType(typeof(Response<List<CompanyDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] CompaniesCriteria criteria)
+            [FromBody] CompaniesCriteriaDto criteria)
         {
-            var response = await _apiCompanyService.SearchEntitiesAsync(criteria, ApiRequester.Admin);
+            var apiCriteria = mapper.Map<CompaniesCriteria>(criteria);
+            var response = await _apiCompanyService.SearchCompaniesAsync(apiCriteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -62,7 +66,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<CompanyDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiCompanyService.GetEntityAsync(id, ApiRequester.Admin);
+            var response = await _apiCompanyService.GetCompanyAsync(id, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -77,38 +81,6 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetPublicHolidays(Guid id)
         {
             var response = await _apiCompanyService.GetHolidaysAsync(id);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Search user's settings
-        /// </summary>
-        /// <param name="id">User id</param>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("{id}/settings/search")]
-        [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.CompanyManage)]
-        public async Task<IActionResult> SearchSettingsAsync(
-            Guid id,
-            [FromBody] CompanySettingsCriteria criteria)
-        {
-            var response = await _apiCompanyService.SearchSettingsAsync(id, criteria);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Updates the settings of the specified user
-        /// </summary>
-        /// <param name="id">ID of the user to update it's setting</param>
-        /// <param name="payload">Setting update payload</param>
-        [HttpPut]
-        [Route("{id}/settings")]
-        [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.CompanyManage)]
-        public async Task<IActionResult> UpdateSettingsAsync(Guid id, [FromBody] SettingCategoriesUpdateDto payload)
-        {
-            var response = await _apiCompanyService.UpdateSettingsAsync(id, payload);
             return ApiResponse(response);
         }
     }

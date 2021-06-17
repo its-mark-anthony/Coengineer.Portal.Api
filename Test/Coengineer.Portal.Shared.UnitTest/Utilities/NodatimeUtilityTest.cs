@@ -392,7 +392,7 @@ namespace Coengineer.Portal.Shared.UnitTest
             var weeks = NodatimeUtility.GetWeeksInMonthByDate(date);
 
             // Assert
-            Assert.Equal(4, weeks.Count());
+            Assert.Equal(4, weeks.Count);
             Assert.Equal(startDate, weeks.FirstOrDefault().MinDate);
             Assert.Equal(endDate, weeks.LastOrDefault().MaxDate);
         }

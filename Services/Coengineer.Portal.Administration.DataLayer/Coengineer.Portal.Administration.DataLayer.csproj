@@ -1,16 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <TargetFramework>net5.0</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Scripts\202103120913_AddJobResourceObject..sql" />
-    <EmbeddedResource Include="Scripts\202103160926_AddStatusInApprovalPathItems..sql" />
-    <EmbeddedResource Include="Scripts\202104060940_AddBatchNumberInHistories.sql" />
-    <EmbeddedResource Include="Scripts\202105031626_MoveReferenceObjectToResourceObject.sql" />
-    <EmbeddedResource Include="Scripts\202105170948_RemoveUserRelationship.sql" />
-    <EmbeddedResource Include="Scripts\202105190741_ChangeJobResourceIdToNullable.sql" />
+    <EmbeddedResource Include="Scripts\202104291019_Create-Portal-Administration.sql" />
+    <EmbeddedResource Include="Scripts\202104291424_SeedDataScript.sql" />
+    <EmbeddedResource Include="Scripts\202105281153_Create-Job-Tasks-Table.sql" />
   </ItemGroup>
 
   <ItemGroup>
@@ -19,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="3.1.5">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="5.0.5">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using NodaTime;
@@ -7,8 +8,10 @@ namespace Coengineer.Portal.Administration.DataLayer
 {
     public class Job : DbEntityBase, IDbEntityAuthorizeCompany
     {
+        [Obsolete("Removed this once we deployed the postgresql changes in prod.")]
         public Guid? ResourceId { get; set; }
 
+        [Obsolete("Removed this once we deployed the postgresql changes in prod.")]
         public object ResourceObject { get; set; }
 
         public string Title { get; set; }
@@ -30,5 +33,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid? CompanyId { get; set; }
 
         public Company Company { get; set; }
+
+        public virtual ICollection<JobTask> Tasks { get; set; }
     }
 }

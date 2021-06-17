@@ -21,6 +21,10 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected async override Task<IQueryable<Approver>> PerformQueryAsync()
         {
+            // TODO(apascual):
+            // Approver table should be removed, since we can get all the
+            // approvers based on user roles and permissions.
+
             var query = _context.Approvers
                 .Include(approver => approver.User)
                 .ConditionalWhere(() => Criteria.ActiveUsersOnly,

@@ -10,6 +10,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual User User { get; set; }
 
-        public virtual IEnumerable<UserProjectManager> UserProjectManagers { get; set; }
+        public virtual ICollection<UserProjectManager> UserProjectManagers { get; set; }
     }
 }

@@ -87,7 +87,7 @@ namespace Coengineer.Portal.Shared
                 .Count(holiday => dayFromLocalDate.LocalDateTime <= holiday.LocalDateTime
                     && holiday.LocalDateTime <= dayToLocalDate.LocalDateTime
                     && !(holiday.DayOfWeek == IsoDayOfWeek.Saturday || holiday.DayOfWeek == IsoDayOfWeek.Sunday)) ?? 0;
-            difference = difference - affectedHolidayCount;
+            difference -= affectedHolidayCount;
 
             return difference;
         }
@@ -136,7 +136,7 @@ namespace Coengineer.Portal.Shared
         /// <param name="instants">List of Instants</param>
         public static InstantRange GetMinMaxFromInstants(List<Instant> instants)
         {
-            if (instants.Count() == 0) return null;
+            if (instants.Count == 0) return null;
 
             return new InstantRange()
             {
@@ -152,8 +152,6 @@ namespace Coengineer.Portal.Shared
         /// <param name="timeOut">Time Out</param>
         public static decimal GetHoursDuration(LocalTime timeIn, LocalTime timeOut)
         {
-            if (timeIn == null || timeOut == null) return 0m;
-
             var timeDiff = timeOut - timeIn;
             var hours = Math.Abs((decimal)timeDiff.Hours);
             var minutes = Math.Abs((decimal)timeDiff.Minutes);
@@ -268,7 +266,7 @@ namespace Coengineer.Portal.Shared
                 var date = weekStartDate.Plus(Duration.FromDays(dayIndex));
                 if (date == monthEndDate || date.InUtc().DayOfWeek == IsoDayOfWeek.Sunday)
                 {
-                    weekRange.MinDate = weekRange.MinDate.HasValue ? weekRange.MinDate.Value : date;
+                    weekRange.MinDate ??= date;
                     weekRange.MaxDate = date;
                     weekRanges.Add(weekRange);
                     weekRange = new InstantRange();

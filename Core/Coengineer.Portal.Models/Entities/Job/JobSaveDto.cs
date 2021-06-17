@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -25,5 +26,7 @@ namespace Coengineer.Portal.Models
         public object ReferenceObject { get; set; }
 
         public Instant? EndDate { get; set; }
+
+        public List<JobTaskSaveDto> Tasks { get; set; }
     }
 }

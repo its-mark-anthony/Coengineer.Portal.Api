@@ -8,5 +8,7 @@ namespace Coengineer.Portal.Models
         public Guid Id { get; set; }
 
         public JobType Type { get; set; }
+
+        public object ReferenceObject { get; set; }
     }
 }

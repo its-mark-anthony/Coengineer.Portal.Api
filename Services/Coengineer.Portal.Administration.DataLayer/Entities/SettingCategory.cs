@@ -11,6 +11,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public int DisplayOrder { get; set; }
 
-        public virtual IEnumerable<Setting> Settings { get; set; }
+        public virtual ICollection<Setting> Settings { get; set; }
     }
 }

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -27,12 +28,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Constructor
         /// </summary>
+        /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
         /// <param name="apiApprovalPathService">API Approval Path Service</param>
         public ApprovalPathsController(
-            ILogger<ProjectsController> logger,
+            IMapper mapper,
+            ILogger<ApprovalPathsController> logger,
             IApiApprovalPathService apiApprovalPathService)
-            : base(logger)
+            : base(logger, mapper)
         {
             _apiApprovalPathService = apiApprovalPathService;
         }
@@ -45,10 +48,9 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("search")]
         [ProducesResponseType(typeof(Response<List<ApprovalPathDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApprovalPathView)]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] ApprovalPathsCriteria criteria)
+        public async Task<IActionResult> SearchAsync([FromBody] ApprovalPathsCriteriaDto criteria)
         {
-            var response = await _apiApprovalPathService.SearchEntitiesAsync(criteria);
+            var response = await _apiApprovalPathService.SearchApprovalPathsAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -63,7 +65,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApprovalPathView)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiApprovalPathService.GetEntityAsync(id);
+            var response = await _apiApprovalPathService.GetApprovalPathAsync(id);
             return ApiResponse(response);
         }
 
@@ -77,7 +79,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> CreateAsync([FromBody] ApprovalPathCreateDto payload)
         {
-            var response = await _apiApprovalPathService.CreateEntityAsync(payload);
+            var response = await _apiApprovalPathService.CreateApprovalPathAsync(payload);
             return ApiResponse(response);
         }
 
@@ -94,7 +96,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ApprovalPathUpdateDto payload)
         {
-            var response = await _apiApprovalPathService.UpdateEntityAsync(id, payload);
+            var response = await _apiApprovalPathService.UpdateApprovalPathAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -109,7 +111,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiApprovalPathService.DeleteEntityAsync(id);
+            var response = await _apiApprovalPathService.DeleteApprovalPathAsync(id);
             return ApiResponse(response);
         }
 
@@ -125,7 +127,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> SearchApprovalPathItemsAsync(
             Guid id,
-            [FromBody] ApprovalPathItemsCriteria criteria)
+            [FromBody] ApprovalPathItemsCriteriaDto criteria)
         {
             var response = await _apiApprovalPathService.SearchApprovalPathItemsAsync(id, criteria);
             return ApiResponse(response);
@@ -201,6 +203,23 @@ namespace Coengineer.Portal.Api.Controllers
             [FromBody] ApprovalPathCloneDto payload)
         {
             var response = await _apiApprovalPathService.CloneAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Retrieves the Approval Path of the currently logged user based from module code
+        /// </summary>
+        /// <param name="moduleCode">Module Code</param>
+        [HttpGet]
+        [Route("details")]
+        [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
+        public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] ModuleCode moduleCode)
+        {
+            var response = await _apiApprovalPathService.GetApprovalPathByCodeAsync(moduleCode);
             return ApiResponse(response);
         }
     }

@@ -1,11 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
-using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
@@ -24,7 +24,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         protected override async Task<IQueryable<Timesheet>> PerformQueryAsync()
         {
             var timesheets = _context.Timesheets
-                .AsNoTracking()
 
                 .ConditionalInclude(() => Criteria.IncludeDaily,
                     timesheet => timesheet.TimesheetDailies)
@@ -40,10 +39,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     timesheet => timesheet.UserId == Criteria.UserId)
                 .ConditionalWhere(() => !Criteria.UserIds.IsNullOrEmpty(),
                     timesheet => Criteria.UserIds.Contains(timesheet.UserId))
-                .ConditionalWhere(() => Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue,
-                    timesheet => timesheet.TimesheetDailies
-                        .Any(daily => daily.DateEntry >= Criteria.DateFrom.Value
-                            && daily.DateEntry <= Criteria.DateTo.Value))
                 .ConditionalWhere(() => Criteria.WeekStartEntry.HasValue,
                     timesheet => Criteria.WeekStartEntry.Value >= timesheet.DateFrom
                         && Criteria.WeekStartEntry.Value <= timesheet.DateTo)
@@ -85,7 +80,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                                 new OrderByCollection<TimesheetDaily, TimesheetEntry>(
                                     SortOrder.Ascending,
                                     entity => entity.TimesheetEntries,
-                                    entity => entity.TimeIn));
+                                    entity => entity.TimeIn))
+                            .ToHashSet();
                         return timesheet;
                     })
                     .AsQueryable();

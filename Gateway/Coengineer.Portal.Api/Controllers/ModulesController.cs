@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -21,9 +22,10 @@ namespace Coengineer.Portal.Api.Controllers
         private readonly IApiModuleService _apiModuleService;
 
         public ModulesController(
+            IMapper mapper,
             ILogger<ModulesController> logger,
             IApiModuleService apiModuleService)
-            : base(logger)
+            : base(logger, mapper)
         {
             _apiModuleService = apiModuleService;
         }
@@ -37,9 +39,9 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(Response<List<ModuleDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ModulesCriteria criteria)
+            [FromBody] ModulesCriteriaDto criteria)
         {
-            var response = await _apiModuleService.SearchEntitiesAsync(criteria);
+            var response = await _apiModuleService.SearchModulesAsync(criteria);
             return ApiResponse(response);
         }
     }

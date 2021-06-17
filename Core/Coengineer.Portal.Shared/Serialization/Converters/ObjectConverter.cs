@@ -59,24 +59,15 @@ namespace Coengineer.Portal.Shared
                 return itemList;
             }
 
-            // Convert Array Types
-            //if (reader.TokenType == JsonTokenType.StartArray || reader.TokenType == JsonTokenType.EndArray)
-            //{
-            //    var mainReader = options.GetConverter(typeof(JsonElement)) as JsonConverter<JsonElement>;
-            //    return mainReader?.Read(ref reader, typeof(Array), options);
-            //}
-
-            //var baseReader = options.GetConverter(typeof(JsonElement)) as JsonConverter<JsonElement>;
-            //return baseReader?.Read(ref reader, typeToConvert, options);
-
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
             return document.RootElement.Clone();
         }
 
         public override void Write(Utf8JsonWriter writer, object value, JsonSerializerOptions options)
         {
-            var baseWriter = options.GetConverter(typeof(JsonElement)) as JsonConverter<JsonElement>;
-            baseWriter?.Write(writer, (JsonElement)value, options);
+            writer.WriteStringValue(value.SerializeEntity());
+            //var baseWriter = options.GetConverter(typeof(JsonElement)) as JsonConverter<JsonElement>;
+            //baseWriter?.Write(writer, value.SerializeEntity(), options);
         }
     }
 }

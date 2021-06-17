@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Core
         public static void Start(string connectionString, Assembly assembly)
         {
             var upgradeEngineBuilder = DeployChanges.To
-                            .SqlDatabase(connectionString, null)
+                            .PostgresqlDatabase(connectionString, null)
                             .WithScriptsEmbeddedInAssembly(assembly)
                             .WithTransaction()
                             .LogToConsole();

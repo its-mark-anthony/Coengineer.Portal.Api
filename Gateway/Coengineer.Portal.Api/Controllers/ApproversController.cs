@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -27,12 +28,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Constructor
         /// </summary>
+        /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
         /// <param name="apiApproverService">API Approver Service</param>
         public ApproversController(
-            ILogger<ProjectsController> logger,
+            IMapper mapper,
+            ILogger<ApproversController> logger,
             IApiApproverService apiApproverService)
-            : base(logger)
+            : base(logger, mapper)
         {
             _apiApproverService = apiApproverService;
         }
@@ -46,9 +49,9 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<List<ApproverDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApproverView)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ApproversCriteria criteria)
+            [FromBody] ApproversCriteriaDto criteria)
         {
-            var response = await _apiApproverService.SearchEntitiesAsync(criteria);
+            var response = await _apiApproverService.SearchApproversAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -63,7 +66,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApproverView)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiApproverService.GetEntityAsync(id);
+            var response = await _apiApproverService.GetApproverAsync(id);
             return ApiResponse(response);
         }
 
@@ -77,7 +80,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApproverEdit)]
         public async Task<IActionResult> CreateAsync([FromBody] ApproverCreateDto payload)
         {
-            var response = await _apiApproverService.CreateEntityAsync(payload);
+            var response = await _apiApproverService.CreateApproverAsync(payload);
             return ApiResponse(response);
         }
 
@@ -94,7 +97,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApproverEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ApproverUpdateDto payload)
         {
-            var response = await _apiApproverService.UpdateEntityAsync(id, payload);
+            var response = await _apiApproverService.UpdateApproverAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -109,7 +112,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ApproverEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiApproverService.DeleteEntityAsync(id);
+            var response = await _apiApproverService.DeleteApproverAsync(id);
             return ApiResponse(response);
         }
 

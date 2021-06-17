@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Models;
@@ -10,8 +11,8 @@ namespace Coengineer.Portal.Core
     public abstract class DbQueryBase<TEntity> : DbQueryBase<TEntity, CustomCriteria>
         where TEntity : class, new()
     {
-        public DbQueryBase()
-            : base(new Request<CustomCriteria>())
+        public DbQueryBase(RequestFilterBit? filterBit = null)
+            : base(new Request<CustomCriteria>(), filterBit)
         {
         }
     }
@@ -24,30 +25,32 @@ namespace Coengineer.Portal.Core
         protected IDbRequest<TCriteria> Request { get; }
         protected TCriteria Criteria { get; }
         protected RequestSecurityBit SecurityBit { get; private set; }
+        protected RequestFilterBit FilterBit { get; private set; }
 
-        public DbQueryBase(IDbRequest<TCriteria> _request)
+        public DbQueryBase(IDbRequest<TCriteria> _request, RequestFilterBit? filterBit = null)
         {
             Request = _request ?? Activator.CreateInstance<IDbRequest<TCriteria>>();
             Criteria = _request?.Criteria ?? Activator.CreateInstance<TCriteria>();
             SecurityBit = RequestSecurityBit.Admin | RequestSecurityBit.Company | RequestSecurityBit.User;
+            FilterBit = filterBit ?? RequestFilterBit.Paging | RequestFilterBit.Sorting;
         }
 
-        public virtual async Task<Result<IQueryable<TEntity>>> ExecuteQueryAsync()
+        public virtual async Task<Result<IEnumerable<TEntity>>> ExecuteQueryAsync()
         {
             try
             {
                 var resultQuery = await PerformQueryAsync();
                 var filteredQuery = await FilterEntitiesAsync(resultQuery);
 
-                return Result<IQueryable<TEntity>>.Success(filteredQuery, TotalCount);
+                return Result<IEnumerable<TEntity>>.Success(filteredQuery?.AsEnumerable(), TotalCount);
             }
             catch (DatabaseAccessException exception)
             {
-                return Result<IQueryable<TEntity>>.Error(exception.Message);
+                return Result<IEnumerable<TEntity>>.Error(exception.Message);
             }
             catch (Exception exception)
             {
-                return Result<IQueryable<TEntity>>.Error(exception.Message, CommandStatus.Critical);
+                return Result<IEnumerable<TEntity>>.Error(exception.Message, CommandStatus.Critical);
             }
         }
 
@@ -67,9 +70,13 @@ namespace Coengineer.Portal.Core
                         GetType(), existingQuery, SecurityBit, TotalCount)).Data
                     .ApplyFiltering(Criteria.Keyword);
 
-            TotalCount = filteredQuery.Count();
-            var query = filteredQuery.ApplyPaging(Criteria?.Paging);
-            return await Task.Run(() => query.AsNoTracking());
+            if (FilterBit.HasFlag(RequestFilterBit.Paging))
+            {
+                TotalCount = filteredQuery.Count();
+                var query = filteredQuery.ApplyPaging(Criteria?.Paging);
+                return await Task.Run(() => query.AsNoTracking());
+            }
+            return await Task.Run(() => filteredQuery.AsNoTracking());
         }
     }
 }

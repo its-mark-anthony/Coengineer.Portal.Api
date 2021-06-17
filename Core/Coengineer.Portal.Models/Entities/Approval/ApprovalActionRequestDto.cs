@@ -1,0 +1,89 @@
+﻿using System;
+using System.Collections.Generic;
+using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.Models
+{
+    public class ApprovalActionRequestDto
+    {
+        /// <summary>
+        /// NOTE: Default to currently user logged in if not provided from client side.
+        /// This should only be applied on Draft, the rest of the approval histories
+        /// will be based on last created history UserId
+        /// </summary>
+        public Guid? EntityUserId { get; set; }
+
+        public Guid EntityId { get; set; }
+
+        public ModuleCode EntityType { get; set; }
+
+        public ApprovalAction Action { get; set; }
+
+        public string Comment { get; set; }
+
+        public static ApprovalActionRequestDto CreateDraftRequest(
+            Guid userId,
+            Guid entityId,
+            ModuleCode entityType)
+        {
+            return new ApprovalActionRequestDto()
+            {
+                Action = ApprovalAction.Draft,
+                EntityId = entityId,
+                Comment = string.Empty,
+                EntityType = entityType,
+                EntityUserId = userId
+            };
+        }
+
+        public static ApprovalActionRequestDto CreateReopenRequest(
+            Guid userId,
+            Guid entityId,
+            ModuleCode entityType)
+        {
+            return new ApprovalActionRequestDto()
+            {
+                Action = ApprovalAction.Reopen,
+                EntityId = entityId,
+                Comment = string.Empty,
+                EntityType = entityType,
+                EntityUserId = userId
+            };
+        }
+
+        public static ApprovalActionRequestDto CreateSubmitRequest(
+            Guid userId,
+            Guid entityId,
+            ModuleCode entityType)
+        {
+            return new ApprovalActionRequestDto()
+            {
+                Action = ApprovalAction.Submit,
+                EntityId = entityId,
+                Comment = string.Empty,
+                EntityType = entityType,
+                EntityUserId = userId
+            };
+        }
+
+        public static IList<ApprovalActionRequestDto> CreateDraftAndSubmitRequest(
+            Guid userId,
+            Guid entityId,
+            ModuleCode entityType)
+        {
+            var draftRequest = CreateDraftRequest(userId, entityId, entityType);
+            var submitRequest = CreateSubmitRequest(userId, entityId, entityType);
+            return new List<ApprovalActionRequestDto>() { draftRequest, submitRequest };
+        }
+
+        public static IList<ApprovalActionRequestDto> CreateReopenAndSubmitRequest(
+            Guid userId,
+            Guid entityId,
+            ModuleCode entityType)
+        {
+            var draftRequest = CreateReopenRequest(userId, entityId, entityType);
+            var submitRequest = CreateSubmitRequest(userId, entityId, entityType);
+            return new List<ApprovalActionRequestDto>() { draftRequest, submitRequest };
+        }
+    }
+}

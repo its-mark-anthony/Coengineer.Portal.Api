@@ -30,12 +30,17 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 throw new Exception(timesheetResponse.ErrorMessage);
             }
 
-            var timesheets = timesheetResponse.Data;
+            var timesheets = timesheetResponse.Data
+                .AsQueryable()
+                .ConditionalWhere(() => Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue,
+                    timesheet => timesheet.TimesheetDailies
+                        .Any(daily => daily.DateEntry >= Criteria.DateFrom.Value
+                            && daily.DateEntry <= Criteria.DateTo.Value))
+                .AsEnumerable();
 
             if (Criteria.IncludeDaily)
             {
                 timesheets = timesheets
-                    .AsEnumerable()
                     .Select(timesheet =>
                     {
                         timesheet.TimesheetDailies = timesheet.TimesheetDailies
@@ -64,11 +69,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         }
 
                         return timesheet;
-                    })
-                    .AsQueryable();
+                    });
             }
 
-            return await Task.Run(() => timesheets);
+            return await Task.Run(() => timesheets.AsQueryable());
         }
     }
 }

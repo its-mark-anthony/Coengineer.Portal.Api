@@ -15,6 +15,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GroupType Type { get; set; }
 
-        public IEnumerable<ModuleTemplateColumn> ModuleTemplateColumns { get; set; }
+        public virtual ICollection<ModuleTemplateColumn> ModuleTemplateColumns { get; set; }
     }
 }

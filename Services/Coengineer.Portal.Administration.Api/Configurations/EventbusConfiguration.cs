@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Administration.Api
             {
                 var logger = service.GetRequiredService<ILogger<EventBusJobRabbitMQ>>();
                 var rabbitMQConnection = service.GetRequiredService<IRabbitMqConnectionManager>();
-                int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
+                _ = int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
 
                 return new EventBusJobRabbitMQ(
                     rabbitMQConnection,
@@ -46,10 +46,9 @@ namespace Coengineer.Portal.Administration.Api
 
         public static IServiceCollection ConfigureEventHandlers(this IServiceCollection services)
         {
-            services.AddTransient<CreateApprovalHistoryEventHandler>();
             services.AddTransient<UpdateJobEventHandler>();
             services.AddTransient<UpdateApproverEventHandler>();
-
+            services.AddTransient<ExecuteApprovalActionEventHandler>();
             return services;
         }
 
@@ -57,10 +56,9 @@ namespace Coengineer.Portal.Administration.Api
         {
             var eventBus = services.BuildServiceProvider().GetRequiredService<IEventBus>();
 
-            eventBus.Subscribe<CreateApprovalHistoryEvent, CreateApprovalHistoryEventHandler>();
             eventBus.Subscribe<UpdateJobEvent, UpdateJobEventHandler>();
             eventBus.Subscribe<UpdateApproverEvent, UpdateApproverEventHandler>();
-
+            eventBus.Subscribe<ExecuteApprovalActionEvent, ExecuteApprovalActionEventHandler>();
             return services;
         }
     }

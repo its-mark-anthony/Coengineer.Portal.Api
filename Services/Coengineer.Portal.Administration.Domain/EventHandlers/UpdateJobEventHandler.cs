@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
-using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
@@ -38,7 +37,6 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task Handle(UpdateJobEvent @event)
         {
-            if (!ValidateAuthentication()) { return; }
             Job jobDetails = null;
             var jobAlreadyExist = false;
 
@@ -56,6 +54,17 @@ namespace Coengineer.Portal.Administration.Domain
                 jobAlreadyExist = !queryResult.Data.IsNullOrEmpty();
                 jobDetails = queryResult.Data.FirstOrDefault() ?? new Job();
                 jobDetails.Id = (Guid)@event.Job.Id;
+
+                // TODO(apascual): As of now we want to delete all associated
+                // task for specific job, however, in the future we may want to consider
+                // updating the task and notify the changes to client side, in that case
+                // we want to iterate to update individual data for the task.
+                if (!jobDetails.Tasks.IsNullOrEmpty())
+                {
+                    var existingTasks = new DeleteEntitiesCommand<JobTask>(
+                        _context, jobDetails.Tasks.ToArray());
+                    await existingTasks.ExecuteAsync();
+                }
             }
             var mappedEntity = _mapper.Map(@event.Job, jobDetails);
 
@@ -84,6 +93,27 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        public async Task<bool> Validate(UpdateJobEvent @event)
+        {
+            var userContext = await UserContext.GetInstanceAsync();
+            if (userContext.UserId == Guid.Empty)
+            {
+                return false;
+            }
+
+            // Validate against the event creation date if the record already exist to prevent duplication
+            // TODO(apascual): We need to add eventid on the job to filter the jobs and prevent duplication
+            var queryRequest = new Request<JobsCriteria>(new JobsCriteria()
+            {
+                StartDate = @event.CreationDate,
+                EndDate = @event.CreationDate.Plus(Duration.FromSeconds(3))
+            });
+            var queryPayload = new GetJobsQuery(_context, queryRequest);
+            var queryResult = await queryPayload.ExecuteQueryAsync();
+            var valueFound = queryResult?.Data?.ToList();
+            return !valueFound.Any();
+        }
+
         private void NotifyJobChange(Job job)
         {
             if (job == null) { return; }
@@ -96,12 +126,6 @@ namespace Coengineer.Portal.Administration.Domain
                 _environmentSettings.RabbitMqWebstompSalt);
 
             _eventBusJob.Publish(routingKey, jobDto);
-        }
-
-        private bool ValidateAuthentication()
-        {
-            var userContext = UserContext.GetInstance();
-            return userContext.UserId != Guid.Empty;
         }
     }
 }

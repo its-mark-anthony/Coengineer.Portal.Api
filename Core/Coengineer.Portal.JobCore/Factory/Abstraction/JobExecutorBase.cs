@@ -1,0 +1,129 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Coengineer.Portal.EventBus;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using NodaTime;
+
+namespace Coengineer.Portal.JobCore
+{
+    public abstract class JobExecutorBase
+    {
+        private readonly JobSaveDto _jobDetails;
+        private readonly IEventBus _eventBus;
+        private readonly List<IJobProcessor> _jobProcessors;
+
+        protected abstract JobExecutorConfig GetJobProcessorConfig();
+
+        public JobExecutorBase(IEventBus eventBus)
+        {
+            _eventBus = eventBus;
+            _jobProcessors = new List<IJobProcessor>();
+            _jobDetails = new JobSaveDto()
+            {
+                Id = Guid.NewGuid(),
+                Title = GetJobProcessorConfig().Title,
+                Type = GetJobProcessorConfig().Type,
+                Tasks = new List<JobTaskSaveDto>()
+            };
+        }
+
+        public JobExecutorBase UpdateJobId(Guid id)
+        {
+            _jobDetails.Id = id;
+            return this;
+        }
+
+        public JobExecutorBase UpdateReferenceObject(object data)
+        {
+            _jobDetails.ReferenceObject = data;
+            return this;
+        }
+
+        public JobSaveDto GetJobInfo()
+        {
+            return _jobDetails;
+        }
+
+        public void NotifyJobStart()
+        {
+            _jobDetails.Information = "Initializing Process.";
+            _jobDetails.Status = JobStatus.InProgress;
+
+            _eventBus.Publish(new UpdateJobEvent()
+            {
+                Job = _jobDetails
+            });
+        }
+
+        public void NotifyJobCompletion()
+        {
+            _jobDetails.Information = "Process Completed.";
+            _jobDetails.EndDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+
+            if (_jobProcessors.IsNullOrEmpty())
+            {
+                // Generate job task processor in case of null provided.
+                // This would always occur on individual record dispatch and not bulk.
+                // The only fallback of this one is the resource object is always empty.
+                GenerateTaskProcessor();
+            }
+            BuildJobTasks();
+
+            // Notify inprogress job in case atleast one task is inprogress
+            var hasOnGoingTask = _jobDetails.Tasks
+                .Any(task => task.Status == JobStatus.InProgress);
+            if (hasOnGoingTask)
+            {
+                _jobDetails.Status = JobStatus.InProgress;
+                _eventBus.Publish(new UpdateJobEvent()
+                {
+                    Job = _jobDetails
+                });
+                return;
+            }
+
+            // Notify error job in case atleast one task has issue
+            var hasErrorTask = _jobDetails.Tasks
+                .Any(task => task.Status == JobStatus.Failed
+                    || task.Status == JobStatus.TimedOut
+                    || task.Status == JobStatus.SessionExpired);
+            if (hasErrorTask)
+            {
+                _jobDetails.Status = JobStatus.Failed;
+                _eventBus.Publish(new UpdateJobEvent()
+                {
+                    Job = _jobDetails
+                });
+                return;
+            }
+
+            // Notify completed job
+            _jobDetails.Status = JobStatus.Completed;
+            _eventBus.Publish(new UpdateJobEvent()
+            {
+                Job = _jobDetails
+            });
+        }
+
+        public IJobProcessor GenerateTaskProcessor()
+        {
+            var jobTaskProcessor = new JobTaskProcessor();
+            _jobProcessors.Add(jobTaskProcessor);
+            return jobTaskProcessor;
+        }
+
+        private void BuildJobTasks()
+        {
+            // We always want to clear the task before processing all request
+            // to make sure no item would be duplicated
+            _jobDetails.Tasks.Clear();
+            _jobProcessors.ForEach(jobProcessor =>
+            {
+                var jobTask = JobProcessorDirector.ConstructJobTask(jobProcessor);
+                _jobDetails.Tasks.Add(jobTask);
+            });
+        }
+    }
+}

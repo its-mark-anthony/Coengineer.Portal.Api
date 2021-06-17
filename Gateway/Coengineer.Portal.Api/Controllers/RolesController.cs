@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -27,12 +28,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Constructor
         /// </summary>
+        /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
         /// <param name="apiRoleService">API Role Service</param>
         public RolesController(
+            IMapper mapper,
             ILogger<ProjectsController> logger,
             IApiRoleService apiRoleService)
-            : base(logger)
+            : base(logger, mapper)
         {
             _apiRoleService = apiRoleService;
         }
@@ -46,9 +49,9 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<List<RoleDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.RoleView)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] RolesCriteria criteria)
+            [FromBody] RolesCriteriaDto criteria)
         {
-            var response = await _apiRoleService.SearchEntitiesAsync(criteria);
+            var response = await _apiRoleService.SearchRolesAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -63,7 +66,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.RoleView)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiRoleService.GetEntityAsync(id);
+            var response = await _apiRoleService.GetRoleAsync(id);
             return ApiResponse(response);
         }
 
@@ -77,7 +80,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.RoleEdit)]
         public async Task<IActionResult> CreateAsync([FromBody] RoleCreateDto payload)
         {
-            var response = await _apiRoleService.CreateEntityAsync(payload);
+            var response = await _apiRoleService.CreateRoleAsync(payload);
             return ApiResponse(response);
         }
 
@@ -94,7 +97,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.RoleEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] RoleUpdateDto payload)
         {
-            var response = await _apiRoleService.UpdateEntityAsync(id, payload);
+            var response = await _apiRoleService.UpdateRoleAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -109,7 +112,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.RoleEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiRoleService.DeleteEntityAsync(id);
+            var response = await _apiRoleService.DeleteRoleAsync(id);
             return ApiResponse(response);
         }
 
@@ -124,7 +127,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<RolePermissionDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.RoleView)]
         public async Task<IActionResult> SearchRolePermissionsAsync(
-            [FromBody] RolePermissionsCriteria criteria,
+            [FromBody] RolePermissionsCriteriaDto criteria,
             Guid id)
         {
             var response = await _apiRoleService.SearchRolePermissionsAsync(id, criteria);

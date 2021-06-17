@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -27,12 +28,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Constructor
         /// </summary>
+        /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
         /// <param name="apiReportService">API Report Service</param>
         public ReportsController(
+            IMapper mapper,
             ILogger<ReportsController> logger,
             IApiReportService apiReportService)
-            : base(logger)
+            : base(logger, mapper)
         {
             _apiReportService = apiReportService;
         }
@@ -46,9 +49,9 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(Response<List<ReportDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ReportsCriteria criteria)
+            [FromBody] ReportsCriteriaDto criteria)
         {
-            var response = await _apiReportService.SearchEntitiesAsync(criteria, ApiRequester.Admin);
+            var response = await _apiReportService.SearchReportsAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -62,7 +65,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<List<ReportDetailsDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiReportService.GetEntityAsync(id, ApiRequester.Admin);
+            var response = await _apiReportService.GetReportAsync(id);
             return ApiResponse(response);
         }
 
@@ -76,7 +79,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CreateAsync([FromBody] ReportCreateDto payload)
         {
-            var response = await _apiReportService.CreateEntityAsync(payload, ApiRequester.Admin);
+            var response = await _apiReportService.CreateReportAsync(payload);
             return ApiResponse(response);
         }
 
@@ -92,7 +95,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ReportUpdateDto payload)
         {
-            var response = await _apiReportService.UpdateEntityAsync(id, payload, ApiRequester.Admin);
+            var response = await _apiReportService.UpdateReportAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -106,7 +109,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiReportService.DeleteEntityAsync(id, ApiRequester.Admin);
+            var response = await _apiReportService.DeleteReportAsync(id);
             return ApiResponse(response);
         }
 
@@ -153,7 +156,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(Response<List<ModuleTemplateDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchTemplatesAsync(
-            [FromBody] ModuleTemplatesCriteria criteria)
+            [FromBody] ModuleTemplatesCriteriaDto criteria)
         {
             var response = await _apiReportService.SearchModuleTemplatesAsync(criteria);
             return ApiResponse(response);

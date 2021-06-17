@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
+using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -27,12 +28,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Constructor
         /// </summary>
+        /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
         /// <param name="apiProjectService">API Project Service</param>
         public ProjectsController(
+            IMapper mapper,
             ILogger<ProjectsController> logger,
             IApiProjectService apiProjectService)
-            : base(logger)
+            : base(logger, mapper)
         {
             _apiProjectService = apiProjectService;
         }
@@ -46,9 +49,9 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectView)]
         [ProducesResponseType(typeof(Response<List<ProjectDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] ProjectsCriteria criteria)
+            [FromBody] ProjectsCriteriaDto criteria)
         {
-            var response = await _apiProjectService.SearchEntitiesAsync(criteria, ApiRequester.Admin);
+            var response = await _apiProjectService.SearchProjectsAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -62,7 +65,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
-            var response = await _apiProjectService.GetEntityAsync(id, ApiRequester.Admin);
+            var response = await _apiProjectService.GetProjectAsync(id, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -76,7 +79,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<ProjectDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto payload)
         {
-            var response = await _apiProjectService.CreateEntityAsync(payload, ApiRequester.Admin);
+            var response = await _apiProjectService.CreateProjectAsync(payload);
             return ApiResponse(response);
         }
 
@@ -92,7 +95,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto payload)
         {
-            var response = await _apiProjectService.UpdateEntityAsync(id, payload, ApiRequester.Admin);
+            var response = await _apiProjectService.UpdateProjectAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -106,7 +109,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
-            var response = await _apiProjectService.DeleteEntityAsync(id, ApiRequester.Admin);
+            var response = await _apiProjectService.DeleteProjectAsync(id);
             return ApiResponse(response);
         }
 
@@ -136,9 +139,10 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> SearchProjectTasksAsync(
             Guid id,
-            [FromBody] TasksCriteria criteria)
+            [FromBody] TasksCriteriaDto criteria)
         {
-            var response = await _apiProjectService.SearchProjectTasksAsync(id, criteria);
+            var apiCriteria = mapper.Map<TasksCriteria>(criteria);
+            var response = await _apiProjectService.SearchProjectTasksAsync(id, apiCriteria);
             return ApiResponse(response);
         }
 

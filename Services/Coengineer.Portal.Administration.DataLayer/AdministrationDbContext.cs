@@ -11,6 +11,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<UserProject> UserProjects { get; set; }
 
         public DbSet<Job> Jobs { get; set; }
+        public DbSet<JobTask> JobTasks { get; set; }
         public DbSet<Module> Modules { get; set; }
         public DbSet<Approver> Approvers { get; set; }
         public DbSet<ApprovalPath> ApprovalPaths { get; set; }
@@ -28,6 +29,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public DbSet<ReportFilter> ReportFilters { get; set; }
         public DbSet<ReportFilterColumnGroup> ReportFilterColumnGroups { get; set; }
+        public DbSet<ReportRowGroup> ReportRowGroups { get; set; }
 
         public DbSet<Role> Roles { get; set; }
         public DbSet<Permission> Permissions { get; set; }
@@ -350,21 +352,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne()
                 .HasForeignKey(setting => setting.SettingCategoryId)
                 .OnDelete(DeleteBehavior.Cascade);
-
-            // Jobs
-            modelBuilder
-                .Entity<Job>()
-                .Property(job => job.ReferenceObject)
-                .HasConversion(
-                    value => value.SerializeEntity(),
-                    value => value.DeserializeEntity<object>());
-
-            modelBuilder
-                .Entity<Job>()
-                .Property(job => job.ResourceObject)
-                .HasConversion(
-                    value => value.SerializeEntity(),
-                    value => value.DeserializeEntity<object>());
 
             base.OnModelCreating(modelBuilder);
         }

@@ -1,6 +1,4 @@
-﻿using System;
-using System.Linq;
-using System.Linq.Expressions;
+﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -14,7 +12,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetApprovalHistoriesQuery(
             AdministrationDbContext context,
-            Request<ApprovalHistoriesCriteria> dbRequest = null)
+            Request<ApprovalHistoriesCriteria> dbRequest)
                 : base(dbRequest)
         {
             _context = context;
@@ -23,102 +21,38 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<ApprovalHistory>> PerformQueryAsync()
         {
             var query = _context.ApprovalHistories
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    history => history.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => Criteria.ModuleCode.HasValue,
                     history => history.ModuleCode.Equals(Criteria.ModuleCode.Value))
-                .ConditionalWhere(() => Criteria.EntityId.HasValue,
-                    history => history.EntityId.Equals(Criteria.EntityId.Value))
-                .ConditionalWhere(() => Criteria.ApproverId.HasValue,
-                    history => history.ApproverId.Equals(Criteria.ApproverId.Value))
-                .ConditionalWhere(() => !Criteria.EntityIds.IsNullOrEmpty(),
-                    history => Criteria.EntityIds.Contains(history.EntityId))
-                .ConditionalWhere(() => !Criteria.ApproverIds.IsNullOrEmpty(),
-                    history => history.ApproverId.HasValue && Criteria.ApproverIds.Contains(history.ApproverId.Value))
-                .ConditionalWhere(() => !Criteria.UserIds.IsNullOrEmpty(),
-                    history => Criteria.UserIds.Contains(history.UserId));
 
-            query = query.
-                IncludeOrderByCollection(
-                    new OrderByCollection<ApprovalHistory>(
-                        SortOrder.Descending,
-                        property => property.ApprovedOn));
+                .WherePropertyExists(Criteria.Ids,
+                    (source => source.Id, targetId => targetId))
+                .WherePropertyExists(Criteria.EntityIds,
+                    (source => source.EntityId, targetId => targetId))
+                .WherePropertyExists(Criteria.UserIds,
+                    (source => source.UserId, targetId => targetId));
 
-            if (Criteria.LatestBatchOnly)
+            if (Criteria.LatestHistoryOnly)
             {
-                var maxBatchItems = query
-                    .GroupBy(history => history.EntityId)
-                    .Select(groupedHistory => new
-                    {
-                        EntityId = groupedHistory.Key,
-                        LatestBatch = groupedHistory.Max(history => history.BatchNumber)
-                    });
+                var orderedQuery = query
+                    .OrderByDescending(entity => entity.CreatedOn);
 
-                Expression<Func<ApprovalHistory, bool>> mergedExpression = default;
-                foreach (var entityBatch in maxBatchItems)
-                {
-                    var parameter = Expression.Parameter(typeof(ApprovalHistory), "history");
-                    var entityIdExpression = Expression.Equal(
-                        Expression.Property(parameter, nameof(ApprovalHistory.EntityId)),
-                        Expression.Constant(entityBatch.EntityId, typeof(Guid)));
-                    var barchNumberExpression = Expression.Equal(
-                        Expression.Property(parameter, nameof(ApprovalHistory.BatchNumber)),
-                        Expression.Constant(entityBatch.LatestBatch, typeof(int)));
-
-                    var lambdaExpression = Expression.Lambda<Func<ApprovalHistory, bool>>(entityIdExpression, parameter)
-                        .AndAlso(Expression.Lambda<Func<ApprovalHistory, bool>>(barchNumberExpression, parameter));
-
-                    mergedExpression = Equals(mergedExpression, null) ?
-                        lambdaExpression : mergedExpression.OrElse(lambdaExpression);
-                }
-                query = mergedExpression != null ? query.Where(mergedExpression) : query;
+                query = orderedQuery
+                    .Where(source => !orderedQuery.Any(target =>
+                        source.EntityId == target.EntityId &&
+                        source.BatchNumber <= target.BatchNumber &&
+                        source.CreatedOn < target.CreatedOn))
+                    .WherePropertyExists(Criteria.EntityStatuses,
+                        (source => source.EntityStatus, targetStatus => targetStatus));
             }
-            else if (Criteria.LatestHistoryOnly)
+            else
             {
-                var lastestHistory = query
-                    .OrderBy(history => history.ApprovedOn)
-                    .GroupBy(history => history.EntityId)
-                    .Select(groupedHistory => new
-                    {
-                        EntityId = groupedHistory.Key,
-                        ApprovedOn = groupedHistory.Max(history => history.ApprovedOn)
-                    });
-
-                Expression<Func<ApprovalHistory, bool>> mergedExpression = default;
-                foreach (var entityBatch in lastestHistory)
-                {
-                    var parameter = Expression.Parameter(typeof(ApprovalHistory), "history");
-                    var entityIdExpression = Expression.Equal(
-                        Expression.Property(parameter, nameof(ApprovalHistory.EntityId)),
-                        Expression.Constant(entityBatch.EntityId, typeof(Guid)));
-                    var barchNumberExpression = Expression.Equal(
-                        Expression.Property(parameter, nameof(ApprovalHistory.ApprovedOn)),
-                        Expression.Constant(entityBatch.ApprovedOn, typeof(NodaTime.Instant)));
-
-                    var lambdaExpression = Expression.Lambda<Func<ApprovalHistory, bool>>(entityIdExpression, parameter)
-                        .AndAlso(Expression.Lambda<Func<ApprovalHistory, bool>>(barchNumberExpression, parameter));
-
-                    mergedExpression = Equals(mergedExpression, null) ?
-                        lambdaExpression : mergedExpression.OrElse(lambdaExpression);
-                }
-
-                query = mergedExpression != null ? query.Where(mergedExpression) : query;
+                query = query
+                    .OrderByDescending(entity => entity.CreatedOn);
             }
-
-            query = query
-                .ConditionalWhere(() => Criteria.EntityStatus.HasValue,
-                    history => history.EntityStatus.Equals(Criteria.EntityStatus.Value))
-                .ConditionalWhere(() => !Criteria.EntityStatuses.IsNullOrEmpty(),
-                    history => Criteria.EntityStatuses.Contains(history.EntityStatus))
-                .ConditionalWhere(() => !Criteria.ActionStatuses.IsNullOrEmpty(),
-                    history => Criteria.ActionStatuses.Contains(history.ActionStatus));
 
             return await Task.Run(() => query);
-         }
-    }
-
-    public class LatestHistoryEntity
-    {
-        public Guid EntityId { get; set; }
-
-        public int BatchNumber { get; set; }
+        }
     }
 }

@@ -126,6 +126,12 @@
   <data name="CreateEntityError" xml:space="preserve">
     <value>Sorry, something went wrong. Unable to create new record.</value>
   </data>
+  <data name="CreateTimeoff" xml:space="preserve">
+    <value>Create Timeoffs.</value>
+  </data>
+  <data name="CreateTimesheet" xml:space="preserve">
+    <value>Create Timesheet.</value>
+  </data>
   <data name="DatabaseIssue" xml:space="preserve">
     <value>Sorry, something went wrong. Unable to process your request.</value>
   </data>
@@ -137,6 +143,21 @@
   </data>
   <data name="FieldNotExistError" xml:space="preserve">
     <value>Field '{0}' does not exist in {1} model</value>
+  </data>
+  <data name="InvalidApprovalRequestActionOnEmpty" xml:space="preserve">
+    <value>Unable to process approval action {0} without creating the entity.</value>
+  </data>
+  <data name="InvalidApprovalRequestActionOnNonApprover" xml:space="preserve">
+    <value>Unable to approve entity without approver permission.</value>
+  </data>
+  <data name="InvalidApprovalRequestActionOnSameUser" xml:space="preserve">
+    <value>Unable to process Approve action on your own entity.</value>
+  </data>
+  <data name="InvalidApprovalRequestActionOnState" xml:space="preserve">
+    <value>Unable to process similar approval action {0} based on the previous state of the entity.</value>
+  </data>
+  <data name="InvalidApprovalRequestActionOnUser" xml:space="preserve">
+    <value>Unable to process Draft action when no user provided and no previous history has been done.</value>
   </data>
   <data name="InvalidStatusForUpdate" xml:space="preserve">
     <value>Current status is not for {0} status change.</value>
@@ -182,6 +203,9 @@
   </data>
   <data name="SubmitEntityError" xml:space="preserve">
     <value>Sorry, something went wrong. Unable to submit your request.</value>
+  </data>
+  <data name="SuccessfullySaved" xml:space="preserve">
+    <value>Successfully Saved.</value>
   </data>
   <data name="UnprocessableEntityError" xml:space="preserve">
     <value>Unable to process provided payload.</value>

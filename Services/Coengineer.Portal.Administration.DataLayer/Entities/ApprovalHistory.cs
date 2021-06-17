@@ -9,13 +9,17 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid UserId { get; set; }
 
+        public virtual User User { get; set; }
+
         public Guid? ApproverId { get; set; }
+
+        public virtual Approver Approver { get; set; }
 
         public Guid EntityId { get; set; }
 
         public ApprovalStatus EntityStatus { get; set; }
 
-        public ActionStatus ActionStatus { get; set; }
+        public ApprovalAction ActionStatus { get; set; }
 
         public Instant ApprovedOn { get; set; }
 

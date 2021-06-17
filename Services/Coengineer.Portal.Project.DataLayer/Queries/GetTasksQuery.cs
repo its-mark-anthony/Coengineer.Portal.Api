@@ -22,30 +22,27 @@ namespace Coengineer.Portal.Project.DataLayer
 
         protected override async Task<IQueryable<Task>> PerformQueryAsync()
         {
+            // TODO: Replace Multiple Include..ThenInclude
             var tasks = _context.Tasks
-                .ConditionalInclude(() => Criteria.IncludeTasks,
-                    task => task.Tasks)
-
+                .Include(task => task.Tasks)
+                    .ThenInclude(task => task.Tasks)
+                        .ThenInclude(task => task.Tasks)
+                            .ThenInclude(task => task.Tasks)
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     task => task.Id.Equals(Criteria.Id.Value))
                 .ConditionalWhere(() => Criteria.ProjectId.HasValue,
                     task => task.ProjectId.Equals(Criteria.ProjectId.Value))
+                .ConditionalWhere(() => !Criteria.ProjectIds.IsNullOrEmpty(),
+                    task => task.ProjectId.HasValue && Criteria.ProjectIds.Contains(task.ProjectId.Value))
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
                     task => Criteria.Ids.Contains(task.Id))
-
                 .AsNoTracking();
-
-            if (Criteria.IncludeTasks && Criteria.SortTasks)
-            {
-                tasks = LoadTasks(tasks)
-                    .AsQueryable();
-            }
 
             return await System.Threading.Tasks.Task.Run(() => tasks);
         }
 
         // TODO: Remove this once LoadTreeEntity() is completed
-        private IEnumerable<Task> LoadTasks(IEnumerable<Task> tasks)
+        private ICollection<Task> LoadTasks(IEnumerable<Task> tasks)
         {
             var treeTasks = tasks
                 .AsQueryable()

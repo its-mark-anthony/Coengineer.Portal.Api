@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -61,9 +62,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalInclude(() => Criteria.IncludeSettings,
                     user => user.UserSettingCategories,
                     userSettingCategory => userSettingCategory.SettingCategory,
-                    settingCategory => settingCategory.Settings)
-
-                .AsNoTracking();
+                    settingCategory => settingCategory.Settings);
 
             // Obtain only those available for approvers
             if (Criteria.AvailableForApprover)
@@ -93,10 +92,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                                 .IncludeOrderByCollection(
                                     new OrderByCollection<Setting>(
                                         SortOrder.Ascending,
-                                        property => property.DisplayOrder));
+                                        property => property.DisplayOrder))
+                                .ToHashSet();
 
                             return userSettingCategory;
-                        });
+                        })
+                        .ToHashSet();
 
                         return user;
                     })

@@ -1,7 +1,5 @@
 ﻿using System;
-using System.Linq;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
@@ -100,27 +98,19 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpGet]
-        [Route("summary/{moduleId}")]
-        public async Task<IActionResult> GetSummaryByModuleAsync(Guid moduleId)
-        {
-            var response = await _approvalPathService.GetSummaryByModuleAsync(moduleId);
-            return Ok(response);
-        }
-
-        [HttpGet]
-        [Route("users/{userId}/modules/{moduleId}")]
-        public async Task<IActionResult> GetUserApprovalPathAsync(Guid userId, Guid moduleId)
-        {
-            var response = await _approvalPathService.GetUserApprovalPathAsync(userId, moduleId);
-            return Ok(response);
-        }
-
         [HttpPost]
         [Route("{id}/clone")]
         public async Task<IActionResult> CloneApprovalPathAsync(Guid id, [FromBody] ApprovalPathCloneDto payload)
         {
             var response = await _approvalPathService.CloneApprovalPathAsync(id, payload);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("details")]
+        public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] ModuleCode moduleCode)
+        {
+            var response = await _approvalPathService.GetApprovalPathByCodeAsync(moduleCode);
             return Ok(response);
         }
     }

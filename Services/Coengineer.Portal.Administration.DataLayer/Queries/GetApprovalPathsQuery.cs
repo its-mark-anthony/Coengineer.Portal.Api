@@ -1,8 +1,10 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -27,12 +29,33 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     approvalPath => approvalPath.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
-                    approvalPath => Criteria.Ids.Contains(approvalPath.Id))
-                .ConditionalWhere(() => Criteria.IncludeApprovalPathItems && Criteria.UserId.HasValue,
-                    approvalPath => approvalPath.ApprovalPathItems
-                        .Any(item => item.Approver.UserId == Criteria.UserId.Value));
+                    approvalPath => Criteria.Ids.Contains(approvalPath.Id));
+                //.ConditionalWhere(() => Criteria.IncludeApprovalPathItems && Criteria.UserId.HasValue,
+                //    approvalPath => approvalPath.ApprovalPathItems
+                //        .Any(item => item.Approver.UserId == Criteria.UserId.Value));
 
-            if (Criteria.SortApprovalItems && Criteria.IncludeApprovalPathItems)
+            if (Criteria.EntityType.HasValue)
+            {
+                var userModuleQuery = _context.UserModuleApprovalPaths
+                    .Include(entity => entity.Module)
+                    .Where(entity => entity.Module.Code == Criteria.EntityType.Value)
+                    .ConditionalWhere(() => Criteria.UserId.HasValue,
+                        entity => entity.UserId == Criteria.UserId.Value)
+                    .AsEnumerable();
+
+                if (!userModuleQuery.IsNullOrEmpty())
+                {
+                    query = query
+                        .WherePropertyExists(userModuleQuery, 
+                            (source => source.Id, target => target.ApprovalPathId));
+                }
+                else
+                {
+                    query = query.Where(approvalPath => false);
+                }
+            }
+
+            if (Criteria.IncludeApprovalPathItems)
             {
                 query = query
                     .AsEnumerable()
@@ -41,7 +64,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                             return approvalPath;
 
                         approvalPath.ApprovalPathItems = approvalPath.ApprovalPathItems
-                            .Where(pathItem => pathItem.Status == ActivationStatus.Active);
+                            .Where(pathItem => pathItem.Status == ActivationStatus.Active)
+                            .ToHashSet();
 
                         return approvalPath;
                     })
