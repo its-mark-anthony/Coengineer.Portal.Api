@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -48,6 +49,12 @@ namespace Coengineer.Portal.Project.DataLayer
                     project => project.EndDate <= Criteria.EndDate)
                 .OrderBy(entity => entity.Name)
                 .AsQueryable();
+
+            query = query
+                .IncludeOrderByCollection(
+                    new OrderByCollection<Project>(
+                        SortOrder.Ascending,
+                        entity => entity.Name));
 
             return await System.Threading.Tasks.Task.Run(() => query.AsQueryable());
         }
