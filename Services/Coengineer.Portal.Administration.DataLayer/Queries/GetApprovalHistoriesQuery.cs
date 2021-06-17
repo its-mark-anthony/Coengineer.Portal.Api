@@ -21,9 +21,13 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<ApprovalHistory>> PerformQueryAsync()
         {
             var query = _context.ApprovalHistories
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    history => history.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => Criteria.ModuleCode.HasValue,
                     history => history.ModuleCode.Equals(Criteria.ModuleCode.Value))
 
+                .WherePropertyExists(Criteria.Ids,
+                    (source => source.Id, targetId => targetId))
                 .WherePropertyExists(Criteria.EntityIds,
                     (source => source.EntityId, targetId => targetId))
                 .WherePropertyExists(Criteria.UserIds,
@@ -42,6 +46,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .WherePropertyExists(Criteria.EntityStatuses,
                         (source => source.EntityStatus, targetStatus => targetStatus));
             }
+            else
+            {
+                query = query
+                    .OrderByDescending(entity => entity.CreatedOn);
+            }
+
             return await Task.Run(() => query);
         }
     }

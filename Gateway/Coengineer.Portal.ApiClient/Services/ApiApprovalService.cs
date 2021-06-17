@@ -104,10 +104,10 @@ namespace Coengineer.Portal.ApiClient
                 var approvalResources = new List<EntityBaseDto>();
                 var approvalQueues = await MapApiEntityResponseAsync<List<ApprovalQueueDto>>(apiResponse.Content);
                 var entityRecordGroups = approvalQueues.Data
-                    .GroupBy(entity => entity.EntityType)
-                    .ToList();
+                    ?.GroupBy(entity => entity.EntityType)
+                    ?.ToList();
 
-                entityRecordGroups.ForEach(group =>
+                entityRecordGroups?.ForEach(group =>
                 {
                     var entityRecordIds = group.Select(entity => entity.EntityId).ToList();
                     var approvalFactory = ApprovalEntityCreator

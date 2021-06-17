@@ -22,6 +22,8 @@ namespace Coengineer.Portal.Models
 
         public ApprovalProcessorDto ApprovalProcessor { get; set; }
 
+        public JobSummaryDto JobSummary { get; set; }
+
         // Audit
         public Instant CreatedOn { get; set; }
 

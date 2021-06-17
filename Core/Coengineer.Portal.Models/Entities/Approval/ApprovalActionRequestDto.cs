@@ -36,6 +36,21 @@ namespace Coengineer.Portal.Models
             };
         }
 
+        public static ApprovalActionRequestDto CreateReopenRequest(
+            Guid userId,
+            Guid entityId,
+            ModuleCode entityType)
+        {
+            return new ApprovalActionRequestDto()
+            {
+                Action = ApprovalAction.Reopen,
+                EntityId = entityId,
+                Comment = string.Empty,
+                EntityType = entityType,
+                EntityUserId = userId
+            };
+        }
+
         public static ApprovalActionRequestDto CreateSubmitRequest(
             Guid userId,
             Guid entityId,
@@ -57,6 +72,16 @@ namespace Coengineer.Portal.Models
             ModuleCode entityType)
         {
             var draftRequest = CreateDraftRequest(userId, entityId, entityType);
+            var submitRequest = CreateSubmitRequest(userId, entityId, entityType);
+            return new List<ApprovalActionRequestDto>() { draftRequest, submitRequest };
+        }
+
+        public static IList<ApprovalActionRequestDto> CreateReopenAndSubmitRequest(
+            Guid userId,
+            Guid entityId,
+            ModuleCode entityType)
+        {
+            var draftRequest = CreateReopenRequest(userId, entityId, entityType);
             var submitRequest = CreateSubmitRequest(userId, entityId, entityType);
             return new List<ApprovalActionRequestDto>() { draftRequest, submitRequest };
         }

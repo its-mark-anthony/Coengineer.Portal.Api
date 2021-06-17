@@ -169,7 +169,41 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         public async Task<Response<TimeoffDto>> UpdateTimeOffAsync(Guid id, TimeoffUpdateDto updateEntity)
         {
-            return await UpdateEntityAsync<Timeoff, TimeoffUpdateDto, TimeoffsCriteria, TimeoffDto>(id, updateEntity);
+            // Update the associated timeoff
+            var updatedEntity = await UpdateEntityAsync<Timeoff, TimeoffUpdateDto, TimeoffsCriteria, TimeoffDto>(id, updateEntity);
+            if (updatedEntity.Failed || updatedEntity.Data == null)
+            {
+                return updatedEntity;
+            }
+
+            // Create the associated job for the Submit
+            var jobProcess = JobFactoryManager
+                .InitializeFactories(_eventBus)
+                .GetJobFactory(JobType.Approval);
+            var job = jobProcess.GetJobInfo();
+
+            // Dispatch the creation of approval history
+            var eventPayload = new ExecuteApprovalActionEvent()
+            {
+                Requests = new List<ApprovalActionRequestDto>()
+                {
+                    ApprovalActionRequestDto.CreateSubmitRequest(
+                        updatedEntity.Data.UserId,
+                        updatedEntity.Data.Id,
+                        ModuleCode.Timeoff)
+                },
+                JobSummary = new JobSummaryDto()
+                {
+                    Id = job.Id.Value,
+                    Type = JobType.Approval,
+                    ReferenceObject = updateEntity.ReferenceObject
+                }
+            };
+            _eventBus.Publish(eventPayload);
+
+            // Assign the updated timeoff job summary
+            updatedEntity.Data.JobSummary = eventPayload.JobSummary;
+            return updatedEntity;
         }
 
         private async Task<bool> ValidateOverlappingDates(Instant dateFrom, Instant dateTo, IEnumerable<Guid> IdsToAvoid)

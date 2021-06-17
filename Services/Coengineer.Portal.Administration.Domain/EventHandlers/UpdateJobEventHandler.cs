@@ -102,6 +102,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             // Validate against the event creation date if the record already exist to prevent duplication
+            // TODO(apascual): We need to add eventid on the job to filter the jobs and prevent duplication
             var queryRequest = new Request<JobsCriteria>(new JobsCriteria()
             {
                 StartDate = @event.CreationDate,

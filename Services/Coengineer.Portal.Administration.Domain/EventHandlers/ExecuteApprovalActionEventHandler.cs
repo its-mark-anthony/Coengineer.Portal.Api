@@ -86,18 +86,27 @@ namespace Coengineer.Portal.Administration.Domain
 
                 var latestBatchNo = latestHistory?.BatchNumber ?? 0;
 
-                var latestHistories = approvalResponse.Data
+                var latestBatchHistories = approvalResponse.Data
                     .Where(entity => entity.BatchNumber == latestBatchNo)
                     .OrderByDescending(entity => entity.CreatedOn)
                     .AsEnumerable();
 
                 var latestEntityStatus = latestHistory?.EntityStatus ?? ApprovalStatus.None;
 
+                // Update the corresponding entity based on current status
                 if (!approvalResponse.Data.IsNullOrEmpty())
                 {
-                    // Update the corresponding entity once the status and action are Draft
-                    if (request.Action == ApprovalAction.Draft
-                        && latestHistory.EntityStatus == ApprovalStatus.Drafted)
+                    var requestForDraftUpdate = request.Action == ApprovalAction.Draft
+                        && latestHistory.EntityStatus == ApprovalStatus.Drafted;
+
+                    var requestForSubmitUpdate = request.Action == ApprovalAction.Submit
+                        && latestHistory.EntityStatus == ApprovalStatus.WaitingForApproval;
+
+                    // The approval history will only be subject for update once there are
+                    // no process taken yet on Approvals
+                    var subjectForUpdate = latestBatchHistories.Count() == 1;
+
+                    if (subjectForUpdate && (requestForDraftUpdate || requestForSubmitUpdate))
                     {
                         latestHistory.Comment = request.Comment;
                         var updateCommand = new UpdateEntitiesCommand<ApprovalHistory>(_context, latestHistory);
@@ -115,7 +124,7 @@ namespace Coengineer.Portal.Administration.Domain
 
                 // Validate Action on request
                 var (isRequestValid, errorMessage) = ValidateRequestAction(
-                    request, latestHistories, @event.ApproverUserId);
+                    request, latestBatchHistories, @event.ApproverUserId);
                 if (!isRequestValid)
                 {
                     _logger.LogError(errorMessage);
@@ -129,8 +138,9 @@ namespace Coengineer.Portal.Administration.Domain
                 // However, if we want to include the submit, because sometimes the user reopened the entity.
                 // We need to check the previous state if its not submitted.
                 var requestModel = _mapper.Map<ApprovalHistory>(request);
+                requestModel.Id = @event.Id;
                 requestModel.BatchNumber = request.Action == ApprovalAction.Draft ||
-                    (request.Action == ApprovalAction.Submit && latestHistory?.EntityStatus != ApprovalStatus.Drafted)?
+                    (request.Action == ApprovalAction.Submit && latestHistory?.EntityStatus != ApprovalStatus.Drafted) ?
                     latestBatchNo + 1 : latestBatchNo;
 
                 // TODO(apascual): Always set the ApprovedOn for now, but once this one was modified in
@@ -148,7 +158,7 @@ namespace Coengineer.Portal.Administration.Domain
                 }
                 requestModel.UserId = latestHistory?.UserId ?? request.EntityUserId.Value;
                 requestModel.EntityStatus = GetNextApprovalStatus(request,
-                    requestModel.UserId, latestHistories).Result;
+                    requestModel.UserId, latestBatchHistories).Result;
 
                 var createCommand = new CreateEntitiesCommand<ApprovalHistory>(_context, requestModel);
                 var createResult = createCommand.ExecuteAsync().Result;
@@ -171,7 +181,21 @@ namespace Coengineer.Portal.Administration.Domain
         public async Task<bool> Validate(ExecuteApprovalActionEvent @event)
         {
             var userContext = await UserContext.GetInstanceAsync();
-            return userContext.UserId != Guid.Empty;
+            if (userContext.UserId == Guid.Empty)
+            {
+                return false;
+            }
+
+            // Validate if the event was already dispatched or already created
+            var queryRequest = new Request<ApprovalHistoriesCriteria>(
+                new ApprovalHistoriesCriteria()
+                {
+                    Id = @event.Id
+                });
+            var queryPayload = new GetApprovalHistoriesQuery(_context, queryRequest);
+            var queryResult = await queryPayload.ExecuteQueryAsync();
+            var valueFound = queryResult?.Data?.ToList();
+            return !valueFound.Any();
         }
 
         private async Task<ApprovalStatus> GetNextApprovalStatus(
@@ -229,7 +253,7 @@ namespace Coengineer.Portal.Administration.Domain
                     return (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnUser));
                 }
 
-                return request.Action == ApprovalAction.Draft ? 
+                return request.Action == ApprovalAction.Draft ?
                     (true, string.Empty) :
                     (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnEmpty, request.Action.ToString()));
             }
