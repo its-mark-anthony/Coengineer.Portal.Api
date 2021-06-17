@@ -102,15 +102,15 @@ namespace Coengineer.Portal.Administration.DataLayer
 
                 var approvalQueueItem = new ApprovalQueueItem()
                 {
-                    UserFullName = GenerateFullNameByUser(history?.User),
+                    UserFullName = history?.User?.GenerateDisplayName(),
                     EntityId = history.EntityId,
                     EntityType = history.ModuleCode,
                     ApprovalStatus = history.EntityStatus,
                     ApprovalProcessor = new ApprovalProcessor()
                     {
-                        NextApprover = nextApprover == null ? null : GenerateFullNameByUser(nextApprover?.User),
+                        NextApprover = nextApprover == null ? null : nextApprover?.GenerateDisplayName(),
                         NextApproverId = nextApprover?.Id,
-                        PreviousApprover = previousApprover == null ? null : GenerateFullNameByUser(previousApprover?.User),
+                        PreviousApprover = previousApprover == null ? null : previousApprover?.GenerateDisplayName(),
                         PreviousApproverId = previousApprover?.Id,
                         isPendingOnOthers = Criteria.ApproverUserId != nextApprover?.UserId
                     }
@@ -118,11 +118,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 approvalQueueList.Add(approvalQueueItem);
             });
             return approvalQueueList.AsQueryable();
-        }
-
-        private string GenerateFullNameByUser(User user)
-        {
-            return $"{user?.FirstName} {user?.LastName}";
         }
     }
 }

@@ -57,6 +57,7 @@ namespace Coengineer.Portal.Administration.Domain
             jobProcess.NotifyJobStart();
 
             // Process each record on approval action based on approval status
+            var eventIdAlreadyInUsed = false;
             @event.Requests.ToList().ForEach(request =>
             {
                 // Generate task for this job
@@ -138,7 +139,7 @@ namespace Coengineer.Portal.Administration.Domain
                 // However, if we want to include the submit, because sometimes the user reopened the entity.
                 // We need to check the previous state if its not submitted.
                 var requestModel = _mapper.Map<ApprovalHistory>(request);
-                requestModel.Id = @event.Id;
+                requestModel.Id = eventIdAlreadyInUsed ? Guid.NewGuid() : @event.Id;
                 requestModel.BatchNumber = request.Action == ApprovalAction.Draft ||
                     (request.Action == ApprovalAction.Submit && latestHistory?.EntityStatus != ApprovalStatus.Drafted) ?
                     latestBatchNo + 1 : latestBatchNo;
@@ -174,6 +175,7 @@ namespace Coengineer.Portal.Administration.Domain
                 taskProcessor
                     .SetStatus(JobStatus.Completed)
                     .SetResourceObject(createResult.Data.FirstOrDefault());
+                eventIdAlreadyInUsed = true;
             });
             await Task.Run(() => jobProcess.NotifyJobCompletion());
         }

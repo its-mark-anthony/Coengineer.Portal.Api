@@ -94,10 +94,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Status = recentHistoriesRecordList[entityIdx].ApprovalStatus,
                     ApprovalProcessor = new ApprovalProcessor()
                     {
-                        NextApprover = nextApprover == null ? null : $"{nextApprover?.User?.FirstName} {nextApprover?.User?.LastName}",
+                        NextApprover = nextApprover == null ? null : nextApprover?.GenerateDisplayName(),
                         NextApproverId = nextApprover?.Id,
-                        PreviousApprover = previousApprover == null ? null : $"{previousApprover?.User?.FirstName} {previousApprover?.User?.LastName}",
-                        PreviousApproverId = previousApprover?.Id
+                        PreviousApprover = previousApprover == null ? null : previousApprover?.GenerateDisplayName(),
+                        PreviousApproverId = previousApprover?.Id,
+                        //isPendingOnOthers = Criteria.UserId != nextApprover?.UserId
                     }
                 };
                 approvalStatuses.Add(approvalStatusItem);
