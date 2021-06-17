@@ -54,7 +54,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                     source.EntityId == target.EntityId &&
                     source.BatchNumber <= target.BatchNumber &&
                     source.CreatedOn < target.CreatedOn))
-                .Where(source => source.EntityStatus == ApprovalStatus.WaitingForApproval);
+                .ConditionalWhere(() => !Criteria.Statuses.IsNullOrEmpty(),
+                    source => Criteria.Statuses.Contains(source.EntityStatus))
+                .ConditionalWhere(() => Criteria.Statuses.IsNullOrEmpty(),
+                    source => source.EntityStatus == ApprovalStatus.WaitingForApproval);
 
             // TODO(apascual): Compare this query result against the pendingApprovalsQuery on unit test
             //var testGroup = _context.ApprovalHistories

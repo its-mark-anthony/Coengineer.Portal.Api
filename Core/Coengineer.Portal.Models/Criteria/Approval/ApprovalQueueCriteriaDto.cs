@@ -1,4 +1,5 @@
-﻿using Coengineer.Portal.Shared;
+﻿using System.Collections.Generic;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -7,5 +8,8 @@ namespace Coengineer.Portal.Models
         public bool Others { get; set; }
 
         public ModuleCode EntityType { get; set; }
+
+        public IEnumerable<ApprovalStatus> Statuses { get; set; }
+
     }
 }
