@@ -11,11 +11,7 @@ BEGIN
         product_version character varying(32) COLLATE pg_catalog."default" NOT NULL,
         CONSTRAINT pk_ef_migration_history PRIMARY KEY (migration_id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.ef_migration_history
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM pg_class WHERE relname = 'schemaversions_schemaversionsid_seq')) THEN
@@ -25,9 +21,6 @@ BEGIN
         MINVALUE 1
         MAXVALUE 2147483647
         CACHE 1;
-
-    ALTER SEQUENCE public.schemaversions_schemaversionsid_seq
-        OWNER TO ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'schemaversions')) THEN
@@ -38,11 +31,7 @@ BEGIN
         applied timestamp without time zone NOT NULL,
         CONSTRAINT pk_schemaversions_id PRIMARY KEY (schemaversionsid)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.schemaversions
-    OWNER to ceadmin;
   ELSEIF (SELECT EXISTS(SELECT FROM information_schema.constraint_column_usage WHERE table_name = 'schemaversions' and constraint_name = 'PK_schemaversions_Id')) THEN
     ALTER TABLE public.schemaversions
     DROP CONSTRAINT "PK_schemaversions_Id";
@@ -78,11 +67,7 @@ BEGIN
         updated_by text COLLATE pg_catalog."default",
         CONSTRAINT pk_projects PRIMARY KEY (id)
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.projects
-        OWNER to ceadmin;
   END IF;
 
   IF (SELECT NOT EXISTS(SELECT FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'tasks')) THEN
@@ -118,11 +103,7 @@ BEGIN
             ON UPDATE NO ACTION
             ON DELETE NO ACTION
     )
-
     TABLESPACE pg_default;
-
-    ALTER TABLE public.tasks
-        OWNER to ceadmin;
 
     CREATE INDEX ix_tasks_parent_task_id
         ON public.tasks USING btree
