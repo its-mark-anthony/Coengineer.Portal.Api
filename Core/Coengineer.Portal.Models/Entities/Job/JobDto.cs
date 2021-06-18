@@ -21,8 +21,6 @@ namespace Coengineer.Portal.Models
 
         public string CompanyName { get; set; }
 
-        public object ReferenceObject { get; set; }
-
         public Instant StartDate { get; set; }
 
         public Instant EndDate { get; set; }

@@ -8,6 +8,8 @@ namespace Coengineer.Portal.Models
     {
         public Guid ResourceId { get; set; }
 
+        public Guid? EventId { get; set; }
+
         public object ResourceObject { get; set; }
 
         public int EctInSeconds { get; set; }
