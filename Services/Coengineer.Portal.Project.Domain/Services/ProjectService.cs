@@ -254,9 +254,8 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             var mappedEntities = Mapper.Map<List<ProjectTaskDto>>(response.Data);
-            mappedEntities = EntityUtility
+            mappedEntities = mappedEntities
                 .SortTree(
-                    mappedEntities,
                     nameof(ProjectTaskDto.Tasks),
                     SortOrder.Ascending,
                     nameof(ProjectTaskDto.Name))
@@ -280,9 +279,8 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             var mappedEntity = Mapper.Map<ProjectTaskDto>(response.Data.FirstOrDefault());
-            mappedEntity.Tasks = EntityUtility
+            mappedEntity.Tasks = mappedEntity.Tasks
                             .SortTree(
-                                mappedEntity.Tasks,
                                 nameof(ProjectTaskDto.Tasks),
                                 SortOrder.Ascending,
                                 nameof(ProjectTaskDto.Name));
@@ -641,8 +639,7 @@ namespace Coengineer.Portal.Project.Domain
         }
         private ProjectDetailsDto SortChildTasks(ProjectDetailsDto project)
         {
-            project.Tasks = EntityUtility.SortTree(
-                    project.Tasks,
+            project.Tasks = project.Tasks.SortTree(
                     nameof(project.Tasks),
                     SortOrder.Ascending,
                     nameof(ProjectTaskDto.Name));
@@ -659,8 +656,7 @@ namespace Coengineer.Portal.Project.Domain
         }
         private ProjectDto SortChildTasks(ProjectDto project)
         {
-            project.Tasks = EntityUtility.SortTree(
-                    project.Tasks,
+            project.Tasks = project.Tasks.SortTree(
                     nameof(project.Tasks),
                     SortOrder.Ascending,
                     nameof(ProjectTaskDto.Name));

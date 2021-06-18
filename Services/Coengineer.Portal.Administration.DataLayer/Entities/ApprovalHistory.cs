@@ -1,19 +1,20 @@
 ﻿using System;
-using Coengineer.Portal.Core;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class ApprovalHistory : DbEntityBase
+    public class ApprovalHistory
     {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public Guid Id { get; set; }
+
         public Guid UserId { get; set; }
 
-        public virtual User User { get; set; }
-
         public Guid? ApproverId { get; set; }
-
-        public virtual Approver Approver { get; set; }
 
         public Guid EntityId { get; set; }
 
@@ -21,12 +22,24 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public ApprovalAction ActionStatus { get; set; }
 
-        public Instant ApprovedOn { get; set; }
-
         public string Comment { get; set; }
 
         public ModuleCode ModuleCode { get; set; }
 
         public int BatchNumber { get; set; }
+
+        public Guid? CreatorId { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public Instant CreatedOn { get; set; }
+
+        public string NextApprover { get; set; }
+
+        public Guid? NextApproverId { get; set; }
+
+        public virtual User User { get; set; }
+
+        public virtual Approver Approver { get; set; }
     }
 }

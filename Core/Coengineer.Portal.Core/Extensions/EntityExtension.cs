@@ -1,6 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Linq.Expressions;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using NodaTime;
@@ -47,6 +49,45 @@ namespace Coengineer.Portal.Core
             }
 
             return dataTable;
+        }
+
+        public static IEnumerable<TEntity> SortTree<TEntity>(
+            this IEnumerable<TEntity> entities,
+            string treePropertName,
+            SortOrder sortOrder,
+            params string[] propertyNames)
+                where TEntity : class
+        {
+            if (entities.IsNullOrEmpty())
+                return entities;
+
+            var properties = new List<Expression<Func<TEntity, object>>>();
+            foreach (var propertyName in propertyNames)
+            {
+                var parameter = Expression.Parameter(typeof(TEntity), "entity");
+                var parameterExpression = Expression.Property(parameter, propertyName);
+                var parameterLambda = Expression.Lambda<Func<TEntity, object>>(parameterExpression, parameter);
+                properties.Add(parameterLambda);
+            }
+
+            var sortedEntities = entities
+                .AsQueryable()
+                .IncludeOrderByCollection(
+                    new OrderByCollection<TEntity>(
+                        sortOrder,
+                        properties.ToArray()));
+            foreach (var entity in sortedEntities)
+            {
+                var childProperty = typeof(TEntity).GetProperty(treePropertName);
+                var childEntities = (IEnumerable<TEntity>)childProperty.GetValue(entity);
+                if (!childEntities.IsNullOrEmpty())
+                {
+                    var sortedChildEntities = childEntities.SortTree(treePropertName, sortOrder, propertyNames);
+                    childProperty.SetValue(entity, sortedChildEntities);
+                }
+            }
+
+            return sortedEntities;
         }
     }
 }

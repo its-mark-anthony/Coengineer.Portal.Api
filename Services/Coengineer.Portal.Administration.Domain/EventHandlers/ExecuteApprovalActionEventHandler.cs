@@ -147,7 +147,7 @@ namespace Coengineer.Portal.Administration.Domain
                 // TODO(apascual): Always set the ApprovedOn for now, but once this one was modified in
                 // database, just remove this line. Also we just want to consider Draft because
                 // Approver cannot execute Draft.
-                requestModel.ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+                requestModel.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
                 if (@event.ApproverUserId.HasValue && requestModel.ActionStatus != ApprovalAction.Draft)
                 {
                     var approverCriteria = new ApproversCriteria() { UserId = @event.ApproverUserId.Value };
@@ -155,7 +155,7 @@ namespace Coengineer.Portal.Administration.Domain
                     var approverResult = approverQuery.ExecuteQueryAsync().Result;
 
                     requestModel.ApproverId = approverResult.Data.FirstOrDefault()?.Id;
-                    requestModel.ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+                    requestModel.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
                 }
                 requestModel.UserId = latestHistory?.UserId ?? request.EntityUserId.Value;
                 requestModel.EntityStatus = GetNextApprovalStatus(request,
