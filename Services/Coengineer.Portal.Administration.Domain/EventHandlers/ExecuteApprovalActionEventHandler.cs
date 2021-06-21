@@ -179,9 +179,11 @@ namespace Coengineer.Portal.Administration.Domain
                 requestModel.EntityStatus = await GetNextApprovalStatusAsync(request, requestModel.UserId, latestBatchHistories);
 
                 // Assign next approver to the history
-                var nextApprover = await GetNextApproverAsync(latestHistory);
-                requestModel.NextApproverId = nextApprover?.Id;
-                requestModel.NextApprover = nextApprover?.GenerateDisplayName();
+                if (requestModel.EntityStatus == ApprovalStatus.WaitingForApproval) {
+                    var nextApprover = await GetNextApproverAsync(requestModel);
+                    requestModel.NextApproverId = nextApprover?.Id;
+                    requestModel.NextApprover = nextApprover?.GenerateDisplayName();
+                }
 
                 var createCommand = new CreateEntitiesCommand<ApprovalHistory>(_context, requestModel);
                 var createResult = await createCommand.ExecuteAsync();

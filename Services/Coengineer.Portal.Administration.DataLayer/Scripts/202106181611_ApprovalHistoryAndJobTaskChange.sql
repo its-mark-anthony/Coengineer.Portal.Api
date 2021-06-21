@@ -33,7 +33,7 @@ BEGIN
       DROP COLUMN approved_on;
     END IF;
 
-    IF (SELECT NOT EXISTS(SELECT FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'approval_histories' AND column_name = 'next_approver')) THEN
+    IF (SELECT NOT EXISTS(SELECT FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'approval_histories' AND column_name = 'next_approver_id')) THEN
       ALTER TABLE public.approval_histories
       ADD COLUMN next_approver text NULL;
     END IF;

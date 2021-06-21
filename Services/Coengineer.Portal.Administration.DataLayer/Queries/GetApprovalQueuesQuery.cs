@@ -121,8 +121,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
                 // Skip record when obtaining others and next approver is me, also
                 // skip when request is mine but the approver is others.
-                var skipRecord = Criteria.Others && nextApproverId == Criteria.ApproverUserId ||
-                    !Criteria.Others && nextApproverId != Criteria.ApproverUserId;
+                var skipRecord = Criteria.Others && nextApproverId == userApprover.Id ||
+                    !Criteria.Others && nextApproverId != userApprover.Id;
                 if (skipRecord)
                 {
                     TotalCount -= 1;
