@@ -149,7 +149,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             var eventPayload = new ExecuteApprovalActionEvent()
             {
                 Requests = actionRequests,
-                JobSummary = new JobSummaryDto()
+                JobDataSummary = new JobSummaryDto()
                 {
                     Id = job.Id.Value,
                     Type = JobType.Approval,
@@ -162,7 +162,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             var timeoffRange = new TimeoffRangeDto()
             {
                 Timeoffs = Mapper.Map<List<TimeoffDto>>(createResult.Data),
-                JobSummary = eventPayload.JobSummary
+                JobSummary = eventPayload.JobDataSummary
             };
             return Response<TimeoffRangeDto>.Success(timeoffRange);
         }
@@ -192,7 +192,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                         updatedEntity.Data.Id,
                         ModuleCode.Timeoff)
                 },
-                JobSummary = new JobSummaryDto()
+                JobDataSummary = new JobSummaryDto()
                 {
                     Id = job.Id.Value,
                     Type = JobType.Approval,
@@ -202,7 +202,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             _eventBus.Publish(eventPayload);
 
             // Assign the updated timeoff job summary
-            updatedEntity.Data.JobSummary = eventPayload.JobSummary;
+            updatedEntity.Data.JobSummary = eventPayload.JobDataSummary;
             return updatedEntity;
         }
 

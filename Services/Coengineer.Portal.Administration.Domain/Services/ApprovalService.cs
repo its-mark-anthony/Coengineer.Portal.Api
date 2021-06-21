@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 ExecutorUserId = UserContext.GetInstance().UserId,
                 Requests = request.Data,
-                JobSummary = new JobSummaryDto()
+                JobDataSummary = new JobSummaryDto()
                 {
                     Id = Guid.NewGuid(),
                     Type = JobType.Approval,
@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Administration.Domain
             };
             _eventBus.Publish(eventPayload);
 
-            return await Task.Run(() => Response<JobSummaryDto>.Success(eventPayload.JobSummary));
+            return await Task.Run(() => Response<JobSummaryDto>.Success(eventPayload.JobDataSummary));
         }
 
         public async Task<Response<List<ApproverDto>>> GetApproversAsync(Request<ApproversCriteria> request)

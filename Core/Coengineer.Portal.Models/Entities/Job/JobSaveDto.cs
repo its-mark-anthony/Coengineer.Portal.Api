@@ -25,6 +25,8 @@ namespace Coengineer.Portal.Models
 
         public object ReferenceObject { get; set; }
 
+        public Instant? StartDate { get; set; }
+
         public Instant? EndDate { get; set; }
 
         public List<JobTaskSaveDto> Tasks { get; set; }

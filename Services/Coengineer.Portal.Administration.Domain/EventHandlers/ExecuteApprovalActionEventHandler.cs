@@ -25,14 +25,14 @@ namespace Coengineer.Portal.Administration.Domain
 
         public ExecuteApprovalActionEventHandler(
             AdministrationDbContext context,
+            IEventBus eventBus,
             ILogger<ExecuteApprovalActionEventHandler> logger,
-            IMapper mapper,
-            IEventBus eventBus)
+            IMapper mapper)
         {
             _context = context;
+            _eventBus = eventBus;
             _logger = logger;
             _mapper = mapper;
-            _eventBus = eventBus;
 
             _approvalActionStateMap = new Dictionary<ApprovalAction, ApprovalStatus>()
             {
@@ -60,10 +60,10 @@ namespace Coengineer.Portal.Administration.Domain
             // Execute Corresponding Job
             var jobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
-                .GetJobFactory(@event.JobSummary.Type, @event.JobSummary.Id)
+                .GetJobFactory(@event.JobDataSummary.Type, @event.JobDataSummary.Id)
+                .UpdateReferenceObject(@event.JobDataSummary.ReferenceObject)
                 .UpdateUserInfo(userExecutor.Id, userExecutor.GenerateDisplayName())
-                .UpdateCompanyId(userExecutor.CompanyId.Value)
-                .UpdateReferenceObject(@event.JobSummary.ReferenceObject);
+                .UpdateCompanyId(userExecutor.CompanyId.Value);
 
             jobProcess.NotifyJobStart();
 

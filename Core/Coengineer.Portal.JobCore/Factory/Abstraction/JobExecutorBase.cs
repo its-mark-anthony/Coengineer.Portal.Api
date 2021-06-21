@@ -63,6 +63,7 @@ namespace Coengineer.Portal.JobCore
         {
             _jobDetails.Information = "Initializing Process.";
             _jobDetails.Status = JobStatus.InProgress;
+            _jobDetails.StartDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
             _eventBus.Publish(new UpdateJobEvent()
             {

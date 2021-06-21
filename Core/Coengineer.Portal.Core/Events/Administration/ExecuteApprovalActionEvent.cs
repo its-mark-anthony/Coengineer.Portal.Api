@@ -14,6 +14,6 @@ namespace Coengineer.Portal.Core
 
         public IEnumerable<ApprovalActionRequestDto> Requests { get; set; }
 
-        public JobSummaryDto JobSummary { get; set; }
+        public JobSummaryDto JobDataSummary { get; set; }
     }
 }

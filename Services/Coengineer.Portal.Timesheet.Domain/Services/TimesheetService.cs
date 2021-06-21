@@ -221,7 +221,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                         entityResponse.Data.Id,
                         ModuleCode.Timesheet)
                 },
-                JobSummary = new JobSummaryDto()
+                JobDataSummary = new JobSummaryDto()
                 {
                     Id = job.Id.Value,
                     Type = JobType.Approval,
@@ -231,7 +231,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             _eventBus.Publish(eventPayload);
 
             // Attach the job to action response
-            entityResponse.Data.JobSummary = eventPayload.JobSummary;
+            entityResponse.Data.JobSummary = eventPayload.JobDataSummary;
             return entityResponse;
         }
 
