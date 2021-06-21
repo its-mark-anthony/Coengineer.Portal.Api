@@ -46,9 +46,10 @@ namespace Coengineer.Portal.Core
         {
             foreach (var entry in ChangeTracker.Entries())
             {
+                if (!entry.Entity.GetType().IsAssignableTo(typeof(DbEntityBase))) { continue; }
+
                 var entity = (DbEntityBase)entry.Entity;
                 if (Equals(entity, null)) continue;
-
                 UpdateEntityBaseInfo(entity, entry.State);
             }
             return base.SaveChangesAsync(cancellationToken);

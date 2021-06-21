@@ -5,13 +5,11 @@ using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class JobTask : DbEntityBase
+    public class JobTask : DbEventEntityBase
     {
         public Guid JobId { get; set; }
 
         public Guid ResourceId { get; set; }
-
-        public Guid? EventId { get; set; }
 
         public object ResourceObject { get; set; }
 

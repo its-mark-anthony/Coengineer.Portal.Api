@@ -1,11 +1,11 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
-using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
@@ -26,19 +26,13 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<JobSummaryDto>> DispatchApprovalActionsAsync(ApprovalActionRequestsDto request)
         {
-            // Create Associated Job
-            var jobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.Approval);
-            var job = jobProcess.GetJobInfo();
-
             var eventPayload = new ExecuteApprovalActionEvent()
             {
-                ApproverUserId = UserContext.GetInstance().UserId,
+                ExecutorUserId = UserContext.GetInstance().UserId,
                 Requests = request.Data,
                 JobSummary = new JobSummaryDto()
                 {
-                    Id = job.Id.Value,
+                    Id = Guid.NewGuid(),
                     Type = JobType.Approval,
                     ReferenceObject = request.ReferenceObject
                 }
@@ -132,6 +126,10 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<ApprovalQueueDto>>> GetApprovalQueueAsync(Request<ApprovalQueueCriteria> request)
         {
+            // Assign the associated approver user id
+            var userContext = await UserContext.GetInstanceAsync();
+            request.Criteria.ApproverUserId = request.Criteria.ApproverUserId ?? userContext.UserId;
+
             var query = new GetApprovalQueuesQuery(DbContext, request);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)

@@ -35,9 +35,22 @@ namespace Coengineer.Portal.JobCore
             return this;
         }
 
+        public JobExecutorBase UpdateCompanyId(Guid id)
+        {
+            _jobDetails.CompanyId = id;
+            return this;
+        }
+
         public JobExecutorBase UpdateReferenceObject(object data)
         {
             _jobDetails.ReferenceObject = data;
+            return this;
+        }
+
+        public JobExecutorBase UpdateUserInfo(Guid creatorUserId, string creatorName)
+        {
+            _jobDetails.CreatorId = creatorUserId;
+            _jobDetails.CreatedBy = creatorName;
             return this;
         }
 

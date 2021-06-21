@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -81,6 +82,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
             else
             {
+                mappedEntity.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
                 mappedEntity.StartDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
                 var createCommand = new CreateEntitiesCommand<Job>(_context, mappedEntity);
                 var createResult = await createCommand.ExecuteAsync();
@@ -102,16 +104,8 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             // Validate against the event creation date if the record already exist to prevent duplication
-            // TODO(apascual): We need to add eventid on the job to filter the jobs and prevent duplication
-            var queryRequest = new Request<JobsCriteria>(new JobsCriteria()
-            {
-                StartDate = @event.CreationDate,
-                EndDate = @event.CreationDate.Plus(Duration.FromSeconds(3))
-            });
-            var queryPayload = new GetJobsQuery(_context, queryRequest);
-            var queryResult = await queryPayload.ExecuteQueryAsync();
-            var valueFound = queryResult?.Data?.ToList();
-            return !valueFound.Any();
+            return @event.Job.CompanyId.HasValue &&
+                @event.Job.CreatorId.HasValue;
         }
 
         private void NotifyJobChange(Job job)
