@@ -144,6 +144,9 @@
   <data name="FieldNotExistError" xml:space="preserve">
     <value>Field '{0}' does not exist in {1} model</value>
   </data>
+  <data name="InvalidApprovalRequestActionOnApprovedEntity" xml:space="preserve">
+    <value>Unable to process approval action on an approved entity.</value>
+  </data>
   <data name="InvalidApprovalRequestActionOnEmpty" xml:space="preserve">
     <value>Unable to process approval action {0} without creating the entity.</value>
   </data>

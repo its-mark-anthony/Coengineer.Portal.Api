@@ -60,9 +60,8 @@ namespace Coengineer.Portal.Administration.Domain
             // Execute Corresponding Job
             var jobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.Approval, Guid.NewGuid())
-                //.GetJobFactory(@event.JobDataSummary.Type, @event.JobDataSummary.Id)
-                //.UpdateReferenceObject(@event.JobDataSummary.ReferenceObject)
+                .GetJobFactory(@event.JobDataSummary.Type, @event.JobDataSummary.Id)
+                .UpdateReferenceObject(@event.JobDataSummary.ReferenceObject)
                 .UpdateUserInfo(userExecutor.Id, userExecutor.GenerateDisplayName())
                 .UpdateCompanyId(userExecutor.CompanyId.Value);
 
@@ -90,7 +89,7 @@ namespace Coengineer.Portal.Administration.Domain
                     taskProcessor
                         .SetStatus(JobStatus.Failed)
                         .SetInformation(approvalResponse.ErrorMessage);
-                    return;
+                    continue;
                 }
 
                 // Execute Update of approval history based on actual status
@@ -133,7 +132,7 @@ namespace Coengineer.Portal.Administration.Domain
                                 .SetStatus(JobStatus.Failed)
                                 .SetInformation(updateResponse.ErrorMessage);
                         }
-                        return;
+                        continue;
                     }
                 }
 
@@ -146,7 +145,7 @@ namespace Coengineer.Portal.Administration.Domain
                     taskProcessor
                         .SetStatus(JobStatus.Failed)
                         .SetInformation(errorMessage);
-                    return;
+                    continue;
                 }
 
                 // Execute Approval History Creation. Also we want to consider the Draft status to increment the batch number
@@ -194,7 +193,7 @@ namespace Coengineer.Portal.Administration.Domain
                     taskProcessor
                         .SetStatus(JobStatus.Failed)
                         .SetInformation(createResult.ErrorMessage);
-                    return;
+                    continue;
                 }
 
                 taskProcessor
@@ -307,15 +306,21 @@ namespace Coengineer.Portal.Administration.Domain
                     (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnEmpty, request.Action.ToString()));
             }
 
-            // Validate if user is a approver when action is Approve
             if (request.Action == ApprovalAction.Approve && executorUserId.HasValue)
             {
+                // Validate if user is a approver when action is Approve
                 var approverRequest = new ApproversCriteria() { UserId = executorUserId };
                 var approverQuery = new GetApproversQuery(_context, new Request<ApproversCriteria>(approverRequest));
                 var approverResult = approverQuery.ExecuteQueryAsync().Result;
                 if (approverResult.Data.IsNullOrEmpty())
                 {
                     return (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnNonApprover));
+                }
+
+                // Validate if entity can be approved when the status if already approved
+                if (latestHistory.EntityStatus == ApprovalStatus.Approved)
+                {
+                    return (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnApprovedEntity));
                 }
                 return (true, string.Empty);
             }

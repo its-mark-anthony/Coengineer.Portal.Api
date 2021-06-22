@@ -69,12 +69,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Where(entity => entity.EntityId == _request.ApprovalHistory.EntityId &&
                     entity.ModuleCode == _request.ApprovalHistory.ModuleCode &&
                     entity.BatchNumber == _request.ApprovalHistory.BatchNumber &&
-                    entity.ActionStatus == ApprovalAction.Approve)
+                    entity.EntityStatus == ApprovalStatus.WaitingForApproval)
                 .CountAsync();
 
             // Since related history count is the actual count of the one who dispatched the event.
             // Then we can consider it as next target index.
-            var nextApproverTargetIdx = Math.Max(_request.TargetForCreation ? relatedHistoryCount + 1 : relatedHistoryCount, 0);
+            //var nextApproverTargetIdx = Math.Max(_request.TargetForCreation ? relatedHistoryCount + 1 : relatedHistoryCount, 0);
+            var nextApproverTargetIdx = Math.Max(relatedHistoryCount, 0);
             nextApproverTargetIdx = Math.Min(nextApproverTargetIdx, approvalPathItems.Count() - 1);
 
             var associatedItem = _request.ApprovalHistory.EntityStatus == ApprovalStatus.WaitingForApproval ?
