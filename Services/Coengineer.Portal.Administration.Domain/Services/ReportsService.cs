@@ -247,7 +247,6 @@ namespace Coengineer.Portal.Administration
         {
             return await DeleteEntityAsync<
                 Report,
-                ReportsCriteria,
                 ReportDetailsDto>(id);
         }
 

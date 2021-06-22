@@ -155,7 +155,6 @@ namespace Coengineer.Portal.Administration
         {
             return await DeleteEntityAsync<
                 ApprovalPath,
-                ApprovalPathsCriteria,
                 ApprovalPathDetailsDto>(entityId);
         }
 

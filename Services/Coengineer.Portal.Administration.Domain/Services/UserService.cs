@@ -168,7 +168,6 @@ namespace Coengineer.Portal.Administration
         {
             return await DeleteEntityAsync<
                 User,
-                UsersCriteria,
                 UserDetailsDto>(id);
         }
 
