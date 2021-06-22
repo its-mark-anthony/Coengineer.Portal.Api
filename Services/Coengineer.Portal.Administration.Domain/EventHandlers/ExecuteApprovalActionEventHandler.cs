@@ -60,8 +60,9 @@ namespace Coengineer.Portal.Administration.Domain
             // Execute Corresponding Job
             var jobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
-                .GetJobFactory(@event.JobDataSummary.Type, @event.JobDataSummary.Id)
-                .UpdateReferenceObject(@event.JobDataSummary.ReferenceObject)
+                .GetJobFactory(JobType.Approval, Guid.NewGuid())
+                //.GetJobFactory(@event.JobDataSummary.Type, @event.JobDataSummary.Id)
+                //.UpdateReferenceObject(@event.JobDataSummary.ReferenceObject)
                 .UpdateUserInfo(userExecutor.Id, userExecutor.GenerateDisplayName())
                 .UpdateCompanyId(userExecutor.CompanyId.Value);
 
@@ -180,9 +181,9 @@ namespace Coengineer.Portal.Administration.Domain
 
                 // Assign next approver to the history
                 if (requestModel.EntityStatus == ApprovalStatus.WaitingForApproval) {
-                    var nextApprover = await GetNextApproverAsync(requestModel);
-                    requestModel.NextApproverId = nextApprover?.Id;
-                    requestModel.NextApprover = nextApprover?.GenerateDisplayName();
+                    var approvalProcessor = await GetNextApproverAsync(requestModel);
+                    requestModel.NextApproverId = approvalProcessor.NextApproverId;
+                    requestModel.NextApprover = approvalProcessor?.NextApprover;
                 }
 
                 var createCommand = new CreateEntitiesCommand<ApprovalHistory>(_context, requestModel);
@@ -234,13 +235,16 @@ namespace Coengineer.Portal.Administration.Domain
             return userResult.Data?.FirstOrDefault();
         }
 
-        private async Task<Approver> GetNextApproverAsync(ApprovalHistory latestHistory)
+        private async Task<ApprovalProcessor> GetNextApproverAsync(ApprovalHistory latestHistory)
         {
-            var nextApproverQuery = new GetApprovalQueueApproverQuery(_context,
-                MovementType.Forward, latestHistory);
-
-            var nextApproverResult = await nextApproverQuery.ExecuteQueryAsync();
-            return nextApproverResult.Data?.FirstOrDefault();
+            var approvalProcessorRequest = new ApprovalProcessorRequest()
+            {
+                ApprovalHistory = latestHistory,
+                TargetForCreation = true
+            };
+            var approvalProcessorQuery = new GetApprovalProcessorQuery(_context, approvalProcessorRequest);
+            var approvalProcessorResult = await approvalProcessorQuery.ExecuteQueryAsync();
+            return approvalProcessorResult.Data?.FirstOrDefault();
         }
 
         private async Task<ApprovalStatus> GetNextApprovalStatusAsync(

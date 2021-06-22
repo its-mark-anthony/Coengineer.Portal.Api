@@ -71,6 +71,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 })
                 .AsEnumerable();
 
+            // Gets the associated approver for the logged in user
+            var userApprover = _context.Approvers
+                .Where(approver => approver.UserId == _loggedInUserId)
+                .FirstOrDefault();
+
             // Return the approval status based on each group items
             var approvalStatuses = new List<ApprovalStatusItem>();
             var recentHistoriesRecordList = recentHistoriesStruct.ToList();
@@ -80,29 +85,24 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 var recentHistory = recentHistoriesRecordList[entityIdx].ApprovalHistories.FirstOrDefault();
 
-                var previousApprover = new GetApprovalQueueApproverQuery(
-                    _context, MovementType.Backward, recentHistory)
-                    .ExecuteQueryAsync()
-                    .Result.Data.FirstOrDefault();
-
-                var nextApprover = new GetApprovalQueueApproverQuery(
-                    _context, MovementType.Forward, recentHistory)
-                    .ExecuteQueryAsync()
-                    .Result.Data.FirstOrDefault();
+                // Get the associated approval processor
+                var approvalProcessorRequest = new ApprovalProcessorRequest()
+                {
+                    ApprovalHistory = recentHistory,
+                    UserApproverId = userApprover.Id,
+                    TargetForCreation = false
+                };
+                var approvalProcessorQuery = new GetApprovalProcessorQuery(_context, approvalProcessorRequest);
+                var approvalProcessorResult = approvalProcessorQuery.ExecuteQueryAsync().Result;
+                var approvalProcessor = approvalProcessorResult.Data?.FirstOrDefault();
+                if (approvalProcessor == null) { continue; }
 
                 var approvalStatusItem = new ApprovalStatusItem()
                 {
                     EntityId = recentHistoriesRecordList[entityIdx].EntityId,
                     EntityType = recentHistoriesRecordList[entityIdx].EntityType,
                     Status = recentHistoriesRecordList[entityIdx].ApprovalStatus,
-                    ApprovalProcessor = new ApprovalProcessor()
-                    {
-                        NextApprover = nextApprover == null ? null : nextApprover?.GenerateDisplayName(),
-                        NextApproverId = nextApprover?.Id,
-                        PreviousApprover = previousApprover == null ? null : previousApprover?.GenerateDisplayName(),
-                        PreviousApproverId = previousApprover?.Id,
-                        isPendingOnOthers = _loggedInUserId != nextApprover?.UserId
-                    }
+                    ApprovalProcessor = approvalProcessor
                 };
                 approvalStatuses.Add(approvalStatusItem);
             }

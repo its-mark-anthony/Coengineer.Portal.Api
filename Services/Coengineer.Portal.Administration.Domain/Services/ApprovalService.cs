@@ -30,12 +30,12 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 ExecutorUserId = UserContext.GetInstance().UserId,
                 Requests = request.Data,
-                JobDataSummary = new JobSummaryDto()
-                {
-                    Id = Guid.NewGuid(),
-                    Type = JobType.Approval,
-                    ReferenceObject = request.ReferenceObject
-                }
+                //JobDataSummary = new JobSummaryDto()
+                //{
+                //    Id = Guid.NewGuid(),
+                //    Type = JobType.Approval,
+                //    ReferenceObject = request.ReferenceObject
+                //}
             };
             _eventBus.Publish(eventPayload);
 

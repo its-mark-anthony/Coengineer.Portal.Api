@@ -71,9 +71,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.Statuses.IsNullOrEmpty(),
                     source => source.EntityStatus == ApprovalStatus.WaitingForApproval)
                 .ConditionalWhere(() => Criteria.Others,
-                    source => source.NextApproverId != userApprover.Id)
+                    source => !source.NextApproverId.HasValue || source.NextApproverId != userApprover.Id)
                 .ConditionalWhere(() => !Criteria.Others,
-                    source => source.NextApproverId == userApprover.Id);
+                    source => !source.NextApproverId.HasValue || source.NextApproverId == userApprover.Id);
 
             // TODO(apascual): Compare this query result against the pendingApprovalsQuery on unit test
             //var testGroup = _context.ApprovalHistories
@@ -99,51 +99,35 @@ namespace Coengineer.Portal.Administration.DataLayer
             var pendingsHistoryList = await pendingHistories.ToListAsync();
             pendingsHistoryList.ForEach(history =>
             {
-                var nextApproverName = string.Empty;
-                Guid? nextApproverId = null;
-
-                if (history.NextApproverId.HasValue)
+                // Get the associated approval processor
+                var approvalProcessorRequest = new ApprovalProcessorRequest()
                 {
-                    nextApproverName = history.NextApprover;
-                    nextApproverId = history.NextApproverId;
-                }
-                else
-                {
-                    // TODO(apascual): This soon will be deprecated
-                    // since the next approver should be judge when dispatching data
-                    var nextApprover = new GetApprovalQueueApproverQuery(
-                        _context, MovementType.Forward, history)
-                        .ExecuteQueryAsync()
-                        .Result.Data.FirstOrDefault();
-                    nextApproverName = nextApprover?.GenerateDisplayName();
-                    nextApproverId = nextApprover?.Id;
-                }
+                    ApprovalHistory = history,
+                    UserApproverId = userApprover.Id,
+                    TargetForCreation = false
+                };
+                var approvalProcessorQuery = new GetApprovalProcessorQuery(_context, approvalProcessorRequest);
+                var approvalProcessorResult = approvalProcessorQuery.ExecuteQueryAsync().Result;
+                var approvalProcessor = approvalProcessorResult.Data?.FirstOrDefault();
+                if (approvalProcessor == null) { return; }
 
                 // Skip record when obtaining others and next approver is me, also
                 // skip when request is mine but the approver is others.
-                var skipRecord = Criteria.Others && nextApproverId == userApprover.Id ||
-                    !Criteria.Others && nextApproverId != userApprover.Id;
+                var skipRecord = Criteria.Others && approvalProcessor.NextApproverId == userApprover.Id ||
+                    !Criteria.Others && approvalProcessor.NextApproverId != userApprover.Id;
                 if (skipRecord)
                 {
                     TotalCount -= 1;
                     return;
                 }
 
-                var previousApprover = history?.Approver;
                 var approvalQueueItem = new ApprovalQueueItem()
                 {
                     UserFullName = history?.User?.GenerateDisplayName(),
                     EntityId = history.EntityId,
                     EntityType = history.ModuleCode,
                     ApprovalStatus = history.EntityStatus,
-                    ApprovalProcessor = new ApprovalProcessor()
-                    {
-                        NextApprover = nextApproverName,
-                        NextApproverId = nextApproverId,
-                        PreviousApprover = previousApprover == null ? null : previousApprover?.GenerateDisplayName(),
-                        PreviousApproverId = previousApprover?.Id,
-                        isPendingOnOthers = userApprover?.Id != nextApproverId
-                    }
+                    ApprovalProcessor = approvalProcessor
                 };
                 approvalQueueList.Add(approvalQueueItem);
             });
