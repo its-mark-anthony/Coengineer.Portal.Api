@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using AutoMapper;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
@@ -115,26 +116,20 @@ namespace Coengineer.Portal.Core
             }
         }
 
-        protected async Task<Response<TDetailsDto>> DeleteEntityAsync<TEntity, TCriteria, TDetailsDto>(Guid id)
+        protected async Task<Response<TDetailsDto>> DeleteEntityAsync<TEntity, TDetailsDto>(Guid id)
             where TEntity : DbEntityBase, new()
-            where TCriteria : class, ISearchCriteria
             where TDetailsDto : EntityBaseDto, new()
         {
             try
             {
                 // Get the entity details first
-                var queryCriteria = new Request<TCriteria>();
-                queryCriteria.Criteria.Id = id;
-
-                var queryRequest = new GetEntitiesQuery<TEntity, TCriteria>(DbContext, queryCriteria);
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-                var obtainedEntity = queryResult.Data?.FirstOrDefault();
-                if (queryResult.Failed || Equals(obtainedEntity, null))
+                var obtainedEntity = DbContext.Set<TEntity>().FirstOrDefault(entity => entity.Id == id);
+                if (Equals(obtainedEntity, null))
                 {
                     var error = new Error()
                     {
                         Code = ErrorCode.NotFound,
-                        Message = queryResult.ErrorMessage
+                        Message = Resource.GetString(CoreResource.EntityNotFound, id)
                     };
                     return Response<TDetailsDto>.UnprocessableEntityError(error);
                 }
@@ -147,7 +142,7 @@ namespace Coengineer.Portal.Core
                     var error = new Error()
                     {
                         Code = ErrorCode.NotFound,
-                        Message = queryResult.ErrorMessage
+                        Message = deleteResult.ErrorMessage
                     };
                     return Response<TDetailsDto>.UnprocessableEntityError(error);
                 }

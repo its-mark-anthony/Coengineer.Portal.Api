@@ -92,7 +92,6 @@ namespace Coengineer.Portal.Administration
         {
             return await DeleteEntityAsync<
                 Approver,
-                ApproversCriteria,
                 ApproverDto>(entityId);
         }
 
