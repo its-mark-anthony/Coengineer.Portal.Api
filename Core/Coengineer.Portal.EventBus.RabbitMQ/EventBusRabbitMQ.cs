@@ -82,6 +82,11 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                     var properties = channel.CreateBasicProperties();
                     properties.DeliveryMode = 2; // persistent
 
+                    if (@event.ExpirationInMs.HasValue)
+                    {
+                        properties.Expiration = @event.ExpirationInMs.ToString();
+                    }
+
                     _logger.LogTrace("Publishing event to RabbitMQ: {EventId}", @event.Id);
 
                     channel.BasicPublish(

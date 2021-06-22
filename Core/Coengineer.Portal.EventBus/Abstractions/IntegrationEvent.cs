@@ -20,5 +20,7 @@ namespace Coengineer.Portal.EventBus
         public Guid Id { get; private set; }
 
         public Instant CreationDate { get; private set; }
+
+        public int? ExpirationInMs { get; protected set; }
     }
 }
