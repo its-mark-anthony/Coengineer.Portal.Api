@@ -89,7 +89,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 var approvalProcessorRequest = new ApprovalProcessorRequest()
                 {
                     ApprovalHistory = recentHistory,
-                    UserApproverId = userApprover.Id,
+                    UserApproverId = userApprover?.Id,
                     TargetForCreation = false
                 };
                 var approvalProcessorQuery = new GetApprovalProcessorQuery(_context, approvalProcessorRequest);

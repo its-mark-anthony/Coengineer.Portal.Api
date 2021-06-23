@@ -198,22 +198,10 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
             var entityResponse = await GetTimesheetAsync(responseId);
 
-            // Create Associated Job
-            var jobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.Approval);
-            var job = jobProcess.GetJobInfo();
-
-            var jobTask = jobProcess.GenerateTaskProcessor();
-            jobTask
-                .SetResourceId(entityResponse.Data.Id)
-                .SetDescription(Resource.GetString(CoreResource.CreateTimesheet))
-                .SetInformation(Resource.GetString(CoreResource.SuccessfullySaved))
-                .SetStatus(JobStatus.Completed);
-
             // Dispatch the creation of approval history
             var eventPayload = new ExecuteApprovalActionEvent()
             {
+                ExecutorUserId = UserContext.GetInstance().UserId,
                 Requests = new List<ApprovalActionRequestDto>()
                 {
                     ApprovalActionRequestDto.CreateDraftRequest(
@@ -223,7 +211,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 },
                 JobDataSummary = new JobSummaryDto()
                 {
-                    Id = job.Id.Value,
+                    Id = Guid.NewGuid(),
                     Type = JobType.Approval,
                     ReferenceObject = payload.ReferenceObject
                 }

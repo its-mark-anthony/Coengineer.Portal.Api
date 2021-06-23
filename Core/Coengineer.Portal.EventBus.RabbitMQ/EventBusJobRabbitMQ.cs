@@ -56,6 +56,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                 policy.Execute(() =>
                 {
                     var properties = channel.CreateBasicProperties();
+                    properties.Expiration = "10000";
                     properties.Persistent = false;
                     properties.Headers = new Dictionary<string, object>()
                     {

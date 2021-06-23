@@ -123,22 +123,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return Response<TimeoffRangeDto>.BadRequestError(error);
             }
 
-            // Create the associated job for the Submit
-            var jobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.Approval);
-            var job = jobProcess.GetJobInfo();
+            // Creates approval history payload
             var actionRequests = new List<ApprovalActionRequestDto>();
-
             foreach (var createdTimeoff in createResult.Data.ToList())
             {
-                jobProcess
-                    .GenerateTaskProcessor()
-                    .SetResourceId(createdTimeoff.Id)
-                    .SetDescription(Resource.GetString(CoreResource.CreateTimeoff))
-                    .SetInformation(Resource.GetString(CoreResource.SuccessfullySaved))
-                    .SetStatus(JobStatus.Completed);
-
                 actionRequests.AddRange(ApprovalActionRequestDto.CreateDraftAndSubmitRequest(
                     createdTimeoff.UserId,
                     createdTimeoff.Id,
@@ -148,10 +136,11 @@ namespace Coengineer.Portal.Timesheet.Domain
             // Dispatch the creation of approval history
             var eventPayload = new ExecuteApprovalActionEvent()
             {
+                ExecutorUserId = UserContext.GetInstance().UserId,
                 Requests = actionRequests,
                 JobDataSummary = new JobSummaryDto()
                 {
-                    Id = job.Id.Value,
+                    Id = Guid.NewGuid(),
                     Type = JobType.Approval,
                     ReferenceObject = createEntity.ReferenceObject
                 }
@@ -176,15 +165,10 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return updatedEntity;
             }
 
-            // Create the associated job for the Submit
-            var jobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.Approval);
-            var job = jobProcess.GetJobInfo();
-
             // Dispatch the creation of approval history
             var eventPayload = new ExecuteApprovalActionEvent()
             {
+                ExecutorUserId = UserContext.GetInstance().UserId,
                 Requests = new List<ApprovalActionRequestDto>()
                 {
                     ApprovalActionRequestDto.CreateSubmitRequest(
@@ -194,7 +178,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 },
                 JobDataSummary = new JobSummaryDto()
                 {
-                    Id = job.Id.Value,
+                    Id = Guid.NewGuid(),
                     Type = JobType.Approval,
                     ReferenceObject = updateEntity.ReferenceObject
                 }

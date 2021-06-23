@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Instant StartDate { get; set; }
 
-        public Instant EndDate { get; set; }
+        public Instant? EndDate { get; set; }
 
         public Guid? CompanyId { get; set; }
 

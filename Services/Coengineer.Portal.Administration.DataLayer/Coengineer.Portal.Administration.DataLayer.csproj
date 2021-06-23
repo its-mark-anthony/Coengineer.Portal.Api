@@ -9,6 +9,7 @@
     <EmbeddedResource Include="Scripts\202104291424_SeedDataScript.sql" />
     <EmbeddedResource Include="Scripts\202105281153_Create-Job-Tasks-Table.sql" />
     <EmbeddedResource Include="Scripts\202106181611_ApprovalHistoryAndJobTaskChange.sql" />
+    <EmbeddedResource Include="Scripts\202106221526_Set-Job-EndDate-To-Nullable.sql" />
   </ItemGroup>
 
   <ItemGroup>

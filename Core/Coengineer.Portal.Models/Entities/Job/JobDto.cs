@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Models
 
         public Instant StartDate { get; set; }
 
-        public Instant EndDate { get; set; }
+        public Instant? EndDate { get; set; }
 
         public ICollection<JobTaskDto> Tasks { get; set; }
 

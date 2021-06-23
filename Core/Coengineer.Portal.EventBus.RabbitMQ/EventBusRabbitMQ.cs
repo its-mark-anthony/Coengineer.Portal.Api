@@ -161,7 +161,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                 queue: _consumerQueue,
                 durable: true,
                 exclusive: false,
-                autoDelete: false,
+                autoDelete: true,
                 arguments: null);
 
             channel.CallbackException += (sender, eventInfo) =>

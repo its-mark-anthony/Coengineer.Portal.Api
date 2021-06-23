@@ -132,6 +132,9 @@ namespace Coengineer.Portal.Administration.Domain
                                 .SetStatus(JobStatus.Failed)
                                 .SetInformation(updateResponse.ErrorMessage);
                         }
+                        taskProcessor
+                            .SetStatus(JobStatus.Completed)
+                            .SetResourceObject(updateResponse.Data.FirstOrDefault());
                         continue;
                     }
                 }
