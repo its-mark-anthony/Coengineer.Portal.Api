@@ -42,6 +42,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             _consumerExchange = consumerExchange ?? BROKER_NAME;
             _consumerQueue = consumerQueue;
             _retryCount = retryCount;
+
             _consumerChannel = CreateConsumerChannel();
             _subscriptionManager.SubscriptionRemoved += OnSubscriptionRemoved;
         }
@@ -80,6 +81,11 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                 {
                     var properties = channel.CreateBasicProperties();
                     properties.DeliveryMode = 2; // persistent
+
+                    if (@event.ExpirationInMs.HasValue)
+                    {
+                        properties.Expiration = @event.ExpirationInMs.ToString();
+                    }
 
                     _logger.LogTrace("Publishing event to RabbitMQ: {EventId}", @event.Id);
 
@@ -155,7 +161,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                 queue: _consumerQueue,
                 durable: true,
                 exclusive: false,
-                autoDelete: false,
+                autoDelete: true,
                 arguments: null);
 
             channel.CallbackException += (sender, eventInfo) =>
@@ -166,7 +172,6 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                 _consumerChannel = CreateConsumerChannel();
                 StartBasicConsume();
             };
-
             return channel;
         }
 
@@ -177,7 +182,6 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             if (_consumerChannel != null)
             {
                 var consumer = new AsyncEventingBasicConsumer(_consumerChannel);
-
                 consumer.Received += OnConsumerReceivedAsync;
 
                 _consumerChannel.BasicConsume(

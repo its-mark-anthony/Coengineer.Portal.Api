@@ -105,7 +105,6 @@ namespace Coengineer.Portal.Administration.Domain
             // Execute deletion
             return await DeleteEntityAsync<
                 Role,
-                RolesCriteria,
                 RoleDto>(id);
         }
 

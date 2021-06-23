@@ -198,22 +198,10 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
             var entityResponse = await GetTimesheetAsync(responseId);
 
-            // Create Associated Job
-            var jobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(JobType.Approval);
-            var job = jobProcess.GetJobInfo();
-
-            var jobTask = jobProcess.GenerateTaskProcessor();
-            jobTask
-                .SetResourceId(entityResponse.Data.Id)
-                .SetDescription(Resource.GetString(CoreResource.CreateTimesheet))
-                .SetInformation(Resource.GetString(CoreResource.SuccessfullySaved))
-                .SetStatus(JobStatus.Completed);
-
             // Dispatch the creation of approval history
             var eventPayload = new ExecuteApprovalActionEvent()
             {
+                ExecutorUserId = UserContext.GetInstance().UserId,
                 Requests = new List<ApprovalActionRequestDto>()
                 {
                     ApprovalActionRequestDto.CreateDraftRequest(
@@ -221,9 +209,9 @@ namespace Coengineer.Portal.Timesheet.Domain
                         entityResponse.Data.Id,
                         ModuleCode.Timesheet)
                 },
-                JobSummary = new JobSummaryDto()
+                JobDataSummary = new JobSummaryDto()
                 {
-                    Id = job.Id.Value,
+                    Id = Guid.NewGuid(),
                     Type = JobType.Approval,
                     ReferenceObject = payload.ReferenceObject
                 }
@@ -231,7 +219,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             _eventBus.Publish(eventPayload);
 
             // Attach the job to action response
-            entityResponse.Data.JobSummary = eventPayload.JobSummary;
+            entityResponse.Data.JobSummary = eventPayload.JobDataSummary;
             return entityResponse;
         }
 
@@ -384,26 +372,12 @@ namespace Coengineer.Portal.Timesheet.Domain
             var payload = new TimesheetSaveDto();
             if (weekTimesheet.Data != null)
             {
-                var oldTimesheet = weekTimesheet.Data;
-                var deleteDailiesPayload = Mapper.Map<TimesheetDaily[]>(oldTimesheet.TimesheetDailies);
-                var deleteCommand = new DeleteEntitiesCommand<TimesheetDaily>(DbContext, deleteDailiesPayload);
-                var deleteResponse = await deleteCommand.ExecuteAsync();
+                var deleteResponse = await DeleteEntityAsync<DataLayer.Timesheet, TimesheetDetailsDto>(weekTimesheet.Data.Id);
                 if (deleteResponse.Failed)
-                {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = deleteResponse.ErrorMessage
-                    };
-                    return Response<TimesheetDetailsDto>.BadRequestError(error);
-                }
-                payload = new TimesheetSaveDto() { Id = oldTimesheet.Id, TimesheetDailies = clonedDailies };
-            }
-            else
-            {
-                payload = new TimesheetSaveDto() { TimesheetDailies = clonedDailies };
+                    return deleteResponse;
             }
 
+            payload = new TimesheetSaveDto() { TimesheetDailies = clonedDailies };
             var createResponse = await SaveTimesheetAsync(payload);
             return createResponse;
         }

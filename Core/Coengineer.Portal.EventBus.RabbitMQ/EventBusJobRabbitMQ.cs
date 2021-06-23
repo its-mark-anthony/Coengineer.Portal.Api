@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Net.Sockets;
 using System.Text;
 using Coengineer.Portal.Shared;
@@ -14,19 +15,19 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
         private readonly IRabbitMqConnectionManager _connectionManager;
         private readonly ILogger<EventBusJobRabbitMQ> _logger;
 
-        private string _consumerExchange;
+        private string _consumerTopicExchange;
 
         private int _retryCount;
 
         public EventBusJobRabbitMQ(
             IRabbitMqConnectionManager connectionManager,
             ILogger<EventBusJobRabbitMQ> logger,
-            string consumerExchange,
+            string consumerTopicExchange,
             int retryCount = 5)
         {
             _connectionManager = connectionManager ?? throw new ArgumentNullException(nameof(connectionManager));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _consumerExchange = consumerExchange;
+            _consumerTopicExchange = consumerTopicExchange;
             _retryCount = retryCount;
         }
 
@@ -55,12 +56,17 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                 policy.Execute(() =>
                 {
                     var properties = channel.CreateBasicProperties();
-                    properties.DeliveryMode = 2; // persistent
+                    properties.Expiration = "10000";
+                    properties.Persistent = false;
+                    properties.Headers = new Dictionary<string, object>()
+                    {
+                        { "Type", "System" }
+                    };
 
                     _logger.LogTrace("Publishing event to RabbitMQ: {EventId}", routingKey);
 
                     channel.BasicPublish(
-                        exchange: _consumerExchange,
+                        exchange: _consumerTopicExchange,
                         routingKey: routingKey,
                         basicProperties: properties,
                         body: body);

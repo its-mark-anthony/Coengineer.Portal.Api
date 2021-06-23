@@ -25,14 +25,14 @@ namespace Coengineer.Portal.Administration.Domain
 
         public ExecuteApprovalActionEventHandler(
             AdministrationDbContext context,
+            IEventBus eventBus,
             ILogger<ExecuteApprovalActionEventHandler> logger,
-            IMapper mapper,
-            IEventBus eventBus)
+            IMapper mapper)
         {
             _context = context;
+            _eventBus = eventBus;
             _logger = logger;
             _mapper = mapper;
-            _eventBus = eventBus;
 
             _approvalActionStateMap = new Dictionary<ApprovalAction, ApprovalStatus>()
             {
@@ -47,18 +47,31 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task Handle(ExecuteApprovalActionEvent @event)
         {
+            // Get Executor user information
+            var userCriteria = new UsersCriteria() { Id = @event.ExecutorUserId };
+            var userQuery = new GetUsersQuery(_context, new Request<UsersCriteria>(userCriteria));
+            var userResult = await userQuery.ExecuteQueryAsync();
+            if (userResult.Failed || userResult.Data.IsNullOrEmpty())
+            {
+                return;
+            }
+            var userExecutor = userResult.Data.FirstOrDefault();
+
             // Execute Corresponding Job
             var jobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
-                .GetJobFactory(@event.JobSummary.Type, @event.JobSummary.Id)
-                .UpdateReferenceObject(@event.JobSummary.ReferenceObject);
+                .GetJobFactory(@event.JobDataSummary.Type, @event.JobDataSummary.Id)
+                .UpdateReferenceObject(@event.JobDataSummary.ReferenceObject)
+                .UpdateUserInfo(userExecutor.Id, userExecutor.GenerateDisplayName())
+                .UpdateCompanyId(userExecutor.CompanyId.Value);
 
-            // TODO: Need to improve the processing of the job to be ready to be called multiple times
             jobProcess.NotifyJobStart();
 
             // Process each record on approval action based on approval status
             var eventIdAlreadyInUsed = false;
-            @event.Requests.ToList().ForEach(request =>
+            var requestList = @event.Requests.ToList();
+
+            foreach (var request in requestList)
             {
                 // Generate task for this job
                 var taskProcessor = jobProcess
@@ -69,17 +82,17 @@ namespace Coengineer.Portal.Administration.Domain
                 // Get approval history of the entity requested
                 var approvalCriteria = new ApprovalHistoriesCriteria() { EntityIds = new List<Guid>() { request.EntityId } };
                 var approvalQuery = new GetApprovalHistoriesQuery(_context, new Request<ApprovalHistoriesCriteria>(approvalCriteria));
-                var approvalResponse = approvalQuery.ExecuteQueryAsync().Result;
+                var approvalResponse = await approvalQuery.ExecuteQueryAsync();
                 if (approvalResponse.Failed)
                 {
                     _logger.LogError(approvalResponse.ErrorMessage);
                     taskProcessor
                         .SetStatus(JobStatus.Failed)
                         .SetInformation(approvalResponse.ErrorMessage);
-                    return;
+                    continue;
                 }
 
-                // Execute Update of approval history based on actual statue
+                // Execute Update of approval history based on actual status
                 var latestHistory = approvalResponse.Data
                     .OrderByDescending(entity => entity.CreatedOn)
                     .OrderByDescending(entity => entity.BatchNumber)
@@ -111,7 +124,7 @@ namespace Coengineer.Portal.Administration.Domain
                     {
                         latestHistory.Comment = request.Comment;
                         var updateCommand = new UpdateEntitiesCommand<ApprovalHistory>(_context, latestHistory);
-                        var updateResponse = updateCommand.ExecuteAsync().Result;
+                        var updateResponse = await updateCommand.ExecuteAsync();
                         if (updateResponse.Failed)
                         {
                             _logger.LogError(updateResponse.ErrorMessage);
@@ -119,20 +132,23 @@ namespace Coengineer.Portal.Administration.Domain
                                 .SetStatus(JobStatus.Failed)
                                 .SetInformation(updateResponse.ErrorMessage);
                         }
-                        return;
+                        taskProcessor
+                            .SetStatus(JobStatus.Completed)
+                            .SetResourceObject(updateResponse.Data.FirstOrDefault());
+                        continue;
                     }
                 }
 
                 // Validate Action on request
                 var (isRequestValid, errorMessage) = ValidateRequestAction(
-                    request, latestBatchHistories, @event.ApproverUserId);
+                    request, latestBatchHistories, userExecutor.Id);
                 if (!isRequestValid)
                 {
                     _logger.LogError(errorMessage);
                     taskProcessor
                         .SetStatus(JobStatus.Failed)
                         .SetInformation(errorMessage);
-                    return;
+                    continue;
                 }
 
                 // Execute Approval History Creation. Also we want to consider the Draft status to increment the batch number
@@ -144,40 +160,51 @@ namespace Coengineer.Portal.Administration.Domain
                     (request.Action == ApprovalAction.Submit && latestHistory?.EntityStatus != ApprovalStatus.Drafted) ?
                     latestBatchNo + 1 : latestBatchNo;
 
-                // TODO(apascual): Always set the ApprovedOn for now, but once this one was modified in
-                // database, just remove this line. Also we just want to consider Draft because
-                // Approver cannot execute Draft.
-                requestModel.ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
-                if (@event.ApproverUserId.HasValue && requestModel.ActionStatus != ApprovalAction.Draft)
-                {
-                    var approverCriteria = new ApproversCriteria() { UserId = @event.ApproverUserId.Value };
-                    var approverQuery = new GetApproversQuery(_context, new Request<ApproversCriteria>(approverCriteria));
-                    var approverResult = approverQuery.ExecuteQueryAsync().Result;
+                // Assign creation information
+                requestModel.CreatorId = request.EntityUserId.HasValue ? request.EntityUserId : userExecutor.Id;
+                requestModel.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+                var creatorInfo = await GetUserAsync(requestModel.CreatorId);
+                requestModel.CreatedBy = creatorInfo?.GenerateDisplayName();
 
+                // Assign approver information in case the user is approver
+                if (requestModel.ActionStatus != ApprovalAction.Draft)
+                {
+                    var approverCriteria = new ApproversCriteria() { UserId = userExecutor.Id };
+                    var approverQuery = new GetApproversQuery(_context, new Request<ApproversCriteria>(approverCriteria));
+                    var approverResult = await approverQuery.ExecuteQueryAsync();
+
+                    // TODO(apascual): Check this out, sometimes the approver submit and reopen the entity
+                    // in that case this approverId works, however, in case the user submit and reopens it.
+                    // this approverid should be null, meaning to say, we cannot depend on this.
                     requestModel.ApproverId = approverResult.Data.FirstOrDefault()?.Id;
-                    requestModel.ApprovedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
                 }
                 requestModel.UserId = latestHistory?.UserId ?? request.EntityUserId.Value;
-                requestModel.EntityStatus = GetNextApprovalStatus(request,
-                    requestModel.UserId, latestBatchHistories).Result;
+                requestModel.EntityStatus = await GetNextApprovalStatusAsync(request, requestModel.UserId, latestBatchHistories);
+
+                // Assign next approver to the history
+                if (requestModel.EntityStatus == ApprovalStatus.WaitingForApproval) {
+                    var approvalProcessor = await GetNextApproverAsync(requestModel);
+                    requestModel.NextApproverId = approvalProcessor.NextApproverId;
+                    requestModel.NextApprover = approvalProcessor?.NextApprover;
+                }
 
                 var createCommand = new CreateEntitiesCommand<ApprovalHistory>(_context, requestModel);
-                var createResult = createCommand.ExecuteAsync().Result;
+                var createResult = await createCommand.ExecuteAsync();
                 if (createResult.Failed)
                 {
                     _logger.LogError(createResult.ErrorMessage);
                     taskProcessor
                         .SetStatus(JobStatus.Failed)
                         .SetInformation(createResult.ErrorMessage);
-                    return;
+                    continue;
                 }
 
                 taskProcessor
                     .SetStatus(JobStatus.Completed)
                     .SetResourceObject(createResult.Data.FirstOrDefault());
                 eventIdAlreadyInUsed = true;
-            });
-            await Task.Run(() => jobProcess.NotifyJobCompletion());
+            }
+            jobProcess.NotifyJobCompletion();
         }
 
         public async Task<bool> Validate(ExecuteApprovalActionEvent @event)
@@ -200,7 +227,29 @@ namespace Coengineer.Portal.Administration.Domain
             return !valueFound.Any();
         }
 
-        private async Task<ApprovalStatus> GetNextApprovalStatus(
+        private async Task<User> GetUserAsync(Guid? userId)
+        {
+            if (!userId.HasValue) { return null; }
+
+            var userCriteria = new UsersCriteria() { Id = userId };
+            var userQuery = new GetUsersQuery(_context, new Request<UsersCriteria>(userCriteria));
+            var userResult = await userQuery.ExecuteQueryAsync();
+            return userResult.Data?.FirstOrDefault();
+        }
+
+        private async Task<ApprovalProcessor> GetNextApproverAsync(ApprovalHistory latestHistory)
+        {
+            var approvalProcessorRequest = new ApprovalProcessorRequest()
+            {
+                ApprovalHistory = latestHistory,
+                TargetForCreation = true
+            };
+            var approvalProcessorQuery = new GetApprovalProcessorQuery(_context, approvalProcessorRequest);
+            var approvalProcessorResult = await approvalProcessorQuery.ExecuteQueryAsync();
+            return approvalProcessorResult.Data?.FirstOrDefault();
+        }
+
+        private async Task<ApprovalStatus> GetNextApprovalStatusAsync(
             ApprovalActionRequestDto request,
             Guid requesterUserId,
             IEnumerable<ApprovalHistory> latestBatchHistories)
@@ -241,7 +290,7 @@ namespace Coengineer.Portal.Administration.Domain
         private (bool, string) ValidateRequestAction(
             ApprovalActionRequestDto request,
             IEnumerable<ApprovalHistory> histories,
-            Guid? approverUserId)
+            Guid? executorUserId)
         {
             var latestHistory = histories
                 .OrderByDescending(entity => entity.CreatedOn)
@@ -260,15 +309,21 @@ namespace Coengineer.Portal.Administration.Domain
                     (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnEmpty, request.Action.ToString()));
             }
 
-            // Validate if user is a approver when action is Approve
-            if (request.Action == ApprovalAction.Approve && approverUserId.HasValue)
+            if (request.Action == ApprovalAction.Approve && executorUserId.HasValue)
             {
-                var approverRequest = new ApproversCriteria() { UserId = approverUserId };
+                // Validate if user is a approver when action is Approve
+                var approverRequest = new ApproversCriteria() { UserId = executorUserId };
                 var approverQuery = new GetApproversQuery(_context, new Request<ApproversCriteria>(approverRequest));
                 var approverResult = approverQuery.ExecuteQueryAsync().Result;
                 if (approverResult.Data.IsNullOrEmpty())
                 {
                     return (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnNonApprover));
+                }
+
+                // Validate if entity can be approved when the status if already approved
+                if (latestHistory.EntityStatus == ApprovalStatus.Approved)
+                {
+                    return (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnApprovedEntity));
                 }
                 return (true, string.Empty);
             }

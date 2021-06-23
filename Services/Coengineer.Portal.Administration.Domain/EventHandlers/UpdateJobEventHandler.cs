@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -9,7 +10,6 @@ using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
-using NodaTime;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -70,6 +70,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             if (jobAlreadyExist)
             {
+                mappedEntity.UpdatedOn = @event.CreationDate;
                 var updateCommand = new UpdateEntitiesCommand<Job>(_context, mappedEntity);
                 var updateResult = await updateCommand.ExecuteAsync();
                 if (updateResult.Failed)
@@ -81,7 +82,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
             else
             {
-                mappedEntity.StartDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+                mappedEntity.CreatedOn = @event.CreationDate;
                 var createCommand = new CreateEntitiesCommand<Job>(_context, mappedEntity);
                 var createResult = await createCommand.ExecuteAsync();
                 if (createResult.Failed)
@@ -101,17 +102,24 @@ namespace Coengineer.Portal.Administration.Domain
                 return false;
             }
 
-            // Validate against the event creation date if the record already exist to prevent duplication
-            // TODO(apascual): We need to add eventid on the job to filter the jobs and prevent duplication
-            var queryRequest = new Request<JobsCriteria>(new JobsCriteria()
+            // Validate against content of data to prevent duplication of job
+            var hasJobData = @event.Job.CompanyId.HasValue &&
+                @event.Job.CreatorId.HasValue &&
+                @event.Job.StartDate.HasValue;
+            if (!hasJobData) { return hasJobData; }
+
+            //  Validate agains the existence of job in the database
+            var jobCriteria = new JobsCriteria()
             {
-                StartDate = @event.CreationDate,
-                EndDate = @event.CreationDate.Plus(Duration.FromSeconds(3))
-            });
-            var queryPayload = new GetJobsQuery(_context, queryRequest);
-            var queryResult = await queryPayload.ExecuteQueryAsync();
-            var valueFound = queryResult?.Data?.ToList();
-            return !valueFound.Any();
+                Id = @event.Job.Id,
+                StartDate = @event.Job.StartDate,
+                EndDate = @event.Job.EndDate,
+                Statuses = new List<JobStatus>() { @event.Job.Status }
+            };
+            var jobQuery = new GetJobsQuery(_context, new Request<JobsCriteria>(jobCriteria));
+            var jobResult = await jobQuery.ExecuteQueryAsync();
+            var jobList = jobResult.Data?.ToList();
+            return !jobList.Any();
         }
 
         private void NotifyJobChange(Job job)

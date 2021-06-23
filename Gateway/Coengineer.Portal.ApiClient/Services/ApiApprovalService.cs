@@ -91,7 +91,6 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                request.ApproverUserId = request.ApproverUserId ?? UserContext.GetInstance().UserId;
                 var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/queues", 
                     SerializeRequestPayload(request));
 

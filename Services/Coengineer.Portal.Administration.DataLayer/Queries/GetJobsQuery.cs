@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         private readonly AdministrationDbContext _context;
 
         public GetJobsQuery(
-            AdministrationDbContext context, 
+            AdministrationDbContext context,
             Request<JobsCriteria> request)
             : base(request)
         {
@@ -24,14 +24,20 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = _context.Jobs
                 .Include(job => job.Tasks)
                 .ConditionalWhere(() => Criteria.Id.HasValue, job => job.Id.Equals(Criteria.Id))
-                .ConditionalWhere(() => !string.IsNullOrEmpty(Criteria.InitiatorName),
-                    job => job.CreatedBy.Equals(Criteria.InitiatorName))
+                .ConditionalWhere(() => !string.IsNullOrEmpty(Criteria.Title),
+                    job => job.Information.Contains(Criteria.Title))
+                .ConditionalWhere(() => !string.IsNullOrEmpty(Criteria.Information),
+                    job => job.Information.Contains(Criteria.Information))
                 .ConditionalWhere(() => !string.IsNullOrEmpty(Criteria.Description),
                     job => job.Description.Contains(Criteria.Description))
+                .ConditionalWhere(() => Criteria.Type.HasValue,
+                    job => job.Type == Criteria.Type)
+                .ConditionalWhere(() => Criteria.CreatorId.HasValue,
+                    job => job.CreatorId == Criteria.CreatorId)
                 .ConditionalWhere(() => Criteria.StartDate.HasValue,
-                    project => project.StartDate >= Criteria.StartDate)
+                    job => job.StartDate >= Criteria.StartDate)
                 .ConditionalWhere(() => Criteria.EndDate.HasValue,
-                    project => project.EndDate <= Criteria.EndDate)
+                    job => job.EndDate <= Criteria.EndDate)
 
                 .WherePropertyExists(Criteria.Statuses,
                     (source => source.Status, targetStatus => targetStatus));

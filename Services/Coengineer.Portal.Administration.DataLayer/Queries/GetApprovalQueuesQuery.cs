@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -38,6 +39,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(entity => entity.User)
                 .AsEnumerable();
 
+            // Gets the associated approver for the logged in user
+            var userApprover = userApprovalPaths
+                .SelectMany(entity => entity.ApprovalPathItems.Select(approvalItem => approvalItem.Approver))
+                .Where(approver => approver.UserId == Criteria.ApproverUserId)
+                .FirstOrDefault();
+
             // Gets all Waiting for approvals list id and set the pagination for it
             // because we cannot call the groupBy clause here since it will be loaded all records in memory that takes forever.
             // However, the issue on this one is its fully dependent on CreatedOn, so once the
@@ -54,6 +61,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     source.EntityId == target.EntityId &&
                     source.BatchNumber <= target.BatchNumber &&
                     source.CreatedOn < target.CreatedOn))
+
                 .ConditionalWhere(() => Criteria.DateFrom.HasValue,
                     source => source.CreatedOn >= Criteria.DateFrom.Value)
                 .ConditionalWhere(() => Criteria.DateTo.HasValue,
@@ -61,7 +69,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => !Criteria.Statuses.IsNullOrEmpty(),
                     source => Criteria.Statuses.Contains(source.EntityStatus))
                 .ConditionalWhere(() => Criteria.Statuses.IsNullOrEmpty(),
-                    source => source.EntityStatus == ApprovalStatus.WaitingForApproval);
+                    source => source.EntityStatus == ApprovalStatus.WaitingForApproval)
+                .ConditionalWhere(() => Criteria.Others,
+                    source => !source.NextApproverId.HasValue || source.NextApproverId != userApprover.Id)
+                .ConditionalWhere(() => !Criteria.Others,
+                    source => !source.NextApproverId.HasValue || source.NextApproverId == userApprover.Id);
 
             // TODO(apascual): Compare this query result against the pendingApprovalsQuery on unit test
             //var testGroup = _context.ApprovalHistories
@@ -87,25 +99,27 @@ namespace Coengineer.Portal.Administration.DataLayer
             var pendingsHistoryList = await pendingHistories.ToListAsync();
             pendingsHistoryList.ForEach(history =>
             {
-                var nextApprover = new GetApprovalQueueApproverQuery(
-                    _context, MovementType.Forward, history)
-                    .ExecuteQueryAsync()
-                    .Result.Data.FirstOrDefault();
+                // Get the associated approval processor
+                var approvalProcessorRequest = new ApprovalProcessorRequest()
+                {
+                    ApprovalHistory = history,
+                    UserApproverId = userApprover.Id,
+                    TargetForCreation = false
+                };
+                var approvalProcessorQuery = new GetApprovalProcessorQuery(_context, approvalProcessorRequest);
+                var approvalProcessorResult = approvalProcessorQuery.ExecuteQueryAsync().Result;
+                var approvalProcessor = approvalProcessorResult.Data?.FirstOrDefault();
+                if (approvalProcessor == null) { return; }
 
                 // Skip record when obtaining others and next approver is me, also
                 // skip when request is mine but the approver is others.
-                var skipRecord = Criteria.Others && nextApprover?.UserId == Criteria.ApproverUserId ||
-                    !Criteria.Others && nextApprover?.UserId != Criteria.ApproverUserId;
+                var skipRecord = Criteria.Others && approvalProcessor.NextApproverId == userApprover.Id ||
+                    !Criteria.Others && approvalProcessor.NextApproverId != userApprover.Id;
                 if (skipRecord)
                 {
                     TotalCount -= 1;
                     return;
                 }
-
-                var previousApprover = new GetApprovalQueueApproverQuery(
-                    _context, MovementType.Backward, history)
-                    .ExecuteQueryAsync()
-                    .Result.Data.FirstOrDefault();
 
                 var approvalQueueItem = new ApprovalQueueItem()
                 {
@@ -113,14 +127,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     EntityId = history.EntityId,
                     EntityType = history.ModuleCode,
                     ApprovalStatus = history.EntityStatus,
-                    ApprovalProcessor = new ApprovalProcessor()
-                    {
-                        NextApprover = nextApprover == null ? null : nextApprover?.GenerateDisplayName(),
-                        NextApproverId = nextApprover?.Id,
-                        PreviousApprover = previousApprover == null ? null : previousApprover?.GenerateDisplayName(),
-                        PreviousApproverId = previousApprover?.Id,
-                        isPendingOnOthers = Criteria.ApproverUserId != nextApprover?.UserId
-                    }
+                    ApprovalProcessor = approvalProcessor
                 };
                 approvalQueueList.Add(approvalQueueItem);
             });

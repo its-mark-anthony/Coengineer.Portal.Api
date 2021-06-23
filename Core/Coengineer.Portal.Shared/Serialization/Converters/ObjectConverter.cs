@@ -65,9 +65,7 @@ namespace Coengineer.Portal.Shared
 
         public override void Write(Utf8JsonWriter writer, object value, JsonSerializerOptions options)
         {
-            writer.WriteStringValue(value.SerializeEntity());
-            //var baseWriter = options.GetConverter(typeof(JsonElement)) as JsonConverter<JsonElement>;
-            //baseWriter?.Write(writer, value.SerializeEntity(), options);
+            JsonSerializer.Serialize(writer, value, value.GetType(), options);
         }
     }
 }
