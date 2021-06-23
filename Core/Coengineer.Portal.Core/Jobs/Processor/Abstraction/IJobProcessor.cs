@@ -1,7 +1,7 @@
 ﻿using System;
 using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.JobCore
+namespace Coengineer.Portal.Core
 {
     public interface IJobProcessor
     {

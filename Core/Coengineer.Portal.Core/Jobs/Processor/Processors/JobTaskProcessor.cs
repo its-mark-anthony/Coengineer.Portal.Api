@@ -3,7 +3,7 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
-namespace Coengineer.Portal.JobCore
+namespace Coengineer.Portal.Core
 {
     public class JobTaskProcessor : IJobProcessor
     {

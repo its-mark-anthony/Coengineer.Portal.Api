@@ -1,7 +1,7 @@
 ﻿using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 
-namespace Coengineer.Portal.JobCore
+namespace Coengineer.Portal.Core
 {
     public class UpdateJobEvent : IntegrationEvent
     {
