@@ -274,11 +274,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id)
+        public async Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(
+            Guid id,
+            string dateString)
         {
             try
             {
-                var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/clone/{ id }", null);
+                var apiResponse = await ApiHttpClient()
+                    .PostAsync($"/{ ApiRoute }/clone/{ id }/week-range/{ dateString }", null);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, id));
 

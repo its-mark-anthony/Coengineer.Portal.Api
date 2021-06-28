@@ -97,10 +97,10 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpPost]
-        [Route("clone/{id}")]
-        public async Task<IActionResult> CloneAsync(Guid id)
+        [Route("clone/{id}/week-range/{dateString}")]
+        public async Task<IActionResult> CloneTimeshetAsync(Guid id, string dateString)
         {
-            var timesheet = await _timesheetService.CloneTimesheetAsync(id);
+            var timesheet = await _timesheetService.CloneTimesheetAsync(id, dateString);
             return Ok(timesheet);
         }
     }

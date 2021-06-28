@@ -24,7 +24,9 @@ namespace Coengineer.Portal.Timesheet.Domain
         Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
             Request<TimesheetsCriteria> request);
 
-        Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id);
+        Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(
+            Guid id,
+            string dateString);
 
         Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(
             TimesheetSaveDto payload);
