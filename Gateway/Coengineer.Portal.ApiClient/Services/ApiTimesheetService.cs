@@ -139,6 +139,17 @@ namespace Coengineer.Portal.ApiClient
 
                 // Obtain and assign the associated approval status of the timesheet
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
+                if (timesheetResponse.Data == null)
+                {
+                    var dateRange = NodatimeUtility.GetWeekRangeByDate(NodatimeUtility.ConvertStringToInstant(date));
+                    timesheetResponse.Data = new TimesheetDetailsDto()
+                    {
+                        DateFrom = dateRange.MinDate.Value,
+                        DateTo = dateRange.MaxDate.Value,
+                        UserId = UserContext.GetInstance().UserId
+                    };
+                }
+
                 await AttachApprovalProcessorToResponseAsync(timesheetResponse);
                 return timesheetResponse;
             }
