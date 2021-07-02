@@ -42,10 +42,10 @@ def docker_already_logged_in = false;
 // Microservices Definitions with Path
 def getImageDefinitions() {
     return [
-        "portal-administration-api: ./Services/Coengineer.Portal.Administration.Api",
-        "portal-timesheet-api: ./Services/Coengineer.Portal.Timesheet.Api",
-        "portal-project-api: ./Services/Coengineer.Portal.Project.Api",
-        "portal-api: ./Gateway/Coengineer.Portal.Api"
+        "portal-administration-api: Services/Coengineer.Portal.Administration.Api",
+        "portal-timesheet-api: Services/Coengineer.Portal.Timesheet.Api",
+        "portal-project-api: Services/Coengineer.Portal.Project.Api",
+        "portal-api: Gateway/Coengineer.Portal.Api"
     ];
 }
 def image_definitions = getImageDefinitions()
@@ -151,7 +151,7 @@ podTemplate(
 
                         withEnv(["DOCKER_CONFIG=/kaniko/.docker"]) {
                             sh("/kaniko/executor \
-                                --context=dir://`pwd`/${image_name} \
+                                --context=dir://`pwd`/${image_path} \
                                 --destination=${docker_hub_registry}/${image_namespace}/${image_name}:${image_version} \
                                 --destination=${docker_hub_registry}/${image_namespace}/${image_name}:latest \
                                 --force")
