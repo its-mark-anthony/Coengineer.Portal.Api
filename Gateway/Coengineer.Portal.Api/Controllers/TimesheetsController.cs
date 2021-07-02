@@ -160,13 +160,16 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Timesheet id to clone</param>
         /// <param name="dateString">Date to apply the cloned timesheet</param>
         [HttpPost]
-        [Route("clone/{id}/week-range/{dateString}")]
+        [Route("clone/{id}")]
+        //[Route("clone/{id}/week-range/{dateString}")]
         [AuthorizePermission(PermissionCode.TimesheetEdit)]
         [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> CloneTimesheetAsync(Guid id, string dateString)
+        public async Task<IActionResult> CloneTimesheetAsync(Guid id)
+        //public async Task<IActionResult> CloneTimesheetAsync(Guid id, string dateString)
         {
-            var timesheet = await _apiTimesheetService.CloneTimesheetAsync(id, dateString);
+            var timesheet = await _apiTimesheetService.CloneTimesheetAsync(id);
+            //var timesheet = await _apiTimesheetService.CloneTimesheetAsync(id, dateString);
             return ApiResponse(timesheet);
         }
     }
