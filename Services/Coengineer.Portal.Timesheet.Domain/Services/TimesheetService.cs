@@ -6,7 +6,6 @@ using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
-using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.DataLayer;
@@ -310,11 +309,14 @@ namespace Coengineer.Portal.Timesheet.Domain
             return Response<TimesheetDetailsDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(Guid id)
+        public async Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(
+            Guid id,
+            string dateString)
         {
             var request = new Request<TimesheetsCriteria>(new TimesheetsCriteria() { Id = id });
             request.Criteria.IncludeSortChildren(true, true);
 
+            // Get target timesheet
             var query = new GetTimesheetsQuery(DbContext, request);
             var getResponse = await query.ExecuteQueryAsync();
             if (getResponse.Failed)
@@ -336,22 +338,31 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return Response<TimesheetDetailsDto>.UnprocessableEntityError(error);
             }
 
-            var timesheet = getResponse.Data.FirstOrDefault();
-            var weekRange = NodatimeUtility.GetWeekRangeByDate(Instant.FromDateTimeOffset(DateTimeOffset.UtcNow));
-            var dateFromString = NodatimeUtility.ConvertToDateString(weekRange.MinDate.Value);
+            // Get the date range based from the provided date
+            var targetTimesheet = getResponse.Data.FirstOrDefault();
 
+            // TODO: Remove Instant.FromDateTimeOffset(DateTimeOffset.UtcNow) option after
+            var weekRange = NodatimeUtility.GetWeekRangeByDate(
+                string.IsNullOrWhiteSpace(dateString) ?
+                    Instant.FromDateTimeOffset(DateTimeOffset.UtcNow) :
+                    NodatimeUtility.ConvertStringToInstant(dateString));
+            var startDate = NodatimeUtility.ConvertToDateString(weekRange.MinDate.Value);
+
+            // Clone timeshet, daily and entries
             var userDailyIds = new List<Guid>();
             var clonedDailies = new List<TimesheetSaveDailyDto>();
             var dailyDates = NodatimeUtility.GetDatesInBetween(weekRange.MinDate.Value, weekRange.MaxDate.Value, true);
-            foreach (var date in dailyDates)
+            foreach (var dailyDate in dailyDates)
             {
                 var clonedDaily = new TimesheetSaveDailyDto()
                 {
-                    DateEntry = date,
+                    DateEntry = dailyDate,
                     TimesheetEntries = new List<TimesheetSaveEntryDto>()
                 };
-                var previousDaily = timesheet.TimesheetDailies
-                    .LastOrDefault(daily => daily.DateEntry.InUtc().DayOfWeek == date.InUtc().DayOfWeek
+
+                // Copy based from available days
+                var previousDaily = targetTimesheet.TimesheetDailies
+                    .LastOrDefault(daily => daily.DateEntry.InUtc().DayOfWeek == dailyDate.InUtc().DayOfWeek
                         && !userDailyIds.Any(dailyId => dailyId == daily.Id));
                 if (previousDaily != null)
                 {
@@ -368,7 +379,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                 clonedDailies.Add(clonedDaily);
             }
 
-            var weekTimesheet = await GetUserTimesheetByDateAsync(dateFromString);
+            // Delete existing timesheet if exist
+            var weekTimesheet = await GetUserTimesheetByDateAsync(startDate);
             var payload = new TimesheetSaveDto();
             if (weekTimesheet.Data != null)
             {
@@ -377,6 +389,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     return deleteResponse;
             }
 
+            // Re-create timesheet based from target timesheet data
             payload = new TimesheetSaveDto() { TimesheetDailies = clonedDailies };
             var createResponse = await SaveTimesheetAsync(payload);
             return createResponse;

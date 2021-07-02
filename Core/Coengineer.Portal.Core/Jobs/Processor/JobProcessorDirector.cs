@@ -1,6 +1,6 @@
 ﻿using Coengineer.Portal.Models;
 
-namespace Coengineer.Portal.JobCore
+namespace Coengineer.Portal.Core
 {
     public static class JobProcessorDirector
     {

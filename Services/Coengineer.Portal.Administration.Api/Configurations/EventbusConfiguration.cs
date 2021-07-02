@@ -2,7 +2,6 @@
 using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.EventBus.RabbitMQ;
-using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;

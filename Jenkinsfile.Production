@@ -1,8 +1,6 @@
 // Validate the required environment variables
 if (!env.DOCKER_HUB_REGISTRY ||
     !env.DOCKER_HUB_CREDENTIALS_ID ||
-    !env.DOCKER_SOCK ||
-    !env.DOCKER_BIN ||
     !env.DATABASE_HOST ||
     !params.TARGET_VERSION) {
   error("You must provide all build parameters to run this job.")
@@ -11,8 +9,6 @@ if (!env.DOCKER_HUB_REGISTRY ||
 // Environment Variables
 def docker_hub_registry = env.DOCKER_HUB_REGISTRY;
 def docker_hub_credentials_id = env.DOCKER_HUB_CREDENTIALS_ID;
-def docker_sock = env.DOCKER_SOCK;
-def docker_bin = env.DOCKER_BIN;
 def database_credentials_id = env.DATABASE_CREDENTIALS_ID;
 def database_host = env.DATABASE_HOST;
 def public_token_credentials_id = env.PUBLIC_TOKEN_CREDENTIALS_ID;
@@ -56,16 +52,6 @@ podTemplate(
             resourceLimitMemory: '2.0Gi',
             alwaysPullImage: true
         )
-    ],
-    volumes: [
-        hostPathVolume(
-            mountPath: docker_sock,
-            hostPath: '/var/run/docker.sock'
-        ),
-        hostPathVolume(
-            mountPath: docker_bin,
-            hostPath: '/usr/bin/docker'
-        )
     ]
 ){
 
@@ -107,7 +93,6 @@ podTemplate(
                 ]) {
 
                     withEnv(["HELM_EXPERIMENTAL_OCI=1"]) {
-                        sh("docker login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
                         sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
                         sh("helm chart pull ${docker_hub_registry}/${helm_chart_namespace}/${image_name}:${helm_chart_version}")
                         sh("helm chart export ${docker_hub_registry}/${helm_chart_namespace}/${image_name}:${helm_chart_version} --destination ./${helm_chart_local_path}")

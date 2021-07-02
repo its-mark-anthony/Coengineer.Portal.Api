@@ -1,8 +1,6 @@
 // Validate the required environment variables
 if (!env.DOCKER_HUB_REGISTRY ||
     !env.DOCKER_HUB_CREDENTIALS_ID ||
-    !env.DOCKER_SOCK ||
-    !env.DOCKER_BIN ||
     !env.DATABASE_HOST ||
     !params.TARGET_BRANCH) {
   error("You must provide all build parameters to run this job.")
@@ -11,8 +9,6 @@ if (!env.DOCKER_HUB_REGISTRY ||
 // Environment Variables
 def docker_hub_registry = env.DOCKER_HUB_REGISTRY;
 def docker_hub_credentials_id = env.DOCKER_HUB_CREDENTIALS_ID;
-def docker_sock = env.DOCKER_SOCK;
-def docker_bin = env.DOCKER_BIN;
 def database_credentials_id = env.DATABASE_CREDENTIALS_ID;
 def database_host = env.DATABASE_HOST;
 def public_token_credentials_id = env.PUBLIC_TOKEN_CREDENTIALS_ID;
@@ -46,10 +42,10 @@ def docker_already_logged_in = false;
 // Microservices Definitions with Path
 def getImageDefinitions() {
     return [
-        "portal-administration-api: ./Services/Coengineer.Portal.Administration.Api",
-        "portal-timesheet-api: ./Services/Coengineer.Portal.Timesheet.Api",
-        "portal-project-api: ./Services/Coengineer.Portal.Project.Api",
-        "portal-api: ./Gateway/Coengineer.Portal.Api"
+        "portal-administration-api: Services/Coengineer.Portal.Administration.Api",
+        "portal-timesheet-api: Services/Coengineer.Portal.Timesheet.Api",
+        "portal-project-api: Services/Coengineer.Portal.Project.Api",
+        "portal-api: Gateway/Coengineer.Portal.Api"
     ];
 }
 def image_definitions = getImageDefinitions()
@@ -74,13 +70,9 @@ podTemplate(
         )
     ],
     volumes: [
-        hostPathVolume(
-            mountPath: docker_sock,
-            hostPath: '/var/run/docker.sock'
-        ),
-        hostPathVolume(
-            mountPath: docker_bin,
-            hostPath: '/usr/bin/docker'
+        secretVolume(
+            secretName: 'kaniko-secret',
+            mountPath: '/kaniko/secret',
         )
     ]
 ){
@@ -153,14 +145,17 @@ podTemplate(
                         )
                     ]) {
                         if (!docker_already_logged_in) {
-                            sh("docker login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
+                            sh("cp /kaniko/secret/.dockerconfigjson /kaniko/.docker/config.json")
                             docker_already_logged_in = true;
                         }
 
-                        sh("docker build -t ${docker_hub_registry}/${image_namespace}/${image_name}:${image_version} ${image_path}")
-                        sh("docker build -t ${docker_hub_registry}/${image_namespace}/${image_name}:latest ${image_path}")
-                        sh("docker push ${docker_hub_registry}/${image_namespace}/${image_name}:${image_version}")
-                        sh("docker push ${docker_hub_registry}/${image_namespace}/${image_name}:latest")
+                        withEnv(["DOCKER_CONFIG=/kaniko/.docker"]) {
+                            sh("/kaniko/executor \
+                                --context=dir://`pwd`/${image_path} \
+                                --destination=${docker_hub_registry}/${image_namespace}/${image_name}:${image_version} \
+                                --destination=${docker_hub_registry}/${image_namespace}/${image_name}:latest \
+                                --force")
+                        }
                     }
                 }
             }

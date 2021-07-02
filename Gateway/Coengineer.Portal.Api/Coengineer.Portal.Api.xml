@@ -659,11 +659,12 @@
             </summary>
             <param name="criteria">Search criteria for filtering</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.CloneTimesheetAsync(System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.CloneTimesheetAsync(System.Guid,System.String)">
             <summary>
             Clone provided timesheet (via id) to a new one for next week
             </summary>
             <param name="id">Timesheet id to clone</param>
+            <param name="dateString">Date to apply the cloned timesheet</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.UsersController">
             <summary>

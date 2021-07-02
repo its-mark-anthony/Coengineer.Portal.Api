@@ -7,7 +7,6 @@ using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
-using Coengineer.Portal.JobCore;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -279,7 +278,8 @@ namespace Coengineer.Portal.Administration.Domain
             // In addition, once the action take from user is Submit or Approve, the entity is subject
             // for juding the approval status. Otherwise, just change directly the status based on provided map table.
             _approvalActionStateMap.TryGetValue(request.Action, out var approvalState);
-            if ((approvalHistoryCount + 1) != approvalPath.ApprovalPath.ApprovalPathItems.Count() &&
+            var nextApprovalCount = (approvalHistoryCount + 1);
+            if (nextApprovalCount < approvalPath.ApprovalPath.ApprovalPathItems.Count() &&
                 (request.Action == ApprovalAction.Submit || request.Action == ApprovalAction.Approve))
             {
                 return ApprovalStatus.WaitingForApproval;
