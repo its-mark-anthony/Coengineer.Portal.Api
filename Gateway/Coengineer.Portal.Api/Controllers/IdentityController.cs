@@ -48,5 +48,12 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiIdentityService.GetUserIdentityAsync();
             return ApiResponse(response);
         }
+        [HttpPost]
+        [ProducesResponseType(typeof(Response<UserIdentityDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SetUserIdentityAsync()
+        {
+            var response = await _apiIdentityService.GetUserIdentityAsync();
+            return ApiResponse(response);
+        }
     }
 }
