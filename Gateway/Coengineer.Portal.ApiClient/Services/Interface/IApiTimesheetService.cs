@@ -34,7 +34,9 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(TimesheetsCriteria request);
 
         Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(
-            Guid id,
-            string dateString);
+            Guid id);
+        //Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(
+        //    Guid id,
+        //    string dateString);
     }
 }
