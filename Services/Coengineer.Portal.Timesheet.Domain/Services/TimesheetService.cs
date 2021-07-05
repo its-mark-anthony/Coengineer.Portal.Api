@@ -219,6 +219,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             // Attach the job to action response
             entityResponse.Data.JobSummary = eventPayload.JobDataSummary;
+            entityResponse.Data.Status = ApprovalStatus.Drafted;
             return entityResponse;
         }
 

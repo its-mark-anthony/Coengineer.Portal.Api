@@ -151,6 +151,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to process Draft request when the status of entity is not Reopened, or Drafted..
+        /// </summary>
+        public static string InvalidApprovalRequestActionOnDraft {
+            get {
+                return ResourceManager.GetString("InvalidApprovalRequestActionOnDraft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to process approval action {0} without creating the entity..
         /// </summary>
         public static string InvalidApprovalRequestActionOnEmpty {
@@ -180,9 +189,18 @@ namespace Coengineer.Portal.Core.Properties {
         /// <summary>
         ///   Looks up a localized string similar to Unable to process similar approval action {0} based on the previous state of the entity..
         /// </summary>
-        public static string InvalidApprovalRequestActionOnState {
+        public static string InvalidApprovalRequestActionOnSimilarState {
             get {
-                return ResourceManager.GetString("InvalidApprovalRequestActionOnState", resourceCulture);
+                return ResourceManager.GetString("InvalidApprovalRequestActionOnSimilarState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to process Submit request when the status of entity is not Reopened, or Drafted..
+        /// </summary>
+        public static string InvalidApprovalRequestActionOnSubmit {
+            get {
+                return ResourceManager.GetString("InvalidApprovalRequestActionOnSubmit", resourceCulture);
             }
         }
         

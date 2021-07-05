@@ -147,6 +147,9 @@
   <data name="InvalidApprovalRequestActionOnApprovedEntity" xml:space="preserve">
     <value>Unable to process approval action on an approved entity.</value>
   </data>
+  <data name="InvalidApprovalRequestActionOnDraft" xml:space="preserve">
+    <value>Unable to process Draft request when the status of entity is not Reopened, or Drafted.</value>
+  </data>
   <data name="InvalidApprovalRequestActionOnEmpty" xml:space="preserve">
     <value>Unable to process approval action {0} without creating the entity.</value>
   </data>
@@ -156,8 +159,11 @@
   <data name="InvalidApprovalRequestActionOnSameUser" xml:space="preserve">
     <value>Unable to process Approve action on your own entity.</value>
   </data>
-  <data name="InvalidApprovalRequestActionOnState" xml:space="preserve">
+  <data name="InvalidApprovalRequestActionOnSimilarState" xml:space="preserve">
     <value>Unable to process similar approval action {0} based on the previous state of the entity.</value>
+  </data>
+  <data name="InvalidApprovalRequestActionOnSubmit" xml:space="preserve">
+    <value>Unable to process Submit request when the status of entity is not Reopened, or Drafted.</value>
   </data>
   <data name="InvalidApprovalRequestActionOnUser" xml:space="preserve">
     <value>Unable to process Draft action when no user provided and no previous history has been done.</value>

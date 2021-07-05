@@ -44,6 +44,24 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
+        [Route("action")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
+        [ProducesResponseType(typeof(Response<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> DispatchApprovalActionsAsync(
+            [FromBody] ApprovalActionRequestDto request)
+        {
+            var response = await _apiApprovalService.DispatchApprovalActionAsync(request);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Dispatches an approval action based on the request payload provided
+        /// </summary>
+        /// <param name="request">Approval action request payload</param>
+        [HttpPost]
         [Route("actions")]
         [AuthorizePermission(
             PermissionCode.TimeOffView,
