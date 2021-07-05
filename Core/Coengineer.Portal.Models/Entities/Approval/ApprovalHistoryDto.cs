@@ -31,7 +31,5 @@ namespace Coengineer.Portal.Models
         public Instant CreatedOn { get; set; }
 
         public string NextApprover { get; set; }
-
-        public Guid? NextApproverId { get; set; }
     }
 }

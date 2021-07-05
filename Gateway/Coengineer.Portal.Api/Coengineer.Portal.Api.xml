@@ -143,6 +143,12 @@
             <param name="logger">Data logger</param>
             <param name="apiApprovalService">API Approvals Service</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.DispatchApprovalActionsAsync(Coengineer.Portal.Models.ApprovalActionRequestDto)">
+            <summary>
+            Dispatches an approval action based on the request payload provided
+            </summary>
+            <param name="request">Approval action request payload</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.DispatchApprovalActionsAsync(Coengineer.Portal.Models.ApprovalActionRequestsDto)">
             <summary>
             Dispatches an approval action based on the request payload provided

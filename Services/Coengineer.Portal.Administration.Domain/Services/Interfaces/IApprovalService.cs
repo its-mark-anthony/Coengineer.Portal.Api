@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -8,6 +9,8 @@ namespace Coengineer.Portal.Administration.Domain
 {
     public interface IApprovalService : IEntityServiceBase
     {
+        Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(ApprovalActionRequestDto request, Guid? executorUserId = null);
+
         Task<Response<JobSummaryDto>> DispatchApprovalActionsAsync(ApprovalActionRequestsDto request);
 
         Task<Response<List<ApproverDto>>> GetApproversAsync(Request<ApproversCriteria> request);

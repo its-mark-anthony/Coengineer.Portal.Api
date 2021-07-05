@@ -23,6 +23,7 @@ namespace Coengineer.Portal.Shared
         AlreadyExisting,
         NotExisting,
         HasDuplicateItemsInList,
-        HasEmptyList
+        HasEmptyList,
+        InvalidRequest
     }
 }
