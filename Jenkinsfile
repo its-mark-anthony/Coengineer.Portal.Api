@@ -149,13 +149,11 @@ podTemplate(
                             docker_already_logged_in = true;
                         }
 
-                        withEnv(["DOCKER_CONFIG=/kaniko/.docker"]) {
-                            sh("/kaniko/executor \
-                                --context=dir://`pwd`/${image_path} \
-                                --destination=${docker_hub_registry}/${image_namespace}/${image_name}:${image_version} \
-                                --destination=${docker_hub_registry}/${image_namespace}/${image_name}:latest \
-                                --force")
-                        }
+                        sh("/kaniko/executor \
+                            --context=dir://`pwd`/${image_path} \
+                            --destination=${docker_hub_registry}/${image_namespace}/${image_name}:${image_version} \
+                            --destination=${docker_hub_registry}/${image_namespace}/${image_name}:latest \
+                            --force")
                     }
                 }
             }
@@ -195,24 +193,22 @@ podTemplate(
                     )
                 ]) {
 
-                    withEnv(["HELM_EXPERIMENTAL_OCI=1"]) {
-                        sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
-                        sh("helm chart pull ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}:${helm_chart_version}")
-                        sh("helm chart export ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}:${helm_chart_version} --destination ./${helm_chart_local_path}")
-                        sh("helm upgrade ${helm_chart_name} ./${helm_chart_local_path}/${helm_chart_name} --install --force --wait \
-                            --set image.tag=${image_version} \
-                            --set configmap.dbHost='${database_host}' \
-                            --set configmap.rabbitMqWebstompHost='${rabbitmq_webstomp_host}' \
-                            --set configmap.rabbitMqWebstompTopic='${rabbitmq_webstomp_topic}' \
-                            --set configmap.rabbitMqWebstompRoutePrefix='${rabbitmq_webstomp_route_prefix}' \
-                            --set secret.rabbitMqUser='$RABBITMQ_USERNAME' \
-                            --set secret.rabbitMqPassword='$RABBITMQ_PASSWORD' \
-                            --set secret.rabbitMqWebstompSalt='$RABBITMQ_WEBSTOMP_SALT' \
-                            --set secret.dbUser='$DB_USERNAME' \
-                            --set secret.dbPassword='$DB_PASSWORD' \
-                            --set secret.jwtPublicKey='$PUBLIC_TOKEN' \
-                            --set secret.jwtPrivateKey='$PRIVATE_TOKEN'")
-                    }
+                    sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
+                    sh("helm chart pull ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}:${helm_chart_version}")
+                    sh("helm chart export ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}:${helm_chart_version} --destination ./${helm_chart_local_path}")
+                    sh("helm upgrade ${helm_chart_name} ./${helm_chart_local_path}/${helm_chart_name} --install --force --wait \
+                        --set image.tag=${image_version} \
+                        --set configmap.dbHost='${database_host}' \
+                        --set configmap.rabbitMqWebstompHost='${rabbitmq_webstomp_host}' \
+                        --set configmap.rabbitMqWebstompTopic='${rabbitmq_webstomp_topic}' \
+                        --set configmap.rabbitMqWebstompRoutePrefix='${rabbitmq_webstomp_route_prefix}' \
+                        --set secret.rabbitMqUser='$RABBITMQ_USERNAME' \
+                        --set secret.rabbitMqPassword='$RABBITMQ_PASSWORD' \
+                        --set secret.rabbitMqWebstompSalt='$RABBITMQ_WEBSTOMP_SALT' \
+                        --set secret.dbUser='$DB_USERNAME' \
+                        --set secret.dbPassword='$DB_PASSWORD' \
+                        --set secret.jwtPublicKey='$PUBLIC_TOKEN' \
+                        --set secret.jwtPrivateKey='$PRIVATE_TOKEN'")
                 }
             }
 
