@@ -1,10 +1,12 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using NodaTime;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -47,6 +49,7 @@ namespace Coengineer.Portal.Administration.Domain
             jobProcess.NotifyJobStart();
 
             // Process each record on approval action based on approval status
+            var requestOffsetInSeconds = 0;
             var requestList = @event.Requests.ToList();
 
             foreach (var request in requestList)
@@ -57,8 +60,13 @@ namespace Coengineer.Portal.Administration.Domain
                     .SetStatus(JobStatus.InProgress)
                     .SetResourceId(request.EntityId);
 
+                var approvalOption = new ApprovalActionOptionDto()
+                {
+                    ExecutorUserId = @event.ExecutorUserId.Value,
+                    CreatedOn = @event.CreationDate.Plus(Duration.FromSeconds(requestOffsetInSeconds++))
+                };
                 var approvalHistory = await _approvalService.DispatchApprovalActionAsync(
-                    request, @event.ExecutorUserId);
+                    request, approvalOption);
                 
                 if (approvalHistory.Succeeded)
                 {
@@ -79,8 +87,8 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<bool> Validate(ExecuteApprovalActionEvent @event)
         {
-            // We always want to return it true
-            return await Task.Run(() => true);
+            var userContext = await UserContext.GetInstanceAsync();
+            return userContext.UserId != Guid.Empty;
         }
     }
 }
