@@ -40,33 +40,9 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 // Gets the corresponding entity ids from approval histories
-                var approvalHistories = new List<ApprovalHistoryDto>();
                 var userId = requester == ApiRequester.Secured ?
                         UserContext.GetInstance().UserId :
                         criteria.UserId;
-
-                var historyCriteria = new ApprovalHistoriesCriteria()
-                {
-                    UserIds = userId.HasValue ? new List<Guid>() { userId.Value } : null,
-                    ModuleCode = ModuleCode.Timeoff,
-                    EntityStatuses = criteria.Statuses,
-                    LatestHistoryOnly = true
-                };
-                if (!criteria.Statuses.IsNullOrEmpty())
-                {
-                    var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
-                    if (!historyResponse.Succeeded)
-                    {
-                        throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
-                    }
-                    approvalHistories.AddRange(historyResponse.Data);
-                }
-
-                // Get all the timeoffs based from the obtained approval histories
-                var entityIdList = new List<Guid>();
-                if (!criteria.Ids.IsNullOrEmpty()) entityIdList.AddRange(criteria.Ids);
-                entityIdList.AddRange(approvalHistories.Select(entity => entity.EntityId));
-                criteria.Ids = entityIdList.AsEnumerable();
 
                 var serviceCriteria = Mapper.Map<TimeoffsCriteria>(criteria);
                 var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/search", SerializeRequestPayload(serviceCriteria));
@@ -74,27 +50,9 @@ namespace Coengineer.Portal.ApiClient
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timeoffs"));
                 }
-                var timeoffResponse = await MapApiCollectionResponseAsync<TimeoffDto>(apiResponse.Content);
 
                 // Gets the status of each record once the status to get history is not provided
-                if (approvalHistories.IsNullOrEmpty() && criteria.Statuses.IsNullOrEmpty())
-                {
-                    historyCriteria.EntityIds = timeoffResponse.Data?.Select(entity => entity.Id);
-                    var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
-                    if (!historyResponse.Succeeded)
-                    {
-                        throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
-                    }
-                    approvalHistories.AddRange(historyResponse.Data);
-                }
-
-                // Assign the corresponding status of each records
-                timeoffResponse.Data.ForEach(record =>
-                {
-                    var foundHistory = approvalHistories.Find(history => history.EntityId == record.Id);
-                    if (foundHistory == null) { return; }
-                    record.Status = foundHistory.EntityStatus;
-                });
+                var timeoffResponse = await MapApiCollectionResponseAsync<TimeoffDto>(apiResponse.Content);
                 return timeoffResponse;
             }
             catch (Exception exception)
@@ -137,72 +95,33 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<TimeoffDto>> GetTimeoffAsync(
+        public async Task<Response<TimeoffRangeDto>> GetTimeoffRangeAsync(
             Guid id,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
                 // Obtain the entity information
-                var response = await ApiHttpClient(requester).GetAsync($"/{ApiRoute}/{id}");
+                var response = await ApiHttpClient(requester).GetAsync($"/{ApiRoute}/range/{id}");
                 if (!response.IsSuccessStatusCode)
                 {
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, $"{ApiRoute}/range", id));
                 }
-                var timeoffResponse = await MapApiEntityResponseAsync<TimeoffDto>(response.Content);
+                var timeoffRangeResponse = await MapApiEntityResponseAsync<TimeoffRangeDto>(response.Content);
 
                 // Obtain and assign the associated approval status of the timeoff
-                if (timeoffResponse.Data != null)
+                if (timeoffRangeResponse.Data != null)
                 {
                     var approvalRequest = new ApprovalStatusRequestDto()
                     {
-                        EntityId = id,
+                        EntityId = timeoffRangeResponse.Data.Id,
                         EntityType = ModuleCode.Timeoff
                     };
                     var approvalStatus = await _apiApprovalService.SearchApprovalStatusAsync(approvalRequest);
-                    timeoffResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
-                    timeoffResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
+                    timeoffRangeResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
+                    timeoffRangeResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
                 }
-                return timeoffResponse;
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<TimeoffDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<TimeoffRangeDto>> CreateTimeoffAsync(TimeoffCreateDto payload)
-        {
-            try
-            {
-                // Obtain History information of the time
-                var userId = UserContext.GetInstance().UserId;
-                var historyCriteria = new ApprovalHistoriesCriteria()
-                {
-                    ModuleCode = ModuleCode.Timeoff,
-                    UserIds = new List<Guid>() { UserContext.GetInstance().UserId },
-                    EntityStatuses = new[] { ApprovalStatus.Drafted, ApprovalStatus.WaitingForApproval, ApprovalStatus.Approved },
-                    LatestHistoryOnly = true
-                };
-                var getHistoryResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
-                if (!getHistoryResponse.Succeeded)
-                {
-                    throw new Exception(string.Join(", ", getHistoryResponse.Errors.Select(err => err.Message)));
-                }
-
-                // Creates the timeoff based on range provided
-                var createPayload = Mapper.Map<TimeoffCreateDetailsDto>(payload);
-                createPayload.Ids = getHistoryResponse.Data.Select(history => history.EntityId).Distinct();
-
-                var apiResponse = await ApiHttpClient().PostAsync($"/{ApiRoute}", SerializeRequestPayload(createPayload));
-                if (!apiResponse.IsSuccessStatusCode)
-                {
-                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError));
-                }
-
-                var timeoffsResponse = await MapApiEntityResponseAsync<TimeoffRangeDto>(apiResponse.Content);
-                return timeoffsResponse;
+                return timeoffRangeResponse;
             }
             catch (Exception exception)
             {
@@ -211,36 +130,77 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<TimeoffDto>> UpdateTimeoffAsync(Guid id, TimeoffUpdateDto payload)
+        public async Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(
+            TimeoffRangesCriteriaDto criteria,
+            ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
-                var timeoffResponse = await GetTimeoffAsync(id);
+                var apiCriteria = Mapper.Map<TimeoffRangesCriteria>(criteria);
+
+                // Search for reports informations in timeoffs microservice
+                var apiResponse = await ApiHttpClient(requester)
+                    .PostAsync($"/{ApiRoute}/range/search", SerializeRequestPayload(apiCriteria));
+
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/search-reports"));
+
+                return await MapApiCollectionResponseAsync<TimeoffRangeDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<TimeoffRangeDto>>(exception.Message);
+            }
+        }
+
+        public async Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffUpdateDto payload)
+        {
+            try
+            {
+                var timeoffResponse = await GetTimeoffRangeAsync(id);
                 if (!timeoffResponse.Succeeded || timeoffResponse.Data == null)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
                 }
 
-                // Validate the timeoff first if they can still update, otherwise throw error.
-                var timeoff = timeoffResponse.Data;
-                if (timeoff.Status != ApprovalStatus.WaitingForApproval && 
-                    timeoff.Status != ApprovalStatus.Rejected)
+                if (timeoffResponse.Data.Status != ApprovalStatus.WaitingForApproval &&
+                    timeoffResponse.Data.Status != ApprovalStatus.Rejected)
                 {
-                    return MapApiUnprocessableEntityResponse<TimeoffDto>(
-                        Resource.GetString(TimeoffResource.TimeoffApprovalError, timeoff.Status));
+                    return MapApiUnprocessableEntityResponse<TimeoffRangeDto>(
+                        Resource.GetString(TimeoffResource.TimeoffApprovalError, timeoffResponse.Data.Status));
                 }
 
                 var updateResponse = await ApiHttpClient(ApiRequester.Admin).PutAsync(
-                    $"/{ApiRoute}/{id}", SerializeRequestPayload(payload));
+                    $"/{ApiRoute}/range/{id}", SerializeRequestPayload(payload));
 
                 return updateResponse.IsSuccessStatusCode ?
-                    await MapApiEntityResponseAsync<TimeoffDto>(updateResponse.Content) :
-                    MapApiErrorEntityResponse<TimeoffDto>(updateResponse.ReasonPhrase);
+                    await MapApiEntityResponseAsync<TimeoffRangeDto>(updateResponse.Content) :
+                    MapApiErrorEntityResponse<TimeoffRangeDto>(updateResponse.ReasonPhrase);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<TimeoffDto>(exception.Message);
+                return MapApiErrorEntityResponse<TimeoffRangeDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<TimeoffRangeDto>> CreateTimeoffRangeAsync(TimeoffRangeCreateDto payload)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync($"/{ApiRoute}/range", SerializeRequestPayload(payload));
+
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError));
+
+                return await MapApiEntityResponseAsync<TimeoffRangeDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<TimeoffRangeDto>(exception.Message);
             }
         }
     }

@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Scripts\202104291019_Create-Portal-Timesheet.sql" />
+    <EmbeddedResource Include="Scripts\202106281422_Create-and-seed-Timeoff-Ranges.sql" />
   </ItemGroup>
 
   <ItemGroup>
