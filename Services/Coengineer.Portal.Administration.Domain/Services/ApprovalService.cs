@@ -398,10 +398,11 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             // Validate Submit Action
-            if (request.Action == ApprovalAction.Submit && latestHistory.EntityStatus != ApprovalStatus.Drafted)
-            {
-                return (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnSubmit));
-            }
+            // TODO(apascual): Commented this out in favor of this issue CE20025-411. But make sure the creation date is correct based on event
+            //if (request.Action == ApprovalAction.Submit && latestHistory.EntityStatus != ApprovalStatus.Drafted)
+            //{
+            //    return (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnSubmit));
+            //}
 
             // Validate Approve Action
             if (request.Action == ApprovalAction.Approve)
