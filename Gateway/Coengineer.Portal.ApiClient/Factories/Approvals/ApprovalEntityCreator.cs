@@ -18,7 +18,7 @@ namespace Coengineer.Portal.ApiClient
                 },
                 {
                     ModuleCode.Timeoff,
-                    new TimeoffApprovalEntity(serviceProvider.GetService(typeof(IApiTimeoffService)) as IApiTimeoffService)
+                    new TimeoffRangeApprovalEntity(serviceProvider.GetService(typeof(IApiTimeoffService)) as IApiTimeoffService)
                 }
             };
         }

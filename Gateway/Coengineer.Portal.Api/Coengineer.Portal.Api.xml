@@ -576,34 +576,21 @@
             <param name="logger">Data logger</param>
             <param name="apiTimeoffService">API Timeoff Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchTimeoffsAsync(Coengineer.Portal.Models.TimeoffsCriteria)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetTimeoffRangeAsync(System.Guid)">
             <summary>
-            Search the list of timeoffs
+            Gets the timeoff range by id
+            </summary>
+            <param name="id">Id of the entity to obtained.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchTimeoffRangeAsync(Coengineer.Portal.Models.TimeoffRangesCriteriaDto)">
+            <summary>
+            Search the list of timeoff ranges
             </summary>
             <param name="criteria">Search criteria for filtering</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchUserTimeoffsAsync(System.Guid,Coengineer.Portal.Models.TimeoffsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.UpdateTimeoffRangeAsync(System.Guid,Coengineer.Portal.Models.TimeoffUpdateDto)">
             <summary>
-            Search User's Timeoff for Approver's View
-            </summary>
-            <param name="userId">Owner ID of the Timeoffs</param>
-            <param name="criteria">Search criteria for filtering</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetTimeoffAsync(System.Guid)">
-            <summary>
-            Gets the timeoff details by id
-            </summary>
-            <param name="id">Id of the entity to obtain.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.CreateTimeOffRangeAsync(Coengineer.Portal.Models.TimeoffCreateDto)">
-            <summary>
-            Create timeoff/s base from the dates provided
-            </summary>
-            <param name="payload">Entity payload to create.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.UpdateTimeoffAsync(System.Guid,Coengineer.Portal.Models.TimeoffUpdateDto)">
-            <summary>
-            Updates the timeoff by id
+            Updates the timeoff range by id
             </summary>
             <param name="id">Id of the target entity to be updated.</param>
             <param name="payload">Payload to update the entity.</param>
