@@ -57,10 +57,11 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(
             ApprovalActionRequestDto request,
-            Guid? executorUserId = null)
+            ApprovalActionOptionDto options = null)
         {
-            // Set the applicable executor id because we need to make it optional to use it over job
-            executorUserId ??= UserContext.GetInstance().UserId;
+            // Set the applicable option from the outside caller
+            var executorUserId = options?.ExecutorUserId ?? UserContext.GetInstance().UserId;
+            var creationDate = options?.CreatedOn ?? Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
             // Get approval history of the entity requested
             var approvalCriteria = new ApprovalHistoriesCriteria() { EntityIds = new List<Guid>() { request.EntityId } };
@@ -145,7 +146,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             // Assign creation information
             requestModel.CreatorId = request.EntityUserId.HasValue ? request.EntityUserId : executorUserId;
-            requestModel.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+            requestModel.CreatedOn = creationDate;
             var creatorInfo = await GetUserAsync(requestModel.CreatorId);
             requestModel.CreatedBy = creatorInfo?.GenerateDisplayName();
 
