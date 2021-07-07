@@ -19,6 +19,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
+        [Route("action")]
+        public async Task<IActionResult> DispatchApprovalActionAsync([FromBody] ApprovalActionRequestDto request)
+        {
+            var status = await _approvalService.DispatchApprovalActionAsync(request);
+            return Ok(status);
+        }
+
+        [HttpPost]
         [Route("actions")]
         public async Task<IActionResult> DispatchApprovalActionsAsync([FromBody] ApprovalActionRequestsDto request)
         {

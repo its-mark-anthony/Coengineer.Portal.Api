@@ -7,6 +7,9 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiApprovalService : IApiClientBase
     {
+        Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(
+            ApprovalActionRequestDto request);
+
         Task<Response<JobSummaryDto>> DispatchApprovalActionsAsync(
             ApprovalActionRequestsDto request);
 

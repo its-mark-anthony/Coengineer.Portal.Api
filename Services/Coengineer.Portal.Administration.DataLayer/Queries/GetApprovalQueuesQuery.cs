@@ -54,6 +54,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     usersAssigned.Any(user => user.Id == entity.UserId))
                 .Include(entity => entity.User)
                 .Include(entity => entity.Approver)
+                    .ThenInclude(approver => approver.User)
                 .OrderByDescending(entity => entity.CreatedOn);
 
             var pendingHistories = orderedHistories

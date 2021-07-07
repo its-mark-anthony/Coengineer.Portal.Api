@@ -4,7 +4,6 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using AutoMapper;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -30,6 +29,24 @@ namespace Coengineer.Portal.ApiClient
               logger)
         {
             _serviceProvider = serviceProvider;
+        }
+
+        public async Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(ApprovalActionRequestDto request)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/action",
+                        SerializeRequestPayload(request));
+
+                return apiResponse.IsSuccessStatusCode ?
+                     await MapApiEntityResponseAsync<ApprovalHistoryDto>(apiResponse.Content) :
+                     MapApiErrorEntityResponse<ApprovalHistoryDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ApprovalHistoryDto>(exception.Message);
+            }
         }
 
         public async Task<Response<JobSummaryDto>> DispatchApprovalActionsAsync(ApprovalActionRequestsDto request)
