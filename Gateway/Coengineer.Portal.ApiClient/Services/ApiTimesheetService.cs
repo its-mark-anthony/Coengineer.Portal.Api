@@ -140,9 +140,10 @@ namespace Coengineer.Portal.ApiClient
                 // Obtain and assign the associated approval status of the timesheet
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDetailsDto>(apiResponse.Content);
 
-                // TODO: Re-add this line after
+                // TODO: Remove this temporarily
                 //if (timesheetResponse.Data == null)
                 //{
+                //    // Send timesheet with determined week-range dates when not found
                 //    var dateRange = NodatimeUtility.GetWeekRangeByDate(NodatimeUtility.ConvertStringToInstant(date));
                 //    timesheetResponse.Data = new TimesheetDetailsDto()
                 //    {
@@ -288,10 +289,8 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(
-            Guid id)
-        //public async Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(
-        //    Guid id,
-        //    string dateString)
+            Guid id,
+            string dateString)
         {
             try
             {
