@@ -209,7 +209,7 @@ namespace Coengineer.Portal.Administration
                     .TrimSecurity(RequestSecurityBit.Company)
                     .ExecuteQueryAsync();
                 return Response<UserIdentityDto>.Success(
-                    Mapper.Map<UserIdentityDto>(queryResult.Data.FirstOrDefault()));
+                    Mapper.Map<UserIdentityDto>(queryResult.Data?.FirstOrDefault()));
             }
             var queryResult = await queryUserFunc();
             if (queryResult.Succeeded && !Equals(queryResult.Data, null))
