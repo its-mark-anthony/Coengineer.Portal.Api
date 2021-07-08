@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -46,7 +47,9 @@ namespace Coengineer.Portal.Administration.Domain
                 .UpdateUserInfo(userExecutor.Id, userExecutor.GenerateDisplayName())
                 .UpdateCompanyId(userExecutor.CompanyId.Value);
 
-            jobProcess.NotifyJobStart();
+            jobProcess
+                .UpdateInformation(Resource.GetString(CoreResource.JobApprovalStart, @event.Requests?.Count()))
+                .NotifyJobStart();
 
             // Process each record on approval action based on approval status
             var requestOffsetInSeconds = 0;
@@ -82,7 +85,9 @@ namespace Coengineer.Portal.Administration.Domain
                         .SetInformation(errorMessages);
                 }
             }
-            jobProcess.NotifyJobCompletion();
+            jobProcess
+                .UpdateInformation(Resource.GetString(CoreResource.JobApprovalEnd, @event.Requests?.Count()))
+                .NotifyJobCompletion();
         }
 
         public async Task<bool> Validate(ExecuteApprovalActionEvent @event)

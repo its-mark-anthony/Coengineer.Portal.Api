@@ -223,6 +223,24 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The process ended successfully with {0} record/s completed..
+        /// </summary>
+        public static string JobApprovalEnd {
+            get {
+                return ResourceManager.GetString("JobApprovalEnd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Initializing process of {0} records for approval..
+        /// </summary>
+        public static string JobApprovalStart {
+            get {
+                return ResourceManager.GetString("JobApprovalStart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} field should be numeric..
         /// </summary>
         public static string PropertyNumericError {
