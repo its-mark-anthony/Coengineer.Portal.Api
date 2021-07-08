@@ -18,6 +18,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public string Comment { get; set; }
 
+        public Guid TimeoffRangeId { get; set; }
+
         [NotMapped]
         public decimal DurationInHours
         {

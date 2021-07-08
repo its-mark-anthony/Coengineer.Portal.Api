@@ -8,8 +8,6 @@ namespace Coengineer.Portal.Models
     {
         public Guid UserId { get; set; }
 
-        public ApprovalStatus Status { get; set; }
-
         public TimeoffType Type { get; set; }
 
         public DayType Range { get; set; }
@@ -19,8 +17,6 @@ namespace Coengineer.Portal.Models
         public string Comment { get; set; }
 
         public decimal DurationInHours { get; set; }
-
-        public ApprovalProcessorDto ApprovalProcessor { get; set; }
 
         public JobSummaryDto JobSummary { get; set; }
 

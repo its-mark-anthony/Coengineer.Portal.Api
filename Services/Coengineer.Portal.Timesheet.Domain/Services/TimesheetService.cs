@@ -341,12 +341,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             // Get the date range based from the provided date
             var targetTimesheet = getResponse.Data.FirstOrDefault();
-
-            // TODO: Remove Instant.FromDateTimeOffset(DateTimeOffset.UtcNow) option after
-            var weekRange = NodatimeUtility.GetWeekRangeByDate(
-                string.IsNullOrWhiteSpace(dateString) ?
-                    Instant.FromDateTimeOffset(DateTimeOffset.UtcNow) :
-                    NodatimeUtility.ConvertStringToInstant(dateString));
+            var weekRange = NodatimeUtility.GetWeekRangeByDate(NodatimeUtility.ConvertStringToInstant(dateString));
             var startDate = NodatimeUtility.ConvertToDateString(weekRange.MinDate.Value);
 
             // Clone timeshet, daily and entries

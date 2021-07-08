@@ -29,35 +29,45 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             return Ok(response);
         }
 
-        [HttpGet]
-        [Route("{id}")]
-        public async Task<IActionResult> GetTimeOffAsync(Guid id)
-        {
-            var response = await _timeoffService.GetTimeOffAsync(id);
-            return Ok(response);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> CreateTimeOffAsync([FromBody] TimeoffCreateDetailsDto createEntity)
-        {
-            var createdEntity = await _timeoffService.CreateTimeoffAsync(createEntity);
-            return Ok(createdEntity);
-        }
-
-        [HttpPut]
-        [Route("{id}")]
-        public async Task<IActionResult> UpdateTimeoffAsync(Guid id, [FromBody] TimeoffUpdateDto updateEntity)
-        {
-            var updatedEntity = await _timeoffService.UpdateTimeOffAsync(id, updateEntity);
-            return Ok(updatedEntity);
-        }
-
         [HttpPost]
         [Route("search-reports")]
         public async Task<IActionResult> SearchTimeoffReportsAsync([FromBody] TimeoffsCriteria criteria)
         {
             var request = new Request<TimeoffsCriteria>(criteria);
             var response = await _timeoffService.SearchTimeoffReportsAsync(request);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("range/{id}")]
+        public async Task<IActionResult> GetTimeoffRangeAsync(Guid id)
+        {
+            var response = await _timeoffService.GetTimeoffRangeAsync(id);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("range/search")]
+        public async Task<IActionResult> SearchTimeoffRangeAsync([FromBody] TimeoffRangesCriteria criteria)
+        {
+            var dbRequest = new Request<TimeoffRangesCriteria>(criteria);
+            var response = await _timeoffService.SearchTimeoffRangesAsync(dbRequest);
+            return Ok(response);
+        }
+
+        [HttpPut]
+        [Route("range/{id}")]
+        public async Task<IActionResult> UpdateTimeoffRangeAsync(Guid id, [FromBody] TimeoffUpdateDto payload)
+        {
+            var response = await _timeoffService.UpdateTimeoffRangeAsync(id, payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("range")]
+        public async Task<IActionResult> CreateTimeoffRangeAsync([FromBody] TimeoffRangeCreateDto payload)
+        {
+            var response = await _timeoffService.CreateTimeoffRangeAsync(payload);
             return Ok(response);
         }
     }

@@ -68,10 +68,10 @@ namespace Coengineer.Portal.Timesheet.Domain
             return Response<List<TimeoffReportResponseDto>>.Success(timeoffReport, queryResult.TotalCount);
         }
 
-        public async Task<Response<TimeoffDto>> GetTimeOffAsync(Guid id)
+        public async Task<Response<TimeoffRangeDto>> GetTimeoffRangeAsync(Guid id)
         {
-            var request = new Request<TimeoffsCriteria>(new TimeoffsCriteria() { Id = id });
-            var queryRequest = new GetTimeoffsQuery(DbContext, request);
+            var request = new Request<TimeoffRangesCriteria>(new TimeoffRangesCriteria() { Id = id });
+            var queryRequest = new GetTimeoffRangesQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -80,89 +80,55 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Code = ErrorCode.DatabaseError,
                     Message = queryResult.ErrorMessage
                 };
-                return Response<TimeoffDto>.BadRequestError(error);
+                return Response<TimeoffRangeDto>.BadRequestError(error);
             }
 
-            var mappedEntity = Mapper.Map<TimeoffDto>(queryResult.Data.FirstOrDefault());
-            return Response<TimeoffDto>.Success(mappedEntity);
+            var mappedEntity = Mapper.Map<TimeoffRangeDto>(queryResult.Data.FirstOrDefault());
+            return Response<TimeoffRangeDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<TimeoffRangeDto>> CreateTimeoffAsync(TimeoffCreateDetailsDto createEntity)
+        public async Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(Request<TimeoffRangesCriteria> request)
         {
-            // Validates the overllapping dates first before creating the actual result
-            var isDateOverlap = await ValidateOverlappingDates(
-                createEntity.DateFrom,
-                createEntity.DateTo,
-                createEntity.Ids);
-            if (isDateOverlap)
+            var queryRequest = new GetTimeoffRangesQuery(DbContext, request);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+
+            if (queryResult.Failed)
             {
                 var error = new Error()
                 {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
-                };
-                return Response<TimeoffRangeDto>.UnprocessableEntityError(error);
-            }
-            var payloads = new List<Timeoff>();
-            var betweenDates = NodatimeUtility.GetDatesInBetween(createEntity.DateFrom, createEntity.DateTo);
-            foreach (var date in betweenDates)
-            {
-                var payload = Mapper.Map<Timeoff>(createEntity);
-                payload.DateEntry = date;
-                payloads.Add(payload);
-            }
-            var createRequest = new CreateEntitiesCommand<Timeoff>(DbContext, payloads.ToArray());
-            var createResult = await createRequest.ExecuteAsync();
-            if (createResult.Failed)
-            {
-                var error = new Error() {
                     Code = ErrorCode.DatabaseError,
-                    Message = createResult.ErrorMessage
+                    Message = queryResult.ErrorMessage
+                };
+                return Response<List<TimeoffRangeDto>>.BadRequestError(error);
+            }
+
+            var mappedEntities = Mapper.Map<List<TimeoffRangeDto>>(queryResult.Data);
+            return Response<List<TimeoffRangeDto>>.Success(mappedEntities, queryResult.TotalCount);
+        }
+
+        public async Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffUpdateDto payload)
+        {
+            var entity = await GetTimeoffRangeAsync(id);
+            if (entity.Failed)
+                return entity;
+
+            var targetTimeoffs = new List<Timeoff>();
+            entity.Data.Timeoffs.ToList().ForEach(timeoff => Mapper.Map(payload, timeoff));
+
+            var timeoffRange = Mapper.Map<TimeoffRange>(entity.Data);
+            var updateCommand = new UpdateEntitiesCommand<TimeoffRange>(DbContext, timeoffRange);
+            var updateResponse = await updateCommand.ExecuteAsync();
+            if (updateResponse.Failed || updateResponse.Data == null)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = updateResponse.ErrorMessage
                 };
                 return Response<TimeoffRangeDto>.BadRequestError(error);
             }
 
-            // Creates approval history payload
-            var actionRequests = new List<ApprovalActionRequestDto>();
-            foreach (var createdTimeoff in createResult.Data.ToList())
-            {
-                actionRequests.AddRange(ApprovalActionRequestDto.CreateDraftAndSubmitRequest(
-                    createdTimeoff.UserId,
-                    createdTimeoff.Id,
-                    ModuleCode.Timeoff));
-            }
-
-            // Dispatch the creation of approval history
-            var eventPayload = new ExecuteApprovalActionEvent()
-            {
-                ExecutorUserId = UserContext.GetInstance().UserId,
-                Requests = actionRequests,
-                JobDataSummary = new JobSummaryDto()
-                {
-                    Id = Guid.NewGuid(),
-                    Type = JobType.Approval,
-                    ReferenceObject = createEntity.ReferenceObject
-                }
-            };
-            _eventBus.Publish(eventPayload);
-
-            // Construct response payload based on the job summary information
-            var timeoffRange = new TimeoffRangeDto()
-            {
-                Timeoffs = Mapper.Map<List<TimeoffDto>>(createResult.Data),
-                JobSummary = eventPayload.JobDataSummary
-            };
-            return Response<TimeoffRangeDto>.Success(timeoffRange);
-        }
-
-        public async Task<Response<TimeoffDto>> UpdateTimeOffAsync(Guid id, TimeoffUpdateDto updateEntity)
-        {
-            // Update the associated timeoff
-            var updatedEntity = await UpdateEntityAsync<Timeoff, TimeoffUpdateDto, TimeoffsCriteria, TimeoffDto>(id, updateEntity);
-            if (updatedEntity.Failed || updatedEntity.Data == null)
-            {
-                return updatedEntity;
-            }
+            var updatedTimeoffRange = Mapper.Map<TimeoffRangeDto>(updateResponse.Data.FirstOrDefault());
 
             // Dispatch the creation of approval history
             var eventPayload = new ExecuteApprovalActionEvent()
@@ -171,22 +137,79 @@ namespace Coengineer.Portal.Timesheet.Domain
                 Requests = new List<ApprovalActionRequestDto>()
                 {
                     ApprovalActionRequestDto.CreateSubmitRequest(
-                        updatedEntity.Data.UserId,
-                        updatedEntity.Data.Id,
+                        updatedTimeoffRange.Timeoffs.FirstOrDefault().UserId,
+                        updatedTimeoffRange.Id,
                         ModuleCode.Timeoff)
                 },
                 JobDataSummary = new JobSummaryDto()
                 {
                     Id = Guid.NewGuid(),
                     Type = JobType.Approval,
-                    ReferenceObject = updateEntity.ReferenceObject
+                    ReferenceObject = payload.ReferenceObject
                 }
             };
             _eventBus.Publish(eventPayload);
 
             // Assign the updated timeoff job summary
-            updatedEntity.Data.JobSummary = eventPayload.JobDataSummary;
-            return updatedEntity;
+            updatedTimeoffRange.JobSummary = eventPayload.JobDataSummary;
+            updatedTimeoffRange.Status = ApprovalStatus.WaitingForApproval;
+
+            return Response<TimeoffRangeDto>.Success(updatedTimeoffRange);
+        }
+
+        public async Task<Response<TimeoffRangeDto>> CreateTimeoffRangeAsync(TimeoffRangeCreateDto payload)
+        {
+            var entity = Mapper.Map<TimeoffRange>(payload);
+            var timeoffs = new List<Timeoff>();
+
+            var betweenDates = NodatimeUtility.GetDatesInBetween(entity.StartDate, entity.EndDate);
+            foreach (var date in betweenDates)
+            {
+                var timeoff = Mapper.Map<Timeoff>(payload);
+                timeoff.DateEntry = date;
+                timeoffs.Add(timeoff);
+            }
+
+            entity.Timeoffs = timeoffs;
+            var createCommand = new CreateEntitiesCommand<TimeoffRange>(DbContext, entity);
+            var createResponse = await createCommand.ExecuteAsync();
+            if (createResponse.Failed)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = createResponse.ErrorMessage
+                };
+                return Response<TimeoffRangeDto>.BadRequestError(error);
+            }
+
+            var createdEntity = Mapper.Map<TimeoffRangeDto>(createResponse.Data.FirstOrDefault());
+
+            // Dispatch the creation of approval history
+            var eventPayload = new ExecuteApprovalActionEvent()
+            {
+                ExecutorUserId = UserContext.GetInstance().UserId,
+                Requests = new List<ApprovalActionRequestDto>()
+                {
+                    ApprovalActionRequestDto.CreateSubmitRequest(
+                        createdEntity.Timeoffs.FirstOrDefault().UserId,
+                        createdEntity.Id,
+                        ModuleCode.Timeoff)
+                },
+                JobDataSummary = new JobSummaryDto()
+                {
+                    Id = Guid.NewGuid(),
+                    Type = JobType.Approval,
+                    ReferenceObject = payload.ReferenceObject
+                }
+            };
+            _eventBus.Publish(eventPayload);
+
+            // Construct response payload based on the job summary information
+            createdEntity.JobSummary = eventPayload.JobDataSummary;
+            createdEntity.Status = ApprovalStatus.WaitingForApproval;
+
+            return Response<TimeoffRangeDto>.Success(createdEntity);
         }
 
         private async Task<bool> ValidateOverlappingDates(Instant dateFrom, Instant dateTo, IEnumerable<Guid> IdsToAvoid)
