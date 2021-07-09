@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -22,12 +23,12 @@ namespace Coengineer.Portal.ApiClient
 
         protected async override Task<IEnumerable<TimeoffDto>> GetEntitiesAsync()
         {
-            var timeoffsResponse = await _apiTimeoff.SearchTimeoffsAsync(
-                new TimeoffsCriteria(), 
+            var timeoffsResponse = await _apiTimeoff.SearchTimeoffRangesAsync(
+                new TimeoffRangesCriteria(), 
                 ApiRequester.Admin);
             if (!timeoffsResponse.Succeeded || timeoffsResponse.Data.IsNullOrEmpty())
                 return new List<TimeoffDto>();
-            return timeoffsResponse.Data;
+            return timeoffsResponse.Data.SelectMany(range => range.Timeoffs);
         }
     }
 }

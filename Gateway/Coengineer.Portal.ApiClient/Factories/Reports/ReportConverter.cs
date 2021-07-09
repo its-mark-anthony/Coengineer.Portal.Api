@@ -63,9 +63,9 @@ namespace Coengineer.Portal.ApiClient
             return timesheetCriteria;
         }
 
-        public static TimeoffsCriteria CreateReportDbRequest(TimeoffReportDto timeoffReport)
+        public static TimeoffReportCriteria CreateReportDbRequest(TimeoffReportDto timeoffReport)
         {
-            var criteria = new TimeoffsCriteria();
+            var criteria = new TimeoffReportCriteria();
 
             if (!timeoffReport
                 .GetType()
@@ -80,9 +80,8 @@ namespace Coengineer.Portal.ApiClient
             criteria.Ranges = timeoffReport.Ranges;
             criteria.UserIds = timeoffReport.UserNames;
             criteria.Statuses = timeoffReport.Statuses;
-            criteria.DateFrom = timeoffReport.DateFrom;
-            criteria.DateTo = timeoffReport.DateTo;
-            criteria.Comment = timeoffReport.Comment;
+            criteria.StartDate = timeoffReport.DateFrom;
+            criteria.EndDate = timeoffReport.DateTo;
 
             return criteria;
         }

@@ -17,7 +17,7 @@ namespace Coengineer.Portal.ApiClient
         public async Task<IEnumerable<TEntity>> GetEntitiesAsync<TEntity>(IList<Guid> entityIds)
             where TEntity : EntityBaseDto
         {
-            var entityRequest = new TimeoffRangesCriteriaDto();
+            var entityRequest = new TimeoffRangesCriteria();
             entityRequest.Ids = entityIds;
 
             var searchResults = await _timeoffService.SearchTimeoffRangesAsync(entityRequest, ApiRequester.Admin);

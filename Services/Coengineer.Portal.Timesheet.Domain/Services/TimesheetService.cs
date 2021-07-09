@@ -446,24 +446,26 @@ namespace Coengineer.Portal.Timesheet.Domain
                 nameof(TimesheetDetailsDto.DateFrom),
                 nameof(TimesheetDetailsDto.DateTo));
 
-            var timeoffCriteria = new TimeoffsCriteria()
+            var timeoffCriteria = new TimeoffRangesCriteria()
             {
-                DateFrom = minMaxDates.MinDate,
-                DateTo = minMaxDates.MaxDate,
+                StartDate = minMaxDates.MinDate,
+                EndDate = minMaxDates.MaxDate,
                 UserIds = timesheets.Select(timesheet => timesheet.UserId)
             };
-            var timeoffRequest = new Request<TimeoffsCriteria>(timeoffCriteria);
-            var timeoffs = await _timeoffService.SearchTimeoffsAsync(timeoffRequest);
+            var timeoffRequest = new Request<TimeoffRangesCriteria>(timeoffCriteria);
+            var timeoffs = await _timeoffService.SearchTimeoffRangesAsync(timeoffRequest);
             foreach (var timesheet in timesheets)
             {
                 var timesheetEntity = Mapper.Map<TEntity>(timesheet);
                 var timeoffData = timeoffs.Data
                     .Where(timeoff => timeoff.UserId == timesheet.UserId
-                        && (timeoff.DateEntry >= timesheet.DateFrom && timeoff.DateEntry <= timesheet.DateTo)
+                        && (timeoff.StartDate >= timesheet.DateFrom && timeoff.EndDate <= timesheet.DateTo)
                         && timeoffIds.Contains(timeoff.Id));
 
                 var timesheetOff = timeoffs.Data.Where(timeoff => timeoff.UserId == timesheet.UserId);
-                timesheetEntity.TimeoffDuration = timesheetOff.Sum(timeoff => timeoff.DurationInHours);
+                timesheetEntity.TimeoffDuration = timesheetOff
+                    .SelectMany(range => range.Timeoffs)
+                    .Sum(timeoff => timeoff.DurationInHours);
                 entityList.Add(timesheetEntity);
             }
 

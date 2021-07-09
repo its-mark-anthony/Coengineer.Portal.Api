@@ -8,18 +8,15 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiTimeoffService : IApiClientBase
     {
-        Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(
-            TimeoffsCriteria criteria,
-            ApiRequester requester = ApiRequester.Secured);
-
-        Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(TimeoffsCriteria criteria);
+        Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(
+            TimeoffReportCriteria criteria);
 
         Task<Response<TimeoffRangeDto>> GetTimeoffRangeAsync(
             Guid id,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(
-            TimeoffRangesCriteriaDto criteria,
+            TimeoffRangesCriteria criteria,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffUpdateDto payload);
