@@ -6,11 +6,9 @@ using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
-    public class Timeoff : DbEntityBase, IDbEntityAuthorizeUser
+    public class Timeoff : DbEntityBase
     {
-        public Guid UserId { get; set; }
-
-        public TimeoffType Type { get; set; }
+       public TimeoffType Type { get; set; }
 
         public DayType Range { get; set; }
 

@@ -582,10 +582,17 @@
             </summary>
             <param name="id">Id of the entity to obtained.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchTimeoffRangeAsync(Coengineer.Portal.Models.TimeoffRangesCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchTimeoffRangesAsync(Coengineer.Portal.Models.TimeoffRangesCriteriaDto)">
             <summary>
             Search the list of timeoff ranges
             </summary>
+            <param name="criteria">Search criteria for filtering</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchUserTimeoffRangesAsync(System.Guid,Coengineer.Portal.Models.TimeoffRangesCriteriaDto)">
+            <summary>
+            Search User's Timeoff for Approver's View
+            </summary>
+            <param name="userId">Owner ID of the Timeoffs</param>
             <param name="criteria">Search criteria for filtering</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.UpdateTimeoffRangeAsync(System.Guid,Coengineer.Portal.Models.TimeoffUpdateDto)">

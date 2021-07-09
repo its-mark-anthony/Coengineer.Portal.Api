@@ -48,10 +48,9 @@ namespace Coengineer.Portal.Timesheet.Domain
         }
 
         public async Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(
-            Request<TimeoffsCriteria> request)
+            Request<TimeoffReportCriteria> request)
         {
-            request.Criteria.SortTimeoff = true;
-            var queryRequest = new GetTimeoffsQuery(DbContext, request);
+            var queryRequest = new GetTimeoffReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
 
             if (queryResult.Failed)
@@ -137,7 +136,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 Requests = new List<ApprovalActionRequestDto>()
                 {
                     ApprovalActionRequestDto.CreateSubmitRequest(
-                        updatedTimeoffRange.Timeoffs.FirstOrDefault().UserId,
+                        updatedTimeoffRange.UserId,
                         updatedTimeoffRange.Id,
                         ModuleCode.Timeoff)
                 },
@@ -192,7 +191,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 Requests = new List<ApprovalActionRequestDto>()
                 {
                     ApprovalActionRequestDto.CreateSubmitRequest(
-                        createdEntity.Timeoffs.FirstOrDefault().UserId,
+                        createdEntity.UserId,
                         createdEntity.Id,
                         ModuleCode.Timeoff)
                 },
@@ -214,14 +213,14 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         private async Task<bool> ValidateOverlappingDates(Instant dateFrom, Instant dateTo, IEnumerable<Guid> IdsToAvoid)
         {
-            var request = new Request<TimeoffsCriteria>(new TimeoffsCriteria()
+            var request = new Request<TimeoffRangesCriteria>(new TimeoffRangesCriteria()
             {
                 UserId = UserContext.GetInstance().UserId,
-                MinimumDate = dateFrom,
-                MaximumDate = dateTo,
+                StartDate = dateFrom,
+                EndDate = dateTo,
                 Ids = IdsToAvoid
             });
-            var queryRequest = new GetTimeoffsQuery(DbContext, request);
+            var queryRequest = new GetTimeoffRangesQuery(DbContext, request);
             var queryResponse = await queryRequest.ExecuteQueryAsync();
             if (queryResponse.Failed)
                 throw new Exception(CoreResource.DatabaseIssue);

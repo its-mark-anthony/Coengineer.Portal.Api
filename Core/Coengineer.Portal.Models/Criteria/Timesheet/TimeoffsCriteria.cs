@@ -7,8 +7,6 @@ namespace Coengineer.Portal.Models
 {
     public class TimeoffsCriteria : EntityBaseCriteria
     {
-        public Guid? UserId { get; set; }
-
         public Guid? ApproverId { get; set; }
 
         public Instant? DateFrom { get; set; }
@@ -24,8 +22,6 @@ namespace Coengineer.Portal.Models
         public IEnumerable<TimeoffType> Types { get; set; }
 
         public IEnumerable<DayType> Ranges { get; set; }
-
-        public IEnumerable<Guid> UserIds { get; set; }
 
         public IEnumerable<ApprovalStatus> Statuses { get; set; }
 

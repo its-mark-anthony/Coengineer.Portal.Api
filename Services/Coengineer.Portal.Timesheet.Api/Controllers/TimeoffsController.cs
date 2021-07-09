@@ -31,9 +31,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPost]
         [Route("search-reports")]
-        public async Task<IActionResult> SearchTimeoffReportsAsync([FromBody] TimeoffsCriteria criteria)
+        public async Task<IActionResult> SearchTimeoffReportsAsync([FromBody] TimeoffReportCriteria criteria)
         {
-            var request = new Request<TimeoffsCriteria>(criteria);
+            var request = new Request<TimeoffReportCriteria>(criteria);
             var response = await _timeoffService.SearchTimeoffReportsAsync(request);
             return Ok(response);
         }
