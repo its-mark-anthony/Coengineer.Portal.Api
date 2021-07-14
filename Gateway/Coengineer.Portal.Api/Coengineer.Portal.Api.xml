@@ -607,7 +607,7 @@
             <param name="userId">Owner ID of the Timeoffs</param>
             <param name="criteria">Search criteria for filtering</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.UpdateTimeoffRangeAsync(System.Guid,Coengineer.Portal.Models.TimeoffUpdateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.UpdateTimeoffRangeAsync(System.Guid,Coengineer.Portal.Models.TimeoffRangeUpdateDto)">
             <summary>
             Updates the timeoff range by id
             </summary>

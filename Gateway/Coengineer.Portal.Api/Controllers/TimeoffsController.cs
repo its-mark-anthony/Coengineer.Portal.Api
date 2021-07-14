@@ -103,7 +103,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
         [ProducesResponseType(typeof(Response<TimeoffRangeDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<TimeoffRangeDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> UpdateTimeoffRangeAsync(Guid id, [FromBody] TimeoffUpdateDto payload)
+        public async Task<IActionResult> UpdateTimeoffRangeAsync(Guid id, [FromBody] TimeoffRangeUpdateDto payload)
         {
             var response = await _apiTimeoffService.UpdateTimeoffRangeAsync(id, payload);
             return ApiResponse(response);
@@ -112,8 +112,8 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("range")]
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
-        [ProducesResponseType(typeof(Response<TimeoffCreateRangeDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<TimeoffCreateRangeDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<TimeoffRangeDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimeoffRangeDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CreateTimeoffRangeAsync([FromBody] TimeoffRangeCreateDto payload)
         {
             var response = await _apiTimeoffService.CreateTimeoffRangeAsync(payload);

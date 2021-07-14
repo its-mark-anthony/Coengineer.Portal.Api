@@ -105,16 +105,26 @@ namespace Coengineer.Portal.Timesheet.Domain
             return Response<List<TimeoffRangeDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
 
-        public async Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffUpdateDto payload)
+        public async Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffRangeUpdateDto payload)
         {
-            var entity = await GetTimeoffRangeAsync(id);
-            if (entity.Failed)
-                return entity;
+            var request = new Request<TimeoffRangesCriteria>(new TimeoffRangesCriteria() { Id = id });
+            var queryRequest = new GetTimeoffRangesQuery(DbContext, request);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (queryResult.Failed)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = queryResult.ErrorMessage
+                };
+                return Response<TimeoffRangeDto>.BadRequestError(error);
+            }
 
             var targetTimeoffs = new List<Timeoff>();
-            entity.Data.Timeoffs.ToList().ForEach(timeoff => Mapper.Map(payload, timeoff));
+            var entity = queryResult.Data.FirstOrDefault();
+            entity.Timeoffs.ToList().ForEach(timeoff => Mapper.Map(payload, timeoff));
 
-            var timeoffRange = Mapper.Map<TimeoffRange>(entity.Data);
+            var timeoffRange = Mapper.Map<TimeoffRange>(entity);
             var updateCommand = new UpdateEntitiesCommand<TimeoffRange>(DbContext, timeoffRange);
             var updateResponse = await updateCommand.ExecuteAsync();
             if (updateResponse.Failed || updateResponse.Data == null)
@@ -188,13 +198,10 @@ namespace Coengineer.Portal.Timesheet.Domain
             var eventPayload = new ExecuteApprovalActionEvent()
             {
                 ExecutorUserId = UserContext.GetInstance().UserId,
-                Requests = new List<ApprovalActionRequestDto>()
-                {
-                    ApprovalActionRequestDto.CreateSubmitRequest(
+                Requests = ApprovalActionRequestDto.CreateDraftAndSubmitRequest(
                         createdEntity.UserId,
                         createdEntity.Id,
-                        ModuleCode.Timeoff)
-                },
+                        ModuleCode.Timeoff),
                 JobDataSummary = new JobSummaryDto()
                 {
                     Id = Guid.NewGuid(),
