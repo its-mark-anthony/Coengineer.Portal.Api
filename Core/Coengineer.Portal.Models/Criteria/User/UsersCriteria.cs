@@ -28,13 +28,9 @@ namespace Coengineer.Portal.Models
 
         public bool IncludeProjects { get; set; }
 
-        public bool IncludeSettings { get; set; }
-
         public bool IncludePermissions { get; set; }
 
         public bool AvailableForApprover { get; set; }
-
-        public bool SortSettings { get; set; }
 
         public ActivationStatus? Status { get; set; }
 

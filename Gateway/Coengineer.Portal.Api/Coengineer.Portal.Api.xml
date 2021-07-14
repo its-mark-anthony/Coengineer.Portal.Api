@@ -265,6 +265,18 @@
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetSettingsAsync">
+            <summary>
+            Search user's settings
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.UpdateSettingsAsync(System.Guid,Coengineer.Portal.Models.SettingUpdateDto)">
+            <summary>
+            Updates the settings of the specified user
+            </summary>
+            <param name="settingId">Setting ID to update</param>
+            <param name="payload">Setting update payload</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.DepartmentsController">
             <summary>
             Department controller class
@@ -769,18 +781,16 @@
             <param name="approvalPathId">Approval path id to be deleted on the user</param>
             <param name="moduleId">Module id to be deleted on the user</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.SearchSettingsAsync(Coengineer.Portal.Models.UserSettingsCriteriaDto,System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetSettingsAsync">
             <summary>
             Search user's settings
             </summary>
-            <param name="id">User id</param>
-            <param name="criteria">Search criteria for filtering</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.UpdateSettingsAsync(System.Guid,Coengineer.Portal.Models.SettingCategoriesUpdateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.UpdateSettingsAsync(System.Guid,Coengineer.Portal.Models.SettingUpdateDto)">
             <summary>
             Updates the settings of the specified user
             </summary>
-            <param name="id">ID of the user to update it's setting</param>
+            <param name="settingId">ID of the settings to update</param>
             <param name="payload">Setting update payload</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.ActivateUserAsync(System.Guid)">

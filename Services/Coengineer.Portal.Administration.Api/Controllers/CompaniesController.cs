@@ -1,9 +1,8 @@
-﻿using System;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
+﻿using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
@@ -44,24 +43,21 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(response);
         }
 
-        [HttpPost]
-        [Route("{id}/settings/search")]
-        public async Task<IActionResult> GetCompanySettingsAsync(
-            Guid id,
-            [FromBody] CompanySettingsCriteria criteria)
+        [HttpGet]
+        [Route("settings")]
+        public async Task<IActionResult> GetCompanySettingsAsync()
         {
-            var request = new Request<CompanySettingsCriteria>(criteria);
-            var entities = await _companyService.GetCompanySettingsAsync(id, request);
+            var entities = await _companyService.GetCompanySettingsAsync();
             return Ok(entities);
         }
 
         [HttpPut]
-        [Route("{id}/settings")]
+        [Route("settings/{settingId}")]
         public async Task<IActionResult> UpdateCompanySettingsAsync(
-            Guid id,
-            [FromBody] SettingCategoriesUpdateDto payload)
+            Guid settingId,
+            [FromBody] SettingUpdateDto payload)
         {
-            var entities = await _companyService.UpdateCompanySettingsAsync(id, payload);
+            var entities = await _companyService.UpdateCompanySettingsAsync(settingId, payload);
             return Ok(entities);
         }
     }

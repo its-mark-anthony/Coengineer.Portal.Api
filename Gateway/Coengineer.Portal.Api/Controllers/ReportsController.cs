@@ -62,7 +62,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("{id}")]
         [AuthorizePermission(PermissionCode.ReportView)]
-        [ProducesResponseType(typeof(Response<List<ReportDetailsDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
             var response = await _apiReportService.GetReportAsync(id);

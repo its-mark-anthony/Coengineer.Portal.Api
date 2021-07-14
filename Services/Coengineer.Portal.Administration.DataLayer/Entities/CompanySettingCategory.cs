@@ -7,9 +7,8 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid CompanyId { get; set; }
 
-        public Guid SettingCategoryId { get; set; }
+        public Guid CoreSettingId { get; set; }
 
-
-        public virtual SettingCategory SettingCategory { get; set; }
+        public string Value { get; set; }
     }
 }

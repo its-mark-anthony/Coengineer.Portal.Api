@@ -9,5 +9,6 @@
         public const string CompanyTimesheetWeekSundayStart = "company.timesheet.week-sunday-start";
         public const string CompanyTimesheet24HourFormat = "company.timesheet.24h-format";
         public const string CompanyTimesheetIncompleteTimeWarning = "company.timesheet.incomplete-time-warning";
+        public const string CompanyTimesheetOverdueDuration = "company.timesheet.overdue-duration";
     }
 }
