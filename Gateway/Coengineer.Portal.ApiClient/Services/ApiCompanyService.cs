@@ -1,13 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net.Http;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -87,6 +87,44 @@ namespace Coengineer.Portal.ApiClient
             {
                 Logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<HolidayDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<List<SettingCategoryDto>>> GetSettingsAsync()
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/settings";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :
+                    MapApiErrorCollectionResponse<SettingCategoryDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<SettingCategoryDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<List<SettingCategoryDto>>> UpdateSettingsAsync(
+            Guid settingId,
+            SettingUpdateDto payload)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/settings/{settingId}";
+                var apiResponse = await ApiHttpClient().PutAsync(apiEndPoint, SerializeRequestPayload(payload));
+
+                return apiResponse.IsSuccessStatusCode ?
+                await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :
+                MapApiErrorCollectionResponse<SettingCategoryDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<SettingCategoryDto>(exception.Message);
             }
         }
     }

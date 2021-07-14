@@ -25,9 +25,6 @@ namespace Coengineer.Portal.Administration.Api
                 .ForMember(
                     destination => destination.PositionName,
                     opt => opt.MapFrom(source => source.Position.Name))
-                .ForMember(
-                    destination => destination.SettingCategories,
-                    opt => opt.MapFrom(source => source.UserSettingCategories.Select(item => item.SettingCategory)))
                 .ReverseMap();
             CreateMap<User, UserCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<User, UserUpdateDto>(MemberList.Destination).ReverseMap();
@@ -72,11 +69,7 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<Module, ModuleDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Company, CompanyDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Company, CompanyDetailsDto>(MemberList.Destination)
-                 .ForMember(
-                    destination => destination.SettingCategories,
-                    opt => opt.MapFrom(source => source.CompanySettingCategories.Select(item => item.SettingCategory)))
-                .ReverseMap();
+            CreateMap<Company, CompanyDetailsDto>(MemberList.Destination).ReverseMap();
             CreateMap<Company, CompanyCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Company, CompanyUpdateDto>(MemberList.Destination).ReverseMap();
 
@@ -143,17 +136,14 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<ProjectManager, ProjectManagerCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<ProjectManager, ProjectManagerUpdateDto>(MemberList.Destination).ReverseMap();
 
-            CreateMap<SettingCategory, SettingCategoryDto>(MemberList.Destination).ReverseMap();
-            CreateMap<SettingCategory, SettingCategoryUpdateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Setting, SettingDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Setting, SettingUpdateDto>(MemberList.Destination).ReverseMap();
-
             CreateMap<Job, JobDto>(MemberList.Destination)
                 .ForMember(
                     destination => destination.CompanyName,
                     opt => opt.MapFrom(source => source.Company.Name))
                 .ReverseMap();
             CreateMap<Job, JobSaveDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<CoreSettingCategory, SettingCategoryDto>(MemberList.Destination).ReverseMap();
         }
     }
 }

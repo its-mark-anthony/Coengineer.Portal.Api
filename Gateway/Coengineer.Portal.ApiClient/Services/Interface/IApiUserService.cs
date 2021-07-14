@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -43,13 +43,11 @@ namespace Coengineer.Portal.ApiClient
             Guid moduleId,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<List<SettingCategoryDto>>> SearchSettingsAsync(
-            Guid id,
-            UserSettingsCriteriaDto criteria);
+        Task<Response<List<SettingCategoryDto>>> GetSettingsAsync();
 
         Task<Response<List<SettingCategoryDto>>> UpdateSettingsAsync(
-            Guid id,
-            SettingCategoriesUpdateDto payload);
+            Guid settingId,
+            SettingUpdateDto payload);
 
         Task<Response<UserDetailsDto>> ActivateUserAsync(
             Guid id);

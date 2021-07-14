@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration
 {
@@ -61,13 +61,11 @@ namespace Coengineer.Portal.Administration
             Guid id,
             Guid moduleId);
 
-        Task<Response<List<SettingCategoryDto>>> GetUserSettingsAsync(
-            Guid id,
-            Request<UserSettingsCriteria> request);
+        Task<Response<List<SettingCategoryDto>>> GetUserSettingsAsync();
 
         Task<Response<List<SettingCategoryDto>>> UpdateUserSettingsAsync(
-            Guid id,
-            SettingCategoriesUpdateDto payload);
+            Guid settingId,
+            SettingUpdateDto payload);
 
         Task<Response<UserDetailsDto>> ActivateUserAsync(
             Guid id);

@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -22,5 +22,11 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<List<HolidayDto>>> GetHolidaysAsync(
             Guid id);
+
+        Task<Response<List<SettingCategoryDto>>> GetSettingsAsync();
+
+        Task<Response<List<SettingCategoryDto>>> UpdateSettingsAsync(
+            Guid settingId,
+            SettingUpdateDto payload);
     }
 }

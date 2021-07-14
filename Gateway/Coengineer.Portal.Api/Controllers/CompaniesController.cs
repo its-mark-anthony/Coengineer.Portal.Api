@@ -1,14 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -81,6 +81,34 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetPublicHolidays(Guid id)
         {
             var response = await _apiCompanyService.GetHolidaysAsync(id);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Search user's settings
+        /// </summary>
+        [HttpGet]
+        [Route("settings")]
+        [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.UserView)]
+        public async Task<IActionResult> GetSettingsAsync()
+        {
+            var response = await _apiCompanyService.GetSettingsAsync();
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Updates the settings of the specified user
+        /// </summary>
+        /// <param name="settingId">Setting ID to update</param>
+        /// <param name="payload">Setting update payload</param>
+        [HttpPut]
+        [Route("settings/{settingId}")]
+        [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.UserEdit)]
+        public async Task<IActionResult> UpdateSettingsAsync(Guid settingId, [FromBody] SettingUpdateDto payload)
+        {
+            var response = await _apiCompanyService.UpdateSettingsAsync(settingId, payload);
             return ApiResponse(response);
         }
     }
