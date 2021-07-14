@@ -57,7 +57,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
 
         [HttpPut]
         [Route("range/{id}")]
-        public async Task<IActionResult> UpdateTimeoffRangeAsync(Guid id, [FromBody] TimeoffUpdateDto payload)
+        public async Task<IActionResult> UpdateTimeoffRangeAsync(Guid id, [FromBody] TimeoffRangeUpdateDto payload)
         {
             var response = await _timeoffService.UpdateTimeoffRangeAsync(id, payload);
             return Ok(response);

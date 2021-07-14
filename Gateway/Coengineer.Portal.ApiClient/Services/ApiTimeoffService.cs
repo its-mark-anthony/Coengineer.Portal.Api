@@ -169,7 +169,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffUpdateDto payload)
+        public async Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffRangeUpdateDto payload)
         {
             try
             {
