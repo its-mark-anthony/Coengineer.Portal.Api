@@ -295,7 +295,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var apiResponse = await ApiHttpClient()
-                    .PostAsync($"/{ ApiRoute }/clone/{ id }/week-range/{ string.Empty }", null);
+                    .PostAsync($"/{ ApiRoute }/clone/{ id }/week-range/{ dateString }", null);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, id));
 
