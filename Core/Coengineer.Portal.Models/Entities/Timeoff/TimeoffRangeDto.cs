@@ -13,6 +13,8 @@ namespace Coengineer.Portal.Models
 
         public Instant EndDate { get; set; }
 
+        public decimal DurationInHours { get; set; }
+
         public ApprovalStatus Status { get; set; }
 
         public ApprovalProcessorDto ApprovalProcessor { get; set; }
