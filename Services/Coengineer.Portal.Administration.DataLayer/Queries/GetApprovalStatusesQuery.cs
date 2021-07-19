@@ -126,7 +126,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             public ApprovalPath ApprovalPath { get; set; }
 
             public IEnumerable<ApprovalPathItem> ApprovalPathItems => ApprovalPath?.ApprovalPathItems
-                .Where(entity => entity.Status == ActivationStatus.Active)
+                .Where(entity => entity.IsActive)
                 .OrderBy(entity => entity.ApprovalOrderNumber)
                 .AsEnumerable();
         }

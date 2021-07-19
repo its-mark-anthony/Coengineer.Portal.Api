@@ -105,7 +105,7 @@ namespace Coengineer.Portal.Administration
 
             // Execute creation
             var createPayload = Mapper.Map<User>(createEntity);
-            createPayload.Status = ActivationStatus.Inactive;
+            createPayload.IsActive = false;
 
             var createRequest = new CreateEntitiesCommand<User>(DbContext, createPayload);
             var createResult = await createRequest.ExecuteAsync();
@@ -732,7 +732,7 @@ namespace Coengineer.Portal.Administration
             }
 
             var entity = queryResponse.Data.FirstOrDefault();
-            entity.Status = ActivationStatus.Active;
+            entity.IsActive = true;
 
             var command = new UpdateEntitiesCommand<User>(DbContext, entity);
             var commandResponse = await command.ExecuteAsync();
@@ -794,7 +794,7 @@ namespace Coengineer.Portal.Administration
             }
 
             var entity = queryResponse.Data.FirstOrDefault();
-            entity.Status = ActivationStatus.Inactive;
+            entity.IsActive = false;
 
             var command = new UpdateEntitiesCommand<User>(DbContext, entity);
             var commandResponse = await command.ExecuteAsync();

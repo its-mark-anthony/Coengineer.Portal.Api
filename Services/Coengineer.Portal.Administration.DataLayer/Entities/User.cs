@@ -1,12 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using NodaTime;
+using System;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class User : DbEntityBase
+    public class User : DbEntityBase, IActivable
     {
         public string EmployeeId { get; set; }
 
@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string TimeZone { get; set; }
 
-        public ActivationStatus Status { get; set; }
+        public bool IsActive { get; set; }
 
         public Instant? LastLoginOn { get; set; }
 

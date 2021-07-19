@@ -11,6 +11,7 @@
     <EmbeddedResource Include="Scripts\202106181611_ApprovalHistoryAndJobTaskChange.sql" />
     <EmbeddedResource Include="Scripts\202106221526_Set-Job-EndDate-To-Nullable.sql" />
     <EmbeddedResource Include="Scripts\202107121024_Create-and-seed-core-settings.sql" />
+    <EmbeddedResource Include="Scripts\202107161127_Change-user-status-column-type.sql" />
   </ItemGroup>
 
   <ItemGroup>

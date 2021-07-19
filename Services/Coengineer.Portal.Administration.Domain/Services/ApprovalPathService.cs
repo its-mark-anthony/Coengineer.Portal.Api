@@ -257,7 +257,7 @@ namespace Coengineer.Portal.Administration
 
             var approvalPath = queryResponse.Data.FirstOrDefault();
             var approvalPathItem = approvalPath.ApprovalPathItems
-                .FirstOrDefault(item => item.Status == ActivationStatus.Active && item.Id == itemId);
+                .FirstOrDefault(item => item.IsActive && item.Id == itemId);
             if (approvalPathItem == null)
             {
                 var error = new Error()
@@ -373,7 +373,7 @@ namespace Coengineer.Portal.Administration
                 .Select(item =>
                 {
                     item.Approver = null;
-                    item.Status = item.Id == approvalPathItemId ? ActivationStatus.Inactive : item.Status;
+                    item.IsActive = item.Id == approvalPathItemId ? false : item.IsActive;
                     return item;
                 })
                 .ToList();
@@ -523,7 +523,7 @@ namespace Coengineer.Portal.Administration
 
             var sequenceNumber = 0;
             approvalPathItems = approvalPathItems
-                .Where(approvalPathItem => approvalPathItem.Status == ActivationStatus.Active)
+                .Where(approvalPathItem => approvalPathItem.IsActive)
                 .Select(approvalPathItem =>
                 {
                     approvalPathItem.ApprovalOrderNumber = ++sequenceNumber;

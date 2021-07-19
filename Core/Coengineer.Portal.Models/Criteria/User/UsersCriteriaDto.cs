@@ -12,6 +12,8 @@ namespace Coengineer.Portal.Models
 
         public string MobilePhone { get; set; }
 
+        public bool? IsActive { get; set; }
+
         public IEnumerable<string> Emails { get; set; }
     }
 }
