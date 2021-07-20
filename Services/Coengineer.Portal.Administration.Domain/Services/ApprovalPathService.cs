@@ -207,6 +207,7 @@ namespace Coengineer.Portal.Administration
             }
             approvalPathItem.ApprovalOrderNumber = sequenceNumber;
             approvalPathItem.ApprovalPathId = approvalPathId;
+            approvalPathItem.IsActive = true;
 
             var approvalPathItemCreate = new CreateEntitiesCommand<ApprovalPathItem>(DbContext, approvalPathItem);
             var approvalPathItemResult = await approvalPathItemCreate.ExecuteAsync();
