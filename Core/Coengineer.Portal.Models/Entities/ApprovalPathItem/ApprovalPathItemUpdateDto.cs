@@ -1,12 +1,11 @@
 ﻿using System;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class ApprovalPathItemUpdateDto
+    public class ApprovalPathItemUpdateDto : IActivable
     {
         public Guid ApproverId { get; set; }
 
-        public ActivationStatus Status { get; set; }
+        public bool IsActive { get; set; }
     }
 }

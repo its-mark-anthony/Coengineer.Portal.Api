@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-using Coengineer.Portal.Shared;
-using NodaTime;
+﻿using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
@@ -26,7 +24,7 @@ namespace Coengineer.Portal.Models
 
         public string PositionName { get; set; }
 
-        public ActivationStatus Status { get; set; }
+        public bool IsActive { get; set; }
 
         public Instant? LastLoginOn { get; set; }
     }

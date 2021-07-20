@@ -64,7 +64,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                             return approvalPath;
 
                         approvalPath.ApprovalPathItems = approvalPath.ApprovalPathItems
-                            .Where(pathItem => pathItem.Status == ActivationStatus.Active)
+                            .Where(pathItem => pathItem.IsActive)
                             .ToHashSet();
 
                         return approvalPath;

@@ -3,10 +3,10 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class ApprovalPathItemCreateDto
+    public class ApprovalPathItemCreateDto : IActivable
     {
         public Guid ApproverId { get; set; }
 
-        public ActivationStatus Status { get; set; } = ActivationStatus.Active;
+        public bool IsActive { get; set; } = true;
     }
 }

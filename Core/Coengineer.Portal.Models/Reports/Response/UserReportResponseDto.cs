@@ -1,5 +1,4 @@
 ﻿using System;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -19,6 +18,6 @@ namespace Coengineer.Portal.Models
 
         public string MobilePhone { get; set; }
 
-        public ActivationStatus? EmploymentStatus { get; set; }
+        public bool? EmploymentStatus { get; set; }
     }
 }
