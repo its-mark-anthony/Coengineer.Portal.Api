@@ -635,7 +635,7 @@ namespace Coengineer.Portal.Administration
             var coreSettingsQuery = new GetCoreSettingCategoriesQuery(DbContext,
                 new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
                 {
-                    EntityType = ModuleCode.Company,
+                    EntityType = ModuleCode.User,
                     SettingIds = userSettingCategories.Select(entity => entity.CoreSettingId).ToList()
                 }));
             var coreSettingsResponse = await coreSettingsQuery.ExecuteQueryAsync();
