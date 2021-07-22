@@ -40,8 +40,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     user => Criteria.Ids.Contains(user.Id))
                 .ConditionalWhere(() => !Criteria.Emails.IsNullOrEmpty(),
                     user => Criteria.Emails.Contains(user.Email))
-                .ConditionalWhere(() => Criteria.IsActive.HasValue,
-                    user => user.IsActive == Criteria.IsActive.Value)
+                .WherePropertyExists(Criteria.IsActive,
+                    (source => source.IsActive, target => target))
 
                 .ConditionalInclude(() => Criteria.IncludeCompany,
                     user => user.Company)
