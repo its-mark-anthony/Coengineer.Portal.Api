@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Coengineer.Portal.Shared;
+﻿using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -18,8 +16,6 @@ namespace Coengineer.Portal.Models
 
         public string MobilePhone { get; set; }
 
-        public bool? IsActive { get; set; }
-
         public bool IncludeCompany { get; set; }
 
         public bool IncludePosition { get; set; }
@@ -33,6 +29,8 @@ namespace Coengineer.Portal.Models
         public bool IncludePermissions { get; set; }
 
         public bool AvailableForApprover { get; set; }
+
+        public IEnumerable<bool> IsActive { get; set; }
 
         public IEnumerable<string> Emails { get; set; }
     }
