@@ -62,7 +62,7 @@ BEGIN
                 d.type,
                 now()::timestamp AS created_on
     FROM (      SELECT    1 display_order,
-                          'company.timesheet.overdue-status' code,
+                          'company.timesheet.overdue-duration' code,
                           'Timesheet Overdue Offset Days' AS name,
                           'Offset days past the timesheet week to consider a timesheet as overdued' description,
                           2 AS type
@@ -83,13 +83,7 @@ BEGIN
                           'company.timesheet.incomplete-time-warning' code,
                           'Incomplete Timesheet Total Hours Warning' AS name,
                           'Warns user when submitting a timesheet with less that the required total hours per week' description,
-                          7 AS type
-                UNION ALL
-                SELECT    5 display_order,
-                          'company.timesheet.overdue-duration' code,
-                          'Timesheet Overdue Checking Duration (Days)' AS name,
-                          'Change Timesheet Overdue Checking Duration in Days' description,
-                          2 AS type) AS d
+                          7 AS type) AS d
     CROSS JOIN  public.core_setting_categories sc
     WHERE       sc.entity_type = 6 AND sc.name = 'Timesheet Settings';
     
@@ -201,6 +195,13 @@ BEGIN
                       ON stng.core_setting_category_id = cat.id
                     WHERE       cat.entity_type = 6 ) AS cs
       WHERE       cmp.Id NOT IN (SELECT DISTINCT u2.id FROM company_setting_categories AS u2);
+
+      UPDATE    public.company_setting_categories
+      SET       value = '7'
+      WHERE     core_setting_id IN (
+        SELECT  id
+        FROM    core_settings
+        WHERE   code = 'company.timesheet.overdue-duration');
   END IF;
 END
 $$

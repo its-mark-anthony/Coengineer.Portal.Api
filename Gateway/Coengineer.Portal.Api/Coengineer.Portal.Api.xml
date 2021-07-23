@@ -658,14 +658,14 @@
             </summary>
             <param name="payload">Payload of the entity to be saved.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetOverduesCriteriaDto)">
             <summary>
             Search overdued timesheets
             </summary>
-            <param name="criteria"></param>
+            <param name="criteria">Criteria for overdue</param>
             <returns></returns>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchOthersTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchOthersTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetOverduesCriteriaDto)">
             <summary>
             Search overdued timesheets under the same approval path
             </summary>

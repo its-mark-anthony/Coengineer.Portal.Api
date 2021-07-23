@@ -9,13 +9,13 @@ using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
-    public class GetOverdueTimesheetsQuery : DbQueryBase<Timesheet, TimesheetsCriteria>
+    public class GetOverdueTimesheetsQuery : DbQueryBase<Timesheet, TimesheetOverduesCriteria>
     {
         private readonly TimesheetDbContext _context;
 
         public GetOverdueTimesheetsQuery(
             TimesheetDbContext context,
-            Request<TimesheetsCriteria> request)
+            Request<TimesheetOverduesCriteria> request)
             : base(request)
         {
             _context = context;
@@ -23,7 +23,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         protected override async Task<IQueryable<Timesheet>> PerformQueryAsync()
         {
-            var dateToday = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+            var overdueOffset = DateTimeOffset.UtcNow.AddDays(Criteria.OverdueOffset * -1);
+            var dateToday = Instant.FromDateTimeOffset(overdueOffset);
             var timesheets = _context.Timesheets
                 .AsNoTracking()
 
@@ -42,16 +43,12 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                             && daily.DateEntry <= Criteria.DateTo.Value))
                 .ConditionalWhere(() => Criteria.WeekStartEntry.HasValue,
                     timesheet => Criteria.WeekStartEntry.Value >= timesheet.DateFrom
-                        && Criteria.WeekStartEntry.Value <= timesheet.DateTo);
+                        && Criteria.WeekStartEntry.Value <= timesheet.DateTo)
 
-            if (Criteria.SortTimesheet)
-            {
-                timesheets = timesheets
-                    .IncludeOrderByCollection(
-                        new OrderByCollection<Timesheet>(
-                            SortOrder.Descending,
-                            entity => entity.DateTo));
-            }
+                .IncludeOrderByCollection(
+                    new OrderByCollection<Timesheet>(
+                        SortOrder.Descending,
+                        entity => entity.DateTo));
 
             return await Task.Run(() => timesheets);
         }
