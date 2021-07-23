@@ -33,9 +33,9 @@ namespace Coengineer.Portal.Core
             bool userIdPresent = context.Request.Headers.ContainsKey(ApiConstants.HttpHeaderUserId);
             if (userIdPresent)
             {
-                context.Request.Headers.TryGetValue(ApiConstants.HttpHeaderUserId, out var userId);
-                if (Equals(userId, null) || userId == Guid.Empty) return;
-                userContextInstance.UpdateUserId(new Guid(userId));
+                context.Request.Headers.TryGetValue(ApiConstants.HttpHeaderUserId, out var userIdStr);
+                if (Guid.TryParse(userIdStr, out var userId) && userId != Guid.Empty)
+                    userContextInstance.UpdateUserId(userId);
             }
         }
 
@@ -49,9 +49,9 @@ namespace Coengineer.Portal.Core
             bool companyIdPresent = context.Request.Headers.ContainsKey(ApiConstants.HttpHeaderCompanyId);
             if (companyIdPresent)
             {
-                context.Request.Headers.TryGetValue(ApiConstants.HttpHeaderCompanyId, out var companyId);
-                if (Equals(companyId, null) || companyId == Guid.Empty) return;
-                userContextInstance.UpdateCompanyId(new Guid(companyId));
+                context.Request.Headers.TryGetValue(ApiConstants.HttpHeaderCompanyId, out var companyIdStr);
+                if (Guid.TryParse(companyIdStr, out var companyId) && companyId != Guid.Empty)
+                    userContextInstance.UpdateCompanyId(companyId);
             }
         }
 
