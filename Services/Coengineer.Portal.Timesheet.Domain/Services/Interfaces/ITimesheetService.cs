@@ -19,7 +19,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             Guid? userId = null);
 
         Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
-            Request<TimesheetsCriteria> request);
+            Request<TimesheetOverduesCriteria> request);
 
         Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
             Request<TimesheetsCriteria> request);

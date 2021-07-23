@@ -14,6 +14,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiTimesheetService : ApiClientBase, IApiTimesheetService
     {
+        private readonly IApiCompanyService _apiCompanyService;
         private readonly IApiApprovalService _apiApprovalService;
 
         public ApiTimesheetService(
@@ -22,6 +23,7 @@ namespace Coengineer.Portal.ApiClient
             IApiClientConfig apiConfig,
             ILogger<ApiTimesheetService> logger,
             IMapper mapper,
+            IApiCompanyService apiCompanyService,
             IApiApprovalService apiApprovalService) :
           base(httpClient, 
               httpClientOptions, 
@@ -30,6 +32,7 @@ namespace Coengineer.Portal.ApiClient
               mapper,
               logger)
         {
+            _apiCompanyService = apiCompanyService;
             _apiApprovalService = apiApprovalService;
         }
 
@@ -190,15 +193,17 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
-            TimesheetsCriteria criteria,
+            TimesheetOverduesCriteriaDto criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
+                var apiCriteria = Mapper.Map<TimesheetOverduesCriteria>(criteria);
+
                 // Obtain the timesheet approval histories of unsubmitted statuses
                 var userId = requester == ApiRequester.Secured ?
                     UserContext.GetInstance().UserId :
-                    criteria.UserId;
+                    apiCriteria.UserId;
 
                 var historyCriteria = new ApprovalHistoriesCriteria()
                 {
@@ -227,10 +232,21 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 // Request the actual overdue on microservice
-                criteria.TimeoffIds = offHistoryResponse.Data.Select(history => history.EntityId).Distinct();
-                criteria.Ids = getHistoryResponse.Data.Select(history => history.EntityId).Distinct();
+                apiCriteria.TimeoffIds = offHistoryResponse.Data.Select(history => history.EntityId).Distinct();
+                apiCriteria.Ids = getHistoryResponse.Data.Select(history => history.EntityId).Distinct();
 
-                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/overdue", SerializeRequestPayload(criteria));
+                var companySettings = await _apiCompanyService.GetSettingsAsync();
+                if (companySettings.Succeeded)
+                {
+                    var overdueDurationStr = companySettings.Data
+                        .SelectMany(category => category.Settings)
+                        .FirstOrDefault(setting => setting.Code == SettingConstants.CompanyTimesheetOverdueDuration)
+                        ?.Value;
+                    if (overdueDurationStr != null && int.TryParse(overdueDurationStr, out var ovedueDuration))
+                        apiCriteria.OverdueOffset = ovedueDuration;
+                }
+
+                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/overdue", SerializeRequestPayload(apiCriteria));
                 return apiResponse.IsSuccessStatusCode ?
                      await MapApiCollectionResponseAsync<TimesheetOverdueDto>(apiResponse.Content) :
                      MapApiErrorCollectionResponse<TimesheetOverdueDto>(apiResponse.ReasonPhrase);

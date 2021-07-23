@@ -224,7 +224,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         }
 
         public async Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
-            Request<TimesheetsCriteria> request)
+            Request<TimesheetOverduesCriteria> request)
         {
             var query = new GetOverdueTimesheetsQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
