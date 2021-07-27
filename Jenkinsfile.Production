@@ -93,7 +93,6 @@ podTemplate(
                     )
                 ]) {
 
-                    echo "Deploying tag ${target_version}"
                     withEnv(["HELM_EXPERIMENTAL_OCI=1"]) {
                         sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
                         sh("helm chart pull ${docker_hub_registry}/${helm_chart_namespace}/${image_name}:${helm_chart_version}")
