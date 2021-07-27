@@ -26,6 +26,7 @@ def target_host = params.TARGET_HOST;
 def helm_chart_namespace = params.HELM_CHART_NAMESPACE;
 def helm_chart_version = params.HELM_CHART_VERSION;
 def helm_chart_local_path = params.HELM_CHART_LOCAL_PATH;
+def enable_debugging = params.DEBUG_MODE;
 
 // Assign local variables
 def build_slave_image_name = "coengineer/jnlp-slave-api";
@@ -117,6 +118,14 @@ podTemplate(
         }
         catch (e) {
             echo "Unexpected error occured deploying ${image_namespace}/${image_name}."
+            currentBuild.result = "BUILD FAILED"
+
+            if (enable_debugging) {
+                stage('Debug failed build') {
+                    echo "Sleeping 10 minutes. Try kubectl exec -it <pod-name> /bin/bash to figure out what went wrong."
+                    sh "sleep 600"
+                }
+            }
         }
     }
 }
