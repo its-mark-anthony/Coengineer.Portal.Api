@@ -13,6 +13,7 @@
     <EmbeddedResource Include="Scripts\202107121024_Create-and-seed-core-settings.sql" />
     <EmbeddedResource Include="Scripts\202107161127_Change-user-status-column-type.sql" />
     <EmbeddedResource Include="Scripts\202107200947_Delete-bad-company-and-position-data.sql" />
+    <EmbeddedResource Include="Scripts\202107290851_Fixed-issue-on-tim-hawkins-histories.sql" />
   </ItemGroup>
 
   <ItemGroup>
