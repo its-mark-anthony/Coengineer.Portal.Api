@@ -62,6 +62,7 @@ namespace Coengineer.Portal.Core
 
         protected abstract Task<IQueryable<TEntity>> PerformQueryAsync();
 
+        [Obsolete("This function will be removed in the future, pagination will be done on the ExecuteQueryAsync.")]
         private async Task<IQueryable<TEntity>> FilterEntitiesAsync(
             IQueryable<TEntity> existingQuery)
         {

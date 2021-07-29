@@ -1,6 +1,6 @@
 ﻿namespace Coengineer.Portal.Models
 {
-    public class ModuleTemplatesCriteria : EntityBaseCriteria
+    public class ModuleTemplatesCriteria : ModuleTemplatesCriteriaDto
     {
         public bool IncludeModule { get; set; } = true;
 

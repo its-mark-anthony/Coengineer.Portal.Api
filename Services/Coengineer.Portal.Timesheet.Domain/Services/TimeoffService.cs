@@ -63,8 +63,15 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return Response<List<TimeoffReportResponseDto>>.BadRequestError(error);
             }
 
-            var timeoffReport = Mapper.Map<List<TimeoffReportResponseDto>>(queryResult.Data);
-            return Response<List<TimeoffReportResponseDto>>.Success(timeoffReport, queryResult.TotalCount);
+            var timeoffReports = new List<TimeoffReportResponseDto>();
+            foreach (var timeoffRange in queryResult.Data)
+            {
+                var timeoffs = Mapper.Map<List<TimeoffReportResponseDto>>(timeoffRange.Timeoffs);
+                timeoffs.ForEach(timeoff => timeoff.UserId = timeoffRange.UserId);
+                timeoffReports.AddRange(timeoffs);
+            }
+
+            return Response<List<TimeoffReportResponseDto>>.Success(timeoffReports, timeoffReports.Count);
         }
 
         public async Task<Response<TimeoffRangeDto>> GetTimeoffRangeAsync(Guid id)

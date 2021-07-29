@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class ApprovalPathItemsCriteria : EntityBaseCriteria
+    public class ApprovalPathItemsCriteria : ApprovalPathItemsCriteriaDto
     {
         public Guid? ApprovalPathId { get; set; }
 

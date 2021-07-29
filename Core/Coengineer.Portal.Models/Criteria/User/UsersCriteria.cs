@@ -1,20 +1,10 @@
-﻿using System.Collections.Generic;
-
-namespace Coengineer.Portal.Models
+﻿namespace Coengineer.Portal.Models
 {
-    public class UsersCriteria : EntityBaseCriteria
+    public class UsersCriteria : UsersCriteriaDto
     {
         public string Email { get; set; }
 
         public string UserName { get; set; }
-
-        public string FirstName { get; set; }
-
-        public string MiddleName { get; set; }
-
-        public string LastName { get; set; }
-
-        public string MobilePhone { get; set; }
 
         public bool IncludeCompany { get; set; }
 
@@ -29,9 +19,5 @@ namespace Coengineer.Portal.Models
         public bool IncludePermissions { get; set; }
 
         public bool AvailableForApprover { get; set; }
-
-        public IEnumerable<bool> IsActive { get; set; }
-
-        public IEnumerable<string> Emails { get; set; }
     }
 }

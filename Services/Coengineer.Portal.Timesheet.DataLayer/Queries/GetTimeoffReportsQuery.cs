@@ -8,21 +8,21 @@ using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
-    public class GetTimeoffReportsQuery : DbQueryBase<Timeoff, TimeoffReportCriteria>
+    public class GetTimeoffReportsQuery : DbQueryBase<TimeoffRange, TimeoffReportCriteria>
     {
         private readonly TimesheetDbContext _context;
 
         public GetTimeoffReportsQuery(
             TimesheetDbContext context,
             Request<TimeoffReportCriteria> request)
-                : base(request)
+                : base(request, RequestFilterBit.None)
         {
             _context = context;
         }
 
-        protected override async Task<IQueryable<Timeoff>> PerformQueryAsync()
+        protected override async Task<IQueryable<TimeoffRange>> PerformQueryAsync()
         {
-            var timeoffRange = _context.TimeoffRanges
+            var timeoffRanges = _context.TimeoffRanges
                 .Include(entry => entry.Timeoffs)
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     entry => entry.Id.Equals(Criteria.Id.Value))
@@ -33,19 +33,32 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .WherePropertyExists(Criteria.UserIds,
                     (source => source.UserId, targetId => targetId));
 
-            var timeoffs = timeoffRange.SelectMany(range => range.Timeoffs)
-                .ConditionalWhere(() => !Criteria.Types.IsNullOrEmpty(),
-                    timeoff => Criteria.Types.Contains(timeoff.Type))
-                .ConditionalWhere(() => !Criteria.Ranges.IsNullOrEmpty(),
-                    timeoff => Criteria.Ranges.Contains(timeoff.Range))
-                .IncludeOrderByCollection(
-                        new OrderByCollection<Timeoff>(
-                            SortOrder.Descending,
-                            entity => entity.DateEntry,
-                            entity => entity.CreatedOn,
-                            entity => entity.UpdatedOn));
+            timeoffRanges = timeoffRanges
+                .AsEnumerable()
+                .Select(timeoffRange =>
+                {
+                    timeoffRange.Timeoffs = timeoffRange.Timeoffs
+                        .AsQueryable()
+                        .ConditionalWhere(() => !Criteria.Types.IsNullOrEmpty(),
+                            timeoff => Criteria.Types.Contains(timeoff.Type))
+                        .ConditionalWhere(() => !Criteria.Ranges.IsNullOrEmpty(),
+                            timeoff => Criteria.Ranges.Contains(timeoff.Range))
+                        .ConditionalWhere(() => Criteria.StartDate.HasValue,
+                            timeoff => timeoff.DateEntry >= Criteria.StartDate)
+                        .ConditionalWhere(() => Criteria.EndDate.HasValue,
+                            timeoff => timeoff.DateEntry <= Criteria.EndDate)
+                        .IncludeOrderByCollection(
+                                new OrderByCollection<Timeoff>(
+                                    SortOrder.Descending,
+                                    entity => entity.DateEntry,
+                                    entity => entity.CreatedOn,
+                                    entity => entity.UpdatedOn))
+                        .ToHashSet();
+                    return timeoffRange;
+                })
+                .AsQueryable();
 
-            return await Task.Run(() => timeoffs);
+            return await Task.Run(() => timeoffRanges);
         }
     }
 }
