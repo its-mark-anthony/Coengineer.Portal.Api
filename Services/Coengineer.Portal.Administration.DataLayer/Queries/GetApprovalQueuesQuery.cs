@@ -23,7 +23,16 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected async override Task<IQueryable<ApprovalQueueItem>> PerformQueryAsync()
         {
-            // Gets all list of currently logged-in user approval paths
+            var pendingHistoryRequest = new Request<ApprovalQueueCriteria>(Request.Criteria);
+            var pendingHistoriesQuery = new GetApprovalPendingHistoriesQuery(_context, pendingHistoryRequest);
+            var pendingHistoriesResponse = await pendingHistoriesQuery.ExecuteQueryAsync();
+            var pendingHistories = pendingHistoriesResponse.Data.ToList();
+            if (pendingHistories.IsNullOrEmpty())
+            {
+                return new List<ApprovalQueueItem>().AsQueryable();
+            }
+
+            TotalCount = pendingHistoriesResponse.TotalCount;
             var userApprovalPaths = _context.ApprovalPaths
                 .Include(entity => entity.ApprovalPathItems)
                     .ThenInclude(approvalItem => approvalItem.Approver)
@@ -31,74 +40,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Any(approvalItem => approvalItem.Approver.UserId == Criteria.ApproverUserId))
                 .AsEnumerable();
 
-            // Gets all the users assigned to my approval path
-            var usersAssigned = _context.UserModuleApprovalPaths
-                .Where(entity => entity.Module.Code == Criteria.EntityType
-                    && userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId))
-                .Include(entity => entity.User)
-                .Select(entity => entity.User)
-                .AsEnumerable();
-
-            // Gets the associated approver for the logged in user
             var userApprover = userApprovalPaths
                 .SelectMany(entity => entity.ApprovalPathItems.Select(approvalItem => approvalItem.Approver))
                 .Where(approver => approver.UserId == Criteria.ApproverUserId)
                 .FirstOrDefault();
 
-            // Gets all Waiting for approvals list id and set the pagination for it
-            // because we cannot call the groupBy clause here since it will be loaded all records in memory that takes forever.
-            // However, the issue on this one is its fully dependent on CreatedOn, so once the
-            // CreatedOn is incorrectly added in the database, the record will mess up
-            var orderedHistories = _context.ApprovalHistories
-                .Where(entity => entity.ModuleCode == Criteria.EntityType &&
-                    usersAssigned.Any(user => user.Id == entity.UserId))
-                .Include(entity => entity.User)
-                .Include(entity => entity.Approver)
-                    .ThenInclude(approver => approver.User)
-                .OrderByDescending(entity => entity.CreatedOn);
-
-            var pendingHistories = orderedHistories
-                .Where(source => !orderedHistories.Any(target =>
-                    source.EntityId == target.EntityId &&
-                    source.BatchNumber <= target.BatchNumber &&
-                    source.CreatedOn < target.CreatedOn))
-
-                .ConditionalWhere(() => Criteria.DateFrom.HasValue,
-                    source => source.CreatedOn >= Criteria.DateFrom.Value)
-                .ConditionalWhere(() => Criteria.DateTo.HasValue,
-                    source => source.CreatedOn <= Criteria.DateTo.Value)
-                .ConditionalWhere(() => !Criteria.Statuses.IsNullOrEmpty(),
-                    source => Criteria.Statuses.Contains(source.EntityStatus))
-                .ConditionalWhere(() => Criteria.Statuses.IsNullOrEmpty(),
-                    source => source.EntityStatus == ApprovalStatus.WaitingForApproval)
-                .ConditionalWhere(() => Criteria.Others,
-                    source => !source.NextApproverId.HasValue || source.NextApproverId != userApprover.Id)
-                .ConditionalWhere(() => !Criteria.Others,
-                    source => !source.NextApproverId.HasValue || source.NextApproverId == userApprover.Id);
-
-            // TODO(apascual): Compare this query result against the pendingApprovalsQuery on unit test
-            //var testGroup = _context.ApprovalHistories
-            //    .Where(entity => entity.ModuleCode == Criteria.EntityType &&
-            //        usersAssigned.Any(user => user.Id == entity.UserId))
-            //    .Include(entity => entity.User)
-            //    .OrderByDescending(entity => entity.BatchNumber)
-            //    .OrderByDescending(entity => entity.CreatedOn)
-            //    .AsEnumerable()
-            //    .GroupBy(entity => entity.EntityId)
-            //    .Select(group => group.OrderByDescending(item => item.BatchNumber).FirstOrDefault())
-            //    .Where(source => source.EntityStatus == ApprovalStatus.WaitingForApproval)
-            //    .ToList();
-
-            TotalCount = pendingHistories.Count();
-            pendingHistories = pendingHistories.ApplyPaging(Criteria?.Paging);
-            if (pendingHistories.IsNullOrEmpty())
-            {
-                return new List<ApprovalQueueItem>().AsQueryable();
-            }
-
             var approvalQueueList = new List<ApprovalQueueItem>();
-            var pendingsHistoryList = await pendingHistories.ToListAsync();
-            pendingsHistoryList.ForEach(history =>
+            pendingHistories.ForEach(history =>
             {
                 // Get the associated approval processor
                 var approvalProcessorRequest = new ApprovalProcessorRequest()
@@ -114,8 +62,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
                 // Skip record when obtaining others and next approver is me, also
                 // skip when request is mine but the approver is others.
-                var skipRecord = Criteria.Others && approvalProcessor.NextApproverId == userApprover.Id ||
-                    !Criteria.Others && approvalProcessor.NextApproverId != userApprover.Id;
+                var skipRecord = !Criteria.Others && approvalProcessor.NextApproverId != userApprover.Id;
                 if (skipRecord)
                 {
                     TotalCount -= 1;
