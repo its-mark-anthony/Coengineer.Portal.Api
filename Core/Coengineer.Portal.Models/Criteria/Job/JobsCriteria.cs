@@ -5,7 +5,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class JobsCriteria : EntityBaseCriteria
+    public class JobsCriteria : JobsCriteriaDto
     {
         public ICollection<JobStatus> Statuses { get; set; }
 

@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class ApproversCriteria : EntityBaseCriteria
+    public class ApproversCriteria : ApproversCriteriaDto
     {
         public Guid? UserId { get; set; }
 

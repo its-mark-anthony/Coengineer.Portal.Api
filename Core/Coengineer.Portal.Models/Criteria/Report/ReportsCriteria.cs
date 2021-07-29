@@ -1,10 +1,7 @@
 ﻿namespace Coengineer.Portal.Models
 {
-    public class ReportsCriteria : EntityBaseCriteria
+    public class ReportsCriteria : ReportsCriteriaDto
     {
-        public string Name { get; set; }
-
-
         public bool IncludeUser { get; set; }
 
         public bool IncludeModule { get; set; }

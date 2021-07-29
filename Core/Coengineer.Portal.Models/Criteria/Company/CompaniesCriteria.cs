@@ -1,6 +1,6 @@
 ﻿namespace Coengineer.Portal.Models
 {
-    public class CompaniesCriteria : EntityBaseCriteria
+    public class CompaniesCriteria : CompaniesCriteriaDto
     {
     }
 }
