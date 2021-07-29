@@ -65,6 +65,8 @@ namespace Coengineer.Portal.Core
         private async Task<IQueryable<TEntity>> FilterEntitiesAsync(
             IQueryable<TEntity> existingQuery)
         {
+            if (FilterBit == RequestFilterBit.None) return existingQuery;
+
             var filteredQuery = RequestQueryChain<TEntity>.CreateInstance()
                     .ProcessRequestQuery(new RequestQueryInfo<IQueryable<TEntity>>(
                         GetType(), existingQuery, SecurityBit, TotalCount)).Data
@@ -76,6 +78,7 @@ namespace Coengineer.Portal.Core
                 var query = filteredQuery.ApplyPaging(Criteria?.Paging);
                 return await Task.Run(() => query.AsNoTracking());
             }
+
             return await Task.Run(() => filteredQuery.AsNoTracking());
         }
     }
