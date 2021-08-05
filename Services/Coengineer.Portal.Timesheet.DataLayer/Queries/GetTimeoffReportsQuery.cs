@@ -58,6 +58,12 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 })
                 .AsQueryable();
 
+            timeoffRanges = timeoffRanges
+                .IncludeOrderByCollection(
+                    new OrderByCollection<TimeoffRange>(
+                        SortOrder.Descending,
+                        entity => entity.StartDate));
+
             return await Task.Run(() => timeoffRanges);
         }
     }

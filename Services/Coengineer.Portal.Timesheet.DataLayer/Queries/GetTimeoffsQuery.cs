@@ -43,16 +43,13 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         || (timeoff.DateEntry >= Criteria.MinimumDate.Value
                             && timeoff.DateEntry <= Criteria.MaximumDate.Value));
 
-            if (Criteria.SortTimeoff)
-            {
-                timeoffs = timeoffs
-                    .IncludeOrderByCollection(
-                        new OrderByCollection<Timeoff>(
-                            SortOrder.Descending,
-                            entity => entity.DateEntry,
-                            entity => entity.CreatedOn,
-                            entity => entity.UpdatedOn));
-            }
+            timeoffs = timeoffs
+                .IncludeOrderByCollection(
+                    new OrderByCollection<Timeoff>(
+                        SortOrder.Descending,
+                        entity => entity.DateEntry,
+                        entity => entity.CreatedOn,
+                        entity => entity.UpdatedOn));
 
             return await Task.Run(() => timeoffs);
         }
