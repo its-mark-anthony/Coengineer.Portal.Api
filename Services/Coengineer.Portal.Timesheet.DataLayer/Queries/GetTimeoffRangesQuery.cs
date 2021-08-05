@@ -38,6 +38,12 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .WherePropertyExists(Criteria.UserIds,
                     (source => source.UserId, targetId => targetId));
 
+            entries = entries
+                .IncludeOrderByCollection(
+                    new OrderByCollection<TimeoffRange>(
+                        SortOrder.Descending,
+                        entity => entity.StartDate));
+
             return Task.Run(() => entries);
         }
     }

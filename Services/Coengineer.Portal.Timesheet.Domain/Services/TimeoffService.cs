@@ -30,7 +30,6 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(
             Request<TimeoffsCriteria> request)
         {
-            request.Criteria.SortTimeoff = true;
             var queryRequest = new GetTimeoffsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
 

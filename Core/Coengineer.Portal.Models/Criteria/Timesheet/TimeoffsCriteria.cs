@@ -12,7 +12,5 @@ namespace Coengineer.Portal.Models
         public Instant? MaximumDate { get; set; }
 
         public string Comment { get; set; }
-
-        public bool SortTimeoff { get; set; }
     }
 }
