@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffRangeDto : EntityBaseDto
+    public class TimeoffRangeDto : EntityBaseDto, IJobSummaryEntity
     {
         public Guid UserId { get; set; }
 

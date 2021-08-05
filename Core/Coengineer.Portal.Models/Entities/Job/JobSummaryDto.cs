@@ -5,9 +5,9 @@ namespace Coengineer.Portal.Models
 {
     public class JobSummaryDto
     {
-        public Guid Id { get; set; }
+        public Guid JobId { get; set; }
 
-        public JobType Type { get; set; }
+        public JobType JobType { get; set; }
 
         public object ReferenceObject { get; set; }
     }
