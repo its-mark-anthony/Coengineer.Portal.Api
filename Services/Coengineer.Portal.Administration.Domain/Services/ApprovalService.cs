@@ -45,8 +45,8 @@ namespace Coengineer.Portal.Administration.Domain
                 Requests = request.Data,
                 JobDataSummary = new JobSummaryDto()
                 {
-                    Id = Guid.NewGuid(),
-                    Type = JobType.Approval,
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.Approval,
                     ReferenceObject = request.ReferenceObject
                 }
             };

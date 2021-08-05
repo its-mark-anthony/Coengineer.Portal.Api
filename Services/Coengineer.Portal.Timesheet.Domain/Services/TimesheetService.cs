@@ -210,8 +210,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                 },
                 JobDataSummary = new JobSummaryDto()
                 {
-                    Id = Guid.NewGuid(),
-                    Type = JobType.Approval,
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.Approval,
                     ReferenceObject = payload.ReferenceObject
                 }
             };

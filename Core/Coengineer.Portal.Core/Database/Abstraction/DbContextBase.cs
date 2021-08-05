@@ -50,9 +50,23 @@ namespace Coengineer.Portal.Core
 
                 var entity = (DbEntityBase)entry.Entity;
                 if (Equals(entity, null)) continue;
+
                 UpdateEntityBaseInfo(entity, entry.State);
             }
             return base.SaveChangesAsync(cancellationToken);
+        }
+
+        /// <summary>
+        /// Detaches the entity from context. This should call after saving the entity to
+        /// prevent the EFCore in attaching the entity to the context after processed and throws
+        /// No Tracking issue. Please refer to this link https://github.com/dotnet/efcore/issues/12459
+        /// </summary>
+        public void DetachEntitiesFromContext()
+        {
+            foreach (var entry in ChangeTracker.Entries())
+            {
+                entry.State = EntityState.Detached;
+            }
         }
 
         /// <summary>

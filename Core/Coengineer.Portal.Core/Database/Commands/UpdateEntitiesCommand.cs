@@ -28,6 +28,7 @@ namespace Coengineer.Portal.Core
                 var errorMessage = Resource.GetString(CoreResource.UpdateEntityError);
                 return Result<IQueryable<TEntity>>.Error(errorMessage);
             }
+            _context.DetachEntitiesFromContext();
 
             return Result<IQueryable<TEntity>>.Success(_payload.AsQueryable(), _payload.Count());
         }

@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetDetailsDto : TimesheetDto
+    public class TimesheetDetailsDto : TimesheetDto, IJobSummaryEntity
     {
         public IEnumerable<TimesheetDailyDto> TimesheetDailies { get; set; }
 
