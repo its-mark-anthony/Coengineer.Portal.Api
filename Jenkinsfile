@@ -58,6 +58,7 @@ echo "\t${jenkins_slave_image_name}"
 podTemplate(
     label: pod_template_label,
     serviceAccount: 'default',
+    slaveConnectTimeout: 600,
     containers: [
         containerTemplate(
             name: 'jnlp',
