@@ -23,8 +23,6 @@ namespace Coengineer.Portal.Models
 
         public string Comment { get; set; }
 
-        public IEnumerable<Guid> UserNames { get; set; }
-
         public IEnumerable<Guid> ProjectNames { get; set; }
 
         public IEnumerable<Guid> TaskNames { get; set; }

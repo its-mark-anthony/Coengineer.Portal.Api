@@ -48,6 +48,9 @@ namespace Coengineer.Portal.ApiClient
             var userPayload = ReportConverter.ConvertToUserReport(timeoffPayload);
             var userCriteria = ReportConverter.CreateReportDbRequest(userPayload);
             var userReponse = new Response<List<UserDto>>();
+            if (!timeoffPayload.UserIds.IsNullOrEmpty())
+                userCriteria = userCriteria ?? new UsersCriteriaDto() { Ids = timeoffPayload.UserIds };
+
             if (userCriteria != null)
             {
                 userReponse = await _apiUsersService.SearchUsersAsync(userCriteria, ApiRequester.Admin);
