@@ -6,8 +6,7 @@ namespace Coengineer.Portal.Shared
     public enum TimeExpense
     {
         None = 0,
-        BillableOnly = 1,
-        BillableAndNonBillable = 2,
-        NonBillable = 3
+        Billable = 1,
+        NonBillable = 2
     }
 }

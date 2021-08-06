@@ -30,7 +30,7 @@ namespace Coengineer.Portal.ApiClient
         // TODO: Remove the pagination in overdue criteria including the possible request from client side
         // We need to limit the Client side to what kind of request they could create.
         // Also create another function to separate the obtainment of Others overdue
-        Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
+        Task<Response<List<TimesheetDto>>> SearchTimesheetOverdueAsync(
             TimesheetOverduesCriteriaDto request,
             ApiRequester requester = ApiRequester.Secured);
 
@@ -40,5 +40,8 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(
             Guid id,
             string dateString);
+
+        Task<IEnumerable<Guid>> GetUserValidTimeoffIds(
+            IEnumerable<Guid> userIds);
     }
 }

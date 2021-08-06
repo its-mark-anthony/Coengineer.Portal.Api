@@ -69,8 +69,12 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return Response<List<TimesheetDto>>.BadRequestError(error);
             }
 
-            var mappedEntities = Mapper.Map<List<TimesheetDto>>(queryResult.Data);
-            return Response<List<TimesheetDto>>.Success(mappedEntities, queryResult.TotalCount);
+            //var mappedEntities = Mapper.Map<List<TimesheetDto>>(queryResult.Data);
+            var mappedEntities = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
+                queryResult.Data,
+                request.Criteria.TimeoffIds);
+
+            return Response<List<TimesheetDto>>.Success(mappedEntities.ToList(), queryResult.TotalCount);
         }
 
         public async Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
@@ -223,7 +227,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             return entityResponse;
         }
 
-        public async Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
+        public async Task<Response<List<TimesheetDto>>> SearchTimesheetOverdueAsync(
             Request<TimesheetOverduesCriteria> request)
         {
             var query = new GetOverdueTimesheetsQuery(DbContext, request);
@@ -235,14 +239,14 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return Response<List<TimesheetOverdueDto>>.BadRequestError(error);
+                return Response<List<TimesheetDto>>.BadRequestError(error);
             }
 
-            var overdueTimesheets = await UpdateTimesheetTimeoffInfoAsync<TimesheetOverdueDto>(
+            var overdueTimesheets = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
                 response.Data,
                 request.Criteria.TimeoffIds);
 
-            return Response<List<TimesheetOverdueDto>>.Success(overdueTimesheets.ToList(), response.TotalCount);
+            return Response<List<TimesheetDto>>.Success(overdueTimesheets.ToList(), response.TotalCount);
         }
 
         public async Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
@@ -263,18 +267,35 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return Response<List<TimesheetReportResponseDto>>.BadRequestError(error);
             }
 
-            var timesheets = queryResult.Data;
+            var timesheets = await UpdateTimesheetTimeoffInfoAsync<TimesheetDetailsDto>(
+                queryResult.Data,
+                criteria.Criteria.TimeoffIds);
+
             var timesheetReports = new List<TimesheetReportResponseDto>();
             foreach (var timesheet in timesheets)
             {
                 foreach (var daily in timesheet.TimesheetDailies)
                 {
+                    var timeoffs = timesheet.Timeoffs?.Where(timeoff => timeoff.DateEntry == daily.DateEntry);
+                    if (daily.TimesheetEntries.IsNullOrEmpty() && !timeoffs.IsNullOrEmpty())
+                        daily.TimesheetEntries = new List<TimesheetEntryDto>() { new TimesheetEntryDto() };
+
                     foreach (var entry in daily.TimesheetEntries)
                     {
                         var timesheetReport = Mapper.Map<TimesheetReportResponseDto>(timesheet);
-                        timesheetReport.DateEntry = daily.DateEntry;
-
                         Mapper.Map(entry, timesheetReport);
+                        timesheetReport.DateEntry = daily.DateEntry;
+                        timesheetReport.TimeoffHours = timeoffs?.Sum(timeoff => timeoff.DurationInHours) ?? 0;
+                        if (entry.TimeExpense == TimeExpense.Billable)
+                        {
+                            timesheetReport.BillableHours = entry.TotalHours;
+                            timesheetReport.NonBillableHours = 0M;
+                        }
+                        else
+                        {
+                            timesheetReport.BillableHours = 0M;
+                            timesheetReport.NonBillableHours = entry.TotalHours;
+                        }
                         timesheetReports.Add(timesheetReport);
                     }
                 }
@@ -436,7 +457,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         private async Task<IEnumerable<TEntity>> UpdateTimesheetTimeoffInfoAsync<TEntity>(
             IEnumerable<DataLayer.Timesheet> timesheets,
             IEnumerable<Guid> timeoffIds)
-                where TEntity : IApprovable, IApprovalDto, new()
+                where TEntity : TimesheetDto, new()
         {
             var entityList = new List<TEntity>();
             if (timesheets.IsNullOrEmpty())
@@ -461,11 +482,15 @@ namespace Coengineer.Portal.Timesheet.Domain
                     .Where(timeoff => timeoff.UserId == timesheet.UserId
                         && (timeoff.StartDate >= timesheet.DateFrom && timeoff.EndDate <= timesheet.DateTo)
                         && timeoffIds.Contains(timeoff.Id));
+                var timesheetOffs = timeoffData.SelectMany(range => range.Timeoffs);
+                timesheetEntity.TimeoffHours = timesheetOffs.Sum(timeoff => timeoff.DurationInHours);
 
-                var timesheetOff = timeoffs.Data.Where(timeoff => timeoff.UserId == timesheet.UserId);
-                timesheetEntity.TimeoffDuration = timesheetOff
-                    .SelectMany(range => range.Timeoffs)
-                    .Sum(timeoff => timeoff.DurationInHours);
+                if (!timesheetOffs.IsNullOrEmpty())
+                {
+                    timesheetEntity.Timeoffs = timesheetEntity.Timeoffs ?? new List<TimeoffDto>();
+                    timesheetEntity.Timeoffs.AddRange(timesheetOffs);
+                }
+
                 entityList.Add(timesheetEntity);
             }
 

@@ -16,9 +16,35 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public Guid TaskId { get; set; }
 
+        public TimeExpense TimeExpense { get; set; }
+
         public string Comment { get; set; }
 
         [NotMapped]
-        public decimal TotalHours => NodatimeUtility.GetHoursDuration(TimeIn, TimeOut);
+        public decimal TotalHours
+        {
+            get
+            {
+                return NodatimeUtility.GetHoursDuration(TimeIn, TimeOut);
+            }
+        }
+
+        [NotMapped]
+        public decimal BillableHours
+        {
+            get
+            {
+                return TimeExpense == TimeExpense.Billable ? NodatimeUtility.GetHoursDuration(TimeIn, TimeOut) : 0;
+            }
+        }
+
+        [NotMapped]
+        public decimal NonBillableHours
+        {
+            get
+            {
+                return TimeExpense == TimeExpense.NonBillable ? NodatimeUtility.GetHoursDuration(TimeIn, TimeOut) : 0;
+            }
+        }
     }
 }

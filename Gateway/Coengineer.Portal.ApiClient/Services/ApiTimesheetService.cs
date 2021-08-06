@@ -70,6 +70,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!criteria.Ids.IsNullOrEmpty()) entityIdList.AddRange(criteria.Ids);
                 entityIdList.AddRange(approvalHistories.Select(entity => entity.EntityId));
                 criteria.Ids = entityIdList.AsEnumerable();
+                criteria.TimeoffIds = await GetUserValidTimeoffIds(historyCriteria.UserIds);
 
                 var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/search", SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
@@ -192,7 +193,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
+        public async Task<Response<List<TimesheetDto>>> SearchTimesheetOverdueAsync(
             TimesheetOverduesCriteriaDto criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
@@ -218,21 +219,8 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(string.Join(", ", getHistoryResponse.Errors.Select(err => err.Message)));
                 }
 
-                // Obtain the timeoff statuses
-                var offHistoryRequest = new ApprovalHistoriesCriteria()
-                {
-                    ModuleCode = ModuleCode.Timeoff,
-                    EntityStatuses = new[] { ApprovalStatus.Approved, ApprovalStatus.WaitingForApproval },
-                    UserIds = historyCriteria.UserIds
-                };
-                var offHistoryResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(offHistoryRequest);
-                if (!offHistoryResponse.Succeeded)
-                {
-                    throw new Exception(string.Join(", ", offHistoryResponse.Errors.Select(error => error.Message)));
-                }
-
                 // Request the actual overdue on microservice
-                apiCriteria.TimeoffIds = offHistoryResponse.Data.Select(history => history.EntityId).Distinct();
+                apiCriteria.TimeoffIds = await GetUserValidTimeoffIds(historyCriteria.UserIds);
                 apiCriteria.Ids = getHistoryResponse.Data.Select(history => history.EntityId).Distinct();
 
                 var companySettings = await _apiCompanyService.GetSettingsAsync();
@@ -248,14 +236,31 @@ namespace Coengineer.Portal.ApiClient
 
                 var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/overdue", SerializeRequestPayload(apiCriteria));
                 return apiResponse.IsSuccessStatusCode ?
-                     await MapApiCollectionResponseAsync<TimesheetOverdueDto>(apiResponse.Content) :
-                     MapApiErrorCollectionResponse<TimesheetOverdueDto>(apiResponse.ReasonPhrase);
+                     await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content) :
+                     MapApiErrorCollectionResponse<TimesheetDto>(apiResponse.ReasonPhrase);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<TimesheetOverdueDto>(exception.Message);
+                return MapApiErrorCollectionResponse<TimesheetDto>(exception.Message);
             }
+        }
+
+        public async Task<IEnumerable<Guid>> GetUserValidTimeoffIds(IEnumerable<Guid> userIds)
+        {
+            // Obtain the timeoff statuses
+            var offHistoryRequest = new ApprovalHistoriesCriteria()
+            {
+                ModuleCode = ModuleCode.Timeoff,
+                EntityStatuses = new[] { ApprovalStatus.Approved, ApprovalStatus.WaitingForApproval },
+                UserIds = userIds
+            };
+            var offHistoryResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(offHistoryRequest);
+            if (!offHistoryResponse.Succeeded)
+                return null;
+
+            // Request the actual overdue on microservice
+            return offHistoryResponse.Data.Select(history => history.EntityId).Distinct();
         }
 
         public async Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(TimesheetsCriteria criteria)

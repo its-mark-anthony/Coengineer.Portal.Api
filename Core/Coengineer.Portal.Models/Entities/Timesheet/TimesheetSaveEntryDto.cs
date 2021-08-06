@@ -17,6 +17,8 @@ namespace Coengineer.Portal.Models
         [PropertyRequired]
         public Guid TaskId { get; set; }
 
+        public TimeExpense TimeExpense { get; set; }
+
         public string Comment { get; set; }
     }
 }
