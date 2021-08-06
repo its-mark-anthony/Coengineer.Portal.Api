@@ -75,7 +75,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                             .AsQueryable()
                             .IncludeOrderByCollection(
                                 new OrderByCollection<TimesheetDaily, TimesheetEntry>(
-                                    SortOrder.Descending,
+                                    SortOrder.Ascending,
                                     entity => entity.TimesheetEntries,
                                     entity => entity.TimeIn))
                             .ToHashSet();
