@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -18,7 +17,7 @@ namespace Coengineer.Portal.Models
 
         public string MobilePhone { get; set; }
         
-        public bool EmploymentStatuses { get; set; }
+        public bool? EmploymentStatuses { get; set; }
 
         public IEnumerable<string> Emails { get; set; }
     }

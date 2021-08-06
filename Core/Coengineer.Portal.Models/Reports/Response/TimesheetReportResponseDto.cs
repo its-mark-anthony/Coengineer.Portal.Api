@@ -16,6 +16,12 @@ namespace Coengineer.Portal.Models
 
         public decimal? TotalHours { get; set; }
 
+        public decimal? BillableHours { get; set; }
+
+        public decimal? NonBillableHours { get; set; }
+
+        public decimal? TimeoffHours { get; set; }
+
         public string UserName { get; set; }
 
         public string ProjectName { get; set; }

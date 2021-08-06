@@ -20,6 +20,12 @@ namespace Coengineer.Portal.Models
 
         public string CompanyName { get; set; }
 
+        public BillingType BillingType { get; set; }
+
+        public BillingRate? BillingRate { get; set; }
+
+        public TimeExpense? TimeExpense { get; set; }
+
         public Guid? ProjectManagerId { get; set; }
 
         public string ProjectManagerName { get; set; }

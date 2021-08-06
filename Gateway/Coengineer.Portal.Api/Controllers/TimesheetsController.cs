@@ -131,7 +131,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("overdue")]
         [AuthorizePermission(PermissionCode.TimesheetView)]
-        [ProducesResponseType(typeof(Response<List<TimesheetOverdueDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchTimesheetOverdueAsync([FromBody] TimesheetOverduesCriteriaDto criteria)
         {
             var response = await _apiTimesheetService.SearchTimesheetOverdueAsync(criteria);
@@ -145,7 +145,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("others-overdue")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
-        [ProducesResponseType(typeof(Response<List<TimesheetOverdueDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchOthersTimesheetOverdueAsync([FromBody] TimesheetOverduesCriteriaDto criteria)
         {
             var response = await _apiTimesheetService.SearchTimesheetOverdueAsync(criteria, ApiRequester.Admin);
