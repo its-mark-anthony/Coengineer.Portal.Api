@@ -50,20 +50,17 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         )
                     ));
 
-            if (Criteria.SortTimesheet)
-            {
-                timesheets = timesheets
-                    .IncludeOrderByCollection(
-                        new OrderByCollection<Timesheet>(
-                            SortOrder.Descending,
-                            entity => entity.DateTo));
-            }
+            timesheets = timesheets
+                .IncludeOrderByCollection(
+                    new OrderByCollection<Timesheet>(
+                        SortOrder.Descending,
+                        entity => entity.DateTo));
 
             if (Criteria.SortDaily)
             {
                 timesheets = timesheets.IncludeOrderByCollection(
                     new OrderByCollection<Timesheet, TimesheetDaily>(
-                        SortOrder.Ascending,
+                        SortOrder.Descending,
                         entity => entity.TimesheetDailies,
                         entity => entity.DateEntry));
             }
@@ -78,7 +75,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                             .AsQueryable()
                             .IncludeOrderByCollection(
                                 new OrderByCollection<TimesheetDaily, TimesheetEntry>(
-                                    SortOrder.Ascending,
+                                    SortOrder.Descending,
                                     entity => entity.TimesheetEntries,
                                     entity => entity.TimeIn))
                             .ToHashSet();

@@ -53,7 +53,6 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<Response<List<TimesheetDto>>> GetTimesheetsAsync(
             Request<TimesheetsCriteria> request)
         {
-            request.Criteria.SortTimesheet = true;
             request.Criteria.IncludeSortChildren(true, false);
 
             var queryRequest = new GetTimesheetsQuery(DbContext, request);
@@ -252,7 +251,6 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
             Request<TimesheetsCriteria> criteria)
         {
-            criteria.Criteria.SortTimesheet = true;
             criteria.Criteria.IncludeSortChildren(true, true);
 
             var queryRequest = new GetTimesheetReportsQuery(DbContext, criteria);

@@ -50,15 +50,6 @@ namespace Coengineer.Portal.ApiClient
             timesheetCriteria.DateFrom = timesheetReport.DateFrom;
             timesheetCriteria.DateTo = timesheetReport.DateTo;
             timesheetCriteria.DateEntry = timesheetReport.DateEntry;
-            if (!timesheetReport.UserNames.IsNullOrEmpty())
-            {
-                var userIds = new List<Guid>();
-                if (!timesheetCriteria.UserIds.IsNullOrEmpty())
-                    userIds.AddRange(timesheetCriteria.UserIds);
-
-                userIds.AddRange(timesheetReport.UserNames);
-                timesheetCriteria.UserIds = userIds.Distinct();
-            }
 
             return timesheetCriteria;
         }
@@ -78,7 +69,7 @@ namespace Coengineer.Portal.ApiClient
 
             criteria.Types = timeoffReport.Types;
             criteria.Ranges = timeoffReport.Ranges;
-            criteria.UserIds = timeoffReport.UserNames;
+            criteria.UserIds = timeoffReport.UserIds;
             criteria.Statuses = timeoffReport.Statuses;
             criteria.StartDate = timeoffReport.DateFrom;
             criteria.EndDate = timeoffReport.DateTo;

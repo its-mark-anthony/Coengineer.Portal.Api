@@ -29,8 +29,6 @@ namespace Coengineer.Portal.Models
         public bool IncludeEntry { get; set; }
 
         // Sorts
-        public bool SortTimesheet { get; set; }
-
         public bool SortDaily { get; set; }
 
         public bool SortEntry { get; set; }

@@ -50,8 +50,8 @@ namespace Coengineer.Portal.ApiClient
             var userPayload = ReportConverter.ConvertToUserReport(timesheetPayload);
             var userCriteria = ReportConverter.CreateReportDbRequest(userPayload);
             var userReponse = new Response<List<UserDto>>();
-            if (!timesheetPayload.UserNames.IsNullOrEmpty())
-                userCriteria = userCriteria ?? new UsersCriteriaDto() { Ids = timesheetPayload.UserNames };
+            if (!timesheetPayload.UserIds.IsNullOrEmpty())
+                userCriteria = userCriteria ?? new UsersCriteriaDto() { Ids = timesheetPayload.UserIds };
 
             if (userCriteria != null)
             {

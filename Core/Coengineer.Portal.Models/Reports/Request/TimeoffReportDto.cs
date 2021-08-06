@@ -21,8 +21,6 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<Guid> UserIds { get; set; }
 
-        public IEnumerable<Guid> UserNames { get; set; }
-
         public IEnumerable<TimeoffType> Types { get; set; }
 
         public IEnumerable<DayType> Ranges { get; set; }
