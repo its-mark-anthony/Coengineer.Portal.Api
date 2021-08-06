@@ -26,12 +26,6 @@ namespace Coengineer.Portal.Administration
             var request = new Request<ReportsCriteria>(new ReportsCriteria()
             {
                 Id = id,
-                IncludeUser = true,
-                IncludeModule = true,
-                IncludeModuleTemplate = true,
-                IncludeColumns = true,
-                IncludeFilterColumns = true,
-                IncludeRowGroups = true,
                 SortColumnFilterGroups = true,
                 SortColumns = true,
                 SortFilterColumns = true,
@@ -56,12 +50,6 @@ namespace Coengineer.Portal.Administration
         public async Task<Response<List<ReportDto>>> GetReportsAsync(
             Request<ReportsCriteria> request)
         {
-            request.Criteria.IncludeUser = true;
-            request.Criteria.IncludeModule = true;
-            request.Criteria.IncludeModuleTemplate = true;
-            request.Criteria.IncludeColumns = true;
-            request.Criteria.IncludeFilterColumns = true;
-            request.Criteria.IncludeRowGroups = true;
             request.Criteria.SortColumnFilterGroups = true;
             request.Criteria.SortColumns = true;
             request.Criteria.SortFilterColumns = true;
@@ -124,10 +112,7 @@ namespace Coengineer.Portal.Administration
         {
             var request = new Request<ReportsCriteria>(new ReportsCriteria()
             {
-                Id = id,
-                IncludeColumns = true,
-                IncludeFilterColumns = true,
-                IncludeRowGroups = true
+                Id = id
             });
             var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
