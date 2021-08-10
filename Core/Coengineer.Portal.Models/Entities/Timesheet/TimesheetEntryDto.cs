@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public decimal TotalHours { get; set; }
 
-        public TimeExpense TimeExpense { get; set; }
+        public BillingType BillingType { get; set; }
 
         public Guid TaskId { get; set; }
 
