@@ -21,15 +21,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public string Comment { get; set; }
 
         [NotMapped]
-        public decimal TotalHours
-        {
-            get
-            {
-                return NodatimeUtility.GetHoursDuration(TimeIn, TimeOut);
-            }
-        }
-
-        [NotMapped]
         public decimal BillableHours
         {
             get
