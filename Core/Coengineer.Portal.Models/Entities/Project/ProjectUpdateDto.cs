@@ -23,11 +23,11 @@ namespace Coengineer.Portal.Models
         public Guid? CompanyId { get; set; }
 
         [PropertyRequired]
-        public BillingType BillingType { get; set; }
+        public ContractModal ContractModal { get; set; }
 
         public BillingRate? BillingRate { get; set; }
 
-        public TimeExpense? TimeExpense { get; set; }
+        public BillingType? BillingType { get; set; }
 
         public decimal? TotalContractValue { get; set; }
 

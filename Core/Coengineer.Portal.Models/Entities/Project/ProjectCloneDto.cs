@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Models
         public ProjectStatus Status { get; set; }
 
         [PropertyRequired]
-        public BillingType BillingType { get; set; }
+        public ContractModal ContractModal { get; set; }
 
         public BillingRate? BillingRate { get; set; }
 

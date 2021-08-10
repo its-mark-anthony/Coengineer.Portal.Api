@@ -3,10 +3,10 @@
 namespace Coengineer.Portal.Shared
 {
     [JsonConverter(typeof(JsonStringEnumConverter))]
-    public enum TimeExpense
+    public enum ContractModal
     {
         None = 0,
-        Billable = 1,
-        NonBillable = 2
+        LumpSum = 1,
+        TimeAndMaterials = 2
     }
 }

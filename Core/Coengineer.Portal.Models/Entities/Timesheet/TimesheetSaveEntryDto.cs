@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Models
         [PropertyRequired]
         public Guid TaskId { get; set; }
 
-        public TimeExpense TimeExpense { get; set; }
+        public BillingType BillingType { get; set; }
 
         public string Comment { get; set; }
     }
