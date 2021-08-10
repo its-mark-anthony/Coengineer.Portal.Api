@@ -16,15 +16,13 @@ namespace Coengineer.Portal.Models
 
         public Instant DateTo { get; set; }
 
-        public decimal TotalHours { get; set; }
-
         public decimal BillableHours { get; set; }
 
         public decimal NonBillableHours { get; set; }
 
         public decimal TimeoffHours { get; set; }
 
-        public decimal TotalWorkHours => TotalHours + TimeoffHours;
+        public decimal TotalHours => BillableHours + NonBillableHours + TimeoffHours;
 
         // Audit
         public Instant CreatedOn { get; set; }

@@ -34,7 +34,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .Select(group => new TaskActualHours()
                 {
                     Id = group.Key,
-                    ActualHours = group.Sum(a => a.TotalHours)
+                    ActualHours = group.Sum(entry => entry.BillableHours + entry.NonBillableHours)
                 })
                 .AsQueryable();
 
