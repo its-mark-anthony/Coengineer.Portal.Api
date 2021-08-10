@@ -12,6 +12,7 @@ namespace Coengineer.Portal.Models
 
         public IPaging Paging { get; set; }
 
+        [Obsolete("This property will be removed in the future.")]
         public string Keyword { get; set; }
     }
 }

@@ -11,7 +11,6 @@ namespace Coengineer.Portal.Timesheet.Api
             CreateMap<DataLayer.Timesheet, TimesheetDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Timesheet, TimesheetDetailsDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Timesheet, TimesheetSaveDto>(MemberList.Destination).ReverseMap();
-            CreateMap<DataLayer.Timesheet, TimesheetOverdueDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Timesheet, TimesheetReportDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Timesheet, TimesheetReportResponseDto>(MemberList.Destination).ReverseMap();
 
@@ -24,9 +23,7 @@ namespace Coengineer.Portal.Timesheet.Api
             CreateMap<TimesheetEntry, TimesheetReportResponseDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Timeoff, TimeoffDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Timeoff, TimeoffCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Timeoff, TimeoffCreateDetailsDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Timeoff, TimeoffUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Timeoff, TimeoffRangeUpdateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Timeoff, TimeoffReportDto>(MemberList.Destination).ReverseMap();
             CreateMap<Timeoff, TimeoffReportResponseDto>(MemberList.Destination).ReverseMap();
             CreateMap<TimeoffRange, TimeoffRangeDto>(MemberList.Destination).ReverseMap();
@@ -34,6 +31,9 @@ namespace Coengineer.Portal.Timesheet.Api
             CreateMap<Timeoff, TimeoffRangeCreateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<TaskActualHours, TaskActualHoursDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<TimesheetDetailsDto, TimesheetReportResponseDto>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetEntryDto, TimesheetReportResponseDto>(MemberList.Destination).ReverseMap();
         }
     }
 }

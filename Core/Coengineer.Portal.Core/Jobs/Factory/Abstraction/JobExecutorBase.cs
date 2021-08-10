@@ -54,6 +54,12 @@ namespace Coengineer.Portal.Core
             return this;
         }
 
+        public JobExecutorBase UpdateInformation(string information)
+        {
+            _jobDetails.Information = information;
+            return this;
+        }
+
         public JobSaveDto GetJobInfo()
         {
             return _jobDetails;
@@ -61,7 +67,7 @@ namespace Coengineer.Portal.Core
 
         public void NotifyJobStart()
         {
-            _jobDetails.Information = "Initializing Process.";
+            _jobDetails.Description = "Initializing Process.";
             _jobDetails.Status = JobStatus.InProgress;
             _jobDetails.StartDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
@@ -73,7 +79,7 @@ namespace Coengineer.Portal.Core
 
         public void NotifyJobCompletion()
         {
-            _jobDetails.Information = "Process Completed.";
+            _jobDetails.Description = "Process Completed.";
             _jobDetails.EndDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
             if (_jobProcessors.IsNullOrEmpty())

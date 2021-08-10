@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class UserRolesCriteria : EntityBaseCriteria
+    public class UserRolesCriteria : UserRolesCriteriaDto
     {
         public Guid? UserId { get; set; }
 

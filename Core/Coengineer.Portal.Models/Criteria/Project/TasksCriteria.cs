@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class TasksCriteria : EntityBaseCriteria
+    public class TasksCriteria : TasksCriteriaDto
     {
         public Guid? ProjectId { get; set; }
 

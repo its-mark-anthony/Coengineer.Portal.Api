@@ -4,10 +4,8 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class ApprovalHistoriesCriteria : EntityBaseCriteria
+    public class ApprovalHistoriesCriteria : ApprovalHistoriesCriteriaDto
     {
-        public ModuleCode? ModuleCode { get; set; }
-
         public bool LatestHistoryOnly { get; set; }
 
         public IEnumerable<Guid> EntityIds { get; set; }

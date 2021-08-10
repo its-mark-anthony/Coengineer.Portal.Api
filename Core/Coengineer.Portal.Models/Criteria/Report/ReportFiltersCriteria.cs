@@ -1,6 +1,6 @@
 ﻿namespace Coengineer.Portal.Models
 {
-    public class ReportFiltersCriteria : EntityBaseCriteria
+    public class ReportFiltersCriteria : ReportFiltersCriteriaDto
     {
     }
 }

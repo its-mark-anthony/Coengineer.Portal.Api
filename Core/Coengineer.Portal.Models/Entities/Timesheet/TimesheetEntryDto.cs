@@ -1,4 +1,5 @@
 ﻿using System;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
@@ -10,6 +11,8 @@ namespace Coengineer.Portal.Models
         public LocalTime TimeOut { get; set; }
 
         public decimal TotalHours { get; set; }
+
+        public TimeExpense TimeExpense { get; set; }
 
         public Guid TaskId { get; set; }
 

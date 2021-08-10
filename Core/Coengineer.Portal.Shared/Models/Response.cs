@@ -16,8 +16,13 @@ namespace Coengineer.Portal.Shared
 
         public static Response<TData> Success(TData result, int? totalCount = null)
         {
-            var recordCount = typeof(TData).IsArray ?
-                (result as List<TData>).Count :
+            var dataType = typeof(TData);
+            var listFound = dataType.GetInterfaces()?
+                .ToList()
+                .Find(interfaceType => interfaceType.Name.Equals(typeof(IEnumerable<>).Name));
+
+            var recordCount = dataType.IsArray || listFound != null ?
+                (result as IEnumerable<object>).Count() :
                 result == null ? 0 : 1;
 
             return new Response<TData>()

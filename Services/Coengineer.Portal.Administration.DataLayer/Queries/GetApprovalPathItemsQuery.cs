@@ -33,8 +33,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     entity => entity.ApprovalPathId.Equals(Criteria.ApprovalPathId))
                 .ConditionalWhere(() => Criteria.UserId.HasValue,
                     entity => entity.Approver.UserId == Criteria.UserId)
-
-                .Where(entity => entity.Status == ActivationStatus.Active);
+                .Where(entity => entity.IsActive);
 
             if (Criteria.SortByOrderNo)
             {

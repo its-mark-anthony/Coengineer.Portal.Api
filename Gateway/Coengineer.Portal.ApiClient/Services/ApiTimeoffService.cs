@@ -33,37 +33,8 @@ namespace Coengineer.Portal.ApiClient
             _apiApprovalService = apiApprovalService;
         }
 
-        public async Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(
-            TimeoffsCriteria criteria,
-            ApiRequester requester = ApiRequester.Secured)
-        {
-            try
-            {
-                // Gets the corresponding entity ids from approval histories
-                var userId = requester == ApiRequester.Secured ?
-                        UserContext.GetInstance().UserId :
-                        criteria.UserId;
-
-                var serviceCriteria = Mapper.Map<TimeoffsCriteria>(criteria);
-                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/search", SerializeRequestPayload(serviceCriteria));
-                if (!apiResponse.IsSuccessStatusCode)
-                {
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timeoffs"));
-                }
-
-                // Gets the status of each record once the status to get history is not provided
-                var timeoffResponse = await MapApiCollectionResponseAsync<TimeoffDto>(apiResponse.Content);
-                return timeoffResponse;
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<TimeoffDto>(exception.Message);
-            }
-        }
-
         public async Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(
-            TimeoffsCriteria criteria)
+            TimeoffReportCriteria criteria)
         {
             try
             {
@@ -101,6 +72,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+
                 // Obtain the entity information
                 var response = await ApiHttpClient(requester).GetAsync($"/{ApiRoute}/range/{id}");
                 if (!response.IsSuccessStatusCode)
@@ -131,21 +103,64 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(
-            TimeoffRangesCriteriaDto criteria,
+            TimeoffRangesCriteria criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
-                var apiCriteria = Mapper.Map<TimeoffRangesCriteria>(criteria);
+                var userId = requester == ApiRequester.Secured ?
+                                        UserContext.GetInstance().UserId :
+                                        criteria.UserId;
+                var historyCriteria = new ApprovalHistoriesCriteria()
+                {
+                    UserIds = userId.HasValue ? new List<Guid>() { userId.Value } : null,
+                    ModuleCode = ModuleCode.Timeoff,
+                    EntityStatuses = criteria.Statuses,
+                    LatestHistoryOnly = true
+                };
+                var approvalHistories = new List<ApprovalHistoryDto>();
+                if (!criteria.Statuses.IsNullOrEmpty())
+                {
+                    var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
+                    if (!historyResponse.Succeeded)
+                    {
+                        throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
+                    }
+                    approvalHistories.AddRange(historyResponse.Data);
+                }
+
+                var entityIdList = new List<Guid>();
+                if (!criteria.Ids.IsNullOrEmpty()) entityIdList.AddRange(criteria.Ids);
+                entityIdList.AddRange(approvalHistories.Select(entity => entity.EntityId));
+                criteria.Ids = entityIdList.AsEnumerable();
 
                 // Search for reports informations in timeoffs microservice
                 var apiResponse = await ApiHttpClient(requester)
-                    .PostAsync($"/{ApiRoute}/range/search", SerializeRequestPayload(apiCriteria));
-
+                    .PostAsync($"/{ApiRoute}/range/search", SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/search-reports"));
 
-                return await MapApiCollectionResponseAsync<TimeoffRangeDto>(apiResponse.Content);
+                var timeoffRangeResponse = await MapApiCollectionResponseAsync<TimeoffRangeDto>(apiResponse.Content);
+                if (approvalHistories.IsNullOrEmpty() && criteria.Statuses.IsNullOrEmpty())
+                {
+                    historyCriteria.EntityIds = timeoffRangeResponse.Data?.Select(entity => entity.Id);
+                    var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
+                    if (!historyResponse.Succeeded)
+                    {
+                        throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
+                    }
+                    approvalHistories.AddRange(historyResponse.Data);
+                }
+
+                // Assign the corresponding status of each records
+                timeoffRangeResponse.Data.ForEach(record =>
+                {
+                    var foundHistory = approvalHistories.Find(history => history.EntityId == record.Id);
+                    if (foundHistory == null) { return; }
+                    record.Status = foundHistory.EntityStatus;
+                });
+
+                return timeoffRangeResponse;
             }
             catch (Exception exception)
             {
@@ -154,7 +169,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffUpdateDto payload)
+        public async Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffRangeUpdateDto payload)
         {
             try
             {

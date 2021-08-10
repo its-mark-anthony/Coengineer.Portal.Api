@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration
 {
@@ -16,12 +16,10 @@ namespace Coengineer.Portal.Administration
 
         Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id);
 
-        Task<Response<List<SettingCategoryDto>>> GetCompanySettingsAsync(
-            Guid id,
-            Request<CompanySettingsCriteria> request);
+        Task<Response<List<SettingCategoryDto>>> GetCompanySettingsAsync();
 
         Task<Response<List<SettingCategoryDto>>> UpdateCompanySettingsAsync(
-            Guid id,
-            SettingCategoriesUpdateDto payload);
+            Guid settingId,
+            SettingUpdateDto payload);
     }
 }

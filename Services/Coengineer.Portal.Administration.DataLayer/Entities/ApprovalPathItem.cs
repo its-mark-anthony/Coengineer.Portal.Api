@@ -1,10 +1,10 @@
-﻿using System;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using System;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class ApprovalPathItem : DbEntityBase
+    public class ApprovalPathItem : DbEntityBase, IActivable
     {
         public Guid ApprovalPathId { get; set; }
 
@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public int ApprovalOrderNumber { get; set; }
 
-        public ActivationStatus Status { get; set; }
+        public bool IsActive { get; set; }
 
         public virtual Approver Approver { get; set; }
     }

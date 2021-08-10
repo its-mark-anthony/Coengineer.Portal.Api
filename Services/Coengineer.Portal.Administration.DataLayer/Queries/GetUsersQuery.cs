@@ -1,10 +1,9 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -41,8 +40,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     user => Criteria.Ids.Contains(user.Id))
                 .ConditionalWhere(() => !Criteria.Emails.IsNullOrEmpty(),
                     user => Criteria.Emails.Contains(user.Email))
-                .ConditionalWhere(() => Criteria.Status.HasValue,
-                    user => user.Status == Criteria.Status.Value)
+                .WherePropertyExists(Criteria.IsActive,
+                    (source => source.IsActive, target => target))
 
                 .ConditionalInclude(() => Criteria.IncludeCompany,
                     user => user.Company)
@@ -58,11 +57,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     user => user.UserRoles,
                     userRole => userRole.Role,
                     role => role.RolePermissions,
-                    rolePermission => rolePermission.Permission)
-                .ConditionalInclude(() => Criteria.IncludeSettings,
-                    user => user.UserSettingCategories,
-                    userSettingCategory => userSettingCategory.SettingCategory,
-                    settingCategory => settingCategory.Settings);
+                    rolePermission => rolePermission.Permission);
 
             // Obtain only those available for approvers
             if (Criteria.AvailableForApprover)
@@ -70,38 +65,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 var approverUserIdsQuery = _context.Approvers
                     .Select(approver => approver.UserId);
                 userQuery = userQuery.Where(user => !approverUserIdsQuery.Contains(user.Id));
-            }
-
-            if (Criteria.SortSettings)
-            {
-                userQuery = userQuery
-                    .IncludeOrderByCollection(
-                        new OrderByCollection<User, UserSettingCategory>(
-                            SortOrder.Ascending,
-                            entity => entity.UserSettingCategories,
-                            property => property.SettingCategory.DisplayOrder));
-
-                userQuery = userQuery
-                    .AsEnumerable()
-                    .Select(user =>
-                    {
-                        user.UserSettingCategories = user.UserSettingCategories.Select(userSettingCategory =>
-                        {
-                            userSettingCategory.SettingCategory.Settings = userSettingCategory.SettingCategory.Settings
-                                .AsQueryable()
-                                .IncludeOrderByCollection(
-                                    new OrderByCollection<Setting>(
-                                        SortOrder.Ascending,
-                                        property => property.DisplayOrder))
-                                .ToHashSet();
-
-                            return userSettingCategory;
-                        })
-                        .ToHashSet();
-
-                        return user;
-                    })
-                    .AsQueryable();
             }
 
             return await Task.Run(() => userQuery);

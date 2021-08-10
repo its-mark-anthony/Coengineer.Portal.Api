@@ -13,9 +13,33 @@ namespace Coengineer.Portal.Timesheet.DataLayer
 
         public Instant DateEntry { get; set; }
 
-        [NotMapped]
-        public decimal TotalHours => (TimesheetEntries == null) ? 0m : TimesheetEntries.Sum(entity => entity.TotalHours);
-
         public virtual ICollection<TimesheetEntry> TimesheetEntries { get; set; }
+
+        [NotMapped]
+        public decimal TotalHours
+        {
+            get
+            {
+                return (TimesheetEntries == null) ? 0m : TimesheetEntries.Sum(entity => entity.TotalHours);
+            }
+        }
+
+        [NotMapped]
+        public decimal BillableHours
+        {
+            get
+            {
+                return (TimesheetEntries == null) ? 0m : TimesheetEntries.Sum(entity => entity.BillableHours);
+            }
+        }
+
+        [NotMapped]
+        public decimal NonBillableHours
+        {
+            get
+            {
+                return (TimesheetEntries == null) ? 0m : TimesheetEntries.Sum(entity => entity.NonBillableHours);
+            }
+        }
     }
 }

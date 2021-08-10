@@ -1,10 +1,9 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -26,24 +25,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     report => report.Id.Equals(Criteria.Id.Value))
 
-                .ConditionalInclude(() => Criteria.IncludeUser,
-                    report => report.User)
-                .ConditionalInclude(() => Criteria.IncludeModuleTemplate,
-                    report => report.ModuleTemplate)
-                .ConditionalInclude(() => Criteria.IncludeModule,
-                    report => report.Module)
-                .ConditionalInclude(() => Criteria.IncludeColumns,
-                    report => report.ReportColumns,
-                    reportColumn => reportColumn.Column)
-                .ConditionalInclude(() => Criteria.IncludeFilterColumns,
-                    report => report.ReportFilterColumnGroups,
-                    group => group.ReportFilters,
-                    filter => filter.Column)
-                .ConditionalInclude(() => Criteria.IncludeRowGroups,
-                    report => report.ReportRowGroups,
-                    group => group.ReportColumn,
-                    column => column.Column)
-                .AsNoTracking();
+                .Include(report => report.User)
+                .Include(report => report.ModuleTemplate)
+                .Include(report => report.Module)
+                .Include(report => report.ReportColumns)
+                    .ThenInclude(reportColumn => reportColumn.Column)
+                .Include(report => report.ReportFilterColumnGroups)
+                    .ThenInclude(group => group.ReportFilters)
+                        .ThenInclude(filter => filter.Column)
+                .Include(report => report.ReportRowGroups)
+                    .ThenInclude(group => group.ReportColumn)
+                        .ThenInclude(column => column.Column)
+                .AsQueryable();
 
             if (Criteria.SortColumns)
             {

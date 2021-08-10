@@ -16,9 +16,12 @@ namespace Coengineer.Portal.ApiClient
             Guid id,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<TimesheetDetailsDto>> GetTimesheetByDateAsync(string date);
+        Task<Response<TimesheetDetailsDto>> GetTimesheetByDateAsync(
+            string date);
 
-        Task<Response<TimesheetDetailsDto>> GetUserTimesheetWeekRangeAsync(Guid userId, string date);
+        Task<Response<TimesheetDetailsDto>> GetUserTimesheetWeekRangeAsync(
+            Guid userId,
+            string date);
 
         Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(
             TimesheetSaveDto payload,
@@ -27,14 +30,18 @@ namespace Coengineer.Portal.ApiClient
         // TODO: Remove the pagination in overdue criteria including the possible request from client side
         // We need to limit the Client side to what kind of request they could create.
         // Also create another function to separate the obtainment of Others overdue
-        Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
-            TimesheetsCriteria request,
+        Task<Response<List<TimesheetDto>>> SearchTimesheetOverdueAsync(
+            TimesheetOverduesCriteriaDto request,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(TimesheetsCriteria request);
+        Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
+            TimesheetsCriteria request);
 
         Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(
             Guid id,
             string dateString);
+
+        Task<IEnumerable<Guid>> GetUserValidTimeoffIds(
+            IEnumerable<Guid> userIds);
     }
 }

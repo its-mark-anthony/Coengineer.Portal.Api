@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
@@ -10,6 +6,10 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Nager.Date;
 using NodaTime.TimeZones;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration
 {
@@ -25,9 +25,7 @@ namespace Coengineer.Portal.Administration
         {
             var request = new Request<CompaniesCriteria>(new CompaniesCriteria()
             {
-                Id = id,
-                IncludeSettings = true,
-                SortSettings = true
+                Id = id
             });
             var query = new GetCompaniesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
@@ -92,22 +90,7 @@ namespace Coengineer.Portal.Administration
             }
 
             var mappedEntity = Mapper.Map<CompanyDetailsDto>(createResult.Data.FirstOrDefault());
-            var userSettingCategories = CreateDefaultCompanySettings(mappedEntity.Id);
-            if (!userSettingCategories.Result.Succeeded)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.CreateEntityError)
-                };
-                return Response<CompanyDetailsDto>.BadRequestError(error);
-            }
-
-            var mappedSettingCategories = Mapper.Map<List<SettingCategoryDto>>(
-                userSettingCategories.Result.Data
-                    .Select(userSettingCategory => userSettingCategory.SettingCategory)
-                    .ToList());
-            mappedEntity.SettingCategories = mappedSettingCategories;
+            await CreateCompanySettingsAsync(mappedEntity.Id);
 
             return Response<CompanyDetailsDto>.Success(mappedEntity);
         }
@@ -160,171 +143,129 @@ namespace Coengineer.Portal.Administration
             return await Task.Run(() => Response<List<HolidayDto>>.Success(holidayList, holidayList.Count));
         }
 
-        public async Task<Response<List<SettingCategoryDto>>> GetCompanySettingsAsync(
-            Guid id,
-            Request<CompanySettingsCriteria> request)
+        public async Task<Response<List<SettingCategoryDto>>> GetCompanySettingsAsync()
         {
-            request.Criteria.CompanyId = id;
-            request.Criteria.SortSettings = true;
+            var companyId = UserContext.GetInstance().CompanyId;
+            if (companyId == null)
+                return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
 
-            var query = new GetCompanySettingCatalogsQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
+            var companySettingsQuery = new GetCompanySettingCategoriesQuery(DbContext,
+                new Request<CompanySettingCategoriesCriteria>(new CompanySettingCategoriesCriteria()
+                {
+                    CompanyId = UserContext.GetInstance().CompanyId
+                }));
+            var companySettingsResponse = await companySettingsQuery.ExecuteQueryAsync();
+            if (companySettingsResponse.Failed)
             {
-                var error = new Error()
+                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<SettingCategoryDto>>.BadRequestError(error);
+                    Message = companySettingsResponse.ErrorMessage
+                });
             }
 
-            var mappedEntities = Mapper.Map<List<SettingCategoryDto>>(response.Data);
-            return Response<List<SettingCategoryDto>>.Success(mappedEntities, response.TotalCount);
-        }
-
-        public async Task<Response<List<SettingCategoryDto>>> UpdateCompanySettingsAsync(
-            Guid id,
-            SettingCategoriesUpdateDto payload)
-        {
-            var request = new Request<CompaniesCriteria>(new CompaniesCriteria() { Id = id, IncludeSettings = true });
-            var query = new GetCompaniesQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
+            var companySettingCategories = companySettingsResponse.Data;
+            var coreSettingsQuery = new GetCoreSettingCategoriesQuery(DbContext,
+                new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
+                {
+                    EntityType = ModuleCode.Company,
+                    SettingIds = companySettingCategories.Select(entity => entity.CoreSettingId).ToList()
+                }));
+            var coreSettingsResponse = await coreSettingsQuery.ExecuteQueryAsync();
+            if (coreSettingsResponse.Failed)
             {
-                var error = new Error()
+                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<SettingCategoryDto>>.BadRequestError(error);
+                    Message = coreSettingsResponse.ErrorMessage
+                });
             }
 
-            if (response.Data.IsNullOrEmpty())
+            var settingCategories = Mapper.Map<List<SettingCategoryDto>>(coreSettingsResponse.Data);
+            foreach (var settingCategory in settingCategories)
             {
-                var error = new Error()
+                foreach(var setting in settingCategory.Settings)
                 {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
-                };
-                return Response<List<SettingCategoryDto>>.UnprocessableEntityError(error);
-            }
-
-            var company = response.Data.FirstOrDefault();
-            foreach (var companySetting in company.CompanySettingCategories)
-                companySetting.SettingCategory = null;
-
-            var deleteCommand = new DeleteEntitiesCommand<CompanySettingCategory>(DbContext, company.CompanySettingCategories.ToArray());
-            var deleteResponse = await deleteCommand.ExecuteAsync();
-            if (deleteResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = deleteResponse.ErrorMessage
-                };
-                return Response<List<SettingCategoryDto>>.BadRequestError(error);
-            }
-
-            var categoryOrder = 0;
-            var settingCategories = new List<SettingCategoryDto>();
-            foreach (var settingCategory in payload.SettingCategories)
-            {
-                var entity = Mapper.Map<SettingCategory>(settingCategory);
-
-                entity.DisplayOrder = ++categoryOrder;
-                var settingOrder = 0;
-                foreach (var setting in entity.Settings)
-                    setting.DisplayOrder = ++settingOrder;
-
-                var companySettingCategory = new CompanySettingCategory() { SettingCategory = entity, CompanyId = id };
-                var createCommand = new CreateEntitiesCommand<CompanySettingCategory>(DbContext, companySettingCategory);
-                var createResponse = await createCommand.ExecuteAsync();
-                if (createResponse.Failed)
-                {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = createResponse.ErrorMessage
-                    };
-                    return Response<List<SettingCategoryDto>>.BadRequestError(error);
+                    setting.Value = companySettingCategories
+                        .FirstOrDefault(entity => entity.CoreSettingId.Equals(setting.Id))?.Value;
                 }
-
-                var categories = createResponse.Data.Select(companySettingCategory => companySettingCategory.SettingCategory);
-                var entities = Mapper.Map<List<SettingCategoryDto>>(categories);
-                settingCategories.AddRange(entities);
             }
 
             return Response<List<SettingCategoryDto>>.Success(settingCategories, settingCategories.Count);
         }
 
-        private async Task<Response<List<CompanySettingCategory>>> CreateDefaultCompanySettings(Guid companyId)
+        public async Task<Response<List<SettingCategoryDto>>> UpdateCompanySettingsAsync(
+            Guid settingId,
+            SettingUpdateDto payload)
         {
-            // TODO: Improve this implementation, it shouldn't be statically declared in the class.
-            var companySettingCategory = new CompanySettingCategory()
-            {
-                CompanyId = companyId,
-                SettingCategory = new SettingCategory()
-                {
-                    DisplayOrder = 1,
-                    Name = "Timesheet Settings",
-                    Description = "Settings related to timesheet entry",
-                    Settings = new List<Setting>()
-                    {
-                        new Setting()
-                        {
-                            DisplayOrder = 1,
-                            Code = SettingConstants.CompanyTimesheetOverdueStatus,
-                            Name = "Timesheet Overdue Offset Days",
-                            Description = "Offset days past the timesheet week to consider a timesheet as overdued",
-                            Type = DataType.Numeric,
-                            Value = "0"
-                        },
-                        new Setting()
-                        {
-                            DisplayOrder = 2,
-                            Code = SettingConstants.CompanyTimesheetWeekSundayStart,
-                            Name = "Start Week as Sunday",
-                            Description = "Sets Sunday as the first day of the week",
-                            Type = DataType.Boolean,
-                            Value = false.ToString()
-                        },
-                        new Setting()
-                        {
-                            DisplayOrder = 3,
-                            Code = SettingConstants.CompanyTimesheet24HourFormat,
-                            Name = "Use 24 Hours Format",
-                            Description = "Uses 24 hours format",
-                            Type = DataType.Boolean,
-                            Value = false.ToString()
-                        },
-                        new Setting()
-                        {
-                            DisplayOrder = 4,
-                            Code = SettingConstants.CompanyTimesheetIncompleteTimeWarning,
-                            Name = "Incomplete Timesheet Total Hours Warning",
-                            Description = "Warns user when submitting a timesheet with less that the required total hours per week",
-                            Type = DataType.Boolean,
-                            Value = false.ToString()
-                        }
-                    }
-                }
-            };
+            var companyId = UserContext.GetInstance().CompanyId;
+            if (companyId == null)
+                return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
 
-            var command = new CreateEntitiesCommand<CompanySettingCategory>(DbContext, companySettingCategory);
-            var response = await command.ExecuteAsync();
-            if (response.Failed)
+            var query = new GetCompanySettingCategoriesQuery(DbContext,
+                new Request<CompanySettingCategoriesCriteria>(new CompanySettingCategoriesCriteria()
+                {
+                    CompanyId = companyId,
+                    CoreSettingId = settingId
+                }));
+            var queryResponse = await query.ExecuteQueryAsync();
+            if (queryResponse.Failed)
             {
-                var error = new Error()
+                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<CompanySettingCategory>>.BadRequestError(error);
+                    Message = queryResponse.ErrorMessage
+                });
+            }
+            if (queryResponse.Data.IsNullOrEmpty())
+            {
+                return Response<List<SettingCategoryDto>>.UnprocessableEntityError(new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString("No settings with core setting id {0} exist in company {1}", settingId, companyId)
+                });
             }
 
-            var entities = response.Data.ToList();
-            return Response<List<CompanySettingCategory>>.Success(entities, response.TotalCount);
+            var updateEntity = queryResponse.Data.FirstOrDefault();
+            updateEntity.Value = payload.Value;
+            var command = new UpdateEntitiesCommand<CompanySettingCategory>(DbContext, updateEntity);
+            var commandResponse = await command.ExecuteAsync();
+            if (commandResponse.Failed)
+            {
+                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = commandResponse.ErrorMessage
+                });
+            }
+
+            return await GetCompanySettingsAsync();
+        }
+
+        private async Task CreateCompanySettingsAsync(Guid companyId)
+        {
+            var query = new GetCoreSettingCategoriesQuery(DbContext,
+                new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
+                {
+                    EntityType = ModuleCode.Company
+                }));
+            var queryResponse = await query.ExecuteQueryAsync();
+            if (queryResponse.Failed)
+                return;
+
+            var createEntities = new List<CompanySettingCategory>();
+            foreach(var setting in queryResponse.Data.SelectMany(a => a.CoreSettings))
+            {
+                createEntities.Add(new CompanySettingCategory()
+                {
+                    CompanyId = companyId,
+                    CoreSettingId = setting.Id,
+                    Value = SettingValueUtility.Instance().GetDefaultValue(setting.Type)
+                });
+            }
+
+            var command = new CreateEntitiesCommand<CompanySettingCategory>(DbContext, createEntities.ToArray());
+            await command.ExecuteAsync();
         }
     }
 }

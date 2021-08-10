@@ -1,10 +1,9 @@
-﻿using System;
-using Coengineer.Portal.Shared;
-using NodaTime;
+﻿using NodaTime;
+using System;
 
 namespace Coengineer.Portal.Models
 {
-    public class ApprovalPathItemDto : EntityBaseDto, IAuditableCreate
+    public class ApprovalPathItemDto : EntityBaseDto, IAuditableCreate, IActivable
     {
         public Guid ApprovalPathId { get; set; }
 
@@ -14,7 +13,7 @@ namespace Coengineer.Portal.Models
 
         public ApproverDto Approver { get; set; }
 
-        public ActivationStatus Status { get; set; }
+        public bool IsActive { get; set; }
 
         // Audit
         public Instant CreatedOn { get; set; }

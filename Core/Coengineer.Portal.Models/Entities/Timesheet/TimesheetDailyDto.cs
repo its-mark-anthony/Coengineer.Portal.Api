@@ -7,8 +7,6 @@ namespace Coengineer.Portal.Models
     {
         public Instant DateEntry { get; set; }
 
-        public decimal TotalHours { get; set; }
-
         public IEnumerable<TimesheetEntryDto> TimesheetEntries { get; set; }
     }
 }

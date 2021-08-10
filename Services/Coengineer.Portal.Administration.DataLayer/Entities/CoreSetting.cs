@@ -1,12 +1,12 @@
-﻿using System;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
+using System;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class Setting : DbEntityBase
+    public class CoreSetting : DbEntityBase
     {
-        public Guid SettingCategoryId { get; set; }
+        public Guid CoreSettingCategoryId { get; set; }
 
         public int DisplayOrder { get; set; }
 
@@ -17,7 +17,5 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string Description { get; set; }
 
         public DataType Type { get; set; }
-
-        public string Value { get; set; }
     }
 }

@@ -1,14 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration
 {
@@ -67,9 +67,7 @@ namespace Coengineer.Portal.Administration
                 IncludeDepartment = true,
                 IncludePosition = true,
                 IncludeRoles = true,
-                IncludePermissions = true,
-                IncludeSettings = true,
-                SortSettings = true
+                IncludePermissions = true
             });
             var queryRequest = new GetUsersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -107,7 +105,7 @@ namespace Coengineer.Portal.Administration
 
             // Execute creation
             var createPayload = Mapper.Map<User>(createEntity);
-            createPayload.Status = ActivationStatus.Inactive;
+            createPayload.IsActive = false;
 
             var createRequest = new CreateEntitiesCommand<User>(DbContext, createPayload);
             var createResult = await createRequest.ExecuteAsync();
@@ -122,22 +120,7 @@ namespace Coengineer.Portal.Administration
             }
 
             var mappedEntity = Mapper.Map<UserDetailsDto>(createResult.Data.FirstOrDefault());
-            var userSettingCategories = CreateDefaultUserSettings(mappedEntity.Id);
-            if (!userSettingCategories.Result.Succeeded)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.CreateEntityError)
-                };
-                return Response<UserDetailsDto>.BadRequestError(error);
-            }
-
-            var mappedSettingCategories = Mapper.Map<List<SettingCategoryDto>>(
-                userSettingCategories.Result.Data
-                    .Select(userSettingCategory => userSettingCategory.SettingCategory)
-                    .ToList());
-            mappedEntity.SettingCategories = mappedSettingCategories;
+            await CreateUserSettingsAsync(mappedEntity.Id);
 
             return Response<UserDetailsDto>.Success(mappedEntity);
         }
@@ -209,7 +192,7 @@ namespace Coengineer.Portal.Administration
                     .TrimSecurity(RequestSecurityBit.Company)
                     .ExecuteQueryAsync();
                 return Response<UserIdentityDto>.Success(
-                    Mapper.Map<UserIdentityDto>(queryResult.Data.FirstOrDefault()));
+                    Mapper.Map<UserIdentityDto>(queryResult.Data?.FirstOrDefault()));
             }
             var queryResult = await queryUserFunc();
             if (queryResult.Succeeded && !Equals(queryResult.Data, null))
@@ -630,102 +613,97 @@ namespace Coengineer.Portal.Administration
             return Response<ApprovalPathDetailsDto>.Success(Mapper.Map<ApprovalPathDetailsDto>(approvalPath));
         }
 
-        public async Task<Response<List<SettingCategoryDto>>> GetUserSettingsAsync(
-            Guid id,
-            Request<UserSettingsCriteria> request)
+        public async Task<Response<List<SettingCategoryDto>>> GetUserSettingsAsync()
         {
-            request.Criteria.UserId = id;
-            request.Criteria.SortSettings = true;
-
-            var query = new GetUserSettingCatalogsQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
+            var userId = UserContext.GetInstance().UserId;
+            var userSettingQuery = new GetUserSettingCategoriesQuery(DbContext,
+                new Request<UserSettingCategoriesCriteria>(new UserSettingCategoriesCriteria()
+                {
+                    UserId = userId
+                }));
+            var userSettingResponse = await userSettingQuery.ExecuteQueryAsync();
+            if (userSettingResponse.Failed)
             {
-                var error = new Error()
+                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<SettingCategoryDto>>.BadRequestError(error);
+                    Message = userSettingResponse.ErrorMessage
+                });
             }
 
-            var mappedEntities = Mapper.Map<List<SettingCategoryDto>>(response.Data);
-            return Response<List<SettingCategoryDto>>.Success(mappedEntities, response.TotalCount);
-        }
-
-        public async Task<Response<List<SettingCategoryDto>>> UpdateUserSettingsAsync(
-            Guid id,
-            SettingCategoriesUpdateDto payload)
-        {
-            var request = new Request<UsersCriteria>(new UsersCriteria() { Id = id, IncludeSettings = true });
-            var query = new GetUsersQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
+            var userSettingCategories = userSettingResponse.Data;
+            var coreSettingsQuery = new GetCoreSettingCategoriesQuery(DbContext,
+                new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
+                {
+                    EntityType = ModuleCode.User,
+                    SettingIds = userSettingCategories.Select(entity => entity.CoreSettingId).ToList()
+                }));
+            var coreSettingsResponse = await coreSettingsQuery.ExecuteQueryAsync();
+            if (coreSettingsResponse.Failed)
             {
-                var error = new Error()
+                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
                 {
                     Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<SettingCategoryDto>>.BadRequestError(error);
+                    Message = coreSettingsResponse.ErrorMessage
+                });
             }
 
-            if (response.Data.IsNullOrEmpty())
+            var settingCategories = Mapper.Map<List<SettingCategoryDto>>(coreSettingsResponse.Data);
+            foreach (var settingCategory in settingCategories)
             {
-                var error = new Error()
+                foreach (var setting in settingCategory.Settings)
                 {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
-                };
-                return Response<List<SettingCategoryDto>>.UnprocessableEntityError(error);
-            }
-
-            var user = response.Data.FirstOrDefault();
-            foreach (var userSetting in user.UserSettingCategories)
-                userSetting.SettingCategory = null;
-
-            var deleteCommand = new DeleteEntitiesCommand<UserSettingCategory>(DbContext, user.UserSettingCategories.ToArray());
-            var deleteResponse = await deleteCommand.ExecuteAsync();
-            if (deleteResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = deleteResponse.ErrorMessage
-                };
-                return Response<List<SettingCategoryDto>>.BadRequestError(error);
-            }
-
-            var categoryOrder = 0;
-            var settingCategories = new List<SettingCategoryDto>();
-            foreach (var settingCategory in payload.SettingCategories)
-            {
-                var entity = Mapper.Map<SettingCategory>(settingCategory);
-
-                entity.DisplayOrder = ++categoryOrder;
-                var settingOrder = 0;
-                foreach (var setting in entity.Settings)
-                    setting.DisplayOrder = ++settingOrder;
-
-                var userSettingCategory = new UserSettingCategory() { SettingCategory = entity, UserId = id };
-                var createCommand = new CreateEntitiesCommand<UserSettingCategory>(DbContext, userSettingCategory);
-                var createResponse = await createCommand.ExecuteAsync();
-                if (createResponse.Failed)
-                {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = createResponse.ErrorMessage
-                    };
-                    return Response<List<SettingCategoryDto>>.BadRequestError(error);
+                    setting.Value = userSettingCategories
+                        .FirstOrDefault(entity => entity.CoreSettingId.Equals(setting.Id))?.Value;
                 }
-
-                var categories = createResponse.Data.Select(userSettingCategory => userSettingCategory.SettingCategory);
-                var entities = Mapper.Map<List<SettingCategoryDto>>(categories);
-                settingCategories.AddRange(entities);
             }
 
             return Response<List<SettingCategoryDto>>.Success(settingCategories, settingCategories.Count);
+        }
+
+        public async Task<Response<List<SettingCategoryDto>>> UpdateUserSettingsAsync(
+            Guid settingId,
+            SettingUpdateDto payload)
+        {
+            var userId = UserContext.GetInstance().UserId;
+            var query = new GetUserSettingCategoriesQuery(DbContext,
+                new Request<UserSettingCategoriesCriteria>(new UserSettingCategoriesCriteria()
+                {
+                    UserId = userId,
+                    CoreSettingId = settingId
+                }));
+            var queryResponse = await query.ExecuteQueryAsync();
+            if (queryResponse.Failed)
+            {
+                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = queryResponse.ErrorMessage
+                });
+            }
+            if (queryResponse.Data.IsNullOrEmpty())
+            {
+                return Response<List<SettingCategoryDto>>.UnprocessableEntityError(new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = Resource.GetString("No settings with core setting id {0} exist in user {1}", settingId, userId)
+                });
+            }
+
+            var updateEntity = queryResponse.Data.FirstOrDefault();
+            updateEntity.Value = payload.Value;
+            var command = new UpdateEntitiesCommand<UserSettingCategory>(DbContext, updateEntity);
+            var commandResponse = await command.ExecuteAsync();
+            if (commandResponse.Failed)
+            {
+                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = commandResponse.ErrorMessage
+                });
+            }
+
+            return await GetUserSettingsAsync();
         }
 
         public async Task<Response<UserDetailsDto>> ActivateUserAsync(
@@ -754,7 +732,7 @@ namespace Coengineer.Portal.Administration
             }
 
             var entity = queryResponse.Data.FirstOrDefault();
-            entity.Status = ActivationStatus.Active;
+            entity.IsActive = true;
 
             var command = new UpdateEntitiesCommand<User>(DbContext, entity);
             var commandResponse = await command.ExecuteAsync();
@@ -816,7 +794,7 @@ namespace Coengineer.Portal.Administration
             }
 
             var entity = queryResponse.Data.FirstOrDefault();
-            entity.Status = ActivationStatus.Inactive;
+            entity.IsActive = false;
 
             var command = new UpdateEntitiesCommand<User>(DbContext, entity);
             var commandResponse = await command.ExecuteAsync();
@@ -834,54 +812,30 @@ namespace Coengineer.Portal.Administration
             return Response<UserDetailsDto>.Success(updatedEntity);
         }
 
-        private async Task<Response<List<UserSettingCategory>>> CreateDefaultUserSettings(Guid userId)
+        private async Task CreateUserSettingsAsync(Guid userId)
         {
-            var userSettingCategory = new UserSettingCategory()
-            {
-                UserId = userId,
-                SettingCategory = new SettingCategory()
+            var query = new GetCoreSettingCategoriesQuery(DbContext,
+                new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
                 {
-                    DisplayOrder = 1,
-                    Name = "Email Notification",
-                    Description = "Settings to turn on or off email notifications",
-                    Settings = new List<Setting>()
-                    {
-                        new Setting()
-                        {
-                            DisplayOrder = 1,
-                            Code = SettingConstants.UserTimesheetEmailNotification,
-                            Name = "Timesheet Notification",
-                            Description = "Receive notification on your registered email when timesheet is overdued",
-                            Type = DataType.Boolean,
-                            Value = true.ToString()
-                        },
-                        new Setting()
-                        {
-                            DisplayOrder = 2,
-                            Code = SettingConstants.UserTimeoffEmailNotification,
-                            Name = "Timeoff Notification",
-                            Description = "Receive notification on your registered email when timeoff is approved/rejected",
-                            Type = DataType.Boolean,
-                            Value = true.ToString()
-                        }
-                    }
-                }
-            };
+                    EntityType = ModuleCode.User
+                }));
+            var queryResponse = await query.ExecuteQueryAsync();
+            if (queryResponse.Failed)
+                return;
 
-            var command = new CreateEntitiesCommand<UserSettingCategory>(DbContext, userSettingCategory);
-            var response = await command.ExecuteAsync();
-            if (response.Failed)
+            var createEntities = new List<UserSettingCategory>();
+            foreach (var setting in queryResponse.Data.SelectMany(a => a.CoreSettings))
             {
-                var error = new Error()
+                createEntities.Add(new UserSettingCategory()
                 {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<UserSettingCategory>>.BadRequestError(error);
+                    UserId = userId,
+                    CoreSettingId = setting.Id,
+                    Value = SettingValueUtility.Instance().GetDefaultValue(setting.Type)
+                });
             }
 
-            var entities = response.Data.ToList();
-            return Response<List<UserSettingCategory>>.Success(entities, response.TotalCount);
+            var command = new CreateEntitiesCommand<UserSettingCategory>(DbContext, createEntities.ToArray());
+            await command.ExecuteAsync();
         }
     }
 }

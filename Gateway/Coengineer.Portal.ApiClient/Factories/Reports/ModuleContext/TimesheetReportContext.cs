@@ -50,6 +50,9 @@ namespace Coengineer.Portal.ApiClient
             var userPayload = ReportConverter.ConvertToUserReport(timesheetPayload);
             var userCriteria = ReportConverter.CreateReportDbRequest(userPayload);
             var userReponse = new Response<List<UserDto>>();
+            if (!timesheetPayload.UserIds.IsNullOrEmpty())
+                userCriteria = userCriteria ?? new UsersCriteriaDto() { Ids = timesheetPayload.UserIds };
+
             if (userCriteria != null)
             {
                 userReponse = await _apiUsersService.SearchUsersAsync(
@@ -81,6 +84,7 @@ namespace Coengineer.Portal.ApiClient
             var timesheetCriteria = ReportConverter.CreateReportDbRequest(timesheetPayload);
             timesheetCriteria.TaskIds = taskIds.Distinct();
 
+            timesheetCriteria.TimeoffIds = await _apiTimesheetService.GetUserValidTimeoffIds(timesheetPayload.UserIds);
             var timesheetResponse = await _apiTimesheetService.GetTimesheetReportsAsync(timesheetCriteria);
             if (!timesheetResponse.Succeeded)
                 throw new Exception(Resource.GetString(CoreResource.RetrieveAllErrorModule, "timesheets"));

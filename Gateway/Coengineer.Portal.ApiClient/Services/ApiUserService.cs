@@ -1,15 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -307,15 +306,12 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<SettingCategoryDto>>> SearchSettingsAsync(
-            Guid id,
-            UserSettingsCriteriaDto criteria)
+        public async Task<Response<List<SettingCategoryDto>>> GetSettingsAsync()
         {
             try
             {
-                var apiCriteria = Mapper.Map<UserSettingsCriteria>(criteria);
-                var apiEndpoint = $"/{ApiRoute}/{id}/settings/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
+                var apiEndpoint = $"/{ApiRoute}/settings";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :
@@ -329,15 +325,23 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<SettingCategoryDto>>> UpdateSettingsAsync(
-            Guid id,
-            SettingCategoriesUpdateDto payload)
+            Guid settingId,
+            SettingUpdateDto payload)
         {
-            var apiEndpoint = $"/{ApiRoute}/{id}/settings";
-            var apiResponse = await ApiHttpClient().PutAsync(apiEndpoint, SerializeRequestPayload(payload));
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/settings/{settingId}";
+                var apiResponse = await ApiHttpClient().PutAsync(apiEndpoint, SerializeRequestPayload(payload));
 
-            return apiResponse.IsSuccessStatusCode ?
-                await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :
-                MapApiErrorCollectionResponse<SettingCategoryDto>(apiResponse.ReasonPhrase);
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiCollectionResponseAsync<SettingCategoryDto>(apiResponse.Content) :
+                    MapApiErrorCollectionResponse<SettingCategoryDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<SettingCategoryDto>(exception.Message);
+            }
         }
 
         public async Task<Response<UserDetailsDto>> ActivateUserAsync(

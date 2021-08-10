@@ -11,13 +11,13 @@ namespace Coengineer.Portal.Timesheet.Domain
     {
         Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(Request<TimeoffsCriteria> request);
 
-        Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(Request<TimeoffsCriteria> request);
+        Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(Request<TimeoffReportCriteria> request);
 
         Task<Response<TimeoffRangeDto>> GetTimeoffRangeAsync(Guid id);
 
         Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(Request<TimeoffRangesCriteria> request);
 
-        Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffUpdateDto payload);
+        Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffRangeUpdateDto payload);
 
         Task<Response<TimeoffRangeDto>> CreateTimeoffRangeAsync(TimeoffRangeCreateDto payload);
     }

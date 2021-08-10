@@ -53,7 +53,6 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<Response<List<TimesheetDto>>> GetTimesheetsAsync(
             Request<TimesheetsCriteria> request)
         {
-            request.Criteria.SortTimesheet = true;
             request.Criteria.IncludeSortChildren(true, false);
 
             var queryRequest = new GetTimesheetsQuery(DbContext, request);
@@ -69,8 +68,12 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return Response<List<TimesheetDto>>.BadRequestError(error);
             }
 
-            var mappedEntities = Mapper.Map<List<TimesheetDto>>(queryResult.Data);
-            return Response<List<TimesheetDto>>.Success(mappedEntities, queryResult.TotalCount);
+            //var mappedEntities = Mapper.Map<List<TimesheetDto>>(queryResult.Data);
+            var mappedEntities = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
+                queryResult.Data,
+                request.Criteria.TimeoffIds);
+
+            return Response<List<TimesheetDto>>.Success(mappedEntities.ToList(), queryResult.TotalCount);
         }
 
         public async Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
@@ -210,8 +213,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                 },
                 JobDataSummary = new JobSummaryDto()
                 {
-                    Id = Guid.NewGuid(),
-                    Type = JobType.Approval,
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.Approval,
                     ReferenceObject = payload.ReferenceObject
                 }
             };
@@ -223,8 +226,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             return entityResponse;
         }
 
-        public async Task<Response<List<TimesheetOverdueDto>>> SearchTimesheetOverdueAsync(
-            Request<TimesheetsCriteria> request)
+        public async Task<Response<List<TimesheetDto>>> SearchTimesheetOverdueAsync(
+            Request<TimesheetOverduesCriteria> request)
         {
             var query = new GetOverdueTimesheetsQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
@@ -235,20 +238,19 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Code = ErrorCode.DatabaseError,
                     Message = response.ErrorMessage
                 };
-                return Response<List<TimesheetOverdueDto>>.BadRequestError(error);
+                return Response<List<TimesheetDto>>.BadRequestError(error);
             }
 
-            var overdueTimesheets = await UpdateTimesheetTimeoffInfoAsync<TimesheetOverdueDto>(
+            var overdueTimesheets = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
                 response.Data,
                 request.Criteria.TimeoffIds);
 
-            return Response<List<TimesheetOverdueDto>>.Success(overdueTimesheets.ToList(), response.TotalCount);
+            return Response<List<TimesheetDto>>.Success(overdueTimesheets.ToList(), response.TotalCount);
         }
 
         public async Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
             Request<TimesheetsCriteria> criteria)
         {
-            criteria.Criteria.SortTimesheet = true;
             criteria.Criteria.IncludeSortChildren(true, true);
 
             var queryRequest = new GetTimesheetReportsQuery(DbContext, criteria);
@@ -263,18 +265,35 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return Response<List<TimesheetReportResponseDto>>.BadRequestError(error);
             }
 
-            var timesheets = queryResult.Data;
+            var timesheets = await UpdateTimesheetTimeoffInfoAsync<TimesheetDetailsDto>(
+                queryResult.Data,
+                criteria.Criteria.TimeoffIds);
+
             var timesheetReports = new List<TimesheetReportResponseDto>();
             foreach (var timesheet in timesheets)
             {
                 foreach (var daily in timesheet.TimesheetDailies)
                 {
+                    var timeoffs = timesheet.Timeoffs?.Where(timeoff => timeoff.DateEntry == daily.DateEntry);
+                    if (daily.TimesheetEntries.IsNullOrEmpty() && !timeoffs.IsNullOrEmpty())
+                        daily.TimesheetEntries = new List<TimesheetEntryDto>() { new TimesheetEntryDto() };
+
                     foreach (var entry in daily.TimesheetEntries)
                     {
                         var timesheetReport = Mapper.Map<TimesheetReportResponseDto>(timesheet);
-                        timesheetReport.DateEntry = daily.DateEntry;
-
                         Mapper.Map(entry, timesheetReport);
+                        timesheetReport.DateEntry = daily.DateEntry;
+                        timesheetReport.TimeoffHours = timeoffs?.Sum(timeoff => timeoff.DurationInHours) ?? 0;
+                        if (entry.TimeExpense == TimeExpense.Billable)
+                        {
+                            timesheetReport.BillableHours = entry.TotalHours;
+                            timesheetReport.NonBillableHours = 0M;
+                        }
+                        else
+                        {
+                            timesheetReport.BillableHours = 0M;
+                            timesheetReport.NonBillableHours = entry.TotalHours;
+                        }
                         timesheetReports.Add(timesheetReport);
                     }
                 }
@@ -436,7 +455,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         private async Task<IEnumerable<TEntity>> UpdateTimesheetTimeoffInfoAsync<TEntity>(
             IEnumerable<DataLayer.Timesheet> timesheets,
             IEnumerable<Guid> timeoffIds)
-                where TEntity : IApprovable, IApprovalDto, new()
+                where TEntity : TimesheetDto, new()
         {
             var entityList = new List<TEntity>();
             if (timesheets.IsNullOrEmpty())
@@ -446,24 +465,30 @@ namespace Coengineer.Portal.Timesheet.Domain
                 nameof(TimesheetDetailsDto.DateFrom),
                 nameof(TimesheetDetailsDto.DateTo));
 
-            var timeoffCriteria = new TimeoffsCriteria()
+            var timeoffCriteria = new TimeoffRangesCriteria()
             {
-                DateFrom = minMaxDates.MinDate,
-                DateTo = minMaxDates.MaxDate,
+                StartDate = minMaxDates.MinDate,
+                EndDate = minMaxDates.MaxDate,
                 UserIds = timesheets.Select(timesheet => timesheet.UserId)
             };
-            var timeoffRequest = new Request<TimeoffsCriteria>(timeoffCriteria);
-            var timeoffs = await _timeoffService.SearchTimeoffsAsync(timeoffRequest);
+            var timeoffRequest = new Request<TimeoffRangesCriteria>(timeoffCriteria);
+            var timeoffs = await _timeoffService.SearchTimeoffRangesAsync(timeoffRequest);
             foreach (var timesheet in timesheets)
             {
                 var timesheetEntity = Mapper.Map<TEntity>(timesheet);
                 var timeoffData = timeoffs.Data
                     .Where(timeoff => timeoff.UserId == timesheet.UserId
-                        && (timeoff.DateEntry >= timesheet.DateFrom && timeoff.DateEntry <= timesheet.DateTo)
+                        && (timeoff.StartDate >= timesheet.DateFrom && timeoff.EndDate <= timesheet.DateTo)
                         && timeoffIds.Contains(timeoff.Id));
+                var timesheetOffs = timeoffData.SelectMany(range => range.Timeoffs);
+                timesheetEntity.TimeoffHours = timesheetOffs.Sum(timeoff => timeoff.DurationInHours);
 
-                var timesheetOff = timeoffs.Data.Where(timeoff => timeoff.UserId == timesheet.UserId);
-                timesheetEntity.TimeoffDuration = timesheetOff.Sum(timeoff => timeoff.DurationInHours);
+                if (!timesheetOffs.IsNullOrEmpty())
+                {
+                    timesheetEntity.Timeoffs = timesheetEntity.Timeoffs ?? new List<TimeoffDto>();
+                    timesheetEntity.Timeoffs.AddRange(timesheetOffs);
+                }
+
                 entityList.Add(timesheetEntity);
             }
 

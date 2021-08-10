@@ -37,7 +37,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateFilterGroupId = GetModuleTemplateFilterGroup("User Details", ModuleCode.Timesheet).Id,
                 ColumnId = GetColumn(nameof(TimesheetReportResponseDto.UserName).ToCamelCase(), EntityType.User).Id,
-                FieldName = nameof(TimesheetReportDto.UserNames).ToCamelCase(),
+                FieldName = nameof(TimesheetReportDto.UserIds).ToCamelCase(),
                 DisplayOrder = 2
             },
             new ModuleTemplateFilter()
@@ -138,7 +138,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                 ModuleTemplateFilterGroupId = GetModuleTemplateFilterGroup("User Details", ModuleCode.Timeoff).Id,
                 ColumnId = GetColumn(nameof(TimeoffReportResponseDto.UserName).ToCamelCase(), EntityType.User).Id,
-                FieldName = nameof(TimeoffReportDto.UserNames).ToCamelCase(),
+                FieldName = nameof(TimeoffReportDto.UserIds).ToCamelCase(),
                 DisplayOrder = 2
             },
             new ModuleTemplateFilter()

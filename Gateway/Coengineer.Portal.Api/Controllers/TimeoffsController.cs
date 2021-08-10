@@ -68,10 +68,29 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("range/search")]
         [AuthorizePermission(PermissionCode.TimeOffView)]
         [ProducesResponseType(typeof(Response<List<TimeoffRangeDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchTimeoffRangeAsync([FromBody] TimeoffRangesCriteriaDto criteria)
+        public async Task<IActionResult> SearchTimeoffRangesAsync([FromBody] TimeoffRangesCriteriaDto criteria)
         {
-            var response = await _apiTimeoffService.SearchTimeoffRangesAsync(criteria);
+            var apiCriteria = mapper.Map<TimeoffRangesCriteria>(criteria);
+            var response = await _apiTimeoffService.SearchTimeoffRangesAsync(apiCriteria);
             return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Search User's Timeoff for Approver's View
+        /// </summary>
+        /// <param name="userId">Owner ID of the Timeoffs</param>
+        /// <param name="criteria">Search criteria for filtering</param>
+        [HttpPost]
+        [Route("range/users/{userId}/search")]
+        [AuthorizePermission(PermissionCode.TimeOffManage)]
+        [ProducesResponseType(typeof(Response<List<TimeoffDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchUserTimeoffRangesAsync(Guid userId, [FromBody] TimeoffRangesCriteriaDto criteria)
+        {
+            var apiCriteria = mapper.Map<TimeoffRangesCriteria>(criteria);
+            apiCriteria.UserId = userId;
+
+            var timeoffs = await _apiTimeoffService.SearchTimeoffRangesAsync(apiCriteria, ApiRequester.Admin);
+            return ApiResponse(timeoffs);
         }
 
         /// <summary>
@@ -84,7 +103,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
         [ProducesResponseType(typeof(Response<TimeoffRangeDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<TimeoffRangeDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> UpdateTimeoffRangeAsync(Guid id, [FromBody] TimeoffUpdateDto payload)
+        public async Task<IActionResult> UpdateTimeoffRangeAsync(Guid id, [FromBody] TimeoffRangeUpdateDto payload)
         {
             var response = await _apiTimeoffService.UpdateTimeoffRangeAsync(id, payload);
             return ApiResponse(response);
@@ -93,8 +112,8 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("range")]
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
-        [ProducesResponseType(typeof(Response<TimeoffCreateRangeDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<TimeoffCreateRangeDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<TimeoffRangeDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimeoffRangeDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CreateTimeoffRangeAsync([FromBody] TimeoffRangeCreateDto payload)
         {
             var response = await _apiTimeoffService.CreateTimeoffRangeAsync(payload);

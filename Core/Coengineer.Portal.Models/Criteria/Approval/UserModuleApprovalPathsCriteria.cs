@@ -4,7 +4,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class UserModuleApprovalPathsCriteria : EntityBaseCriteria
+    public class UserModuleApprovalPathsCriteria : UserModuleApprovalPathsCriteriaDto
     {
         public Guid? UserId { get; set; }
 
