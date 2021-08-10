@@ -284,7 +284,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                         Mapper.Map(entry, timesheetReport);
                         timesheetReport.DateEntry = daily.DateEntry;
                         timesheetReport.TimeoffHours = timeoffs?.Sum(timeoff => timeoff.DurationInHours) ?? 0;
-                        if (entry.TimeExpense == TimeExpense.Billable)
+                        if (entry.BillingType == BillingType.Billable)
                         {
                             timesheetReport.BillableHours = entry.TotalHours;
                             timesheetReport.NonBillableHours = 0M;
