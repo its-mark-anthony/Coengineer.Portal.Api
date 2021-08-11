@@ -388,7 +388,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                             TimeIn = entry.TimeIn,
                             TimeOut = entry.TimeOut,
                             TaskId = entry.TaskId,
-                            Comment = entry.Comment
+                            Comment = entry.Comment,
+                            BillingType = entry.BillingType
                         });
                 }
                 clonedDailies.Add(clonedDaily);
