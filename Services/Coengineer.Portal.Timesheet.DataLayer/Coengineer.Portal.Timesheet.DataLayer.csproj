@@ -17,6 +17,7 @@
     <EmbeddedResource Include="Scripts\202107091632_Moved-user-id-column-from-timeoff-to-range.sql" />
     <EmbeddedResource Include="Scripts\202108041020_Added-timesheet-entry-time-expense.sql" />
     <EmbeddedResource Include="Scripts\202108101523_Change-some-timesheet-entry-column-name.sql" />
+    <EmbeddedResource Include="Scripts\202108121545_Create-timeoff-range-for-timeoffs-without-range.sql" />
   </ItemGroup>
 
   <ItemGroup>
