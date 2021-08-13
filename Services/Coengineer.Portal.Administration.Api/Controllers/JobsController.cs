@@ -1,9 +1,8 @@
-﻿using System.Threading.Tasks;
-using Coengineer.Portal.Administration.Domain;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -26,10 +25,9 @@ namespace Coengineer.Portal.Administration.Api
             return Ok(entities);
         }
 
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] JobsCriteria criteria)
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] JobsCriteria criteria)
         {
             var dbRequest = new Request<JobsCriteria>(criteria);
             var entities = await _jobService.GetJobsAsync(dbRequest);

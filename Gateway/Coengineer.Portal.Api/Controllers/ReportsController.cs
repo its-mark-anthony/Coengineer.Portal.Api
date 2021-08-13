@@ -1,14 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -41,17 +41,16 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of reports
+        /// Gets the list of reports
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(Response<List<ReportDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] ReportsCriteriaDto criteria)
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] ReportsCriteriaDto criteria)
         {
-            var response = await _apiReportService.SearchReportsAsync(criteria);
+            var response = await _apiReportService.GetAllAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -148,17 +147,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of all module report templates
+        /// Gets the list of all module report templates
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("module-templates/search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("module-templates")]
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(Response<List<ModuleTemplateDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchTemplatesAsync(
-            [FromBody] ModuleTemplatesCriteriaDto criteria)
+        public async Task<IActionResult> GetAllTemplatesAsync(
+            [FromQuery] ModuleTemplatesCriteriaDto criteria)
         {
-            var response = await _apiReportService.SearchModuleTemplatesAsync(criteria);
+            var response = await _apiReportService.GetAllModuleTemplatesAsync(criteria);
             return ApiResponse(response);
         }
     }

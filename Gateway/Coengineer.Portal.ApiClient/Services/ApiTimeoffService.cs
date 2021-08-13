@@ -45,7 +45,7 @@ namespace Coengineer.Portal.ApiClient
                     EntityStatuses = new[] { ApprovalStatus.WaitingForApproval, ApprovalStatus.Approved },
                     LatestHistoryOnly = true
                 };
-                var getHistoryResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
+                var getHistoryResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
                 if (!getHistoryResponse.Succeeded)
                     throw new Exception(string.Join(", ", getHistoryResponse.Errors.Select(err => err.Message)));
 
@@ -89,7 +89,7 @@ namespace Coengineer.Portal.ApiClient
                         EntityId = timeoffRangeResponse.Data.Id,
                         EntityType = ModuleCode.Timeoff
                     };
-                    var approvalStatus = await _apiApprovalService.SearchApprovalStatusAsync(approvalRequest);
+                    var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
                     timeoffRangeResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
                     timeoffRangeResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
                 }
@@ -102,7 +102,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(
+        public async Task<Response<List<TimeoffRangeDto>>> GetAllTimeoffRangesAsync(
             TimeoffRangesCriteria criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
@@ -121,7 +121,7 @@ namespace Coengineer.Portal.ApiClient
                 var approvalHistories = new List<ApprovalHistoryDto>();
                 if (!criteria.Statuses.IsNullOrEmpty())
                 {
-                    var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
+                    var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
                     if (!historyResponse.Succeeded)
                     {
                         throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
@@ -138,13 +138,13 @@ namespace Coengineer.Portal.ApiClient
                 var apiResponse = await ApiHttpClient(requester)
                     .PostAsync($"/{ApiRoute}/range/search", SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/search-reports"));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/range/search"));
 
                 var timeoffRangeResponse = await MapApiCollectionResponseAsync<TimeoffRangeDto>(apiResponse.Content);
                 if (approvalHistories.IsNullOrEmpty() && criteria.Statuses.IsNullOrEmpty())
                 {
                     historyCriteria.EntityIds = timeoffRangeResponse.Data?.Select(entity => entity.Id);
-                    var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
+                    var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
                     if (!historyResponse.Succeeded)
                     {
                         throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));

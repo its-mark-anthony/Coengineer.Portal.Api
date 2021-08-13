@@ -37,12 +37,11 @@ namespace Coengineer.Portal.ApiClient
                 MapApiErrorEntityResponse<UserDetailsDto>(apiResponse.ReasonPhrase);
 
             var userResponse = await MapApiEntityResponseAsync<UserDetailsDto>(apiResponse.Content);
-            var apiEndpoint = $"/{ ApiRoute }/{ userResponse.Data.Id }/projects/search";
             var userProjectCriteria = new UserProjectsCriteria() {
                 Paging = new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumDescendantsCount)
             };
-            var userProjectResponse = await ApiHttpClient()
-                .PostAsync(apiEndpoint, SerializeRequestPayload(userProjectCriteria));
+            var apiEndpoint = $"/{ ApiRoute }/{ userResponse.Data.Id }/projects{ userProjectCriteria.ToQueryParameter() }";
+            var userProjectResponse = await ApiHttpClient().GetAsync(apiEndpoint);
             if (!userProjectResponse.IsSuccessStatusCode) return userResponse;
 
             var apiProjectQuery = string.Empty;
@@ -50,7 +49,7 @@ namespace Coengineer.Portal.ApiClient
             if (!apiResponseResult.Data.IsNullOrEmpty())
             {
                 // Obtain the projects based on the query from microservice
-                var projectCriteria = new ProjectsCriteriaDto()
+                var projectCriteria = new ProjectsCriteria()
                 {
                     Ids = apiResponseResult.Data
                         .Select(userProject => userProject.ProjectId)
@@ -65,15 +64,15 @@ namespace Coengineer.Portal.ApiClient
             return userResponse;
         }
 
-        public async Task<Response<List<UserRoleDto>>> SearchUserRolesAsync(
+        public async Task<Response<List<UserRoleDto>>> GetAllUserRolesAsync(
             Guid userId,
             UserRolesCriteriaDto criteria)
         {
             try
             {
                 var apiCriteria = Mapper.Map<UserRolesCriteria>(criteria);
-                var apiEndpoint = $"/{ApiRoute}/{userId}/roles/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
+                var apiEndpoint = $"/{ApiRoute}/{userId}/roles{ apiCriteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<UserRoleDto>(apiResponse.Content) :
@@ -122,26 +121,26 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<UserProjectDto>>> SearchUserProjectsAsync(
+        public async Task<Response<List<UserProjectDto>>> GetAllUserProjectsAsync(
             Guid userId,
             UserProjectsCriteriaDto criteria)
         {
             try
             {
                 var apiCriteria = Mapper.Map<UserProjectsCriteria>(criteria);
-                var apiEndpoint = $"/{ApiRoute}/{userId}/projects/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
+                var apiEndpoint = $"/{ApiRoute}/{userId}/projects{ apiCriteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     return MapApiErrorCollectionResponse<UserProjectDto>(apiResponse.ReasonPhrase);
                 }
 
                 // Create the query to get all projects from microservice
-                var projectCriteria = new ProjectsCriteriaDto();
+                var projectCriteria = new ProjectsCriteria();
                 var apiResponseResult = await MapApiCollectionResponseAsync<UserProjectDto>(apiResponse.Content);
                 if (!apiResponseResult.Data.IsNullOrEmpty())
                 {
-                    projectCriteria = new ProjectsCriteriaDto()
+                    projectCriteria = new ProjectsCriteria()
                     {
                         Ids = apiResponseResult.Data
                             .Select(userProject => userProject.ProjectId)
@@ -222,14 +221,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<UserModuleApprovalPathDto>>> SearchUserModuleApprovalPathsAsync(
+        public async Task<Response<List<UserModuleApprovalPathDto>>> GetAllUserModuleApprovalPathsAsync(
             Guid userId,
             UserModuleApprovalPathsCriteria criteria)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{userId}/approval-paths/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(criteria));
+                var apiEndpoint = $"/{ApiRoute}/{userId}/approval-paths{ criteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<UserModuleApprovalPathDto>(apiResponse.Content) :
@@ -367,15 +366,14 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<UserDto>>> SearchUsersAsync(
-            UsersCriteriaDto criteria,
+            UsersCriteria criteria,
             ApiRequester requester)
         {
             try
             {
-                var apiCriteria = Mapper.Map<UsersCriteria>(criteria);
                 var apiEndpoint = $"/{ApiRoute}/search";
                 var apiResponse = await ApiHttpClient(requester)
-                    .PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
+                    .PostAsync(apiEndpoint, SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<UserDto>(apiResponse.Content) :

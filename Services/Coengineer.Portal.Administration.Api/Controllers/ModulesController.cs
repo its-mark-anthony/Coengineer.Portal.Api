@@ -1,8 +1,7 @@
-﻿using System.Threading.Tasks;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
+﻿using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
@@ -17,10 +16,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _moduleService = moduleService;
         }
 
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] ModulesCriteria criteria)
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] ModulesCriteria criteria)
         {
             var request = new Request<ModulesCriteria>(criteria);
             var entities = await _moduleService.GetModulesAsync(request);

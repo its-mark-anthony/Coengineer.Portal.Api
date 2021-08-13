@@ -32,10 +32,6 @@ namespace Coengineer.Portal.Project.DataLayer
                     task => task.Id.Equals(Criteria.Id.Value))
                 .ConditionalWhere(() => Criteria.ProjectId.HasValue,
                     task => task.ProjectId.Equals(Criteria.ProjectId.Value))
-                .ConditionalWhere(() => !Criteria.ProjectIds.IsNullOrEmpty(),
-                    task => task.ProjectId.HasValue && Criteria.ProjectIds.Contains(task.ProjectId.Value))
-                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
-                    task => Criteria.Ids.Contains(task.Id))
                 .AsNoTracking();
 
             return await System.Threading.Tasks.Task.Run(() => tasks);

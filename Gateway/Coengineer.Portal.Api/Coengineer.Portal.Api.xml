@@ -57,11 +57,11 @@
             <param name="logger">Data logger</param>
             <param name="apiApprovalPathService">API Approval Path Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.SearchAsync(Coengineer.Portal.Models.ApprovalPathsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.GetAllAsync(Coengineer.Portal.Models.ApprovalPathsCriteriaDto)">
             <summary>
-            Searches the list of approval paths
+            Gets the list of approval paths
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.GetByIdAsync(System.Guid)">
             <summary>
@@ -88,12 +88,12 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.SearchApprovalPathItemsAsync(System.Guid,Coengineer.Portal.Models.ApprovalPathItemsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.GetAllApprovalPathItemsAsync(System.Guid,Coengineer.Portal.Models.ApprovalPathItemsCriteriaDto)">
             <summary>
-            Search the items on the specified approval path id
+            Gets the items on the specified approval path id
             </summary>
             <param name="id">Id of the user where to obtain the approval-paths</param>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.CreateApprovalPathItemAsync(System.Guid,Coengineer.Portal.Models.ApprovalPathItemCreateDto)">
             <summary>
@@ -155,11 +155,11 @@
             </summary>
             <param name="request">Approval action request payload</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.SearchEntityApprovalStatusAsync(Coengineer.Portal.Models.ApprovalStatusRequestDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.GetAllEntityApprovalStatusAsync(Coengineer.Portal.Models.ApprovalStatusRequestDto)">
             <summary>
-            Searches the approval status of the given request
+            Gets the approval status of the given request
             </summary>
-            <param name="request">Approval status request body</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.SearchEntityApprovalStatusesAsync(Coengineer.Portal.Models.ApprovalStatusesRequestDto)">
             <summary>
@@ -167,23 +167,23 @@
             </summary>
             <param name="request">Approval status request body</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.SearchEntityApprovalQueuesAsync(Coengineer.Portal.Models.ApprovalQueueCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.GetAllEntityApprovalQueuesAsync(Coengineer.Portal.Models.ApprovalQueueCriteriaDto)">
             <summary>
-            Searches the approval queues based on the payload provided
+            Gets the approval queues based on the payload provided
             </summary>
-            <param name="criteria">Approval Queue Body Request</param>
+            <param name="criteria">Search Criteria</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.SearchApprovalStatisticsAsync(Coengineer.Portal.Models.ApprovalStatisticsRequestDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.GetAllApprovalStatisticsAsync(Coengineer.Portal.Models.ApprovalStatisticsRequestDto)">
             <summary>
-            Searchs the approval statistics of the currently logged in approver
+            Gets the approval statistics of the currently logged in approver
             </summary>
-            <param name="request">Approval statistics request payload</param>
+            <param name="criteria">Search Criteria</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.SearchEntityApprovalHistoriesAsync(Coengineer.Portal.Models.ApprovalHistoriesCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.GetAllEntityApprovalHistoriesAsync(Coengineer.Portal.Models.ApprovalHistoriesCriteriaDto)">
             <summary>
-            Searches the approval histories based on criteria
+            Gets the approval histories based on criteria
             </summary>
-            <param name="request">Approval histories criteria</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ApproversController">
             <summary>
@@ -198,11 +198,11 @@
             <param name="logger">Data logger</param>
             <param name="apiApproverService">API Approver Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApproversController.SearchAsync(Coengineer.Portal.Models.ApproversCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApproversController.GetAllAsync(Coengineer.Portal.Models.ApproversCriteriaDto)">
             <summary>
-            Search the list of approvers
+            Gets the list of approvers
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ApproversController.GetByIdAsync(System.Guid)">
             <summary>
@@ -247,11 +247,11 @@
             <param name="logger">Data logger</param>
             <param name="apiCompanyService">API Project Manager Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.SearchAsync(Coengineer.Portal.Models.CompaniesCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetAllAsync(Coengineer.Portal.Models.CompaniesCriteriaDto)">
             <summary>
-            Search the list of companies
+            Get the list of companies
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetByIdAsync(System.Guid)">
             <summary>
@@ -267,7 +267,7 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetSettingsAsync">
             <summary>
-            Search user's settings
+            Get user's settings
             </summary>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.UpdateSettingsAsync(System.Guid,Coengineer.Portal.Models.SettingUpdateDto)">
@@ -290,11 +290,11 @@
             <param name="logger">Data logger</param>
             <param name="apiDepartmentService">API Department Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.DepartmentsController.SearchAsync(Coengineer.Portal.Models.DepartmentsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.DepartmentsController.GetAllAsync(Coengineer.Portal.Models.DepartmentsCriteriaDto)">
             <summary>
-            Search the list of departments
+            Get the list of departments
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.HomeController">
             <summary>
@@ -342,17 +342,17 @@
             Gets the job connection
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.JobsController.SearchAsync(Coengineer.Portal.Models.JobsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.JobsController.GetAllAsync(Coengineer.Portal.Models.JobsCriteriaDto)">
             <summary>
-            Search the list of jobs
+            Get the list of jobs
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ModulesController.SearchAsync(Coengineer.Portal.Models.ModulesCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ModulesController.GetAllAsync(Coengineer.Portal.Models.ModulesCriteriaDto)">
             <summary>
-            Search the list of modules
+            Get the list of modules
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.PositionsController">
             <summary>
@@ -367,11 +367,11 @@
             <param name="logger">Data logger</param>
             <param name="apiPositionService">API Position Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.PositionsController.SearchAsync(Coengineer.Portal.Models.PositionsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.PositionsController.GetAllAsync(Coengineer.Portal.Models.PositionsCriteriaDto)">
             <summary>
-            Search the list of positions
+            Get the list of positions
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectsController">
             <summary>
@@ -386,11 +386,11 @@
             <param name="logger">Data logger</param>
             <param name="apiProjectService">API Project Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.SearchAsync(Coengineer.Portal.Models.ProjectsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetAllAsync(Coengineer.Portal.Models.ProjectsCriteria)">
             <summary>
-            Search the list of projects
+            Get the list of projects
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetByIdAsync(System.Guid)">
             <summary>
@@ -424,12 +424,12 @@
             <param name="id">Id of the target entity to be cloned</param>
             <param name="payload">Information of the cloned project</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.SearchProjectTasksAsync(System.Guid,Coengineer.Portal.Models.TasksCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetAllProjectTasksAsync(System.Guid,Coengineer.Portal.Models.TasksCriteriaDto)">
             <summary>
-            Search the list of project tasks
+            Gets the list of project tasks
             </summary>
             <param name="id">Project Id</param>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectTaskAsync(System.Guid,System.Guid)">
             <summary>
@@ -473,11 +473,11 @@
             <param name="logger">Data logger</param>
             <param name="apiReportService">API Report Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.SearchAsync(Coengineer.Portal.Models.ReportsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GetAllAsync(Coengineer.Portal.Models.ReportsCriteriaDto)">
             <summary>
-            Search the list of reports
+            Gets the list of reports
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GetByIdAsync(System.Guid)">
             <summary>
@@ -518,11 +518,11 @@
             <param name="id">Report Id to generate</param>
             <param name="payload">Report payload for filtering and exporting information</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.SearchTemplatesAsync(Coengineer.Portal.Models.ModuleTemplatesCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GetAllTemplatesAsync(Coengineer.Portal.Models.ModuleTemplatesCriteriaDto)">
             <summary>
-            Search the list of all module report templates
+            Gets the list of all module report templates
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.RolesController">
             <summary>
@@ -537,11 +537,11 @@
             <param name="logger">Data logger</param>
             <param name="apiRoleService">API Role Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.SearchAsync(Coengineer.Portal.Models.RolesCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetAllAsync(Coengineer.Portal.Models.RolesCriteriaDto)">
             <summary>
-            Search the list of roles
+            Gets the list of roles
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetByIdAsync(System.Guid)">
             <summary>
@@ -568,12 +568,12 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.SearchRolePermissionsAsync(Coengineer.Portal.Models.RolePermissionsCriteriaDto,System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetAllRolePermissionsAsync(System.Guid,Coengineer.Portal.Models.RolePermissionsCriteriaDto)">
             <summary>
-            Search the role permissions
+            Gets the role permissions
             </summary>
             <param name="id">Id of the entity to obtain.</param>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimeoffsController">
             <summary>
@@ -594,18 +594,18 @@
             </summary>
             <param name="id">Id of the entity to obtained.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchTimeoffRangesAsync(Coengineer.Portal.Models.TimeoffRangesCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetAllTimeoffRangesAsync(Coengineer.Portal.Models.TimeoffRangesCriteriaDto)">
             <summary>
-            Search the list of timeoff ranges
+            Gets the list of timeoff ranges
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.SearchUserTimeoffRangesAsync(System.Guid,Coengineer.Portal.Models.TimeoffRangesCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetAllUserTimeoffRangesAsync(System.Guid,Coengineer.Portal.Models.TimeoffRangesCriteriaDto)">
             <summary>
-            Search User's Timeoff for Approver's View
+            Gets User's Timeoff for Approver's View
             </summary>
             <param name="userId">Owner ID of the Timeoffs</param>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.UpdateTimeoffRangeAsync(System.Guid,Coengineer.Portal.Models.TimeoffRangeUpdateDto)">
             <summary>
@@ -627,11 +627,11 @@
             <param name="logger">Data logger</param>
             <param name="apiTimesheetService">API Timesheets Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetsAsync(Coengineer.Portal.Models.TimesheetsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetAllTimesheetsAsync(Coengineer.Portal.Models.TimesheetsCriteria)">
             <summary>
-            Search the list of timesheets
+            Gets the list of timesheets
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetTimesheetByWeekRangeAsync(System.String)">
             <summary>
@@ -658,18 +658,17 @@
             </summary>
             <param name="payload">Payload of the entity to be saved.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetOverduesCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetAllTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetOverduesCriteriaDto)">
             <summary>
-            Search overdued timesheets
+            Gets overdued timesheets
             </summary>
-            <param name="criteria">Criteria for overdue</param>
-            <returns></returns>
+            <param name="criteria">Search Criteria</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.SearchOthersTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetOverduesCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetAllOthersTimesheetOverdueAsync(Coengineer.Portal.Models.TimesheetOverduesCriteriaDto)">
             <summary>
-            Search overdued timesheets under the same approval path
+            Gets overdued timesheets under the same approval path
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.CloneTimesheetAsync(System.Guid,System.String)">
             <summary>
@@ -691,11 +690,11 @@
             <param name="logger">Data logger</param>
             <param name="apiUsersService">API Users Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.SearchAsync(Coengineer.Portal.Models.UsersCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetAllAsync(Coengineer.Portal.Models.UsersCriteriaDto)">
             <summary>
-            Search the list of users
+            Gets the list of users
             </summary>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetByIdAsync(System.Guid)">
             <summary>
@@ -716,12 +715,12 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.SearchUserRolesAsync(System.Guid,Coengineer.Portal.Models.UserRolesCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetAllUserRolesAsync(System.Guid,Coengineer.Portal.Models.UserRolesCriteriaDto)">
             <summary>
-            Search the user associated roles
+            Gets the user associated roles
             </summary>
             <param name="id">User id of the user</param>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.AssignUserRoleAsync(System.Guid,System.Guid)">
             <summary>
@@ -737,12 +736,12 @@
             <param name="id">Id of the user where the role would be removed</param>
             <param name="roleId">Role id to be removed from user</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.SearchUserProjectsAsync(System.Guid,Coengineer.Portal.Models.UserProjectsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetAllUserProjectsAsync(System.Guid,Coengineer.Portal.Models.UserProjectsCriteriaDto)">
             <summary>
-            Search the user associated projects
+            Gets the user associated projects
             </summary>
             <param name="id">User id of the user</param>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.AssignUserProjectAsync(System.Guid,System.Guid)">
             <summary>
@@ -758,12 +757,12 @@
             <param name="id">Id of the user where the project would be removed</param>
             <param name="projectId">Project id to be removed from user</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.SearchUserModuleApprovalPathsAsync(System.Guid,Coengineer.Portal.Models.UserModuleApprovalPathsCriteria)">
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetAllUserModuleApprovalPathsAsync(System.Guid,Coengineer.Portal.Models.UserModuleApprovalPathsCriteriaDto)">
             <summary>
-            Search the user associated approval paths
+            Gets the user associated approval paths
             </summary>
             <param name="id">Id of the user where to obtain the approval-paths</param>
-            <param name="criteria">Search criteria for filtering</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.AssignUserModuleApprovalPathAsync(System.Guid,System.Guid,System.Guid)">
             <summary>
@@ -783,7 +782,7 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetSettingsAsync">
             <summary>
-            Search user's settings
+            Gets user's settings
             </summary>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.UpdateSettingsAsync(System.Guid,Coengineer.Portal.Models.SettingUpdateDto)">

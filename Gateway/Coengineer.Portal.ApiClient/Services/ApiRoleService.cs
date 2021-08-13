@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 using AutoMapper;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -21,15 +22,15 @@ namespace Coengineer.Portal.ApiClient
         {
         }
 
-        public async Task<Response<List<RolePermissionDto>>> SearchRolePermissionsAsync(
+        public async Task<Response<List<RolePermissionDto>>> GetAllRolePermissionsAsync(
             Guid roleId,
             RolePermissionsCriteriaDto criteria)
         {
             try
             {
                 var apiCriteria = Mapper.Map<RolePermissionsCriteria>(criteria);
-                var apiEndpoint = $"/{ApiRoute}/{roleId}/permissions/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
+                var apiEndpoint = $"/{ApiRoute}/{roleId}/permissions{ apiCriteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<RolePermissionDto>(apiResponse.Content) :
@@ -42,14 +43,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<RoleDto>>> SearchRolesAsync(
+        public async Task<Response<List<RoleDto>>> GetAllAsync(
             RolesCriteriaDto criteria)
         {
             try
             {
                 var apiCriteria = Mapper.Map<RolesCriteria>(criteria);
-                var apiEndpoint = $"/{ApiRoute}/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
+                var apiEndpoint = $"/{ApiRoute}{ apiCriteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<RoleDto>(apiResponse.Content) :

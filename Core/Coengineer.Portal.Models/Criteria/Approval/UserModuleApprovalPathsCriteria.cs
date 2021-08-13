@@ -12,8 +12,6 @@ namespace Coengineer.Portal.Models
 
         public ModuleCode? EntityType { get; set; }
 
-        public IEnumerable<Guid> UserIds { get; set; }
-
         public IEnumerable<Guid> ApprovalPathIds { get; set; }
     }
 }

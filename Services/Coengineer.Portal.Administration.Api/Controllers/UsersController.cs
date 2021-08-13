@@ -1,4 +1,5 @@
-﻿using Coengineer.Portal.Models;
+﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -58,11 +59,11 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpPost]
-        [Route("{id}/roles/search")]
-        public async Task<IActionResult> SearchUserRolesAsync(
-            [FromBody] UserRolesCriteria criteria,
-            Guid id)
+        [HttpGet]
+        [Route("{id}/roles")]
+        public async Task<IActionResult> GetAllUserRolesAsync(
+            Guid id,
+            [FromQuery] UserRolesCriteria criteria)
         {
             var dbRequest = new Request<UserRolesCriteria>(criteria);
             var projects = await _userService.GetUserRolesAsync(id, dbRequest);
@@ -85,14 +86,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpPost]
-        [Route("{id}/projects/search")]
-        public async Task<IActionResult> SearchUserProjectsAsync(
-            [FromBody] UserProjectsCriteria criteria,
-            Guid id)
+        [HttpGet]
+        [Route("{id}/projects")]
+        public async Task<IActionResult> GetAllUserProjectsAsync(
+            Guid id,
+            [FromQuery] UserProjectsCriteria criteria)
         {
             var dbRequest = new Request<UserProjectsCriteria>(criteria);
-            var projects = await _userService.GetUserProjectsAsync(id, dbRequest);
+            var projects = await _userService.GetAllUserProjectsAsync(id, dbRequest);
             return Ok(projects);
         }
 
@@ -112,11 +113,11 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpPost]
-        [Route("{id}/approval-paths/search")]
-        public async Task<IActionResult> SearchUserApprovalPathsAsync(
-            [FromBody] UserModuleApprovalPathsCriteria criteria,
-            Guid id)
+        [HttpGet]
+        [Route("{id}/approval-paths")]
+        public async Task<IActionResult> GetAllUserApprovalPathsAsync(
+            Guid id,
+            [FromQuery] UserModuleApprovalPathsCriteria criteria)
         {
             var dbRequest = new Request<UserModuleApprovalPathsCriteria>(criteria);
             var userApprovalPaths = await _userService.GetUserModuleApprovalPathsAsync(id, dbRequest);

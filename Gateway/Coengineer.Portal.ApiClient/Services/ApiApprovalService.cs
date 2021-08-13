@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using AutoMapper;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -55,7 +56,6 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/actions",
                         SerializeRequestPayload(request));
-
                 return apiResponse.IsSuccessStatusCode ?
                      await MapApiEntityResponseAsync<JobSummaryDto>(apiResponse.Content) :
                      MapApiErrorEntityResponse<JobSummaryDto>(apiResponse.ReasonPhrase);
@@ -67,12 +67,12 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ApprovalStatusDto>> SearchApprovalStatusAsync(ApprovalStatusRequestDto request)
+        public async Task<Response<ApprovalStatusDto>> GetAllApprovalStatusAsync(ApprovalStatusRequestDto request)
         {
             try
             {
-                var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/entity-status",
-                        SerializeRequestPayload(request));
+                var apiResponse = await ApiHttpClient().GetAsync(
+                    $"/{ ApiRoute }/entity-status{ request.ToQueryParameter() }");
 
                 return apiResponse.IsSuccessStatusCode ?
                      await MapApiEntityResponseAsync<ApprovalStatusDto>(apiResponse.Content) :
@@ -103,14 +103,12 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ApprovalQueueDto>>> SearchApprovalQueuesAsync(
+        public async Task<Response<List<ApprovalQueueDto>>> GetAllApprovalQueuesAsync(
             ApprovalQueueCriteria request)
         {
             try
             {
-                var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/queues", 
-                    SerializeRequestPayload(request));
-
+                var apiResponse = await ApiHttpClient().GetAsync($"/{ ApiRoute }/queues{request.ToQueryParameter()}");
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     return MapApiErrorEntityResponse<List<ApprovalQueueDto>>(apiResponse.ReasonPhrase);
@@ -150,13 +148,13 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ApprovalStatisticsDto>> SearchApprovalStatisticsAsync(
+        public async Task<Response<ApprovalStatisticsDto>> GetAllApprovalStatisticsAsync(
             ApprovalStatisticsRequestDto request)
         {
             try
             {
-                var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/statistics",
-                    SerializeRequestPayload(request));
+                var apiResponse = await ApiHttpClient().GetAsync(
+                    $"/{ ApiRoute }/statistics{request.ToQueryParameter()}");
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiEntityResponseAsync<ApprovalStatisticsDto>(apiResponse.Content) :
@@ -169,7 +167,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ApprovalHistoryDto>>> SearchApprovalHistoriesAsync(
+        public async Task<Response<List<ApprovalHistoryDto>>> GetAllApprovalHistoriesAsync(
             ApprovalHistoriesCriteria request)
         {
             try

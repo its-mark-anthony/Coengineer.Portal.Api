@@ -26,10 +26,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.CompanyId.HasValue,
                     entity => entity.CompanyId.Equals(Criteria.CompanyId.Value))
                 .ConditionalWhere(() => Criteria.CoreSettingId.HasValue,
-                    entity => entity.CoreSettingId.Equals(Criteria.CoreSettingId.Value))
-
-                .WherePropertyExists(Criteria.Ids,
-                    (source => source.Id, targetId => targetId));
+                    entity => entity.CoreSettingId.Equals(Criteria.CoreSettingId.Value));
 
             return await Task.Run(() => entities);
         }

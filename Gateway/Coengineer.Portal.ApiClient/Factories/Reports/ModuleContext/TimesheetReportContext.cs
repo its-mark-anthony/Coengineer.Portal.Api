@@ -51,7 +51,7 @@ namespace Coengineer.Portal.ApiClient
             var userCriteria = ReportConverter.CreateReportDbRequest(userPayload);
             var userReponse = new Response<List<UserDto>>();
             if (!timesheetPayload.UserIds.IsNullOrEmpty())
-                userCriteria = userCriteria ?? new UsersCriteriaDto() { Ids = timesheetPayload.UserIds };
+                userCriteria = userCriteria ?? new UsersCriteria() { Ids = timesheetPayload.UserIds };
 
             if (userCriteria != null)
             {
@@ -68,11 +68,10 @@ namespace Coengineer.Portal.ApiClient
             if (!timesheetPayload.TaskNames.IsNullOrEmpty())
                 taskIds = new List<Guid>(timesheetPayload.TaskNames);
 
-            var projectRequest = new ProjectsCriteriaDto();
             var projectResponse = new Response<List<ProjectDto>>();
             if (!timesheetPayload.ProjectNames.IsNullOrEmpty())
             {
-                projectRequest = new ProjectsCriteriaDto() { Ids = timesheetPayload.ProjectNames };
+                var projectRequest = new ProjectsCriteria() { Ids = timesheetPayload.ProjectNames };
                 projectResponse = await _apiProjectService.SearchProjectsAsync(projectRequest, ApiRequester.Admin);
                 foreach (var project in projectResponse.Data)
                     taskIds.AddRange(GetTasks(project.Tasks).Select(task => task.Id).ToArray());
@@ -94,7 +93,7 @@ namespace Coengineer.Portal.ApiClient
             if (userCriteria == null)
             {
                 // Get Users via Timesheet User Ids
-                userCriteria = new UsersCriteriaDto()
+                userCriteria = new UsersCriteria()
                 {
                     Ids = timesheetResponse.Data
                         .Select(timesheet => timesheet.UserId.Value)

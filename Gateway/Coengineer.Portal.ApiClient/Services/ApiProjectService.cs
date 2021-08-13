@@ -35,7 +35,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<ProjectDto>>> SearchProjectsAsync(
-            ProjectsCriteriaDto criteria,
+            ProjectsCriteria criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
@@ -163,14 +163,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ProjectTaskDto>>> SearchProjectTasksAsync(
+        public async Task<Response<List<ProjectTaskDto>>> GetAllProjectTasksAsync(
             Guid id, 
             TasksCriteria criteria)
         {
             try
             {
-                var response = await ApiHttpClient(ApiRequester.Admin).PostAsync(
-                    $"/{ ApiRoute }/{ id }/tasks/search", SerializeRequestPayload(criteria));
+                var response = await ApiHttpClient(ApiRequester.Admin).GetAsync(
+                    $"/{ ApiRoute }/{ id }/tasks{ criteria.ToQueryParameter() }");
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
 

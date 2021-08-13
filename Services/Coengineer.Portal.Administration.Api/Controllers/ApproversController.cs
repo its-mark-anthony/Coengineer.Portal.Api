@@ -1,8 +1,8 @@
-﻿using System;
-using System.Threading.Tasks;
-using Coengineer.Portal.Models;
+﻿using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
@@ -17,10 +17,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _approverService = approverService;
         }
 
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] ApproversCriteria criteria)
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] ApproversCriteria criteria)
         {
             var dbRequest = new Request<ApproversCriteria>(criteria);
             var approvers = await _approverService.GetApproversAsync(dbRequest);

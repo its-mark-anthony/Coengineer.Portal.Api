@@ -79,11 +79,11 @@ namespace Coengineer.Portal.Project.Api.Controllers
             return Ok(clonedEntity);
         }
 
-        [HttpPost]
-        [Route("{id}/tasks/search")]
-        public async Task<IActionResult> GetTasksAsync(
-            [FromBody] TasksCriteria criteria,
-            Guid id)
+        [HttpGet]
+        [Route("{id}/tasks")]
+        public async Task<IActionResult> GetAllTasksAsync(
+            Guid id,
+            [FromQuery] TasksCriteria criteria)
         {
             var dbRequest = new Request<TasksCriteria>(criteria);
             dbRequest.Criteria.ProjectId = id == Guid.Empty ? null : (Guid?)id;

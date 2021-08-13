@@ -25,9 +25,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     history => history.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => Criteria.ModuleCode.HasValue,
                     history => history.ModuleCode.Equals(Criteria.ModuleCode.Value))
-
-                .WherePropertyExists(Criteria.Ids,
-                    (source => source.Id, targetId => targetId))
                 .WherePropertyExists(Criteria.EntityIds,
                     (source => source.EntityId, targetId => targetId))
                 .WherePropertyExists(Criteria.UserIds,

@@ -1,17 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
+﻿using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using System;
+using System.Linq;
 
 namespace Coengineer.Portal.ApiClient
 {
     public class ReportConverter
     {
-        public static UsersCriteriaDto CreateReportDbRequest(UserReportDto userReport)
+        public static UsersCriteria CreateReportDbRequest(UserReportDto userReport)
         {
-            var criteria = new UsersCriteriaDto();
+            var criteria = new UsersCriteria();
 
             if (!userReport
                 .GetType()

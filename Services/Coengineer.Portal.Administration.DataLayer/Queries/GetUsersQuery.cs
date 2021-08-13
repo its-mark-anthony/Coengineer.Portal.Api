@@ -37,8 +37,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.MobilePhone),
                     user => user.MobilePhone.Equals(Criteria.MobilePhone))
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
-                    user => Criteria.Ids.Contains(user.Id))
-                .ConditionalWhere(() => !Criteria.Emails.IsNullOrEmpty(),
                     user => Criteria.Emails.Contains(user.Email))
                 .WherePropertyExists(Criteria.IsActive,
                     (source => source.IsActive, target => target))

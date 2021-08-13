@@ -15,7 +15,7 @@ namespace Coengineer.Portal.ApiClient
             Guid id,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(
+        Task<Response<List<TimeoffRangeDto>>> GetAllTimeoffRangesAsync(
             TimeoffRangesCriteria criteria,
             ApiRequester requester = ApiRequester.Secured);
 

@@ -11,6 +11,8 @@ namespace Coengineer.Portal.Models
 
         public Instant? EndDate { get; set; }
 
+        public IEnumerable<Guid> Ids { get; set; }
+
         public IEnumerable<Guid> UserIds { get; set; }
 
         public IEnumerable<TimeoffType> Types { get; set; }

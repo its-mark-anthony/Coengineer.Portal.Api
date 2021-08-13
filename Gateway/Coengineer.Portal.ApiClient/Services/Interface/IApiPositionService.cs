@@ -7,7 +7,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiPositionService : IApiClientBase
     {
-        Task<Response<List<PositionDto>>> SearchPositionsAsync(
+        Task<Response<List<PositionDto>>> GetAllPositionsAsync(
             PositionsCriteriaDto criteria,
             ApiRequester requester);
     }

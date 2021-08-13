@@ -359,7 +359,7 @@ namespace Coengineer.Portal.Administration
             return Response<UserRoleDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<List<UserProjectDto>>> GetUserProjectsAsync(
+        public async Task<Response<List<UserProjectDto>>> GetAllUserProjectsAsync(
             Guid userId,
             Request<UserProjectsCriteria> request)
         {

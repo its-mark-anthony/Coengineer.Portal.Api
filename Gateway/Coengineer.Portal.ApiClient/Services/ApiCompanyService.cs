@@ -64,14 +64,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<CompanyDto>>> SearchCompaniesAsync(
-            CompaniesCriteriaDto criteria,
-            ApiRequester requester)
-        {
-            var apiCriteria = Mapper.Map<CompaniesCriteria>(criteria);
-            return await SearchCompaniesAsync(apiCriteria, requester);
-        }
-
         public async Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id)
         {
             try

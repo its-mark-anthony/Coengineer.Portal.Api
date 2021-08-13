@@ -4,6 +4,7 @@ using System.Net;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -41,17 +42,16 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of approvers
+        /// Gets the list of approvers
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [ProducesResponseType(typeof(Response<List<ApproverDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApproverView)]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] ApproversCriteriaDto criteria)
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] ApproversCriteriaDto criteria)
         {
-            var response = await _apiApproverService.SearchApproversAsync(criteria);
+            var response = await _apiApproverService.GetAllApproversAsync(criteria);
             return ApiResponse(response);
         }
 
