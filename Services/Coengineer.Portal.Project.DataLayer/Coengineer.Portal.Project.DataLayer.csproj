@@ -7,6 +7,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Scripts\202104291019_Create-Portal-Project.sql" />
     <EmbeddedResource Include="Scripts\202108101512_Changed-some-project-column-name.sql" />
+    <EmbeddedResource Include="Scripts\202108131136_Correct-project-billing-types.sql" />
   </ItemGroup>
 
   <ItemGroup>
