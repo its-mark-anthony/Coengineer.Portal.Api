@@ -28,8 +28,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     projectManager => projectManager.Id == Criteria.Id.Value)
-                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
-                    projectManager => Criteria.Ids.Contains(projectManager.Id))
                 .ConditionalWhere(() => Criteria.UserId.HasValue,
                     projectManager => projectManager.UserId == Criteria.UserId.Value);
 

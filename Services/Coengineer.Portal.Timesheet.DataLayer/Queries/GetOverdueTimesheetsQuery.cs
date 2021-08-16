@@ -35,8 +35,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     timesheet => Criteria.Ids.Contains(timesheet.Id))
                 .ConditionalWhere(() => Criteria.UserId.HasValue,
                     timesheet => timesheet.UserId == Criteria.UserId)
-                .ConditionalWhere(() => !Criteria.UserIds.IsNullOrEmpty(),
-                    timesheet => Criteria.UserIds.Contains(timesheet.UserId))
                 .ConditionalWhere(() => Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue,
                     timesheet => timesheet.TimesheetDailies
                         .Any(daily => daily.DateEntry >= Criteria.DateFrom.Value

@@ -17,13 +17,13 @@ namespace Coengineer.Portal.ApiClient
             Guid id, 
             ExportReportRequestDto payload);
 
-        Task<Response<List<ModuleTemplateDto>>> SearchModuleTemplatesAsync(
+        Task<Response<List<ModuleTemplateDto>>> GetAllModuleTemplatesAsync(
             ModuleTemplatesCriteriaDto criteria);
 
         Task<Response<ReportDetailsDto>> GetReportAsync(
             Guid id);
 
-        Task<Response<List<ReportDto>>> SearchReportsAsync(
+        Task<Response<List<ReportDto>>> GetAllAsync(
             ReportsCriteriaDto criteria);
 
         Task<Response<ReportDetailsDto>> CreateReportAsync(

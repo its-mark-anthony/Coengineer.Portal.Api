@@ -42,17 +42,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of timesheets
+        /// Gets the list of timesheets
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [AuthorizePermission(PermissionCode.TimesheetView)]
         [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchTimesheetsAsync([FromBody] TimesheetsCriteriaDto criteria)
+        public async Task<IActionResult> GetAllTimesheetsAsync(
+            [FromQuery] TimesheetsCriteria criteria)
         {
             var apiCriteria = mapper.Map<TimesheetsCriteria>(criteria);
-            var response = await _apiTimesheetService.SearchTimesheetsAsync(apiCriteria);
+            var response = await _apiTimesheetService.GetAllTimesheetsAsync(apiCriteria);
             return ApiResponse(response);
         }
 
@@ -124,31 +124,32 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search overdued timesheets
+        /// Gets overdued timesheets
         /// </summary>
-        /// <param name="criteria">Criteria for overdue</param>
-        /// <returns></returns>
-        [HttpPost]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [Route("overdue")]
         [AuthorizePermission(PermissionCode.TimesheetView)]
         [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchTimesheetOverdueAsync([FromBody] TimesheetOverduesCriteriaDto criteria)
+        public async Task<IActionResult> GetAllTimesheetOverdueAsync(
+            [FromQuery] TimesheetOverduesCriteriaDto criteria)
         {
-            var response = await _apiTimesheetService.SearchTimesheetOverdueAsync(criteria);
+            var response = await _apiTimesheetService.GetAllTimesheetOverdueAsync(criteria);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Search overdued timesheets under the same approval path
+        /// Gets overdued timesheets under the same approval path
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [Route("others-overdue")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
         [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchOthersTimesheetOverdueAsync([FromBody] TimesheetOverduesCriteriaDto criteria)
+        public async Task<IActionResult> GetAllOthersTimesheetOverdueAsync(
+            [FromQuery] TimesheetOverduesCriteriaDto criteria)
         {
-            var response = await _apiTimesheetService.SearchTimesheetOverdueAsync(criteria, ApiRequester.Admin);
+            var response = await _apiTimesheetService.GetAllTimesheetOverdueAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
 

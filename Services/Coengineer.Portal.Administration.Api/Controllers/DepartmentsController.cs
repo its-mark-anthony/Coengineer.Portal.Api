@@ -1,7 +1,7 @@
-﻿using System.Threading.Tasks;
-using Coengineer.Portal.Models;
+﻿using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
@@ -16,10 +16,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _departmentService = departmentService;
         }
 
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] DepartmentsCriteria criteria)
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] DepartmentsCriteria criteria)
         {
             var request = new Request<DepartmentsCriteria>(criteria);
             var entities = await _departmentService.GetDepartmentsAsync(request);

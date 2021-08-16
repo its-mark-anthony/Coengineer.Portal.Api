@@ -1,13 +1,13 @@
-﻿using System.Collections.Generic;
-using System.Net;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -53,17 +53,16 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of jobs
+        /// Get the list of jobs
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [ProducesResponseType(typeof(Response<List<JobDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.JobView)]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] JobsCriteriaDto criteria)
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] JobsCriteriaDto criteria)
         {
-            var response = await _apiJobService.SearchJobsAsync(criteria);
+            var response = await _apiJobService.GetAllAsync(criteria);
             return ApiResponse(response);
         }
     }

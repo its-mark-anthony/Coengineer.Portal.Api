@@ -36,7 +36,7 @@ namespace Coengineer.Portal.ApiClient
             _apiApprovalService = apiApprovalService;
         }
 
-        public async Task<Response<List<TimesheetDto>>> SearchTimesheetsAsync(
+        public async Task<Response<List<TimesheetDto>>> GetAllTimesheetsAsync(
             TimesheetsCriteria criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
@@ -57,7 +57,7 @@ namespace Coengineer.Portal.ApiClient
                 };
                 if (!criteria.Statuses.IsNullOrEmpty())
                 {
-                    var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
+                    var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
                     if (!historyResponse.Succeeded)
                     {
                         throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
@@ -83,7 +83,7 @@ namespace Coengineer.Portal.ApiClient
                 if (approvalHistories.IsNullOrEmpty() && criteria.Statuses.IsNullOrEmpty())
                 {
                     historyCriteria.EntityIds = timesheetResponse.Data?.Select(entity => entity.Id);
-                    var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
+                    var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
                     if (!historyResponse.Succeeded)
                     {
                         throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
@@ -193,7 +193,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<TimesheetDto>>> SearchTimesheetOverdueAsync(
+        public async Task<Response<List<TimesheetDto>>> GetAllTimesheetOverdueAsync(
             TimesheetOverduesCriteriaDto criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
@@ -213,7 +213,7 @@ namespace Coengineer.Portal.ApiClient
                     EntityStatuses = CommonUtility.GetUnsubmittedStatuses(),
                     LatestHistoryOnly = true
                 };
-                var getHistoryResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
+                var getHistoryResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
                 if (!getHistoryResponse.Succeeded)
                 {
                     throw new Exception(string.Join(", ", getHistoryResponse.Errors.Select(err => err.Message)));
@@ -255,7 +255,7 @@ namespace Coengineer.Portal.ApiClient
                 EntityStatuses = new[] { ApprovalStatus.Approved, ApprovalStatus.WaitingForApproval },
                 UserIds = userIds
             };
-            var offHistoryResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(offHistoryRequest);
+            var offHistoryResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(offHistoryRequest);
             if (!offHistoryResponse.Succeeded)
                 return null;
 
@@ -360,7 +360,7 @@ namespace Coengineer.Portal.ApiClient
                 EntityId = response.Data.Id,
                 EntityType = ModuleCode.Timesheet
             };
-            var approvalStatus = await _apiApprovalService.SearchApprovalStatusAsync(approvalRequest);
+            var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
             response.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
             response.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
         }

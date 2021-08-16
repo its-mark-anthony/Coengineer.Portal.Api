@@ -147,15 +147,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ModuleTemplateDto>>> SearchModuleTemplatesAsync(
+        public async Task<Response<List<ModuleTemplateDto>>> GetAllModuleTemplatesAsync(
             ModuleTemplatesCriteriaDto criteria)
         {
             try
             {
                 var apiCriteria = Mapper.Map<ModuleTemplatesCriteria>(criteria);
-                var apiEndPoint = $"/{ ApiRoute }/module-templates/search";
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync(apiEndPoint, SerializeRequestPayload(apiCriteria));
+                var apiEndPoint = $"/{ ApiRoute }/module-templates{ apiCriteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndPoint);
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<ModuleTemplateDto>(apiResponse.Content) :
@@ -168,15 +167,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ReportDto>>> SearchReportsAsync(
+        public async Task<Response<List<ReportDto>>> GetAllAsync(
             ReportsCriteriaDto criteria)
         {
             try
             {
                 var apiCriteria = Mapper.Map<ReportsCriteria>(criteria);
-                var apiEndPoint = $"/{ ApiRoute }/search";
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin).PostAsync(apiEndPoint,
-                    SerializeRequestPayload(apiCriteria));
+                var apiEndPoint = $"/{ ApiRoute }{ apiCriteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
 

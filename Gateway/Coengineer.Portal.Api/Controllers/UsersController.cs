@@ -41,17 +41,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of users
+        /// Gets the list of users
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [ProducesResponseType(typeof(Response<List<UserDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserManage)]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] UsersCriteriaDto criteria)
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] UsersCriteriaDto criteria)
         {
-            var response = await _apiUserService.SearchUsersAsync(criteria, ApiRequester.Secured);
+            var apiCriteria = mapper.Map<UsersCriteria>(criteria);
+            var response = await _apiUserService.SearchUsersAsync(apiCriteria, ApiRequester.Secured);
             return ApiResponse(response);
         }
 
@@ -103,20 +103,20 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the user associated roles
+        /// Gets the user associated roles
         /// </summary>
         /// <param name="id">User id of the user</param>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("{id}/roles/search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("{id}/roles")]
         [ProducesResponseType(typeof(Response<UserRoleDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<UserRoleDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.UserManage)]
-        public async Task<IActionResult> SearchUserRolesAsync(
+        public async Task<IActionResult> GetAllUserRolesAsync(
             Guid id,
-            [FromBody] UserRolesCriteriaDto criteria)
+            [FromQuery] UserRolesCriteriaDto criteria)
         {
-            var response = await _apiUserService.SearchUserRolesAsync(id, criteria);
+            var response = await _apiUserService.GetAllUserRolesAsync(id, criteria);
             return ApiResponse(response);
         }
 
@@ -151,20 +151,20 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the user associated projects
+        /// Gets the user associated projects
         /// </summary>
         /// <param name="id">User id of the user</param>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("{id}/projects/search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("{id}/projects")]
         [ProducesResponseType(typeof(Response<UserProjectDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<UserProjectDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.UserManage)]
-        public async Task<IActionResult> SearchUserProjectsAsync(
+        public async Task<IActionResult> GetAllUserProjectsAsync(
             Guid id,
-            [FromBody] UserProjectsCriteriaDto criteria)
+            [FromQuery] UserProjectsCriteriaDto criteria)
         {
-            var response = await _apiUserService.SearchUserProjectsAsync(id, criteria);
+            var response = await _apiUserService.GetAllUserProjectsAsync(id, criteria);
             return ApiResponse(response);
         }
 
@@ -199,20 +199,21 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the user associated approval paths
+        /// Gets the user associated approval paths
         /// </summary>
         /// <param name="id">Id of the user where to obtain the approval-paths</param>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("{id}/approval-paths/search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("{id}/approval-paths")]
         [ProducesResponseType(typeof(Response<UserModuleApprovalPathDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<UserModuleApprovalPathDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.UserManage)]
-        public async Task<IActionResult> SearchUserModuleApprovalPathsAsync(
+        public async Task<IActionResult> GetAllUserModuleApprovalPathsAsync(
             Guid id,
-            [FromBody] UserModuleApprovalPathsCriteria criteria)
+            [FromQuery] UserModuleApprovalPathsCriteriaDto criteria)
         {
-            var response = await _apiUserService.SearchUserModuleApprovalPathsAsync(id, criteria);
+            var apiCriteria = mapper.Map<UserModuleApprovalPathsCriteria>(criteria);
+            var response = await _apiUserService.GetAllUserModuleApprovalPathsAsync(id, apiCriteria);
             return ApiResponse(response);
         }
 
@@ -255,7 +256,7 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search user's settings
+        /// Gets user's settings
         /// </summary>
         [HttpGet]
         [Route("settings")]

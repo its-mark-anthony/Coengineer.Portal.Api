@@ -61,35 +61,38 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of timeoff ranges
+        /// Gets the list of timeoff ranges
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("range/search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("range")]
         [AuthorizePermission(PermissionCode.TimeOffView)]
         [ProducesResponseType(typeof(Response<List<TimeoffRangeDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchTimeoffRangesAsync([FromBody] TimeoffRangesCriteriaDto criteria)
+        public async Task<IActionResult> GetAllTimeoffRangesAsync(
+            [FromQuery] TimeoffRangesCriteriaDto criteria)
         {
             var apiCriteria = mapper.Map<TimeoffRangesCriteria>(criteria);
-            var response = await _apiTimeoffService.SearchTimeoffRangesAsync(apiCriteria);
+            var response = await _apiTimeoffService.GetAllTimeoffRangesAsync(apiCriteria);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Search User's Timeoff for Approver's View
+        /// Gets User's Timeoff for Approver's View
         /// </summary>
         /// <param name="userId">Owner ID of the Timeoffs</param>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("range/users/{userId}/search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("range/users/{userId}")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
         [ProducesResponseType(typeof(Response<List<TimeoffDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchUserTimeoffRangesAsync(Guid userId, [FromBody] TimeoffRangesCriteriaDto criteria)
+        public async Task<IActionResult> GetAllUserTimeoffRangesAsync(
+            Guid userId,
+            [FromQuery] TimeoffRangesCriteriaDto criteria)
         {
             var apiCriteria = mapper.Map<TimeoffRangesCriteria>(criteria);
             apiCriteria.UserId = userId;
 
-            var timeoffs = await _apiTimeoffService.SearchTimeoffRangesAsync(apiCriteria, ApiRequester.Admin);
+            var timeoffs = await _apiTimeoffService.GetAllTimeoffRangesAsync(apiCriteria, ApiRequester.Admin);
             return ApiResponse(timeoffs);
         }
 

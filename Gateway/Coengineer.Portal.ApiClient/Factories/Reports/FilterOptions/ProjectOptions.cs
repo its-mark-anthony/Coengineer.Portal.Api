@@ -42,8 +42,7 @@ namespace Coengineer.Portal.ApiClient
         protected override async Task<IEnumerable<ProjectDto>> GetEntitiesAsync()
         {
             var projectResponse = await _apiProjectService.SearchProjectsAsync(
-                new ProjectsCriteriaDto(), 
-                ApiRequester.Admin);
+                new ProjectsCriteria(), ApiRequester.Admin);
             if (!projectResponse.Succeeded || projectResponse.Data.IsNullOrEmpty())
                 return new List<ProjectDto>();
             return projectResponse.Data;

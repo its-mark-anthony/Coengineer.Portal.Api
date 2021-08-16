@@ -49,7 +49,7 @@ namespace Coengineer.Portal.ApiClient
             var userCriteria = ReportConverter.CreateReportDbRequest(userPayload);
             var userReponse = new Response<List<UserDto>>();
             if (!timeoffPayload.UserIds.IsNullOrEmpty())
-                userCriteria = userCriteria ?? new UsersCriteriaDto() { Ids = timeoffPayload.UserIds };
+                userCriteria = userCriteria ?? new UsersCriteria() { Ids = timeoffPayload.UserIds };
 
             if (userCriteria != null)
             {
@@ -70,7 +70,7 @@ namespace Coengineer.Portal.ApiClient
             var timeoffReports = timeoffResponse.Data.AsQueryable();
             if (userCriteria == null)
             {
-                userCriteria = new UsersCriteriaDto()
+                userCriteria = new UsersCriteria()
                 {
                     Ids = timeoffResponse.Data
                         .Select(timeoff => timeoff.UserId.Value)

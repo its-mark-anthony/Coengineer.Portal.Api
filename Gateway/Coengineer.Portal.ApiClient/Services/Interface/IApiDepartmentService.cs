@@ -7,7 +7,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiDepartmentService : IApiClientBase
     {
-        Task<Response<List<DepartmentDto>>> SearchDepartmentsAsync(
+        Task<Response<List<DepartmentDto>>> GetAllAsync(
             DepartmentsCriteriaDto criteria,
             ApiRequester requester);
     }

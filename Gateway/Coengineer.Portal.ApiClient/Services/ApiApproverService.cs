@@ -64,15 +64,14 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ApproverDto>>> SearchApproversAsync(
+        public async Task<Response<List<ApproverDto>>> GetAllApproversAsync(
             ApproversCriteriaDto criteria)
         {
             try
             {
                 var apiCriteria = Mapper.Map<ApproversCriteria>(criteria);
-                var apiEndPoint = $"/{ ApiRoute }/search";
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin).PostAsync(apiEndPoint,
-                    SerializeRequestPayload(apiCriteria));
+                var apiEndPoint = $"/{ ApiRoute }{ apiCriteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
 

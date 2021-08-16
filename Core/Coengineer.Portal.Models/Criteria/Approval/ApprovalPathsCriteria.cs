@@ -1,5 +1,5 @@
 ﻿using System;
-using Coengineer.Portal.Shared;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -8,5 +8,7 @@ namespace Coengineer.Portal.Models
         public Guid? UserId { get; set; }
 
         public bool IncludeApprovalPathItems { get; set; }
+
+        public IEnumerable<Guid> Ids { get; set; }
     }
 }

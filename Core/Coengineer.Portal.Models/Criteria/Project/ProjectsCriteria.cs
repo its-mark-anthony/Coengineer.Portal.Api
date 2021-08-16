@@ -11,6 +11,8 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
+        public IEnumerable<Guid> Ids { get; set; }
+
         public IEnumerable<Guid> TaskIds { get; set; }
 
         // TODO (Elliot --- Check if used)

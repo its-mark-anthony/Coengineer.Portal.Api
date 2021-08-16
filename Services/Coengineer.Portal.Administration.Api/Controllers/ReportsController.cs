@@ -1,9 +1,8 @@
-﻿using System;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
+﻿using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
@@ -18,10 +17,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _reportsService = reportsService;
         }
 
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] ReportsCriteria criteria)
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] ReportsCriteria criteria)
         {
             var dbRequest = new Request<ReportsCriteria>(criteria);
             var approvers = await _reportsService.GetReportsAsync(dbRequest);
@@ -59,10 +57,10 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entity);
         }
 
-        [HttpPost]
-        [Route("module-templates/search")]
-        public async Task<IActionResult> SearchModuleTemplatesAsync(
-            [FromBody] ModuleTemplatesCriteria criteria)
+        [HttpGet]
+        [Route("module-templates")]
+        public async Task<IActionResult> GetAllModuleTemplatesAsync(
+            [FromQuery] ModuleTemplatesCriteria criteria)
         {
             var dbRequest = new Request<ModuleTemplatesCriteria>(criteria);
             var approvers = await _reportsService.GetModuleTemplatesAsync(dbRequest);

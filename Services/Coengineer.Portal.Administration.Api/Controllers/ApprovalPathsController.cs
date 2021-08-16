@@ -1,8 +1,8 @@
-﻿using System;
-using System.Threading.Tasks;
-using Coengineer.Portal.Models;
+﻿using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
@@ -17,10 +17,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _approvalPathService = approvalService;
         }
 
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] ApprovalPathsCriteria criteria)
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] ApprovalPathsCriteria criteria)
         {
             var dbRequest = new Request<ApprovalPathsCriteria>(criteria);
             var approvers = await _approvalPathService.GetApprovalPathsAsync(dbRequest);
@@ -58,11 +57,11 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpPost]
-        [Route("{id}/items/search")]
-        public async Task<IActionResult> SearchApprovalPathItemsAsync(
+        [HttpGet]
+        [Route("{id}/items")]
+        public async Task<IActionResult> GetAllApprovalPathItemsAsync(
             Guid id,
-            [FromBody] ApprovalPathItemsCriteria criteria)
+            [FromQuery] ApprovalPathItemsCriteria criteria)
         {
             var dbRequest = new Request<ApprovalPathItemsCriteria>(criteria);
             var projects = await _approvalPathService.GetApprovalPathItemsAsync(id, dbRequest);

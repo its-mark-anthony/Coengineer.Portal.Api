@@ -7,7 +7,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiJobService : IApiClientBase
     {
-        Task<Response<List<JobDto>>> SearchJobsAsync(
+        Task<Response<List<JobDto>>> GetAllAsync(
             JobsCriteriaDto criteria);
 
         Task<Response<JobConnectionDto>> GetConnectionAsync();
