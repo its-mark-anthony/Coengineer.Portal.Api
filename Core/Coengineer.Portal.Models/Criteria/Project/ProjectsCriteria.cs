@@ -5,11 +5,11 @@ namespace Coengineer.Portal.Models
 {
     public class ProjectsCriteria : ProjectsCriteriaDto
     {
-        public string Name { get; set; }
-
         public string Code { get; set; }
 
         public string Description { get; set; }
+
+        public Guid? CompanyId { get; set; }
 
         public IEnumerable<Guid> Ids { get; set; }
 

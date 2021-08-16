@@ -47,6 +47,8 @@ namespace Coengineer.Portal.Project.DataLayer
                     project => project.StartDate >= Criteria.StartDate)
                 .ConditionalWhere(() => Criteria.EndDate.HasValue,
                     project => project.EndDate <= Criteria.EndDate)
+                .ConditionalWhere(() => Criteria.CompanyId.HasValue,
+                    project => project.CompanyId == Criteria.CompanyId.Value)
                 .OrderBy(entity => entity.Name)
                 .AsQueryable();
 

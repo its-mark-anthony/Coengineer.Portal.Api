@@ -5,9 +5,9 @@ namespace Coengineer.Portal.Models
 {
     public class UsersCriteria : UsersCriteriaDto
     {
-        public string Email { get; set; }
+        public IEnumerable<Guid> Ids { get; set; }
 
-        public string UserName { get; set; }
+        public bool AvailableForApprover { get; set; }
 
         public bool IncludeCompany { get; set; }
 
@@ -20,9 +20,5 @@ namespace Coengineer.Portal.Models
         public bool IncludeProjects { get; set; }
 
         public bool IncludePermissions { get; set; }
-
-        public bool AvailableForApprover { get; set; }
-
-        public IEnumerable<Guid> Ids { get; set; }
     }
 }

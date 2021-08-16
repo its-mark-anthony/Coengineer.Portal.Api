@@ -193,6 +193,23 @@ namespace Coengineer.Portal.Core
         }
 
         /// <summary>
+        /// Compares the keyword against the property using LIKE operator in SQL command when condition meets
+        /// </summary>
+        /// <typeparam name="TEntity"></typeparam>
+        /// <param name="source">Queryable source items</param>
+        /// <param name="predicateCondition">Predicate condition to be checked</param>
+        /// <param name="properties">Properties to add on expression builder</param>
+        /// <returns></returns>
+        public static IQueryable<TEntity> ConditionalWhereContains<TEntity>(
+            this IQueryable<TEntity> source,
+            Func<bool> predicateCondition,
+            params (string keyword, Expression<Func<TEntity, string>> nameSelector)[] properties)
+        {
+            if (!predicateCondition()) { return source; }
+            return source.WherePropertyContains(properties);
+        }
+
+        /// <summary>
         /// Compares the keyword against the property using LIKE operator in SQL command
         /// </summary>
         /// <param name="source">Queryable source items</param>

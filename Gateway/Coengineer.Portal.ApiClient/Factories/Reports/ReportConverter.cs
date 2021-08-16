@@ -20,10 +20,6 @@ namespace Coengineer.Portal.ApiClient
                 return null;
             }
 
-            criteria.FirstName = userReport.FirstName;
-            criteria.MiddleName = userReport.MiddleName;
-            criteria.LastName = userReport.LastName;
-            criteria.MobilePhone = userReport.MobilePhone;
             criteria.Emails = userReport.Emails;
 
             return criteria;

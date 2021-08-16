@@ -137,24 +137,6 @@ namespace Coengineer.Portal.Core.UnitTest
             // Assert
             Assert.Equal(ApprovalStatus.Drafted, convertedEnum);
         }
-
-        [Fact]
-        public void TestTest()
-        {
-            var criteria = new Test()
-            {
-                Stupid = false,
-                Idiot = true
-            };
-
-            var query = criteria.ToQueryParameter();
-        }
-    }
-
-    public class Test : Models.EntityBaseCriteria
-    {
-        public bool Stupid { get; set; }
-        public bool Idiot { get; set; }
     }
 }
 

@@ -60,18 +60,15 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Need to filter user details if keyword is provided since approval history doesn't have user details
             // User id will then be used to filter approval history
             var userIds = new List<Guid>();
-            if (!string.IsNullOrWhiteSpace(Criteria.Keyword))
+            if (!string.IsNullOrWhiteSpace(Criteria.UserFullName))
             {
                 var userQuery = new GetUsersQuery(_context, new Request<UsersCriteria>(new UsersCriteria()
                 {
-                    Keyword = Criteria.Keyword
+                    FullName = Criteria.UserFullName
                 }));
                 var userResponse = await userQuery.ExecuteQueryAsync();
                 if (userResponse.Succeeded)
                     userIds = userResponse.Data.Select(user => user.Id).ToList();
-
-                // Remove keyword to bypass filtering by unnecesary properties
-                Criteria.Keyword = string.Empty;
             }
 
             var pendingHistories = orderedHistories

@@ -27,13 +27,17 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var query = _context.Approvers
                 .Include(approver => approver.User)
+                
                 .ConditionalWhere(() => Criteria.ActiveUsersOnly,
                     entity => entity.User.IsActive)
-
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     approver => approver.Id.Equals(Criteria.Id.Value))
                 .ConditionalWhere(() => Criteria.UserId.HasValue,
                     approver => approver.UserId.Equals(Criteria.UserId))
+                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.UserFullName),
+                    (Criteria.UserFullName,
+                        entity => $"{entity.User.FirstName} {entity.User.MiddleName} {entity.User.LastName}"))
+
                 .AsNoTracking();
 
             return await Task.Run(() => query);
