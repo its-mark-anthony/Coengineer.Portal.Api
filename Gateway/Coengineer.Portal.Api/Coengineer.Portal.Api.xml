@@ -386,7 +386,7 @@
             <param name="logger">Data logger</param>
             <param name="apiProjectService">API Project Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetAllAsync(Coengineer.Portal.Models.ProjectsCriteria)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetAllAsync(Coengineer.Portal.Models.ProjectsCriteriaDto)">
             <summary>
             Get the list of projects
             </summary>

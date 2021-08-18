@@ -8,11 +8,13 @@ namespace Coengineer.Portal.Models
     {
         public bool Others { get; set; }
 
+        public ModuleCode EntityType { get; set; }
+
+        public string UserFullName { get; set; }
+
         public Instant? DateFrom { get; set; }
 
         public Instant? DateTo { get; set; }
-
-        public ModuleCode EntityType { get; set; }
 
         public IEnumerable<ApprovalStatus> Statuses { get; set; }
 

@@ -2,7 +2,10 @@
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -22,25 +25,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<User>> PerformQueryAsync()
         {
             var userQuery = _context.Users
-                .ConditionalWhere(() => Criteria.Id.HasValue,
-                    user => user.Id.Equals(Criteria.Id))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Email),
-                    user => user.Email.Equals(Criteria.Email))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.UserName),
-                    user => user.Email.Equals(Criteria.UserName))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.FirstName),
-                    user => user.FirstName.Equals(Criteria.FirstName))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.MiddleName),
-                    user => user.MiddleName.Equals(Criteria.MiddleName))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.LastName),
-                    user => user.LastName.Equals(Criteria.LastName))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.MobilePhone),
-                    user => user.MobilePhone.Equals(Criteria.MobilePhone))
-                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
-                    user => Criteria.Emails.Contains(user.Email))
-                .WherePropertyExists(Criteria.IsActive,
-                    (source => source.IsActive, target => target))
-
                 .ConditionalInclude(() => Criteria.IncludeCompany,
                     user => user.Company)
                 .ConditionalInclude(() => Criteria.IncludeDepartment,
@@ -55,7 +39,24 @@ namespace Coengineer.Portal.Administration.DataLayer
                     user => user.UserRoles,
                     userRole => userRole.Role,
                     role => role.RolePermissions,
-                    rolePermission => rolePermission.Permission);
+                    rolePermission => rolePermission.Permission)
+
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    user => user.Id.Equals(Criteria.Id))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Email),
+                    user => user.Email.Equals(Criteria.Email))
+                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
+                    user => Criteria.Emails.Contains(user.Email))
+                .ConditionalWhereContains(
+                    () => !string.IsNullOrWhiteSpace(Criteria.CompanyName) && Criteria.IncludeCompany,
+                        (Criteria.CompanyName, entity => entity.Company.Name))
+                .ConditionalWhereContains(
+                    () => !string.IsNullOrWhiteSpace(Criteria.PositionName) && Criteria.IncludePosition,
+                    (Criteria.PositionName, entity => entity.Position.Name))
+                .WherePropertyExists(Criteria.IsActive,
+                    (source => source.IsActive, target => target))
+                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.FullName),
+                    (Criteria.FullName, entity => $"{entity.FirstName} {entity.MiddleName} {entity.LastName}"));
 
             // Obtain only those available for approvers
             if (Criteria.AvailableForApprover)

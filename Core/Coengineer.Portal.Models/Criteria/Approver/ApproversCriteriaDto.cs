@@ -2,5 +2,6 @@
 {
     public class ApproversCriteriaDto : EntityBaseCriteria
     {
+        public string UserFullName { get; set; }
     }
 }

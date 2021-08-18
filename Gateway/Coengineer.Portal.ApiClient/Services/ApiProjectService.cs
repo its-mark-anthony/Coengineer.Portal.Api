@@ -40,24 +40,46 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiCriteria = Mapper.Map<ProjectsCriteria>(criteria);
+                var companyList = new List<CompanyDto>();
+                if (!string.IsNullOrEmpty(criteria.CompanyName))
+                {
+                    var companyCriteria = new CompaniesCriteria()
+                    {
+                        Name = criteria.CompanyName
+                    };
+                    var companies = await _apiCompanyService.SearchCompaniesAsync(
+                        companyCriteria,
+                        ApiRequester.Admin);
+                    if (companies.Succeeded)
+                    {
+                        companyList = companies.Data;
+                        criteria.CompanyId = companies.Data.FirstOrDefault()?.Id;
+                    }
+                }
+
                 var apiEndPoint = $"/{ ApiRoute }/search";
                 var apiResponse = await ApiHttpClient().PostAsync(apiEndPoint,
-                    SerializeRequestPayload(apiCriteria));
+                    SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
 
                 var baseResponse = await MapApiCollectionResponseAsync<ProjectDto>(apiResponse.Content);
-                var companyCriteria = new CompaniesCriteria()
+
+                if (companyList.IsNullOrEmpty())
                 {
-                    Ids = baseResponse.Data
+                    var companyCriteria = new CompaniesCriteria()
+                    {
+                        Ids = baseResponse.Data
                         .Where(project => project.CompanyId.HasValue)
                         .Select(project => project.CompanyId.Value)
                         .Distinct()
-                };
-                var companies = await _apiCompanyService.SearchCompaniesAsync(
-                    companyCriteria,
-                    ApiRequester.Admin);
+                    };
+                    var companies = await _apiCompanyService.SearchCompaniesAsync(
+                        companyCriteria,
+                        ApiRequester.Admin);
+                    if (companies.Succeeded)
+                        companyList = companies.Data;
+                }
 
                 var projectManagerCriteria = new ProjectManagersCriteria()
                 {
@@ -72,7 +94,7 @@ namespace Coengineer.Portal.ApiClient
 
                 foreach (var project in baseResponse.Data)
                 {
-                    var companyData = companies.Data
+                    var companyData = companyList
                         .FirstOrDefault(company => company.Id == project.CompanyId);
                     if (companyData != null)
                         project.CompanyName = companyData.Name;

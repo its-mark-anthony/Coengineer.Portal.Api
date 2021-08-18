@@ -36,6 +36,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(report => report.ReportRowGroups)
                     .ThenInclude(group => group.ReportColumn)
                         .ThenInclude(column => column.Column)
+
+                .ConditionalWhere(() => !Criteria.ModuleTypes.Any(),
+                    entity => Criteria.ModuleTypes.Contains(entity.Module.Code))
+                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Name),
+                    (Criteria.Name, entity => entity.Name))
+                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Description),
+                    (Criteria.Description, entity => entity.Description))
+
                 .AsQueryable();
 
             if (Criteria.SortColumns)
