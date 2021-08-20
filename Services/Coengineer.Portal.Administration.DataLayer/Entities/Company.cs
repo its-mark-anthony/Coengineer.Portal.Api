@@ -13,6 +13,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<CompanyDepartment> CompanyDepartments { get; set; }
 
-        public virtual ICollection<CompanySettingCategory> CompanySettingCategories { get; set; }
+        public virtual ICollection<CompanySetting> CompanySettings { get; set; }
     }
 }

@@ -3,9 +3,9 @@ using Coengineer.Portal.Core;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class CompanySettingCategory : DbEntityBase
+    public class UsertSetting : DbEntityBase
     {
-        public Guid CompanyId { get; set; }
+        public Guid UserId { get; set; }
 
         public Guid CoreSettingId { get; set; }
 

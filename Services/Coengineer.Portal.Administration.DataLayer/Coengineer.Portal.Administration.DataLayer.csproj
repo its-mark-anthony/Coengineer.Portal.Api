@@ -17,6 +17,7 @@
     <EmbeddedResource Include="Scripts\202108041010_Added-Project-Type-Columns-in-Reports.sql" />
     <EmbeddedResource Include="Scripts\202108061140_Change-field-name-for-user-name-filters.sql" />
     <EmbeddedResource Include="Scripts\202108111524_Set-time-sheet-overdue-offset-to-7-days.sql" />
+    <EmbeddedResource Include="Scripts\202108162144_Rename-company-and-user-settings-table.sql" />
   </ItemGroup>
 
   <ItemGroup>

@@ -6,25 +6,25 @@ using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetUserSettingCategoriesQuery : DbQueryBase<UserSettingCategory, UserSettingCategoriesCriteria>
+    public class GetCompanySettingsQuery : DbQueryBase<CompanySetting, CompanySettingsCriteria>
     {
         private readonly AdministrationDbContext _context;
 
-        public GetUserSettingCategoriesQuery(
+        public GetCompanySettingsQuery(
             AdministrationDbContext context,
-            Request<UserSettingCategoriesCriteria> request)
+            Request<CompanySettingsCriteria> request)
                 : base(request)
         {
             _context = context;
         }
 
-        protected override async Task<IQueryable<UserSettingCategory>> PerformQueryAsync()
+        protected override async Task<IQueryable<CompanySetting>> PerformQueryAsync()
         {
-            var entities = _context.UserSettingCategories
+            var entities = _context.CompanySettings
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     entity => entity.Id.Equals(Criteria.Id.Value))
-                .ConditionalWhere(() => Criteria.UserId.HasValue,
-                    entity => entity.UserId.Equals(Criteria.UserId.Value))
+                .ConditionalWhere(() => Criteria.CompanyId.HasValue,
+                    entity => entity.CompanyId.Equals(Criteria.CompanyId.Value))
                 .ConditionalWhere(() => Criteria.CoreSettingId.HasValue,
                     entity => entity.CoreSettingId.Equals(Criteria.CoreSettingId.Value));
 
