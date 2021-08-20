@@ -49,7 +49,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.TimesheetView)]
         [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllTimesheetsAsync(
-            [FromQuery] TimesheetsCriteria criteria)
+            [FromQuery] TimesheetsCriteriaDto criteria)
         {
             var apiCriteria = mapper.Map<TimesheetsCriteria>(criteria);
             var response = await _apiTimesheetService.GetAllTimesheetsAsync(apiCriteria);

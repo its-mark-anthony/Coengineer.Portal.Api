@@ -44,8 +44,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ProjectManager> ProjectManagers { get; set; }
         public DbSet<UserProjectManager> UserProjectManagers { get; set; }
 
-        public DbSet<CompanySettingCategory> CompanySettingCategories { get; set; }
-        public DbSet<UserSettingCategory> UserSettingCategories { get; set; }
+        public DbSet<CompanySetting> CompanySettings { get; set; }
+        public DbSet<UsertSetting> UserSettings { get; set; }
         public DbSet<ApprovalHistory> ApprovalHistories { get; set; }
         public DbSet<CoreSettingCategory> CoreSettingCategories { get; set; }
         public DbSet<CoreSetting> CoreSettings { get; set; }
@@ -324,13 +324,13 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             // User Setting Category
             modelBuilder.Entity<User>()
-                .HasMany(user => user.UserSettingCategories)
+                .HasMany(user => user.UserSettings)
                 .WithOne()
                 .HasForeignKey(userSettingCategory => userSettingCategory.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Company>()
-                .HasMany(user => user.CompanySettingCategories)
+                .HasMany(user => user.CompanySettings)
                 .WithOne()
                 .HasForeignKey(companySettingCategory => companySettingCategory.CompanyId)
                 .OnDelete(DeleteBehavior.Cascade);

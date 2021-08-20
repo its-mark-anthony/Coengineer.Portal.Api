@@ -627,7 +627,7 @@
             <param name="logger">Data logger</param>
             <param name="apiTimesheetService">API Timesheets Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetAllTimesheetsAsync(Coengineer.Portal.Models.TimesheetsCriteria)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetAllTimesheetsAsync(Coengineer.Portal.Models.TimesheetsCriteriaDto)">
             <summary>
             Gets the list of timesheets
             </summary>

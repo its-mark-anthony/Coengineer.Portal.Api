@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WherePropertyExists(Criteria.IsActive,
                     (source => source.IsActive, target => target))
                 .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.FullName),
-                    (Criteria.FullName, entity => $"{entity.FirstName} {entity.MiddleName} {entity.LastName}"));
+                    (Criteria.FullName, entity => entity.FullName));
 
             // Obtain only those available for approvers
             if (Criteria.AvailableForApprover)
