@@ -1,5 +1,7 @@
-﻿using AutoMapper;
+﻿using System.Linq;
+using AutoMapper;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.DataLayer;
 
 namespace Coengineer.Portal.Timesheet.Api
@@ -8,8 +10,37 @@ namespace Coengineer.Portal.Timesheet.Api
     {
         public ApiMappingProfile()
         {
-            CreateMap<DataLayer.Timesheet, TimesheetDto>(MemberList.Destination).ReverseMap();
-            CreateMap<DataLayer.Timesheet, TimesheetDetailsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<DataLayer.Timesheet, TimesheetDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.BillableHours,
+                    opt => opt.MapFrom(source => 
+                        source.TimesheetDailies.Sum(daily => 
+                            daily.TimesheetEntries.Where(entry => 
+                                entry.BillingType == BillingType.Billable).Sum(entry => entry.Hours))))
+                .ForMember(
+                    destination => destination.NonBillableHours,
+                    opt => opt.MapFrom(source =>
+                        source.TimesheetDailies.Sum(daily =>
+                            daily.TimesheetEntries.Where(entry =>
+                                entry.BillingType == BillingType.NonBillable).Sum(entry => entry.Hours))))
+                .ReverseMap();
+
+            CreateMap<DataLayer.Timesheet, TimesheetDetailsDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.BillableHours,
+                    opt => opt.MapFrom(source =>
+                        source.TimesheetDailies.Sum(daily =>
+                            daily.TimesheetEntries.Where(entry =>
+                                entry.BillingType == BillingType.Billable).Sum(entry => entry.Hours))))
+                .ForMember(
+                    destination => destination.NonBillableHours,
+                    opt => opt.MapFrom(source =>
+                        source.TimesheetDailies.Sum(daily =>
+                            daily.TimesheetEntries.Where(entry =>
+                                entry.BillingType == BillingType.NonBillable).Sum(entry => entry.Hours))))
+                .ReverseMap();
+
+
             CreateMap<DataLayer.Timesheet, TimesheetSaveDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Timesheet, TimesheetReportDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Timesheet, TimesheetReportResponseDto>(MemberList.Destination).ReverseMap();
