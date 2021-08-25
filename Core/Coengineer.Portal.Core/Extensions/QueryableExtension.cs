@@ -65,6 +65,79 @@ namespace Coengineer.Portal.Core
         /// </summary>
         /// <param name="query">Query to be extended</param>
         /// <param name="orderByCollection">Orderby collection details</param>
+        public static IQueryable<TEntity> IncludeOrderByCollection<TEntity, TPreviousProperty, TProperty>(
+            this IQueryable<TEntity> query,
+            OrderByCollection<TEntity, TPreviousProperty, TProperty> orderByCollection)
+            where TEntity : class
+        {
+            if (Equals(orderByCollection, null)) { return query; }
+
+            var sortOrder = orderByCollection.SortOrder;
+            query = query.AsEnumerable().Select(entity =>
+            {
+                // Get the previous property information
+                var expressionBody = orderByCollection.PreviousProperty.Body as MemberExpression;
+                var previousPropertyName = expressionBody.Member?.Name;
+                var previousProperty = entity.GetType().GetProperty(previousPropertyName);
+
+                if (!Equals(previousProperty, null))
+                {
+                    var previousEntities = previousProperty.GetValue(entity) as IEnumerable<TPreviousProperty>;
+                    if (previousEntities.IsNullOrEmpty())
+                    {
+                        previousEntities = previousProperty.GetValue(entity) as ICollection<TPreviousProperty>;
+                    }
+
+                    // Iterate through the previous property list
+                    previousEntities = previousEntities.AsEnumerable().Select(previousEntity =>
+                    {
+                        // Get the target property information and sort them based on order
+                        IOrderedQueryable<TProperty> targetOrderedQuery = null;
+                        var expressionBody = orderByCollection.TargetProperty.Body as MemberExpression;
+                        var targetPropertyName = expressionBody.Member?.Name;
+                        var targetProperty = previousEntity.GetType().GetProperty(targetPropertyName);
+
+                        var targetEntities = targetProperty.GetValue(previousEntity) as IEnumerable<TProperty>;
+                        if (targetEntities.IsNullOrEmpty())
+                        {
+                            targetEntities = targetProperty.GetValue(previousEntity) as ICollection<TProperty>;
+                        }
+                        var targetPropertyQuery = targetEntities.AsQueryable();
+
+                        if (!Equals(previousProperty, null))
+                        {
+                            foreach (var includeProp in orderByCollection)
+                            {
+                                if (includeProp == orderByCollection.First())
+                                {
+                                    targetOrderedQuery = sortOrder == SortOrder.Ascending ?
+                                        targetPropertyQuery.OrderBy(includeProp) :
+                                        targetPropertyQuery.OrderByDescending(includeProp);
+                                }
+                                else
+                                {
+                                    targetOrderedQuery = sortOrder == SortOrder.Ascending ?
+                                        targetOrderedQuery.ThenBy(includeProp) :
+                                        targetOrderedQuery.ThenByDescending(includeProp);
+                                }
+                            }
+                            targetProperty.SetValue(previousEntity, targetOrderedQuery?.ToList());
+                        }
+                        return previousEntity;
+                    });
+                    previousProperty.SetValue(entity, previousEntities?.ToList());
+                }
+                return entity;
+            }).AsQueryable();
+
+            return query;
+        }
+
+        /// <summary>
+        /// Includes the orderby collection to sort the items in ascending or descending order by its property
+        /// </summary>
+        /// <param name="query">Query to be extended</param>
+        /// <param name="orderByCollection">Orderby collection details</param>
         public static IQueryable<TEntity> IncludeOrderByCollection<TEntity, TProperty>(
             this IQueryable<TEntity> query,
             OrderByCollection<TEntity, TProperty> orderByCollection)
@@ -82,11 +155,13 @@ namespace Coengineer.Portal.Core
                 if (!Equals(targetProperty, null))
                 {
                     IOrderedQueryable<TProperty> orderedQuery = null;
-                    var childList = targetProperty.GetValue(entity) as IEnumerable<TProperty>;
-                    if (childList.IsNullOrEmpty())
-                        childList = targetProperty.GetValue(entity) as ICollection<TProperty>;
+                    var targetPropertyValues = targetProperty.GetValue(entity) as IEnumerable<TProperty>;
+                    if (targetPropertyValues.IsNullOrEmpty())
+                    {
+                        targetPropertyValues = targetProperty.GetValue(entity) as ICollection<TProperty>;
+                    }
 
-                    var childQuery = childList.AsQueryable();
+                    var childQuery = targetPropertyValues.AsQueryable();
                     foreach (var includeProp in orderByCollection)
                     {
                         if (includeProp == orderByCollection.First())
@@ -187,7 +262,7 @@ namespace Coengineer.Portal.Core
                     lambdaExpression : mergedExpressions.OrElse(lambdaExpression);
             }
 
-            return Equals(mergedExpressions, null) ? 
+            return Equals(mergedExpressions, null) ?
                 source :
                 source.Where(mergedExpressions);
         }
@@ -229,12 +304,12 @@ namespace Coengineer.Portal.Core
                 var op = ((UnaryExpression)expression.Body).Operand;
                 return (PropertyInfo)((MemberExpression)op).Member;
             }
-        } 
+        }
 
         public static IQueryable<TSource> WherePropertyExists<TSource, TTarget>(
             this IQueryable<TSource> source,
             IEnumerable<TTarget> target,
-            params (Expression<Func<TSource, object>> sourceSelector, 
+            params (Expression<Func<TSource, object>> sourceSelector,
                 Expression<Func<TTarget, object>> targetSelector)[] properties)
         {
             if (source == null || target.IsNullOrEmpty()) { return source; }
