@@ -43,9 +43,11 @@ namespace Coengineer.Portal.Administration.DataLayer
 
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     user => user.Id.Equals(Criteria.Id))
+                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
+                    user => Criteria.Ids.Contains(user.Id))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Email),
                     user => user.Email.Equals(Criteria.Email))
-                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
+                .ConditionalWhere(() => !Criteria.Emails.IsNullOrEmpty(),
                     user => Criteria.Emails.Contains(user.Email))
                 .ConditionalWhereContains(
                     () => !string.IsNullOrWhiteSpace(Criteria.CompanyName) && Criteria.IncludeCompany,
