@@ -37,7 +37,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(group => group.ReportColumn)
                         .ThenInclude(column => column.Column)
 
-                .ConditionalWhere(() => !Criteria.ModuleTypes.Any(),
+                .ConditionalWhere(() => !Criteria.ModuleTypes.IsNullOrEmpty(),
                     entity => Criteria.ModuleTypes.Contains(entity.Module.Code))
                 .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Name),
                     (Criteria.Name, entity => entity.Name))
