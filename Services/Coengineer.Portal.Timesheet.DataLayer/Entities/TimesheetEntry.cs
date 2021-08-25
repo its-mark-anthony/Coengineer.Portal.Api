@@ -21,21 +21,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public string Comment { get; set; }
 
         [NotMapped]
-        public decimal BillableHours
-        {
-            get
-            {
-                return BillingType == BillingType.Billable ? NodatimeUtility.GetHoursDuration(TimeIn, TimeOut) : 0;
-            }
-        }
-
-        [NotMapped]
-        public decimal NonBillableHours
-        {
-            get
-            {
-                return BillingType == BillingType.NonBillable ? NodatimeUtility.GetHoursDuration(TimeIn, TimeOut) : 0;
-            }
-        }
+        public decimal Hours => NodatimeUtility.GetHoursDuration(TimeIn, TimeOut);
     }
 }
