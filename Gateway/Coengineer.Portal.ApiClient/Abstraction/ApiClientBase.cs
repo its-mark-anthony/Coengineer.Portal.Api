@@ -31,6 +31,7 @@ namespace Coengineer.Portal.ApiClient
         {
             _apiHttpClient = httpClient;
             _apiHttpClient.BaseAddress = new Uri(baseUrl);
+            _apiHttpClient.Timeout = TimeSpan.FromMinutes(10);
             _httpClientOptions = httpClientOptions;
 
             ApiRoute = baseRoute;
