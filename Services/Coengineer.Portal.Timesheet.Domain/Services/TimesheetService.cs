@@ -283,6 +283,8 @@ namespace Coengineer.Portal.Timesheet.Domain
                         var timesheetReport = Mapper.Map<TimesheetReportResponseDto>(timesheet);
                         Mapper.Map(entry, timesheetReport);
                         timesheetReport.DateEntry = daily.DateEntry;
+                        timesheetReport.BillableHours = timesheet.BillableHours;
+                        timesheetReport.NonBillableHours = timesheet.NonBillableHours;
                         timesheetReport.TimeoffHours = timeoffs?.Sum(timeoff => timeoff.DurationInHours) ?? 0;
                         timesheetReport.TotalHours = timesheetReport.BillableHours
                             + timesheetReport.NonBillableHours + timesheetReport.TimeoffHours;
