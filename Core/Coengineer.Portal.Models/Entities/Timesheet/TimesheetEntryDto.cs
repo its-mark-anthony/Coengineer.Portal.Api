@@ -1,5 +1,4 @@
 ﻿using System;
-using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -17,10 +16,6 @@ namespace Coengineer.Portal.Models
 
         public string Comment { get; set; }
 
-        [NotMapped]
-        public decimal BillableHours { get; set; }
-
-        [NotMapped]
-        public decimal NonBillableHours { get; set; }
+        public decimal Hours { get; set; }
     }
 }
