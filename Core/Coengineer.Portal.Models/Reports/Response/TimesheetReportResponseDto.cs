@@ -14,6 +14,9 @@ namespace Coengineer.Portal.Models
 
         public Instant? DateEntry { get; set; }
 
+        // TODO(apascual): The reason why this one is not get is because the
+        // ReportBuilder.BuildReportEntity does not support setting value when readonly
+        // Consider improving this later on
         public decimal? TotalHours { get; set; }
 
         public decimal? BillableHours { get; set; }
