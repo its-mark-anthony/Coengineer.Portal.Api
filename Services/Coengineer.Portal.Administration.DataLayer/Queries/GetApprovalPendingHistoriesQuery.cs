@@ -55,10 +55,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(entity => entity.User)
                 .Include(entity => entity.Approver)
                     .ThenInclude(approver => approver.User)
-                .ConditionalWhere(() => Criteria.DateFrom.HasValue,
-                    source => source.CreatedOn >= Criteria.DateFrom.Value)
-                .ConditionalWhere(() => Criteria.DateTo.HasValue,
-                    source => source.CreatedOn <= Criteria.DateTo.Value)
                 .OrderByDescending(entity => entity.CreatedOn);
 
             // Need to filter user details if keyword is provided since approval history doesn't have user details
@@ -75,6 +71,20 @@ namespace Coengineer.Portal.Administration.DataLayer
                     userIds = userResponse.Data.Select(user => user.Id).ToList();
             }
 
+            // Need to filter based on createdon where status is draft
+            var entityIds = new List<Guid>();
+            if (Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue)
+            {
+                entityIds = await orderedHistories
+                    .Where(history => history.EntityStatus == ApprovalStatus.Drafted)
+                    .ConditionalWhere(() => Criteria.DateFrom.HasValue,
+                        source => source.CreatedOn >= Criteria.DateFrom.Value)
+                    .ConditionalWhere(() => Criteria.DateTo.HasValue,
+                        source => source.CreatedOn <= Criteria.DateTo.Value)
+                    .Select(history => history.EntityId)
+                    .ToListAsync();
+            }
+
             // Finds all pending histories with the latest batch number and creation
             var pendingHistories = orderedHistories
                 .Where(source => !orderedHistories.Any(target =>
@@ -89,7 +99,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => !Criteria.Others,
                     source => !source.NextApproverId.HasValue || source.NextApproverId == userApprover.Id)
                 .WherePropertyExists(userIds,
-                    (source => source.UserId, targetId => targetId));
+                    (source => source.UserId, targetId => targetId))
+                .WherePropertyExists(entityIds,
+                    (source => source.EntityId, targetId => targetId));
 
             // TODO(apascual): Compare this query result against the pendingApprovalsQuery on unit test
             //var testGroup = _context.ApprovalHistories
