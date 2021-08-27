@@ -46,10 +46,7 @@ namespace Coengineer.Portal.Administration.Domain
                 .UpdateReferenceObject(@event.JobDataSummary.ReferenceObject)
                 .UpdateUserInfo(userExecutor.Id, userExecutor.GenerateDisplayName())
                 .UpdateCompanyId(userExecutor.CompanyId.Value);
-
-            jobProcess
-                .UpdateInformation(Resource.GetString(CoreResource.JobApprovalStart, @event.Requests?.Count()))
-                .NotifyJobStart();
+            jobProcess.NotifyJobStart();
 
             // Process each record on approval action based on approval status
             var requestOffsetInSeconds = 0;
@@ -85,9 +82,7 @@ namespace Coengineer.Portal.Administration.Domain
                         .SetInformation(errorMessages);
                 }
             }
-            jobProcess
-                .UpdateInformation(Resource.GetString(CoreResource.JobApprovalEnd, @event.Requests?.Count()))
-                .NotifyJobCompletion();
+            jobProcess.NotifyJobEnd();
         }
 
         public async Task<bool> Validate(ExecuteApprovalActionEvent @event)
