@@ -65,13 +65,13 @@ namespace Coengineer.Portal.ApiClient
             }
 
             var taskIds = new List<Guid>();
-            if (!timesheetPayload.TaskNames.IsNullOrEmpty())
-                taskIds = new List<Guid>(timesheetPayload.TaskNames);
+            if (!timesheetPayload.TaskIds.IsNullOrEmpty())
+                taskIds = timesheetPayload.TaskIds.ToList();
 
             var projectResponse = new Response<List<ProjectDto>>();
-            if (!timesheetPayload.ProjectNames.IsNullOrEmpty())
+            if (!timesheetPayload.ProjectIds.IsNullOrEmpty())
             {
-                var projectRequest = new ProjectsCriteria() { Ids = timesheetPayload.ProjectNames };
+                var projectRequest = new ProjectsCriteria() { Ids = timesheetPayload.ProjectIds };
                 projectResponse = await _apiProjectService.SearchProjectsAsync(projectRequest, ApiRequester.Admin);
                 foreach (var project in projectResponse.Data)
                     taskIds.AddRange(GetTasks(project.Tasks).Select(task => task.Id).ToArray());
