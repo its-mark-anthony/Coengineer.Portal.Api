@@ -55,6 +55,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(entity => entity.User)
                 .Include(entity => entity.Approver)
                     .ThenInclude(approver => approver.User)
+                .ConditionalWhere(() => Criteria.DateFrom.HasValue,
+                    source => source.CreatedOn >= Criteria.DateFrom.Value)
+                .ConditionalWhere(() => Criteria.DateTo.HasValue,
+                    source => source.CreatedOn <= Criteria.DateTo.Value)
                 .OrderByDescending(entity => entity.CreatedOn);
 
             // Need to filter user details if keyword is provided since approval history doesn't have user details
@@ -71,16 +75,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                     userIds = userResponse.Data.Select(user => user.Id).ToList();
             }
 
+            // Finds all pending histories with the latest batch number and creation
             var pendingHistories = orderedHistories
                 .Where(source => !orderedHistories.Any(target =>
                     source.EntityId == target.EntityId &&
                     source.BatchNumber <= target.BatchNumber &&
                     source.CreatedOn < target.CreatedOn))
 
-                .ConditionalWhere(() => Criteria.DateFrom.HasValue,
-                    source => source.CreatedOn >= Criteria.DateFrom.Value)
-                .ConditionalWhere(() => Criteria.DateTo.HasValue,
-                    source => source.CreatedOn <= Criteria.DateTo.Value)
                 .ConditionalWhere(() => !Criteria.Statuses.IsNullOrEmpty(),
                     source => Criteria.Statuses.Contains(source.EntityStatus))
                 .ConditionalWhere(() => Criteria.Statuses.IsNullOrEmpty(),

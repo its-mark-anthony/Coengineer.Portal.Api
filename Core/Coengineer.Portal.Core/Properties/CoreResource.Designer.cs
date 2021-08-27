@@ -223,20 +223,56 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The process ended successfully with {0} record/s completed..
+        ///   Looks up a localized string similar to Process Completed..
         /// </summary>
-        public static string JobApprovalEnd {
+        public static string JobCompletedDescription {
             get {
-                return ResourceManager.GetString("JobApprovalEnd", resourceCulture);
+                return ResourceManager.GetString("JobCompletedDescription", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Initializing process of {0} records for approval..
+        ///   Looks up a localized string similar to Process ended successfully with {0} record(s)..
         /// </summary>
-        public static string JobApprovalStart {
+        public static string JobCompletedInformation {
             get {
-                return ResourceManager.GetString("JobApprovalStart", resourceCulture);
+                return ResourceManager.GetString("JobCompletedInformation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Process Failed..
+        /// </summary>
+        public static string JobFailedDescription {
+            get {
+                return ResourceManager.GetString("JobFailedDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sorry, something went wrong while processing your request for {0} record(s)..
+        /// </summary>
+        public static string JobFailedInformation {
+            get {
+                return ResourceManager.GetString("JobFailedInformation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Initializing Process..
+        /// </summary>
+        public static string JobInProgressDescription {
+            get {
+                return ResourceManager.GetString("JobInProgressDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Initializing request for {0}..
+        /// </summary>
+        public static string JobInProgressInformation {
+            get {
+                return ResourceManager.GetString("JobInProgressInformation", resourceCulture);
             }
         }
         
