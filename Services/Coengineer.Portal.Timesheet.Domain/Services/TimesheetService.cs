@@ -288,6 +288,20 @@ namespace Coengineer.Portal.Timesheet.Domain
                         timesheetReport.TimeoffHours = timeoffs?.Sum(timeoff => timeoff.DurationInHours) ?? 0;
                         timesheetReport.TotalHours = timesheetReport.BillableHours
                             + timesheetReport.NonBillableHours + timesheetReport.TimeoffHours;
+
+                        if (timesheetReport.TimeoffHours > 0 && string.IsNullOrWhiteSpace(timesheetReport.Comment))
+                        {
+                            var timeoffComments = "Time Off";
+                            if (!timeoffs.IsNullOrEmpty())
+                            {
+                                var timeoffInfo = string.Join("; ", 
+                                    timeoffs?.Select(timeoff => $"{timeoff.Type.ToFormattedString()}: {timeoff.Comment}"));
+                                timeoffComments = timeoffInfo;
+                            }
+                            timesheetReport.Comment = timeoffComments;
+                            timesheetReport.TimeIn = null;
+                            timesheetReport.TimeOut = null;
+                        }
                         timesheetReports.Add(timesheetReport);
                     }
                 }
