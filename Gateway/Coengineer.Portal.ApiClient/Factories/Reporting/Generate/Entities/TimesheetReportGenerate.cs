@@ -15,7 +15,7 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiTimeoffService _apiTimeoffService;
         private readonly IApiTimesheetService _apiTimesheetService;
 
-        private readonly ReportGenerateModel _timesheetReport;
+        private readonly ReportGenerateModel _timesheetReportModel;
 
         public TimesheetReportGenerate(
             IServiceProvider serviceProvider,
@@ -23,7 +23,7 @@ namespace Coengineer.Portal.ApiClient
             ReportGenerateRequestDto reportRequest)
             : base(serviceProvider, reportDetails, reportRequest)
         {
-            _timesheetReport = new ReportGenerateModel();
+            _timesheetReportModel = new ReportGenerateModel();
 
             _apiUsersService = serviceProvider.GetService(typeof(IApiUserService)) as IApiUserService;
             _apiProjectService = serviceProvider.GetService(typeof(IApiProjectService)) as IApiProjectService;
@@ -100,7 +100,7 @@ namespace Coengineer.Portal.ApiClient
             // Build data information based on given query
             var flatReportRecords = GenerateReportResponse(userResults, projectResults, timeoffResults, timesheetResults);
             var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
-            _timesheetReport.UpdateDataRecords(groupedReportRecords);
+            _timesheetReportModel.UpdateDataRecords(groupedReportRecords);
         }
 
         public async Task BuildFooterAsync()
@@ -110,7 +110,7 @@ namespace Coengineer.Portal.ApiClient
 
         public ReportGenerateModel GetReport()
         {
-            return _timesheetReport;
+            return _timesheetReportModel;
         }
 
         private List<ReportTimesheetResponseDto> GenerateReportResponse(
@@ -118,8 +118,8 @@ namespace Coengineer.Portal.ApiClient
             List<TimeoffDto> timeoffs, List<TimesheetDto> timesheets)
         {
             if (timesheets.IsNullOrEmpty()) { return null; }
-
             var timesheetReports = new List<ReportTimesheetResponseDto>();
+
             timesheets.ForEach(timesheet =>
             {
                 timesheet.TimesheetDailies?.ToList().ForEach(daily =>

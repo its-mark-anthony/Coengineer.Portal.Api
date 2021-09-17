@@ -86,7 +86,7 @@ begin
       report_column_timeoffs = (select array[
         'durationInHours: TimeoffDuration: Duration: 2',
         'ranges: TimeoffDayRange: Range: 9',
-        'dateEntry: TimeoffDateRange: Date Entry: 4',
+        'dateEntry: TimeoffDateEntry: Date Entry: 3',
         'types: TimeoffType: Type: 9',
         'userNames: UserFullName: User: 1'
       ]);

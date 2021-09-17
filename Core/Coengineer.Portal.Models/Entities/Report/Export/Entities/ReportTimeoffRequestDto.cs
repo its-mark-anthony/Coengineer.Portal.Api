@@ -10,6 +10,8 @@ namespace Coengineer.Portal.Models
 
         public ICollection<TimeoffType> Types { get; set; }
 
+        public ICollection<DayType> DayTypes { get; set; }
+
         public ICollection<Guid> UserIds { get; set; }
     }
 }

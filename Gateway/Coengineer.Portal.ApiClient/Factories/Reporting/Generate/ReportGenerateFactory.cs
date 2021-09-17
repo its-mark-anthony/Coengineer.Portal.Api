@@ -11,8 +11,8 @@ namespace Coengineer.Portal.ApiClient
         private readonly IDictionary<EntityType, IReportGenerate> _reportGenerateMap;
 
         private ReportGenerateFactory(
-            IServiceProvider serviceProvider,
-            ReportDetailsDto reportDetails,
+            IServiceProvider serviceProvider, 
+            ReportDetailsDto reportDetails, 
             ReportGenerateRequestDto requestPayload)
         {
             _reportDetails = reportDetails;
@@ -21,6 +21,10 @@ namespace Coengineer.Portal.ApiClient
                 {
                     EntityType.Timesheet,
                     new TimesheetReportGenerate(serviceProvider, reportDetails, requestPayload)
+                },
+                {
+                    EntityType.Timeoff,
+                    new TimeoffReportGenerate(serviceProvider, reportDetails, requestPayload)
                 }
             };
         }
