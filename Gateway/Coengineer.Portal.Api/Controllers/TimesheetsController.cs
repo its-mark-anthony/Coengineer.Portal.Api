@@ -63,7 +63,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("week-range/{date}")]
         [AuthorizePermission(PermissionCode.TimesheetView)]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimesheetByWeekRangeAsync(string date)
         {
             var timesheets = await _apiTimesheetService.GetTimesheetByDateAsync(date);
@@ -78,7 +78,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("week-range/{date}/users/{userId}")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetUserWeekRangeAsync(Guid userId, string date)
         {
             var timesheets = await _apiTimesheetService.GetUserTimesheetWeekRangeAsync(userId, date);
@@ -95,7 +95,7 @@ namespace Coengineer.Portal.Api.Controllers
             PermissionCode.TimesheetView,
             PermissionCode.TimesheetManage
         )]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimesheetAsync(Guid id)
         {
             var request = UserContext.GetInstance().HasPermission(PermissionCode.TimesheetManage) ?
@@ -113,8 +113,8 @@ namespace Coengineer.Portal.Api.Controllers
             PermissionCode.TimesheetEdit,
             PermissionCode.TimesheetManage
         )]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> SaveTimesheetAsync([FromBody] TimesheetSaveDto payload)
         {
             var requester = UserContext.GetInstance().HasPermission(PermissionCode.TimesheetManage) ?
@@ -161,8 +161,8 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("clone/{id}/week-range/{dateString}")]
         [AuthorizePermission(PermissionCode.TimesheetEdit)]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CloneTimesheetAsync(Guid id, string dateString)
         {
             var timesheet = await _apiTimesheetService.CloneTimesheetAsync(id, dateString);

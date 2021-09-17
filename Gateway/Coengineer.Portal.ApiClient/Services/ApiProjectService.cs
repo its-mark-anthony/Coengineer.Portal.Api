@@ -332,6 +332,25 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<EntitySummaryResponseDto>> SearchTaskIdsByProjects(EntitySummaryRequestDto request)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/search-task-ids";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(route, SerializeRequestPayload(request));
+
+                return apiResponse.IsSuccessStatusCode ?
+                     await MapApiEntityResponseAsync<EntitySummaryResponseDto>(apiResponse.Content) :
+                     MapApiErrorEntityResponse<EntitySummaryResponseDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<EntitySummaryResponseDto>(exception.Message);
+            }
+        }
+
         public async Task<Response<ProjectDetailsDto>> CreateProjectAsync(
             ProjectCreateDto payload)
         {

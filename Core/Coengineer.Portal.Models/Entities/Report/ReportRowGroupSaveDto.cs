@@ -1,11 +1,13 @@
-﻿using System;
+﻿using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
     public class ReportRowGroupSaveDto
     {
-        public Guid Id { get; set; }
+        [PropertyRequired]
+        public int DisplayOrder { get; set; }
 
-        public Guid ColumnId { get; set; }
+        [PropertyObject]
+        public ReportColumnSaveDto ReportColumn { get; set; }
     }
 }

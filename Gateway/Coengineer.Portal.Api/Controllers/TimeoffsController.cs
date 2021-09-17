@@ -72,7 +72,7 @@ namespace Coengineer.Portal.Api.Controllers
             [FromQuery] TimeoffRangesCriteriaDto criteria)
         {
             var apiCriteria = mapper.Map<TimeoffRangesCriteria>(criteria);
-            var response = await _apiTimeoffService.GetAllTimeoffRangesAsync(apiCriteria);
+            var response = await _apiTimeoffService.SearchTimeoffRangesAsync(apiCriteria);
             return ApiResponse(response);
         }
 
@@ -92,7 +92,7 @@ namespace Coengineer.Portal.Api.Controllers
             var apiCriteria = mapper.Map<TimeoffRangesCriteria>(criteria);
             apiCriteria.UserId = userId;
 
-            var timeoffs = await _apiTimeoffService.GetAllTimeoffRangesAsync(apiCriteria, ApiRequester.Admin);
+            var timeoffs = await _apiTimeoffService.SearchTimeoffRangesAsync(apiCriteria, ApiRequester.Admin);
             return ApiResponse(timeoffs);
         }
 

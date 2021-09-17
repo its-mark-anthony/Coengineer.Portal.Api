@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -25,8 +24,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         {
             var timesheets = _context.Timesheets
 
-                .ConditionalInclude(() => Criteria.IncludeDaily,
-                    timesheet => timesheet.TimesheetDailies)
                 .ConditionalInclude(() => Criteria.IncludeEntry,
                     timesheet => timesheet.TimesheetDailies,
                     daily => daily.TimesheetEntries)
@@ -60,17 +57,14 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         SortOrder.Descending,
                         entity => entity.DateTo));
 
-            if (Criteria.SortDaily)
+            if (Criteria.IncludeEntry)
             {
                 timesheets = timesheets.IncludeOrderByCollection(
                     new OrderByCollection<Timesheet, TimesheetDaily>(
                         SortOrder.Descending,
                         entity => entity.TimesheetDailies,
                         entity => entity.DateEntry));
-            }
 
-            if (Criteria.SortEntry)
-            {
                 timesheets = timesheets
                     .AsEnumerable()
                     .Select(timesheet =>

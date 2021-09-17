@@ -31,39 +31,39 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             }
 
             var timesheets = timesheetResponse.Data;
-            if (Criteria.IncludeDaily)
-            {
-                timesheets = timesheets
-                    .Select(timesheet =>
-                    {
-                        timesheet.TimesheetDailies = timesheet.TimesheetDailies
-                            .AsQueryable()
-                            .ConditionalWhere(() => Criteria.DateEntry.HasValue,
-                                daily => daily.DateEntry == Criteria.DateEntry.Value)
-                            .ConditionalWhere(() => Criteria.DateFrom.HasValue,
-                                daily => daily.DateEntry >= Criteria.DateFrom)
-                            .ConditionalWhere(() => Criteria.DateTo.HasValue,
-                                daily => daily.DateEntry <= Criteria.DateTo)
-                            .ToHashSet();
-                        if (Criteria.IncludeEntry)
-                        {
-                            timesheet.TimesheetDailies = timesheet.TimesheetDailies
-                                .Select(daily =>
-                                {
-                                    daily.TimesheetEntries = daily.TimesheetEntries
-                                        .AsQueryable()
-                                        .ConditionalWhere(() => !Criteria.TaskIds.IsNullOrEmpty(),
-                                            entry => Criteria.TaskIds.Contains(entry.TaskId))
-                                        .ToHashSet();
+            //if (Criteria.IncludeDaily)
+            //{
+            //    timesheets = timesheets
+            //        .Select(timesheet =>
+            //        {
+            //            timesheet.TimesheetDailies = timesheet.TimesheetDailies
+            //                .AsQueryable()
+            //                .ConditionalWhere(() => Criteria.DateEntry.HasValue,
+            //                    daily => daily.DateEntry == Criteria.DateEntry.Value)
+            //                .ConditionalWhere(() => Criteria.DateFrom.HasValue,
+            //                    daily => daily.DateEntry >= Criteria.DateFrom)
+            //                .ConditionalWhere(() => Criteria.DateTo.HasValue,
+            //                    daily => daily.DateEntry <= Criteria.DateTo)
+            //                .ToHashSet();
+            //            if (Criteria.IncludeEntry)
+            //            {
+            //                timesheet.TimesheetDailies = timesheet.TimesheetDailies
+            //                    .Select(daily =>
+            //                    {
+            //                        daily.TimesheetEntries = daily.TimesheetEntries
+            //                            .AsQueryable()
+            //                            .ConditionalWhere(() => !Criteria.TaskIds.IsNullOrEmpty(),
+            //                                entry => Criteria.TaskIds.Contains(entry.TaskId))
+            //                            .ToHashSet();
 
-                                    return daily;
-                                })
-                                .ToHashSet();
-                        }
+            //                        return daily;
+            //                    })
+            //                    .ToHashSet();
+            //            }
 
-                        return timesheet;
-                    });
-            }
+            //            return timesheet;
+            //        });
+            //}
 
             return await Task.Run(() => timesheets.AsQueryable());
         }

@@ -33,36 +33,23 @@ namespace Coengineer.Portal.ApiClient
             _apiApprovalService = apiApprovalService;
         }
 
-        public async Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(
-            TimeoffReportCriteria criteria)
+        public async Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(
+            TimeoffsCriteria criteria,
+            ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
-                // Obtain approval histories data information
-                var historyCriteria = new ApprovalHistoriesCriteria()
-                {
-                    ModuleCode = ModuleCode.Timeoff,
-                    EntityStatuses = new[] { ApprovalStatus.WaitingForApproval, ApprovalStatus.Approved },
-                    LatestHistoryOnly = true
-                };
-                var getHistoryResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
-                if (!getHistoryResponse.Succeeded)
-                    throw new Exception(string.Join(", ", getHistoryResponse.Errors.Select(err => err.Message)));
+                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ ApiRoute }",
+                        SerializeRequestPayload(criteria));
 
-                // Search for reports informations in timeoffs microservice
-                criteria.Ids = getHistoryResponse.Data.Select(history => history.EntityId).Distinct();
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync($"/{ApiRoute}/search-reports", SerializeRequestPayload(criteria));
-
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/search-reports"));
-
-                return await MapApiCollectionResponseAsync<TimeoffReportResponseDto>(apiResponse.Content);
+                return apiResponse.IsSuccessStatusCode ?
+                     await MapApiEntityResponseAsync<List<TimeoffDto>>(apiResponse.Content) :
+                     MapApiErrorEntityResponse<List<TimeoffDto>>(apiResponse.ReasonPhrase);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<TimeoffReportResponseDto>(exception.Message);
+                return MapApiErrorEntityResponse<List<TimeoffDto>>(exception.Message);
             }
         }
 
@@ -102,7 +89,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<TimeoffRangeDto>>> GetAllTimeoffRangesAsync(
+        public async Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(
             TimeoffRangesCriteria criteria,
             ApiRequester requester = ApiRequester.Secured)
         {

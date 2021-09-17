@@ -20,7 +20,7 @@ namespace Coengineer.Portal.ApiClient
             var entityRequest = new TimeoffRangesCriteria();
             entityRequest.Ids = entityIds;
 
-            var searchResults = await _timeoffService.GetAllTimeoffRangesAsync(entityRequest, ApiRequester.Admin);
+            var searchResults = await _timeoffService.SearchTimeoffRangesAsync(entityRequest, ApiRequester.Admin);
             return searchResults?.Data as IEnumerable<TEntity>;
         }
     }

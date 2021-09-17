@@ -12,18 +12,18 @@ namespace Coengineer.Portal.ApiClient
             TimesheetsCriteria request,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<TimesheetDetailsDto>> GetTimesheetAsync(
+        Task<Response<TimesheetDto>> GetTimesheetAsync(
             Guid id,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<TimesheetDetailsDto>> GetTimesheetByDateAsync(
+        Task<Response<TimesheetDto>> GetTimesheetByDateAsync(
             string date);
 
-        Task<Response<TimesheetDetailsDto>> GetUserTimesheetWeekRangeAsync(
+        Task<Response<TimesheetDto>> GetUserTimesheetWeekRangeAsync(
             Guid userId,
             string date);
 
-        Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(
+        Task<Response<TimesheetDto>> SaveTimesheetAsync(
             TimesheetSaveDto payload,
             ApiRequester requester = ApiRequester.Secured);
 
@@ -37,7 +37,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
             TimesheetsCriteria request);
 
-        Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(
+        Task<Response<TimesheetDto>> CloneTimesheetAsync(
             Guid id,
             string dateString);
 

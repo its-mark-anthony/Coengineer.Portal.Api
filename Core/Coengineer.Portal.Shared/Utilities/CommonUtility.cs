@@ -1,21 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using NodaTime;
 
 namespace Coengineer.Portal.Shared
 {
     public class CommonUtility
     {
-        public static IEnumerable<DataOperator> GetGroupRequiredOperators()
-        {
-            return new List<DataOperator>()
-            {
-                DataOperator.Sum,
-                DataOperator.Average,
-                DataOperator.Percentage,
-                DataOperator.Minimum,
-                DataOperator.Maximum
-            };
-        }
-
         public static IEnumerable<ApprovalStatus> GetUnsubmittedStatuses()
         {
             return new List<ApprovalStatus>()
@@ -25,6 +16,52 @@ namespace Coengineer.Portal.Shared
                 ApprovalStatus.Reopened,
                 ApprovalStatus.Cancelled
             };
+        }
+
+        /// <summary>
+        /// Converts dynamic object to its corresponding class
+        /// </summary>
+        /// <param name="dynamicData">Dynamic input data</param>
+        public static TObject ConvertDynamicToObject<TObject>(dynamic dynamicData)
+            where TObject : new()
+        {
+            if (dynamicData is null) return new TObject();
+
+            var options = SerializerUtility.GetJsonSerializerOptions();
+            string rawJsonString = JsonSerializer.Serialize(dynamicData, options);
+            return rawJsonString.DeserializeEntity<TObject>();
+        }
+
+        /// <summary>
+        /// Converts the data based on provided type
+        /// </summary>
+        /// <param name="propertyType">Type of the property to be converted</param>
+        /// <param name="rawObject">Raw object data</param>
+        public static TObject ConvertDataByType<TObject>(Type propertyType, object rawObject)
+        {
+            if (Equals(rawObject, null)) return default;
+
+            var actualObjectValue = rawObject;
+            if (Equals(propertyType, typeof(Instant)) || Equals(propertyType, typeof(Instant?)))
+            {
+                actualObjectValue = NodatimeUtility.ConvertStringToInstant(rawObject.ToString());
+                return (TObject)actualObjectValue;
+            }
+
+            if (propertyType.IsEnum)
+            {
+                return (TObject)rawObject.ToString().ToEnum(propertyType);
+            }
+
+            // Convert common objects suchs as from string to Int, Double, Float, Boolean, etc...
+            var objectMethod = propertyType.GetMethod("Parse", new[] { typeof(string) });
+            if (!Equals(objectMethod, null))
+            {
+                actualObjectValue = objectMethod
+                    .Invoke(propertyType.GetConstructor(Type.EmptyTypes), 
+                        new object[] { rawObject.ToString() });
+            }
+            return (TObject)actualObjectValue;
         }
     }
 }

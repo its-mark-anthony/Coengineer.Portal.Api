@@ -56,15 +56,5 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var entity = await _reportsService.DeleteReportAsync(id);
             return Ok(entity);
         }
-
-        [HttpGet]
-        [Route("module-templates")]
-        public async Task<IActionResult> GetAllModuleTemplatesAsync(
-            [FromQuery] ModuleTemplatesCriteria criteria)
-        {
-            var dbRequest = new Request<ModuleTemplatesCriteria>(criteria);
-            var approvers = await _reportsService.GetModuleTemplatesAsync(dbRequest);
-            return Ok(approvers);
-        }
     }
 }

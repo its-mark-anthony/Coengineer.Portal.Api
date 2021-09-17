@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 
@@ -44,6 +45,34 @@ namespace Coengineer.Portal.Shared
             return Error(HttpStatusCode.BadRequest, errors);
         }
 
+        public static Response<TData> DatabaseRequestError(params string[] messages)
+        {
+            var errors = new List<Error>();
+            Array.ForEach(messages, message =>
+            {
+                errors.Add(new Error()
+                {
+                    Code = ErrorCode.DatabaseError,
+                    Message = message
+                });
+            });
+            return Error(HttpStatusCode.BadRequest, errors.ToArray());
+        }
+
+        public static Response<TData> NotFoundError(params string[] messages)
+        {
+            var errors = new List<Error>();
+            Array.ForEach(messages, message =>
+            {
+                errors.Add(new Error()
+                {
+                    Code = ErrorCode.NotFound,
+                    Message = message
+                });
+            });
+            return Error(HttpStatusCode.BadRequest, errors.ToArray());
+        }
+
         public static Response<TData> GatewayTimeoutError(params Error[] errors)
         {
             return Error(HttpStatusCode.GatewayTimeout, errors);
@@ -52,6 +81,20 @@ namespace Coengineer.Portal.Shared
         public static Response<TData> UnprocessableEntityError(params Error[] errors)
         {
             return Error(HttpStatusCode.UnprocessableEntity, errors);
+        }
+
+        public static Response<TData> UnprocessableEntityError(params string[] messages)
+        {
+            var errors = new List<Error>();
+            Array.ForEach(messages, message =>
+            {
+                errors.Add(new Error()
+                {
+                    Code = ErrorCode.UnprocessableEntity,
+                    Message = message
+                });
+            });
+            return Error(HttpStatusCode.UnprocessableEntity, errors.ToArray());
         }
 
         public static Response<TData> ForbiddenError(params Error[] errors)

@@ -4,16 +4,10 @@ namespace Coengineer.Portal.Models
 {
     public class ReportDetailsDto : ReportDto
     {
-        public UserDto User { get; set; }
+        public ICollection<ReportFilterGroupDto> ReportFilterGroups { get; set; }
 
-        public ModuleDto Module { get; set; }
+        public ICollection<ReportColumnDto> ReportColumns { get; set; }
 
-        public ModuleTemplateDto ModuleTemplate { get; set; }
-
-        public IEnumerable<ReportColumnDto> ReportColumns { get; set; }
-
-        public IEnumerable<ReportFilterColumnGroupDto> ReportFilterColumnGroups { get; set; }
-
-        public IEnumerable<ReportRowGroupDto> ReportRowGroups { get; set; }
+        public ICollection<ReportRowGroupDto> ReportRowGroups { get; set; }
     }
 }

@@ -28,8 +28,8 @@ namespace Coengineer.Portal.Project.Api
                     .ConfigureDatabase()
                     .ConfigureAuthentication()
                     .ConfigureResponseCompression()
-                    .ConfigureServices()
-                    .ConfigureEventBus();
+                    .ConfigureEventBus()
+                    .ConfigureCoreServices<IEntityServiceBase>("Coengineer.Portal.Project.Domain");
                     //.ConfigureEventHandlers()
                     //.ConfigureEventSubscribers();
         }

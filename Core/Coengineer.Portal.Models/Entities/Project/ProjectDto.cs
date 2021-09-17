@@ -66,6 +66,6 @@ namespace Coengineer.Portal.Models
             }
         }
 
-        public IEnumerable<ProjectTaskDto> Tasks { get; set; }
+        public ICollection<ProjectTaskDto> Tasks { get; set; }
     }
 }

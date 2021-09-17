@@ -21,211 +21,223 @@ namespace Coengineer.Portal.Administration
         {
         }
 
-        public async Task<Response<ReportDetailsDto>> GetReportAsync(Guid id)
-        {
-            var request = new Request<ReportsCriteria>(new ReportsCriteria()
-            {
-                Id = id,
-                SortColumnFilterGroups = true,
-                SortColumns = true,
-                SortFilterColumns = true,
-                SortRowGroups = true
-            });
-            var queryRequest = new GetReportsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<ReportDetailsDto>.BadRequestError(error);
-            }
-
-            var report = queryResult.Data.FirstOrDefault();
-            return Response<ReportDetailsDto>.Success(Mapper.Map<ReportDetailsDto>(report));
-        }
-
         public async Task<Response<List<ReportDto>>> GetReportsAsync(
             Request<ReportsCriteria> request)
         {
-            request.Criteria.SortColumnFilterGroups = true;
-            request.Criteria.SortColumns = true;
-            request.Criteria.SortFilterColumns = true;
-            request.Criteria.SortRowGroups = true;
-
             var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<List<ReportDto>>.BadRequestError(error);
+                return Response<List<ReportDto>>.DatabaseRequestError(queryResult.ErrorMessage);
             }
 
             return Response<List<ReportDto>>.Success(
                 Mapper.Map<List<ReportDto>>(queryResult.Data), queryResult.TotalCount);
         }
 
+        public async Task<Response<ReportDetailsDto>> GetReportAsync(Guid id)
+        {
+            var criteria = new ReportsCriteria() { Id = id };
+            var request = new Request<ReportsCriteria>(criteria);
+            var queryRequest = new GetReportsQuery(DbContext, request);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
+            {
+                return Response<ReportDetailsDto>.NotFoundError(queryResult.ErrorMessage);
+            }
+
+            var report = queryResult.Data.FirstOrDefault();
+            return Response<ReportDetailsDto>.Success(Mapper.Map<ReportDetailsDto>(report));
+        }
+
         public async Task<Response<ReportDetailsDto>> CreateReportAsync(ReportCreateDto payload)
         {
+            // Validates all fields in the payload
             var validationErrors = ValidateProperties(payload);
             if (!validationErrors.IsNullOrEmpty())
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<ReportDetailsDto>.UnprocessableEntityError(error);
+                return Response<ReportDetailsDto>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.DatabaseIssue));
             }
 
-            var createPayload = Mapper.Map<Report>(payload);
-            createPayload.ReportColumns = null;
-            createPayload.ReportRowGroups = null;
-
-            var createRequest = new CreateEntitiesCommand<Report>(DbContext, createPayload);
+            // Assign and create the report based on the payload provided
+            var reportCreate = Mapper.Map<Report>(payload);
+            var createRequest = new CreateEntitiesCommand<Report>(DbContext, reportCreate);
             var createResult = await createRequest.ExecuteAsync();
             if (createResult.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.CreateEntityError)
-                };
-                return Response<ReportDetailsDto>.BadRequestError(error);
+                return Response<ReportDetailsDto>.DatabaseRequestError(createResult.ErrorMessage);
             }
 
-            var report = createResult.Data.FirstOrDefault();
-            var columns = await SaveReportColumns(report.Id, payload.ReportColumns);
-            var rowGroups = await SaveReportRowGroup(report.Id, columns, payload.ReportRowGroups);
-
-            var mappedEntity = Mapper.Map<ReportDetailsDto>(report);
+            var createdReport = createResult.Data?.FirstOrDefault();
+            var mappedEntity = Mapper.Map<ReportDetailsDto>(createdReport);
             return Response<ReportDetailsDto>.Success(mappedEntity);
         }
 
         public async Task<Response<ReportDetailsDto>> UpdateReportAsync(Guid id, ReportUpdateDto payload)
         {
-            var request = new Request<ReportsCriteria>(new ReportsCriteria()
+            // Validates all fields in the payload
+            var validationErrors = ValidateProperties(payload);
+            if (!validationErrors.IsNullOrEmpty())
             {
-                Id = id
-            });
+                return Response<ReportDetailsDto>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.DatabaseIssue));
+            }
+
+            // Delete the associated ReportFilterGroups
+            var filterGroupsQuery = new GetReportFilterGroupsQuery(DbContext, id);
+            var filterGroupsResult = await filterGroupsQuery.ExecuteQueryAsync();
+            if (filterGroupsResult.Failed)
+            {
+                return Response<ReportDetailsDto>.DatabaseRequestError(
+                    filterGroupsResult.ErrorMessage);
+            }
+            if (!filterGroupsResult.Data.IsNullOrEmpty())
+            {
+                var filterGroupDeleteQuery = new DeleteEntitiesCommand<ReportFilterGroup>(
+                    DbContext, filterGroupsResult.Data.ToArray());
+                await filterGroupDeleteQuery.ExecuteAsync();
+            }
+
+            // Delete the associated ReportRowGroups
+            var rowGroupQuery = new GetReportRowGroupsQuery(DbContext, id);
+            var rowGroupResult = await rowGroupQuery.ExecuteQueryAsync();
+            if (rowGroupResult.Failed)
+            {
+                return Response<ReportDetailsDto>.DatabaseRequestError(
+                    rowGroupResult.ErrorMessage);
+            }
+            if (!rowGroupResult.Data.IsNullOrEmpty())
+            {
+                var rowGroupDeleteQuery = new DeleteEntitiesCommand<ReportRowGroup>(
+                    DbContext, rowGroupResult.Data.ToArray());
+                await rowGroupDeleteQuery.ExecuteAsync();
+            }
+
+            // Delete the associated ReportColumns
+            var columnQuery = new GetReportColumnsQuery(DbContext, id);
+            var columnResult = await columnQuery.ExecuteQueryAsync();
+            if (columnResult.Failed)
+            {
+                return Response<ReportDetailsDto>.DatabaseRequestError(
+                    columnResult.ErrorMessage);
+            }
+            if (!columnResult.Data.IsNullOrEmpty())
+            {
+                var rowColumnDeleteQuery = new DeleteEntitiesCommand<ReportColumn>(
+                    DbContext, columnResult.Data.ToArray());
+                await rowColumnDeleteQuery.ExecuteAsync();
+            }
+
+            // Find the report to create
+            var criteria = new ReportsCriteria() { Id = id };
+            var request = new Request<ReportsCriteria>(criteria);
             var queryRequest = new GetReportsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<ReportDetailsDto>.BadRequestError(error);
+                return Response<ReportDetailsDto>.DatabaseRequestError(queryResult.ErrorMessage);
             }
-            if (queryResult.Data.IsNullOrEmpty())
+            else if (queryResult.Data.IsNullOrEmpty())
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
-                };
-                return Response<ReportDetailsDto>.UnprocessableEntityError(error);
+                return Response<ReportDetailsDto>.NotFoundError(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
             }
 
-            var queryReport = queryResult.Data.FirstOrDefault();
-            var removedReportFilterColumnGroups = queryReport.ReportFilterColumnGroups
-                .Where(reportFilterColumnGroup => !payload.ReportFilterColumnGroups
-                    .Any(payloadReportFilterColumnGroup => payloadReportFilterColumnGroup.Id == reportFilterColumnGroup.Id))
-                .ToList();
+            return await UpdateEntityAsync<
+                Report,
+                ReportUpdateDto,
+                ReportsCriteria,
+                ReportDetailsDto>(id, payload);
 
-            var removedReportFilters = new List<ReportFilter>();
-            foreach (var reportFilterColumnGroup in queryReport.ReportFilterColumnGroups)
-            {
-                if (removedReportFilterColumnGroups.Any(removedFilterGroup => removedFilterGroup.Id == reportFilterColumnGroup.Id))
-                    continue;
+            //var queryReport = queryResult.Data.FirstOrDefault();
+            //var removedReportFilterColumnGroups = queryReport.ReportFilterColumnGroups
+            //    .Where(reportFilterColumnGroup => !payload.ReportFilterColumnGroups
+            //        .Any(payloadReportFilterColumnGroup => payloadReportFilterColumnGroup.Id == reportFilterColumnGroup.Id))
+            //    .ToList();
 
-                var payloadReportFilterColumnGroup = payload.ReportFilterColumnGroups
-                    .FirstOrDefault(payloadReportFilterColumnGroup => payloadReportFilterColumnGroup.Id == reportFilterColumnGroup.Id);
-                if (payloadReportFilterColumnGroup == null)
-                    removedReportFilters.AddRange(reportFilterColumnGroup.ReportFilters);
-                else
-                {
-                    removedReportFilters.AddRange(reportFilterColumnGroup.ReportFilters
-                        .Where(reportFilter => !payloadReportFilterColumnGroup.ReportFilters
-                            .Any(payloadReportFilter => payloadReportFilter.Id == reportFilter.Id)));
-                }
-            }
+            //var removedReportFilters = new List<ReportFilter>();
+            //foreach (var reportFilterColumnGroup in queryReport.ReportFilterColumnGroups)
+            //{
+            //    if (removedReportFilterColumnGroups.Any(removedFilterGroup => removedFilterGroup.Id == reportFilterColumnGroup.Id))
+            //        continue;
 
-            if (!queryReport.ReportRowGroups.IsNullOrEmpty())
-            {
-                var oldEntities = queryReport.ReportRowGroups
-                    .Select(rowGroup =>
-                    {
-                        rowGroup.ReportColumn = null;
-                        return rowGroup;
-                    })
-                    .ToArray();
-                var deleteRowGroupsCommand = new DeleteEntitiesCommand<ReportRowGroup>(
-                    DbContext,
-                    oldEntities);
-                var deleteRowGroupsResponse = await deleteRowGroupsCommand.ExecuteAsync();
-                if (deleteRowGroupsResponse.Failed)
-                    return null;
-            }
-            if (!queryReport.ReportColumns.IsNullOrEmpty())
-            {
-                var deleteReportColumnsCommand = new DeleteEntitiesCommand<ReportColumn>(
-                    DbContext,
-                    queryReport.ReportColumns.ToArray());
-                var deleteReportColumnsResponse = await deleteReportColumnsCommand.ExecuteAsync();
-                if (deleteReportColumnsResponse.Failed)
-                    return null;
-            }
-            if (!removedReportFilters.IsNullOrEmpty())
-            {
-                removedReportFilters.ForEach(removedReportFilter => removedReportFilter.Column = null);
-                var deleteReportFiltersCommand = new DeleteEntitiesCommand<ReportFilter>(
-                    DbContext, removedReportFilters.ToArray());
-                var deleteReportFiltersResponse = await deleteReportFiltersCommand.ExecuteAsync();
-                if (deleteReportFiltersResponse.Failed)
-                    return null;
-            }
-            if (!removedReportFilterColumnGroups.IsNullOrEmpty())
-            {
-                removedReportFilterColumnGroups.ForEach(filterColumnGroup => filterColumnGroup.ReportFilters = null);
-                var deleteReportFilterGroupsCommand = new DeleteEntitiesCommand<ReportFilterColumnGroup>(
-                    DbContext, removedReportFilterColumnGroups.ToArray());
-                var deleteReportFilterGroupsResponse = await deleteReportFilterGroupsCommand.ExecuteAsync();
-                if (deleteReportFilterGroupsResponse.Failed)
-                    return null;
-            }
+            //    var payloadReportFilterColumnGroup = payload.ReportFilterColumnGroups
+            //        .FirstOrDefault(payloadReportFilterColumnGroup => payloadReportFilterColumnGroup.Id == reportFilterColumnGroup.Id);
+            //    if (payloadReportFilterColumnGroup == null)
+            //        removedReportFilters.AddRange(reportFilterColumnGroup.ReportFilters);
+            //    else
+            //    {
+            //        removedReportFilters.AddRange(reportFilterColumnGroup.ReportFilters
+            //            .Where(reportFilter => !payloadReportFilterColumnGroup.ReportFilters
+            //                .Any(payloadReportFilter => payloadReportFilter.Id == reportFilter.Id)));
+            //    }
+            //}
 
-            queryReport.ReportColumns = queryReport.ReportColumns.ToList();
-            queryReport.ReportRowGroups = queryReport.ReportRowGroups.ToList();
-            queryReport.ReportFilterColumnGroups = queryReport.ReportFilterColumnGroups.ToList();
-            var report = Mapper.Map(payload, queryReport);
-            report.ReportColumns = null;
-            report.ReportRowGroups = null;
-            var updateRequest = new UpdateEntitiesCommand<Report>(DbContext, report);
-            var updateResult = await updateRequest.ExecuteAsync();
-            if (updateResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.UpdateEntityError, "report")
-                };
-                return Response<ReportDetailsDto>.BadRequestError(error);
-            }
+            //if (!queryReport.ReportRowGroups.IsNullOrEmpty())
+            //{
+            //    var oldEntities = queryReport.ReportRowGroups
+            //        .Select(rowGroup =>
+            //        {
+            //            rowGroup.ReportColumn = null;
+            //            return rowGroup;
+            //        })
+            //        .ToArray();
+            //    var deleteRowGroupsCommand = new DeleteEntitiesCommand<ReportRowGroup>(
+            //        DbContext,
+            //        oldEntities);
+            //    var deleteRowGroupsResponse = await deleteRowGroupsCommand.ExecuteAsync();
+            //    if (deleteRowGroupsResponse.Failed)
+            //        return null;
+            //}
+            //if (!queryReport.ReportColumns.IsNullOrEmpty())
+            //{
+            //    var deleteReportColumnsCommand = new DeleteEntitiesCommand<ReportColumn>(
+            //        DbContext,
+            //        queryReport.ReportColumns.ToArray());
+            //    var deleteReportColumnsResponse = await deleteReportColumnsCommand.ExecuteAsync();
+            //    if (deleteReportColumnsResponse.Failed)
+            //        return null;
+            //}
+            //if (!removedReportFilters.IsNullOrEmpty())
+            //{
+            //    removedReportFilters.ForEach(removedReportFilter => removedReportFilter.Column = null);
+            //    var deleteReportFiltersCommand = new DeleteEntitiesCommand<ReportFilter>(
+            //        DbContext, removedReportFilters.ToArray());
+            //    var deleteReportFiltersResponse = await deleteReportFiltersCommand.ExecuteAsync();
+            //    if (deleteReportFiltersResponse.Failed)
+            //        return null;
+            //}
+            //if (!removedReportFilterColumnGroups.IsNullOrEmpty())
+            //{
+            //    removedReportFilterColumnGroups.ForEach(filterColumnGroup => filterColumnGroup.ReportFilters = null);
+            //    var deleteReportFilterGroupsCommand = new DeleteEntitiesCommand<ReportFilterColumnGroup>(
+            //        DbContext, removedReportFilterColumnGroups.ToArray());
+            //    var deleteReportFilterGroupsResponse = await deleteReportFilterGroupsCommand.ExecuteAsync();
+            //    if (deleteReportFilterGroupsResponse.Failed)
+            //        return null;
+            //}
 
-            var columns = await SaveReportColumns(id, payload.ReportColumns);
-            var rowGroups = await SaveReportRowGroup(id, columns, payload.ReportRowGroups);
+            //queryReport.ReportColumns = queryReport.ReportColumns.ToList();
+            //queryReport.ReportRowGroups = queryReport.ReportRowGroups.ToList();
+            //queryReport.ReportFilterColumnGroups = queryReport.ReportFilterColumnGroups.ToList();
+            //var report = Mapper.Map(payload, queryReport);
+            //report.ReportColumns = null;
+            //report.ReportRowGroups = null;
+            //var updateRequest = new UpdateEntitiesCommand<Report>(DbContext, report);
+            //var updateResult = await updateRequest.ExecuteAsync();
+            //if (updateResult.Failed)
+            //{
+            //    var error = new Error()
+            //    {
+            //        Code = ErrorCode.DatabaseError,
+            //        Message = Resource.GetString(CoreResource.UpdateEntityError, "report")
+            //    };
+            //    return Response<ReportDetailsDto>.BadRequestError(error);
+            //}
 
-            return Response<ReportDetailsDto>.Success(
-                Mapper.Map<ReportDetailsDto>(updateResult.Data.FirstOrDefault()));
+            //var columns = await SaveReportColumns(id, payload.ReportColumns);
+            //var rowGroups = await SaveReportRowGroup(id, columns, payload.ReportRowGroups);
         }
 
         public async Task<Response<ReportDetailsDto>> DeleteReportAsync(Guid id)
@@ -235,78 +247,78 @@ namespace Coengineer.Portal.Administration
                 ReportDetailsDto>(id);
         }
 
-        private async Task<IEnumerable<ReportColumn>> SaveReportColumns(
-            Guid reportId,
-            IEnumerable<ReportColumnSaveDto> columnPayloads)
-        {
-            var displayOrder = 0;
-            var columns = Mapper.Map<IEnumerable<ReportColumn>>(columnPayloads);
-            columns = columns
-                .Select(reportColumn =>
-                {
-                    reportColumn.ReportId = reportId;
-                    reportColumn.DisplayOrder = ++displayOrder;
-                    return reportColumn;
-                });
-            var createCommand = new CreateEntitiesCommand<ReportColumn>(DbContext, columns.ToArray());
-            var createResponse = await createCommand.ExecuteAsync();
-            if (!createResponse.Failed)
-                return createResponse.Data;
+        //private async Task<IEnumerable<ReportColumn>> SaveReportColumns(
+        //    Guid reportId,
+        //    IEnumerable<ReportColumnSaveDto> columnPayloads)
+        //{
+        //    var displayOrder = 0;
+        //    var columns = Mapper.Map<IEnumerable<ReportColumn>>(columnPayloads);
+        //    columns = columns
+        //        .Select(reportColumn =>
+        //        {
+        //            reportColumn.ReportId = reportId;
+        //            reportColumn.DisplayOrder = ++displayOrder;
+        //            return reportColumn;
+        //        });
+        //    var createCommand = new CreateEntitiesCommand<ReportColumn>(DbContext, columns.ToArray());
+        //    var createResponse = await createCommand.ExecuteAsync();
+        //    if (!createResponse.Failed)
+        //        return createResponse.Data;
 
-            return null;
-        }
+        //    return null;
+        //}
 
-        private async Task<IEnumerable<ReportRowGroup>> SaveReportRowGroup(
-            Guid reportId,
-            IEnumerable<ReportColumn> reportColumns,
-            IEnumerable<ReportRowGroupSaveDto> rowGroupPayloads)
-        {
-            if (reportColumns.IsNullOrEmpty())
-                return null;
+        //private async Task<IEnumerable<ReportRowGroup>> SaveReportRowGroup(
+        //    Guid reportId,
+        //    IEnumerable<ReportColumn> reportColumns,
+        //    IEnumerable<ReportRowGroupSaveDto> rowGroupPayloads)
+        //{
+        //    if (reportColumns.IsNullOrEmpty())
+        //        return null;
 
-            var displayOrder = 0;
-            var forCreationRowGroups = new List<ReportRowGroup>();
-            foreach (var rowGroup in rowGroupPayloads)
-            {
-                var reportColumn = reportColumns
-                    .FirstOrDefault(reportColumn => reportColumn.ColumnId == rowGroup.ColumnId);
-                if (reportColumn == null)
-                    continue;
+        //    var displayOrder = 0;
+        //    var forCreationRowGroups = new List<ReportRowGroup>();
+        //    foreach (var rowGroup in rowGroupPayloads)
+        //    {
+        //        var reportColumn = reportColumns
+        //            .FirstOrDefault(reportColumn => reportColumn.ColumnId == rowGroup.ColumnId);
+        //        if (reportColumn == null)
+        //            continue;
 
-                var rowGroupEntity = Mapper.Map<ReportRowGroup>(rowGroup);
-                rowGroupEntity.ReportId = reportId;
-                rowGroupEntity.DisplayOrder = ++displayOrder;
-                rowGroupEntity.ReportColumnId = reportColumn.Id;
-                forCreationRowGroups.Add(rowGroupEntity);
-            }
+        //        var rowGroupEntity = Mapper.Map<ReportRowGroup>(rowGroup);
+        //        rowGroupEntity.ReportId = reportId;
+        //        rowGroupEntity.DisplayOrder = ++displayOrder;
+        //        rowGroupEntity.ReportColumnId = reportColumn.Id;
+        //        forCreationRowGroups.Add(rowGroupEntity);
+        //    }
 
-            var createRowGroupsCommand = new CreateEntitiesCommand<ReportRowGroup>(
-                DbContext,
-                forCreationRowGroups.ToArray());
-            var createRowGroupsResponse = await createRowGroupsCommand.ExecuteAsync();
-            if (!createRowGroupsResponse.Failed)
-                return createRowGroupsResponse.Data;
+        //    var createRowGroupsCommand = new CreateEntitiesCommand<ReportRowGroup>(
+        //        DbContext,
+        //        forCreationRowGroups.ToArray());
+        //    var createRowGroupsResponse = await createRowGroupsCommand.ExecuteAsync();
+        //    if (!createRowGroupsResponse.Failed)
+        //        return createRowGroupsResponse.Data;
 
-            return null;
-        }
+        //    return null;
+        //}
 
-        public async Task<Response<List<ModuleTemplateDto>>> GetModuleTemplatesAsync(
-            Request<ModuleTemplatesCriteria> request)
-        {
-            var query = new GetModuleTemplatesQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<List<ModuleTemplateDto>>.BadRequestError(error);
-            }
+        //public async Task<Response<List<ModuleTemplateDto>>> GetModuleTemplatesAsync(
+        //    Request<ModuleTemplatesCriteria> request)
+        //{
+        //    var query = new GetModuleTemplatesQuery(DbContext, request);
+        //    var response = await query.ExecuteQueryAsync();
+        //    if (response.Failed)
+        //    {
+        //        var error = new Error()
+        //        {
+        //            Code = ErrorCode.DatabaseError,
+        //            Message = Resource.GetString(CoreResource.DatabaseIssue)
+        //        };
+        //        return Response<List<ModuleTemplateDto>>.BadRequestError(error);
+        //    }
 
-            return Response<List<ModuleTemplateDto>>.Success(
-                Mapper.Map<List<ModuleTemplateDto>>(response.Data), response.TotalCount);
-        }
+        //    return Response<List<ModuleTemplateDto>>.Success(
+        //        Mapper.Map<List<ModuleTemplateDto>>(response.Data), response.TotalCount);
+        //}
     }
 }

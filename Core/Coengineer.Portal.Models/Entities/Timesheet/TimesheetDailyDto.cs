@@ -7,6 +7,6 @@ namespace Coengineer.Portal.Models
     {
         public Instant DateEntry { get; set; }
 
-        public IEnumerable<TimesheetEntryDto> TimesheetEntries { get; set; }
+        public ICollection<TimesheetEntryDto> TimesheetEntries { get; set; }
     }
 }

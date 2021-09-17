@@ -1,9 +1,9 @@
-﻿using Coengineer.Portal.Core;
+﻿using System.Linq;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -22,23 +22,16 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<Report>> PerformQueryAsync()
         {
             var query = _context.Reports
-                .ConditionalWhere(() => Criteria.Id.HasValue,
-                    report => report.Id.Equals(Criteria.Id.Value))
-
-                .Include(report => report.User)
-                .Include(report => report.ModuleTemplate)
-                .Include(report => report.Module)
                 .Include(report => report.ReportColumns)
-                    .ThenInclude(reportColumn => reportColumn.Column)
-                .Include(report => report.ReportFilterColumnGroups)
+                .Include(report => report.ReportFilterGroups)
                     .ThenInclude(group => group.ReportFilters)
-                        .ThenInclude(filter => filter.Column)
                 .Include(report => report.ReportRowGroups)
                     .ThenInclude(group => group.ReportColumn)
-                        .ThenInclude(column => column.Column)
 
-                .ConditionalWhere(() => !Criteria.ModuleTypes.IsNullOrEmpty(),
-                    entity => Criteria.ModuleTypes.Contains(entity.Module.Code))
+                .WherePropertyExists(Criteria.EntityTypes,
+                    (source => source.EntityType, targetType => targetType))
+                .ConditionalWhere(() => Criteria.Id.HasValue,
+                    report => report.Id.Equals(Criteria.Id.Value))
                 .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Name),
                     (Criteria.Name, entity => entity.Name))
                 .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Description),
@@ -55,14 +48,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                         entity => entity.ReportRowGroups,
                         property => property.DisplayOrder))
                 .IncludeOrderByCollection(
-                    new OrderByCollection<Report, ReportFilterColumnGroup>(
+                    new OrderByCollection<Report, ReportFilterGroup>(
                         SortOrder.Ascending,
-                        entity => entity.ReportFilterColumnGroups,
+                        entity => entity.ReportFilterGroups,
                         property => property.DisplayOrder))
                 .IncludeOrderByCollection(
-                    new OrderByCollection<Report, ReportFilterColumnGroup, ReportFilter>(
+                    new OrderByCollection<Report, ReportFilterGroup, ReportFilter>(
                         SortOrder.Ascending,
-                        entity => entity.ReportFilterColumnGroups,
+                        entity => entity.ReportFilterGroups,
                         columnGroup => columnGroup.ReportFilters,
                         property => property.DisplayOrder));
 

@@ -2,8 +2,8 @@
 {
     public class OptionItemDto
     {
-        public string Value { get; set; }
-
         public string Text { get; set; }
+
+        public dynamic Value { get; set; }
     }
 }

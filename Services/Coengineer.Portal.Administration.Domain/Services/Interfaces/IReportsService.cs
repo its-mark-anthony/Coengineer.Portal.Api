@@ -22,8 +22,5 @@ namespace Coengineer.Portal.Administration
             ReportUpdateDto payload);
 
         Task<Response<ReportDetailsDto>> DeleteReportAsync(Guid id);
-
-        Task<Response<List<ModuleTemplateDto>>> GetModuleTemplatesAsync(
-            Request<ModuleTemplatesCriteria> request);
     }
 }

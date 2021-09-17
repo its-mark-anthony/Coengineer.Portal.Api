@@ -504,7 +504,7 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GenerateReportAsync(System.Guid,Coengineer.Portal.Models.GenerateReportRequestDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GenerateReportAsync(System.Guid,Coengineer.Portal.Models.ReportGenerateRequestDto)">
             <summary>
             Generate report by id and provided query information
             </summary>
@@ -518,9 +518,9 @@
             <param name="id">Report Id to generate</param>
             <param name="payload">Report payload for filtering and exporting information</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GetAllTemplatesAsync(Coengineer.Portal.Models.ModuleTemplatesCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.GetReportTemplatesAsync(Coengineer.Portal.Models.ReportTemplatesCriteriaDto)">
             <summary>
-            Gets the list of all module report templates
+            Gets the list of report templates
             </summary>
             <param name="criteria">Search Criteria</param>
         </member>

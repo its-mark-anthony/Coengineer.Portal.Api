@@ -6,12 +6,14 @@ namespace Coengineer.Portal.Shared
     public enum DataType
     {
         None = 0,
-        String = 1,
-        Numeric = 2,
-        Date = 3,
-        Time = 4,
-        Option = 5,
-        Guid = 6,
-        Boolean = 7
+        String,
+        Numeric,
+        Date,
+        DateRange,
+        Time,
+        Option,
+        Guid,
+        Boolean,
+        Enum
     }
 }
