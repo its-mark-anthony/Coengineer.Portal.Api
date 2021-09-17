@@ -8,7 +8,8 @@ namespace Coengineer.Portal.ApiClient
         {
             return new List<IReportTemplate<ReportTemplateModel>>()
             {
-                new TimesheetReportTemplate()
+                new TimesheetReportTemplate(),
+                new TimeoffReportTemplate()
             };
         }
     }
