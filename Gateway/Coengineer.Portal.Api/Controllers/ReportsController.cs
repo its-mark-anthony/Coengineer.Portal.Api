@@ -50,7 +50,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetAllAsync(
             [FromQuery] ReportsCriteriaDto criteria)
         {
-            var response = await _apiReportService.GetAllAsync(criteria);
+            var response = await _apiReportService.GetReportsAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -120,10 +120,10 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("{id}/generate")]
         [AuthorizePermission(PermissionCode.ReportManage)]
-        [ProducesResponseType(typeof(Response<GenerateReportResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ReportGenerateResponseDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GenerateReportAsync(
             Guid id,
-            [FromBody] GenerateReportRequestDto payload)
+            [FromBody] ReportGenerateRequestDto payload)
         {
             var response = await _apiReportService.GenerateAsync(id, payload);
             return ApiResponse(response);
@@ -147,17 +147,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of all module report templates
+        /// Gets the list of report templates
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("module-templates")]
+        [Route("templates")]
         [AuthorizePermission(PermissionCode.ReportView)]
-        [ProducesResponseType(typeof(Response<List<ModuleTemplateDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllTemplatesAsync(
-            [FromQuery] ModuleTemplatesCriteriaDto criteria)
+        [ProducesResponseType(typeof(Response<List<ReportTemplateDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetReportTemplatesAsync(
+            [FromQuery] ReportTemplatesCriteriaDto criteria)
         {
-            var response = await _apiReportService.GetAllModuleTemplatesAsync(criteria);
+            var response = await _apiReportService.GetReportTemplatesAsync(criteria);
             return ApiResponse(response);
         }
     }

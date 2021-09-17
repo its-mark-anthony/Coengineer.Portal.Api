@@ -4,8 +4,6 @@
     {
         public int DisplayOrder { get; set; }
 
-        public string ColumnName { get; set; }
-
-        public virtual ReportColumnDto ReportColumn { get; set; }
+        public ReportColumnDto ReportColumn { get; set; }
     }
 }

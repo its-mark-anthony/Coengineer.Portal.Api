@@ -1,18 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
     public class ReportFilterDto : EntityBaseDto
     {
-        public Guid ColumnId { get; set; }
+        public int DisplayOrder { get; set; }
 
         public string FieldName { get; set; }
 
-        public int DisplayOrder { get; set; }
+        public string DisplayName { get; set; }
 
-        public ColumnDto Column { get; set; }
+        public DataType DataType { get; set; }
 
-        public IEnumerable<OptionItemDto> Options { get; set; }
+        public ICollection<OptionItemDto> Options { get; set; }
     }
 }

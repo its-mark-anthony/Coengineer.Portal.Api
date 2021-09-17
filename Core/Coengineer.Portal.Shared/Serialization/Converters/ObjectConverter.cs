@@ -59,6 +59,39 @@ namespace Coengineer.Portal.Shared
                 return itemList;
             }
 
+            // Convert object values
+            if (reader.TokenType == JsonTokenType.StartObject)
+            {
+                //object actualData = null;
+                //string propertyName = string.Empty;
+
+                //var objectData = JsonConverter.
+                //return testDocument.RootElement.;
+
+                //var objectDictionary = new Dictionary<string, object>();
+
+                //while (reader.Read())
+                //{
+                //    if (reader.TokenType == JsonTokenType.PropertyName)
+                //    {
+                //        propertyName = reader.GetString()?.ToPascalCase();
+                //        continue;
+                //    }
+
+                //    if (reader.TokenType == JsonTokenType.EndObject)
+                //    {
+                //        var objectData = JsonSerializer.Deserialize<object>(ref reader, options);
+                //        objectDictionary.Add(propertyName, objectData);
+                //        return objectDictionary;
+                //    }
+                //    else
+                //    {
+                //        var itemData = Read(ref reader, typeToConvert, options);
+                //        objectDictionary.Add(propertyName, itemData);
+                //    }
+                //}
+            }
+
             using JsonDocument document = JsonDocument.ParseValue(ref reader);
             return document.RootElement.Clone();
         }

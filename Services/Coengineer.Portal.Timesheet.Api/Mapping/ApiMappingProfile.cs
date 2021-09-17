@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Timesheet.Api
                                 entry.BillingType == BillingType.NonBillable).Sum(entry => entry.Hours))))
                 .ReverseMap();
 
-            CreateMap<DataLayer.Timesheet, TimesheetDetailsDto>(MemberList.Destination)
+            CreateMap<DataLayer.Timesheet, TimesheetDto>(MemberList.Destination)
                 .ForMember(
                     destination => destination.BillableHours,
                     opt => opt.MapFrom(source =>
@@ -94,7 +94,7 @@ namespace Coengineer.Portal.Timesheet.Api
 
             CreateMap<TaskActualHours, TaskActualHoursDto>(MemberList.Destination).ReverseMap();
 
-            CreateMap<TimesheetDetailsDto, TimesheetReportResponseDto>(MemberList.Destination).ReverseMap();
+            CreateMap<TimesheetDto, TimesheetReportResponseDto>(MemberList.Destination).ReverseMap();
             CreateMap<TimesheetEntryDto, TimesheetReportResponseDto>(MemberList.Destination).ReverseMap();
         }
     }

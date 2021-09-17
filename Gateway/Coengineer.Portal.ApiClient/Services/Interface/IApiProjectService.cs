@@ -41,6 +41,9 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<ProjectDto>>> SearchProjectsByTasks(
             ProjectsCriteria criteria);
 
+        Task<Response<EntitySummaryResponseDto>> SearchTaskIdsByProjects(
+            EntitySummaryRequestDto request);
+
         Task<Response<List<ProjectDto>>> SearchProjectsAsync(
             ProjectsCriteria criteria,
             ApiRequester requester = ApiRequester.Secured);

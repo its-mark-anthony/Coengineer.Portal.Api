@@ -87,9 +87,9 @@ namespace Coengineer.Portal.Administration
         public async Task<Response<ApprovalPathDetailsDto>> UpdateApprovalPathAsync(
             Guid id, ApprovalPathUpdateDto updateEntity)
         {
+            // Delete the associated approval path items first on the approval path
             var approvalItemCriteria = new ApprovalPathItemsCriteria() { ApprovalPathId = id };
             var dbRequest = new Request<ApprovalPathItemsCriteria>(approvalItemCriteria);
-
             var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, dbRequest);
             var approvalItemsResult = await approvalItemsQuery.ExecuteQueryAsync();
             if (approvalItemsResult.Failed)

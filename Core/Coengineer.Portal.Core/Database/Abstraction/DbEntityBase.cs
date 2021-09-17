@@ -23,4 +23,11 @@ namespace Coengineer.Portal.Core
 
         public string UpdatedBy { get; set; }
     }
+
+    public class DbEntityIdBase
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public Guid Id { get; set; }
+    }
 }

@@ -19,6 +19,9 @@
     <EmbeddedResource Include="Scripts\202108111524_Set-time-sheet-overdue-offset-to-7-days.sql" />
     <EmbeddedResource Include="Scripts\202108162144_Rename-company-and-user-settings-table.sql" />
     <EmbeddedResource Include="Scripts\202108270922_Rename-project-task-report-filter-names.sql" />
+    <EmbeddedResource Include="Scripts\202109051105_Update-reports.sql" />
+    <EmbeddedResource Include="Scripts\202109061110_Remove-module-templates.sql" />
+    <EmbeddedResource Include="Scripts\202109071120_Update-reports-data.sql" />
   </ItemGroup>
 
   <ItemGroup>

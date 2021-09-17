@@ -1,6 +1,6 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Project.Domain;
 using Coengineer.Portal.Shared;
@@ -15,10 +15,15 @@ namespace Coengineer.Portal.Project.Api.Controllers
     public class ProjectsController : ControllerBase
     {
         private readonly IProjectService _projectService;
+        private readonly ITaskService _taskService;
 
-        public ProjectsController(IProjectService projectService)
+        public ProjectsController(
+            IProjectService projectService,
+            ITaskService taskService)
         {
+            // TODO(apascual): Separate the TaskService, and create TaskController
             _projectService = projectService;
+            _taskService = taskService;
         }
 
         [HttpPost]
@@ -66,9 +71,16 @@ namespace Coengineer.Portal.Project.Api.Controllers
         [Route("search-by-tasks")]
         public async Task<IActionResult> SearchProjectsUsingTasks([FromBody] ProjectsCriteria criteria)
         {
-            var request = new Request<ProjectsCriteria>(criteria);
-            var projects = await _projectService.GetProjectsUsingTasks(request);
+            var projects = await _taskService.GetProjectsByTasks(criteria.TaskIds?.ToList());
             return Ok(projects);
+        }
+
+        [HttpPost]
+        [Route("search-task-ids")]
+        public async Task<IActionResult> SearchTaskIds([FromBody] EntitySummaryRequestDto request)
+        {
+            var entitySummary = await _taskService.GetTaskIdsByProjects(request);
+            return Ok(entitySummary);
         }
 
         [HttpPost]
@@ -87,7 +99,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
         {
             var dbRequest = new Request<TasksCriteria>(criteria);
             dbRequest.Criteria.ProjectId = id == Guid.Empty ? null : (Guid?)id;
-            var response = await _projectService.GetTasksAsync(dbRequest);
+            var response = await _taskService.GetTasksAsync(dbRequest);
             return Ok(response);
         }
 
@@ -97,7 +109,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
             Guid id,
             Guid taskId)
         {
-            var response = await _projectService.GetTaskAsync(id, taskId);
+            var response = await _taskService.GetTaskAsync(id, taskId);
             return Ok(response);
         }
 
@@ -107,7 +119,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
             Guid id,
             ProjectTaskCreateDto createPayload)
         {
-            var response = await _projectService.CreateTaskAsync(id, createPayload);
+            var response = await _taskService.CreateTaskAsync(id, createPayload);
             return Ok(response);
         }
 
@@ -118,7 +130,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
             Guid taskId,
             ProjectTaskUpdateDto updatePayload)
         {
-            var response = await _projectService.UpdateTaskAsync(id, taskId, updatePayload);
+            var response = await _taskService.UpdateTaskAsync(id, taskId, updatePayload);
             return Ok(response);
         }
 
@@ -128,7 +140,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
             Guid id,
             Guid taskId)
         {
-            var response = await _projectService.DeleteTaskAsync(id, taskId);
+            var response = await _taskService.DeleteTaskAsync(id, taskId);
             return Ok(response);
         }
     }

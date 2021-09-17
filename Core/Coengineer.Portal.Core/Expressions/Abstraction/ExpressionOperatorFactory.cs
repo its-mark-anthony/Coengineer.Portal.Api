@@ -45,7 +45,8 @@ namespace Coengineer.Portal.Core
                 var expressionParameter = Expression.Parameter(typeof(TEntity), "entity");
                 var expressionMember = GetMemberExpression(expressionParameter, propertyName);
 
-                var propertyValue = ConvertRawObjectToActualType<object>(propertyInfo.PropertyType, rawObject.Value);
+                var propertyValue = CommonUtility.ConvertDataByType<object>(
+                    propertyInfo.PropertyType, rawObject.Value);
                 if (Equals(propertyValue, null)) continue;
 
                 operatorProperties.Add(new ExpressionOperatorProperty()
@@ -57,31 +58,6 @@ namespace Coengineer.Portal.Core
                 });
             }
             return operatorProperties;
-        }
-
-        private TObject ConvertRawObjectToActualType<TObject>(Type propertyType, object rawObject)
-        {
-            if (Equals(rawObject, null)) return default;
-
-            var actualObjectValue = rawObject;
-            if (Equals(propertyType, typeof(Instant)))
-            {
-                actualObjectValue = NodatimeUtility.ConvertStringToInstant(rawObject.ToString());
-                return (TObject)actualObjectValue;
-            }
-
-            if (propertyType.IsEnum)
-            {
-                return (TObject)rawObject.ToString().ToEnum(propertyType);
-            }
-
-            // Convert common objects suchs as from string to Int, Double, Float, Boolean, etc...
-            var objectMethod = propertyType.GetMethod("Parse", new[] { typeof(string) });
-            if (!Equals(objectMethod, null))
-            {
-                actualObjectValue = objectMethod.Invoke(propertyType.GetConstructor(Type.EmptyTypes), new object[] { rawObject.ToString() });
-            }
-            return (TObject)actualObjectValue;
         }
     }
 }

@@ -11,6 +11,6 @@ namespace Coengineer.Portal.Models
 
         public string Owner { get; set; }
 
-        public IEnumerable<ModuleCode> ModuleTypes { get; set; }
+        public IEnumerable<EntityType> EntityTypes { get; set; }
     }
 }

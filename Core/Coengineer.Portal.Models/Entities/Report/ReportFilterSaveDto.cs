@@ -1,15 +1,19 @@
-﻿using System;
+﻿using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class ReportFilterSaveDto
+    public class ReportFilterSaveDto : EntityBaseDto
     {
-        public Guid Id { get; set; }
+        [PropertyRequired]
+        public int DisplayOrder { get; set; }
 
+        [PropertyRequired]
         public string FieldName { get; set; }
 
-        public Guid ColumnId { get; set; }
+        [PropertyRequired]
+        public string DisplayName { get; set; }
 
-        public int DisplayOrder { get; set; }
+        [PropertyRequired]
+        public DataType DataType { get; set; }
     }
 }

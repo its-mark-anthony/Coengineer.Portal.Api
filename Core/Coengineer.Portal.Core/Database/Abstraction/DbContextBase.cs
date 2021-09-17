@@ -33,6 +33,7 @@ namespace Coengineer.Portal.Core
             modelBuilder.ConfigureObjectTypes();
             modelBuilder.ExecuteSeedInterfaces();
             modelBuilder.UseSnakeCase();
+            modelBuilder.RegisterEntityConfigurations();
 
             base.OnModelCreating(modelBuilder);
         }

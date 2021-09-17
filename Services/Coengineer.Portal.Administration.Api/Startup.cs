@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Administration.Api
                     .ConfigureDatabase()
                     .ConfigureAuthentication()
                     .ConfigureResponseCompression()
-                    .ConfigureServices()
+                    .ConfigureCoreServices<IEntityServiceBase>("Coengineer.Portal.Administration.Domain")
                     .ConfigureEventBus()
                     .ConfigureEventHandlers()
                     .ConfigureEventSubscribers();
