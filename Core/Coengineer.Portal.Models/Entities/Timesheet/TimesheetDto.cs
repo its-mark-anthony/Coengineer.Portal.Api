@@ -37,6 +37,9 @@ namespace Coengineer.Portal.Models
 
         public ApprovalProcessorDto ApprovalProcessor { get; set; }
 
-        public decimal TotalHours => BillableHours + NonBillableHours + TimeoffHours;
+        public decimal WorkHours => BillableHours + NonBillableHours;
+
+        public decimal TotalHours => WorkHours + TimeoffHours;
+
     }
 }
