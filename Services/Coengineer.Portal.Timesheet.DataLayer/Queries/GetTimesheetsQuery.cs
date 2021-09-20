@@ -24,10 +24,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         {
             var timesheets = _context.Timesheets
 
-                .ConditionalInclude(() => Criteria.IncludeEntry,
-                    timesheet => timesheet.TimesheetDailies,
-                    daily => daily.TimesheetEntries)
-
+                .Include(timesheet => timesheet.TimesheetDailies)
+                .ThenInclude(daily => daily.TimesheetEntries)
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     timesheet => timesheet.Id == Criteria.Id)
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
@@ -49,38 +47,22 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                         .Any(timesheetEntry =>
                             Criteria.TaskIds.Contains(timesheetEntry.TaskId)
                         )
-                    ));
-
-            timesheets = timesheets
+                    ))
                 .IncludeOrderByCollection(
                     new OrderByCollection<Timesheet>(
                         SortOrder.Descending,
-                        entity => entity.DateTo));
-
-            if (Criteria.IncludeEntry)
-            {
-                timesheets = timesheets.IncludeOrderByCollection(
+                        entity => entity.DateTo))
+                 .IncludeOrderByCollection(
                     new OrderByCollection<Timesheet, TimesheetDaily>(
-                        SortOrder.Descending,
+                        SortOrder.Ascending,
                         entity => entity.TimesheetDailies,
-                        entity => entity.DateEntry));
-
-                timesheets = timesheets
-                    .AsEnumerable()
-                    .Select(timesheet =>
-                    {
-                        timesheet.TimesheetDailies = timesheet.TimesheetDailies
-                            .AsQueryable()
-                            .IncludeOrderByCollection(
-                                new OrderByCollection<TimesheetDaily, TimesheetEntry>(
-                                    SortOrder.Ascending,
-                                    entity => entity.TimesheetEntries,
-                                    entity => entity.TimeIn))
-                            .ToHashSet();
-                        return timesheet;
-                    })
-                    .AsQueryable();
-            }
+                        property => property.DateEntry))
+                .IncludeOrderByCollection(
+                    new OrderByCollection<Timesheet, TimesheetDaily, TimesheetEntry>(
+                        SortOrder.Ascending,
+                        entity => entity.TimesheetDailies,
+                        columnGroup => columnGroup.TimesheetEntries,
+                        property => property.TimeIn));
 
             return await Task.Run(() => timesheets);
         }

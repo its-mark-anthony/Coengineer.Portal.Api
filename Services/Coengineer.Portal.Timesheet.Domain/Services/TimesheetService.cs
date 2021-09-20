@@ -471,7 +471,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var timeoffData = timeoffs.Data
                     .Where(timeoff => timeoff.UserId == timesheet.UserId
                         && (timeoff.StartDate >= timesheet.DateFrom && timeoff.EndDate <= timesheet.DateTo)
-                        && timeoffIds.Contains(timeoff.Id));
+                        && (!timeoffIds.IsNullOrEmpty() && timeoffIds.Contains(timeoff.Id)));
                 var timesheetOffs = timeoffData.SelectMany(range => range.Timeoffs);
                 timesheetEntity.TimeoffHours = timesheetOffs.Sum(timeoff => timeoff.DurationInHours);
 
