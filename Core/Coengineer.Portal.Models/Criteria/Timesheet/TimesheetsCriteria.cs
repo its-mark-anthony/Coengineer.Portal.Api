@@ -25,5 +25,7 @@ namespace Coengineer.Portal.Models
         public IEnumerable<Guid> TimeoffIds { get; set; }
 
         public bool IncludeEntry { get; set; }
+
+        public bool SortEntries { get; set; }
     }
 }
