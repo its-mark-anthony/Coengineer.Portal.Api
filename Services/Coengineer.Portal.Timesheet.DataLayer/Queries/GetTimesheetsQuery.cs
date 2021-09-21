@@ -51,18 +51,23 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .IncludeOrderByCollection(
                     new OrderByCollection<Timesheet>(
                         SortOrder.Descending,
-                        entity => entity.DateTo))
-                 .IncludeOrderByCollection(
+                        entity => entity.DateTo));
+
+            if (Criteria.SortEntries)
+            {
+                timesheets = timesheets
+                    .IncludeOrderByCollection(
                     new OrderByCollection<Timesheet, TimesheetDaily>(
-                        SortOrder.Ascending,
+                        SortOrder.Descending,
                         entity => entity.TimesheetDailies,
                         property => property.DateEntry))
-                .IncludeOrderByCollection(
+                    .IncludeOrderByCollection(
                     new OrderByCollection<Timesheet, TimesheetDaily, TimesheetEntry>(
                         SortOrder.Ascending,
                         entity => entity.TimesheetDailies,
                         columnGroup => columnGroup.TimesheetEntries,
                         property => property.TimeIn));
+            }
 
             return await Task.Run(() => timesheets);
         }
