@@ -24,18 +24,21 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<ApprovalHistory>> PerformQueryAsync()
         {
             // Gets all list of currently logged-in user approval paths
+            // Include others approvals gets all lists of approval paths for all users
             var userApprovalPaths = _context.ApprovalPaths
                 .Include(entity => entity.ApprovalPathItems)
                     .ThenInclude(approvalItem => approvalItem.Approver)
-                .Where(entity => entity.ApprovalPathItems
+                .ConditionalWhere(() => !Criteria.IncludeOthersApproval,
+                    entity => entity.ApprovalPathItems
                     .Any(approvalItem => approvalItem.Approver.UserId == Criteria.ApproverUserId))
                 .AsEnumerable();
 
-            // Gets all the users assigned to my approval path
+            // Gets all the users assigned to my/all approval path
             var usersAssigned = _context.UserModuleApprovalPaths
-                .Where(entity => entity.Module.Code == Criteria.EntityType
-                    && userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId))
                 .Include(entity => entity.User)
+                .Where(entity => entity.Module.Code == Criteria.EntityType && 
+                    userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId) &&
+                    entity.User.IsActive)
                 .Select(entity => entity.User)
                 .AsEnumerable();
 

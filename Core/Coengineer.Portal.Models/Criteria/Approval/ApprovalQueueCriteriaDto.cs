@@ -8,6 +8,8 @@ namespace Coengineer.Portal.Models
     {
         public bool Others { get; set; }
 
+        public bool IncludeOthersApproval { get; set; }
+
         public ModuleCode EntityType { get; set; }
 
         public string UserFullName { get; set; }
