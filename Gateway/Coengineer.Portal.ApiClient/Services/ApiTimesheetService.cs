@@ -63,6 +63,11 @@ namespace Coengineer.Portal.ApiClient
                         throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
                     }
                     approvalHistories.AddRange(historyResponse.Data);
+
+                    if (approvalHistories.IsNullOrEmpty())
+                    {
+                        return Response<List<TimesheetDto>>.Success(new List<TimesheetDto>());
+                    }
                 }
 
                 // Get all the timesheets based from the obtained approval histories

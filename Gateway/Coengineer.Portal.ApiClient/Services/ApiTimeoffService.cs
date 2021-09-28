@@ -114,6 +114,11 @@ namespace Coengineer.Portal.ApiClient
                         throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
                     }
                     approvalHistories.AddRange(historyResponse.Data);
+
+                    if (approvalHistories.IsNullOrEmpty())
+                    {
+                        return Response<List<TimeoffRangeDto>>.Success(new List<TimeoffRangeDto>());
+                    }
                 }
 
                 var entityIdList = new List<Guid>();
