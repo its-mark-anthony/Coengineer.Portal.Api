@@ -82,6 +82,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 approvalPathItems[nextApproverTargetIdx] :
                 null;
 
+            if (_request.UserApproverId.HasValue)
+            {
+                approvalProcessor.IsUnderMyApproval = approvalPathItems.Exists(approvalPath =>
+                    approvalPath.ApproverId == _request.UserApproverId);
+            }
+
             if (associatedItem != null)
             {
                 approvalProcessor.NextApproverId = associatedItem.Approver.Id;
