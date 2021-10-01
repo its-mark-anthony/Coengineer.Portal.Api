@@ -4,8 +4,8 @@ namespace Coengineer.Portal.Shared
 {
     public class InstantRange
     {
-        public Instant? MinDate { get; set; }
+        public Instant? StartDate { get; set; }
 
-        public Instant? MaxDate { get; set; }
+        public Instant? EndDate { get; set; }
     }
 }

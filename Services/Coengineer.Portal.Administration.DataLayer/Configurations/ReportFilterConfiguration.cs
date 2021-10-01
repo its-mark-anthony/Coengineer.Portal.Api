@@ -7,11 +7,11 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public void Configure(EntityTypeBuilder<ReportFilter> builder)
         {
-            builder
-                .HasOne(reportFilter => reportFilter.ReportFilterGroup)
-                .WithMany(reportFilterGroup => reportFilterGroup.ReportFilters)
-                .HasForeignKey(reportFilter => reportFilter.ReportFilterGroupId)
-                .OnDelete(DeleteBehavior.NoAction);
+            //builder
+            //    .HasOne(reportFilter => reportFilter.ReportFilterGroup)
+            //    .WithMany(reportFilterGroup => reportFilterGroup.ReportFilters)
+            //    .HasForeignKey(reportFilter => reportFilter.ReportFilterGroupId)
+            //    .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

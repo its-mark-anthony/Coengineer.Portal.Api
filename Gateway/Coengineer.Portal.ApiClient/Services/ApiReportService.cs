@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
-using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -15,10 +13,6 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiReportService : ApiClientBase, IApiReportService
     {
-        private readonly IApiUserService _apiUsersService;
-        private readonly IApiProjectService _apiProjectService;
-        private readonly IApiTimesheetService _apiTimesheetService;
-        private readonly IApiTimeoffService _apiTimeoffService;
         private readonly IServiceProvider _serviceProvider;
 
         public ApiReportService(
@@ -27,27 +21,24 @@ namespace Coengineer.Portal.ApiClient
             IApiClientConfig apiConfig,
             IMapper mapper,
             ILogger<ApiReportService> logger,
-            IServiceProvider serviceProvider,
-            IApiUserService apiUsersService,
-            IApiProjectService apiProjectService,
-            IApiTimesheetService apiTimesheetService,
-            IApiTimeoffService apiTimeoffService) :
-          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteReports, mapper, logger)
+            IServiceProvider serviceProvider) :
+          base(httpClient, 
+              httpClientOptions, 
+              apiConfig.AdministrationUrl, 
+              ApiConstants.ApiRouteReports, 
+              mapper, 
+              logger)
         {
-            _apiUsersService = apiUsersService;
-            _apiProjectService = apiProjectService;
-            _apiTimesheetService = apiTimesheetService;
-            _apiTimeoffService = apiTimeoffService;
             _serviceProvider = serviceProvider;
         }
 
-        public async Task<Response<List<ReportTemplateDto>>> GetReportTemplatesAsync(
-            ReportTemplatesCriteriaDto criteria)
+        public async Task<Response<List<ReportTemplateDto>>> GetReportTemplatesAsync()
         {
             try
             {
                 var reportTemplates = new List<ReportTemplateDto>();
                 var reportTemplateInstances = ReportTemplateFactory.GetReportTemplateInstances();
+
                 reportTemplateInstances?.ForEach(reportTemplateInstance =>
                 {
                     var reportTemplateDirector = new ReportTemplateDirector(reportTemplateInstance);
@@ -103,35 +94,9 @@ namespace Coengineer.Portal.ApiClient
                     .GetReportOptionFactory(reportDetails.Data?.EntityType ?? EntityType.None);
                 if (optionFactory != null)
                 {
-                    await optionFactory.ExecuteFilterGroupOptionUpdateAsync(reportDetails.Data?.ReportFilterGroups);
+                    await optionFactory.ExecuteFilterGroupOptionUpdateAsync(reportDetails.Data?.ReportFilters);
                 }
                 return reportDetails;
-
-                //var apiEndpoint = $"/{ ApiRoute }/{id}";
-                //var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndpoint);
-                //if (!apiResponse.IsSuccessStatusCode)
-                //    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
-
-                //var report = await MapApiEntityResponseAsync<ReportDetailsDto>(apiResponse.Content);
-                //var reportModuleCode = report.Data.Module.Code;
-                //var reportFilters = report.Data.ReportFilterColumnGroups
-                //    .SelectMany(filterGroup => filterGroup.ReportFilters)
-                //    .Where(filter => filter.Column.Type == DataType.Option);
-
-                //var optionGenerator = new OptionGenerator(
-                //    reportModuleCode,
-                //    _apiUsersService,
-                //    _apiProjectService,
-                //    _apiTimeoffService,
-                //    _apiTimesheetService);
-                //foreach (var reportFilter in reportFilters)
-                //{
-                //    reportFilter.Options = await optionGenerator.GetOptionsAsync(
-                //        reportFilter.Column.EntityType,
-                //        reportFilter.Column.Field);
-                //}
-
-                //return report;
             }
             catch (Exception exception)
             {

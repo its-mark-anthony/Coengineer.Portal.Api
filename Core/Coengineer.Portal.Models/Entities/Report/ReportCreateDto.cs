@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Models
         public EntityType EntityType { get; set; }
 
         [PropertyObject]
-        public ICollection<ReportFilterGroupSaveDto> ReportFilterColumnGroups { get; set; }
+        public ICollection<ReportFilterSaveDto> ReportFilters { get; set; }
 
         [PropertyObject]
         public ICollection<ReportColumnSaveDto> ReportColumns { get; set; }

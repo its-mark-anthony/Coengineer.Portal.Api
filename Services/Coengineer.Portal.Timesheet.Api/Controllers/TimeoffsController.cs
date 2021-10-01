@@ -20,8 +20,9 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             _timeoffService = taskService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> SearchTimeoffsAsync([FromQuery] TimeoffsCriteria criteria)
+        [HttpPost]
+        [Route("search")]
+        public async Task<IActionResult> SearchTimeoffsAsync([FromBody] TimeoffsCriteria criteria)
         {
             var dbRequest = new Request<TimeoffsCriteria>(criteria);
             var response = await _timeoffService.SearchTimeoffsAsync(dbRequest);

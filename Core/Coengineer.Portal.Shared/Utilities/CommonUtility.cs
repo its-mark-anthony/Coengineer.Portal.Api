@@ -48,6 +48,7 @@ namespace Coengineer.Portal.Shared
                 return (TObject)actualObjectValue;
             }
 
+            // TODO(apascual): Consider adding for enum type nullable, otherwise this would throw error
             if (propertyType.IsEnum)
             {
                 return (TObject)rawObject.ToString().ToEnum(propertyType);

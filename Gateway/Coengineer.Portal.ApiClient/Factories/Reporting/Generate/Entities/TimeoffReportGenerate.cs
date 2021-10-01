@@ -37,8 +37,8 @@ namespace Coengineer.Portal.ApiClient
             var timeoffCriteria = new TimeoffsCriteria()
             {
                 UserIds = ReportRequest.UserIds,
-                DateFrom = ReportRequest.DateRange?.MinDate,
-                DateTo = ReportRequest.DateRange?.MaxDate,
+                DateFrom = ReportRequest.DateRange?.StartDate,
+                DateTo = ReportRequest.DateRange?.EndDate,
                 Ranges = ReportRequest.DayTypes,
                 Types = ReportRequest.Types,
                 Paging = ReportPaging

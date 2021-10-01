@@ -352,12 +352,12 @@ namespace Coengineer.Portal.Timesheet.Domain
             // Get the date range based from the provided date
             var targetTimesheet = getResponse.Data.FirstOrDefault();
             var weekRange = NodatimeUtility.GetWeekRangeByDate(NodatimeUtility.ConvertStringToInstant(dateString));
-            var startDate = NodatimeUtility.ConvertToDateString(weekRange.MinDate.Value);
+            var startDate = NodatimeUtility.ConvertToDateString(weekRange.StartDate.Value);
 
             // Clone timeshet, daily and entries
             var userDailyIds = new List<Guid>();
             var clonedDailies = new List<TimesheetSaveDailyDto>();
-            var dailyDates = NodatimeUtility.GetDatesInBetween(weekRange.MinDate.Value, weekRange.MaxDate.Value, true);
+            var dailyDates = NodatimeUtility.GetDatesInBetween(weekRange.StartDate.Value, weekRange.EndDate.Value, true);
             foreach (var dailyDate in dailyDates)
             {
                 var clonedDaily = new TimesheetSaveDailyDto()
@@ -459,8 +459,8 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             var timeoffCriteria = new TimeoffRangesCriteria()
             {
-                StartDate = minMaxDates.MinDate,
-                EndDate = minMaxDates.MaxDate,
+                StartDate = minMaxDates.StartDate,
+                EndDate = minMaxDates.EndDate,
                 UserIds = timesheets.Select(timesheet => timesheet.UserId)
             };
             var timeoffRequest = new Request<TimeoffRangesCriteria>(timeoffCriteria);

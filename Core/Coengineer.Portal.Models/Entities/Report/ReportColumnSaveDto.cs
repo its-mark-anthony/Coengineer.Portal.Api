@@ -1,5 +1,4 @@
-﻿using System;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -17,7 +16,6 @@ namespace Coengineer.Portal.Models
         [PropertyRequired]
         public DataType DataType { get; set; }
 
-        [PropertyRequired]
-        public DataOperator DataOperator { get; set; }
+        public DataOperator? DataOperator { get; set; }
     }
 }

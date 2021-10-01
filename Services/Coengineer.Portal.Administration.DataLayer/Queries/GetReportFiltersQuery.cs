@@ -2,16 +2,15 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
-using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetReportFilterGroupsQuery : DbQueryBase<ReportFilterGroup>
+    public class GetReportFiltersQuery : DbQueryBase<ReportFilter>
     {
         private readonly AdministrationDbContext _context;
         private readonly Guid _reportId;
 
-        public GetReportFilterGroupsQuery(
+        public GetReportFiltersQuery(
             AdministrationDbContext context,
             Guid reportId)
         {
@@ -19,10 +18,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             _reportId = reportId;
         }
 
-        protected async override Task<IQueryable<ReportFilterGroup>> PerformQueryAsync()
+        protected async override Task<IQueryable<ReportFilter>> PerformQueryAsync()
         {
-            var query = _context.ReportFilterGroups
-                .Include(entity => entity.ReportFilters)
+            var query = _context.ReportFilters
                 .Where(entity => entity.ReportId == _reportId);
 
             return await Task.Run(() => query);

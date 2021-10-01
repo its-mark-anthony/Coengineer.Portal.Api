@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public EntityType EntityType { get; set; }
 
-        public virtual ICollection<ReportFilterGroup> ReportFilterGroups { get; set; }
+        public virtual ICollection<ReportFilter> ReportFilters { get; set; }
 
         public virtual ICollection<ReportColumn> ReportColumns { get; set; }
 
