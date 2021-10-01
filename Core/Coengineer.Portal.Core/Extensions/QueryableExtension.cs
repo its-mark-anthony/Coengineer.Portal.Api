@@ -285,6 +285,32 @@ namespace Coengineer.Portal.Core
         }
 
         /// <summary>
+        /// Compares the keyword against the property using LIKE operator in SQL command when condition meets
+        /// </summary>
+        /// <typeparam name="TEntity"></typeparam>
+        /// <param name="source">Queryable source items</param>
+        /// <param name="predicateCondition">Predicate condition to be checked</param>
+        /// <param name="keywordSplitBySpace">Keyword to be splitted by space</param>
+        /// <param name="nameSelector">Selection expression</param>
+        /// <returns></returns>
+        public static IQueryable<TEntity> ConditionalWhereContains<TEntity>(
+            this IQueryable<TEntity> source,
+            Func<bool> predicateCondition,
+            string keywordSplitBySpace,
+            params Expression<Func<TEntity, string>>[] nameSelector)
+        {
+            if (!predicateCondition()) { return source; }
+
+            foreach (var keyword in keywordSplitBySpace.Split(" ", StringSplitOptions.RemoveEmptyEntries))
+            {
+                var properties = nameSelector.Select(property => (keyword, property)).ToArray();
+                source = source.WherePropertyContains(properties);
+            }
+
+            return source;
+        }
+
+        /// <summary>
         /// Compares the keyword against the property using LIKE operator in SQL command
         /// </summary>
         /// <param name="source">Queryable source items</param>

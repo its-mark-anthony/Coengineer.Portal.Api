@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public ModuleCode EntityType { get; set; }
 
-        public string UserFullName { get; set; }
+        public string UserName { get; set; }
 
         public Instant? DateFrom { get; set; }
 

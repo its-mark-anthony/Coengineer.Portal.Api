@@ -45,17 +45,5 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual ICollection<UserProject> UserProjects { get; set; }
 
         public virtual ICollection<UsertSetting> UserSettings { get; set; }
-
-        [NotMapped]
-        public string FullName
-        {
-            get
-            {
-                var retVal = new StringBuilder($"{ FirstName } { MiddleName }".Trim());
-                retVal.Append($" { LastName }".Trim());
-
-                return retVal.ToString();
-            }
-        }
     }
 }
