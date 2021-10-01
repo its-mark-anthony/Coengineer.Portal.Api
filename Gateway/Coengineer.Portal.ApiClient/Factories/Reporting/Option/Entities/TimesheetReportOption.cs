@@ -30,9 +30,9 @@ namespace Coengineer.Portal.ApiClient
             return _filterOptionsMap;
         }
 
-        public async Task ExecuteFilterGroupOptionUpdateAsync(ICollection<ReportFilterGroupDto> filterGroupOptions)
+        public async Task ExecuteFilterGroupOptionUpdateAsync(ICollection<ReportFilterDto> filters)
         {
-            await UpdateFilterGroupOptionsAsync(filterGroupOptions);
+            await UpdateFilterGroupOptionsAsync(filters);
         }
 
         private async Task<List<OptionItemDto>> GetUserOptionsAsync()

@@ -4,7 +4,7 @@ namespace Coengineer.Portal.Models
 {
     public class ReportDetailsDto : ReportDto
     {
-        public ICollection<ReportFilterGroupDto> ReportFilterGroups { get; set; }
+        public ICollection<ReportFilterDto> ReportFilters { get; set; }
 
         public ICollection<ReportColumnDto> ReportColumns { get; set; }
 

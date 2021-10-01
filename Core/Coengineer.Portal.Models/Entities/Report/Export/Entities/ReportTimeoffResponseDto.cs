@@ -17,9 +17,9 @@ namespace Coengineer.Portal.Models
 
         public DayType TimeoffDayRange { get; set; }
 
-        public Instant TimeoffDateEntry { get; set; }
+        public Instant? TimeoffDateEntry { get; set; }
 
-        public decimal TimeoffDuration { get; set; }
+        public decimal? TimeoffDuration { get; set; }
 
         public string TimeoffComment { get; set; }
     }

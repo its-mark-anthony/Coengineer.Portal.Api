@@ -149,15 +149,13 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Gets the list of report templates
         /// </summary>
-        /// <param name="criteria">Search Criteria</param>
         [HttpGet]
         [Route("templates")]
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(Response<List<ReportTemplateDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetReportTemplatesAsync(
-            [FromQuery] ReportTemplatesCriteriaDto criteria)
+        public async Task<IActionResult> GetReportTemplatesAsync()
         {
-            var response = await _apiReportService.GetReportTemplatesAsync(criteria);
+            var response = await _apiReportService.GetReportTemplatesAsync();
             return ApiResponse(response);
         }
     }

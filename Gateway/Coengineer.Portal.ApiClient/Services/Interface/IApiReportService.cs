@@ -8,8 +8,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiReportService : IApiClientBase
     {
-        Task<Response<List<ReportTemplateDto>>> GetReportTemplatesAsync(
-            ReportTemplatesCriteriaDto criteria);
+        Task<Response<List<ReportTemplateDto>>> GetReportTemplatesAsync();
 
         Task<Response<List<ReportDto>>> GetReportsAsync(
             ReportsCriteriaDto criteria);

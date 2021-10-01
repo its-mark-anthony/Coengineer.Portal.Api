@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Models
         [PropertyRequired]
         public int DisplayOrder { get; set; }
 
-        [PropertyObject]
-        public ReportColumnSaveDto ReportColumn { get; set; }
+        [PropertyRequired]
+        public string ReportColumnFieldName { get; set; }
     }
 }

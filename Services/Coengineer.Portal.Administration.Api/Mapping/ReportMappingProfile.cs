@@ -10,11 +10,19 @@ namespace Coengineer.Portal.Administration.Api
         {
             CreateMap<Report, ReportDto>(MemberList.Destination).ReverseMap();
             CreateMap<Report, ReportDetailsDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Report, ReportCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Report, ReportUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ReportCreateDto, Report>(MemberList.Destination)
+                .AfterMap((src, dest) =>
+                {
+                    dest.ReportRowGroups = null;
+                })
+                .ReverseMap();
+            CreateMap<ReportUpdateDto, Report>(MemberList.Destination)
+                .AfterMap((src, dest) =>
+                {
+                    dest.ReportRowGroups = null;
+                })
+                .ReverseMap();
 
-            CreateMap<ReportFilterGroup, ReportFilterGroupDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ReportFilterGroup, ReportFilterGroupSaveDto>(MemberList.Destination).ReverseMap();
             CreateMap<ReportFilter, ReportFilterDto>(MemberList.Destination).ReverseMap();
             CreateMap<ReportFilter, ReportFilterSaveDto>(MemberList.Destination).ReverseMap();
 

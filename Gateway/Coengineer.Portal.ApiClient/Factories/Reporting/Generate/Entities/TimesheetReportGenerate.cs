@@ -51,8 +51,8 @@ namespace Coengineer.Portal.ApiClient
             var timesheetCriteria = new TimesheetsCriteria()
             {
                 IncludeEntry = true,
-                DateFrom = ReportRequest.DateRange?.MinDate,
-                DateTo = ReportRequest.DateRange?.MaxDate,
+                DateFrom = ReportRequest.DateRange?.StartDate,
+                DateTo = ReportRequest.DateRange?.EndDate,
                 UserIds = ReportRequest.UserIds,
                 TaskIds = taskIds,
                 Paging = ReportPaging
@@ -84,8 +84,8 @@ namespace Coengineer.Portal.ApiClient
             }
             var timeoffCriteria = new TimeoffsCriteria()
             {
-                DateFrom = ReportRequest.DateRange?.MinDate,
-                DateTo = ReportRequest.DateRange?.MaxDate,
+                DateFrom = ReportRequest.DateRange?.StartDate,
+                DateTo = ReportRequest.DateRange?.EndDate,
                 UserIds = entryUserIds,
                 Statuses = new List<ApprovalStatus>() { ApprovalStatus.Approved }
             };

@@ -14,8 +14,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public DataType DataType { get; set; }
 
-        public Guid ReportFilterGroupId { get; set; }
-
-        public virtual ReportFilterGroup ReportFilterGroup { get; set; }
+        public Guid ReportId { get; set; }
     }
 }

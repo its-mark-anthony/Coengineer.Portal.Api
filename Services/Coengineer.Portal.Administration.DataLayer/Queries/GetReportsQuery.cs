@@ -23,8 +23,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var query = _context.Reports
                 .Include(report => report.ReportColumns)
-                .Include(report => report.ReportFilterGroups)
-                    .ThenInclude(group => group.ReportFilters)
+                .Include(group => group.ReportFilters)
                 .Include(report => report.ReportRowGroups)
                     .ThenInclude(group => group.ReportColumn)
 
@@ -48,15 +47,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                         entity => entity.ReportRowGroups,
                         property => property.DisplayOrder))
                 .IncludeOrderByCollection(
-                    new OrderByCollection<Report, ReportFilterGroup>(
+                    new OrderByCollection<Report, ReportFilter>(
                         SortOrder.Ascending,
-                        entity => entity.ReportFilterGroups,
-                        property => property.DisplayOrder))
-                .IncludeOrderByCollection(
-                    new OrderByCollection<Report, ReportFilterGroup, ReportFilter>(
-                        SortOrder.Ascending,
-                        entity => entity.ReportFilterGroups,
-                        columnGroup => columnGroup.ReportFilters,
+                        entity => entity.ReportFilters,
                         property => property.DisplayOrder));
 
             return await Task.Run(() => query);

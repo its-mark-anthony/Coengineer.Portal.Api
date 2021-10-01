@@ -6,6 +6,6 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IReportOption
     {
-        Task ExecuteFilterGroupOptionUpdateAsync(ICollection<ReportFilterGroupDto> filterGroupOptions);
+        Task ExecuteFilterGroupOptionUpdateAsync(ICollection<ReportFilterDto> reportFilters);
     }
 }

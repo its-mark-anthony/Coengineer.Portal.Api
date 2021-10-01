@@ -39,7 +39,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ ApiRoute }",
+                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ ApiRoute }/search",
                         SerializeRequestPayload(criteria));
 
                 return apiResponse.IsSuccessStatusCode ?
