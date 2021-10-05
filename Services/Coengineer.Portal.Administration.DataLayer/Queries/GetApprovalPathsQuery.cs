@@ -30,10 +30,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                     approvalPath => approvalPath.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
                     approvalPath => Criteria.Ids.Contains(approvalPath.Id))
-                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Name),
-                    (Criteria.Name, entity => entity.Name))
-                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Description),
+                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Name) ||
+                    !string.IsNullOrWhiteSpace(Criteria.Description),
+                    (Criteria.Name, entity => entity.Name),
                     (Criteria.Description, entity => entity.Description));
+                 //.ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Description),
+                 //   (Criteria.Description, entity => entity.Description));
 
             if (Criteria.EntityType.HasValue)
             {

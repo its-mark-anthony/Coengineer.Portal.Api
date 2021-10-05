@@ -40,27 +40,31 @@ namespace Coengineer.Portal.Administration.DataLayer
                     userRole => userRole.Role,
                     role => role.RolePermissions,
                     rolePermission => rolePermission.Permission)
-
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     user => user.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
                     user => Criteria.Ids.Contains(user.Id))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Email),
-                    user => user.Email.Equals(Criteria.Email))
+                .ConditionalWhereContains(
+                    (() => !string.IsNullOrWhiteSpace(Criteria.Email),
+                        Criteria.Email,user => user.Email),
+                    (() => !string.IsNullOrWhiteSpace(Criteria.UserName),
+                        Criteria.UserName, user => user.FirstName),
+                    (() => !string.IsNullOrWhiteSpace(Criteria.UserName),
+                        Criteria.UserName, user => user.LastName),
+                    (() => !string.IsNullOrWhiteSpace(Criteria.CompanyName) && Criteria.IncludeCompany,
+                        Criteria.CompanyName, user => user.Company.Name),
+                    (() => !string.IsNullOrWhiteSpace(Criteria.PositionName) && Criteria.IncludePosition,
+                        Criteria.PositionName, user => user.Position.Name))
                 .ConditionalWhere(() => !Criteria.Emails.IsNullOrEmpty(),
                     user => Criteria.Emails.Contains(user.Email))
-                .ConditionalWhereContains(
-                    () => !string.IsNullOrWhiteSpace(Criteria.CompanyName) && Criteria.IncludeCompany,
-                        (Criteria.CompanyName, entity => entity.Company.Name))
-                .ConditionalWhereContains(
-                    () => !string.IsNullOrWhiteSpace(Criteria.PositionName) && Criteria.IncludePosition,
-                    (Criteria.PositionName, entity => entity.Position.Name))
+                //.ConditionalWhereContains(
+                //    () => !string.IsNullOrWhiteSpace(Criteria.CompanyName) && Criteria.IncludeCompany,
+                //        (Criteria.CompanyName, entity => entity.Company.Name))
+                //.ConditionalWhereContains(
+                //    () => !string.IsNullOrWhiteSpace(Criteria.PositionName) && Criteria.IncludePosition,
+                //    (Criteria.PositionName, entity => entity.Position.Name))
                 .WherePropertyExists(Criteria.IsActive,
-                    (source => source.IsActive, target => target))
-                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.UserName),
-                    Criteria.UserName,
-                    entity => entity.FirstName,
-                    entity => entity.LastName);
+                    (source => source.IsActive, target => target));
 
             // Obtain only those available for approvers
             if (Criteria.AvailableForApprover)

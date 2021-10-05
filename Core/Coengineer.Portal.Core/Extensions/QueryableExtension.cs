@@ -286,28 +286,28 @@ namespace Coengineer.Portal.Core
 
         /// <summary>
         /// Compares the keyword against the property using LIKE operator in SQL command when condition meets
+        /// with keyword being split by Space
         /// </summary>
         /// <typeparam name="TEntity"></typeparam>
         /// <param name="source">Queryable source items</param>
-        /// <param name="predicateCondition">Predicate condition to be checked</param>
-        /// <param name="keywordSplitBySpace">Keyword to be splitted by space</param>
-        /// <param name="nameSelector">Selection expression</param>
+        /// <param name="properties">Properties to add on expression builder</param>
         /// <returns></returns>
         public static IQueryable<TEntity> ConditionalWhereContains<TEntity>(
             this IQueryable<TEntity> source,
-            Func<bool> predicateCondition,
-            string keywordSplitBySpace,
-            params Expression<Func<TEntity, string>>[] nameSelector)
+            params (Func<bool> predicateCondition, string wordToSplitBySpace,
+                Expression<Func<TEntity, string>> nameSelector)[] properties)
         {
-            if (!predicateCondition()) { return source; }
+            var splittedProperty = new List<(string keyword, Expression<Func<TEntity, string>> nameSelector)>();
 
-            foreach (var keyword in keywordSplitBySpace.Split(" ", StringSplitOptions.RemoveEmptyEntries))
+            var activeProperties = properties.Where(item => !string.IsNullOrEmpty(item.wordToSplitBySpace) && item.predicateCondition());
+            foreach (var (predicateCondition, wordToSplitBySpace, nameSelector) in activeProperties)
             {
-                var properties = nameSelector.Select(property => (keyword, property)).ToArray();
-                source = source.WherePropertyContains(properties);
+                wordToSplitBySpace.Split(" ", StringSplitOptions.RemoveEmptyEntries)
+                    .ToList()
+                    .ForEach(splitKeyword =>
+                        splittedProperty.Add(new(splitKeyword, nameSelector)));
             }
-
-            return source;
+            return source.WherePropertyContains(splittedProperty.ToArray());
         }
 
         /// <summary>
@@ -329,6 +329,7 @@ namespace Coengineer.Portal.Core
                 };
 
             var filteredProperties = properties
+                .Where(keyword => !keyword.keyword.IsNullOrEmpty())
                 .Select(property => (property.keyword, convertToProperty(property.nameSelector)))
                 .ToArray();
 
