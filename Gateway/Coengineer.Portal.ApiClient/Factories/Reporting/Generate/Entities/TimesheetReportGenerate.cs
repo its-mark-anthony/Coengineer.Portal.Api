@@ -38,7 +38,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task BuildContentAsync()
         {
-            // Get all tasksids if project is provided
+            // Get all taskids if project is provided
             var taskIds = new List<Guid>();
             if (!ReportRequest.ProjectIds.IsNullOrEmpty())
             {
@@ -69,7 +69,11 @@ namespace Coengineer.Portal.ApiClient
                         timesheet.TimesheetDailies?.SelectMany(daily =>
                             daily.TimesheetEntries?.Select(entry => entry.TaskId)))?.ToList();
             }
-            var projectCriteria = new ProjectsCriteria(){ TaskIds = entryTaskIds };
+            var projectCriteria = new ProjectsCriteria()
+            {
+                Ids = ReportRequest.ProjectIds.IsNullOrEmpty() ? null : ReportRequest.ProjectIds,
+                TaskIds = ReportRequest.ProjectIds.IsNullOrEmpty() ? entryTaskIds : null
+            };
             var projectQuery = await _apiProjectService.SearchProjectsAsync(projectCriteria, ApiRequester.Admin);
             var projectResults = projectQuery.Data;
 
@@ -100,7 +104,7 @@ namespace Coengineer.Portal.ApiClient
             // Build data information based on given query
             var flatReportRecords = GenerateReportResponse(userResults, projectResults, timeoffResults, timesheetResults);
             var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
-            _timesheetReportModel.UpdateDataRecords(groupedReportRecords);
+            _timesheetReportModel.UpdateDataRecords(groupedReportRecords, timesheetQuery.TotalCount);
         }
 
         public async Task BuildFooterAsync()
@@ -147,7 +151,8 @@ namespace Coengineer.Portal.ApiClient
                                 }
                             }
                         }
- 
+                        if (task == null) { return; }
+
                         // Find associated timeoff
                         var associatedTimeoffs = timeoffs?.FindAll(timeoff => timeoff.DateEntry.Equals(daily.DateEntry));
 
@@ -167,14 +172,14 @@ namespace Coengineer.Portal.ApiClient
                             TimesheetDateEntry = daily.DateEntry,
                             TimesheetTimeIn = entry.TimeIn,
                             TimesheetTimeOut = entry.TimeOut,
-                            TimesheetTaskName = task.Name,
+                            TimesheetTaskName = task?.Name,
                             TimesheetComment = entry.Comment,
                             TimesheetBillableHours = entry.BillingType == BillingType.Billable ? entry.Hours : 0,
                             TimesheetNonBillableHours = entry.BillingType == BillingType.NonBillable ? entry.Hours : 0,
                             TimesheetLeaveHours = associatedTimeoffs.IsNullOrEmpty() ?
                                 0.0M : (decimal)associatedTimeoffs?.Select(timeoff => timeoff.DurationInHours).Sum()
                         };
-                        timesheetReport.TimesheetWorkHours = timesheetReport.TimesheetBillableHours + 
+                        timesheetReport.TimesheetWorkHours = timesheetReport.TimesheetBillableHours +
                             timesheetReport.TimesheetNonBillableHours;
                         timesheetReport.TimesheetTotalHours = timesheetReport.TimesheetWorkHours +
                             timesheetReport.TimesheetLeaveHours;

@@ -38,9 +38,6 @@ namespace Coengineer.Portal.ApiClient
             Guid id,
             Guid taskId);
 
-        Task<Response<List<ProjectDto>>> SearchProjectsByTasks(
-            ProjectsCriteria criteria);
-
         Task<Response<EntitySummaryResponseDto>> SearchTaskIdsByProjects(
             EntitySummaryRequestDto request);
 

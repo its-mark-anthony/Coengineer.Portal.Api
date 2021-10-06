@@ -22,41 +22,6 @@ namespace Coengineer.Portal.Project.Domain
             // TODO(apascual): Refactor the whole thing, too much validation
         }
 
-        public async Task<Response<List<ProjectDto>>> GetProjectsByTasks(ICollection<Guid> taskIds)
-        {
-            var projectIds = new List<Guid>();
-            if (taskIds.IsNullOrEmpty())
-            {
-                return Response<List<ProjectDto>>.Success(new List<ProjectDto>(), 0);
-            }
-
-            foreach (var taskId in taskIds)
-            {
-                var parentId = await GetParentId(taskId);
-                if (parentId.HasValue)
-                    projectIds.Add(parentId.Value);
-            }
-
-            var projectCriteria = new ProjectsCriteria() { Ids = projectIds.Distinct() };
-            var dbRequest = new Request<ProjectsCriteria>(projectCriteria);
-            var query = new GetProjectsQuery(DbContext, dbRequest);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<ProjectDto>>.BadRequestError(error);
-            }
-
-            var projectDtos = Mapper.Map<List<ProjectDto>>(response.Data);
-            projectDtos = SortChildTasks(projectDtos);
-
-            return Response<List<ProjectDto>>.Success(projectDtos, projectDtos.Count);
-        }
-
         public async Task<Response<EntitySummaryResponseDto>> GetTaskIdsByProjects(EntitySummaryRequestDto request)
         {
             // Validate input parameter
