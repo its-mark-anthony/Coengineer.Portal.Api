@@ -23,9 +23,9 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         protected override async Task<IQueryable<Timesheet>> PerformQueryAsync()
         {
             var timesheets = _context.Timesheets
-
                 .Include(timesheet => timesheet.TimesheetDailies)
-                .ThenInclude(daily => daily.TimesheetEntries)
+                    .ThenInclude(daily => daily.TimesheetEntries)
+
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     timesheet => timesheet.Id == Criteria.Id)
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
@@ -44,9 +44,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .ConditionalWhere(() => !Criteria.TaskIds.IsNullOrEmpty(),
                     timesheet => timesheet.TimesheetDailies
                     .Any(timesheetDaily => timesheetDaily.TimesheetEntries
-                        .Any(timesheetEntry =>
-                            Criteria.TaskIds.Contains(timesheetEntry.TaskId)
-                        )
+                        .Any(timesheetEntry => Criteria.TaskIds.Contains(timesheetEntry.TaskId))
                     ))
                 .IncludeOrderByCollection(
                     new OrderByCollection<Timesheet>(

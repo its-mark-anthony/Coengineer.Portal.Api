@@ -313,25 +313,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ProjectDto>>> SearchProjectsByTasks(ProjectsCriteria criteria)
-        {
-            try
-            {
-                var route = $"/{ ApiRoute }/search-by-tasks";
-                var response = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync(route, SerializeRequestPayload(criteria));
-                if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
-
-                return await MapApiCollectionResponseAsync<ProjectDto>(response.Content);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<ProjectDto>(exception.Message);
-            }
-        }
-
         public async Task<Response<EntitySummaryResponseDto>> SearchTaskIdsByProjects(EntitySummaryRequestDto request)
         {
             try

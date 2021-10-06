@@ -49,7 +49,7 @@ namespace Coengineer.Portal.Shared
             }
 
             // TODO(apascual): Consider adding for enum type nullable, otherwise this would throw error
-            if (propertyType.IsEnum)
+            if (propertyType.IsEnum || propertyType.IsNullableEnum())
             {
                 return (TObject)rawObject.ToString().ToEnum(propertyType);
             }

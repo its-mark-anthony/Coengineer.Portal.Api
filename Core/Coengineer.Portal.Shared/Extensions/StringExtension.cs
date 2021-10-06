@@ -73,12 +73,17 @@ namespace Coengineer.Portal.Shared
         /// <param name="enumType">Type of enumeration for conversion</param>
         public static object ToEnum(this string input, Type enumType)
         {
-            if (string.IsNullOrWhiteSpace(input) || !enumType.IsEnum) return null;
+            if (string.IsNullOrWhiteSpace(input) ||
+                (!enumType.IsEnum && !enumType.IsNullableEnum())) return null;
 
-            var enumItems = Enum.GetNames(enumType).ToList();
+            var dynamicType = enumType.IsNullableEnum() ?
+                Nullable.GetUnderlyingType(enumType) :
+                enumType;
+
+            var enumItems = Enum.GetNames(dynamicType).ToList();
             var enumNameFound = enumItems.Find(item => ComparisonUtility.IgnoreCaseContains(item, input));
 
-            var successfullyConverted = Enum.TryParse(enumType, enumNameFound, out var enumValue);
+            var successfullyConverted = Enum.TryParse(dynamicType, enumNameFound, out var enumValue);
             return successfullyConverted ? enumValue : default;
         }
 

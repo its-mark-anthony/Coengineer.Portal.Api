@@ -60,7 +60,7 @@ namespace Coengineer.Portal.ApiClient
             // Build data information based on given query
             var flatReportRecords = GenerateReportResponse(userResults, timeoffResults);
             var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
-            _timeoffReportModel.UpdateDataRecords(groupedReportRecords);
+            _timeoffReportModel.UpdateDataRecords(groupedReportRecords, timeoffQuery.TotalCount);
         }
 
         public Task BuildFooterAsync()

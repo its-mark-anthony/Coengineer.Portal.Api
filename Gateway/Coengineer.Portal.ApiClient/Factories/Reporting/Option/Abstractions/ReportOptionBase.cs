@@ -23,7 +23,7 @@ namespace Coengineer.Portal.ApiClient
             foreach (var filter in reportFilters)
             {
                 var hasObtained = optionsMap.TryGetValue(filter.FieldName, out var optionItemsFuncAsync);
-                if (!hasObtained) { return; }
+                if (!hasObtained) { continue; }
                 filter.Options = await optionItemsFuncAsync();
             }
         }

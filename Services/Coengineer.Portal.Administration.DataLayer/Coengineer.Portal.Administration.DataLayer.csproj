@@ -23,6 +23,7 @@
     <EmbeddedResource Include="Scripts\202109061110_Remove-module-templates.sql" />
     <EmbeddedResource Include="Scripts\202109071120_Update-reports-data.sql" />
     <EmbeddedResource Include="Scripts\202109081220_Remove-filter-goups.sql" />
+    <EmbeddedResource Include="Scripts\202110021508_Update-report-filters-option-type.sql" />
   </ItemGroup>
 
   <ItemGroup>

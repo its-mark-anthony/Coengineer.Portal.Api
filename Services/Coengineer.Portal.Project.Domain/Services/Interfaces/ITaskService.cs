@@ -9,8 +9,6 @@ namespace Coengineer.Portal.Project
 {
     public interface ITaskService : IEntityServiceBase
     {
-        Task<Response<List<ProjectDto>>> GetProjectsByTasks(ICollection<Guid> taskIds);
-
         Task<Response<EntitySummaryResponseDto>> GetTaskIdsByProjects(EntitySummaryRequestDto request);
 
         Task<Response<List<ProjectTaskDto>>> GetTasksAsync(Request<TasksCriteria> request);

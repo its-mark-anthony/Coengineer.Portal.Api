@@ -1,20 +1,22 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 
 namespace Coengineer.Portal.ApiClient
 {
     public class ReportGenerateModel
     {
         public IEnumerable<dynamic> DataRecords { get; private set; }
-        public int TotalCount => DataRecords?.Count() ?? 0;
+        public int TotalCount { get; private set; }
 
         public ReportGenerateModel()
         {
         }
 
-        public void UpdateDataRecords<TResponse>(IEnumerable<TResponse> dataRecords)
+        public void UpdateDataRecords<TResponse>(
+            IEnumerable<TResponse> dataRecords,
+            int totalCount)
         {
             DataRecords = (IEnumerable<dynamic>)dataRecords;
+            TotalCount = totalCount;
         }
     }
 }

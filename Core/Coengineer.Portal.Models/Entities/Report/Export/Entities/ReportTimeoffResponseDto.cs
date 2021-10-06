@@ -13,9 +13,9 @@ namespace Coengineer.Portal.Models
 
         public string UserMobilePhone { get; set; }
 
-        public TimeoffType TimeoffType { get; set; }
+        public TimeoffType? TimeoffType { get; set; }
 
-        public DayType TimeoffDayRange { get; set; }
+        public DayType? TimeoffDayRange { get; set; }
 
         public Instant? TimeoffDateEntry { get; set; }
 
