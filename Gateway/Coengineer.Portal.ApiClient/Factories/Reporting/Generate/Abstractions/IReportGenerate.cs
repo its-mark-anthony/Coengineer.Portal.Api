@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Data;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -11,5 +12,7 @@ namespace Coengineer.Portal.ApiClient
         Task BuildFooterAsync();
 
         ReportGenerateModel GetReport();
+
+        DataTable GetReportDataTable();
     }
 }

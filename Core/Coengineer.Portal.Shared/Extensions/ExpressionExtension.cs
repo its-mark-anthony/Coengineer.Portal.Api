@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Linq.Expressions;
+using System.Reflection;
 
 namespace Coengineer.Portal.Shared
 {
@@ -37,6 +39,30 @@ namespace Coengineer.Portal.Shared
                 Expression.AndAlso(new ExpressionSwapper(expression.Parameters[0], expressionAnd.Parameters[0])
                     .Visit(expression.Body), expressionAnd.Body),
                 expressionAnd.Parameters);
+        }
+
+        /// <summary>
+        /// Gets the property information
+        /// </summary>
+        /// <param name="propertyExpression">Property Expression</param>
+        public static MemberInfo GetPropertyInformation(this Expression propertyExpression)
+        {
+            Debug.Assert(propertyExpression != null, "propertyExpression != null");
+            MemberExpression memberExpr = propertyExpression as MemberExpression;
+            if (memberExpr == null)
+            {
+                UnaryExpression unaryExpr = propertyExpression as UnaryExpression;
+                if (unaryExpr != null && unaryExpr.NodeType == ExpressionType.Convert)
+                {
+                    memberExpr = unaryExpr.Operand as MemberExpression;
+                }
+            }
+
+            if (memberExpr != null && memberExpr.Member.MemberType == MemberTypes.Property)
+            {
+                return memberExpr.Member;
+            }
+            return null;
         }
     }
 }

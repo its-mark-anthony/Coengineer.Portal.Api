@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using NodaTime;
 
@@ -48,7 +49,6 @@ namespace Coengineer.Portal.Shared
                 return (TObject)actualObjectValue;
             }
 
-            // TODO(apascual): Consider adding for enum type nullable, otherwise this would throw error
             if (propertyType.IsEnum || propertyType.IsNullableEnum())
             {
                 return (TObject)rawObject.ToString().ToEnum(propertyType);
@@ -63,6 +63,17 @@ namespace Coengineer.Portal.Shared
                         new object[] { rawObject.ToString() });
             }
             return (TObject)actualObjectValue;
+        }
+
+        /// <summary>
+        /// Get all enum values
+        /// </summary>
+        /// <typeparam name="TValue">Type of enum to be obtained</typeparam>
+        public static ICollection<TValue> GetEnumValues<TValue>()
+        {
+            return Enum.GetValues(typeof(TValue))
+                .Cast<TValue>()
+                .ToList();
         }
     }
 }

@@ -137,10 +137,10 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("{id}/export")]
         [AuthorizePermission(PermissionCode.ReportManage)]
-        [ProducesResponseType(typeof(Response<ExportReportResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ReportExportResponseDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> ExportReportAsync(
             Guid id,
-            [FromBody] ExportReportRequestDto payload)
+            [FromBody] ReportExportRequestDto payload)
         {
             var response = await _apiReportService.ExportAsync(id, payload);
             return ApiResponse(response);

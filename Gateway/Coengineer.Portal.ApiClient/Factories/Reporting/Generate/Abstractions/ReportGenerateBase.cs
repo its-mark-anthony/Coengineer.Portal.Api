@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
@@ -95,6 +97,8 @@ namespace Coengineer.Portal.ApiClient
                     groupOperatorColumns.ToList().ForEach(operatorColumn =>
                     {
                         var targetProperty = recordType.GetProperty(operatorColumn.FieldName);
+                        if (targetProperty == null) { return; }
+
                         var calculatedValue = ExecuteDataOperator(
                             allRecords,
                             record => (decimal)targetProperty.GetValue(record, null),
@@ -128,6 +132,8 @@ namespace Coengineer.Portal.ApiClient
                             groupOperatorColumns.ToList().ForEach(operatorColumn =>
                             {
                                 var targetProperty = recordType.GetProperty(operatorColumn.FieldName);
+                                if (targetProperty == null) { return; }
+
                                 var calculatedValue = ExecuteDataOperator(
                                     subGroupRecords,
                                     record => (decimal)targetProperty.GetValue(record, null),
@@ -178,6 +184,52 @@ namespace Coengineer.Portal.ApiClient
                 // You can add more operators here if you wish to
             }
             return calculatedValue;
+        }
+
+        protected DataTable GenerateDataTable<TResponseEntity>(IEnumerable<TResponseEntity> responseEntities)
+        {
+            var displayedProperties = new List<PropertyInfo>();
+            var sortedColumnNames = new List<string>();
+
+            // Get Sorted Names
+            var rowGroupNames = ReportDetails.ReportRowGroups
+                .OrderBy(rowGroup => rowGroup.DisplayOrder)
+                .Select(rowGroup => rowGroup.ReportColumn.FieldName)
+                .ToList();
+            sortedColumnNames.AddRange(rowGroupNames);
+
+            var columnNames = ReportDetails.ReportColumns
+                .Where(column => !rowGroupNames.Any(rowGroupName => rowGroupName == column.FieldName))
+                .OrderBy(column => column.DisplayOrder)
+                .Select(column => column.FieldName)
+                .ToList();
+            sortedColumnNames.AddRange(columnNames);
+
+            // Convert names to associated property info
+            var entityProperties = typeof(ReportTimesheetResponseDto).GetProperties().ToList();
+            sortedColumnNames.ForEach(columnName =>
+            {
+                var columnPropertyFound = entityProperties
+                    .Find(entityProperty => entityProperty.Name == columnName);
+                if (columnPropertyFound == null) { return; }
+                displayedProperties.Add(columnPropertyFound);
+            });
+
+            var dataTable = responseEntities.ToDataTable(displayedProperties);
+            return dataTable;
+        }
+
+        protected int CompareProperties(PropertyInfo first, PropertyInfo second)
+        {
+            var firstSortOrder = ReportDetails.ReportColumns
+                .FirstOrDefault(item => item.FieldName == first.Name)
+                ?.DisplayOrder ?? 0;
+
+            var secondSortOrder = ReportDetails.ReportColumns
+                .FirstOrDefault(item => item.FieldName == second.Name)
+                ?.DisplayOrder ?? 0;
+
+            return firstSortOrder.CompareTo(secondSortOrder);
         }
     }
 }

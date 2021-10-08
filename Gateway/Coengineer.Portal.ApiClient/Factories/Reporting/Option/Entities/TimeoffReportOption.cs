@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -18,7 +19,9 @@ namespace Coengineer.Portal.ApiClient
 
             _filterOptionsMap = new Dictionary<string, Func<Task<List<OptionItemDto>>>>
             {
-                { nameof(RequestInstance.UserIds), GetUserOptionsAsync }
+                { nameof(RequestInstance.UserIds), GetUserOptionsAsync },
+                { nameof(RequestInstance.Types), GetTypeOptionsAsync },
+                { nameof(RequestInstance.DayTypes), GetDayTypeOptionsAsync }
             };
         }
 
@@ -40,6 +43,34 @@ namespace Coengineer.Portal.ApiClient
             {
                 Text = user.FullName,
                 Value = user.Id
+            }).ToList();
+        }
+
+        private async Task<List<OptionItemDto>> GetTypeOptionsAsync()
+        {
+            var allEnumValues = CommonUtility.GetEnumValues<TimeoffType>();
+
+            return allEnumValues?.Select(enumValue =>
+            {
+                return new OptionItemDto()
+                {
+                    Text = enumValue.ToFormattedString(),
+                    Value = enumValue
+                };
+            }).ToList();
+        }
+
+        private async Task<List<OptionItemDto>> GetDayTypeOptionsAsync()
+        {
+            var allEnumValues = CommonUtility.GetEnumValues<DayType>();
+
+            return allEnumValues?.Select(enumValue =>
+            {
+                return new OptionItemDto()
+                {
+                    Text = enumValue.ToFormattedString(),
+                    Value = enumValue
+                };
             }).ToList();
         }
     }

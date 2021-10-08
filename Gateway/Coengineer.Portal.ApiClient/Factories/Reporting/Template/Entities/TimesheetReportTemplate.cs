@@ -21,16 +21,16 @@ namespace Coengineer.Portal.ApiClient
                 new List<ReportTemplateFilterDto>()
                 {
                     new ReportTemplateFilterDto(
-                        nameof(timesheetFilter.DateRange), 
-                        "Date Entry", 
+                        nameof(timesheetFilter.DateRange),
+                        GetDisplayName<ReportTimesheetRequestDto>(entity => entity.DateRange), 
                         DataType.DateRange),
                     new ReportTemplateFilterDto(
                         nameof(timesheetFilter.UserIds),
-                        "User",
+                        GetDisplayName<ReportTimesheetRequestDto>(entity => entity.UserIds),
                         DataType.Option),
                     new ReportTemplateFilterDto(
                         nameof(timesheetFilter.ProjectIds),
-                        "Project",
+                        GetDisplayName<ReportTimesheetRequestDto>(entity => entity.ProjectIds),
                         DataType.Option)
                 });
             _reportTemplateModel.AddFilterGroup(timesheetFilterGroup);
@@ -45,43 +45,43 @@ namespace Coengineer.Portal.ApiClient
                 {
                     new ReportTemplateColumnDto(
                         nameof(timesheetColumn.TimesheetDateEntry),
-                        "Date Entry",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetDateEntry),
                         DataType.Date),
                     new ReportTemplateColumnDto(
-                        nameof(timesheetColumn.TimesheetTimeIn), 
-                        "Time In",
+                        nameof(timesheetColumn.TimesheetTimeIn),
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetTimeIn),
                         DataType.Time),
                     new ReportTemplateColumnDto(
                         nameof(timesheetColumn.TimesheetTimeOut),
-                        "Time Out",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetTimeOut),
                         DataType.Time),
                     new ReportTemplateColumnDto(
                         nameof(timesheetColumn.TimesheetTaskName),
-                        "Task",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetTaskName),
                         DataType.String),
                     new ReportTemplateColumnDto(
                         nameof(timesheetColumn.TimesheetComment),
-                        "Comment",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetComment),
                         DataType.String),
                     new ReportTemplateColumnDto(
                         nameof(timesheetColumn.TimesheetBillableHours),
-                        "Billable Hours",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetBillableHours),
                         DataType.Numeric, GetNumericSummaryOption()),
                     new ReportTemplateColumnDto(
                         nameof(timesheetColumn.TimesheetNonBillableHours),
-                        "Non-Billable Hours",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetNonBillableHours),
                         DataType.Numeric, GetNumericSummaryOption()),
                     new ReportTemplateColumnDto(
                         nameof(timesheetColumn.TimesheetWorkHours),
-                        "Work Hours",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetWorkHours),
                         DataType.Numeric, GetNumericSummaryOption()),
                     new ReportTemplateColumnDto(
                         nameof(timesheetColumn.TimesheetLeaveHours),
-                        "Leave Hours",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetLeaveHours),
                         DataType.String, GetNumericSummaryOption()),
                     new ReportTemplateColumnDto(
                         nameof(timesheetColumn.TimesheetTotalHours),
-                        "Total Hours",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetTotalHours),
                         DataType.Numeric, GetNumericSummaryOption())
                 });
             _reportTemplateModel.AddColumnGroup(timesheetColumnGroup);
@@ -92,23 +92,23 @@ namespace Coengineer.Portal.ApiClient
                 {
                     new ReportTemplateColumnDto(
                         nameof(timesheetColumn.ProjectName),
-                        "Project",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.ProjectName),
                         DataType.String),
                   new ReportTemplateColumnDto(
                         nameof(timesheetColumn.UserEmail),
-                        "User Email",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.UserEmail),
                         DataType.String),
                   new ReportTemplateColumnDto(
                         nameof(timesheetColumn.UserFullName),
-                        "User Full Name",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.UserFullName),
                         DataType.String),
                   new ReportTemplateColumnDto(
                         nameof(timesheetColumn.UserMobilePhone),
-                        "User Mobile",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.UserMobilePhone),
                         DataType.String),
                   new ReportTemplateColumnDto(
                         nameof(timesheetColumn.UserEmployeeId),
-                        "User Employee Id",
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.UserEmployeeId),
                         DataType.String)
                 });
             _reportTemplateModel.AddColumnGroup(otherColumnGroup);
