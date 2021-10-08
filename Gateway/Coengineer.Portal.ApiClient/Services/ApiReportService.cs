@@ -22,11 +22,11 @@ namespace Coengineer.Portal.ApiClient
             IMapper mapper,
             ILogger<ApiReportService> logger,
             IServiceProvider serviceProvider) :
-          base(httpClient, 
-              httpClientOptions, 
-              apiConfig.AdministrationUrl, 
-              ApiConstants.ApiRouteReports, 
-              mapper, 
+          base(httpClient,
+              httpClientOptions,
+              apiConfig.AdministrationUrl,
+              ApiConstants.ApiRouteReports,
+              mapper,
               logger)
         {
             _serviceProvider = serviceProvider;
@@ -105,7 +105,9 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ReportGenerateResponseDto>> GenerateAsync(Guid id, ReportGenerateRequestDto payload)
+        public async Task<Response<ReportGenerateResponseDto>> GenerateAsync(
+            Guid id,
+            ReportGenerateRequestDto payload)
         {
             try
             {
@@ -126,7 +128,7 @@ namespace Coengineer.Portal.ApiClient
                 var reportDirector = new ReportGenerateDirector(reportGenerate);
                 var generatedReportViewTable = await reportDirector.GenerateViewTable();
 
-                var generatedReportResponse = new ReportGenerateResponseDto(){ Entities = generatedReportViewTable.DataRecords };
+                var generatedReportResponse = new ReportGenerateResponseDto() { Entities = generatedReportViewTable.DataRecords };
                 return Response<ReportGenerateResponseDto>.Success(generatedReportResponse, generatedReportViewTable.TotalCount);
             }
             catch (Exception exception)
@@ -136,43 +138,60 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ExportReportResponseDto>> ExportAsync(
+        public async Task<Response<ReportExportResponseDto>> ExportAsync(
             Guid id,
-            ExportReportRequestDto payload)
+            ReportExportRequestDto payload)
         {
-            if (payload.FileType == FileType.None)
-                return Response<ExportReportResponseDto>.Success(new ExportReportResponseDto());
-
-            // TODO(apascual): Adjust this outputing of data
-
-            // Get Report via Report ID
-            var getReportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
-            if (!getReportResponse.IsSuccessStatusCode)
-                throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
-
-            var report = MapApiEntityResponseAsync<ReportDetailsDto>(getReportResponse.Content).Result.Data;
-            //DataTable reportTable = await _reportGenerator.GenerateTableAsync(
-            //    ModuleCode.Administration,
-            //    payload.Data,
-            //    report);
-
-            var fileBytes = ReportUtility.Export(payload.FileType, null);
-
             try
             {
-                var exportFileDto = new ExportReportResponseDto()
+                // Validate File Type to be outputted
+                if (payload.FileType == FileType.None)
+                {
+                    return Response<ReportExportResponseDto>.Success(new ReportExportResponseDto());
+                }
+
+                // Get report details
+                var reportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
+                if (!reportResponse.IsSuccessStatusCode)
+                {
+                    return MapApiErrorEntityResponse<ReportExportResponseDto>(reportResponse.ReasonPhrase);
+                }
+
+                // Get the associated factory to be converted based on provided report details
+                var reportGenerateRequest = new ReportGenerateRequestDto()
+                {
+                    FilterRequest = payload.FilterRequest
+                };
+                var reportDetails = await MapApiEntityResponseAsync<ReportDetailsDto>(reportResponse.Content);
+                var reportGenerate = ReportGenerateFactory
+                    .InitializeFactories(_serviceProvider, reportDetails.Data, reportGenerateRequest)
+                    .GetReportGenerateFactory();
+
+                // Execute the generate on director
+                var reportDirector = new ReportGenerateDirector(reportGenerate);
+                byte[] reportExportedFileBytes = null;
+                switch (payload.FileType)
+                {
+                    case FileType.Csv:
+                        reportExportedFileBytes = await reportDirector.GenerateCsvDocument();
+                        break;
+                    case FileType.None:
+                    default:
+                        break;
+                }
+
+                var exportFileDto = new ReportExportResponseDto()
                 {
                     FileType = payload.FileType,
-                    FileName = @$"{ report.Name.ToPascalCase() }_{ Guid.NewGuid() }",
-                    FileBytes = Convert.ToBase64String(fileBytes)
+                    FileName = @$"{ reportDetails.Data.Name.ToPascalCase() }_{ Guid.NewGuid() }",
+                    FileBytes = Convert.ToBase64String(reportExportedFileBytes)
                 };
-
-                return Response<ExportReportResponseDto>.Success(exportFileDto);
+                return Response<ReportExportResponseDto>.Success(exportFileDto);
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
-                return MapApiErrorEntityResponse<ExportReportResponseDto>(ex.Message);
+                return MapApiErrorEntityResponse<ReportExportResponseDto>(ex.Message);
             }
         }
 

@@ -1,4 +1,7 @@
-﻿using System.Threading.Tasks;
+﻿using System.Data;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -44,17 +47,14 @@ namespace Coengineer.Portal.ApiClient
             // the job containing the documentid to download from cdn
         }
 
-        public async Task GenerateCsvDocument()
+        public async Task<byte[]> GenerateCsvDocument()
         {
             await _reportGenerate.BuildHeaderAsync();
             await _reportGenerate.BuildContentAsync();
             await _reportGenerate.BuildFooterAsync();
 
-            var generatedReport = _reportGenerate.GetReport();
-            if (generatedReport == null) { return; }
-
-            // Add the Csv document algorithm here and dispatch
-            // the job containing the documentid to download from cdn
+            var generatedReport = _reportGenerate.GetReportDataTable();
+            return ExportUtility.ExportCsv(generatedReport);
         }
     }
 }

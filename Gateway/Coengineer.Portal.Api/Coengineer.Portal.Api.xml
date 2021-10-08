@@ -511,7 +511,7 @@
             <param name="id">Report Id to generate</param>
             <param name="payload">Report payload for filtering</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.ExportReportAsync(System.Guid,Coengineer.Portal.Models.ExportReportRequestDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ReportsController.ExportReportAsync(System.Guid,Coengineer.Portal.Models.ReportExportRequestDto)">
             <summary>
             Generate and export report by id and provided query information
             </summary>

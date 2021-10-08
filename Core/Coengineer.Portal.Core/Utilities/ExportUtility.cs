@@ -2,22 +2,62 @@
 using System.Data;
 using System.IO;
 using Coengineer.Portal.Shared;
-using NodaTime;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 
 namespace Coengineer.Portal.Core
 {
-    public class ReportUtility
+    public class ExportUtility
     {
-        public static byte[] Export(FileType type, DataTable table)
+        /// <summary>
+        /// Exports file to csv equivalent
+        /// </summary>
+        /// <param name="table">Datatable to be exported</param>
+        public static byte[] ExportCsv(DataTable table)
         {
-            if (type == FileType.None || table == null) return null;
-
             byte[] fileBytes = null;
 
-            if (type == FileType.Csv)
-                return ConvertToCsv(table);
+            using (var memoryStream = new MemoryStream())
+            {
+                using (var writer = new StreamWriter(memoryStream))
+                {
+                    for (int columnIndex = 0; columnIndex < table.Columns.Count; columnIndex++)
+                    {
+                        writer.Write(table.Columns[columnIndex]);
+                        if (columnIndex < table.Columns.Count - 1)
+                        {
+                            writer.Write(ApiConstants.DelimeterComma);
+                        }
+                    }
+                    writer.Write(writer.NewLine);
+
+                    foreach (DataRow row in table.Rows)
+                    {
+                        for (int columnIndex = 0; columnIndex < table.Columns.Count; columnIndex++)
+                        {
+                            if (!Convert.IsDBNull(row[columnIndex]))
+                                writer.Write(row[columnIndex].ToString().ConvertToSafeCsvFormat());
+
+                            if (columnIndex < table.Columns.Count - 1)
+                                writer.Write(ApiConstants.DelimeterComma);
+                        }
+                        writer.Write(writer.NewLine);
+                    }
+                    writer.Close();
+                }
+
+                fileBytes = memoryStream.ToArray();
+            }
+            return fileBytes;
+        }
+
+        /// <summary>
+        /// Export the datatable to excel equivalent
+        /// </summary>
+        /// <param name="table">Datatable to be exported</param>
+        public static byte[] ExportExcel(DataTable table)
+        {
+            byte[] fileBytes = null;
 
             using (var package = new ExcelPackage())
             {
@@ -53,49 +93,9 @@ namespace Coengineer.Portal.Core
 
                 using (var stream = new MemoryStream(package.GetAsByteArray()))
                 {
-                    if (type == FileType.Xlsx)
-                        fileBytes = stream.ToArray();
+                    fileBytes = stream.ToArray();
                 }
             }
-
-            return fileBytes;
-        }
-
-        public static byte[] ConvertToCsv(DataTable table)
-        {
-            byte[] fileBytes = null;
-
-            using (var memoryStream = new MemoryStream())
-            {
-                using (var writer = new StreamWriter(memoryStream))
-                {
-                    for (int columnIndex = 0; columnIndex < table.Columns.Count; columnIndex++)
-                    {
-                        writer.Write(table.Columns[columnIndex]);
-                        if (columnIndex < table.Columns.Count - 1)
-                        {
-                            writer.Write(ApiConstants.DelimeterComma);
-                        }
-                    }
-                    writer.Write(writer.NewLine);
-                    foreach (DataRow row in table.Rows)
-                    {
-                        for (int columnIndex = 0; columnIndex < table.Columns.Count; columnIndex++)
-                        {
-                            if (!Convert.IsDBNull(row[columnIndex]))
-                                writer.Write(row[columnIndex].ToString().ConvertToSafeCsvFormat());
-
-                            if (columnIndex < table.Columns.Count - 1)
-                                writer.Write(ApiConstants.DelimeterComma);
-                        }
-                        writer.Write(writer.NewLine);
-                    }
-                    writer.Close();
-                }
-
-                fileBytes = memoryStream.ToArray();
-            }
-
             return fileBytes;
         }
     }

@@ -22,19 +22,19 @@ namespace Coengineer.Portal.ApiClient
                 {
                     new ReportTemplateFilterDto(
                         nameof(timeoffFilter.DateRange),
-                        "Date Entry",
+                        GetDisplayName<ReportTimeoffRequestDto>(entity => entity.DateRange),
                         DataType.DateRange),
                     new ReportTemplateFilterDto(
                         nameof(timeoffFilter.UserIds),
-                        "User",
+                        GetDisplayName<ReportTimeoffRequestDto>(entity => entity.UserIds),
                         DataType.Option),
                     new ReportTemplateFilterDto(
                         nameof(timeoffFilter.Types),
-                        "Type",
+                        GetDisplayName<ReportTimeoffRequestDto>(entity => entity.Types),
                         DataType.Option),
                     new ReportTemplateFilterDto(
                         nameof(timeoffFilter.DayTypes),
-                        "Range",
+                        GetDisplayName<ReportTimeoffRequestDto>(entity => entity.DayTypes),
                         DataType.Option)
                 });
             _reportTemplateModel.AddFilterGroup(timeoffFilterGroup);
@@ -49,23 +49,23 @@ namespace Coengineer.Portal.ApiClient
                 {
                     new ReportTemplateColumnDto(
                         nameof(timeoffColumn.TimeoffDateEntry),
-                        "Date Entry",
+                        GetDisplayName<ReportTimeoffResponseDto>(entity => entity.TimeoffDateEntry),
                         DataType.Date),
                     new ReportTemplateColumnDto(
                         nameof(timeoffColumn.TimeoffDayRange),
-                        "Range",
+                        GetDisplayName<ReportTimeoffResponseDto>(entity => entity.TimeoffDayRange),
                         DataType.Enum),
                     new ReportTemplateColumnDto(
                         nameof(timeoffColumn.TimeoffType),
-                        "Type",
+                        GetDisplayName<ReportTimeoffResponseDto>(entity => entity.TimeoffType),
                         DataType.Enum),
                     new ReportTemplateColumnDto(
                         nameof(timeoffColumn.TimeoffComment),
-                        "Comment",
+                        GetDisplayName<ReportTimeoffResponseDto>(entity => entity.TimeoffComment),
                         DataType.String),
                     new ReportTemplateColumnDto(
                         nameof(timeoffColumn.TimeoffDuration),
-                        "Duration",
+                        GetDisplayName<ReportTimeoffResponseDto>(entity => entity.TimeoffDuration),
                         DataType.Numeric)
                 });
             _reportTemplateModel.AddColumnGroup(timeoffColumnGroup);
@@ -76,19 +76,19 @@ namespace Coengineer.Portal.ApiClient
                 {
                   new ReportTemplateColumnDto(
                         nameof(timeoffColumn.UserEmail),
-                        "User Email",
+                        GetDisplayName<ReportTimeoffResponseDto>(entity => entity.UserEmail),
                         DataType.String),
                   new ReportTemplateColumnDto(
                         nameof(timeoffColumn.UserFullName),
-                        "User Full Name",
+                        GetDisplayName<ReportTimeoffResponseDto>(entity => entity.UserFullName),
                         DataType.String),
                   new ReportTemplateColumnDto(
                         nameof(timeoffColumn.UserMobilePhone),
-                        "User Mobile",
+                        GetDisplayName<ReportTimeoffResponseDto>(entity => entity.UserMobilePhone),
                         DataType.String),
                   new ReportTemplateColumnDto(
                         nameof(timeoffColumn.UserEmployeeId),
-                        "User Employee Id",
+                        GetDisplayName<ReportTimeoffResponseDto>(entity => entity.UserEmployeeId),
                         DataType.String)
                 });
             _reportTemplateModel.AddColumnGroup(otherColumnGroup);
