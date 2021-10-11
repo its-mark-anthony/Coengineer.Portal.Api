@@ -66,6 +66,7 @@ namespace Coengineer.Portal.Administration
             ApprovalPathCreateDto createEntity)
         {
             var approvalPath = Mapper.Map<ApprovalPathCreateDto, ApprovalPath>(createEntity);
+            approvalPath.ApprovalPathItems.ToList().ForEach(approvalPath => approvalPath.IsActive = true);
             UpdateSequenceNumber(approvalPath.ApprovalPathItems);
 
             var approvalPathCreate = new CreateEntitiesCommand<ApprovalPath>(DbContext, approvalPath);
@@ -133,6 +134,7 @@ namespace Coengineer.Portal.Administration
             }
 
             var approvalPath = Mapper.Map(updateEntity, queryResult.Data.FirstOrDefault());
+            approvalPath.ApprovalPathItems.ToList().ForEach(approvalPath => approvalPath.IsActive = true);
             UpdateSequenceNumber(approvalPath.ApprovalPathItems);
 
             var approvalPathUpdate = new UpdateEntitiesCommand<ApprovalPath>(DbContext, approvalPath);
@@ -476,6 +478,7 @@ namespace Coengineer.Portal.Administration
             var createPayload = Mapper.Map<ApprovalPathCreateDto>(queryResponse.Data.FirstOrDefault());
             var entity = Mapper.Map<ApprovalPath>(createPayload);
             Mapper.Map(payload, entity);
+            entity.ApprovalPathItems.ToList().ForEach(approvalPath => approvalPath.IsActive = true);
             UpdateSequenceNumber(entity.ApprovalPathItems);
 
             var command = new CreateEntitiesCommand<ApprovalPath>(DbContext, entity);
