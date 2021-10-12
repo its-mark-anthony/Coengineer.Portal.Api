@@ -53,7 +53,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         public async Task<Response<TimesheetDto>> GetTimesheetAsync(Guid id)
         {
-            var criteria = new TimesheetsCriteria() { Id = id, IncludeEntry = true };
+            var criteria = new TimesheetsCriteria() { Id = id, IncludeEntry = true, SortEntries = true };
             var request = new Request<TimesheetsCriteria>(criteria);
             var query = new GetTimesheetsQuery(DbContext, request);
             var result = await query.ExecuteQueryAsync();
@@ -302,7 +302,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             {
                 WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
                 UserId = userId ?? UserContext.GetInstance().UserId,
-                IncludeEntry = true
+                IncludeEntry = true,
+                SortEntries = true
             });
             var query = new GetTimesheetsQuery(DbContext, request);
             var result = await query.ExecuteQueryAsync();
