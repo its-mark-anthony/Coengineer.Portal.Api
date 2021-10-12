@@ -23,6 +23,22 @@ namespace Coengineer.Portal.Shared
         }
 
         /// <summary>
+        /// Returns true when there are duplicate items
+        /// </summary>
+        /// <param name="enumerable">Enumerable items list to be checked</param>
+        /// <param name="predicate">Predicate if provided will do the group comparison otherwise default</param>
+        public static bool HasDuplicate<TEntity>(
+            this IEnumerable<TEntity> enumerable,
+            Func<TEntity, object> predicate = null)
+        {
+            if (Equals(enumerable, null)) return false;
+
+            return !Equals(predicate, null) ?
+                enumerable.GroupBy(predicate).Any(group => group.Count() > 1) :
+                enumerable.Count() != enumerable.Distinct().Count();
+        }
+
+        /// <summary>
         /// Converts the enumerable items to data table
         /// Note: This will prioritize the name attribute of field if provided.
         /// </summary>
@@ -39,8 +55,9 @@ namespace Coengineer.Portal.Shared
             {
                 var propertyType = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
                 var propertyName = AttributeUtility.GetPropertyDisplayName(property);
-
-                dataTable.Columns.Add(propertyName, propertyType);
+                // TODO(apascual): need to check if the property type should change
+                // to corresponding type? or should we always enforce to make it string?
+                dataTable.Columns.Add(propertyName, typeof(string));
             });
 
             // Create data rows
@@ -52,7 +69,8 @@ namespace Coengineer.Portal.Shared
                 properties.ForEach(property =>
                 {
                     var propertyName = AttributeUtility.GetPropertyDisplayName(property);
-                    var propertyValue = property.GetValue(item);
+                    var propertyType = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+                    var propertyValue = CommonUtility.ConvertRecordDisplayString(item, property);
                     if (propertyValue == null) { return; }
                     dataRow[propertyName] = propertyValue;
                 });

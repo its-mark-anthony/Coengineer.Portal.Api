@@ -138,6 +138,9 @@
   <data name="DeleteEntityError" xml:space="preserve">
     <value>Sorry, something went wrong. Unable to delete record with id {0}.</value>
   </data>
+  <data name="DuplicateError" xml:space="preserve">
+    <value>Sorry, something went wrong. There are duplicate items provided in the payload.</value>
+  </data>
   <data name="EntityNotFound" xml:space="preserve">
     <value>Entity with ID {0} could not be found</value>
   </data>

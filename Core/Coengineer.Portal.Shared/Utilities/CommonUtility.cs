@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using NodaTime;
 
@@ -63,6 +64,33 @@ namespace Coengineer.Portal.Shared
                         new object[] { rawObject.ToString() });
             }
             return (TObject)actualObjectValue;
+        }
+
+        /// <summary>
+        /// Converts record to display string representation
+        /// </summary>
+        /// <param name="record">Record where the property or value can be obtained</param>
+        /// <param name="propertyInfo">Property information</param>
+        public static string ConvertRecordDisplayString<TObject>(TObject record, PropertyInfo propertyInfo)
+        {
+            if (Equals(propertyInfo, null)) return null;
+
+            var propertyType = Nullable.GetUnderlyingType(propertyInfo.PropertyType) ?? propertyInfo.PropertyType;
+            var propertyValue = propertyInfo.GetValue(record);
+            if (Equals(propertyValue, null)) return null;
+
+            if (Equals(propertyType, typeof(Instant)) || Equals(propertyType, typeof(Instant?)))
+            {
+                var instantValue = (Instant)propertyValue;
+                return NodatimeUtility.ConvertToDateString(instantValue);
+            }
+
+            if (Equals(propertyType, typeof(LocalTime)) || Equals(propertyType, typeof(LocalTime?)))
+            {
+                var localTimeValue = (LocalTime)propertyValue;
+                return NodatimeUtility.ConvertToLocatimeString(localTimeValue);
+            }
+            return propertyValue?.ToString();
         }
 
         /// <summary>

@@ -91,6 +91,15 @@ namespace Coengineer.Portal.Administration
                     Resource.GetString(CoreResource.DatabaseIssue));
             }
 
+            // Validate duplicate records on payload
+            if (payload.ReportFilters.HasDuplicate(item => item.FieldName) ||
+                payload.ReportColumns.HasDuplicate(item => item.FieldName) ||
+                payload.ReportRowGroups.HasDuplicate(item => item.ReportColumnFieldName))
+            {
+                return Response<ReportDetailsDto>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.DuplicateError));
+            }
+
             // Delete the associated ReportFilter
             var filtersQuery = new GetReportFiltersQuery(DbContext, id);
             var filtersResult = await filtersQuery.ExecuteQueryAsync();
@@ -170,6 +179,7 @@ namespace Coengineer.Portal.Administration
                 return new ReportRowGroup()
                 {
                     ReportId = reportId,
+                    DisplayOrder = rowGroup.DisplayOrder,
                     ReportColumnId = sourceColumns
                         .FirstOrDefault(column => column.FieldName == rowGroup.ReportColumnFieldName).Id
                 };
