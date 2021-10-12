@@ -43,7 +43,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 Text = user.FullName,
                 Value = user.Id
-            }).ToList();
+            }).OrderBy(option=> option.Text).ToList();
         }
 
         private async Task<List<OptionItemDto>> GetProjectOptionsAsync()
@@ -54,7 +54,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 Text = project.Name,
                 Value = project.Id
-            }).ToList();
+            }).OrderBy(option => option.Text).ToList();
         }
     }
 }
