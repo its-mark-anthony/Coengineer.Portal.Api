@@ -52,6 +52,7 @@ namespace Coengineer.Portal.ApiClient
             var timesheetCriteria = new TimesheetsCriteria()
             {
                 IncludeEntry = true,
+                SortEntries = true,
                 DateFrom = ReportRequest.DateRange?.StartDate,
                 DateTo = ReportRequest.DateRange?.EndDate,
                 UserIds = ReportRequest.UserIds,

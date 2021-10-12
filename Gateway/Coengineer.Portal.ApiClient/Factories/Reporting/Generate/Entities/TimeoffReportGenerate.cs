@@ -27,9 +27,9 @@ namespace Coengineer.Portal.ApiClient
             _apiTimeoffService = serviceProvider.GetService(typeof(IApiTimeoffService)) as IApiTimeoffService;
         }
 
-        public Task BuildHeaderAsync()
+        public async Task BuildHeaderAsync()
         {
-            throw new NotImplementedException();
+            // TODO(apascual): Add the settings of header here, this could be use by others file format
         }
 
         public async Task BuildContentAsync()
@@ -64,9 +64,9 @@ namespace Coengineer.Portal.ApiClient
             _timeoffReportModel.UpdateDataRecords(groupedReportRecords, timeoffQuery.TotalCount);
         }
 
-        public Task BuildFooterAsync()
+        public async Task BuildFooterAsync()
         {
-            throw new NotImplementedException();
+            // TODO(apascual): Add the settings of header here, this could be use by others file format
         }
 
         public ReportGenerateModel GetReport()
@@ -76,7 +76,7 @@ namespace Coengineer.Portal.ApiClient
 
         public DataTable GetReportDataTable()
         {
-            return GenerateDataTable(_timeoffReportModel.DataRecords as IEnumerable<ReportTimesheetResponseDto>);
+            return GenerateDataTable(_timeoffReportModel.DataRecords as IEnumerable<ReportTimeoffResponseDto>);
         }
 
         private List<ReportTimeoffResponseDto> GenerateReportResponse(

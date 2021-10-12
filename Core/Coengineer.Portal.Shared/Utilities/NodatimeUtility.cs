@@ -191,12 +191,21 @@ namespace Coengineer.Portal.Shared
         }
 
         /// <summary>
-        /// Converts Instant to date string
+        /// Converts Instant to string representation
         /// </summary>
         /// <param name="instant">Instant to convert</param>
         public static string ConvertToDateString(Instant instant)
         {
             return instant.ToString(ApiConstants.DefaultDateFormat, CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// Converts Localtime to string representation
+        /// </summary>
+        /// <param name="localTime">Localtime to convert</param>
+        public static string ConvertToLocatimeString(LocalTime localTime)
+        {
+            return localTime.ToString(ApiConstants.DefaultTimeFormat, CultureInfo.InvariantCulture);
         }
 
         /// <summary>

@@ -87,7 +87,7 @@ namespace Coengineer.Portal.ApiClient
                 var mainGroupProperty = recordType.GetProperty(priorityRowGroup);
                 var mainGroupValue = CommonUtility.ConvertDataByType<object>(
                     mainGroupProperty.PropertyType, itemMap.Key);
-                mainGroupProperty.SetValue(mainGroupEntry, itemMap.Key);
+                mainGroupProperty.SetValue(mainGroupEntry, mainGroupValue);
 
                 if (!groupOperatorColumns.IsNullOrEmpty())
                 {
@@ -206,7 +206,7 @@ namespace Coengineer.Portal.ApiClient
             sortedColumnNames.AddRange(columnNames);
 
             // Convert names to associated property info
-            var entityProperties = typeof(ReportTimesheetResponseDto).GetProperties().ToList();
+            var entityProperties = typeof(TResponseEntity).GetProperties().ToList();
             sortedColumnNames.ForEach(columnName =>
             {
                 var columnPropertyFound = entityProperties

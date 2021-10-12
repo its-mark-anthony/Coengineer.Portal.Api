@@ -124,6 +124,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Sorry, something went wrong. There are duplicate items provided in the payload..
+        /// </summary>
+        public static string DuplicateError {
+            get {
+                return ResourceManager.GetString("DuplicateError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Entity with ID {0} could not be found.
         /// </summary>
         public static string EntityNotFound {
