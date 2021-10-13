@@ -24,9 +24,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = _context.Companies
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     company => company.Id.Equals(Criteria.Id.Value))
-                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
-                    company => Criteria.Ids.Contains(company.Id))
-                
                 .AsNoTracking();
 
             return await Task.Run(() => query);

@@ -30,11 +30,11 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpPost]
-        [Route("search-reports")]
-        public async Task<IActionResult> SearchTimeoffReportsAsync([FromBody] TimeoffReportCriteria criteria)
+        [Route("range/search")]
+        public async Task<IActionResult> SearchTimeoffRangeAsync([FromBody] TimeoffRangesCriteria criteria)
         {
-            var request = new Request<TimeoffReportCriteria>(criteria);
-            var response = await _timeoffService.SearchTimeoffReportsAsync(request);
+            var dbRequest = new Request<TimeoffRangesCriteria>(criteria);
+            var response = await _timeoffService.SearchTimeoffRangesAsync(dbRequest);
             return Ok(response);
         }
 
@@ -47,11 +47,10 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpPost]
-        [Route("range/search")]
-        public async Task<IActionResult> SearchTimeoffRangeAsync([FromBody] TimeoffRangesCriteria criteria)
+        [Route("range")]
+        public async Task<IActionResult> CreateTimeoffRangeAsync([FromBody] TimeoffRangeCreateDto payload)
         {
-            var dbRequest = new Request<TimeoffRangesCriteria>(criteria);
-            var response = await _timeoffService.SearchTimeoffRangesAsync(dbRequest);
+            var response = await _timeoffService.CreateTimeoffRangeAsync(payload);
             return Ok(response);
         }
 
@@ -60,14 +59,6 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         public async Task<IActionResult> UpdateTimeoffRangeAsync(Guid id, [FromBody] TimeoffRangeUpdateDto payload)
         {
             var response = await _timeoffService.UpdateTimeoffRangeAsync(id, payload);
-            return Ok(response);
-        }
-
-        [HttpPost]
-        [Route("range")]
-        public async Task<IActionResult> CreateTimeoffRangeAsync([FromBody] TimeoffRangeCreateDto payload)
-        {
-            var response = await _timeoffService.CreateTimeoffRangeAsync(payload);
             return Ok(response);
         }
     }

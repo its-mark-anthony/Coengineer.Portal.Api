@@ -34,11 +34,12 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(status);
         }
 
-        [HttpPost]
+        [HttpGet]
         [Route("entity-status")]
-        public async Task<IActionResult> SearchApprovalStatusAsync([FromBody] ApprovalStatusRequestDto request)
+        public async Task<IActionResult> GetAllApprovalStatusAsync(
+            [FromQuery] ApprovalStatusRequestDto criteria)
         {
-            var status = await _approvalService.GetApprovalStatusAsync(request);
+            var status = await _approvalService.GetApprovalStatusAsync(criteria);
             return Ok(status);
         }
 
@@ -50,17 +51,19 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(status);
         }
 
-        [HttpPost]
+        [HttpGet]
         [Route("statistics")]
-        public async Task<IActionResult> SearchApprovalStatisticsAsync([FromBody] ApprovalStatisticsRequestDto request)
+        public async Task<IActionResult> GetAllApprovalStatisticsAsync(
+            [FromQuery] ApprovalStatisticsRequestDto criteria)
         {
-            var status = await _approvalService.GetApprovalStatistics(request);
+            var status = await _approvalService.GetApprovalStatistics(criteria);
             return Ok(status);
         }
 
-        [HttpPost]
+        [HttpGet]
         [Route("queues")]
-        public async Task<IActionResult> SearchApprovalQueuesAsync([FromBody] ApprovalQueueCriteria criteria)
+        public async Task<IActionResult> GetAllApprovalQueuesAsync(
+            [FromQuery] ApprovalQueueCriteria criteria)
         {
             var request = new Request<ApprovalQueueCriteria>(criteria);
             var status = await _approvalService.GetApprovalQueueAsync(request);

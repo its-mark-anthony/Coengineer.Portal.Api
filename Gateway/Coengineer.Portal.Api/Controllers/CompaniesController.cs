@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -41,15 +42,14 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of companies
+        /// Get the list of companies
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [AuthorizePermission(PermissionCode.CompanyView)]
         [ProducesResponseType(typeof(Response<List<CompanyDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] CompaniesCriteriaDto criteria)
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] CompaniesCriteriaDto criteria)
         {
             var apiCriteria = mapper.Map<CompaniesCriteria>(criteria);
             var response = await _apiCompanyService.SearchCompaniesAsync(apiCriteria, ApiRequester.Admin);
@@ -85,7 +85,7 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search user's settings
+        /// Get user's settings
         /// </summary>
         [HttpGet]
         [Route("settings")]

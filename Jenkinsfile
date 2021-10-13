@@ -201,6 +201,7 @@ podTemplate(
                         sh("helm chart pull ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}:${helm_chart_version}")
                         sh("helm chart export ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}:${helm_chart_version} --destination ./${helm_chart_local_path}")
                         sh("helm upgrade ${helm_chart_name} ./${helm_chart_local_path}/${helm_chart_name} --install --force --wait \
+                            --set replicaCount=1 \
                             --set image.tag=${image_version} \
                             --set configmap.dbHost='${database_host}' \
                             --set configmap.rabbitMqWebstompHost='${rabbitmq_webstomp_host}' \

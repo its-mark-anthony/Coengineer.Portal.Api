@@ -13,19 +13,19 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<JobSummaryDto>> DispatchApprovalActionsAsync(
             ApprovalActionRequestsDto request);
 
-        Task<Response<ApprovalStatusDto>> SearchApprovalStatusAsync(
+        Task<Response<ApprovalStatusDto>> GetAllApprovalStatusAsync(
             ApprovalStatusRequestDto request);
 
         Task<Response<List<ApprovalStatusDto>>> SearchApprovalStatusesAsync(
             ApprovalStatusesRequestDto request);
 
-        Task<Response<List<ApprovalQueueDto>>> SearchApprovalQueuesAsync(
+        Task<Response<List<ApprovalQueueDto>>> GetAllApprovalQueuesAsync(
             ApprovalQueueCriteria request);
 
-        Task<Response<ApprovalStatisticsDto>> SearchApprovalStatisticsAsync(
+        Task<Response<ApprovalStatisticsDto>> GetAllApprovalStatisticsAsync(
             ApprovalStatisticsRequestDto request);
 
-        Task<Response<List<ApprovalHistoryDto>>> SearchApprovalHistoriesAsync(
+        Task<Response<List<ApprovalHistoryDto>>> GetAllApprovalHistoriesAsync(
             ApprovalHistoriesCriteria request);
     }
 }

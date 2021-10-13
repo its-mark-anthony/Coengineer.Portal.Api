@@ -33,7 +33,7 @@ namespace Coengineer.Portal.Models
 
         public Guid? ParentTaskId { get; set; }
 
-        public virtual IEnumerable<ProjectTaskDto> Tasks { get; set; }
+        public virtual ICollection<ProjectTaskDto> Tasks { get; set; }
 
         public decimal TotalActualHours
         {

@@ -8,5 +8,6 @@ namespace Coengineer.Portal.Models
 {
     public class CompaniesCriteriaDto : EntityBaseCriteria
     {
+        public string Name { get; set; }
     }
 }

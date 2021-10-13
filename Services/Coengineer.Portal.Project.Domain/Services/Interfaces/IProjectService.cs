@@ -23,35 +23,8 @@ namespace Coengineer.Portal.Project.Domain
 
         Task<Response<ProjectDetailsDto>> DeleteProjectAsync(Guid id);
 
-        Task<Response<List<ProjectDto>>> GetProjectsUsingTasks(
-            Request<ProjectsCriteria> criteria);
-
         Task<Response<ProjectDto>> CloneEntityAsync(
             Guid id,
             ProjectCloneDto payload);
-
-        Task<Response<List<ProjectTaskDto>>> GetTasksAsync(
-            Request<TasksCriteria> request);
-
-        Task<Response<ProjectTaskDto>> GetTaskAsync(
-            Guid id,
-            Guid taskId);
-
-        Task<Response<ProjectTaskDto>> DeleteTaskAsync(
-            Guid id,
-            Guid taskId);
-
-        Task<Response<List<ProjectTaskDto>>> SaveTaskAsync(
-            Guid id,
-            ProjectTaskSaveListDto tasksPayload);
-
-        Task<Response<ProjectTaskDto>> CreateTaskAsync(
-            Guid id,
-            ProjectTaskCreateDto createPayload);
-
-        Task<Response<ProjectTaskDto>> UpdateTaskAsync(
-            Guid id,
-            Guid taskId,
-            ProjectTaskUpdateDto updatePayload);
     }
 }

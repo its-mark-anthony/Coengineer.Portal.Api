@@ -1,18 +1,17 @@
-﻿using System;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
     public class ReportColumnDto : EntityBaseDto
     {
-        public Guid ColumnId { get; set; }
+        public int DisplayOrder { get; set; }
 
         public string FieldName { get; set; }
 
-        public DataOperator Operator { get; set; }
+        public string DisplayName { get; set; }
 
-        public ColumnDto Column { get; set; }
+        public DataType DataType { get; set; }
 
-        public int DisplayOrder { get; set; }
+        public DataOperator? DataOperator { get; set; }
     }
 }

@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Models
     {
         public int OverdueOffset { get; set; } = 0;
 
-        public IEnumerable<Guid> UserIds { get; set; }
+        public IEnumerable<Guid> Ids { get; set; }
 
         public IEnumerable<Guid> TimeoffIds { get; set; }
     }

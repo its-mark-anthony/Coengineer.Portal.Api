@@ -222,8 +222,8 @@ namespace Coengineer.Portal.Shared.UnitTest
 
             // Assert
             Assert.True(range != null);
-            Assert.True(range.MinDate == expectedMinDate);
-            Assert.True(range.MaxDate == expectedMaxDate);
+            Assert.True(range.StartDate == expectedMinDate);
+            Assert.True(range.EndDate == expectedMaxDate);
         }
 
 
@@ -259,8 +259,8 @@ namespace Coengineer.Portal.Shared.UnitTest
 
             // Assert
             Assert.True(range != null);
-            Assert.True(range.MinDate == expectedMinDate);
-            Assert.True(range.MaxDate == expectedMaxDate);
+            Assert.True(range.StartDate == expectedMinDate);
+            Assert.True(range.EndDate == expectedMaxDate);
         }
 
         [Fact]
@@ -365,8 +365,8 @@ namespace Coengineer.Portal.Shared.UnitTest
             var weekRange = NodatimeUtility.GetWeekRangeByDate(date);
 
             // Assert
-            Assert.Equal(startDate, weekRange.MinDate);
-            Assert.Equal(endDate, weekRange.MaxDate);
+            Assert.Equal(startDate, weekRange.StartDate);
+            Assert.Equal(endDate, weekRange.EndDate);
         }
 
         [Fact]
@@ -393,8 +393,8 @@ namespace Coengineer.Portal.Shared.UnitTest
 
             // Assert
             Assert.Equal(4, weeks.Count);
-            Assert.Equal(startDate, weeks.FirstOrDefault().MinDate);
-            Assert.Equal(endDate, weeks.LastOrDefault().MaxDate);
+            Assert.Equal(startDate, weeks.FirstOrDefault().StartDate);
+            Assert.Equal(endDate, weeks.LastOrDefault().EndDate);
         }
     }
 }

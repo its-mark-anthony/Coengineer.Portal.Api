@@ -8,36 +8,36 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiTimesheetService
     {
-        Task<Response<List<TimesheetDto>>> SearchTimesheetsAsync(
+        Task<Response<List<TimesheetDto>>> GetAllTimesheetsAsync(
             TimesheetsCriteria request,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<TimesheetDetailsDto>> GetTimesheetAsync(
+        Task<Response<TimesheetDto>> GetTimesheetAsync(
             Guid id,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<TimesheetDetailsDto>> GetTimesheetByDateAsync(
+        Task<Response<TimesheetDto>> GetTimesheetByDateAsync(
             string date);
 
-        Task<Response<TimesheetDetailsDto>> GetUserTimesheetWeekRangeAsync(
+        Task<Response<TimesheetDto>> GetUserTimesheetWeekRangeAsync(
             Guid userId,
             string date);
 
-        Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(
+        Task<Response<TimesheetDto>> SaveTimesheetAsync(
             TimesheetSaveDto payload,
             ApiRequester requester = ApiRequester.Secured);
 
         // TODO: Remove the pagination in overdue criteria including the possible request from client side
         // We need to limit the Client side to what kind of request they could create.
         // Also create another function to separate the obtainment of Others overdue
-        Task<Response<List<TimesheetDto>>> SearchTimesheetOverdueAsync(
+        Task<Response<List<TimesheetDto>>> GetAllTimesheetOverdueAsync(
             TimesheetOverduesCriteriaDto request,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
             TimesheetsCriteria request);
 
-        Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(
+        Task<Response<TimesheetDto>> CloneTimesheetAsync(
             Guid id,
             string dateString);
 

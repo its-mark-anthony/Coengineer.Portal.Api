@@ -343,7 +343,8 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 // The status of the entity is auto approved once there are no
                 // assigned approval path to them.
-                return ApprovalStatus.Approved;
+                return request.Action == ApprovalAction.Draft ?
+                        ApprovalStatus.WaitingForApproval : ApprovalStatus.Approved;
             }
 
             // Get the associated approval action count based on approvers

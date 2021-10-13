@@ -1,22 +1,26 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
     public class ReportCreateDto
     {
+        [PropertyRequired]
         public string Name { get; set; }
 
+        [PropertyRequired]
         public string Description { get; set; }
 
-        public Guid ModuleId { get; set; }
+        [PropertyRequired]
+        public EntityType EntityType { get; set; }
 
-        public Guid ModuleTemplateId { get; set; }
+        [PropertyObject]
+        public ICollection<ReportFilterSaveDto> ReportFilters { get; set; }
 
-        public IEnumerable<ReportColumnSaveDto> ReportColumns { get; set; }
+        [PropertyObject]
+        public ICollection<ReportColumnSaveDto> ReportColumns { get; set; }
 
-        public IEnumerable<ReportFilterColumnGroupSaveDto> ReportFilterColumnGroups { get; set; }
-
-        public IEnumerable<ReportRowGroupSaveDto> ReportRowGroups { get; set; }
+        [PropertyObject]
+        public ICollection<ReportRowGroupSaveDto> ReportRowGroups { get; set; }
     }
 }

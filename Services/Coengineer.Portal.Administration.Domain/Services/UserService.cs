@@ -359,7 +359,7 @@ namespace Coengineer.Portal.Administration
             return Response<UserRoleDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<List<UserProjectDto>>> GetUserProjectsAsync(
+        public async Task<Response<List<UserProjectDto>>> GetAllUserProjectsAsync(
             Guid userId,
             Request<UserProjectsCriteria> request)
         {
@@ -616,8 +616,8 @@ namespace Coengineer.Portal.Administration
         public async Task<Response<List<SettingCategoryDto>>> GetUserSettingsAsync()
         {
             var userId = UserContext.GetInstance().UserId;
-            var userSettingQuery = new GetUserSettingCategoriesQuery(DbContext,
-                new Request<UserSettingCategoriesCriteria>(new UserSettingCategoriesCriteria()
+            var userSettingQuery = new GetUserSettingsQuery(DbContext,
+                new Request<UserSettingsCriteria>(new UserSettingsCriteria()
                 {
                     UserId = userId
                 }));
@@ -666,8 +666,8 @@ namespace Coengineer.Portal.Administration
             SettingUpdateDto payload)
         {
             var userId = UserContext.GetInstance().UserId;
-            var query = new GetUserSettingCategoriesQuery(DbContext,
-                new Request<UserSettingCategoriesCriteria>(new UserSettingCategoriesCriteria()
+            var query = new GetUserSettingsQuery(DbContext,
+                new Request<UserSettingsCriteria>(new UserSettingsCriteria()
                 {
                     UserId = userId,
                     CoreSettingId = settingId
@@ -692,7 +692,7 @@ namespace Coengineer.Portal.Administration
 
             var updateEntity = queryResponse.Data.FirstOrDefault();
             updateEntity.Value = payload.Value;
-            var command = new UpdateEntitiesCommand<UserSettingCategory>(DbContext, updateEntity);
+            var command = new UpdateEntitiesCommand<UsertSetting>(DbContext, updateEntity);
             var commandResponse = await command.ExecuteAsync();
             if (commandResponse.Failed)
             {
@@ -823,10 +823,10 @@ namespace Coengineer.Portal.Administration
             if (queryResponse.Failed)
                 return;
 
-            var createEntities = new List<UserSettingCategory>();
+            var createEntities = new List<UsertSetting>();
             foreach (var setting in queryResponse.Data.SelectMany(a => a.CoreSettings))
             {
-                createEntities.Add(new UserSettingCategory()
+                createEntities.Add(new UsertSetting()
                 {
                     UserId = userId,
                     CoreSettingId = setting.Id,
@@ -834,7 +834,7 @@ namespace Coengineer.Portal.Administration
                 });
             }
 
-            var command = new CreateEntitiesCommand<UserSettingCategory>(DbContext, createEntities.ToArray());
+            var command = new CreateEntitiesCommand<UsertSetting>(DbContext, createEntities.ToArray());
             await command.ExecuteAsync();
         }
     }

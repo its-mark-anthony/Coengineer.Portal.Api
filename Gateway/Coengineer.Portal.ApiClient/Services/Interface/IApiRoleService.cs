@@ -8,11 +8,11 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiRoleService : IApiClientBase
     {
-        Task<Response<List<RolePermissionDto>>> SearchRolePermissionsAsync(
+        Task<Response<List<RolePermissionDto>>> GetAllRolePermissionsAsync(
             Guid roleId,
             RolePermissionsCriteriaDto criteria);
 
-        Task<Response<List<RoleDto>>> SearchRolesAsync(
+        Task<Response<List<RoleDto>>> GetAllAsync(
             RolesCriteriaDto criteria);
 
         Task<Response<RoleDto>> GetRoleAsync(

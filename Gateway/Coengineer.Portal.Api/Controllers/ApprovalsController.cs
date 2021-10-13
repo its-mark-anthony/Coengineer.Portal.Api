@@ -3,6 +3,7 @@ using System.Net;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -76,20 +77,20 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Searches the approval status of the given request
+        /// Gets the approval status of the given request
         /// </summary>
-        /// <param name="request">Approval status request body</param>
-        [HttpPost]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [Route("entity-status")]
         [AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
         [ProducesResponseType(typeof(Response<ApprovalStatusDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchEntityApprovalStatusAsync(
-            [FromBody] ApprovalStatusRequestDto request)
+        public async Task<IActionResult> GetAllEntityApprovalStatusAsync(
+            [FromQuery] ApprovalStatusRequestDto criteria)
         {
-            var response = await _apiApprovalService.SearchApprovalStatusAsync(request);
+            var response = await _apiApprovalService.GetAllApprovalStatusAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -112,58 +113,58 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Searches the approval queues based on the payload provided
+        /// Gets the approval queues based on the payload provided
         /// </summary>
-        /// <param name="criteria">Approval Queue Body Request</param>
-        [HttpPost]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [Route("queues")]
         [AuthorizePermission(
             PermissionCode.TimeOffManage,
             PermissionCode.TimesheetManage
         )]
         [ProducesResponseType(typeof(Response<List<ApprovalQueueDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchEntityApprovalQueuesAsync(
-            [FromBody] ApprovalQueueCriteriaDto criteria)
+        public async Task<IActionResult> GetAllEntityApprovalQueuesAsync(
+            [FromQuery] ApprovalQueueCriteriaDto criteria)
         {
-            var apiCritera = mapper.Map<ApprovalQueueCriteria>(criteria);
-            var response = await _apiApprovalService.SearchApprovalQueuesAsync(apiCritera);
+            var apiCriteria = mapper.Map<ApprovalQueueCriteria>(criteria);
+            var response = await _apiApprovalService.GetAllApprovalQueuesAsync(apiCriteria);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Searchs the approval statistics of the currently logged in approver
+        /// Gets the approval statistics of the currently logged in approver
         /// </summary>
-        /// <param name="request">Approval statistics request payload</param>
-        [HttpPost]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [Route("statistics")]
         [AuthorizePermission(
             PermissionCode.TimeOffManage,
             PermissionCode.TimesheetManage
         )]
         [ProducesResponseType(typeof(Response<ApprovalStatisticsDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchApprovalStatisticsAsync(
-            [FromBody] ApprovalStatisticsRequestDto request)
+        public async Task<IActionResult> GetAllApprovalStatisticsAsync(
+            [FromQuery] ApprovalStatisticsRequestDto criteria)
         {
-            var response = await _apiApprovalService.SearchApprovalStatisticsAsync(request);
+            var response = await _apiApprovalService.GetAllApprovalStatisticsAsync(criteria);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Searches the approval histories based on criteria
+        /// Gets the approval histories based on criteria
         /// </summary>
-        /// <param name="request">Approval histories criteria</param>
-        [HttpPost]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [Route("histories")]
         [AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
         [ProducesResponseType(typeof(Response<List<ApprovalHistoryDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchEntityApprovalHistoriesAsync(
-            [FromBody] ApprovalHistoriesCriteriaDto request)
+        public async Task<IActionResult> GetAllEntityApprovalHistoriesAsync(
+            [FromQuery] ApprovalHistoriesCriteriaDto criteria)
         {
-            var apiCritera = mapper.Map<ApprovalHistoriesCriteria>(request);
-            var response = await _apiApprovalService.SearchApprovalHistoriesAsync(apiCritera);
+            var apiCriteria = mapper.Map<ApprovalHistoriesCriteria>(criteria);
+            var response = await _apiApprovalService.GetAllApprovalHistoriesAsync(apiCriteria);
             return ApiResponse(response);
         }
     }

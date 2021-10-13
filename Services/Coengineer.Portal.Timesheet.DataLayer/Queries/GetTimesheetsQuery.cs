@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -24,12 +23,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         protected override async Task<IQueryable<Timesheet>> PerformQueryAsync()
         {
             var timesheets = _context.Timesheets
-
-                .ConditionalInclude(() => Criteria.IncludeDaily,
-                    timesheet => timesheet.TimesheetDailies)
-                .ConditionalInclude(() => Criteria.IncludeEntry,
-                    timesheet => timesheet.TimesheetDailies,
-                    daily => daily.TimesheetEntries)
+                .Include(timesheet => timesheet.TimesheetDailies)
+                    .ThenInclude(daily => daily.TimesheetEntries)
 
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     timesheet => timesheet.Id == Criteria.Id)
@@ -42,46 +37,34 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                 .ConditionalWhere(() => Criteria.WeekStartEntry.HasValue,
                     timesheet => Criteria.WeekStartEntry.Value >= timesheet.DateFrom
                         && Criteria.WeekStartEntry.Value <= timesheet.DateTo)
+                .ConditionalWhere(() => Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue,
+                    timesheet => timesheet.TimesheetDailies
+                        .Any(daily => daily.DateEntry >= Criteria.DateFrom.Value
+                            && daily.DateEntry <= Criteria.DateTo.Value))
                 .ConditionalWhere(() => !Criteria.TaskIds.IsNullOrEmpty(),
                     timesheet => timesheet.TimesheetDailies
                     .Any(timesheetDaily => timesheetDaily.TimesheetEntries
-                        .Any(timesheetEntry =>
-                            Criteria.TaskIds.Contains(timesheetEntry.TaskId)
-                        )
-                    ));
-
-            timesheets = timesheets
+                        .Any(timesheetEntry => Criteria.TaskIds.Contains(timesheetEntry.TaskId))
+                    ))
                 .IncludeOrderByCollection(
                     new OrderByCollection<Timesheet>(
                         SortOrder.Descending,
                         entity => entity.DateTo));
 
-            if (Criteria.SortDaily)
+            if (Criteria.SortEntries)
             {
-                timesheets = timesheets.IncludeOrderByCollection(
+                timesheets = timesheets
+                    .IncludeOrderByCollection(
                     new OrderByCollection<Timesheet, TimesheetDaily>(
                         SortOrder.Descending,
                         entity => entity.TimesheetDailies,
-                        entity => entity.DateEntry));
-            }
-
-            if (Criteria.SortEntry)
-            {
-                timesheets = timesheets
-                    .AsEnumerable()
-                    .Select(timesheet =>
-                    {
-                        timesheet.TimesheetDailies = timesheet.TimesheetDailies
-                            .AsQueryable()
-                            .IncludeOrderByCollection(
-                                new OrderByCollection<TimesheetDaily, TimesheetEntry>(
-                                    SortOrder.Ascending,
-                                    entity => entity.TimesheetEntries,
-                                    entity => entity.TimeIn))
-                            .ToHashSet();
-                        return timesheet;
-                    })
-                    .AsQueryable();
+                        property => property.DateEntry))
+                    .IncludeOrderByCollection(
+                    new OrderByCollection<Timesheet, TimesheetDaily, TimesheetEntry>(
+                        SortOrder.Ascending,
+                        entity => entity.TimesheetDailies,
+                        columnGroup => columnGroup.TimesheetEntries,
+                        property => property.TimeIn));
             }
 
             return await Task.Run(() => timesheets);

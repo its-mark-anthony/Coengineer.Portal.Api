@@ -24,6 +24,8 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             var timeoffs = _context.Timeoffs
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     timeoff => timeoff.Id.Equals(Criteria.Id.Value))
+                .ConditionalWhere(() => !Criteria.UserIds.IsNullOrEmpty(),
+                    timeoff => Criteria.UserIds.Contains(timeoff.CreatorId.Value))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Comment),
                     timeoff => timeoff.Comment.Contains(Criteria.Comment))
                 .ConditionalWhere(() => Criteria.DateFrom.HasValue,
@@ -34,8 +36,6 @@ namespace Coengineer.Portal.Timesheet.DataLayer
                     timeoff => Criteria.Types.Contains(timeoff.Type))
                 .ConditionalWhere(() => !Criteria.Ranges.IsNullOrEmpty(),
                     timeoff => Criteria.Ranges.Contains(timeoff.Range))
-                .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
-                    timeoff => Criteria.Ids.Contains(timeoff.Id))
                 .ConditionalWhere(() => Criteria.MinimumDate.HasValue
                         && Criteria.MaximumDate.HasValue,
                     timeoff => (timeoff.DateEntry >= Criteria.MinimumDate.Value

@@ -23,6 +23,13 @@ namespace Coengineer.Portal.Project.DataLayer
 
         protected override async Task<IQueryable<Project>> PerformQueryAsync()
         {
+            // Gets all project ids associated for each taskids
+            var projectIds = new List<Guid>();
+            if (!Criteria.TaskIds.IsNullOrEmpty())
+            {
+                projectIds = await GetProjectIdsByTask(Criteria.TaskIds.ToList());
+            }
+
             // TODO: Replace Multiple Include..ThenInclude
             var query = _context.Projects
                 .Include(project => project.Tasks)
@@ -47,6 +54,12 @@ namespace Coengineer.Portal.Project.DataLayer
                     project => project.StartDate >= Criteria.StartDate)
                 .ConditionalWhere(() => Criteria.EndDate.HasValue,
                     project => project.EndDate <= Criteria.EndDate)
+                .ConditionalWhere(() => Criteria.CompanyId.HasValue,
+                    project => project.CompanyId == Criteria.CompanyId.Value)
+
+                .WherePropertyExists(projectIds,
+                    (source => source.Id, target => target))
+
                 .OrderBy(entity => entity.Name)
                 .AsQueryable();
 
@@ -57,6 +70,49 @@ namespace Coengineer.Portal.Project.DataLayer
                         entity => entity.Name));
 
             return await System.Threading.Tasks.Task.Run(() => query.AsQueryable());
+        }
+
+        private async Task<List<Guid>> GetProjectIdsByTask(List<Guid> taskIds)
+        {
+            var allProjectIds = new List<Guid>();
+            var tasks = await _context.Tasks
+                .WherePropertyExists(taskIds,
+                    (source => source.Id, targetId => targetId))
+                .ToListAsync();
+
+            // Add main task Project Ids
+            var mainTaksProjectIds = tasks
+                .Where(task => task.ProjectId.HasValue)
+                .Select(task => task.ProjectId.Value)
+                .ToList();
+            allProjectIds.AddRange(mainTaksProjectIds);
+
+            // Add sub task project ids
+            var subTasks = tasks
+                .Where(task => task.ProjectId == null)
+                .ToList();
+            foreach (var subTask in subTasks)
+            {
+                var subTaskProjectId = await GetProjectIdByTask(subTask.Id);
+                allProjectIds.Add(subTaskProjectId);
+            }
+
+            var distinctProjectIds = allProjectIds.Distinct();
+            return distinctProjectIds.ToList();
+        }
+
+        private async Task<Guid> GetProjectIdByTask(Guid taskId)
+        {
+            var task = await _context.Tasks
+                .Where(task => task.Id == taskId)
+                .FirstOrDefaultAsync();
+
+            if (task.ProjectId.HasValue)
+            {
+                return task.ProjectId.Value;
+            }
+
+            return await GetProjectIdByTask(task.ParentTaskId.Value);
         }
 
         // TODO: Remove this once LoadTreeEntity() is completed

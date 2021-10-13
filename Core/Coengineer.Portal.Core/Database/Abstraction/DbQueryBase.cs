@@ -40,7 +40,7 @@ namespace Coengineer.Portal.Core
             try
             {
                 var resultQuery = await PerformQueryAsync();
-                var filteredQuery = await FilterEntitiesAsync(resultQuery);
+                var filteredQuery = await PerformPaginationAsync(resultQuery);
 
                 return Result<IEnumerable<TEntity>>.Success(filteredQuery?.AsEnumerable(), TotalCount);
             }
@@ -62,16 +62,14 @@ namespace Coengineer.Portal.Core
 
         protected abstract Task<IQueryable<TEntity>> PerformQueryAsync();
 
-        [Obsolete("This function will be removed in the future, pagination will be done on the ExecuteQueryAsync.")]
-        private async Task<IQueryable<TEntity>> FilterEntitiesAsync(
+        private async Task<IQueryable<TEntity>> PerformPaginationAsync(
             IQueryable<TEntity> existingQuery)
         {
             if (FilterBit == RequestFilterBit.None) return existingQuery;
 
             var filteredQuery = RequestQueryChain<TEntity>.CreateInstance()
                     .ProcessRequestQuery(new RequestQueryInfo<IQueryable<TEntity>>(
-                        GetType(), existingQuery, SecurityBit, TotalCount)).Data
-                    .ApplyFiltering(Criteria.Keyword);
+                        GetType(), existingQuery, SecurityBit, TotalCount)).Data;
 
             if (FilterBit.HasFlag(RequestFilterBit.Paging))
             {

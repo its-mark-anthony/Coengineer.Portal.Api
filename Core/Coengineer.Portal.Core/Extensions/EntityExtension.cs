@@ -23,36 +23,36 @@ namespace Coengineer.Portal.Core
                 .Where(reportColumn => !orderColumns.Any(orderColumn => orderColumn.Id == reportColumn.Id))
                 .OrderBy(reportColumn => reportColumn.DisplayOrder));
 
-            dataTable.Columns.AddRange(orderColumns.Select(reportColumn => new DataColumn(reportColumn.Column.Name)).ToArray());
+            //dataTable.Columns.AddRange(orderColumns.Select(reportColumn => new DataColumn(reportColumn.Column.Name)).ToArray());
 
-            foreach (var entity in entities)
-            {
-                var rowData = new List<object>();
-                foreach (var column in orderColumns)
-                {
-                    var property = entity.GetType().GetProperty(column.Column.Field.ToPascalCase());
-                    if (property == null)
-                        property = entity.GetType().GetProperty(column.Column.Name.ToPascalCase());
+            //foreach (var entity in entities)
+            //{
+            //    var rowData = new List<object>();
+            //    foreach (var column in orderColumns)
+            //    {
+            //        var property = entity.GetType().GetProperty(column.Column.Field.ToPascalCase());
+            //        if (property == null)
+            //            property = entity.GetType().GetProperty(column.Column.Name.ToPascalCase());
 
-                    if (property == null)
-                        rowData.Add(null);
-                    else
-                    {
-                        var value = property.GetValue(entity);
-                        if (value != null && value.GetType() == typeof(Instant))
-                            rowData.Add(((Instant)value).ToString(ApiConstants.DefaultDateFormat, null));
-                        else
-                            rowData.Add(value);
-                    }
-                }
-                dataTable.Rows.Add(rowData.ToArray());
-            }
+            //        if (property == null)
+            //            rowData.Add(null);
+            //        else
+            //        {
+            //            var value = property.GetValue(entity);
+            //            if (value != null && value.GetType() == typeof(Instant))
+            //                rowData.Add(((Instant)value).ToString(ApiConstants.DefaultDateFormat, null));
+            //            else
+            //                rowData.Add(value);
+            //        }
+            //    }
+            //    dataTable.Rows.Add(rowData.ToArray());
+            //}
 
             return dataTable;
         }
 
-        public static IEnumerable<TEntity> SortTree<TEntity>(
-            this IEnumerable<TEntity> entities,
+        public static ICollection<TEntity> SortTree<TEntity>(
+            this ICollection<TEntity> entities,
             string treePropertName,
             SortOrder sortOrder,
             params string[] propertyNames)
@@ -79,7 +79,7 @@ namespace Coengineer.Portal.Core
             foreach (var entity in sortedEntities)
             {
                 var childProperty = typeof(TEntity).GetProperty(treePropertName);
-                var childEntities = (IEnumerable<TEntity>)childProperty.GetValue(entity);
+                var childEntities = (ICollection<TEntity>)childProperty.GetValue(entity);
                 if (!childEntities.IsNullOrEmpty())
                 {
                     var sortedChildEntities = childEntities.SortTree(treePropertName, sortOrder, propertyNames);
@@ -87,7 +87,7 @@ namespace Coengineer.Portal.Core
                 }
             }
 
-            return sortedEntities;
+            return sortedEntities?.ToList();
         }
     }
 }

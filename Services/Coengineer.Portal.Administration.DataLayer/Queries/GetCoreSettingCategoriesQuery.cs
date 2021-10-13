@@ -26,9 +26,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     entity => entity.Id.Equals(Criteria.Id.Value))
                 .ConditionalWhere(() => Criteria.EntityType.HasValue,
-                    entity => entity.EntityType.Equals(Criteria.EntityType.Value))
-                .WherePropertyExists(Criteria.Ids,
-                    (source => source.Id, targetId => targetId));
+                    entity => entity.EntityType.Equals(Criteria.EntityType.Value));
 
             entities = entities
                 .IncludeOrderByCollection(

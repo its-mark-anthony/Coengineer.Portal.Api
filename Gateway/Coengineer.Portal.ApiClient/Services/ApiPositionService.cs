@@ -23,16 +23,15 @@ namespace Coengineer.Portal.ApiClient
         {
         }
 
-        public async Task<Response<List<PositionDto>>> SearchPositionsAsync(
+        public async Task<Response<List<PositionDto>>> GetAllPositionsAsync(
             PositionsCriteriaDto criteria,
             ApiRequester requester)
         {
             try
             {
                 var apiCriteria = Mapper.Map<PositionsCriteria>(criteria);
-                var apiEndPoint = $"/{ ApiRoute }/search";
-                var apiResponse = await ApiHttpClient(requester).PostAsync(apiEndPoint,
-                    SerializeRequestPayload(apiCriteria));
+                var apiEndPoint = $"/{ ApiRoute }{ apiCriteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient(requester).GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
 

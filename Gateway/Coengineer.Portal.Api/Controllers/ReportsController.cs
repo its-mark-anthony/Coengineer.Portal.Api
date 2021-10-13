@@ -1,14 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -41,17 +41,16 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of reports
+        /// Gets the list of reports
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(Response<List<ReportDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] ReportsCriteriaDto criteria)
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] ReportsCriteriaDto criteria)
         {
-            var response = await _apiReportService.SearchReportsAsync(criteria);
+            var response = await _apiReportService.GetReportsAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -121,10 +120,10 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("{id}/generate")]
         [AuthorizePermission(PermissionCode.ReportManage)]
-        [ProducesResponseType(typeof(Response<GenerateReportResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ReportGenerateResponseDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GenerateReportAsync(
             Guid id,
-            [FromBody] GenerateReportRequestDto payload)
+            [FromBody] ReportGenerateRequestDto payload)
         {
             var response = await _apiReportService.GenerateAsync(id, payload);
             return ApiResponse(response);
@@ -138,27 +137,25 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("{id}/export")]
         [AuthorizePermission(PermissionCode.ReportManage)]
-        [ProducesResponseType(typeof(Response<ExportReportResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ReportExportResponseDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> ExportReportAsync(
             Guid id,
-            [FromBody] ExportReportRequestDto payload)
+            [FromBody] ReportExportRequestDto payload)
         {
             var response = await _apiReportService.ExportAsync(id, payload);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Search the list of all module report templates
+        /// Gets the list of report templates
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("module-templates/search")]
+        [HttpGet]
+        [Route("templates")]
         [AuthorizePermission(PermissionCode.ReportView)]
-        [ProducesResponseType(typeof(Response<List<ModuleTemplateDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchTemplatesAsync(
-            [FromBody] ModuleTemplatesCriteriaDto criteria)
+        [ProducesResponseType(typeof(Response<List<ReportTemplateDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetReportTemplatesAsync()
         {
-            var response = await _apiReportService.SearchModuleTemplatesAsync(criteria);
+            var response = await _apiReportService.GetReportTemplatesAsync();
             return ApiResponse(response);
         }
     }

@@ -20,7 +20,7 @@ namespace Coengineer.Portal.ApiClient
             var entityRequest = new TimesheetsCriteria();
             entityRequest.Ids = entityIds;
 
-            var searchResults = await _timesheetService.SearchTimesheetsAsync(entityRequest, ApiRequester.Admin);
+            var searchResults = await _timesheetService.GetAllTimesheetsAsync(entityRequest, ApiRequester.Admin);
             return searchResults?.Data as IEnumerable<TEntity>;
         }
     }

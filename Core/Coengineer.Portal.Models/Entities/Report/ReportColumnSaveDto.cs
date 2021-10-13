@@ -1,14 +1,21 @@
-﻿using System;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
     public class ReportColumnSaveDto
     {
+        [PropertyRequired]
+        public int DisplayOrder { get; set; }
+
+        [PropertyRequired]
         public string FieldName { get; set; }
 
-        public Guid ColumnId { get; set; }
+        [PropertyRequired]
+        public string DisplayName { get; set; }
 
-        public DataOperator Operator { get; set; }
+        [PropertyRequired]
+        public DataType DataType { get; set; }
+
+        public DataOperator? DataOperator { get; set; }
     }
 }

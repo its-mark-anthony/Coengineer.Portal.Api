@@ -1,9 +1,8 @@
-﻿using System;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
+﻿using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
@@ -18,10 +17,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _roleService = roleService;
         }
 
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] RolesCriteria criteria)
+        [HttpGet]
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] RolesCriteria criteria)
         {
             var dbRequest = new Request<RolesCriteria>(criteria);
             var entities = await _roleService.GetRolesAsync(dbRequest);
@@ -59,11 +57,11 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(deletedEntity);
         }
 
-        [HttpPost]
-        [Route("{id}/permissions/search")]
-        public async Task<IActionResult> SearchRolePermissionsAsync(
-            [FromBody] RolePermissionsCriteria criteria,
-            Guid id)
+        [HttpGet]
+        [Route("{id}/permissions")]
+        public async Task<IActionResult> GetAllRolePermissionsAsync(
+            Guid id,
+            [FromQuery] RolePermissionsCriteria criteria)
         {
             var dbRequest = new Request<RolePermissionsCriteria>(criteria);
             var entities = await _roleService.GetRolePermissionsAsync(id, dbRequest);

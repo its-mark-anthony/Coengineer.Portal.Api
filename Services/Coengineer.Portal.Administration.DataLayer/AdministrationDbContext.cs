@@ -19,16 +19,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<UserModuleApprovalPath> UserModuleApprovalPaths { get; set; }
 
         public DbSet<Report> Reports { get; set; }
-        public DbSet<ModuleTemplate> ModuleTemplates { get; set; }
-        public DbSet<Column> Columns { get; set; }
         public DbSet<ReportColumn> ReportColumns { get; set; }
-        public DbSet<ModuleTemplateColumn> ModuleTemplateColumns { get; set; }
-        public DbSet<ModuleTemplateColumnGroup> ModuleTemplateColumnGroups { get; set; }
-        public DbSet<ModuleTemplateFilter> ModuleTemplateFilters { get; set; }
-        public DbSet<ModuleTemplateFilterGroup> ModuleTemplateFilterGroups { get; set; }
-
         public DbSet<ReportFilter> ReportFilters { get; set; }
-        public DbSet<ReportFilterColumnGroup> ReportFilterColumnGroups { get; set; }
         public DbSet<ReportRowGroup> ReportRowGroups { get; set; }
 
         public DbSet<Role> Roles { get; set; }
@@ -44,8 +36,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ProjectManager> ProjectManagers { get; set; }
         public DbSet<UserProjectManager> UserProjectManagers { get; set; }
 
-        public DbSet<CompanySettingCategory> CompanySettingCategories { get; set; }
-        public DbSet<UserSettingCategory> UserSettingCategories { get; set; }
+        public DbSet<CompanySetting> CompanySettings { get; set; }
+        public DbSet<UsertSetting> UserSettings { get; set; }
         public DbSet<ApprovalHistory> ApprovalHistories { get; set; }
         public DbSet<CoreSettingCategory> CoreSettingCategories { get; set; }
         public DbSet<CoreSetting> CoreSettings { get; set; }
@@ -98,124 +90,104 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasForeignKey(userModuleApprovalPath => userModuleApprovalPath.ApprovalPathId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-           // Report <-> User
-            modelBuilder.Entity<Report>()
-                .HasOne(report => report.User)
-                .WithMany()
-                .HasForeignKey(report => report.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
+           //// Report <-> User
+           // modelBuilder.Entity<Report>()
+           //     .HasOne(report => report.User)
+           //     .WithMany()
+           //     .HasForeignKey(report => report.UserId)
+           //     .OnDelete(DeleteBehavior.Cascade);
 
-            // Report <-> Module
-            modelBuilder.Entity<Report>()
-                .HasOne(report => report.Module)
-                .WithMany()
-                .HasForeignKey(report => report.ModuleId)
-                .OnDelete(DeleteBehavior.Cascade);
+           // // Report <-> Module
+           // modelBuilder.Entity<Report>()
+           //     .HasOne(report => report.Module)
+           //     .WithMany()
+           //     .HasForeignKey(report => report.ModuleId)
+           //     .OnDelete(DeleteBehavior.Cascade);
 
-            // Report <-> Module Template
-            modelBuilder.Entity<Report>()
-                .HasOne(report => report.ModuleTemplate)
-                .WithMany()
-                .HasForeignKey(report => report.ModuleTemplateId)
-                .OnDelete(DeleteBehavior.NoAction);
-
-            // Report <-> Report Column Groups
-            modelBuilder.Entity<Report>()
-                .HasMany(report => report.ReportColumns)
-                .WithOne()
-                .HasForeignKey(reportColumn => reportColumn.ReportId)
-                .OnDelete(DeleteBehavior.Cascade);
+           // // Report <-> Module Template
+           // modelBuilder.Entity<Report>()
+           //     .HasOne(report => report.ModuleTemplate)
+           //     .WithMany()
+           //     .HasForeignKey(report => report.ModuleTemplateId)
+           //     .OnDelete(DeleteBehavior.NoAction);
 
             // Report <-> Report Filter Column Groups
-            modelBuilder.Entity<Report>()
-                .HasMany(report => report.ReportFilterColumnGroups)
-                .WithOne()
-                .HasForeignKey(reportFilterColumnGroups => reportFilterColumnGroups.ReportId)
-                .OnDelete(DeleteBehavior.Cascade);
+
 
             // Report <-> Report Row Groups
-            modelBuilder.Entity<Report>()
-                .HasMany(report => report.ReportRowGroups)
-                .WithOne()
-                .HasForeignKey(reportRowGroup => reportRowGroup.ReportId)
-                .OnDelete(DeleteBehavior.Cascade);
 
             // Report Row Group <-> Report Column
-            modelBuilder.Entity<ReportRowGroup>()
-                .HasOne(reportRowGroup => reportRowGroup.ReportColumn)
-                .WithOne()
-                .HasForeignKey<ReportRowGroup>(a => a.ReportColumnId)
-                .OnDelete(DeleteBehavior.NoAction);
+            //modelBuilder.Entity<ReportRowGroup>()
+            //    .HasOne(reportRowGroup => reportRowGroup.ReportColumn)
+            //    .WithOne()
+            //    .HasForeignKey<ReportRowGroup>(a => a.ReportColumnId)
+            //    .OnDelete(DeleteBehavior.NoAction);
 
             // Report Filter Column Group <-> Report Filters
-            modelBuilder.Entity<ReportFilterColumnGroup>()
-                .HasMany(reportFilterColumnGroup => reportFilterColumnGroup.ReportFilters)
-                .WithOne()
-                .HasForeignKey(reportFilter => reportFilter.ReportFilterGroupId)
-                .OnDelete(DeleteBehavior.Cascade);
 
-            // Report Column <-> Column
-            modelBuilder.Entity<ReportColumn>()
-                .HasOne(reportColumn => reportColumn.Column)
-                .WithMany()
-                .HasForeignKey(reportColumn => reportColumn.ColumnId)
-                .OnDelete(DeleteBehavior.NoAction);
 
-            // Report Filter <-> Column
-            modelBuilder.Entity<ReportFilter>()
-                .HasOne(reportFilter => reportFilter.Column)
-                .WithMany()
-                .HasForeignKey(reportFilter => reportFilter.ColumnId)
-                .OnDelete(DeleteBehavior.NoAction);
+            //// Report Column <-> Column
+            //modelBuilder.Entity<ReportColumn>()
+            //    .HasOne(reportColumn => reportColumn.Column)
+            //    .WithMany()
+            //    .HasForeignKey(reportColumn => reportColumn.ColumnId)
+            //    .OnDelete(DeleteBehavior.NoAction);
 
-            // Module Template <-> Module
-            modelBuilder.Entity<ModuleTemplate>()
-                .HasOne(moduleTemplate => moduleTemplate.Module)
-                .WithMany()
-                .HasForeignKey(moduleTemplate => moduleTemplate.ModuleId)
-                .OnDelete(DeleteBehavior.Cascade);
+            //// Report Filter <-> Column
+            //modelBuilder.Entity<ReportFilter>()
+            //    .HasOne(reportFilter => reportFilter.Column)
+            //    .WithMany()
+            //    .HasForeignKey(reportFilter => reportFilter.ColumnId)
+            //    .OnDelete(DeleteBehavior.NoAction);
 
-            // Module Template <-> Module Template Column Group
-            modelBuilder.Entity<ModuleTemplate>()
-                .HasMany(moduleTemplate => moduleTemplate.ModuleTemplateColumnGroups)
-                .WithOne()
-                .HasForeignKey(ModuleTemplateColumnGroup => ModuleTemplateColumnGroup.ModuleTemplateId)
-                .OnDelete(DeleteBehavior.Cascade);
+            //// Module Template <-> Module
+            //modelBuilder.Entity<ModuleTemplate>()
+            //    .HasOne(moduleTemplate => moduleTemplate.Module)
+            //    .WithMany()
+            //    .HasForeignKey(moduleTemplate => moduleTemplate.ModuleId)
+            //    .OnDelete(DeleteBehavior.Cascade);
 
-            // Module Template <-> Module Template Filter Group
-            modelBuilder.Entity<ModuleTemplate>()
-                .HasMany(moduleTemplate => moduleTemplate.ModuleTemplateFilterGroups)
-                .WithOne()
-                .HasForeignKey(moduleTemplateFilterGroup => moduleTemplateFilterGroup.ModuleTemplateId)
-                .OnDelete(DeleteBehavior.Cascade);
+            //// Module Template <-> Module Template Column Group
+            //modelBuilder.Entity<ModuleTemplate>()
+            //    .HasMany(moduleTemplate => moduleTemplate.ModuleTemplateColumnGroups)
+            //    .WithOne()
+            //    .HasForeignKey(ModuleTemplateColumnGroup => ModuleTemplateColumnGroup.ModuleTemplateId)
+            //    .OnDelete(DeleteBehavior.Cascade);
 
-            // Module Template Column Group <-> Module Template Column
-            modelBuilder.Entity<ModuleTemplateColumnGroup>()
-                .HasMany(moduleTemplateColumnGroup => moduleTemplateColumnGroup.ModuleTemplateColumns)
-                .WithOne()
-                .HasForeignKey(moduleTemplateColumn => moduleTemplateColumn.ModuleTemplateGroupId)
-                .OnDelete(DeleteBehavior.Cascade);
+            //// Module Template <-> Module Template Filter Group
+            //modelBuilder.Entity<ModuleTemplate>()
+            //    .HasMany(moduleTemplate => moduleTemplate.ModuleTemplateFilterGroups)
+            //    .WithOne()
+            //    .HasForeignKey(moduleTemplateFilterGroup => moduleTemplateFilterGroup.ModuleTemplateId)
+            //    .OnDelete(DeleteBehavior.Cascade);
 
-            //Module Template Filter Group <-> Module Template Filter
-            modelBuilder.Entity<ModuleTemplateFilterGroup>()
-                .HasMany(moduleTemplateFilterGroup => moduleTemplateFilterGroup.ModuleTemplateFilters)
-                .WithOne()
-                .HasForeignKey(moduleTemplateFilter => moduleTemplateFilter.ModuleTemplateFilterGroupId)
-                .OnDelete(DeleteBehavior.Cascade);
+            //// Module Template Column Group <-> Module Template Column
+            //modelBuilder.Entity<ModuleTemplateColumnGroup>()
+            //    .HasMany(moduleTemplateColumnGroup => moduleTemplateColumnGroup.ModuleTemplateColumns)
+            //    .WithOne()
+            //    .HasForeignKey(moduleTemplateColumn => moduleTemplateColumn.ModuleTemplateGroupId)
+            //    .OnDelete(DeleteBehavior.Cascade);
 
-            // Module Template Column <-> Column
-            modelBuilder.Entity<ModuleTemplateColumn>()
-                .HasOne(moduleTemplateColumn => moduleTemplateColumn.Column)
-                .WithMany()
-                .HasForeignKey(moduleTemplateColumn => moduleTemplateColumn.ColumnId)
-                .OnDelete(DeleteBehavior.NoAction);
+            ////Module Template Filter Group <-> Module Template Filter
+            //modelBuilder.Entity<ModuleTemplateFilterGroup>()
+            //    .HasMany(moduleTemplateFilterGroup => moduleTemplateFilterGroup.ModuleTemplateFilters)
+            //    .WithOne()
+            //    .HasForeignKey(moduleTemplateFilter => moduleTemplateFilter.ModuleTemplateFilterGroupId)
+            //    .OnDelete(DeleteBehavior.Cascade);
 
-            // Module Template Filter <-> Column
-            modelBuilder.Entity<ModuleTemplateFilter>()
-                .HasOne(moduleTemplateFilter => moduleTemplateFilter.Column)
-                .WithMany()
-                .HasForeignKey(moduleTemplateFilter => moduleTemplateFilter.ColumnId)
-                .OnDelete(DeleteBehavior.NoAction);
+            //// Module Template Column <-> Column
+            //modelBuilder.Entity<ModuleTemplateColumn>()
+            //    .HasOne(moduleTemplateColumn => moduleTemplateColumn.Column)
+            //    .WithMany()
+            //    .HasForeignKey(moduleTemplateColumn => moduleTemplateColumn.ColumnId)
+            //    .OnDelete(DeleteBehavior.NoAction);
+
+            //// Module Template Filter <-> Column
+            //modelBuilder.Entity<ModuleTemplateFilter>()
+            //    .HasOne(moduleTemplateFilter => moduleTemplateFilter.Column)
+            //    .WithMany()
+            //    .HasForeignKey(moduleTemplateFilter => moduleTemplateFilter.ColumnId)
+            //    .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<UserModuleApprovalPath>()
                 .HasOne(userModuleApprovalPath => userModuleApprovalPath.Module)
@@ -324,13 +296,13 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             // User Setting Category
             modelBuilder.Entity<User>()
-                .HasMany(user => user.UserSettingCategories)
+                .HasMany(user => user.UserSettings)
                 .WithOne()
                 .HasForeignKey(userSettingCategory => userSettingCategory.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Company>()
-                .HasMany(user => user.CompanySettingCategories)
+                .HasMany(user => user.CompanySettings)
                 .WithOne()
                 .HasForeignKey(companySettingCategory => companySettingCategory.CompanyId)
                 .OnDelete(DeleteBehavior.Cascade);

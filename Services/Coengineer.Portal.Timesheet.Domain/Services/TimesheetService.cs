@@ -9,7 +9,6 @@ using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Timesheet.DataLayer;
-using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
@@ -29,32 +28,9 @@ namespace Coengineer.Portal.Timesheet.Domain
             _timeoffService = timeoffService;
         }
 
-        public async Task<Response<TimesheetDetailsDto>> GetTimesheetAsync(Guid id)
-        {
-            var request = new Request<TimesheetsCriteria>() { Criteria = new TimesheetsCriteria() { Id = id } };
-            request.Criteria.IncludeSortChildren(true, true);
-
-            var query = new GetTimesheetsQuery(DbContext, request);
-            var result = await query.ExecuteQueryAsync();
-            if (result.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = result.ErrorMessage
-                };
-                return Response<TimesheetDetailsDto>.BadRequestError(error);
-            }
-
-            var mappedEntity = Mapper.Map<TimesheetDetailsDto>(result.Data.FirstOrDefault());
-            return Response<TimesheetDetailsDto>.Success(mappedEntity);
-        }
-
         public async Task<Response<List<TimesheetDto>>> GetTimesheetsAsync(
             Request<TimesheetsCriteria> request)
         {
-            request.Criteria.IncludeSortChildren(true, false);
-
             var queryRequest = new GetTimesheetsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
 
@@ -68,7 +44,6 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return Response<List<TimesheetDto>>.BadRequestError(error);
             }
 
-            //var mappedEntities = Mapper.Map<List<TimesheetDto>>(queryResult.Data);
             var mappedEntities = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
                 queryResult.Data,
                 request.Criteria.TimeoffIds);
@@ -76,7 +51,22 @@ namespace Coengineer.Portal.Timesheet.Domain
             return Response<List<TimesheetDto>>.Success(mappedEntities.ToList(), queryResult.TotalCount);
         }
 
-        public async Task<Response<TimesheetDetailsDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
+        public async Task<Response<TimesheetDto>> GetTimesheetAsync(Guid id)
+        {
+            var criteria = new TimesheetsCriteria() { Id = id, IncludeEntry = true, SortEntries = true };
+            var request = new Request<TimesheetsCriteria>(criteria);
+            var query = new GetTimesheetsQuery(DbContext, request);
+            var result = await query.ExecuteQueryAsync();
+            if (result.Failed)
+            {
+                return Response<TimesheetDto>.DatabaseRequestError(result.ErrorMessage);
+            }
+
+            var mappedEntity = Mapper.Map<TimesheetDto>(result.Data.FirstOrDefault());
+            return Response<TimesheetDto>.Success(mappedEntity);
+        }
+
+        public async Task<Response<TimesheetDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
         {
             var validationErrors = ValidateProperties(payload);
             if (!validationErrors.IsNullOrEmpty())
@@ -86,7 +76,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Code = ErrorCode.UnprocessableEntity,
                     Message = Resource.GetString(CoreResource.UnprocessableEntityError)
                 };
-                return Response<TimesheetDetailsDto>.BadRequestError(error);
+                return Response<TimesheetDto>.BadRequestError(error);
             }
 
             // TODO: Improve this, put all the functionalities in Command Level in DataLayer
@@ -96,12 +86,8 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             if (payload.Id.HasValue && !Equals(payload.Id, Guid.Empty))
             {
-                var request = new Request<TimesheetsCriteria>()
-                {
-                    Criteria = new TimesheetsCriteria() { Id = payload.Id.Value }
-                };
-                request.Criteria.IncludeSortChildren(true, false);
-
+                var criteria = new TimesheetsCriteria() { Id = payload.Id.Value, IncludeEntry = true };
+                var request = new Request<TimesheetsCriteria>(criteria);
                 var query = new GetTimesheetsQuery(DbContext, request);
                 var result = await query.ExecuteQueryAsync();
                 if (result.Failed)
@@ -149,7 +135,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                         Code = ErrorCode.DatabaseError,
                         Message = updateResult.ErrorMessage
                     };
-                    return Response<TimesheetDetailsDto>.BadRequestError(error);
+                    return Response<TimesheetDto>.BadRequestError(error);
                 }
                 responseId = updateResult.Data.FirstOrDefault().Id;
             }
@@ -164,7 +150,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                         Code = ErrorCode.DatabaseError,
                         Message = createResult.ErrorMessage
                     };
-                    return Response<TimesheetDetailsDto>.BadRequestError(error);
+                    return Response<TimesheetDto>.BadRequestError(error);
                 }
                 responseId = createResult.Data.FirstOrDefault().Id;
             }
@@ -180,7 +166,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                         Code = ErrorCode.DatabaseError,
                         Message = deleteResponse.ErrorMessage
                     };
-                    return Response<TimesheetDetailsDto>.BadRequestError(error);
+                    return Response<TimesheetDto>.BadRequestError(error);
                 }
             }
 
@@ -195,7 +181,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                         Code = ErrorCode.DatabaseError,
                         Message = deleteResponse.ErrorMessage
                     };
-                    return Response<TimesheetDetailsDto>.BadRequestError(error);
+                    return Response<TimesheetDto>.BadRequestError(error);
                 }
             }
             var entityResponse = await GetTimesheetAsync(responseId);
@@ -251,8 +237,6 @@ namespace Coengineer.Portal.Timesheet.Domain
         public async Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
             Request<TimesheetsCriteria> criteria)
         {
-            criteria.Criteria.IncludeSortChildren(true, true);
-
             var queryRequest = new GetTimesheetReportsQuery(DbContext, criteria);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
@@ -265,7 +249,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return Response<List<TimesheetReportResponseDto>>.BadRequestError(error);
             }
 
-            var timesheets = await UpdateTimesheetTimeoffInfoAsync<TimesheetDetailsDto>(
+            var timesheets = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
                 queryResult.Data,
                 criteria.Criteria.TimeoffIds);
 
@@ -310,17 +294,17 @@ namespace Coengineer.Portal.Timesheet.Domain
             return Response<List<TimesheetReportResponseDto>>.Success(timesheetReports, timesheetReports.Count);
         }
 
-        public async Task<Response<TimesheetDetailsDto>> GetUserTimesheetByDateAsync(
+        public async Task<Response<TimesheetDto>> GetUserTimesheetByDateAsync(
             string dateString,
             Guid? userId = null)
         {
             var request = new Request<TimesheetsCriteria>(new TimesheetsCriteria()
             {
                 WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
-                UserId = userId ?? UserContext.GetInstance().UserId
+                UserId = userId ?? UserContext.GetInstance().UserId,
+                IncludeEntry = true,
+                SortEntries = true
             });
-            request.Criteria.IncludeSortChildren(true, true);
-
             var query = new GetTimesheetsQuery(DbContext, request);
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
@@ -330,19 +314,19 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Code = ErrorCode.DatabaseError,
                     Message = result.ErrorMessage
                 };
-                return Response<TimesheetDetailsDto>.BadRequestError(error);
+                return Response<TimesheetDto>.BadRequestError(error);
             }
 
-            var mappedEntity = Mapper.Map<TimesheetDetailsDto>(result.Data.FirstOrDefault());
-            return Response<TimesheetDetailsDto>.Success(mappedEntity);
+            var mappedEntity = Mapper.Map<TimesheetDto>(result.Data.FirstOrDefault());
+            return Response<TimesheetDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<TimesheetDetailsDto>> CloneTimesheetAsync(
+        public async Task<Response<TimesheetDto>> CloneTimesheetAsync(
             Guid id,
             string dateString)
         {
-            var request = new Request<TimesheetsCriteria>(new TimesheetsCriteria() { Id = id });
-            request.Criteria.IncludeSortChildren(true, true);
+            var criteria = new TimesheetsCriteria() { Id = id, IncludeEntry = true };
+            var request = new Request<TimesheetsCriteria>(criteria);
 
             // Get target timesheet
             var query = new GetTimesheetsQuery(DbContext, request);
@@ -354,7 +338,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Code = ErrorCode.DatabaseError,
                     Message = getResponse.ErrorMessage
                 };
-                return Response<TimesheetDetailsDto>.BadRequestError(error);
+                return Response<TimesheetDto>.BadRequestError(error);
             }
             if (getResponse.Data.IsNullOrEmpty())
             {
@@ -363,18 +347,18 @@ namespace Coengineer.Portal.Timesheet.Domain
                     Code = ErrorCode.UnprocessableEntity,
                     Message = Resource.GetString(CoreResource.EntityNotFound, id)
                 };
-                return Response<TimesheetDetailsDto>.UnprocessableEntityError(error);
+                return Response<TimesheetDto>.UnprocessableEntityError(error);
             }
 
             // Get the date range based from the provided date
             var targetTimesheet = getResponse.Data.FirstOrDefault();
             var weekRange = NodatimeUtility.GetWeekRangeByDate(NodatimeUtility.ConvertStringToInstant(dateString));
-            var startDate = NodatimeUtility.ConvertToDateString(weekRange.MinDate.Value);
+            var startDate = NodatimeUtility.ConvertToDateString(weekRange.StartDate.Value);
 
             // Clone timeshet, daily and entries
             var userDailyIds = new List<Guid>();
             var clonedDailies = new List<TimesheetSaveDailyDto>();
-            var dailyDates = NodatimeUtility.GetDatesInBetween(weekRange.MinDate.Value, weekRange.MaxDate.Value, true);
+            var dailyDates = NodatimeUtility.GetDatesInBetween(weekRange.StartDate.Value, weekRange.EndDate.Value, true);
             foreach (var dailyDate in dailyDates)
             {
                 var clonedDaily = new TimesheetSaveDailyDto()
@@ -408,7 +392,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             var payload = new TimesheetSaveDto();
             if (weekTimesheet.Data != null)
             {
-                var deleteResponse = await DeleteEntityAsync<DataLayer.Timesheet, TimesheetDetailsDto>(weekTimesheet.Data.Id);
+                var deleteResponse = await DeleteEntityAsync<DataLayer.Timesheet, TimesheetDto>(weekTimesheet.Data.Id);
                 if (deleteResponse.Failed)
                     return deleteResponse;
             }
@@ -471,13 +455,13 @@ namespace Coengineer.Portal.Timesheet.Domain
                 return entityList;
 
             var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.ToList(),
-                nameof(TimesheetDetailsDto.DateFrom),
-                nameof(TimesheetDetailsDto.DateTo));
+                nameof(TimesheetDto.DateFrom),
+                nameof(TimesheetDto.DateTo));
 
             var timeoffCriteria = new TimeoffRangesCriteria()
             {
-                StartDate = minMaxDates.MinDate,
-                EndDate = minMaxDates.MaxDate,
+                StartDate = minMaxDates.StartDate,
+                EndDate = minMaxDates.EndDate,
                 UserIds = timesheets.Select(timesheet => timesheet.UserId)
             };
             var timeoffRequest = new Request<TimeoffRangesCriteria>(timeoffCriteria);
@@ -488,7 +472,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var timeoffData = timeoffs.Data
                     .Where(timeoff => timeoff.UserId == timesheet.UserId
                         && (timeoff.StartDate >= timesheet.DateFrom && timeoff.EndDate <= timesheet.DateTo)
-                        && timeoffIds.Contains(timeoff.Id));
+                        && (!timeoffIds.IsNullOrEmpty() && timeoffIds.Contains(timeoff.Id)));
                 var timesheetOffs = timeoffData.SelectMany(range => range.Timeoffs);
                 timesheetEntity.TimeoffHours = timesheetOffs.Sum(timeoff => timeoff.DurationInHours);
 

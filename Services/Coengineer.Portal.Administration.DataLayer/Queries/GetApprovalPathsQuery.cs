@@ -29,10 +29,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     approvalPath => approvalPath.Id.Equals(Criteria.Id))
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
-                    approvalPath => Criteria.Ids.Contains(approvalPath.Id));
-                //.ConditionalWhere(() => Criteria.IncludeApprovalPathItems && Criteria.UserId.HasValue,
-                //    approvalPath => approvalPath.ApprovalPathItems
-                //        .Any(item => item.Approver.UserId == Criteria.UserId.Value));
+                    approvalPath => Criteria.Ids.Contains(approvalPath.Id))
+                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Name) ||
+                    !string.IsNullOrWhiteSpace(Criteria.Description),
+                    (Criteria.Name, entity => entity.Name),
+                    (Criteria.Description, entity => entity.Description));
+                 //.ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Description),
+                 //   (Criteria.Description, entity => entity.Description));
 
             if (Criteria.EntityType.HasValue)
             {

@@ -13,7 +13,7 @@ namespace Coengineer.Portal.ApiClient
             ProjectCloneDto payload,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<List<ProjectTaskDto>>> SearchProjectTasksAsync(
+        Task<Response<List<ProjectTaskDto>>> GetAllProjectTasksAsync(
             Guid id,
             TasksCriteria criteria);
 
@@ -38,11 +38,11 @@ namespace Coengineer.Portal.ApiClient
             Guid id,
             Guid taskId);
 
-        Task<Response<List<ProjectDto>>> SearchProjectsByTasks(
-            ProjectsCriteria criteria);
+        Task<Response<EntitySummaryResponseDto>> SearchTaskIdsByProjects(
+            EntitySummaryRequestDto request);
 
         Task<Response<List<ProjectDto>>> SearchProjectsAsync(
-            ProjectsCriteriaDto criteria,
+            ProjectsCriteria criteria,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<Response<ProjectDetailsDto>> GetProjectAsync(
