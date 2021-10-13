@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Reflection;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -121,6 +122,32 @@ namespace Coengineer.Portal.Core
                     seedDataMethod.Invoke(entitySeedInstance, new object[] { modelBuilder });
                 });
             }
+        }
+
+        /// <summary>
+        /// Registers all entity configuration within the assembly
+        /// </summary>
+        public static void RegisterEntityConfigurations(this ModelBuilder modelBuilder)
+        {
+            var entityConfigurations = AppDomain.CurrentDomain
+                .GetAssemblies()
+                .SelectMany(item => item.GetTypes())
+                .Where(itemType => itemType.GetInterface(typeof(IEntityTypeConfiguration<>).Name) != null
+                    && itemType.IsClass)
+                .ToList();
+
+            if (entityConfigurations.IsNullOrEmpty()) { return; }
+
+            entityConfigurations.ForEach(entityConfiguration =>
+            {
+                var applyConfigurationMethod = modelBuilder
+                    .GetType()
+                    .GetMethod("ApplyConfiguration", new Type[] { typeof(IEntityTypeConfiguration<>) });
+                if (applyConfigurationMethod == null) { return; }
+
+                var entityConfigurationInstance = Activator.CreateInstance(entityConfiguration);
+                applyConfigurationMethod.Invoke(modelBuilder, new object[] { entityConfigurationInstance });
+            });
         }
     }
 }

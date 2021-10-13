@@ -42,17 +42,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of timesheets
+        /// Gets the list of timesheets
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [AuthorizePermission(PermissionCode.TimesheetView)]
         [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchTimesheetsAsync([FromBody] TimesheetsCriteriaDto criteria)
+        public async Task<IActionResult> GetAllTimesheetsAsync(
+            [FromQuery] TimesheetsCriteriaDto criteria)
         {
             var apiCriteria = mapper.Map<TimesheetsCriteria>(criteria);
-            var response = await _apiTimesheetService.SearchTimesheetsAsync(apiCriteria);
+            var response = await _apiTimesheetService.GetAllTimesheetsAsync(apiCriteria);
             return ApiResponse(response);
         }
 
@@ -63,7 +63,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("week-range/{date}")]
         [AuthorizePermission(PermissionCode.TimesheetView)]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimesheetByWeekRangeAsync(string date)
         {
             var timesheets = await _apiTimesheetService.GetTimesheetByDateAsync(date);
@@ -78,7 +78,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("week-range/{date}/users/{userId}")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetUserWeekRangeAsync(Guid userId, string date)
         {
             var timesheets = await _apiTimesheetService.GetUserTimesheetWeekRangeAsync(userId, date);
@@ -95,7 +95,7 @@ namespace Coengineer.Portal.Api.Controllers
             PermissionCode.TimesheetView,
             PermissionCode.TimesheetManage
         )]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimesheetAsync(Guid id)
         {
             var request = UserContext.GetInstance().HasPermission(PermissionCode.TimesheetManage) ?
@@ -113,8 +113,8 @@ namespace Coengineer.Portal.Api.Controllers
             PermissionCode.TimesheetEdit,
             PermissionCode.TimesheetManage
         )]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> SaveTimesheetAsync([FromBody] TimesheetSaveDto payload)
         {
             var requester = UserContext.GetInstance().HasPermission(PermissionCode.TimesheetManage) ?
@@ -124,31 +124,32 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search overdued timesheets
+        /// Gets overdued timesheets
         /// </summary>
-        /// <param name="criteria">Criteria for overdue</param>
-        /// <returns></returns>
-        [HttpPost]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [Route("overdue")]
         [AuthorizePermission(PermissionCode.TimesheetView)]
         [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchTimesheetOverdueAsync([FromBody] TimesheetOverduesCriteriaDto criteria)
+        public async Task<IActionResult> GetAllTimesheetOverdueAsync(
+            [FromQuery] TimesheetOverduesCriteriaDto criteria)
         {
-            var response = await _apiTimesheetService.SearchTimesheetOverdueAsync(criteria);
+            var response = await _apiTimesheetService.GetAllTimesheetOverdueAsync(criteria);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Search overdued timesheets under the same approval path
+        /// Gets overdued timesheets under the same approval path
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [Route("others-overdue")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
         [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchOthersTimesheetOverdueAsync([FromBody] TimesheetOverduesCriteriaDto criteria)
+        public async Task<IActionResult> GetAllOthersTimesheetOverdueAsync(
+            [FromQuery] TimesheetOverduesCriteriaDto criteria)
         {
-            var response = await _apiTimesheetService.SearchTimesheetOverdueAsync(criteria, ApiRequester.Admin);
+            var response = await _apiTimesheetService.GetAllTimesheetOverdueAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -160,8 +161,8 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("clone/{id}/week-range/{dateString}")]
         [AuthorizePermission(PermissionCode.TimesheetEdit)]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<TimesheetDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CloneTimesheetAsync(Guid id, string dateString)
         {
             var timesheet = await _apiTimesheetService.CloneTimesheetAsync(id, dateString);

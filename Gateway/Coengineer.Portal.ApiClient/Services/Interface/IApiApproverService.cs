@@ -15,7 +15,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<ApproverDto>> GetApproverAsync(
             Guid id);
 
-        Task<Response<List<ApproverDto>>> SearchApproversAsync(
+        Task<Response<List<ApproverDto>>> GetAllApproversAsync(
             ApproversCriteriaDto criteria);
 
         Task<Response<ApproverDto>> CreateApproverAsync(

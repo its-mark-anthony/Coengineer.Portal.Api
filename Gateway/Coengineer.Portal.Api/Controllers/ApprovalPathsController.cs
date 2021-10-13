@@ -4,6 +4,7 @@ using System.Net;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -41,16 +42,16 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Searches the list of approval paths
+        /// Gets the list of approval paths
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [ProducesResponseType(typeof(Response<List<ApprovalPathDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApprovalPathView)]
-        public async Task<IActionResult> SearchAsync([FromBody] ApprovalPathsCriteriaDto criteria)
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] ApprovalPathsCriteriaDto criteria)
         {
-            var response = await _apiApprovalPathService.SearchApprovalPathsAsync(criteria);
+            var response = await _apiApprovalPathService.GetAllApprovalPathsAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -116,20 +117,20 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the items on the specified approval path id
+        /// Gets the items on the specified approval path id
         /// </summary>
         /// <param name="id">Id of the user where to obtain the approval-paths</param>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("{id}/items/search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("{id}/items")]
         [ProducesResponseType(typeof(Response<List<ApprovalPathItemDto>>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<List<ApprovalPathItemDto>>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
-        public async Task<IActionResult> SearchApprovalPathItemsAsync(
+        public async Task<IActionResult> GetAllApprovalPathItemsAsync(
             Guid id,
-            [FromBody] ApprovalPathItemsCriteriaDto criteria)
+            [FromQuery] ApprovalPathItemsCriteriaDto criteria)
         {
-            var response = await _apiApprovalPathService.SearchApprovalPathItemsAsync(id, criteria);
+            var response = await _apiApprovalPathService.GetAllApprovalPathItemsAsync(id, criteria);
             return ApiResponse(response);
         }
 

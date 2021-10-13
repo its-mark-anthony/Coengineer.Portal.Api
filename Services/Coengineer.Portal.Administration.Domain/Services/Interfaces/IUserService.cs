@@ -35,7 +35,7 @@ namespace Coengineer.Portal.Administration
 
         Task<Response<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId);
 
-        Task<Response<List<UserProjectDto>>> GetUserProjectsAsync(
+        Task<Response<List<UserProjectDto>>> GetAllUserProjectsAsync(
             Guid userId,
             Request<UserProjectsCriteria> request);
 

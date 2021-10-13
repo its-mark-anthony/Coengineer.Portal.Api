@@ -138,6 +138,9 @@
   <data name="DeleteEntityError" xml:space="preserve">
     <value>Sorry, something went wrong. Unable to delete record with id {0}.</value>
   </data>
+  <data name="DuplicateError" xml:space="preserve">
+    <value>Sorry, something went wrong. There are duplicate items provided in the payload.</value>
+  </data>
   <data name="EntityNotFound" xml:space="preserve">
     <value>Entity with ID {0} could not be found</value>
   </data>
@@ -171,11 +174,23 @@
   <data name="InvalidStatusForUpdate" xml:space="preserve">
     <value>Current status is not for {0} status change.</value>
   </data>
-  <data name="JobApprovalEnd" xml:space="preserve">
-    <value>The process ended successfully with {0} record/s completed.</value>
+  <data name="JobCompletedDescription" xml:space="preserve">
+    <value>Process Completed.</value>
   </data>
-  <data name="JobApprovalStart" xml:space="preserve">
-    <value>Initializing process of {0} records for approval.</value>
+  <data name="JobCompletedInformation" xml:space="preserve">
+    <value>Process ended successfully with {0} record(s).</value>
+  </data>
+  <data name="JobFailedDescription" xml:space="preserve">
+    <value>Process Failed.</value>
+  </data>
+  <data name="JobFailedInformation" xml:space="preserve">
+    <value>Sorry, something went wrong while processing your request for {0} record(s).</value>
+  </data>
+  <data name="JobInProgressDescription" xml:space="preserve">
+    <value>Initializing Process.</value>
+  </data>
+  <data name="JobInProgressInformation" xml:space="preserve">
+    <value>Initializing request for {0}.</value>
   </data>
   <data name="PropertyNumericError" xml:space="preserve">
     <value>{0} field should be numeric.</value>

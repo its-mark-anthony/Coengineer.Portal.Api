@@ -7,7 +7,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiModuleService : IApiClientBase
     {
-        Task<Response<List<ModuleDto>>> SearchModulesAsync(
+        Task<Response<List<ModuleDto>>> GetAllModulesAsync(
             ModulesCriteriaDto criteria);
     }
 }

@@ -24,18 +24,21 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<ApprovalHistory>> PerformQueryAsync()
         {
             // Gets all list of currently logged-in user approval paths
+            // Include others approvals gets all lists of approval paths for all users
             var userApprovalPaths = _context.ApprovalPaths
                 .Include(entity => entity.ApprovalPathItems)
                     .ThenInclude(approvalItem => approvalItem.Approver)
-                .Where(entity => entity.ApprovalPathItems
+                .ConditionalWhere(() => !Criteria.IncludeOthersApproval,
+                    entity => entity.ApprovalPathItems
                     .Any(approvalItem => approvalItem.Approver.UserId == Criteria.ApproverUserId))
                 .AsEnumerable();
 
-            // Gets all the users assigned to my approval path
+            // Gets all the users assigned to my/all approval path
             var usersAssigned = _context.UserModuleApprovalPaths
-                .Where(entity => entity.Module.Code == Criteria.EntityType
-                    && userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId))
                 .Include(entity => entity.User)
+                .Where(entity => entity.Module.Code == Criteria.EntityType && 
+                    userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId) &&
+                    entity.User.IsActive)
                 .Select(entity => entity.User)
                 .AsEnumerable();
 
@@ -60,30 +63,38 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Need to filter user details if keyword is provided since approval history doesn't have user details
             // User id will then be used to filter approval history
             var userIds = new List<Guid>();
-            if (!string.IsNullOrWhiteSpace(Criteria.Keyword))
+            if (!string.IsNullOrWhiteSpace(Criteria.UserName))
             {
                 var userQuery = new GetUsersQuery(_context, new Request<UsersCriteria>(new UsersCriteria()
                 {
-                    Keyword = Criteria.Keyword
+                    UserName = Criteria.UserName
                 }));
                 var userResponse = await userQuery.ExecuteQueryAsync();
                 if (userResponse.Succeeded)
                     userIds = userResponse.Data.Select(user => user.Id).ToList();
-
-                // Remove keyword to bypass filtering by unnecesary properties
-                Criteria.Keyword = string.Empty;
             }
 
+            // Need to filter based on createdon where status is draft
+            var entityIds = new List<Guid>();
+            if (Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue)
+            {
+                entityIds = await orderedHistories
+                    .Where(history => history.EntityStatus == ApprovalStatus.Drafted)
+                    .ConditionalWhere(() => Criteria.DateFrom.HasValue,
+                        source => source.CreatedOn >= Criteria.DateFrom.Value)
+                    .ConditionalWhere(() => Criteria.DateTo.HasValue,
+                        source => source.CreatedOn <= Criteria.DateTo.Value)
+                    .Select(history => history.EntityId)
+                    .ToListAsync();
+            }
+
+            // Finds all pending histories with the latest batch number and creation
             var pendingHistories = orderedHistories
                 .Where(source => !orderedHistories.Any(target =>
                     source.EntityId == target.EntityId &&
                     source.BatchNumber <= target.BatchNumber &&
                     source.CreatedOn < target.CreatedOn))
 
-                .ConditionalWhere(() => Criteria.DateFrom.HasValue,
-                    source => source.CreatedOn >= Criteria.DateFrom.Value)
-                .ConditionalWhere(() => Criteria.DateTo.HasValue,
-                    source => source.CreatedOn <= Criteria.DateTo.Value)
                 .ConditionalWhere(() => !Criteria.Statuses.IsNullOrEmpty(),
                     source => Criteria.Statuses.Contains(source.EntityStatus))
                 .ConditionalWhere(() => Criteria.Statuses.IsNullOrEmpty(),
@@ -91,7 +102,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => !Criteria.Others,
                     source => !source.NextApproverId.HasValue || source.NextApproverId == userApprover.Id)
                 .WherePropertyExists(userIds,
-                    (source => source.UserId, targetId => targetId));
+                    (source => source.UserId, targetId => targetId))
+                .WherePropertyExists(entityIds,
+                    (source => source.EntityId, targetId => targetId));
 
             // TODO(apascual): Compare this query result against the pendingApprovalsQuery on unit test
             //var testGroup = _context.ApprovalHistories

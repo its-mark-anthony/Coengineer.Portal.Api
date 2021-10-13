@@ -17,5 +17,11 @@ namespace Coengineer.Portal.Models
         public string Comment { get; set; }
 
         public decimal Hours { get; set; }
+
+        public Instant CreatedOn { get; set; }
+
+        public Guid? CreatorId { get; set; }
+
+        public string CreatedBy { get; set; }
     }
 }

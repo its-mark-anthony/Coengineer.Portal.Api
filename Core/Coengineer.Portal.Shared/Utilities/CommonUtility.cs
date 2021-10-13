@@ -1,21 +1,14 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using NodaTime;
 
 namespace Coengineer.Portal.Shared
 {
     public class CommonUtility
     {
-        public static IEnumerable<DataOperator> GetGroupRequiredOperators()
-        {
-            return new List<DataOperator>()
-            {
-                DataOperator.Sum,
-                DataOperator.Average,
-                DataOperator.Percentage,
-                DataOperator.Minimum,
-                DataOperator.Maximum
-            };
-        }
-
         public static IEnumerable<ApprovalStatus> GetUnsubmittedStatuses()
         {
             return new List<ApprovalStatus>()
@@ -25,6 +18,90 @@ namespace Coengineer.Portal.Shared
                 ApprovalStatus.Reopened,
                 ApprovalStatus.Cancelled
             };
+        }
+
+        /// <summary>
+        /// Converts dynamic object to its corresponding class
+        /// </summary>
+        /// <param name="dynamicData">Dynamic input data</param>
+        public static TObject ConvertDynamicToObject<TObject>(dynamic dynamicData)
+            where TObject : new()
+        {
+            if (dynamicData is null) return new TObject();
+
+            var options = SerializerUtility.GetJsonSerializerOptions();
+            string rawJsonString = JsonSerializer.Serialize(dynamicData, options);
+            return rawJsonString.DeserializeEntity<TObject>();
+        }
+
+        /// <summary>
+        /// Converts the data based on provided type
+        /// </summary>
+        /// <param name="propertyType">Type of the property to be converted</param>
+        /// <param name="rawObject">Raw object data</param>
+        public static TObject ConvertDataByType<TObject>(Type propertyType, object rawObject)
+        {
+            if (Equals(rawObject, null)) return default;
+
+            var actualObjectValue = rawObject;
+            if (Equals(propertyType, typeof(Instant)) || Equals(propertyType, typeof(Instant?)))
+            {
+                actualObjectValue = NodatimeUtility.ConvertStringToInstant(rawObject.ToString());
+                return (TObject)actualObjectValue;
+            }
+
+            if (propertyType.IsEnum || propertyType.IsNullableEnum())
+            {
+                return (TObject)rawObject.ToString().ToEnum(propertyType);
+            }
+
+            // Convert common objects suchs as from string to Int, Double, Float, Boolean, etc...
+            var objectMethod = propertyType.GetMethod("Parse", new[] { typeof(string) });
+            if (!Equals(objectMethod, null))
+            {
+                actualObjectValue = objectMethod
+                    .Invoke(propertyType.GetConstructor(Type.EmptyTypes), 
+                        new object[] { rawObject.ToString() });
+            }
+            return (TObject)actualObjectValue;
+        }
+
+        /// <summary>
+        /// Converts record to display string representation
+        /// </summary>
+        /// <param name="record">Record where the property or value can be obtained</param>
+        /// <param name="propertyInfo">Property information</param>
+        public static string ConvertRecordDisplayString<TObject>(TObject record, PropertyInfo propertyInfo)
+        {
+            if (Equals(propertyInfo, null)) return null;
+
+            var propertyType = Nullable.GetUnderlyingType(propertyInfo.PropertyType) ?? propertyInfo.PropertyType;
+            var propertyValue = propertyInfo.GetValue(record);
+            if (Equals(propertyValue, null)) return null;
+
+            if (Equals(propertyType, typeof(Instant)) || Equals(propertyType, typeof(Instant?)))
+            {
+                var instantValue = (Instant)propertyValue;
+                return NodatimeUtility.ConvertToDateString(instantValue);
+            }
+
+            if (Equals(propertyType, typeof(LocalTime)) || Equals(propertyType, typeof(LocalTime?)))
+            {
+                var localTimeValue = (LocalTime)propertyValue;
+                return NodatimeUtility.ConvertToLocatimeString(localTimeValue);
+            }
+            return propertyValue?.ToString();
+        }
+
+        /// <summary>
+        /// Get all enum values
+        /// </summary>
+        /// <typeparam name="TValue">Type of enum to be obtained</typeparam>
+        public static ICollection<TValue> GetEnumValues<TValue>()
+        {
+            return Enum.GetValues(typeof(TValue))
+                .Cast<TValue>()
+                .ToList();
         }
     }
 }

@@ -4,6 +4,7 @@ using System.Net;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -41,17 +42,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of projects
+        /// Get the list of projects
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [AuthorizePermission(PermissionCode.ProjectView)]
         [ProducesResponseType(typeof(Response<List<ProjectDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] ProjectsCriteriaDto criteria)
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] ProjectsCriteriaDto criteria)
         {
-            var response = await _apiProjectService.SearchProjectsAsync(criteria, ApiRequester.Admin);
+            var apiCriteria = mapper.Map<ProjectsCriteria>(criteria);
+            var response = await _apiProjectService.SearchProjectsAsync(apiCriteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
 
@@ -129,20 +130,20 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of project tasks
+        /// Gets the list of project tasks
         /// </summary>
         /// <param name="id">Project Id</param>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("{id}/tasks/search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("{id}/tasks")]
         [ProducesResponseType(typeof(Response<List<ProjectTaskDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> SearchProjectTasksAsync(
+        public async Task<IActionResult> GetAllProjectTasksAsync(
             Guid id,
-            [FromBody] TasksCriteriaDto criteria)
+            [FromQuery] TasksCriteriaDto criteria)
         {
             var apiCriteria = mapper.Map<TasksCriteria>(criteria);
-            var response = await _apiProjectService.SearchProjectTasksAsync(id, apiCriteria);
+            var response = await _apiProjectService.GetAllProjectTasksAsync(id, apiCriteria);
             return ApiResponse(response);
         }
 

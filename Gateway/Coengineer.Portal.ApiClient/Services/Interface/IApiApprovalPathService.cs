@@ -9,7 +9,7 @@ namespace Coengineer.Portal.ApiClient
     public interface IApiApprovalPathService : IApiClientBase
     {
         // Approval Paths
-        Task<Response<List<ApprovalPathDto>>> SearchApprovalPathsAsync(ApprovalPathsCriteriaDto criteria);
+        Task<Response<List<ApprovalPathDto>>> GetAllApprovalPathsAsync(ApprovalPathsCriteriaDto criteria);
 
         Task<Response<ApprovalPathDetailsDto>> GetApprovalPathAsync(Guid id);
 
@@ -24,7 +24,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<ApprovalPathDetailsDto>> CloneAsync(Guid id, ApprovalPathCloneDto payload);
 
         // Approval Path Items
-        Task<Response<List<ApprovalPathItemDto>>> SearchApprovalPathItemsAsync(
+        Task<Response<List<ApprovalPathItemDto>>> GetAllApprovalPathItemsAsync(
             Guid approvalPathId,
             ApprovalPathItemsCriteriaDto criteria);
 

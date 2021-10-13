@@ -63,13 +63,5 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorCollectionResponse<ProjectManagerDto>(exception.Message);
             }
         }
-
-        public async Task<Response<List<ProjectManagerDto>>> SearchProjectManagersAsync(
-            ProjectManagersCriteriaDto criteria,
-            ApiRequester requester)
-        {
-            var apiCriteria = Mapper.Map<ProjectManagersCriteria>(criteria);
-            return await SearchProjectManagersAsync(apiCriteria, requester);
-        }
     }
 }

@@ -43,13 +43,13 @@ namespace Coengineer.Portal.ApiClient
             return await DeleteEntityAsync<ApprovalPathDetailsDto>(id);
         }
 
-        public async Task<Response<List<ApprovalPathDto>>> SearchApprovalPathsAsync(ApprovalPathsCriteriaDto criteria)
+        public async Task<Response<List<ApprovalPathDto>>> GetAllApprovalPathsAsync(ApprovalPathsCriteriaDto criteria)
         {
             try
             {
                 var apiCriteria = Mapper.Map<ApprovalPathsCriteria>(criteria);
-                var apiEndpoint = $"/{ApiRoute}/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
+                var apiEndpoint = $"/{ApiRoute}{ apiCriteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<ApprovalPathDto>(apiResponse.Content) :
@@ -98,15 +98,15 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ApprovalPathItemDto>>> SearchApprovalPathItemsAsync(
+        public async Task<Response<List<ApprovalPathItemDto>>> GetAllApprovalPathItemsAsync(
             Guid approvalPathId,
             ApprovalPathItemsCriteriaDto criteria)
         {
             try
             {
                 var apiCriteria = Mapper.Map<ApprovalPathItemsCriteria>(criteria);
-                var apiEndpoint = $"/{ApiRoute}/{approvalPathId}/items/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(apiCriteria));
+                var apiEndpoint = $"/{ApiRoute}/{approvalPathId}/items{ apiCriteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<ApprovalPathItemDto>(apiResponse.Content) :

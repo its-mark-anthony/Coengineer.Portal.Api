@@ -8,7 +8,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiUserService : IApiClientBase
     {
-        Task<Response<List<UserRoleDto>>> SearchUserRolesAsync(
+        Task<Response<List<UserRoleDto>>> GetAllUserRolesAsync(
             Guid userId,
             UserRolesCriteriaDto criteria);
 
@@ -16,7 +16,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId);
 
-        Task<Response<List<UserProjectDto>>> SearchUserProjectsAsync(
+        Task<Response<List<UserProjectDto>>> GetAllUserProjectsAsync(
             Guid userId,
             UserProjectsCriteriaDto criteria);
 
@@ -24,7 +24,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
 
-        Task<Response<List<UserModuleApprovalPathDto>>> SearchUserModuleApprovalPathsAsync(
+        Task<Response<List<UserModuleApprovalPathDto>>> GetAllUserModuleApprovalPathsAsync(
             Guid userId,
             UserModuleApprovalPathsCriteria criteria);
 
@@ -56,7 +56,7 @@ namespace Coengineer.Portal.ApiClient
             Guid id);
 
         Task<Response<List<UserDto>>> SearchUsersAsync(
-            UsersCriteriaDto criteria,
+            UsersCriteria criteria,
             ApiRequester requester);
 
         Task<Response<UserDetailsDto>> GetUserAsync(

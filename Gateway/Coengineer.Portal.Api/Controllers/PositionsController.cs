@@ -1,13 +1,13 @@
-﻿using System.Collections.Generic;
-using System.Net;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -40,17 +40,16 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of positions
+        /// Get the list of positions
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [AuthorizePermission(PermissionCode.PositionView)]
         [ProducesResponseType(typeof(Response<List<PositionDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] PositionsCriteriaDto criteria)
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] PositionsCriteriaDto criteria)
         {
-            var response = await _apiPositionService.SearchPositionsAsync(criteria, ApiRequester.Admin);
+            var response = await _apiPositionService.GetAllPositionsAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
     }

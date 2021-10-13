@@ -149,8 +149,8 @@ namespace Coengineer.Portal.Administration
             if (companyId == null)
                 return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
 
-            var companySettingsQuery = new GetCompanySettingCategoriesQuery(DbContext,
-                new Request<CompanySettingCategoriesCriteria>(new CompanySettingCategoriesCriteria()
+            var companySettingsQuery = new GetCompanySettingsQuery(DbContext,
+                new Request<CompanySettingsCriteria>(new CompanySettingsCriteria()
                 {
                     CompanyId = UserContext.GetInstance().CompanyId
                 }));
@@ -202,8 +202,8 @@ namespace Coengineer.Portal.Administration
             if (companyId == null)
                 return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
 
-            var query = new GetCompanySettingCategoriesQuery(DbContext,
-                new Request<CompanySettingCategoriesCriteria>(new CompanySettingCategoriesCriteria()
+            var query = new GetCompanySettingsQuery(DbContext,
+                new Request<CompanySettingsCriteria>(new CompanySettingsCriteria()
                 {
                     CompanyId = companyId,
                     CoreSettingId = settingId
@@ -228,7 +228,7 @@ namespace Coengineer.Portal.Administration
 
             var updateEntity = queryResponse.Data.FirstOrDefault();
             updateEntity.Value = payload.Value;
-            var command = new UpdateEntitiesCommand<CompanySettingCategory>(DbContext, updateEntity);
+            var command = new UpdateEntitiesCommand<CompanySetting>(DbContext, updateEntity);
             var commandResponse = await command.ExecuteAsync();
             if (commandResponse.Failed)
             {
@@ -253,10 +253,10 @@ namespace Coengineer.Portal.Administration
             if (queryResponse.Failed)
                 return;
 
-            var createEntities = new List<CompanySettingCategory>();
+            var createEntities = new List<CompanySetting>();
             foreach(var setting in queryResponse.Data.SelectMany(a => a.CoreSettings))
             {
-                createEntities.Add(new CompanySettingCategory()
+                createEntities.Add(new CompanySetting()
                 {
                     CompanyId = companyId,
                     CoreSettingId = setting.Id,
@@ -264,7 +264,7 @@ namespace Coengineer.Portal.Administration
                 });
             }
 
-            var command = new CreateEntitiesCommand<CompanySettingCategory>(DbContext, createEntities.ToArray());
+            var command = new CreateEntitiesCommand<CompanySetting>(DbContext, createEntities.ToArray());
             await command.ExecuteAsync();
         }
     }

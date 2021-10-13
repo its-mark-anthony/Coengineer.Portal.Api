@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -67,7 +68,8 @@ namespace Coengineer.Portal.Core
 
         public void NotifyJobStart()
         {
-            _jobDetails.Description = "Initializing Process.";
+            _jobDetails.Description = Resource.GetString(CoreResource.JobInProgressDescription);
+            _jobDetails.Information = Resource.GetString(CoreResource.JobInProgressInformation, _jobDetails.Title);
             _jobDetails.Status = JobStatus.InProgress;
             _jobDetails.StartDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
@@ -77,9 +79,8 @@ namespace Coengineer.Portal.Core
             });
         }
 
-        public void NotifyJobCompletion()
+        public void NotifyJobEnd()
         {
-            _jobDetails.Description = "Process Completed.";
             _jobDetails.EndDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
             if (_jobProcessors.IsNullOrEmpty())
@@ -105,12 +106,14 @@ namespace Coengineer.Portal.Core
             }
 
             // Notify error job in case atleast one task has issue
-            var hasErrorTask = _jobDetails.Tasks
-                .Any(task => task.Status == JobStatus.Failed
+            var failedTasksCount = _jobDetails.Tasks
+                .Count(task => task.Status == JobStatus.Failed
                     || task.Status == JobStatus.TimedOut
                     || task.Status == JobStatus.SessionExpired);
-            if (hasErrorTask)
+            if (failedTasksCount > 0)
             {
+                _jobDetails.Description = Resource.GetString(CoreResource.JobFailedDescription);
+                _jobDetails.Information = Resource.GetString(CoreResource.JobFailedInformation, failedTasksCount);
                 _jobDetails.Status = JobStatus.Failed;
                 _eventBus.Publish(new UpdateJobEvent()
                 {
@@ -120,6 +123,8 @@ namespace Coengineer.Portal.Core
             }
 
             // Notify completed job
+            _jobDetails.Description = Resource.GetString(CoreResource.JobCompletedDescription);
+            _jobDetails.Information = Resource.GetString(CoreResource.JobCompletedInformation, _jobDetails.Tasks?.Count);
             _jobDetails.Status = JobStatus.Completed;
             _eventBus.Publish(new UpdateJobEvent()
             {

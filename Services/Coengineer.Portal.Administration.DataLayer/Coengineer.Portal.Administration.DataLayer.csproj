@@ -17,6 +17,13 @@
     <EmbeddedResource Include="Scripts\202108041010_Added-Project-Type-Columns-in-Reports.sql" />
     <EmbeddedResource Include="Scripts\202108061140_Change-field-name-for-user-name-filters.sql" />
     <EmbeddedResource Include="Scripts\202108111524_Set-time-sheet-overdue-offset-to-7-days.sql" />
+    <EmbeddedResource Include="Scripts\202108162144_Rename-company-and-user-settings-table.sql" />
+    <EmbeddedResource Include="Scripts\202108270922_Rename-project-task-report-filter-names.sql" />
+    <EmbeddedResource Include="Scripts\202109051105_Update-Reports.sql" />
+    <EmbeddedResource Include="Scripts\202109061110_Remove-module-templates.sql" />
+    <EmbeddedResource Include="Scripts\202109071120_Update-reports-data.sql" />
+    <EmbeddedResource Include="Scripts\202109081220_Remove-filter-goups.sql" />
+    <EmbeddedResource Include="Scripts\202110021508_Update-report-filters-option-type.sql" />
   </ItemGroup>
 
   <ItemGroup>

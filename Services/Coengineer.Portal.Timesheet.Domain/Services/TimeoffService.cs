@@ -13,8 +13,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Timesheet.Domain
 {
-    public class TimeoffService
-        : EntityServiceBase<TimesheetDbContext>, ITimeoffService
+    public class TimeoffService : EntityServiceBase<TimesheetDbContext>, ITimeoffService
     {
         private readonly IEventBus _eventBus;
 

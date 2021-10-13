@@ -33,36 +33,23 @@ namespace Coengineer.Portal.ApiClient
             _apiApprovalService = apiApprovalService;
         }
 
-        public async Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(
-            TimeoffReportCriteria criteria)
+        public async Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(
+            TimeoffsCriteria criteria,
+            ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
-                // Obtain approval histories data information
-                var historyCriteria = new ApprovalHistoriesCriteria()
-                {
-                    ModuleCode = ModuleCode.Timeoff,
-                    EntityStatuses = new[] { ApprovalStatus.WaitingForApproval, ApprovalStatus.Approved },
-                    LatestHistoryOnly = true
-                };
-                var getHistoryResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
-                if (!getHistoryResponse.Succeeded)
-                    throw new Exception(string.Join(", ", getHistoryResponse.Errors.Select(err => err.Message)));
+                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ ApiRoute }/search",
+                        SerializeRequestPayload(criteria));
 
-                // Search for reports informations in timeoffs microservice
-                criteria.Ids = getHistoryResponse.Data.Select(history => history.EntityId).Distinct();
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync($"/{ApiRoute}/search-reports", SerializeRequestPayload(criteria));
-
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/search-reports"));
-
-                return await MapApiCollectionResponseAsync<TimeoffReportResponseDto>(apiResponse.Content);
+                return apiResponse.IsSuccessStatusCode ?
+                     await MapApiEntityResponseAsync<List<TimeoffDto>>(apiResponse.Content) :
+                     MapApiErrorEntityResponse<List<TimeoffDto>>(apiResponse.ReasonPhrase);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<TimeoffReportResponseDto>(exception.Message);
+                return MapApiErrorEntityResponse<List<TimeoffDto>>(exception.Message);
             }
         }
 
@@ -89,7 +76,7 @@ namespace Coengineer.Portal.ApiClient
                         EntityId = timeoffRangeResponse.Data.Id,
                         EntityType = ModuleCode.Timeoff
                     };
-                    var approvalStatus = await _apiApprovalService.SearchApprovalStatusAsync(approvalRequest);
+                    var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
                     timeoffRangeResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
                     timeoffRangeResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
                 }
@@ -121,12 +108,17 @@ namespace Coengineer.Portal.ApiClient
                 var approvalHistories = new List<ApprovalHistoryDto>();
                 if (!criteria.Statuses.IsNullOrEmpty())
                 {
-                    var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
+                    var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
                     if (!historyResponse.Succeeded)
                     {
                         throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
                     }
                     approvalHistories.AddRange(historyResponse.Data);
+
+                    if (approvalHistories.IsNullOrEmpty())
+                    {
+                        return Response<List<TimeoffRangeDto>>.Success(new List<TimeoffRangeDto>());
+                    }
                 }
 
                 var entityIdList = new List<Guid>();
@@ -138,13 +130,13 @@ namespace Coengineer.Portal.ApiClient
                 var apiResponse = await ApiHttpClient(requester)
                     .PostAsync($"/{ApiRoute}/range/search", SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/search-reports"));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/range/search"));
 
                 var timeoffRangeResponse = await MapApiCollectionResponseAsync<TimeoffRangeDto>(apiResponse.Content);
                 if (approvalHistories.IsNullOrEmpty() && criteria.Statuses.IsNullOrEmpty())
                 {
                     historyCriteria.EntityIds = timeoffRangeResponse.Data?.Select(entity => entity.Id);
-                    var historyResponse = await _apiApprovalService.SearchApprovalHistoriesAsync(historyCriteria);
+                    var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
                     if (!historyResponse.Succeeded)
                     {
                         throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));

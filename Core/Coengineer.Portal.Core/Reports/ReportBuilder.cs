@@ -6,6 +6,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
+    [Obsolete("remove this class")]
     public class ReportBuilder<TEntity>
         where TEntity : new()
     {
@@ -29,18 +30,18 @@ namespace Coengineer.Portal.Core
 
             foreach (var entityColumn in entityColumns)
             {
-                var reportColumn = report.ReportColumns
-                    .FirstOrDefault(reportColumn =>
-                        reportColumn.Column.Field.Equals(entityColumn.Name, StringComparison.OrdinalIgnoreCase));
-                if (reportColumn == null) {
-                    entityColumn.SetValue(reportEntity, null);
-                }
-                else
-                {
-                    entityColumn.SetValue(
-                        reportEntity,
-                        reportManager.GetFactory(reportColumn.Operator).GetValue(entityColumn.Name));
-                }
+                //var reportColumn = report.ReportColumns
+                //    .FirstOrDefault(reportColumn =>
+                //        reportColumn.Column.Field.Equals(entityColumn.Name, StringComparison.OrdinalIgnoreCase));
+                //if (reportColumn == null) {
+                //    entityColumn.SetValue(reportEntity, null);
+                //}
+                //else
+                //{
+                //    entityColumn.SetValue(
+                //        reportEntity,
+                //        reportManager.GetFactory(reportColumn.Operator).GetValue(entityColumn.Name));
+                //}
             }
 
             return reportEntity;

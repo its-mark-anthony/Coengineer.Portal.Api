@@ -6,8 +6,6 @@ namespace Coengineer.Portal.Shared
     {
         Guid? Id { get; set; }
 
-        IPaging Paging { get; set; }
-
-        string Keyword { get; set; }
+        Paging Paging { get; set; }
     }
 }

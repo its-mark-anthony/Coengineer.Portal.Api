@@ -16,10 +16,6 @@ namespace Coengineer.Portal.ApiClient
             CompaniesCriteria criteria,
             ApiRequester requester);
 
-        Task<Response<List<CompanyDto>>> SearchCompaniesAsync(
-            CompaniesCriteriaDto criteria,
-            ApiRequester requester);
-
         Task<Response<List<HolidayDto>>> GetHolidaysAsync(
             Guid id);
 

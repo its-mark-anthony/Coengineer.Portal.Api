@@ -15,9 +15,5 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<ProjectManagerDto>>> SearchProjectManagersAsync(
             ProjectManagersCriteria criteria,
             ApiRequester requester);
-
-        Task<Response<List<ProjectManagerDto>>> SearchProjectManagersAsync(
-            ProjectManagersCriteriaDto criteria,
-            ApiRequester requester);
     }
 }

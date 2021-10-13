@@ -4,6 +4,7 @@ using System.Net;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -41,17 +42,16 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the list of roles
+        /// Gets the list of roles
         /// </summary>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
         [ProducesResponseType(typeof(Response<List<RoleDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.RoleView)]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] RolesCriteriaDto criteria)
+        public async Task<IActionResult> GetAllAsync(
+            [FromQuery] RolesCriteriaDto criteria)
         {
-            var response = await _apiRoleService.SearchRolesAsync(criteria);
+            var response = await _apiRoleService.GetAllAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -117,20 +117,20 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Search the role permissions
+        /// Gets the role permissions
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
-        /// <param name="criteria">Search criteria for filtering</param>
-        [HttpPost]
-        [Route("{id}/permissions/search")]
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("{id}/permissions")]
         [ProducesResponseType(typeof(Response<RolePermissionDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<RolePermissionDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.RoleView)]
-        public async Task<IActionResult> SearchRolePermissionsAsync(
-            [FromBody] RolePermissionsCriteriaDto criteria,
-            Guid id)
+        public async Task<IActionResult> GetAllRolePermissionsAsync(
+            Guid id,
+            [FromQuery] RolePermissionsCriteriaDto criteria)
         {
-            var response = await _apiRoleService.SearchRolePermissionsAsync(id, criteria);
+            var response = await _apiRoleService.GetAllRolePermissionsAsync(id, criteria);
             return ApiResponse(response);
         }
     }
