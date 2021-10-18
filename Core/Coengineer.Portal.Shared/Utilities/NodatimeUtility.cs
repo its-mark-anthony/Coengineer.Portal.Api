@@ -286,6 +286,60 @@ namespace Coengineer.Portal.Shared
                 }
             }
 
+            return ChangetartAndEndWeek(weekRanges);
+        }
+
+        /// <summary>
+        /// Retrieves the weeks by a specified date range
+        /// </summary>
+        /// <param name="startDate">Start date</param>
+        /// <param name="endDate">End date</param>
+        public static List<InstantRange> GetWeeksByDateRange(Instant startDate, Instant endDate)
+        {
+            var days = Period.Between(startDate.InZone(DateTimeZone.Utc).LocalDateTime, endDate.InZone(DateTimeZone.Utc).LocalDateTime, PeriodUnits.Days);
+
+            var monthlyWeekRange = new Dictionary<int, List<InstantRange>>();
+            var weekRanges = new List<InstantRange>();
+            var weekRange = new InstantRange();
+            for (var dayIndex = 0; dayIndex < days.Days; ++dayIndex)
+            {
+                var date = startDate.Plus(Duration.FromDays(dayIndex));
+
+                var utcDate = date.InUtc();
+                var lastDayOfMonth = utcDate.Calendar.GetDaysInMonth(utcDate.Year, utcDate.Month);
+
+                if (date.InUtc().Day == lastDayOfMonth || dayIndex == (days.Days - 1))
+                {
+                    weekRange.StartDate ??= date;
+                    weekRange.EndDate = date;
+                    weekRanges.Add(weekRange);
+                    weekRange = new InstantRange();
+                    monthlyWeekRange.Add(utcDate.Month, weekRanges);
+                    weekRanges = new List<InstantRange>();
+                }
+                else if (date == endDate || date.InUtc().DayOfWeek == IsoDayOfWeek.Sunday)
+                {
+                    weekRange.StartDate ??= date;
+                    weekRange.EndDate = date;
+                    weekRanges.Add(weekRange);
+                    weekRange = new InstantRange();
+                }
+                else if (!weekRange.StartDate.HasValue)
+                {
+                    weekRange.StartDate = date;
+                }
+            }
+
+            return monthlyWeekRange.Values.SelectMany(range => ChangetartAndEndWeek(range)).ToList();
+        }
+
+        /// <summary>
+        /// Change the Start And End Week of a Month if less than 3 days
+        /// </summary>
+        /// <param name="weekRanges">Week Range of a Month</param>
+        /// <returns></returns>
+        private static List<InstantRange> ChangetartAndEndWeek(List<InstantRange> weekRanges)
+        {
             var firstWeek = weekRanges.FirstOrDefault();
             if (firstWeek.EndDate.Value.Minus(firstWeek.StartDate.Value).Days < 3)
             {

@@ -212,28 +212,6 @@ namespace Coengineer.Portal.Timesheet.Domain
             return entityResponse;
         }
 
-        public async Task<Response<List<TimesheetDto>>> SearchTimesheetOverdueAsync(
-            Request<TimesheetOverduesCriteria> request)
-        {
-            var query = new GetOverdueTimesheetsQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<TimesheetDto>>.BadRequestError(error);
-            }
-
-            var overdueTimesheets = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
-                response.Data,
-                request.Criteria.TimeoffIds);
-
-            return Response<List<TimesheetDto>>.Success(overdueTimesheets.ToList(), response.TotalCount);
-        }
-
         public async Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
             Request<TimesheetsCriteria> criteria)
         {
