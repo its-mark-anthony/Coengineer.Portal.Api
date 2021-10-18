@@ -59,16 +59,6 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
         }
 
         [HttpPost]
-        [Route("overdue")]
-        public async Task<IActionResult> SearchTimesheetOverdueAsync(
-            [FromBody] TimesheetOverduesCriteria criteria)
-        {
-            var request = new Request<TimesheetOverduesCriteria>(criteria);
-            var response = await _timesheetService.SearchTimesheetOverdueAsync(request);
-            return Ok(response);
-        }
-
-        [HttpPost]
         [Route("search-reports")]
         public async Task<IActionResult> SearchTimesheetReportsAsync(
             [FromBody] TimesheetsCriteria criteria)
