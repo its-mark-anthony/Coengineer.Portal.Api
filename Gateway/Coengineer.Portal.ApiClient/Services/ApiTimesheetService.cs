@@ -204,56 +204,62 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var overdueTimeSheet = new List<TimesheetDto>();
+                var apiCriteria = Mapper.Map<TimesheetOverduesCriteria>(criteria);
 
-                // Get Timesheet
-                var getTimesheetResponse = await GetAllTimesheetsAsync(new TimesheetsCriteria());
-                if (!getTimesheetResponse.Succeeded)
-                    throw new Exception(string.Join(", ", getTimesheetResponse.Errors.Select(err => err.Message)));
+                apiCriteria.UserId = (requester == ApiRequester.Secured) ?
+                        UserContext.GetInstance().UserId :
+                        criteria.UserId;
 
-                if (getTimesheetResponse.Data.IsNullOrEmpty())
-                {
-                    return Response<List<TimesheetDto>>.Success(new List<TimesheetDto>());
-                }
+                apiCriteria.TimeoffIds = await GetUserValidTimeoffIds(new List<Guid>() { apiCriteria.UserId.Value });
 
-                // Get Company Settings
-                var overdueOffset = 0;
                 var companySettings = await _apiCompanyService.GetSettingsAsync();
-                if (companySettings.Succeeded && !companySettings.Data.IsNullOrEmpty())
+                if (companySettings.Succeeded)
                 {
                     var overdueDurationStr = companySettings.Data
                         .SelectMany(category => category.Settings)
                         .FirstOrDefault(setting => setting.Code == SettingConstants.CompanyTimesheetOverdueDuration)
                         ?.Value;
                     if (overdueDurationStr != null && int.TryParse(overdueDurationStr, out var ovedueDuration))
-                        overdueOffset = ovedueDuration;
+                        apiCriteria.OverdueOffset = ovedueDuration;
                 }
 
-                // Get Unregistered Timesheet week
-                var data = getTimesheetResponse.Data.OrderBy(range => range.DateFrom).Take(1);
-                var dateToday = NodatimeUtility.ConvertDateTimeToInstant(
-                    DateTimeOffset.UtcNow.AddDays(overdueOffset * -1).DateTime);
-                var weekRange = NodatimeUtility.GetWeeksByDateRange(data.FirstOrDefault().DateFrom, dateToday);
-                var unregisteredWeek = weekRange.Where(range =>
-                    !getTimesheetResponse.Data.Exists(timesheet => timesheet.DateFrom == range.StartDate)
-                    );
+                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/overdue", SerializeRequestPayload(apiCriteria));
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
+                }
+                var timesheetResponse = await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
 
-                overdueTimeSheet.AddRange(
-                    unregisteredWeek.Select(week =>
-                    {
-                        return new TimesheetDto() { DateFrom = week.StartDate.Value, DateTo = week.EndDate.Value };
-                    }).ToList()
-                );
+                var historyCriteria = new ApprovalHistoriesCriteria()
+                {
+                    UserIds = new List<Guid>() { apiCriteria.UserId.Value },
+                    ModuleCode = ModuleCode.Timesheet,
+                    LatestHistoryOnly = true
+                };
+                historyCriteria.EntityIds = timesheetResponse.Data?.Select(entity => entity.Id);
+
+                var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
+                if (!historyResponse.Succeeded)
+                {
+                    throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
+                }
+                var approvalHistories = new List<ApprovalHistoryDto>();
+                approvalHistories.AddRange(historyResponse.Data);
+
+                // Assign the corresponding status of each records
+                timesheetResponse.Data.ForEach(record =>
+                {
+                    var foundHistory = approvalHistories.Find(history => history.EntityId == record.Id);
+                    if (foundHistory == null) { return; }
+                    record.Status = foundHistory.EntityStatus;
+                });
 
                 // Get Pending Approval Paths
-                overdueTimeSheet.AddRange(getTimesheetResponse.Data
-                    .Where(timesheet =>
-                    timesheet.DateTo <= dateToday &&
-                    CommonUtility.GetUnsubmittedStatuses().Contains(timesheet.Status)));
-                
-                getTimesheetResponse.Data = overdueTimeSheet;
+                timesheetResponse.Data = timesheetResponse.Data
+                    .Where(timesheet => CommonUtility.GetUnsubmittedStatuses().Contains(timesheet.Status)).ToList();
+                timesheetResponse.TotalCount = timesheetResponse.Data.Count;
 
-                return getTimesheetResponse;
+                return timesheetResponse;
             }
             catch (Exception exception)
             {

@@ -36,12 +36,7 @@ namespace Coengineer.Portal.Timesheet.Domain
 
             if (queryResult.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<List<TimesheetDto>>.BadRequestError(error);
+                return Response<List<TimesheetDto>>.DatabaseRequestError(queryResult.ErrorMessage);
             }
 
             var mappedEntities = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
@@ -130,12 +125,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = updateResult.ErrorMessage
-                    };
-                    return Response<TimesheetDto>.BadRequestError(error);
+                    return Response<TimesheetDto>.DatabaseRequestError(updateResult.ErrorMessage);
                 }
                 responseId = updateResult.Data.FirstOrDefault().Id;
             }
@@ -145,12 +135,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var createResult = await createRequest.ExecuteAsync();
                 if (createResult.Failed)
                 {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = createResult.ErrorMessage
-                    };
-                    return Response<TimesheetDto>.BadRequestError(error);
+                    return Response<TimesheetDto>.DatabaseRequestError(createResult.ErrorMessage);
                 }
                 responseId = createResult.Data.FirstOrDefault().Id;
             }
@@ -161,12 +146,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var deleteResponse = await command.ExecuteAsync();
                 if (deleteResponse.Failed)
                 {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = deleteResponse.ErrorMessage
-                    };
-                    return Response<TimesheetDto>.BadRequestError(error);
+                    return Response<TimesheetDto>.DatabaseRequestError(deleteResponse.ErrorMessage);
                 }
             }
 
@@ -176,12 +156,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 var deleteResponse = await command.ExecuteAsync();
                 if (deleteResponse.Failed)
                 {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = deleteResponse.ErrorMessage
-                    };
-                    return Response<TimesheetDto>.BadRequestError(error);
+                    return Response<TimesheetDto>.DatabaseRequestError(deleteResponse.ErrorMessage);
                 }
             }
             var entityResponse = await GetTimesheetAsync(responseId);
@@ -211,6 +186,47 @@ namespace Coengineer.Portal.Timesheet.Domain
             entityResponse.Data.Status = ApprovalStatus.Drafted;
             return entityResponse;
         }
+        public async Task<Response<List<TimesheetDto>>> GetOverdueTimesheetAsync(
+            Request<TimesheetOverduesCriteria> request)
+        {
+            var query = new GetOverdueTimesheetsQuery(DbContext, request);
+            var queryResult = await query.ExecuteQueryAsync();
+            if (queryResult.Failed)
+            {
+                return Response<List<TimesheetDto>>.DatabaseRequestError(queryResult.ErrorMessage);
+            }
+
+            // Get Unregistered Timesheet week
+            var timesheetList = queryResult.Data.ToList();
+            if (!timesheetList.IsNullOrEmpty())
+            {
+                var data = timesheetList.OrderBy(range => range.DateFrom).Take(1);
+                var dateToday = NodatimeUtility.ConvertDateTimeToInstant(
+                    DateTimeOffset.UtcNow.AddDays(request.Criteria.OverdueOffset * -1).DateTime);
+                var weekRange = NodatimeUtility.GetWeeksByDateRange(data.FirstOrDefault().DateFrom, dateToday);
+                var unregisteredWeek = weekRange.Where(range =>
+                    !timesheetList.Exists(timesheet => timesheet.DateFrom == range.StartDate)
+                    );
+
+                timesheetList.AddRange(
+                    unregisteredWeek.Select(week =>
+                    {
+                        return new DataLayer.Timesheet() {
+                            UserId = request.Criteria.UserId.Value,
+                            DateFrom = week.StartDate.Value,
+                            DateTo = week.EndDate.Value };
+                    }).ToList()
+                );
+
+                queryResult.Data = timesheetList.AsEnumerable();
+            }
+
+            var mappedEntities = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
+                queryResult.Data,
+                request.Criteria.TimeoffIds);
+
+            return Response<List<TimesheetDto>>.Success(mappedEntities.ToList(), queryResult.TotalCount);
+        }
 
         public async Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
             Request<TimesheetsCriteria> criteria)
@@ -219,12 +235,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<List<TimesheetReportResponseDto>>.BadRequestError(error);
+                return Response<List<TimesheetReportResponseDto>>.DatabaseRequestError(queryResult.ErrorMessage);
             }
 
             var timesheets = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
@@ -287,12 +298,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             var result = await query.ExecuteQueryAsync();
             if (result.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = result.ErrorMessage
-                };
-                return Response<TimesheetDto>.BadRequestError(error);
+                return Response<TimesheetDto>.DatabaseRequestError(result.ErrorMessage);
             }
 
             var mappedEntity = Mapper.Map<TimesheetDto>(result.Data.FirstOrDefault());
@@ -311,21 +317,11 @@ namespace Coengineer.Portal.Timesheet.Domain
             var getResponse = await query.ExecuteQueryAsync();
             if (getResponse.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = getResponse.ErrorMessage
-                };
-                return Response<TimesheetDto>.BadRequestError(error);
+                return Response<TimesheetDto>.DatabaseRequestError(getResponse.ErrorMessage);
             }
             if (getResponse.Data.IsNullOrEmpty())
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
-                };
-                return Response<TimesheetDto>.UnprocessableEntityError(error);
+                return Response<TimesheetDto>.UnprocessableEntityError(Resource.GetString(CoreResource.EntityNotFound, id));
             }
 
             // Get the date range based from the provided date
