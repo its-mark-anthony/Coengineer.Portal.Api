@@ -206,27 +206,11 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiCriteria = Mapper.Map<TimesheetOverduesCriteria>(criteria);
 
-                // Obtain the timesheet approval histories of unsubmitted statuses
-                var userId = requester == ApiRequester.Secured ?
-                    UserContext.GetInstance().UserId :
-                    apiCriteria.UserId;
+                apiCriteria.UserId = (requester == ApiRequester.Secured) ?
+                        UserContext.GetInstance().UserId :
+                        criteria.UserId;
 
-                var historyCriteria = new ApprovalHistoriesCriteria()
-                {
-                    UserIds = userId.HasValue ? new List<Guid>() { userId.Value } : null,
-                    ModuleCode = ModuleCode.Timesheet,
-                    EntityStatuses = CommonUtility.GetUnsubmittedStatuses(),
-                    LatestHistoryOnly = true
-                };
-                var getHistoryResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
-                if (!getHistoryResponse.Succeeded)
-                {
-                    throw new Exception(string.Join(", ", getHistoryResponse.Errors.Select(err => err.Message)));
-                }
-
-                // Request the actual overdue on microservice
-                apiCriteria.TimeoffIds = await GetUserValidTimeoffIds(historyCriteria.UserIds);
-                apiCriteria.Ids = getHistoryResponse.Data.Select(history => history.EntityId).Distinct();
+                apiCriteria.TimeoffIds = await GetUserValidTimeoffIds(new List<Guid>() { apiCriteria.UserId.Value });
 
                 var companySettings = await _apiCompanyService.GetSettingsAsync();
                 if (companySettings.Succeeded)
@@ -240,9 +224,42 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/overdue", SerializeRequestPayload(apiCriteria));
-                return apiResponse.IsSuccessStatusCode ?
-                     await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content) :
-                     MapApiErrorCollectionResponse<TimesheetDto>(apiResponse.ReasonPhrase);
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
+                }
+                var timesheetResponse = await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
+
+                var historyCriteria = new ApprovalHistoriesCriteria()
+                {
+                    UserIds = new List<Guid>() { apiCriteria.UserId.Value },
+                    ModuleCode = ModuleCode.Timesheet,
+                    LatestHistoryOnly = true
+                };
+                historyCriteria.EntityIds = timesheetResponse.Data?.Select(entity => entity.Id);
+
+                var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
+                if (!historyResponse.Succeeded)
+                {
+                    throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
+                }
+                var approvalHistories = new List<ApprovalHistoryDto>();
+                approvalHistories.AddRange(historyResponse.Data);
+
+                // Assign the corresponding status of each records
+                timesheetResponse.Data.ForEach(record =>
+                {
+                    var foundHistory = approvalHistories.Find(history => history.EntityId == record.Id);
+                    if (foundHistory == null) { return; }
+                    record.Status = foundHistory.EntityStatus;
+                });
+
+                // Get Pending Approval Paths
+                timesheetResponse.Data = timesheetResponse.Data
+                    .Where(timesheet => CommonUtility.GetUnsubmittedStatuses().Contains(timesheet.Status)).ToList();
+                timesheetResponse.TotalCount = timesheetResponse.Data.Count;
+
+                return timesheetResponse;
             }
             catch (Exception exception)
             {

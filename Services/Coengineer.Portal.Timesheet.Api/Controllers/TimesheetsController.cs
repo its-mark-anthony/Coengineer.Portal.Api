@@ -64,7 +64,7 @@ namespace Coengineer.Portal.Timesheet.Api.Controllers
             [FromBody] TimesheetOverduesCriteria criteria)
         {
             var request = new Request<TimesheetOverduesCriteria>(criteria);
-            var response = await _timesheetService.SearchTimesheetOverdueAsync(request);
+            var response = await _timesheetService.GetOverdueTimesheetAsync(request);
             return Ok(response);
         }
 

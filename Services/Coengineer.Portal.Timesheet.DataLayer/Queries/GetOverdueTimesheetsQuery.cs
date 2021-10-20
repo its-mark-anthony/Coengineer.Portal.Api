@@ -27,26 +27,17 @@ namespace Coengineer.Portal.Timesheet.DataLayer
             var dateToday = Instant.FromDateTimeOffset(overdueOffset);
             var timesheets = _context.Timesheets
                 .AsNoTracking()
-
-                .Where(timesheet => timesheet.DateTo < dateToday)
+                .Where(timesheet => timesheet.DateTo < dateToday || (timesheet.DateFrom <= dateToday && dateToday <= timesheet.DateTo))
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     timesheet => timesheet.Id == Criteria.Id)
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
                     timesheet => Criteria.Ids.Contains(timesheet.Id))
                 .ConditionalWhere(() => Criteria.UserId.HasValue,
                     timesheet => timesheet.UserId == Criteria.UserId)
-                .ConditionalWhere(() => Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue,
-                    timesheet => timesheet.TimesheetDailies
-                        .Any(daily => daily.DateEntry >= Criteria.DateFrom.Value
-                            && daily.DateEntry <= Criteria.DateTo.Value))
-                .ConditionalWhere(() => Criteria.WeekStartEntry.HasValue,
-                    timesheet => Criteria.WeekStartEntry.Value >= timesheet.DateFrom
-                        && Criteria.WeekStartEntry.Value <= timesheet.DateTo)
-
-                .IncludeOrderByCollection(
-                    new OrderByCollection<Timesheet>(
-                        SortOrder.Descending,
-                        entity => entity.DateTo));
+                .ConditionalWhere(() => Criteria.DateFrom.HasValue,
+                    timesheet => timesheet.DateFrom <= Criteria.DateFrom.Value)
+                .ConditionalWhere(() => Criteria.DateTo.HasValue,
+                    timesheet => timesheet.DateTo >= Criteria.DateTo.Value);
 
             return await Task.Run(() => timesheets);
         }
