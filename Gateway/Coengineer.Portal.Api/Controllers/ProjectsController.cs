@@ -212,5 +212,137 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiProjectService.DeleteProjectTaskAsync(id, taskId);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Gets the list of Purchase Orders related to the project
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("{id}/client-purchase-orders")]
+        [ProducesResponseType(typeof(Response<List<ClientPurchaseOrderDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        public async Task<IActionResult> GetProjectClientPurchaseOrderAsync(Guid id,
+            [FromQuery] ClientPurchaseOrderCriteriaDto criteria)
+        {
+            var response = await _apiProjectService.GetClientPurchaseOrderAsync(id, criteria);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets the Purchase Orders by Id
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="purchaseOrderId">Client Purchase Order Id</param>
+        [HttpGet]
+        [Route("{id}/client-purchase-orders/{purchaseOrderId}")]
+        [ProducesResponseType(typeof(Response<ClientPurchaseOrderDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        public async Task<IActionResult> GetProjectClientPurchaseOrderAsync(Guid id, Guid purchaseOrderId)
+        {
+            var response = await _apiProjectService.GetClientPurchaseOrderAsync(id, purchaseOrderId);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates Purchase Orders related to the project
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="createPayload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("{id}/client-purchase-orders")]
+        [ProducesResponseType(typeof(Response<ClientPurchaseOrderDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> CreateClientPurchaseOrderAsync(Guid id,
+            [FromBody] ClientPurchaseOrderCreateDto createPayload)
+        {
+            var response = await _apiProjectService.CreateClientPurchaseOrderAsync(id, createPayload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Updates the Purchase Order by Id
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="purchaseOrderId">Client Purchase Order Id</param>
+        /// <param name="updatePayload">Payload to update the Project Client Purchase Order.</param>
+        [HttpPut]
+        [Route("{id}/client-purchase-orders/{purchaseOrderId}")]
+        [ProducesResponseType(typeof(Response<ProjectTaskDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> UpdateProjectPurchaseOrderAsync(
+            Guid id,
+            Guid purchaseOrderId,
+            [FromBody] ClientPurchaseOrderUpdateDto updatePayload)
+        {
+            var response = await _apiProjectService.UpdateClientPurchaseOrderAsync(id, purchaseOrderId, updatePayload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets the list of Contracts related to the project
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("{id}/client-contracts")]
+        [ProducesResponseType(typeof(Response<List<ClientContractDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        public async Task<IActionResult> GetProjectClientContractAsync(
+            Guid id,
+            [FromQuery] ClientContractCriteriaDto criteria)
+        {
+            var response = await _apiProjectService.GetClientContractAsync(id, criteria);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets the  Contract by Id
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="contractId">Client Contract Id</param>
+        [HttpGet]
+        [Route("{id}/client-contracts/{contractId}")]
+        [ProducesResponseType(typeof(Response<ClientContractDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        public async Task<IActionResult> GetProjectClientContractAsync(Guid id, Guid contractId)
+        {
+            var response = await _apiProjectService.GetClientContractAsync(id, contractId);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates Contracts related to the project
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("{id}/client-contracts")]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [ProducesResponseType(typeof(Response<ClientContractDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> CreateClientContractAsync(Guid id, [FromBody] ClientContractCreateDto payload)
+        {
+            var response = await _apiProjectService.CreateClientContractAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Updates the Contracts by id
+        /// </summary>
+        /// <param name="id">Project Id</param>
+        /// <param name="contractId">Client Contract Id</param>
+        /// <param name="updatePayload">Payload to update the Project Client Contract.</param>
+        [HttpPut]
+        [Route("{id}/client-contracts/{contractId}")]
+        [ProducesResponseType(typeof(Response<ProjectTaskDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> UpdateProjectContractAsync(
+            Guid id,
+            Guid contractId,
+            [FromBody] ClientContractUpdateDto updatePayload)
+        {
+            var response = await _apiProjectService.UpdateClientContractAsync(id, contractId, updatePayload);
+            return ApiResponse(response);
+        }
     }
 }

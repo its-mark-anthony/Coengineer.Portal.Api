@@ -460,6 +460,64 @@
             <param name="id">Project Task</param>
             <param name="taskId">Task Id to be Deleted</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectClientPurchaseOrderAsync(System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderCriteriaDto)">
+            <summary>
+            Gets the list of Purchase Orders related to the project
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectClientPurchaseOrderAsync(System.Guid,System.Guid)">
+            <summary>
+            Gets the Purchase Orders by Id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="purchaseOrderId">Client Purchase Order Id</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.CreateClientPurchaseOrderAsync(System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderCreateDto)">
+            <summary>
+            Creates Purchase Orders related to the project
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="createPayload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.UpdateProjectPurchaseOrderAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderUpdateDto)">
+            <summary>
+            Updates the Purchase Order by Id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="purchaseOrderId">Client Purchase Order Id</param>
+            <param name="updatePayload">Payload to update the Project Client Purchase Order.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectClientContractAsync(System.Guid,Coengineer.Portal.Models.ClientContractCriteriaDto)">
+            <summary>
+            Gets the list of Contracts related to the project
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectClientContractAsync(System.Guid,System.Guid)">
+            <summary>
+            Gets the  Contract by Id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="contractId">Client Contract Id</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.CreateClientContractAsync(System.Guid,Coengineer.Portal.Models.ClientContractCreateDto)">
+            <summary>
+            Creates Contracts related to the project
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.UpdateProjectContractAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ClientContractUpdateDto)">
+            <summary>
+            Updates the Contracts by id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="contractId">Client Contract Id</param>
+            <param name="updatePayload">Payload to update the Project Client Contract.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ReportsController">
             <summary>
             Report controller class

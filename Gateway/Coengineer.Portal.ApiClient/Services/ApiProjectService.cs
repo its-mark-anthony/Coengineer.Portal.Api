@@ -351,6 +351,172 @@ namespace Coengineer.Portal.ApiClient
             return await DeleteEntityAsync<ProjectDetailsDto>(id, ApiRequester.Admin);
         }
 
+        public async Task<Response<List<ClientPurchaseOrderDto>>> GetClientPurchaseOrderAsync(
+            Guid id,
+            ClientPurchaseOrderCriteriaDto criteria)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/purchase-orders/{ criteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<List<ClientPurchaseOrderDto>>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<ClientPurchaseOrderDto>>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ClientPurchaseOrderDto>> GetClientPurchaseOrderAsync(
+            Guid id,
+            Guid purchaseOrderId)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/purchase-orders/{purchaseOrderId}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, apiEndpoint, purchaseOrderId));
+
+                return await MapApiEntityResponseAsync<ClientPurchaseOrderDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ClientPurchaseOrderDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ClientPurchaseOrderDto>> CreateClientPurchaseOrderAsync(
+            Guid id,
+            ClientPurchaseOrderCreateDto createPayload)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/{ id }/purchase-orders";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(route, SerializeRequestPayload(createPayload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
+
+                return await MapApiEntityResponseAsync<ClientPurchaseOrderDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ClientPurchaseOrderDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ClientPurchaseOrderDto>> UpdateClientPurchaseOrderAsync(
+            Guid id,
+            Guid purchaseOrderId,
+            ClientPurchaseOrderUpdateDto updatePayload)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/{ id }/purchase-orders/{purchaseOrderId}";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PutAsync(route, SerializeRequestPayload(updatePayload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, route));
+
+                return await MapApiEntityResponseAsync<ClientPurchaseOrderDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ClientPurchaseOrderDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<List<ClientContractDto>>> GetClientContractAsync(
+            Guid id,
+            ClientContractCriteriaDto criteria)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/contracts/{criteria.ToQueryParameter()}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<List<ClientContractDto>>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<ClientContractDto>>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ClientContractDto>> GetClientContractAsync(
+            Guid id,
+            Guid contractId)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/contracts/{contractId}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, apiEndpoint, contractId));
+
+                return await MapApiEntityResponseAsync<ClientContractDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ClientContractDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ClientContractDto>> CreateClientContractAsync(
+            Guid id,
+            ClientContractCreateDto createPayload)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/{ id }/contracts";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(route, SerializeRequestPayload(createPayload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
+
+                return await MapApiEntityResponseAsync<ClientContractDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ClientContractDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ClientContractDto>> UpdateClientContractAsync(
+            Guid id,
+            Guid contractId,
+            ClientContractUpdateDto updatePayload)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/{ id }/contracts/{contractId}";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PutAsync(route, SerializeRequestPayload(updatePayload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, route));
+
+                return await MapApiEntityResponseAsync<ClientContractDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ClientContractDto>(exception.Message);
+            }
+        }
+
         private async Task UpdateActualHoursAsync(ProjectTaskDto task)
         {
             var tasks = new[] { task };
