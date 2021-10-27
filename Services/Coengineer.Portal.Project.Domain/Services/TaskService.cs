@@ -19,7 +19,6 @@ namespace Coengineer.Portal.Project.Domain
             IMapper mapper)
                 : base(context, mapper)
         {
-            // TODO(apascual): Refactor the whole thing, too much validation
         }
 
         public async Task<Response<EntitySummaryResponseDto>> GetTaskIdsByProjects(EntitySummaryRequestDto request)
@@ -42,16 +41,10 @@ namespace Coengineer.Portal.Project.Domain
 
         public async Task<Response<List<ProjectTaskDto>>> GetTasksAsync(Request<TasksCriteria> request)
         {
-            var query = new GetTasksQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
+            var response = await RetrieveTaskTreeByProjectId(request.Criteria.ProjectId.Value);
             if (response.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<ProjectTaskDto>>.BadRequestError(error);
+                return Response<List<ProjectTaskDto>>.BadRequestError(response.Errors.ToArray());
             }
 
             var mappedEntities = Mapper.Map<List<ProjectTaskDto>>(response.Data);
@@ -66,25 +59,25 @@ namespace Coengineer.Portal.Project.Domain
 
         public async Task<Response<ProjectTaskDto>> GetTaskAsync(Guid id, Guid taskId)
         {
-            var criteria = new TasksCriteria() { Id = taskId };
-            var query = new GetTasksQuery(DbContext, new Request<TasksCriteria>(criteria));
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed || response.Data.IsNullOrEmpty())
+            var response = await RetrieveTaskTreeByProjectId(id);
+            if (response.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<ProjectTaskDto>.BadRequestError(error);
+                return Response<ProjectTaskDto>.BadRequestError(response.Errors.ToArray());
             }
 
-            var mappedEntity = Mapper.Map<ProjectTaskDto>(response.Data.FirstOrDefault());
+            var searchedTask = SearchTaskEntityFromTree(response.Data, taskId);
+            if (Equals(searchedTask, null))
+            {
+                return Response<ProjectTaskDto>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.EntityNotFound, taskId));
+            }
+
+            var mappedEntity = Mapper.Map<ProjectTaskDto>(searchedTask);
             mappedEntity.Tasks = mappedEntity.Tasks
-                            .SortTree(
-                                nameof(ProjectTaskDto.Tasks),
-                                SortOrder.Ascending,
-                                nameof(ProjectTaskDto.Name)).ToList();
+                .SortTree(
+                nameof(ProjectTaskDto.Tasks),
+                SortOrder.Ascending,
+                nameof(ProjectTaskDto.Name)).ToList();
 
             return Response<ProjectTaskDto>.Success(mappedEntity);
         }
@@ -93,64 +86,22 @@ namespace Coengineer.Portal.Project.Domain
             Guid id,
             ProjectTaskSaveListDto tasksPayload)
         {
-            var criteria = new ProjectsCriteria() { Id = id };
-            var queryRequest = new GetProjectsQuery(DbContext, new Request<ProjectsCriteria>(criteria));
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
+            var deleteResult = await DeleteAllTaskByProjectId(id);
+            if (deleteResult.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.Failed ?
-                        queryResult.ErrorMessage : Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<List<ProjectTaskDto>>.BadRequestError(error);
-            }
-
-            var project = queryResult.Data.FirstOrDefault();
-            var existingTasks = GetAllTasks(project.Tasks);
-            if (!existingTasks.IsNullOrEmpty())
-            {
-                var deleteTasksRequest = new DeleteEntitiesCommand<DataLayer.Task>(DbContext, existingTasks.ToArray());
-                var deleteTasksResponse = await deleteTasksRequest.ExecuteAsync();
-                if (deleteTasksResponse.Failed || deleteTasksResponse.Data.IsNullOrEmpty())
-                {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = deleteTasksResponse.Failed ?
-                            deleteTasksResponse.ErrorMessage : Resource.GetString(CoreResource.DatabaseIssue)
-                    };
-                    return Response<List<ProjectTaskDto>>.BadRequestError(error);
-                }
-            }
-
-            static void setupTasksProperties(int level, Guid? projectId, IEnumerable<DataLayer.Task> tasks)
-            {
-                var displayOrder = 0;
-                foreach (var task in tasks)
-                {
-                    task.ProjectId = projectId;
-                    task.DisplayOrder = ++displayOrder;
-                    task.Level = level;
-                    setupTasksProperties(level + 1, null, task.Tasks);
-                }
+                return Response<List<ProjectTaskDto>>.DatabaseRequestError(
+                    deleteResult.Errors.FirstOrDefault().Message);
             }
 
             var tasksForCreation = Mapper.Map<IEnumerable<DataLayer.Task>>(tasksPayload.Tasks);
-            setupTasksProperties(1, id, tasksForCreation);
+            SetupTasksProperties(1, id, tasksForCreation);
 
             var createTasksRequest = new CreateEntitiesCommand<DataLayer.Task>(DbContext, tasksForCreation.ToArray());
             var createTasksResponse = await createTasksRequest.ExecuteAsync();
             if (createTasksResponse.Failed || createTasksResponse.Data.IsNullOrEmpty())
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = createTasksResponse.Failed ?
-                        createTasksResponse.ErrorMessage : Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<List<ProjectTaskDto>>.BadRequestError(error);
+                return Response<List<ProjectTaskDto>>.DatabaseRequestError(createTasksResponse.Failed ?
+                    createTasksResponse.ErrorMessage : Resource.GetString(CoreResource.DatabaseIssue));
             }
 
             var mappedEntities = Mapper.Map<IEnumerable<DataLayer.Task>, IEnumerable<ProjectTaskDto>>(
@@ -158,32 +109,40 @@ namespace Coengineer.Portal.Project.Domain
             return Response<List<ProjectTaskDto>>.Success(mappedEntities.ToList(), mappedEntities.Count());
         }
 
+        public async Task<Response<List<ProjectTaskDto>>> DeleteAllTaskByProjectId (Guid id)
+        {
+            var queryResult = await RetrieveTaskTreeByProjectId(id);
+            if (queryResult.Failed)
+            {
+                return Response<List<ProjectTaskDto>>.DatabaseRequestError(
+                    queryResult.Errors.FirstOrDefault().Message);
+            }
+
+            var existingTasks = GetAllTasks(queryResult.Data);
+            if (!existingTasks.IsNullOrEmpty())
+            {
+                var deleteTasksRequest = new DeleteEntitiesCommand<DataLayer.Task>(DbContext, existingTasks.ToArray());
+                var deleteTasksResponse = await deleteTasksRequest.ExecuteAsync();
+                if (deleteTasksResponse.Failed || deleteTasksResponse.Data.IsNullOrEmpty())
+                {
+                    return Response<List<ProjectTaskDto>>.DatabaseRequestError(deleteTasksResponse.Failed ?
+                        deleteTasksResponse.ErrorMessage : Resource.GetString(CoreResource.DatabaseIssue));
+                }
+            }
+
+            return Response<List<ProjectTaskDto>>.Success(new List<ProjectTaskDto> ());
+        }
+
         public async Task<Response<ProjectTaskDto>> DeleteTaskAsync(Guid id, Guid taskId)
         {
-            var criteria = new TasksCriteria() { Id = taskId };
-            var getQuery = new GetTasksQuery(DbContext, new Request<TasksCriteria>(criteria));
-            var getResponse = await getQuery.ExecuteQueryAsync();
+            //Get Task from Project
+            var getResponse = await RetrieveTaskTreeByProjectId(id);
             if (getResponse.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = getResponse.ErrorMessage
-                };
-                return Response<ProjectTaskDto>.BadRequestError(error);
+                return Response<ProjectTaskDto>.BadRequestError(getResponse.Errors.ToArray());
             }
 
-            if (getResponse.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, taskId)
-                };
-                Response<ProjectTaskDto>.UnprocessableEntityError(error);
-            }
-
-            var queryTask = getResponse.Data.FirstOrDefault();
+            var queryTask = SearchTaskEntityFromTree(getResponse.Data, taskId);
             var forDeletions = new List<DataLayer.Task>() { queryTask };
             forDeletions.AddRange(GetAllTasks(queryTask.Tasks));
 
@@ -192,12 +151,7 @@ namespace Coengineer.Portal.Project.Domain
             var deleteResult = await deleteRequest.ExecuteAsync();
             if (deleteResult.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = deleteResult.ErrorMessage
-                };
-                return Response<ProjectTaskDto>.BadRequestError(error);
+                return Response<ProjectTaskDto>.DatabaseRequestError(deleteResult.ErrorMessage);
             }
 
             var mappedEntity = Mapper.Map<DataLayer.Task, ProjectTaskDto>(deleteResult.Data.FirstOrDefault());
@@ -208,31 +162,37 @@ namespace Coengineer.Portal.Project.Domain
             Guid id,
             ProjectTaskCreateDto createPayload)
         {
-            var entity = Mapper.Map<DataLayer.Task>(createPayload);
-            entity.ProjectId = createPayload.ParentTaskId.HasValue ? null : (Guid?)id;
-
-            var isEstimateHoursValid = await ValidateEstimatedHours(entity);
-            if (!isEstimateHoursValid)
+            // Validates all fields in the payload
+            var validationErrors = ValidateProperties(createPayload);
+            if (!validationErrors.IsNullOrEmpty())
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(ProjectResource.TaskEstimateHoursExceededError)
-                };
-                return Response<ProjectTaskDto>.UnprocessableEntityError(error);
+                return Response<ProjectTaskDto>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.DatabaseIssue));
             }
 
-            entity = await SetTaskProperties(true, entity);
+            var entity = Mapper.Map<DataLayer.Task>(createPayload);
+            entity.ProjectId = id;
+
+            //Get Task from Project
+            var getResponse = await RetrieveTaskTreeByProjectId(id);
+            if (getResponse.Failed)
+            {
+                return Response<ProjectTaskDto>.BadRequestError(getResponse.Errors.ToArray());
+            }
+
+            var isEstimateHoursValid = ValidateEstimatedHours(getResponse.Data, entity);
+            if (!isEstimateHoursValid)
+            {
+                return Response<ProjectTaskDto>.UnprocessableEntityError(
+                    Resource.GetString(ProjectResource.TaskEstimateHoursExceededError));
+            }
+
+            entity = SetTaskProperties(getResponse.Data, true, entity);
             var request = new CreateEntitiesCommand<DataLayer.Task>(DbContext, entity);
             var response = await request.ExecuteAsync();
             if (response.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<ProjectTaskDto>.BadRequestError(error);
+                return Response<ProjectTaskDto>.DatabaseRequestError(response.ErrorMessage);
             }
 
             var mappedEntity = Mapper.Map<ProjectTaskDto>(response.Data.FirstOrDefault());
@@ -244,47 +204,36 @@ namespace Coengineer.Portal.Project.Domain
             Guid taskId,
             ProjectTaskUpdateDto updatePayload)
         {
-            var criteria = new TasksCriteria() { Id = taskId };
-            var getQuery = new GetTasksQuery(DbContext, new Request<TasksCriteria>(criteria));
-            var getResponse = await getQuery.ExecuteQueryAsync();
+            // Validates all fields in the payload
+            var validationErrors = ValidateProperties(updatePayload);
+            if (!validationErrors.IsNullOrEmpty())
+            {
+                return Response<ProjectTaskDto>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.DatabaseIssue));
+            }
+
+            //Get Task from Project
+            var getResponse = await RetrieveTaskTreeByProjectId(id);
             if (getResponse.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = getResponse.ErrorMessage
-                };
-                return Response<ProjectTaskDto>.BadRequestError(error);
+                return Response<ProjectTaskDto>.BadRequestError(getResponse.Errors.ToArray());
             }
+            var taskList = getResponse.Data;
 
-            if (getResponse.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.EntityNotFound, id)
-                };
-                return Response<ProjectTaskDto>.UnprocessableEntityError(error);
-            }
-
-            // Execute update entity
-            var task = getResponse.Data.FirstOrDefault();
+            // Get the target task to update
+            var task = SearchTaskEntityFromTree(taskList, taskId);
             var orginalEstimateHours = task.EstimatedHours ?? 0M;
             var isGenerateOrderAndLevel = task.ParentTaskId != updatePayload.ParentTaskId;
             Mapper.Map(updatePayload, task);
-            task.ProjectId = updatePayload.ParentTaskId.HasValue ? null : (Guid?)id;
+            task.ProjectId = id;
 
-            var isEstimateHoursValid = await ValidateEstimatedHours(task, orginalEstimateHours);
+            var isEstimateHoursValid = ValidateEstimatedHours(taskList, task, orginalEstimateHours);
             if (!isEstimateHoursValid)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(ProjectResource.TaskEstimateHoursExceededError)
-                };
-                return Response<ProjectTaskDto>.UnprocessableEntityError(error);
+                return Response<ProjectTaskDto>.UnprocessableEntityError(
+                    Resource.GetString(ProjectResource.TaskEstimateHoursExceededError));
             }
-            task = await SetTaskProperties(isGenerateOrderAndLevel, task);
+            task = SetTaskProperties(taskList, isGenerateOrderAndLevel, task);
 
             var tasksForUpdate = new List<DataLayer.Task>();
             tasksForUpdate.AddRange(GetAllTasks(task.Tasks));
@@ -295,12 +244,7 @@ namespace Coengineer.Portal.Project.Domain
             var updateResult = await updateRequest.ExecuteAsync();
             if (updateResult.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = updateResult.ErrorMessage
-                };
-                return Response<ProjectTaskDto>.BadRequestError(error);
+                return Response<ProjectTaskDto>.DatabaseRequestError(updateResult.ErrorMessage);
             }
 
             var mappedEntity = Mapper.Map<DataLayer.Task, ProjectTaskDto>(updateResult.Data.LastOrDefault());
@@ -324,73 +268,50 @@ namespace Coengineer.Portal.Project.Domain
             return allTasks;
         }
 
-        private async Task<DataLayer.Task> SetTaskProperties(
+        private DataLayer.Task SetTaskProperties(List<DataLayer.Task> taskTree,
             bool isAutoGenerateOrderAndLevel,
             DataLayer.Task task)
         {
             if (!isAutoGenerateOrderAndLevel) { return task; }
 
-            static void SetSubTasksLevel(DataLayer.Task task)
+            var level = 1;
+            var siblingTasks = taskTree ?? new List<DataLayer.Task>();
+            if (task.ParentTaskId.HasValue)
             {
-                if (task.Tasks.IsNullOrEmpty()) { return; }
-                foreach (var subTask in task.Tasks)
-                {
-                    subTask.Level = task.Level + 1;
-                    SetSubTasksLevel(subTask);
-                }
-            };
-
-            var level = 0;
-            var siblingTasks = new List<DataLayer.Task>();
-            if (task.ProjectId.HasValue)
-            {
-                var criteria = new ProjectsCriteria() { Id = task.ProjectId.Value };
-                var queryRequest = new GetProjectsQuery(DbContext, request: new Request<ProjectsCriteria>(criteria));
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-                if (!queryResult.Failed && !queryResult.Data.IsNullOrEmpty())
-                {
-                    siblingTasks = queryResult.Data.FirstOrDefault().Tasks.ToList();
-                    level = 1;
-                }
-            }
-            else if (task.ParentTaskId.HasValue)
-            {
-                var criteria = new TasksCriteria() { Id = task.ParentTaskId.Value };
-                var queryRequest = new GetTasksQuery(DbContext, new Request<TasksCriteria>(criteria));
-                var queryResult = await queryRequest.ExecuteQueryAsync();
-                if (!queryResult.Failed && !queryResult.Data.IsNullOrEmpty())
-                {
-                    siblingTasks = queryResult.Data.FirstOrDefault().Tasks.ToList();
-                    level = queryResult.Data.FirstOrDefault().Level.Value + 1;
-                }
+                var searchedTask = SearchTaskEntityFromTree(taskTree, task.ParentTaskId.Value);
+                siblingTasks = searchedTask.Tasks?.ToList() ?? new List<DataLayer.Task>();
+                level = searchedTask.Level.Value + 1;
             }
 
             var lastDisplayOrder = siblingTasks.Any() ? siblingTasks.Max(siblingTask => siblingTask.DisplayOrder) : 0;
             task.DisplayOrder = ++lastDisplayOrder;
             task.Level = level;
+
             SetSubTasksLevel(task);
 
             return task;
         }
 
-        private async Task<Guid?> GetParentId(Guid childId)
+        private void SetSubTasksLevel(DataLayer.Task task)
         {
-            var taskCriteria = new TasksCriteria() { Id = childId };
-            var request = new GetTasksQuery(DbContext, new Request<TasksCriteria>(taskCriteria));
-            var response = await request.ExecuteQueryAsync();
-            if (!response.Failed)
+            if (task.Tasks.IsNullOrEmpty()) { return; }
+            foreach (var subTask in task.Tasks)
             {
-                var childEntity = response.Data.FirstOrDefault();
-                if (childEntity == null)
-                    return null;
-
-                if (!childEntity.ProjectId.HasValue)
-                    return await GetParentId(childEntity.ParentTaskId.Value);
-                else
-                    return childEntity.ProjectId;
+                subTask.Level = task.Level + 1;
+                SetSubTasksLevel(subTask);
             }
+        }
 
-            return null;
+        private void SetupTasksProperties(int level, Guid projectId, IEnumerable<DataLayer.Task> tasks)
+        {
+            var displayOrder = 0;
+            foreach (var task in tasks)
+            {
+                task.ProjectId = projectId;
+                task.DisplayOrder = ++displayOrder;
+                task.Level = level;
+                SetupTasksProperties(level + 1, projectId, task.Tasks);
+            }
         }
 
         private ICollection<DataLayer.Task> ResetEntityIds(ICollection<DataLayer.Task> tasks, bool isMain = false)
@@ -398,71 +319,60 @@ namespace Coengineer.Portal.Project.Domain
             foreach (var task in tasks)
             {
                 task.Id = Guid.Empty;
-                task.ProjectId = isMain ? (Guid?)Guid.Empty : null;
+                task.ProjectId = Guid.Empty;
                 task.ParentTaskId = isMain ? null : (Guid?)Guid.Empty;
                 task.Tasks = ResetEntityIds(task.Tasks);
             }
             return tasks;
         }
 
-        private async Task<bool> ValidateEstimatedHours(DataLayer.Task task, decimal originalEstimate = 0M)
+        private static bool ValidateEstimatedHours(List<DataLayer.Task> tasksTree, DataLayer.Task task, decimal originalEstimate = 0M)
         {
             var siblingTasks = new List<DataLayer.Task>();
-            if (task.ProjectId.HasValue)
+            if (!task.ParentTaskId.HasValue || tasksTree.IsNullOrEmpty())
                 return true;
 
-            var criteria = new TasksCriteria() { Id = task.ParentTaskId.Value };
-            var queryRequest = new GetTasksQuery(DbContext, new Request<TasksCriteria>(criteria));
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (!queryResult.Failed && !queryResult.Data.IsNullOrEmpty())
+            var parentTask = tasksTree
+                .Where(entity => entity.Id == task.ParentTaskId).FirstOrDefault();
+            var parentEstimateHours = parentTask.EstimatedHours ?? 0M;
+            var siblingEstimateHours = parentTask.Tasks?.Sum(
+                task => task.EstimatedHours ?? 0M) ?? 0;
+
+            siblingEstimateHours -= originalEstimate;
+            siblingEstimateHours += task.EstimatedHours ?? 0M;
+
+            return parentEstimateHours >= siblingEstimateHours;
+        }
+
+        private static DataLayer.Task SearchTaskEntityFromTree(List<DataLayer.Task> entities, Guid taskId)
+        {
+            return TreeUtility.DeepItemSearch(
+                entities,
+                task => task.Tasks,
+                task => task.Id == taskId);
+        }
+
+        private async Task<Response<List<DataLayer.Task>>> RetrieveTaskTreeByProjectId(Guid projectId)
+        {
+            var criteria = new TasksCriteria() { ProjectId = projectId };
+            var getQuery = new GetTasksQuery(DbContext, new Request<TasksCriteria>(criteria));
+            var getResponse = await getQuery.ExecuteQueryAsync();
+            if (getResponse.Failed)
             {
-                var parentTask = queryResult.Data.FirstOrDefault();
-                var parentEstimateHours = parentTask.EstimatedHours ?? 0M;
-                var siblingEstimateHours = parentTask.Tasks
-                    .Sum(task => task.EstimatedHours ?? 0M);
-
-                siblingEstimateHours -= originalEstimate;
-                siblingEstimateHours += task.EstimatedHours ?? 0M;
-
-                return parentEstimateHours >= siblingEstimateHours;
+                return Response<List<DataLayer.Task>>.DatabaseRequestError(getResponse.ErrorMessage);
             }
 
-            return true;
-        }
-
-        private List<ProjectDetailsDto> SortChildTasks(List<ProjectDetailsDto> projects)
-        {
-            projects.ForEach(project =>
+            if (getResponse.Data.IsNullOrEmpty())
             {
-                project = SortChildTasks(project);
-            });
-            return projects;
-        }
-        private ProjectDetailsDto SortChildTasks(ProjectDetailsDto project)
-        {
-            project.Tasks = project.Tasks.SortTree(
-                    nameof(project.Tasks),
-                    SortOrder.Ascending,
-                    nameof(ProjectTaskDto.Name)).ToList();
-            return project;
-        }
+                return Response<List<DataLayer.Task>>.Success(new List<DataLayer.Task>());
+            }
 
-        private List<ProjectDto> SortChildTasks(List<ProjectDto> projects)
-        {
-            projects.ForEach(project =>
-            {
-                project = SortChildTasks(project);
-            });
-            return projects;
-        }
+            var mappedEntity = TreeUtility.ConvertDataByLevel(getResponse.Data.ToList(),
+                (task => task.Tasks),
+                (task => task.ParentTaskId),
+                 task => task.Level);
 
-        private ProjectDto SortChildTasks(ProjectDto project)
-        {
-            project.Tasks = project.Tasks.SortTree(
-                    nameof(project.Tasks),
-                    SortOrder.Ascending,
-                    nameof(ProjectTaskDto.Name)).ToList();
-            return project;
+            return Response<List<DataLayer.Task>>.Success(mappedEntity.ToList());
         }
     }
 }

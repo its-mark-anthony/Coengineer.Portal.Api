@@ -22,12 +22,9 @@ namespace Coengineer.Portal.Project.DataLayer
 
         protected override async Task<IQueryable<Task>> PerformQueryAsync()
         {
-            // TODO: Replace Multiple Include..ThenInclude
+            // Note: Project Id exist on each Task, therefore all task related to the Project can be obtained.
+            // Best to use RetrieveTaskTreeByProjectId instead of calling the GetTasksQuery directly.
             var tasks = _context.Tasks
-                .Include(task => task.Tasks)
-                    .ThenInclude(task => task.Tasks)
-                        .ThenInclude(task => task.Tasks)
-                            .ThenInclude(task => task.Tasks)
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     task => task.Id.Equals(Criteria.Id.Value))
                 .ConditionalWhere(() => Criteria.ProjectId.HasValue,
@@ -35,29 +32,6 @@ namespace Coengineer.Portal.Project.DataLayer
                 .AsNoTracking();
 
             return await System.Threading.Tasks.Task.Run(() => tasks);
-        }
-
-        // TODO: Remove this once LoadTreeEntity() is completed
-        private ICollection<Task> LoadTasks(IEnumerable<Task> tasks)
-        {
-            var treeTasks = tasks
-                .AsQueryable()
-                .IncludeOrderByCollection(
-                    new OrderByCollection<Task>(
-                        SortOrder.Ascending,
-                        property => property.Name))
-                .AsNoTracking()
-                .ToHashSet();
-
-            foreach (var treeTask in treeTasks)
-            {
-                var subTasks = _context.Tasks
-                    .Where(task => task.ParentTaskId == treeTask.Id)
-                    .AsNoTracking();
-                treeTask.Tasks = LoadTasks(subTasks);
-            }
-
-            return treeTasks;
         }
     }
 }
