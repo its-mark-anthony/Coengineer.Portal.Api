@@ -35,10 +35,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     !string.IsNullOrWhiteSpace(Criteria.Description),
                     (Criteria.Name, entity => entity.Name),
                     (Criteria.Description, entity => entity.Description))
-                //.ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Name),
-                //    (Criteria.Name, entity => entity.Name))
-                //.ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Description),
-                //    (Criteria.Description, entity => entity.Description))
 
                 .IncludeOrderByCollection(
                     new OrderByCollection<Report, ReportColumn>(

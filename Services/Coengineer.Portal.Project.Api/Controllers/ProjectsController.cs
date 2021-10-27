@@ -94,7 +94,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
             [FromQuery] TasksCriteria criteria)
         {
             var dbRequest = new Request<TasksCriteria>(criteria);
-            dbRequest.Criteria.ProjectId = id == Guid.Empty ? null : (Guid?)id;
+            dbRequest.Criteria.ProjectId = id;
             var response = await _taskService.GetTasksAsync(dbRequest);
             return Ok(response);
         }
@@ -142,7 +142,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
 
         [HttpGet]
         [Route("{id}/purchase-orders")]
-        public async Task<IActionResult> GetAllClientPurchaseOrders(
+        public async Task<IActionResult> GetClientPurchaseOrdersAsync(
             Guid id,
             [FromQuery] ClientPurchaseOrderCriteria criteria)
         {
@@ -153,7 +153,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
 
         [HttpGet]
         [Route("{id}/purchase-orders/{purchaseOrderId}")]
-        public async Task<IActionResult> GetClientPurchaseOrders(Guid id, Guid purchaseOrderId)
+        public async Task<IActionResult> GetClientPurchaseOrdersAsync(Guid id, Guid purchaseOrderId)
         {
             var response = await _clientEngagementService.GetClientPurchaseOrdersAsync(id, purchaseOrderId);
             return Ok(response);
@@ -161,7 +161,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
 
         [HttpPost]
         [Route("{id}/purchase-orders")]
-        public async Task<IActionResult> CreateClientPurchaseOrders(
+        public async Task<IActionResult> CreateClientPurchaseOrdersAsync(
             Guid id,
             ClientPurchaseOrderCreateDto createPayload)
         {
@@ -171,16 +171,17 @@ namespace Coengineer.Portal.Project.Api.Controllers
 
         [HttpPut]
         [Route("{id}/purchase-orders/{purchaseOrderId}")]
-        public async Task<IActionResult> UpdateClientPurchaseOrders(Guid id, Guid purchaseOrderId,
+        public async Task<IActionResult> UpdateClientPurchaseOrdersAsync(Guid id, Guid purchaseOrderId,
             ClientPurchaseOrderUpdateDto updatePayload)
         {
-            var response = await _clientEngagementService.UpdateClientPurchaseOrdersAsync(id, purchaseOrderId, updatePayload);
+            var response = await _clientEngagementService.UpdateClientPurchaseOrdersAsync(
+                id, purchaseOrderId, updatePayload);
             return Ok(response);
         }
 
         [HttpGet]
         [Route("{id}/contracts")]
-        public async Task<IActionResult> GetAllClientContracts(
+        public async Task<IActionResult> GetClientContractsAsync(
             Guid id,
             [FromQuery] ClientContractCriteria criteria)
         {
@@ -191,7 +192,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
 
         [HttpGet]
         [Route("{id}/contracts/{contractId}")]
-        public async Task<IActionResult> GetClientContracts(Guid id, Guid contractId)
+        public async Task<IActionResult> GetClientContractsAsync(Guid id, Guid contractId)
         {
             var response = await _clientEngagementService.GetClientContractsAsync(id, contractId);
             return Ok(response);
@@ -199,7 +200,7 @@ namespace Coengineer.Portal.Project.Api.Controllers
 
         [HttpPost]
         [Route("{id}/contracts")]
-        public async Task<IActionResult> CreateClientContracts(Guid id,
+        public async Task<IActionResult> CreateClientContractsAsync(Guid id,
             ClientContractCreateDto createPayload)
         {
             var response = await _clientEngagementService.CreateClientContractsAsync(id, createPayload);
@@ -208,10 +209,11 @@ namespace Coengineer.Portal.Project.Api.Controllers
 
         [HttpPut]
         [Route("{id}/contracts/{contractId}")]
-        public async Task<IActionResult> UpdateClientContracts(Guid id, Guid contractId,
+        public async Task<IActionResult> UpdateClientContractsAsync(Guid id, Guid contractId,
             ClientContractUpdateDto updatePayload)
         {
-            var response = await _clientEngagementService.UpdateClientContractsAsync(id, contractId, updatePayload);
+            var response = await _clientEngagementService.UpdateClientContractsAsync(
+                id, contractId, updatePayload);
             return Ok(response);
         }
     }

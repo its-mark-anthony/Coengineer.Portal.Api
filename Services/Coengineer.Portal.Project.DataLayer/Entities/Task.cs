@@ -29,7 +29,7 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public int? Level { get; set; }
 
-        public Guid? ProjectId { get; set; }
+        public Guid ProjectId { get; set; }
 
         public Guid? ParentTaskId { get; set; }
 
