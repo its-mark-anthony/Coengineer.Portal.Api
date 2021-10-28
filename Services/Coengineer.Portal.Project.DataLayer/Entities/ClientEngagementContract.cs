@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public ContractRetentionType RetentionType { get; set; }
 
-        public bool LiquidatedDamages { get; set; }
+        public ConfirmationStatus LiquidatedDamages { get; set; }
 
         public virtual ClientEngagement ClientEngagement { get; set; }
     }

@@ -20,6 +20,6 @@ namespace Coengineer.Portal.Models
 
         public ContractRetentionType RetentionType { get; set; }
 
-        public bool LiquidatedDamages { get; set; }
+        public ConfirmationStatus LiquidatedDamages { get; set; }
     }
 }

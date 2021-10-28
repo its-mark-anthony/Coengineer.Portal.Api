@@ -21,6 +21,6 @@ namespace Coengineer.Portal.Models
         [PropertyRequired]
         public ContractRetentionType RetentionType { get; set; }
 
-        public bool LiquidatedDamages { get; set; }
+        public ConfirmationStatus LiquidatedDamages { get; set; }
     }
 }
