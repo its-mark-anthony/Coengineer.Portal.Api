@@ -332,8 +332,7 @@ namespace Coengineer.Portal.Project.Domain
             if (!task.ParentTaskId.HasValue || tasksTree.IsNullOrEmpty())
                 return true;
 
-            var parentTask = tasksTree
-                .Where(entity => entity.Id == task.ParentTaskId).FirstOrDefault();
+            var parentTask = SearchTaskEntityFromTree(tasksTree, task.ParentTaskId.Value);
             var parentEstimateHours = parentTask.EstimatedHours ?? 0M;
             var siblingEstimateHours = parentTask.Tasks?.Sum(
                 task => task.EstimatedHours ?? 0M) ?? 0;
