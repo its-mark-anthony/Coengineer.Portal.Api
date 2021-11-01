@@ -70,12 +70,13 @@ namespace Coengineer.Portal.Core
             var childProperty = GetPropertyFromExpression<TEntity>(childExpression.Body as MemberExpression);
             var parentIdProperty = GetPropertyFromExpression<TEntity>(parentIdExpression.Body as MemberExpression);
 
-            // Initial group key is Parent Id Property
-            var itemProperties = new List<PropertyInfo> { parentIdProperty };
-
-            // Other group items
+            // Property list for grouping
+            var itemProperties = new List<PropertyInfo> { };
             itemProperties.AddRange(itemsForGroupExpression.Select(
                 item => GetPropertyFromExpression(item)));
+
+            // Last on Group key is the Parent Id property
+            itemProperties.Add(parentIdProperty);
 
             // Group the List based on the Properties
             var groupExpression = ExpressionUtility.GroupByExpression<TEntity>(
@@ -97,7 +98,8 @@ namespace Coengineer.Portal.Core
                 else
                 {
                     // Supply sub levels based from main
-                    var parentIdValue = group.Key.GetType().GetProperties().FirstOrDefault().GetValue(group.Key);
+                    // Parent Id is required which is from the last group key
+                    var parentIdValue = group.Key.GetType().GetProperties().LastOrDefault().GetValue(group.Key);
                     SetChildDataLevel(targetTree, parentIdValue, records, childProperty);
                 }
             }
