@@ -1,23 +1,17 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Project.DataLayer;
 
 namespace Coengineer.Portal.Project.Api
 {
-    public class ApiMappingProfile : Profile
+    public class ProjectMappingProfile : Profile
     {
-        public ApiMappingProfile()
+        public ProjectMappingProfile()
         {
             CreateMap<DataLayer.Project, ProjectDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Project, ProjectCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Project, ProjectUpdateDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Project, ProjectDetailsDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Project, ProjectCloneDto>(MemberList.Destination).ReverseMap();
-
-            CreateMap<Task, ProjectTaskDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Task, ProjectTaskSaveDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Task, ProjectTaskCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Task, ProjectTaskUpdateDto>(MemberList.Destination).ReverseMap();
         }
     }
 }

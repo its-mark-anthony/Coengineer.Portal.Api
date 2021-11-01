@@ -145,7 +145,7 @@ namespace Coengineer.Portal.ApiClient
                         {
                             foreach (var projectRecord in projects)
                             {
-                                var taskFound = TreeeUtility.DeepItemSearch(
+                                var taskFound = TreeUtility.DeepItemSearch(
                                     projectRecord.Tasks.ToList(),
                                     task => task.Tasks,
                                     task => task.Id == entry.TaskId);

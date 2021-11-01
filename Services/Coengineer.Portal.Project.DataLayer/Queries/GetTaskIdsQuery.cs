@@ -31,16 +31,9 @@ namespace Coengineer.Portal.Project.DataLayer
                 .Select(entity => entity.Id)
                 .ToListAsync();
 
-            // TODO(apascual): We need to search the task ids deeply because the
-            // projectid of each task was not populated. This function should be removed
-            // once the changes on CE20025-491 has been implemented.
-            var subTaskIds = await SearchTaskIdsTree(mainTaskIds);
-            allTaskIds.AddRange(mainTaskIds);
-            allTaskIds.AddRange(subTaskIds);
-
             var query = new List<EntitySummaryResponseDto>()
             {
-                new EntitySummaryResponseDto() { Ids = allTaskIds }
+                new EntitySummaryResponseDto() { Ids = mainTaskIds }
             }.AsQueryable();
             return query;
         }

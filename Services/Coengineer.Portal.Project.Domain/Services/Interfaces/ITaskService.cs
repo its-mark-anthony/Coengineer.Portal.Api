@@ -15,6 +15,8 @@ namespace Coengineer.Portal.Project
 
         Task<Response<ProjectTaskDto>> GetTaskAsync(Guid id, Guid taskId);
 
+        Task<Response<List<ProjectTaskDto>>> DeleteAllTaskByProjectId(Guid id);
+
         Task<Response<ProjectTaskDto>> DeleteTaskAsync(Guid id, Guid taskId);
 
         Task<Response<List<ProjectTaskDto>>> SaveTaskAsync(Guid id, ProjectTaskSaveListDto tasksPayload);
