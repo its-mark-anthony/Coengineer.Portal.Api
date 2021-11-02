@@ -1,6 +1,5 @@
-﻿using Coengineer.Portal.Shared;
-using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {

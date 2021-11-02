@@ -12,7 +12,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Core\Coengineer.Portal.EventBus.RabbitMQ\Coengineer.Portal.EventBus.RabbitMQ.csproj" />
     <ProjectReference Include="..\..\Core\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Project.DataLayer\Coengineer.Portal.Project.DataLayer.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Project.Domain\Coengineer.Portal.Project.Domain.csproj" />
