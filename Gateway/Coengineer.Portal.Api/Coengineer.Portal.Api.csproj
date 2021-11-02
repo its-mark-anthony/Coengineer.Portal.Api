@@ -18,7 +18,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Coengineer.Portal.ApiClient\Coengineer.Portal.ApiClient.csproj" />
-    <ProjectReference Include="..\..\Core\Coengineer.Portal.Shared\Coengineer.Portal.Shared.csproj" />
   </ItemGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
