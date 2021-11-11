@@ -6,6 +6,7 @@ namespace Coengineer.Portal.Shared
     public enum JobType
     {
         None = 0,
-        Approval
+        Approval,
+        Attachment
     }
 }

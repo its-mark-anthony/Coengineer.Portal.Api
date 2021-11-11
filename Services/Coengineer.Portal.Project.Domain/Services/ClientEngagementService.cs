@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Project.DataLayer;
 using Coengineer.Portal.Shared;
@@ -14,12 +15,16 @@ namespace Coengineer.Portal.Project.Domain
     public class ClientEngagementService
         : EntityServiceBase<ProjectDbContext>, IClientEngagementService
     {
+        private readonly IEventBus _eventBus;
+
         public ClientEngagementService(
             ProjectDbContext context,
-            IMapper mapper)
+            IMapper mapper,
+            IEventBus eventBus
+            )
         : base(context, mapper)
         {
-
+            _eventBus = eventBus;
         }
 
         public async Task<Response<List<ClientPurchaseOrderDto>>> GetClientPurchaseOrdersAsync(Guid id,

@@ -42,6 +42,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<CoreSettingCategory> CoreSettingCategories { get; set; }
         public DbSet<CoreSetting> CoreSettings { get; set; }
 
+        public DbSet<Attachment> Attachments { get; set; }
+
         public AdministrationDbContext(DbContextOptions<DbContextBase> options)
             : base(options)
         {

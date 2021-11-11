@@ -15,7 +15,8 @@ namespace Coengineer.Portal.Core
             _eventBus = eventBus;
             _jobFactories = new Dictionary<JobType, JobExecutorBase>()
             {
-                { JobType.Approval, new ApprovalHistoryExecutor(_eventBus) }
+                { JobType.Approval, new ApprovalHistoryExecutor(_eventBus) },
+                { JobType.Attachment, new AttachmentExecutor(_eventBus) }
             };
         }
 

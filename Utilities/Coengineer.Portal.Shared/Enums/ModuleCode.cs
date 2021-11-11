@@ -13,6 +13,6 @@ namespace Coengineer.Portal.Shared
         User,
         Company,
         Department,
-        Task
+        Task,
     }
 }
