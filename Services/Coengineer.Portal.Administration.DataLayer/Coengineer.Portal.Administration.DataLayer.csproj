@@ -24,6 +24,7 @@
     <EmbeddedResource Include="Scripts\202109071120_Update-reports-data.sql" />
     <EmbeddedResource Include="Scripts\202109081220_Remove-filter-goups.sql" />
     <EmbeddedResource Include="Scripts\202110021508_Update-report-filters-option-type.sql" />
+    <EmbeddedResource Include="Scripts\202111021446_Create-attachment-table.sql" />
   </ItemGroup>
 
   <ItemGroup>

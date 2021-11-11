@@ -60,6 +60,8 @@
         public const string ApiRouteJobs = "jobs";
 
         public const string ApiRouteApprovals = "approvals";
+
+        public const string ApiRouteAttachments = "attachments";
         #endregion
 
         #region Caching
