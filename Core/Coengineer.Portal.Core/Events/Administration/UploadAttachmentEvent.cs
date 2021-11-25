@@ -5,7 +5,7 @@ using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Core
 {
-    public class ExecuteAttachmentActionEvent : IntegrationEvent
+    public class UploadAttachmentEvent : IntegrationEvent
     {
         public Guid? ExecutorUserId { get; set; }
 

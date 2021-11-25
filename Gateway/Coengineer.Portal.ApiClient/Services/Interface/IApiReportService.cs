@@ -18,7 +18,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<ReportGenerateResponseDto>> GenerateAsync(
             Guid id, ReportGenerateRequestDto payload);
 
-        Task<Response<ReportExportResponseDto>> ExportAsync(
+        Task<Response<JobSummaryDto>> ExportAsync(
             Guid id, ReportExportRequestDto payload);
 
         Task<Response<ReportDetailsDto>> CreateReportAsync(

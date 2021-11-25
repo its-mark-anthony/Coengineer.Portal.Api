@@ -47,5 +47,13 @@
 
         string JwtCookieName { get; }
         #endregion
+
+        #region Azure CDN Assets
+        string StorageAccountName { get; }
+
+        string StorageAccountKey { get; }
+
+        string StorageEndpointSuffix { get; }
+        #endregion
     }
 }

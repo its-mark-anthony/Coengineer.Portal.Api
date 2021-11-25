@@ -117,7 +117,7 @@ namespace Coengineer.Portal.Core
         }
 
         protected async Task<Response<TDetailsDto>> DeleteEntityAsync<TEntity, TDetailsDto>(Guid id)
-            where TEntity : DbEntityBase, new()
+            where TEntity : DbEntityIdBase, new()
             where TDetailsDto : EntityBaseDto, new()
         {
             try

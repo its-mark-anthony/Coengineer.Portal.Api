@@ -48,7 +48,7 @@ namespace Coengineer.Portal.Administration.Api
             services.AddTransient<UpdateJobEventHandler>();
             services.AddTransient<UpdateApproverEventHandler>();
             services.AddTransient<ExecuteApprovalActionEventHandler>();
-            services.AddTransient<ExecuteAttachmentActionEventHandler>();
+            services.AddTransient<UploadAttachmentEventHandler>();
             return services;
         }
 
@@ -59,7 +59,7 @@ namespace Coengineer.Portal.Administration.Api
             eventBus.Subscribe<UpdateJobEvent, UpdateJobEventHandler>();
             eventBus.Subscribe<UpdateApproverEvent, UpdateApproverEventHandler>();
             eventBus.Subscribe<ExecuteApprovalActionEvent, ExecuteApprovalActionEventHandler>();
-            eventBus.Subscribe<ExecuteAttachmentActionEvent, ExecuteAttachmentActionEventHandler>();
+            eventBus.Subscribe<UploadAttachmentEvent, UploadAttachmentEventHandler>();
             return services;
         }
     }

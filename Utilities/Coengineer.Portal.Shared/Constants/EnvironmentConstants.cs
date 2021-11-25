@@ -51,5 +51,11 @@
         public const string ServiceProjectUrl = "SERVICE_PROJECT_URL";
 
         public const string ServiceAdministrationUrl = "SERVICE_ADMINISTRATION_URL";
+
+        public const string StorageAccountName = "STORAGE_ACCOUNT_NAME";
+
+        public const string StorageAccountKey = "STORAGE_ACCOUNT_KEY";
+
+        public const string StorageEndpointSuffix = "STORAGE_ENDPOINT_SUFFIX";
     }
 }

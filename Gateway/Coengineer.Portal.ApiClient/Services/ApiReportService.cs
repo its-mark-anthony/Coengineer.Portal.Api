@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -13,15 +14,18 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiReportService : ApiClientBase, IApiReportService
     {
+        private readonly IEventBus _eventBus;
         private readonly IServiceProvider _serviceProvider;
 
         public ApiReportService(
+            IEventBus eventBus,
+            IServiceProvider serviceProvider,
+
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
             IApiClientConfig apiConfig,
             IMapper mapper,
-            ILogger<ApiReportService> logger,
-            IServiceProvider serviceProvider) :
+            ILogger<ApiReportService> logger) :
           base(httpClient,
               httpClientOptions,
               apiConfig.AdministrationUrl,
@@ -29,6 +33,7 @@ namespace Coengineer.Portal.ApiClient
               mapper,
               logger)
         {
+            _eventBus = eventBus;
             _serviceProvider = serviceProvider;
         }
 
@@ -138,7 +143,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ReportExportResponseDto>> ExportAsync(
+        public async Task<Response<JobSummaryDto>> ExportAsync(
             Guid id,
             ReportExportRequestDto payload)
         {
@@ -147,14 +152,14 @@ namespace Coengineer.Portal.ApiClient
                 // Validate File Type to be outputted
                 if (payload.FileType == FileType.None)
                 {
-                    return Response<ReportExportResponseDto>.Success(new ReportExportResponseDto());
+                    return Response<JobSummaryDto>.Success(new JobSummaryDto());
                 }
 
                 // Get report details
                 var reportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
                 if (!reportResponse.IsSuccessStatusCode)
                 {
-                    return MapApiErrorEntityResponse<ReportExportResponseDto>(reportResponse.ReasonPhrase);
+                    return MapApiErrorEntityResponse<JobSummaryDto>(reportResponse.ReasonPhrase);
                 }
 
                 // Get the associated factory to be converted based on provided report details
@@ -169,29 +174,30 @@ namespace Coengineer.Portal.ApiClient
 
                 // Execute the generate on director
                 var reportDirector = new ReportGenerateDirector(reportGenerate);
-                byte[] reportExportedFileBytes = null;
+                JobSummaryDto jobSummary = null;
                 switch (payload.FileType)
                 {
                     case FileType.Csv:
-                        reportExportedFileBytes = await reportDirector.GenerateCsvDocument();
+                        jobSummary = await reportDirector
+                            .GenerateCsvDocument(_eventBus, payload);
                         break;
                     case FileType.None:
                     default:
                         break;
                 }
 
-                var exportFileDto = new ReportExportResponseDto()
-                {
-                    FileType = payload.FileType,
-                    FileName = @$"{ reportDetails.Data.Name.ToPascalCase() }_{ Guid.NewGuid() }",
-                    FileBytes = Convert.ToBase64String(reportExportedFileBytes)
-                };
-                return Response<ReportExportResponseDto>.Success(exportFileDto);
+                //var exportFileDto = new ReportExportResponseDto()
+                //{
+                //    FileType = payload.FileType,
+                //    FileName = @$"{ reportDetails.Data.Name.ToPascalCase() }_{ Guid.NewGuid() }",
+                //    FileBytes = Convert.ToBase64String(reportExportedFileBytes)
+                //};
+                return Response<JobSummaryDto>.Success(jobSummary);
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
-                return MapApiErrorEntityResponse<ReportExportResponseDto>(ex.Message);
+                return MapApiErrorEntityResponse<JobSummaryDto>(ex.Message);
             }
         }
 
