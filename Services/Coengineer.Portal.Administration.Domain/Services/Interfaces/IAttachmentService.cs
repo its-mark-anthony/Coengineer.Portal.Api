@@ -1,15 +1,17 @@
-﻿using Coengineer.Portal.Core;
+﻿using System;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public interface IAttachmentService : IEntityServiceBase
     {
-        Task<Response<AttachmentDto>> SearchAttachmentsAsync(Request<AttachmentsCriteria> criteria);
+        Task<Response<AttachmentDto>> GetAttachmentAsync(Guid id);
 
-        Task<Response<List<AttachmentDto>>> DispatchAttachmentActionAsync(AttachmentActionRequestDto request);
+        Task<Response<AttachmentDto>> UploadAttachmentAsync(AttachmentUploadDto attachment);
+
+        Task<Response<bool>> DeleteAttachmentAsync(Guid id);
     }
 }

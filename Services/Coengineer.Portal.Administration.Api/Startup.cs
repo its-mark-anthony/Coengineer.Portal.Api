@@ -31,7 +31,8 @@ namespace Coengineer.Portal.Administration.Api
                     .ConfigureCoreServices<IEntityServiceBase>("Coengineer.Portal.Administration.Domain")
                     .ConfigureEventBus()
                     .ConfigureEventHandlers()
-                    .ConfigureEventSubscribers();
+                    .ConfigureEventSubscribers()
+                    .ConfigureStorage();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

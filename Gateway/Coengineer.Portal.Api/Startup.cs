@@ -29,6 +29,9 @@ namespace Coengineer.Portal.Api
                     .ConfigureResponseCompression()
                     .ConfigureAuthentication()
                     .ConfigureApiClient()
+                    .ConfigureEventBus()
+                    .ConfigureEventHandlers()
+                    .ConfigureEventSubscribers()
                     .ConfigureSwaggerDocumentation();
         }
 

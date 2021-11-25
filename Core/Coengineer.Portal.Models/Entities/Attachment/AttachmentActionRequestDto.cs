@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
@@ -10,6 +9,12 @@ namespace Coengineer.Portal.Models
 
         public EntityType EntityType { get; set; }
 
-        public IEnumerable<AttachmentDto> Attachments { get; set; }
+        public AttachmentAction Action { get; set; }
+
+        public string FileName { get; set; }
+
+        public string MimeType { get; set; }
+
+        public byte[] Content { get; set; }
     }
 }

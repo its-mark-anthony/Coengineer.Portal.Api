@@ -1,23 +1,17 @@
-﻿using Coengineer.Portal.Shared;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class AttachmentDto
+    public class AttachmentDto : EntityBaseDto
     {
-        public Guid Id { get; set; }
-
         public string FileName { get; set; }
 
         public string MimeType { get; set; }
 
         public string FileUrl { get; set; }
 
-        public string Content { get; set; }
+        public byte[] Content { get; set; }
 
         public Guid EntityId { get; set; }
 

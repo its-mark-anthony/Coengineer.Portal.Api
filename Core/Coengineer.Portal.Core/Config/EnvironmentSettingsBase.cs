@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Reflection;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
@@ -46,7 +45,13 @@ namespace Coengineer.Portal.Core
 
         public string JwtCookieName => GetEnvVariable(EnvironmentConstants.JwtCookieName);
 
-        protected string GetEnvVariable(string environmentKey)
+        public string StorageAccountName => GetEnvVariable(EnvironmentConstants.StorageAccountName);
+
+        public string StorageAccountKey => GetEnvVariable(EnvironmentConstants.StorageAccountKey);
+
+        public string StorageEndpointSuffix => GetEnvVariable(EnvironmentConstants.StorageEndpointSuffix);
+
+        protected static string GetEnvVariable(string environmentKey)
         {
             try
             {

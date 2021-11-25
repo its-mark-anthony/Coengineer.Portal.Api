@@ -7,18 +7,16 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using NodaTime;
-
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class ExecuteAttachmentActionEventHandler : IIntegrationEventHandler<ExecuteAttachmentActionEvent>
+    public class UploadAttachmentEventHandler : IIntegrationEventHandler<UploadAttachmentEvent>
     {
         private readonly AdministrationDbContext _context;
         private readonly IEventBus _eventBus;
         private readonly IAttachmentService _attachmentService;
 
-        public ExecuteAttachmentActionEventHandler(
+        public UploadAttachmentEventHandler(
             AdministrationDbContext context,
             IEventBus eventBus,
             IAttachmentService attachmentService)
@@ -28,7 +26,7 @@ namespace Coengineer.Portal.Administration.Domain
             _attachmentService = attachmentService;
         }
 
-        public async Task Handle(ExecuteAttachmentActionEvent @event)
+        public async Task Handle(UploadAttachmentEvent @event)
         {
             // Get Executor user information
             var userCriteria = new UsersCriteria() { Id = @event.ExecutorUserId };
@@ -60,18 +58,26 @@ namespace Coengineer.Portal.Administration.Domain
                     .SetStatus(JobStatus.InProgress)
                     .SetResourceId(request.EntityId);
 
-                // TODO: Connect to CDN and save the Base 64 string content.
-
-
-
-                // Re-create the Attachments on DB
-                var response = await _attachmentService.DispatchAttachmentActionAsync(request);
+                // Upload attachment to cloud
+                var response = await _attachmentService.UploadAttachmentAsync(new()
+                {
+                    EntityId = request.EntityId,
+                    EntityType = request.EntityType,
+                    FileName = request.FileName,
+                    MimeType = request.MimeType,
+                    Content = request.Content
+                });
 
                 if (response.Succeeded)
                 {
+                    var jobInfo = new AttachmentJobInfo()
+                    {
+                        FileName = response.Data.FileName,
+                        AttachmentId = response.Data.Id
+                    };
                     taskProcessor
                         .SetStatus(JobStatus.Completed)
-                        .SetResourceObject(response.Data);
+                        .SetResourceObject(jobInfo);
                 }
                 else
                 {
@@ -86,7 +92,7 @@ namespace Coengineer.Portal.Administration.Domain
                 .NotifyJobEnd();
         }
 
-        public async Task<bool> Validate(ExecuteAttachmentActionEvent @event)
+        public async Task<bool> Validate(UploadAttachmentEvent @event)
         {
             var userContext = await UserContext.GetInstanceAsync();
             return userContext.UserId != Guid.Empty;

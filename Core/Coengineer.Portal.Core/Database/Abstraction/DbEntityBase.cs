@@ -5,12 +5,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Coengineer.Portal.Core
 {
-    public class DbEntityBase : IDbEntity
+    public class DbEntityBase : DbEntityIdBase, IDbEntity
     {
-        [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public Guid Id { get; set; }
-
         public Instant CreatedOn { get; set; }
 
         public Guid? CreatorId { get; set; }
