@@ -22,6 +22,8 @@
 
         public const string DbName = "DB_NAME";
 
+        public const string DbHangfire = "DB_HANGFIRE";
+
         public const string DbPooling = "DB_POOLING";
 
         public const string DbPort = "DB_PORT";

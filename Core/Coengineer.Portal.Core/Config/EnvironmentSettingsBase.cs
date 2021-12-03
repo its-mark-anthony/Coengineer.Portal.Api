@@ -11,6 +11,8 @@ namespace Coengineer.Portal.Core
 
         public string DbName => GetEnvVariable(EnvironmentConstants.DbName);
 
+        public string DbHangfire => GetEnvVariable(EnvironmentConstants.DbHangfire);
+
         public string DbUser => GetEnvVariable(EnvironmentConstants.DbUser);
 
         public string DbPassword => GetEnvVariable(EnvironmentConstants.DbPassword);

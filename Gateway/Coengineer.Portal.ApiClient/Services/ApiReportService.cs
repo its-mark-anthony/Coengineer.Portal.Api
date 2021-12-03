@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 using AutoMapper;
+using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
@@ -16,10 +18,14 @@ namespace Coengineer.Portal.ApiClient
     {
         private readonly IEventBus _eventBus;
         private readonly IServiceProvider _serviceProvider;
+        private readonly IBackgroundJobService _backgroundJobService;
+        private readonly IApiAttachmentService _attachmentService;
 
         public ApiReportService(
             IEventBus eventBus,
             IServiceProvider serviceProvider,
+            IBackgroundJobService backgroundJobService,
+            IApiAttachmentService attachmentService,
 
             HttpClient httpClient,
             IHttpClientOptions httpClientOptions,
@@ -35,6 +41,8 @@ namespace Coengineer.Portal.ApiClient
         {
             _eventBus = eventBus;
             _serviceProvider = serviceProvider;
+            _backgroundJobService = backgroundJobService;
+            _attachmentService = attachmentService;
         }
 
         public async Task<Response<List<ReportTemplateDto>>> GetReportTemplatesAsync()
@@ -172,20 +180,18 @@ namespace Coengineer.Portal.ApiClient
                     .InitializeFactories(_serviceProvider, reportDetails.Data, reportGenerateRequest)
                     .GetReportGenerateFactory();
 
-                // Execute the generate on director
-                var reportDirector = new ReportGenerateDirector(reportGenerate);
-                JobSummaryDto jobSummary = null;
-                switch (payload.FileType)
+                // Execute export generate on director
+                // TODO(apascual): Need to find a way on how to pass the id of Job inside so we could reference it outside
+                var jobSummary = new JobSummaryDto()
                 {
-                    case FileType.Csv:
-                        jobSummary = await reportDirector
-                            .GenerateCsvDocument(_eventBus, payload);
-                        break;
-                    case FileType.None:
-                    default:
-                        break;
-                }
-
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.ReportAttachment,
+                    ReferenceObject = payload.ReferenceObject
+                };
+                _backgroundJobService.Enqueue(() => EnqueueExportReportAsync(
+                    reportGenerate,
+                    payload.FileType,
+                    jobSummary));
                 //var exportFileDto = new ReportExportResponseDto()
                 //{
                 //    FileType = payload.FileType,
@@ -219,6 +225,33 @@ namespace Coengineer.Portal.ApiClient
             Guid id)
         {
             return await DeleteEntityAsync<ReportDetailsDto>(id);
+        }
+
+        private async Task EnqueueExportReportAsync(
+            IReportGenerate reportGenerate,
+            FileType fileType,
+            dynamic referenceObject)
+        {
+            var reportDirector = new ReportGenerateDirector(reportGenerate);
+            var reportManagerMap = new Dictionary<FileType, Func<Task<byte[]>>>()
+            {
+                { FileType.Xlsx, reportDirector.GenerateExcelDocument },
+                { FileType.Csv, reportDirector.GenerateCsvDocument },
+                { FileType.Pdf, reportDirector.GeneratePdfDocument }
+            };
+
+            var result = reportManagerMap.TryGetValue(fileType, out var exportFunc);
+            if (!result) return;
+
+            var exportedByte = await exportFunc();
+            await _attachmentService.UploadAttachmentAsync(new AttachmentUploadJobDto()
+            {
+                EntityId = reportGenerate.GetReportDetails().Id,
+                EntityType = EntityType.Report,
+                Content = exportedByte,
+                FileName = string.Empty,
+                ReferenceObject = referenceObject
+            });
         }
     }
 }

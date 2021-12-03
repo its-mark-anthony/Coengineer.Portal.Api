@@ -1,6 +1,7 @@
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
+using Hangfire;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -26,12 +27,10 @@ namespace Coengineer.Portal.Api
                     .ConfigureLogging()
                     .ConfigureAutoMapper()
                     .ConfigureCorsPolicy()
-                    .ConfigureResponseCompression()
                     .ConfigureAuthentication()
+                    .ConfigureResponseCompression()
                     .ConfigureApiClient()
-                    .ConfigureEventBus()
-                    .ConfigureEventHandlers()
-                    .ConfigureEventSubscribers()
+                    .ConfigureHangfire()
                     .ConfigureSwaggerDocumentation();
         }
 

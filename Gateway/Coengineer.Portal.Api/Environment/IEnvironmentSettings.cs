@@ -26,5 +26,21 @@
 
         string JwtCookieName { get; }
         #endregion
+
+        #region Database
+        string DbHost { get; }
+
+        string DbPort { get; }
+
+        string DbName { get; }
+
+        string DbHangfire { get; }
+
+        string DbUser { get; }
+
+        string DbPassword { get; }
+
+        string DbPooling { get; }
+        #endregion
     }
 }
