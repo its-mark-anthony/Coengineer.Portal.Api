@@ -234,6 +234,37 @@
             Gets the available users for approver
             </summary>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.AttachmentsController">
+            <summary>
+            Attachments controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AttachmentsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.AttachmentsController},Coengineer.Portal.ApiClient.IApiAttachmentService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiAttachmentService">API Attachments Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AttachmentsController.GetAttachmentAsync(System.Guid)">
+            <summary>
+            Gets the attachment details by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AttachmentsController.UploadAttachmentAsync(Coengineer.Portal.Models.AttachmentUploadDto)">
+            <summary>
+            Upload the attachment and save to database the attachment information
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AttachmentsController.DeleteAttachmentAsync(System.Guid)">
+            <summary>
+            Deletes the attachment by id
+            </summary>
+            <param name="id">Id of the target entity to be deleted.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.CompaniesController">
             <summary>
             Company controller class

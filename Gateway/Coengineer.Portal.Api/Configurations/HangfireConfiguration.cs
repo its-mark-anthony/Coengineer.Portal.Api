@@ -1,0 +1,29 @@
+﻿using System;
+using Coengineer.Portal.Core;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Coengineer.Portal.Api
+{
+    public static class HangfireConfiguration
+    {
+        public static IServiceCollection ConfigureHangfire(this IServiceCollection services)
+        {
+            var environment = services.BuildServiceProvider()
+                .GetService<IEnvironmentSettings>();
+
+            services.ConfigureCoreBackgroundJob(() =>
+            {
+                return new CoreBackgroundJobOptions()
+                {
+                    Host = environment.DbHost,
+                    Port = Convert.ToUInt16(environment.DbPort),
+                    Database = environment.DbHangfire,
+                    User = environment.DbUser,
+                    Password = environment.DbPassword
+                };
+            });
+
+            return services;
+        }
+    }
+}

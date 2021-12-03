@@ -51,6 +51,9 @@ namespace Coengineer.Portal.Shared
 
         GeneralSettingManage,
 
-        JobView
+        JobView,
+
+        AttachmentView,
+        AttachmentManage
     }
 }

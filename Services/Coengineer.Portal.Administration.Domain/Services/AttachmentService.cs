@@ -61,7 +61,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             // Upload the attachment to the cloud and get the associated url for it
             var storageInfo = await _blobStorage.UploadAsync(
-                attachment.FileName, 
+                attachment.FileName,
                 attachment.Content);
             var attachmentCreate = Mapper.Map<Attachment>(attachment);
             attachmentCreate.FileUrl = storageInfo.FileUrl;
@@ -80,6 +80,33 @@ namespace Coengineer.Portal.Administration.Domain
             mappedEntity.Content = attachment.Content;
 
             return Response<AttachmentDto>.Success(mappedEntity);
+        }
+
+        public async Task<Response<JobSummaryDto>> UploadAttachmentAsync(
+            AttachmentUploadJobDto attachment)
+        {
+            // Validates all fields in the payload
+            var validationErrors = ValidateProperties(attachment);
+            if (!validationErrors.IsNullOrEmpty())
+            {
+                return Response<JobSummaryDto>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.DatabaseIssue));
+            }
+
+            var userContext = await UserContext.GetInstanceAsync();
+            var attachmentEvent = new UploadAttachmentEvent()
+            {
+                ExecutorUserId = userContext.UserId,
+                JobDataSummary = new JobSummaryDto()
+                {
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.ReportAttachment,
+                    ReferenceObject = attachment.ReferenceObject
+                }
+            };
+            _eventBus.Publish(attachmentEvent);
+
+            return Response<JobSummaryDto>.Success(attachmentEvent.JobDataSummary);
         }
 
         public async Task<Response<bool>> DeleteAttachmentAsync(Guid id)

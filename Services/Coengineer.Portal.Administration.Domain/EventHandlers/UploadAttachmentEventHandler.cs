@@ -59,12 +59,11 @@ namespace Coengineer.Portal.Administration.Domain
                     .SetResourceId(request.EntityId);
 
                 // Upload attachment to cloud
-                var response = await _attachmentService.UploadAttachmentAsync(new()
+                var response = await _attachmentService.UploadAttachmentAsync(new AttachmentUploadDto()
                 {
                     EntityId = request.EntityId,
                     EntityType = request.EntityType,
                     FileName = request.FileName,
-                    MimeType = request.MimeType,
                     Content = request.Content
                 });
 

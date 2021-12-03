@@ -19,7 +19,7 @@ namespace Coengineer.Portal.ApiClient
          base(httpClient,
              httpClientOptions,
              apiConfig.AdministrationUrl,
-             ApiConstants.ApiRouteApprovals,
+             ApiConstants.ApiRouteAttachments,
              mapper,
              logger)
         {
@@ -40,6 +40,24 @@ namespace Coengineer.Portal.ApiClient
             {
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<AttachmentDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<JobSummaryDto>> UploadAttachmentAsync(AttachmentUploadJobDto attachment)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient()
+                    .PostAsync($"/{ ApiRoute }/job", SerializeRequestPayload(attachment));
+
+                return apiResponse.IsSuccessStatusCode ?
+                     await MapApiEntityResponseAsync<JobSummaryDto>(apiResponse.Content) :
+                     MapApiErrorEntityResponse<JobSummaryDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<JobSummaryDto>(exception.Message);
             }
         }
 

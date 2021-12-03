@@ -9,6 +9,8 @@
 
         string DbName { get; }
 
+        string DbHangfire { get; }
+
         string DbUser { get; }
 
         string DbPassword { get; }
