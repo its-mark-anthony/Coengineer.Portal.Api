@@ -19,7 +19,8 @@ namespace Coengineer.Portal.Administration.Api
                 {
                     AccessKey = environmentSettings.StorageAccountKey,
                     AccessName = environmentSettings.StorageAccountName,
-                    EndpointSuffix = environmentSettings.StorageEndpointSuffix
+                    EndpointSuffix = environmentSettings.StorageEndpointSuffix,
+                    CdnHost = environmentSettings.StorageCdnHost
                 };
             });
 

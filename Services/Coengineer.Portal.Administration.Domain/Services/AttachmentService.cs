@@ -42,11 +42,39 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             var attachment = queryResult.Data.FirstOrDefault();
-            var storageData = await _blobStorage.GetContentAsync(attachment.FileUrl);
+            var storageData = await _blobStorage.GetContentAsync(new()
+            {
+                Name = attachment.FileName,
+                EntityType = attachment.EntityType
+            });
             var attachmentDto = Mapper.Map<AttachmentDto>(attachment);
             attachmentDto.Content = storageData;
 
             return Response<AttachmentDto>.Success(attachmentDto);
+        }
+
+        public async Task<Response<AttachmentDto>> SaveAttachmentAsync(AttachmentSaveDto attachment)
+        {
+            // Validates all fields in the payload
+            var validationErrors = ValidateProperties(attachment);
+            if (!validationErrors.IsNullOrEmpty())
+            {
+                return Response<AttachmentDto>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.DatabaseIssue));
+            }
+
+            var attachmentIsForUpdate = attachment.Id.HasValue;
+            if (attachmentIsForUpdate)
+                return await UpdateEntityAsync<
+                    Attachment,
+                    AttachmentSaveDto,
+                    AttachmentsCriteria,
+                    AttachmentDto>(attachment.Id.Value, attachment);
+
+            return await CreateEntityAsync<
+                Attachment,
+                AttachmentSaveDto,
+                AttachmentDto>(attachment);
         }
 
         public async Task<Response<AttachmentDto>> UploadAttachmentAsync(AttachmentUploadDto attachment)
@@ -61,7 +89,11 @@ namespace Coengineer.Portal.Administration.Domain
 
             // Upload the attachment to the cloud and get the associated url for it
             var storageInfo = await _blobStorage.UploadAsync(
-                attachment.FileName,
+                new()
+                {
+                    Name = attachment.FileName,
+                    EntityType = attachment.EntityType
+                },
                 attachment.Content);
             var attachmentCreate = Mapper.Map<Attachment>(attachment);
             attachmentCreate.FileUrl = storageInfo.FileUrl;
@@ -83,30 +115,69 @@ namespace Coengineer.Portal.Administration.Domain
         }
 
         public async Task<Response<JobSummaryDto>> UploadAttachmentAsync(
-            AttachmentUploadJobDto attachment)
+            AttachmentUploadJobDto attachmentRequest)
         {
             // Validates all fields in the payload
-            var validationErrors = ValidateProperties(attachment);
+            var validationErrors = ValidateProperties(attachmentRequest);
             if (!validationErrors.IsNullOrEmpty())
             {
                 return Response<JobSummaryDto>.UnprocessableEntityError(
                     Resource.GetString(CoreResource.DatabaseIssue));
             }
 
+            // Execute Corresponding Job
             var userContext = await UserContext.GetInstanceAsync();
-            var attachmentEvent = new UploadAttachmentEvent()
+            var jobSummary = new JobSummaryDto()
             {
-                ExecutorUserId = userContext.UserId,
-                JobDataSummary = new JobSummaryDto()
-                {
-                    JobId = Guid.NewGuid(),
-                    JobType = JobType.ReportAttachment,
-                    ReferenceObject = attachment.ReferenceObject
-                }
+                JobId = Guid.NewGuid(),
+                JobType = JobType.ReportAttachment,
+                ReferenceObject = attachmentRequest.ReferenceObject
             };
-            _eventBus.Publish(attachmentEvent);
 
-            return Response<JobSummaryDto>.Success(attachmentEvent.JobDataSummary);
+            var jobProcess = JobFactoryManager
+                .InitializeFactories(_eventBus)
+                .GetJobFactory(jobSummary.JobType, jobSummary.JobId)
+                .UpdateReferenceObject(jobSummary.ReferenceObject)
+                .UpdateUserInfo(userContext.UserId, userContext.FullName)
+                .UpdateCompanyId(userContext.CompanyId.Value);
+
+            jobProcess
+                .UpdateInformation(Resource.GetString(CoreResource.JobAttachmentStart, 1))
+                .NotifyJobStart();
+
+            // Create the attachment
+            var taskProcessor = jobProcess
+                .GenerateTaskProcessor()
+                .SetStatus(JobStatus.InProgress)
+                .SetResourceId(attachmentRequest.EntityId);
+
+            var mappedAttachment = _mapper.Map<AttachmentUploadDto>(attachmentRequest);
+            var attachmentResult = await UploadAttachmentAsync(mappedAttachment);
+            if (attachmentResult.Succeeded)
+            {
+                var jobInfo = new AttachmentJobInfo()
+                {
+                    FileName = attachmentResult.Data.FileName,
+                    AttachmentId = attachmentResult.Data.Id
+                };
+                taskProcessor
+                    .SetStatus(JobStatus.Completed)
+                    .SetResourceObject(jobInfo);
+            }
+            else
+            {
+                var errorMessages = string.Join(",", attachmentResult.Errors?.Select(error => error.Message));
+                taskProcessor
+                    .SetStatus(JobStatus.Failed)
+                    .SetInformation(errorMessages);
+            }
+
+            // Notify job completion
+            jobProcess
+                .UpdateInformation(Resource.GetString(CoreResource.JobAttachmentEnd, 1))
+                .NotifyJobEnd();
+
+            return Response<JobSummaryDto>.Success(jobSummary);
         }
 
         public async Task<Response<bool>> DeleteAttachmentAsync(Guid id)
@@ -123,7 +194,11 @@ namespace Coengineer.Portal.Administration.Domain
 
             // Delete the data from CDN Storage
             var attachment = queryResult.Data.FirstOrDefault();
-            var deleteResult = await _blobStorage.DeleteAsync(attachment.FileUrl);
+            var deleteResult = await _blobStorage.DeleteAsync(new()
+            {
+                Name = attachment.FileName,
+                EntityType = attachment.EntityType
+            });
 
             await DeleteEntityAsync<Attachment, AttachmentDto>(id);
             return Response<bool>.Success(deleteResult);

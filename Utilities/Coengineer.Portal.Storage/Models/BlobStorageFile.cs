@@ -1,0 +1,17 @@
+﻿using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.Storage
+{
+    public class BlobStorageFile
+    {
+        public string Name { get; set; }
+        public EntityType EntityType { get; set; }
+
+        public string Endpoint => $"{Container}/{Name}";
+
+        public string Container => EntityType
+            .ToFormattedString()
+            .ToSnakeCase()
+            .Trim();
+    }
+}

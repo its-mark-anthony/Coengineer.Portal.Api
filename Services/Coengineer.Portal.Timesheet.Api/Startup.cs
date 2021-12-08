@@ -29,7 +29,7 @@ namespace Coengineer.Portal.Timesheet.Api
                     .ConfigureAuthentication()
                     .ConfigureResponseCompression()
                     .ConfigureServices()
-                    .ConfigureHangfire()
+                    //.ConfigureHangfire()
                     .ConfigureEventBus();
                     //.ConfigureEventHandlers()
                     //.ConfigureEventSubscribers();

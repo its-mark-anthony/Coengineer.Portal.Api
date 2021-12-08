@@ -8,6 +8,8 @@
 
         string EndpointSuffix { get; set; }
 
+        string CdnHost { get; set; }
+
         string ConnectionString { get; }
     }
 }
