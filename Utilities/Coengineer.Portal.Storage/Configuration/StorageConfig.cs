@@ -8,14 +8,16 @@
 
         public string EndpointSuffix { get; set; }
 
+        public string CdnHost { get; set; }
+
         public string ConnectionString
         {
             get
             {
                 return $"DefaultEndpointsProtocol=https;" +
-                    $"AccountName={AccessName}" +
-                    $"AccountKey={AccessKey}" +
-                    $"EndpointSuffix={EndpointSuffix}";
+                    $"AccountName={AccessName};" +
+                    $"AccountKey={AccessKey};" +
+                    $"EndpointSuffix={EndpointSuffix};";
             }
         }
     }

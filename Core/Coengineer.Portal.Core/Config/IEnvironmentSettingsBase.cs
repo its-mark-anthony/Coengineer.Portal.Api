@@ -56,6 +56,8 @@
         string StorageAccountKey { get; }
 
         string StorageEndpointSuffix { get; }
+
+        string StorageCdnHost { get; }
         #endregion
     }
 }

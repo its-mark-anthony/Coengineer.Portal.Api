@@ -5,7 +5,7 @@ using Coengineer.Portal.Shared;
 namespace Coengineer.Portal.Core
 {
     public class GetEntitiesQuery<TEntity, TCriteria> : DbQueryBase<TEntity, TCriteria>
-        where TEntity : DbEntityBase, new()
+        where TEntity : DbEntityIdBase, new()
         where TCriteria : class, ISearchCriteria
     {
         private readonly DbContextBase _context;

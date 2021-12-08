@@ -174,6 +174,14 @@ namespace Coengineer.Portal.Shared
         }
 
         /// <summary>
+        /// Returns the timestamp of the given instant
+        /// </summary>
+        public static string GetTimestamp()
+        {
+            return GetTimestamp(Instant.FromDateTimeOffset(DateTimeOffset.UtcNow));
+        }
+
+        /// <summary>
         /// Get last week from latest date
         /// </summary>
         /// <returns></returns>

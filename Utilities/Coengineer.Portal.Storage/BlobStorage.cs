@@ -21,12 +21,12 @@ namespace Coengineer.Portal.Storage
             _blobServiceClient = new BlobServiceClient(_config.ConnectionString);
         }
 
-        public async Task<byte[]> GetContentAsync(string name)
+        public async Task<byte[]> GetContentAsync(BlobStorageFile file)
         {
             try
             {
-                var container = await GetBlobContainerClientAsync();
-                var blobContent = container.GetBlobClient(name);
+                var container = await GetBlobContainerClientAsync(file);
+                var blobContent = container.GetBlobClient(file.Name);
 
                 using var contentStream = await blobContent.OpenReadAsync();
                 using var reader = new MemoryStream();
@@ -35,17 +35,17 @@ namespace Coengineer.Portal.Storage
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error deleting {name}: {ex.Message}");
+                _logger.LogError($"Error deleting {file.Name}: {ex.Message}");
                 return null;
             }
         }
 
-        public async Task<Stream> GetStreamAsync(string name)
+        public async Task<Stream> GetStreamAsync(BlobStorageFile file)
         {
             try
             {
-                var container = await GetBlobContainerClientAsync();
-                var blobContent = container.GetBlobClient(name);
+                var container = await GetBlobContainerClientAsync(file);
+                var blobContent = container.GetBlobClient(file.Name);
 
                 using var contentStream = await blobContent.OpenReadAsync();
                 using var reader = new MemoryStream();
@@ -54,58 +54,58 @@ namespace Coengineer.Portal.Storage
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error deleting {name}: {ex.Message}");
+                _logger.LogError($"Error deleting {file.Name}: {ex.Message}");
                 return null;
             }
         }
 
-        public async Task<bool> IsExistAsync(string name)
+        public async Task<bool> IsExistAsync(BlobStorageFile file)
         {
             try
             {
-                var container = await GetBlobContainerClientAsync();
-                var blobContent = container.GetBlobClient(name);
+                var container = await GetBlobContainerClientAsync(file);
+                var blobContent = container.GetBlobClient(file.Name);
                 return await blobContent.ExistsAsync();
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error deleting {name}: {ex.Message}");
+                _logger.LogError($"Error deleting {file.Name}: {ex.Message}");
                 return false;
             }
         }
 
-        public async Task<bool> DeleteAsync(string name)
+        public async Task<bool> DeleteAsync(BlobStorageFile file)
         {
             try
             {
-                var container = await GetBlobContainerClientAsync();
-                var blobContent = container.GetBlobClient(name);
+                var container = await GetBlobContainerClientAsync(file);
+                var blobContent = container.GetBlobClient(file.Name);
                 return await blobContent.DeleteIfExistsAsync();
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error deleting {name}: {ex.Message}");
+                _logger.LogError($"Error deleting {file.Name}: {ex.Message}");
                 return false;
             }
         }
 
-        public async Task<StorageFileInfo> UploadAsync(string name, Stream stream)
+        public async Task<StorageFileInfo> UploadAsync(BlobStorageFile file, Stream stream)
         {
             try
             {
-                var container = await GetBlobContainerClientAsync();
-                var blobContent = container.GetBlobClient(name);
+                var container = await GetBlobContainerClientAsync(file);
+                var blobContent = container.GetBlobClient(file.Name);
                 var contentInfo = await blobContent.UploadAsync(stream);
 
                 return new StorageFileInfo()
                 {
-                    FileUrl = blobContent.Uri.AbsoluteUri,
+                    FileUrl = GetCdnAbsoluteUri(file),
                     Succeeded = true
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error uploading {name}: {ex.Message}");
+                _logger.LogError($"Error uploading {file.Name}: {ex.Message}");
                 return new StorageFileInfo()
                 {
                     FileUrl = null,
@@ -114,25 +114,25 @@ namespace Coengineer.Portal.Storage
             }
         }
 
-        public async Task<StorageFileInfo> UploadAsync(string name, byte[] content)
+        public async Task<StorageFileInfo> UploadAsync(BlobStorageFile file, byte[] content)
         {
             try
             {
-                var container = await GetBlobContainerClientAsync();
-                var blobContent = container.GetBlobClient(name);
+                var container = await GetBlobContainerClientAsync(file);
+                var blobContent = container.GetBlobClient(file.Name);
 
                 using var writer = new MemoryStream(content);
                 var contentInfo = await blobContent.UploadAsync(writer);
 
                 return new StorageFileInfo()
                 {
-                    FileUrl = blobContent.Uri.AbsoluteUri,
+                    FileUrl = GetCdnAbsoluteUri(file),
                     Succeeded = true
                 };
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error uploading {name}: {ex.Message}");
+                _logger.LogError($"Error uploading {file.Name}: {ex.Message}");
                 return new StorageFileInfo()
                 {
                     FileUrl = null,
@@ -141,31 +141,31 @@ namespace Coengineer.Portal.Storage
             }
         }
 
-        public async Task<bool> DownloadAsync(string name, Stream stream)
+        public async Task<bool> DownloadAsync(BlobStorageFile file, Stream stream)
         {
             try
             {
-                var container = await GetBlobContainerClientAsync();
-                var blobContent = container.GetBlobClient(name);
+                var container = await GetBlobContainerClientAsync(file);
+                var blobContent = container.GetBlobClient(file.Name);
                 await blobContent.DownloadToAsync(stream);
                 return true;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error downloading {name}: {ex.Message}");
+                _logger.LogError($"Error downloading {file.Name}: {ex.Message}");
                 return false;
             }
         }
 
-        private async Task<BlobContainerClient> GetBlobContainerClientAsync()
+        private async Task<BlobContainerClient> GetBlobContainerClientAsync(BlobStorageFile file)
         {
             try
             {
-                // TODO(apascual): Change the container name and set to configuration
                 var container = _blobServiceClient
-                    .GetBlobContainerClient("test-images");
+                    .GetBlobContainerClient(file.Container);
 
                 await container.CreateIfNotExistsAsync();
+
                 return container;
             }
             catch (Exception ex)
@@ -173,6 +173,11 @@ namespace Coengineer.Portal.Storage
                 _logger.LogError($"Cannot find blob container name: {ex.Message}");
                 throw;
             }
+        }
+
+        private string GetCdnAbsoluteUri(BlobStorageFile file)
+        {
+            return $"{_config.CdnHost}/{file.Endpoint}";
         }
     }
 }

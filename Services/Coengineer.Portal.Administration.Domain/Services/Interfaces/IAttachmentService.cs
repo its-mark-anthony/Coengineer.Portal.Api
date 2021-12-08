@@ -10,6 +10,8 @@ namespace Coengineer.Portal.Administration.Domain
     {
         Task<Response<AttachmentDto>> GetAttachmentAsync(Guid id);
 
+        Task<Response<AttachmentDto>> SaveAttachmentAsync(AttachmentSaveDto attachment);
+
         Task<Response<AttachmentDto>> UploadAttachmentAsync(AttachmentUploadDto attachment);
 
         Task<Response<JobSummaryDto>> UploadAttachmentAsync(AttachmentUploadJobDto attachment);

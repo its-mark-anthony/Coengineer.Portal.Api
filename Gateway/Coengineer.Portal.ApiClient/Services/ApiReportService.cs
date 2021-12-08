@@ -16,15 +16,15 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiReportService : ApiClientBase, IApiReportService
     {
-        private readonly IEventBus _eventBus;
         private readonly IServiceProvider _serviceProvider;
         private readonly IBackgroundJobService _backgroundJobService;
+        private readonly IReportGenerateDirector _reportGenerateDirector;
         private readonly IApiAttachmentService _attachmentService;
 
         public ApiReportService(
-            IEventBus eventBus,
             IServiceProvider serviceProvider,
             IBackgroundJobService backgroundJobService,
+            IReportGenerateDirector reportGenerateDirector,
             IApiAttachmentService attachmentService,
 
             HttpClient httpClient,
@@ -39,9 +39,9 @@ namespace Coengineer.Portal.ApiClient
               mapper,
               logger)
         {
-            _eventBus = eventBus;
             _serviceProvider = serviceProvider;
             _backgroundJobService = backgroundJobService;
+            _reportGenerateDirector = reportGenerateDirector;
             _attachmentService = attachmentService;
         }
 
@@ -138,8 +138,9 @@ namespace Coengineer.Portal.ApiClient
                     .GetReportGenerateFactory();
 
                 // Execute the generate on director
-                var reportDirector = new ReportGenerateDirector(reportGenerate);
-                var generatedReportViewTable = await reportDirector.GenerateViewTable();
+                //var reportDirector = new ReportGenerateDirector(reportGenerate);
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+                var generatedReportViewTable = await _reportGenerateDirector.GenerateViewTableAsync();
 
                 var generatedReportResponse = new ReportGenerateResponseDto() { Entities = generatedReportViewTable.DataRecords };
                 return Response<ReportGenerateResponseDto>.Success(generatedReportResponse, generatedReportViewTable.TotalCount);
@@ -188,10 +189,13 @@ namespace Coengineer.Portal.ApiClient
                     JobType = JobType.ReportAttachment,
                     ReferenceObject = payload.ReferenceObject
                 };
+
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
                 _backgroundJobService.Enqueue(() => EnqueueExportReportAsync(
-                    reportGenerate,
+                    reportDetails.Data.Id, 
                     payload.FileType,
                     jobSummary));
+
                 //var exportFileDto = new ReportExportResponseDto()
                 //{
                 //    FileType = payload.FileType,
@@ -227,29 +231,30 @@ namespace Coengineer.Portal.ApiClient
             return await DeleteEntityAsync<ReportDetailsDto>(id);
         }
 
-        private async Task EnqueueExportReportAsync(
-            IReportGenerate reportGenerate,
+        public async Task EnqueueExportReportAsync(
+            Guid reportId,
             FileType fileType,
             dynamic referenceObject)
         {
-            var reportDirector = new ReportGenerateDirector(reportGenerate);
-            var reportManagerMap = new Dictionary<FileType, Func<Task<byte[]>>>()
+            if (!_reportGenerateDirector.HasFactory) return;
+
+            var reportManagerMap = new Dictionary<FileType, Func<Task<FileData>>>()
             {
-                { FileType.Xlsx, reportDirector.GenerateExcelDocument },
-                { FileType.Csv, reportDirector.GenerateCsvDocument },
-                { FileType.Pdf, reportDirector.GeneratePdfDocument }
+                { FileType.Xlsx, _reportGenerateDirector.GenerateExcelDocumentAsync },
+                { FileType.Csv, _reportGenerateDirector.GenerateCsvDocumentAsync },
+                { FileType.Pdf, _reportGenerateDirector.GeneratePdfDocumentAsync }
             };
 
-            var result = reportManagerMap.TryGetValue(fileType, out var exportFunc);
+            var result = reportManagerMap.TryGetValue(fileType, out var generateOutput);
             if (!result) return;
 
-            var exportedByte = await exportFunc();
+            var fileData = await generateOutput();
             await _attachmentService.UploadAttachmentAsync(new AttachmentUploadJobDto()
             {
-                EntityId = reportGenerate.GetReportDetails().Id,
+                EntityId = reportId,
                 EntityType = EntityType.Report,
-                Content = exportedByte,
-                FileName = string.Empty,
+                Content = fileData.Content,
+                FileName = fileData.FileName,
                 ReferenceObject = referenceObject
             });
         }

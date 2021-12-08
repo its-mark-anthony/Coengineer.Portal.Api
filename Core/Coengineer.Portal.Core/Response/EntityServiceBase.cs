@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Core
 
         protected async Task<Response<TDetailsDto>> CreateEntityAsync<TEntity, TCreateDto, TDetailsDto>(
             TCreateDto createEntity)
-            where TEntity : DbEntityBase, new()
+            where TEntity : DbEntityIdBase, new()
             where TCreateDto : class, new()
             where TDetailsDto : EntityBaseDto, new()
         {
@@ -62,7 +62,7 @@ namespace Coengineer.Portal.Core
         protected async Task<Response<TDetailsDto>> UpdateEntityAsync<TEntity, TUpdateDto, TCriteria, TDetailsDto>(
             Guid id,
             TUpdateDto updateEntity)
-            where TEntity : DbEntityBase, new()
+            where TEntity : DbEntityIdBase, new()
             where TUpdateDto : class, new()
             where TCriteria : class, ISearchCriteria
             where TDetailsDto : EntityBaseDto, new()

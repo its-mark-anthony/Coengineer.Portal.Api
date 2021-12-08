@@ -10,13 +10,13 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class UploadAttachmentEventHandler : IIntegrationEventHandler<UploadAttachmentEvent>
+    public class SaveAttachmentEventHandler : IIntegrationEventHandler<SaveAttachmentEvent>
     {
         private readonly AdministrationDbContext _context;
         private readonly IEventBus _eventBus;
         private readonly IAttachmentService _attachmentService;
 
-        public UploadAttachmentEventHandler(
+        public SaveAttachmentEventHandler(
             AdministrationDbContext context,
             IEventBus eventBus,
             IAttachmentService attachmentService)
@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Administration.Domain
             _attachmentService = attachmentService;
         }
 
-        public async Task Handle(UploadAttachmentEvent @event)
+        public async Task Handle(SaveAttachmentEvent @event)
         {
             // Get Executor user information
             var userCriteria = new UsersCriteria() { Id = @event.ExecutorUserId };
@@ -58,15 +58,7 @@ namespace Coengineer.Portal.Administration.Domain
                     .SetStatus(JobStatus.InProgress)
                     .SetResourceId(request.EntityId);
 
-                // Upload attachment to cloud
-                var response = await _attachmentService.UploadAttachmentAsync(new AttachmentUploadDto()
-                {
-                    EntityId = request.EntityId,
-                    EntityType = request.EntityType,
-                    FileName = request.FileName,
-                    Content = request.Content
-                });
-
+                var response = await _attachmentService.SaveAttachmentAsync(request);
                 if (response.Succeeded)
                 {
                     var jobInfo = new AttachmentJobInfo()
@@ -91,7 +83,7 @@ namespace Coengineer.Portal.Administration.Domain
                 .NotifyJobEnd();
         }
 
-        public async Task<bool> Validate(UploadAttachmentEvent @event)
+        public async Task<bool> Validate(SaveAttachmentEvent @event)
         {
             var userContext = await UserContext.GetInstanceAsync();
             return userContext.UserId != Guid.Empty;

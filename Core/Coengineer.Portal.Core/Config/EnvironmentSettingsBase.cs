@@ -53,6 +53,8 @@ namespace Coengineer.Portal.Core
 
         public string StorageEndpointSuffix => GetEnvVariable(EnvironmentConstants.StorageEndpointSuffix);
 
+        public string StorageCdnHost => GetEnvVariable(EnvironmentConstants.StorageCdnHost);
+
         protected static string GetEnvVariable(string environmentKey)
         {
             try

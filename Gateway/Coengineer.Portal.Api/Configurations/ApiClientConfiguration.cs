@@ -38,6 +38,8 @@ namespace Coengineer.Portal.Api
             services.AddHttpClient<IApiApprovalService, ApiApprovalService>();
             services.AddHttpClient<IApiAttachmentService, ApiAttachmentService>();
 
+            services.AddSingleton<IReportGenerateDirector, ReportGenerateDirector>();
+
             return services;
         }
     }

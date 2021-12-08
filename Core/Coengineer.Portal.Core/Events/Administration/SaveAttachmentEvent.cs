@@ -5,12 +5,12 @@ using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Core
 {
-    public class UploadAttachmentEvent : IntegrationEvent
+    public class SaveAttachmentEvent : IntegrationEvent
     {
         public Guid? ExecutorUserId { get; set; }
 
         public JobSummaryDto JobDataSummary { get; set; }
 
-        public IEnumerable<AttachmentActionRequestDto> Requests { get; set; }
+        public IEnumerable<AttachmentSaveDto> Requests { get; set; }
     }
 }

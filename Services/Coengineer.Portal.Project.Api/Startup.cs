@@ -29,7 +29,7 @@ namespace Coengineer.Portal.Project.Api
                     .ConfigureAuthentication()
                     .ConfigureResponseCompression()
                     .ConfigureCoreServices<IEntityServiceBase>("Coengineer.Portal.Project.Domain")
-                    .ConfigureHangfire()
+                    //.ConfigureHangfire()
                     .ConfigureEventBus();
                     //.ConfigureEventHandlers()
                     //.ConfigureEventSubscribers();

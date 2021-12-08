@@ -61,7 +61,7 @@ namespace Coengineer.Portal.Shared
             });
 
             // Create data rows
-            enumerable.ToList().ForEach(item =>
+            enumerable?.ToList().ForEach(item =>
             {
                 if (item == null) { return; }
 

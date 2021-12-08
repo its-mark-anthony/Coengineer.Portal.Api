@@ -5,15 +5,15 @@ namespace Coengineer.Portal.Storage
 {
     public interface IBlobStorage
     {
-        Task<byte[]> GetContentAsync(string name);
-        Task<Stream> GetStreamAsync(string name);
+        Task<byte[]> GetContentAsync(BlobStorageFile file);
+        Task<Stream> GetStreamAsync(BlobStorageFile file);
 
-        Task<bool> IsExistAsync(string name);
-        Task<bool> DeleteAsync(string name);
+        Task<bool> IsExistAsync(BlobStorageFile file);
+        Task<bool> DeleteAsync(BlobStorageFile file);
 
-        Task<StorageFileInfo> UploadAsync(string name, Stream stream);
-        Task<StorageFileInfo> UploadAsync(string name, byte[] content);
-        Task<bool> DownloadAsync(string name, Stream stream);
+        Task<StorageFileInfo> UploadAsync(BlobStorageFile file, Stream stream);
+        Task<StorageFileInfo> UploadAsync(BlobStorageFile file, byte[] content);
+        Task<bool> DownloadAsync(BlobStorageFile file, Stream stream);
 
         // TODO(apascual):
         // 1. Need to check on how to set the endpoint, is it per settings per company?
