@@ -44,6 +44,12 @@ namespace Coengineer.Portal.Models
         [DisplayName("Total Hours")]
         public decimal? TimesheetTotalHours { get; set; }
 
+        [DisplayName("Utilisation")]
+        public decimal? TimesheetUtilisation { get; set; }
+
+        [DisplayName("Standard Work Hours")]
+        public decimal? TimesheetStandardWorkHours { get; set; }
+
         [DisplayName("Task")]
         public string TimesheetTaskName { get; set; }
 

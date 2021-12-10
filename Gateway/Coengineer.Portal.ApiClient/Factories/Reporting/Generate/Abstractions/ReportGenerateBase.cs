@@ -75,37 +75,25 @@ namespace Coengineer.Portal.ApiClient
             });
 
             // Get the first priority group
-            var groupOperatorColumns = ReportDetails.ReportColumns.Where(reportColumn =>
-                reportColumn.DataOperator.HasValue && reportColumn.DataOperator != DataOperator.None);
+            var groupOperatorColumns = ReportDetails.ReportColumns
+                .Where(reportColumn => reportColumn.DataOperator.HasValue && 
+                    reportColumn.DataOperator != DataOperator.None);
 
             foreach (var itemMap in finalReportsMap)
             {
                 var recordType = typeof(TResponse);
 
                 // Add the main group to the list of records
-                var mainGroupEntry = Activator.CreateInstance<TResponse>();
-                var mainGroupProperty = recordType.GetProperty(priorityRowGroup);
-                var mainGroupValue = CommonUtility.ConvertDataByType<object>(
-                    mainGroupProperty.PropertyType, itemMap.Key);
-                mainGroupProperty.SetValue(mainGroupEntry, mainGroupValue);
+                var allRecords = itemMap.Value
+                    .SelectMany(subGroup => subGroup.ToList())
+                    .ToList();
 
-                if (!groupOperatorColumns.IsNullOrEmpty())
-                {
-                    var allRecords = itemMap.Value
-                        .SelectMany(subGroup => subGroup.ToList())
-                        .ToList();
-                    groupOperatorColumns.ToList().ForEach(operatorColumn =>
-                    {
-                        var targetProperty = recordType.GetProperty(operatorColumn.FieldName);
-                        if (targetProperty == null) { return; }
+                var mainGroupEntry = CreateEntityEntry(
+                     itemMap.Key,
+                     priorityRowGroup,
+                     groupOperatorColumns.ToList(),
+                     allRecords);
 
-                        var calculatedValue = ExecuteDataOperator(
-                            allRecords,
-                            record => (decimal)targetProperty.GetValue(record, null),
-                            operatorColumn.DataOperator.Value);
-                        targetProperty?.SetValue(mainGroupEntry, calculatedValue);
-                    });
-                }
                 finalReports.Add(mainGroupEntry);
 
                 // Iterate in each values
@@ -120,27 +108,12 @@ namespace Coengineer.Portal.ApiClient
                     {
                         if (columnIdx == 0) { continue; }
 
-                        var subGroupEntry = Activator.CreateInstance<TResponse>();
-                        var subGroupProperty = recordType.GetProperty(rowGroupColumnNames[columnIdx]);
-                        var subGroupValue = CommonUtility.ConvertDataByType<object>(
-                            subGroupProperty.PropertyType, splittedKey[columnIdx]);
-                        subGroupProperty.SetValue(subGroupEntry, subGroupValue);
+                        var subGroupEntry = CreateEntityEntry(
+                            splittedKey[columnIdx],
+                            rowGroupColumnNames[columnIdx],
+                            groupOperatorColumns.ToList(),
+                            itemGroup.ToList());
 
-                        if (!groupOperatorColumns.IsNullOrEmpty())
-                        {
-                            var subGroupRecords = itemGroup.ToList();
-                            groupOperatorColumns.ToList().ForEach(operatorColumn =>
-                            {
-                                var targetProperty = recordType.GetProperty(operatorColumn.FieldName);
-                                if (targetProperty == null) { return; }
-
-                                var calculatedValue = ExecuteDataOperator(
-                                    subGroupRecords,
-                                    record => (decimal)targetProperty.GetValue(record, null),
-                                    operatorColumn.DataOperator.Value);
-                                targetProperty?.SetValue(subGroupEntry, calculatedValue);
-                            });
-                        }
                         finalReports.Add(subGroupEntry);
                     }
 
@@ -230,6 +203,62 @@ namespace Coengineer.Portal.ApiClient
                 ?.DisplayOrder ?? 0;
 
             return firstSortOrder.CompareTo(secondSortOrder);
+        }
+
+        private TResponse CreateEntityEntry(
+            object rawValue,
+            string propertyName,
+            List<ReportColumnDto> operatorColumns,
+            List<TResponse> allRecords)
+        {
+            var recordType = typeof(TResponse);
+            var entity = Activator.CreateInstance<TResponse>();
+            var entityProperty = recordType.GetProperty(propertyName);
+
+            var operatorColumnFound = operatorColumns
+                ?.Find(operatorColumn => operatorColumn.FieldName == propertyName);
+
+            if (operatorColumnFound != null)
+            {
+                var calculatedValue = ExecuteDataOperator(
+                    allRecords,
+                    record => (decimal)entityProperty.GetValue(record, null),
+                    operatorColumnFound.DataOperator.Value);
+                entityProperty?.SetValue(entity, calculatedValue);
+            }
+            else
+            {
+                var entityValue = CommonUtility.ConvertDataByType<object>(
+                    entityProperty.PropertyType,
+                    rawValue);
+
+                entityProperty.SetValue(entity, entityValue);
+            }
+
+            // TODO(apascual): This will print all the items
+            //var subGroupEntry = Activator.CreateInstance<TResponse>();
+            //var subGroupProperty = recordType.GetProperty(rowGroupColumnNames[columnIdx]);
+            //var subGroupValue = CommonUtility.ConvertDataByType<object>(
+            //    subGroupProperty.PropertyType, splittedKey[columnIdx]);
+            //subGroupProperty.SetValue(subGroupEntry, subGroupValue);
+
+            //if (!groupOperatorColumns.IsNullOrEmpty())
+            //{
+            //    var subGroupRecords = itemGroup.ToList();
+            //    groupOperatorColumns.ToList().ForEach(operatorColumn =>
+            //    {
+            //        var targetProperty = recordType.GetProperty(operatorColumn.FieldName);
+            //        if (targetProperty == null) { return; }
+
+            //        var calculatedValue = ExecuteDataOperator(
+            //            subGroupRecords,
+            //            record => (decimal)targetProperty.GetValue(record, null),
+            //            operatorColumn.DataOperator.Value);
+            //        targetProperty?.SetValue(subGroupEntry, calculatedValue);
+            //    });
+            //}
+
+            return entity;
         }
     }
 }

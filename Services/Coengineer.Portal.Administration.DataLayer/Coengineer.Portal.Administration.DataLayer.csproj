@@ -25,6 +25,7 @@
     <EmbeddedResource Include="Scripts\202109081220_Remove-filter-goups.sql" />
     <EmbeddedResource Include="Scripts\202110021508_Update-report-filters-option-type.sql" />
     <EmbeddedResource Include="Scripts\202111021446_Create-attachment-table.sql" />
+    <EmbeddedResource Include="Scripts\202112111558_Remove-mimetype-from-attachment.sql" />
   </ItemGroup>
 
   <ItemGroup>

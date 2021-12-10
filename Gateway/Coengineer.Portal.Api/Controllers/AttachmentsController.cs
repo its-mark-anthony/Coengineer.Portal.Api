@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteApprovals)]
+    [Route(ApiConstants.ApiRouteAttachments)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("{id}")]
-        [AuthorizePermission(PermissionCode.AttachmentView)]
+        //[AuthorizePermission(PermissionCode.AttachmentView)]
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAttachmentAsync(Guid id)
         {
