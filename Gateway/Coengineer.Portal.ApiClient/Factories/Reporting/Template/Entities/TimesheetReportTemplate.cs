@@ -17,12 +17,12 @@ namespace Coengineer.Portal.ApiClient
         {
             // Build Timesheet Filters
             var timesheetFilter = new ReportTimesheetRequestDto();
-            var timesheetFilterGroup = new ReportTemplateFilterGroupDto("Timesheet Filters", 
+            var timesheetFilterGroup = new ReportTemplateFilterGroupDto("Timesheet Filters",
                 new List<ReportTemplateFilterDto>()
                 {
                     new ReportTemplateFilterDto(
                         nameof(timesheetFilter.DateRange),
-                        GetDisplayName<ReportTimesheetRequestDto>(entity => entity.DateRange), 
+                        GetDisplayName<ReportTimesheetRequestDto>(entity => entity.DateRange),
                         DataType.DateRange),
                     new ReportTemplateFilterDto(
                         nameof(timesheetFilter.UserIds),
@@ -82,6 +82,14 @@ namespace Coengineer.Portal.ApiClient
                     new ReportTemplateColumnDto(
                         nameof(timesheetColumn.TimesheetTotalHours),
                         GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetTotalHours),
+                        DataType.Numeric, GetNumericSummaryOption()),
+                    new ReportTemplateColumnDto(
+                        nameof(timesheetColumn.TimesheetStandardWorkHours),
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetStandardWorkHours),
+                        DataType.Numeric, GetNumericSummaryOption()),
+                    new ReportTemplateColumnDto(
+                        nameof(timesheetColumn.TimesheetUtilisation),
+                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetUtilisation),
                         DataType.Numeric, GetNumericSummaryOption())
                 });
             _reportTemplateModel.AddColumnGroup(timesheetColumnGroup);

@@ -13,5 +13,10 @@ namespace Coengineer.Portal.Shared
             var nullableType = Nullable.GetUnderlyingType(enumType);
             return (nullableType != null) && nullableType.IsEnum;
         }
+
+        public static Type GetUnderlyingType(this Type objectType)
+        {
+            return Nullable.GetUnderlyingType(objectType) ?? objectType;
+        }
     }
 }

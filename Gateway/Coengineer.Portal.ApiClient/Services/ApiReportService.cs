@@ -196,12 +196,6 @@ namespace Coengineer.Portal.ApiClient
                     payload.FileType,
                     jobSummary));
 
-                //var exportFileDto = new ReportExportResponseDto()
-                //{
-                //    FileType = payload.FileType,
-                //    FileName = @$"{ reportDetails.Data.Name.ToPascalCase() }_{ Guid.NewGuid() }",
-                //    FileBytes = Convert.ToBase64String(reportExportedFileBytes)
-                //};
                 return Response<JobSummaryDto>.Success(jobSummary);
             }
             catch (Exception ex)

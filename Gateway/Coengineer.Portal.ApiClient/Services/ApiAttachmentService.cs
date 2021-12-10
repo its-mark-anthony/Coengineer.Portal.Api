@@ -30,7 +30,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var apiResponse = await ApiHttpClient()
-                    .GetAsync($"/{ ApiRoute }/${id}");
+                    .GetAsync($"/{ ApiRoute }/{id}");
 
                 return apiResponse.IsSuccessStatusCode ?
                      await MapApiEntityResponseAsync<AttachmentDto>(apiResponse.Content) :

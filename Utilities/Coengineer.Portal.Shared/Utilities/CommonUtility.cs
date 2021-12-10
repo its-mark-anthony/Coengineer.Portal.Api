@@ -56,7 +56,9 @@ namespace Coengineer.Portal.Shared
             }
 
             // Convert common objects suchs as from string to Int, Double, Float, Boolean, etc...
-            var objectMethod = propertyType.GetMethod("Parse", new[] { typeof(string) });
+            var objectMethod = propertyType
+                .GetUnderlyingType()
+                .GetMethod("Parse", new[] { typeof(string) });
             if (!Equals(objectMethod, null))
             {
                 actualObjectValue = objectMethod

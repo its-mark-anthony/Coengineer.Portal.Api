@@ -193,8 +193,21 @@ namespace Coengineer.Portal.ApiClient
                         };
                         timesheetReport.TimesheetWorkHours = timesheetReport.TimesheetBillableHours +
                             timesheetReport.TimesheetNonBillableHours;
+
                         timesheetReport.TimesheetTotalHours = timesheetReport.TimesheetWorkHours +
                             timesheetReport.TimesheetLeaveHours;
+
+                        // TODO(apascual): check this out man
+                        var timeOffInLieu = associatedTimeoffs.IsNullOrEmpty() ?
+                                0.0M :
+                                (decimal)associatedTimeoffs
+                                ?.Where(timeoff => timeoff.Type == TimeoffType.TimeOffInLieu)
+                                ?.Select(timeoff => timeoff.DurationInHours)
+                                .Sum();
+                        timesheetReport.TimesheetStandardWorkHours = timesheetReport.TimesheetWorkHours > 0 ?
+                             7.6M - (timesheetReport.TimesheetLeaveHours - timeOffInLieu) : 0.0M;
+                        timesheetReport.TimesheetUtilisation = timesheetReport.TimesheetBillableHours /
+                            timesheetReport.TimesheetStandardWorkHours;
 
                         timesheetReports.Add(timesheetReport);
                     });
