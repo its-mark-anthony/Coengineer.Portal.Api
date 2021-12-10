@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -19,5 +20,9 @@ namespace Coengineer.Portal.Models
         public decimal OrderValue { get; set; }
 
         public ActionStatus Status { get; set; }
+
+        public ICollection<AttachmentDto> Attachments { get; set; }
+
+        public int AttachmentCount => Attachments?.Count ?? 0;
     }
 }

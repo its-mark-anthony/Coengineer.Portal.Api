@@ -1,5 +1,6 @@
 ﻿using Coengineer.Portal.Shared;
 using NodaTime;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -19,5 +20,7 @@ namespace Coengineer.Portal.Models
 
         [PropertyRequired]
         public ActionStatus Status { get; set; }
+
+        public IEnumerable<AttachmentRequestDto> Attachments { get; set; }
     }
 }

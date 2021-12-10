@@ -141,78 +141,78 @@ namespace Coengineer.Portal.Project.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{id}/purchase-orders")]
-        public async Task<IActionResult> GetClientPurchaseOrdersAsync(
+        [Route("{id}/client-purchase-order")]
+        public async Task<IActionResult> GetClientPurchaseOrderAsync(
             Guid id,
             [FromQuery] ClientPurchaseOrderCriteria criteria)
         {
             var dbRequest = new Request<ClientPurchaseOrderCriteria>(criteria);
-            var response = await _clientEngagementService.GetClientPurchaseOrdersAsync(id, dbRequest);
+            var response = await _clientEngagementService.GetClientPurchaseOrderAsync(id, dbRequest);
             return Ok(response);
         }
 
         [HttpGet]
-        [Route("{id}/purchase-orders/{purchaseOrderId}")]
+        [Route("{id}/client-purchase-order/{purchaseOrderId}")]
         public async Task<IActionResult> GetClientPurchaseOrdersAsync(Guid id, Guid purchaseOrderId)
         {
-            var response = await _clientEngagementService.GetClientPurchaseOrdersAsync(id, purchaseOrderId);
+            var response = await _clientEngagementService.GetClientPurchaseOrderAsync(id, purchaseOrderId);
             return Ok(response);
         }
 
         [HttpPost]
-        [Route("{id}/purchase-orders")]
-        public async Task<IActionResult> CreateClientPurchaseOrdersAsync(
+        [Route("{id}/client-purchase-order")]
+        public async Task<IActionResult> CreateClientPurchaseOrderAsync(
             Guid id,
             ClientPurchaseOrderCreateDto createPayload)
         {
-            var response = await _clientEngagementService.CreateClientPurchaseOrdersAsync(id, createPayload);
+            var response = await _clientEngagementService.CreateClientPurchaseOrderAsync(id, createPayload);
             return Ok(response);
         }
 
         [HttpPut]
-        [Route("{id}/purchase-orders/{purchaseOrderId}")]
-        public async Task<IActionResult> UpdateClientPurchaseOrdersAsync(Guid id, Guid purchaseOrderId,
+        [Route("{id}/client-purchase-order/{purchaseOrderId}")]
+        public async Task<IActionResult> UpdateClientPurchaseOrderAsync(Guid id, Guid purchaseOrderId,
             ClientPurchaseOrderUpdateDto updatePayload)
         {
-            var response = await _clientEngagementService.UpdateClientPurchaseOrdersAsync(
+            var response = await _clientEngagementService.UpdateClientPurchaseOrderAsync(
                 id, purchaseOrderId, updatePayload);
             return Ok(response);
         }
 
         [HttpGet]
-        [Route("{id}/contracts")]
-        public async Task<IActionResult> GetClientContractsAsync(
+        [Route("{id}/client-contract")]
+        public async Task<IActionResult> GetClientContractAsync(
             Guid id,
             [FromQuery] ClientContractCriteria criteria)
         {
             var dbRequest = new Request<ClientContractCriteria>(criteria);
-            var response = await _clientEngagementService.GetClientContractsAsync(id, dbRequest);
+            var response = await _clientEngagementService.GetClientContractAsync(id, dbRequest);
             return Ok(response);
         }
 
         [HttpGet]
-        [Route("{id}/contracts/{contractId}")]
-        public async Task<IActionResult> GetClientContractsAsync(Guid id, Guid contractId)
+        [Route("{id}/client-contracts/{contractId}")]
+        public async Task<IActionResult> GetClientContractAsync(Guid id, Guid contractId)
         {
-            var response = await _clientEngagementService.GetClientContractsAsync(id, contractId);
+            var response = await _clientEngagementService.GetClientContractAsync(id, contractId);
             return Ok(response);
         }
 
         [HttpPost]
-        [Route("{id}/contracts")]
-        public async Task<IActionResult> CreateClientContractsAsync(Guid id,
+        [Route("{id}/client-contract")]
+        public async Task<IActionResult> CreateClientContractAsync(Guid id,
             ClientContractCreateDto createPayload)
         {
-            var response = await _clientEngagementService.CreateClientContractsAsync(id, createPayload);
+            var response = await _clientEngagementService.CreateClientContractAsync(id, createPayload);
             return Ok(response);
         }
 
         [HttpPut]
-        [Route("{id}/contracts/{contractId}")]
-        public async Task<IActionResult> UpdateClientContractsAsync(Guid id, Guid contractId,
+        [Route("{id}/client-contract/{contractId}")]
+        public async Task<IActionResult> UpdateClientContractAsync(Guid id, Guid contractId,
             ClientContractUpdateDto updatePayload)
         {
-            var response = await _clientEngagementService.UpdateClientContractsAsync(
+            var response = await _clientEngagementService.UpdateClientContractAsync(
                 id, contractId, updatePayload);
             return Ok(response);
         }

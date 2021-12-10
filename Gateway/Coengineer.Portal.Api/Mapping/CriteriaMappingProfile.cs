@@ -21,6 +21,8 @@ namespace Coengineer.Portal.Api
 
             CreateMap<ApproversCriteriaDto, ApproversCriteria>(MemberList.Destination).ReverseMap();
 
+            CreateMap<AttachmentsCriteriaDto, AttachmentsCriteria>(MemberList.Destination).ReverseMap();
+
             CreateMap<ProjectsCriteriaDto, ProjectsCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<TasksCriteriaDto, TasksCriteria>(MemberList.Destination).ReverseMap();
 

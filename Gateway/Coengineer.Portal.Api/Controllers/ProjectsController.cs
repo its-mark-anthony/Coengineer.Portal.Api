@@ -25,6 +25,7 @@ namespace Coengineer.Portal.Api.Controllers
     public class ProjectsController : ApiControllerBase
     {
         private readonly IApiProjectService _apiProjectService;
+        private readonly IApiProjectClientEngagementService _apiProjectClientEngagementService;
 
         /// <summary>
         /// Constructor
@@ -35,10 +36,12 @@ namespace Coengineer.Portal.Api.Controllers
         public ProjectsController(
             IMapper mapper,
             ILogger<ProjectsController> logger,
-            IApiProjectService apiProjectService)
+            IApiProjectService apiProjectService,
+            IApiProjectClientEngagementService apiProjectClientEngagementService)
             : base(logger, mapper)
         {
             _apiProjectService = apiProjectService;
+            _apiProjectClientEngagementService = apiProjectClientEngagementService;
         }
 
         /// <summary>
@@ -225,7 +228,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetProjectClientPurchaseOrderAsync(Guid id,
             [FromQuery] ClientPurchaseOrderCriteriaDto criteria)
         {
-            var response = await _apiProjectService.GetClientPurchaseOrderAsync(id, criteria);
+            var response = await _apiProjectClientEngagementService.GetClientPurchaseOrderAsync(id, criteria);
             return ApiResponse(response);
         }
 
@@ -240,7 +243,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectClientPurchaseOrderAsync(Guid id, Guid purchaseOrderId)
         {
-            var response = await _apiProjectService.GetClientPurchaseOrderAsync(id, purchaseOrderId);
+            var response = await _apiProjectClientEngagementService.GetClientPurchaseOrderAsync(id, purchaseOrderId);
             return ApiResponse(response);
         }
 
@@ -256,7 +259,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> CreateClientPurchaseOrderAsync(Guid id,
             [FromBody] ClientPurchaseOrderCreateDto createPayload)
         {
-            var response = await _apiProjectService.CreateClientPurchaseOrderAsync(id, createPayload);
+            var response = await _apiProjectClientEngagementService.CreateClientPurchaseOrderAsync(id, createPayload);
             return ApiResponse(response);
         }
 
@@ -275,7 +278,7 @@ namespace Coengineer.Portal.Api.Controllers
             Guid purchaseOrderId,
             [FromBody] ClientPurchaseOrderUpdateDto updatePayload)
         {
-            var response = await _apiProjectService.UpdateClientPurchaseOrderAsync(id, purchaseOrderId, updatePayload);
+            var response = await _apiProjectClientEngagementService.UpdateClientPurchaseOrderAsync(id, purchaseOrderId, updatePayload);
             return ApiResponse(response);
         }
 
@@ -292,7 +295,7 @@ namespace Coengineer.Portal.Api.Controllers
             Guid id,
             [FromQuery] ClientContractCriteriaDto criteria)
         {
-            var response = await _apiProjectService.GetClientContractAsync(id, criteria);
+            var response = await _apiProjectClientEngagementService.GetClientContractAsync(id, criteria);
             return ApiResponse(response);
         }
 
@@ -307,7 +310,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectClientContractAsync(Guid id, Guid contractId)
         {
-            var response = await _apiProjectService.GetClientContractAsync(id, contractId);
+            var response = await _apiProjectClientEngagementService.GetClientContractAsync(id, contractId);
             return ApiResponse(response);
         }
 
@@ -322,7 +325,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<ClientContractDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> CreateClientContractAsync(Guid id, [FromBody] ClientContractCreateDto payload)
         {
-            var response = await _apiProjectService.CreateClientContractAsync(id, payload);
+            var response = await _apiProjectClientEngagementService.CreateClientContractAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -341,7 +344,7 @@ namespace Coengineer.Portal.Api.Controllers
             Guid contractId,
             [FromBody] ClientContractUpdateDto updatePayload)
         {
-            var response = await _apiProjectService.UpdateClientContractAsync(id, contractId, updatePayload);
+            var response = await _apiProjectClientEngagementService.UpdateClientContractAsync(id, contractId, updatePayload);
             return ApiResponse(response);
         }
     }

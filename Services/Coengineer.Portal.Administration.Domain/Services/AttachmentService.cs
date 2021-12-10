@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -48,9 +49,37 @@ namespace Coengineer.Portal.Administration.Domain
                 EntityType = attachment.EntityType
             });
             var attachmentDto = Mapper.Map<AttachmentDto>(attachment);
-            attachmentDto.Content = storageData;
+            var base64content = (storageData != null && storageData.Length > 0) ?
+                Convert.ToBase64String(storageData) : null;
+            attachmentDto.Content = base64content;
 
             return Response<AttachmentDto>.Success(attachmentDto);
+        }
+
+        public async Task<Response<List<AttachmentDto>>> GetAttachmentsAsync(Request<AttachmentsCriteria> request)
+        {
+            var queryRequest = new GetAttachmentsQuery(DbContext, request);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (queryResult.Failed)
+            {
+                return Response<List<AttachmentDto>>.DatabaseRequestError(queryResult.ErrorMessage);
+            }
+
+            var attachmentList = Mapper.Map<List<AttachmentDto>>(queryResult.Data);
+            foreach (var attachment in attachmentList)
+            {
+                var storageData = await _blobStorage.GetContentAsync(new()
+                {
+                    Name = attachment.FileName,
+                    EntityType = attachment.EntityType
+
+                });
+                var base64content = (storageData != null && storageData.Length > 0) ?
+                    Convert.ToBase64String(storageData) : null;
+                attachment.Content = base64content;
+            }
+
+            return Response<List<AttachmentDto>>.Success(attachmentList);
         }
 
         public async Task<Response<AttachmentDto>> SaveAttachmentAsync(AttachmentSaveDto attachment)
@@ -88,13 +117,13 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             // Upload the attachment to the cloud and get the associated url for it
-            var storageInfo = await _blobStorage.UploadAsync(
-                new()
-                {
-                    Name = attachment.FileName,
-                    EntityType = attachment.EntityType
-                },
-                attachment.Content);
+            var storageInfo = await _blobStorage.UploadAsync(new()
+            {
+                Name = attachment.FileName,
+                EntityType = attachment.EntityType
+            },
+            attachment.Content);
+
             var attachmentCreate = Mapper.Map<Attachment>(attachment);
             attachmentCreate.FileUrl = storageInfo.FileUrl;
 
@@ -109,9 +138,56 @@ namespace Coengineer.Portal.Administration.Domain
 
             var createdRecord = createResult.Data.FirstOrDefault();
             var mappedEntity = _mapper.Map<AttachmentDto>(createdRecord);
-            mappedEntity.Content = attachment.Content;
+            var base64content = (attachment.Content != null && attachment.Content.Length > 0) ?
+                Convert.ToBase64String(attachment.Content) : null;
+            mappedEntity.Content = base64content;
 
             return Response<AttachmentDto>.Success(mappedEntity);
+        }
+
+        public async Task<Response<List<AttachmentDto>>> UploadAttachmentsAsync(AttachmentUploadRequestsDto attachments)
+        {
+            // Validates all fields in the payload
+            var validationErrors = ValidateProperties(attachments);
+            if (!validationErrors.IsNullOrEmpty())
+            {
+                return Response<List<AttachmentDto>>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.DatabaseIssue));
+            }
+            var attachmentEntities = new List<AttachmentDto>();
+
+            // Upload the attachment to the cloud and get the associated url for it
+            foreach (var attachment in attachments.Attachments)
+            {
+                var storageInfo = await _blobStorage.UploadAsync(new()
+                {
+                    Name = attachment.FileName,
+                    EntityType = attachment.EntityType
+                },
+                attachment.Content);
+
+                var attachmentCreate = Mapper.Map<Attachment>(attachment);
+                attachmentCreate.FileUrl = storageInfo?.FileUrl ?? string.Empty;
+
+                // Create the record information on database
+                var createRequest = new CreateEntitiesCommand<Attachment>(DbContext, attachmentCreate);
+                var createResult = await createRequest.ExecuteAsync();
+                if (createResult.Failed)
+                {
+                    return Response<List<AttachmentDto>>.DatabaseRequestError(
+                        createResult.ErrorMessage);
+                }
+
+                var createdRecord = createResult.Data.FirstOrDefault();
+                var mappedEntity = _mapper.Map<AttachmentDto>(createdRecord);
+                var base64content = (attachment.Content != null && attachment.Content.Length > 0) ?
+                    Convert.ToBase64String(attachment.Content) : null;
+                mappedEntity.Content = base64content;
+
+                attachmentEntities.Add(mappedEntity);
+            }
+
+            return Response<List<AttachmentDto>>.Success(attachmentEntities);
         }
 
         public async Task<Response<JobSummaryDto>> UploadAttachmentAsync(
