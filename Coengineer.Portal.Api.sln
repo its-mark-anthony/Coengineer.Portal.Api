@@ -61,7 +61,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.EventBus"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Storage", "Utilities\Coengineer.Portal.Storage\Coengineer.Portal.Storage.csproj", "{BDA0E370-BA6D-4EE6-987F-98F3B637D8CC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Coengineer.Portal.BackgroundJob", "Coengineer.Portal.BackgroundJob\Coengineer.Portal.BackgroundJob.csproj", "{936BB494-C10D-4537-95E5-FF536EB0FD50}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.BackgroundJob", "Utilities\Coengineer.Portal.BackgroundJob\Coengineer.Portal.BackgroundJob.csproj", "{93D18070-6E95-46FD-9988-5A9AA122B804}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -149,10 +149,10 @@ Global
 		{BDA0E370-BA6D-4EE6-987F-98F3B637D8CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BDA0E370-BA6D-4EE6-987F-98F3B637D8CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BDA0E370-BA6D-4EE6-987F-98F3B637D8CC}.Release|Any CPU.Build.0 = Release|Any CPU
-		{936BB494-C10D-4537-95E5-FF536EB0FD50}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{936BB494-C10D-4537-95E5-FF536EB0FD50}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{936BB494-C10D-4537-95E5-FF536EB0FD50}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{936BB494-C10D-4537-95E5-FF536EB0FD50}.Release|Any CPU.Build.0 = Release|Any CPU
+		{93D18070-6E95-46FD-9988-5A9AA122B804}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{93D18070-6E95-46FD-9988-5A9AA122B804}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{93D18070-6E95-46FD-9988-5A9AA122B804}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{93D18070-6E95-46FD-9988-5A9AA122B804}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -178,7 +178,7 @@ Global
 		{5EE7F835-5AF1-4D72-AED9-6C7869103073} = {4A868422-4E98-401B-B65D-C83F4D8059B9}
 		{780CD075-1D51-4501-AD0C-9871649E800B} = {4A868422-4E98-401B-B65D-C83F4D8059B9}
 		{BDA0E370-BA6D-4EE6-987F-98F3B637D8CC} = {4A868422-4E98-401B-B65D-C83F4D8059B9}
-		{936BB494-C10D-4537-95E5-FF536EB0FD50} = {4A868422-4E98-401B-B65D-C83F4D8059B9}
+		{93D18070-6E95-46FD-9988-5A9AA122B804} = {4A868422-4E98-401B-B65D-C83F4D8059B9}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {A39BA6AE-4229-46A3-BCDD-C1325A6AD75A}
