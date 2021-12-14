@@ -10,36 +10,36 @@ namespace Coengineer.Portal.Project.Domain
 {
     public interface IClientEngagementService : IEntityServiceBase
     {
-        Task<Response<List<ClientPurchaseOrderDto>>> GetClientPurchaseOrdersAsync(
+        Task<Response<List<ClientPurchaseOrderDto>>> GetClientPurchaseOrderAsync(
             Guid id,
             Request<ClientPurchaseOrderCriteria> request);
 
-        Task<Response<ClientPurchaseOrderDto>> GetClientPurchaseOrdersAsync(
+        Task<Response<ClientPurchaseOrderDto>> GetClientPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId);
 
-        Task<Response<ClientPurchaseOrderDto>> CreateClientPurchaseOrdersAsync(
+        Task<Response<ClientPurchaseOrderDto>> CreateClientPurchaseOrderAsync(
             Guid id,
             ClientPurchaseOrderCreateDto createPayload);
 
-        Task<Response<ClientPurchaseOrderDto>> UpdateClientPurchaseOrdersAsync(
+        Task<Response<ClientPurchaseOrderDto>> UpdateClientPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId,
             ClientPurchaseOrderUpdateDto updatePayload);
 
-        Task<Response<List<ClientContractDto>>> GetClientContractsAsync(
+        Task<Response<List<ClientContractDto>>> GetClientContractAsync(
             Guid id,
             Request<ClientContractCriteria> request);
 
-        Task<Response<ClientContractDto>> GetClientContractsAsync(
+        Task<Response<ClientContractDto>> GetClientContractAsync(
             Guid id,
             Guid contractId);
 
-        Task<Response<ClientContractDto>> CreateClientContractsAsync(
+        Task<Response<ClientContractDto>> CreateClientContractAsync(
             Guid id,
             ClientContractCreateDto createPayload);
 
-        Task<Response<ClientContractDto>> UpdateClientContractsAsync(
+        Task<Response<ClientContractDto>> UpdateClientContractAsync(
             Guid id,
             Guid contractId,
             ClientContractUpdateDto updatePayload);

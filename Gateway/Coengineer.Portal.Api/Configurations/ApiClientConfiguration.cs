@@ -20,6 +20,7 @@ namespace Coengineer.Portal.Api
             services.AddSingleton<IHttpClientOptions, HttpClientOptions>();
 
             services.AddHttpClient<IApiJobService, ApiJobService>();
+            services.AddHttpClient<IApiAttachmentService, ApiAttachmentService>();
             services.AddHttpClient<IApiRoleService, ApiRoleService>();
             services.AddHttpClient<IApiIdentityService, ApiIdentityService>();
             services.AddHttpClient<IApiUserService, ApiUserService>();
@@ -28,6 +29,7 @@ namespace Coengineer.Portal.Api
             services.AddHttpClient<IApiApprovalPathService, ApiApprovalPathService>();
             services.AddHttpClient<IApiReportService, ApiReportService>();
             services.AddHttpClient<IApiProjectService, ApiProjectService>();
+            services.AddHttpClient<IApiProjectClientEngagementService, ApiProjectClientEngagementService>();
             services.AddHttpClient<IApiTimesheetService, ApiTimesheetService>();
             services.AddHttpClient<IApiTimeoffService, ApiTimeoffService>();
             services.AddHttpClient<IApiProjectManagerService, ApiProjectManagerService>();

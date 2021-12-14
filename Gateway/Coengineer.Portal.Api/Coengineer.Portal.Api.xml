@@ -409,7 +409,7 @@
             Project controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiProjectService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiProjectService,Coengineer.Portal.ApiClient.IApiProjectClientEngagementService)">
             <summary>
             Constructor
             </summary>

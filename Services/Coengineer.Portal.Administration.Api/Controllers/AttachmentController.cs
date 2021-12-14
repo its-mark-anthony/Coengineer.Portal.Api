@@ -1,4 +1,6 @@
 ﻿using System;
+﻿using System.Collections.Generic;
+using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Models;
@@ -27,11 +29,20 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entity);
         }
 
-        [HttpPost]
-        public async Task<IActionResult> UploadAttachmentAsync(
-            [FromBody] AttachmentUploadDto attachment)
+        [HttpGet]
+        public async Task<IActionResult> GetAttachmentsAsync(
+            [FromQuery] AttachmentsCriteria criteria)
         {
-            var status = await _attachmentService.UploadAttachmentAsync(attachment);
+            var request = new Request<AttachmentsCriteria>(criteria);
+            var status = await _attachmentService.GetAttachmentsAsync(request);
+            return Ok(status);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UploadAttachmentsAsync(
+            [FromBody] AttachmentUploadRequestsDto attachments)
+        {
+            var status = await _attachmentService.UploadAttachmentsAsync(attachments);
             return Ok(status);
         }
 
@@ -43,6 +54,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var status = await _attachmentService.UploadAttachmentAsync(attachment);
             return Ok(status);
         }
+
 
         [HttpDelete]
         [Route("{id}")]

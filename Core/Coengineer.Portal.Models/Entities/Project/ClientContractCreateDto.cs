@@ -1,5 +1,6 @@
 ﻿using Coengineer.Portal.Shared;
 using NodaTime;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -22,5 +23,7 @@ namespace Coengineer.Portal.Models
         public ContractRetentionType RetentionType { get; set; }
 
         public ConfirmationStatus LiquidatedDamages { get; set; }
+
+        public IEnumerable<AttachmentRequestDto> Attachments { get; set; }
     }
 }
