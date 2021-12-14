@@ -313,6 +313,61 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<ApprovalStatisticsDto>.Success(mappedResult, queryResult.TotalCount);
         }
 
+        public async Task<Response<List<ApprovalHistoryDto>>> ClosePendingApprovalHistories(
+            Guid userId,
+            ModuleCode moduleCode)
+        {
+            // Get latest approval history with Waiting for Approval
+            var approvalCriteria = new ApprovalHistoriesCriteria()
+            {
+                UserIds = new List<Guid>() { userId },
+                ModuleCode = moduleCode,
+                EntityStatuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval },
+                LatestHistoryOnly = true
+            };
+            var approvalQuery = new GetApprovalHistoriesQuery(DbContext, new Request<ApprovalHistoriesCriteria>(approvalCriteria));
+            var queryResult = await approvalQuery.ExecuteQueryAsync();
+            if (queryResult.Failed)
+            {
+                return Response<List<ApprovalHistoryDto>>.DatabaseRequestError(queryResult.ErrorMessage);
+            }
+
+            var creatorId = UserContext.GetInstance().UserId;
+            var creatorName = UserContext.GetInstance().FullName;
+
+            var requestModelList = new List<ApprovalHistory>();
+            foreach(var entity in queryResult.Data)
+            {
+                // Up the BatchNumber to close the previous Waiting for Approval records
+                var requestModel = new ApprovalHistory()
+                {
+                    ActionStatus = ApprovalAction.Draft,
+                    BatchNumber = entity.BatchNumber + 1,
+                    EntityId = entity.EntityId,
+                    ModuleCode = entity.ModuleCode,
+                    Comment = string.Empty,
+                    CreatorId = creatorId,
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    CreatedBy = creatorName,
+                    UserId = userId,
+                    EntityStatus = ApprovalStatus.Drafted,
+                };
+
+                requestModelList.Add(requestModel);
+            }
+
+            // Create the approval history
+            var createCommand = new CreateEntitiesCommand<ApprovalHistory>(DbContext, requestModelList.ToArray());
+            var createResult = await createCommand.ExecuteAsync();
+            if (createResult.Failed)
+            {
+                return Response<List<ApprovalHistoryDto>>.DatabaseRequestError(createResult.ErrorMessage);
+            }
+
+            var approvalHistoryDto = Mapper.Map<List<ApprovalHistoryDto>>(createResult.Data);
+            return Response<List<ApprovalHistoryDto>>.Success(approvalHistoryDto);
+        }
+
         #region Approval Processor Method
         private async Task<ApprovalProcessor> GetNextApproverAsync(ApprovalHistory latestHistory)
         {

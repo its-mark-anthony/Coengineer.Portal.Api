@@ -9,7 +9,7 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.Administration
+namespace Coengineer.Portal.Administration.Domain
 {
     public class ApprovalPathService :
         EntityServiceBase<AdministrationDbContext>, IApprovalPathService

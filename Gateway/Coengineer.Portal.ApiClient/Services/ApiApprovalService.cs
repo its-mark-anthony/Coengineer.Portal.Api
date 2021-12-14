@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -14,6 +15,7 @@ namespace Coengineer.Portal.ApiClient
     public class ApiApprovalService : ApiClientBase, IApiApprovalService
     {
         private readonly IServiceProvider _serviceProvider;
+        private readonly IApiUserService _apiUserService;
 
         public ApiApprovalService(
             HttpClient httpClient,
@@ -21,7 +23,8 @@ namespace Coengineer.Portal.ApiClient
             IApiClientConfig apiConfig,
             IMapper mapper,
             ILogger<ApiApprovalService> logger,
-            IServiceProvider serviceProvider) :
+            IServiceProvider serviceProvider,
+            IApiUserService apiUserService) :
           base(httpClient, 
               httpClientOptions, 
               apiConfig.AdministrationUrl, 
@@ -29,13 +32,16 @@ namespace Coengineer.Portal.ApiClient
               mapper, 
               logger)
         {
-            _serviceProvider = serviceProvider;
+            _serviceProvider = serviceProvider; 
+            _apiUserService = apiUserService;
         }
 
         public async Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(ApprovalActionRequestDto request)
         {
             try
             {
+                await ValidateUserApprovalPath(UserContext.GetInstance().UserId, request.EntityType);
+
                 var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/action",
                         SerializeRequestPayload(request));
 
@@ -183,6 +189,17 @@ namespace Coengineer.Portal.ApiClient
             {
                 Logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<ApprovalHistoryDto>(exception.Message);
+            }
+        }
+
+        public async Task ValidateUserApprovalPath(Guid? userId, ModuleCode moduleCode)
+        {
+            var id = userId ?? UserContext.GetInstance().UserId;
+            var apiCriteria = new UserModuleApprovalPathsCriteria() { EntityType = moduleCode };
+            var response = await _apiUserService.GetAllUserModuleApprovalPathsAsync(id, apiCriteria);
+            if (response.Failed || response.Data.IsNullOrEmpty())
+            {
+                throw new Exception(Resource.GetString(CoreResource.InvalidRequestOnNoApprovalPath));
             }
         }
     }

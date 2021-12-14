@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Coengineer.Portal.Administration
+namespace Coengineer.Portal.Administration.Domain
 {
     public class UserService : EntityServiceBase<AdministrationDbContext>, IUserService
     {
@@ -18,19 +18,22 @@ namespace Coengineer.Portal.Administration
         private readonly IUserContext _userContext;
         private readonly IRoleService _roleService;
         private readonly IApprovalPathService _approvalPathService;
+        private readonly IApprovalService _approvalService;
 
         public UserService(
             AdministrationDbContext context,
             IMapper mapper,
             IEventBus eventBus,
             IRoleService roleService,
-            IApprovalPathService approvalPathService)
+            IApprovalPathService approvalPathService,
+            IApprovalService approvalService)
                 : base(context, mapper)
         {
             _eventBus = eventBus;
             _roleService = roleService;
             _approvalPathService = approvalPathService;
             _userContext = UserContext.GetInstance();
+            _approvalService = approvalService;
         }
 
         public async Task<Response<List<UserDto>>> GetUsersAsync(
@@ -548,13 +551,11 @@ namespace Coengineer.Portal.Administration
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<UserModuleApprovalPathDto>.BadRequestError(error);
+                return Response<UserModuleApprovalPathDto>.DatabaseRequestError(
+                    Resource.GetString(CoreResource.DatabaseIssue));
             }
+
+            var moduleCode = queryResult.Data?.FirstOrDefault().Module.Code;
 
             // Execute entity deletion
             var deleteRequest = new DeleteEntitiesCommand<UserModuleApprovalPath>(DbContext,
@@ -562,12 +563,17 @@ namespace Coengineer.Portal.Administration
             var deleteResult = await deleteRequest.ExecuteAsync();
             if (deleteResult.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DeleteEntityError, userId)
-                };
-                return Response<UserModuleApprovalPathDto>.BadRequestError(error);
+                return Response<UserModuleApprovalPathDto>.DatabaseRequestError(
+                    Resource.GetString(CoreResource.DeleteEntityError, userId));
+            }
+
+           // Close Pending Approval(Waiting for Approval) records based on the module removed.
+           var queryClosePending = await _approvalService.ClosePendingApprovalHistories(userId,
+                moduleCode.Value);
+            if (queryClosePending.Failed)
+            {
+                return Response<UserModuleApprovalPathDto>.DatabaseRequestError(
+                    Resource.GetString(queryClosePending.Errors?.FirstOrDefault().Message));
             }
 
             var userMappedEntity = Mapper.Map<UserModuleApprovalPath, UserModuleApprovalPathDto>(

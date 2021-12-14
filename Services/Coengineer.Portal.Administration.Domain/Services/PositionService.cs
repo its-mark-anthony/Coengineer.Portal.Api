@@ -6,7 +6,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.Administration
+namespace Coengineer.Portal.Administration.Domain
 {
     public class PositionService
         : EntityServiceBase<AdministrationDbContext>, IPositionService
