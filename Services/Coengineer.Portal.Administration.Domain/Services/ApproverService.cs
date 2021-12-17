@@ -9,7 +9,7 @@ using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.DataLayer;
 using System.Linq;
 
-namespace Coengineer.Portal.Administration
+namespace Coengineer.Portal.Administration.Domain
 {
     public class ApproverService
         : EntityServiceBase<AdministrationDbContext>, IApproverService

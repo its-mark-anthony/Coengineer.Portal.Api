@@ -223,6 +223,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to process action when no approval path is assigned..
+        /// </summary>
+        public static string InvalidRequestOnNoApprovalPath {
+            get {
+                return ResourceManager.GetString("InvalidRequestOnNoApprovalPath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Current status is not for {0} status change..
         /// </summary>
         public static string InvalidStatusForUpdate {

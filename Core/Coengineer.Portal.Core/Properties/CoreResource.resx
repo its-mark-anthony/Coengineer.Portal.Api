@@ -171,6 +171,9 @@
   <data name="InvalidApprovalRequestActionOnUser" xml:space="preserve">
     <value>Unable to process Draft action when no user provided and no previous history has been done.</value>
   </data>
+  <data name="InvalidRequestOnNoApprovalPath" xml:space="preserve">
+    <value>Unable to process action when no approval path is assigned.</value>
+  </data>
   <data name="InvalidStatusForUpdate" xml:space="preserve">
     <value>Current status is not for {0} status change.</value>
   </data>

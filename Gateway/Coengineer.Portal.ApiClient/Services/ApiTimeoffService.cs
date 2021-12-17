@@ -196,6 +196,8 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+                await _apiApprovalService.ValidateUserApprovalPath(UserContext.GetInstance().UserId, ModuleCode.Timeoff);
+
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
                     .PostAsync($"/{ApiRoute}/range", SerializeRequestPayload(payload));
 
