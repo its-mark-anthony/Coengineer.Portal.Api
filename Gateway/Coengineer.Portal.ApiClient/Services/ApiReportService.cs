@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -7,7 +6,6 @@ using AutoMapper;
 using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
-using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;

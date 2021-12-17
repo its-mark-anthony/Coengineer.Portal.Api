@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
@@ -45,10 +46,8 @@ namespace Coengineer.Portal.Models
         public decimal? TimesheetTotalHours { get; set; }
 
         [DisplayName("Utilisation")]
+        [PropertyGroupKey(nameof(TimesheetDateEntry))]
         public decimal? TimesheetUtilisation { get; set; }
-
-        [DisplayName("Standard Work Hours")]
-        public decimal? TimesheetStandardWorkHours { get; set; }
 
         [DisplayName("Task")]
         public string TimesheetTaskName { get; set; }

@@ -12,8 +12,15 @@ namespace Coengineer.Portal.ApiClient
         {
             return new List<OptionItemDto>()
             {
-                new OptionItemDto() { Text = DataOperator.None.ToString(), Value = DataOperator.None },
                 new OptionItemDto() { Text = DataOperator.Sum.ToString(), Value = DataOperator.Sum }
+            };
+        }
+
+        protected List<OptionItemDto> GetPercentageSummaryOption()
+        {
+            return new List<OptionItemDto>()
+            {
+                new OptionItemDto() { Text = DataOperator.Percentage.ToString(), Value = DataOperator.Percentage }
             };
         }
 
