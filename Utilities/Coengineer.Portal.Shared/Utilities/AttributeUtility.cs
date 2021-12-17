@@ -17,8 +17,9 @@ namespace Coengineer.Portal.Shared
         public static TAttribute GetAttribute<TAttribute>(this MemberInfo member, bool isRequired)
             where TAttribute : Attribute
         {
-            var attribute = member.GetCustomAttributes(typeof(TAttribute), false).SingleOrDefault();
+            if (member == null) return null;
 
+            var attribute = member.GetCustomAttributes(typeof(TAttribute), false).SingleOrDefault();
             if (attribute == null && isRequired)
             {
                 throw new ArgumentException(

@@ -140,6 +140,11 @@ namespace Coengineer.Portal.ApiClient
             {
                 timesheet.TimesheetDailies?.ToList().ForEach(daily =>
                 {
+                    if (daily.TimesheetEntries.IsNullOrEmpty()) return;
+
+                    var associatedTimeoffs = timeoffs?.FindAll(timeoff => timeoff.DateEntry.Equals(daily.DateEntry));
+                    var standardWorkHoursPerDay = CalculateStandardWorkHoursPerDay(associatedTimeoffs);
+
                     daily.TimesheetEntries?.ToList().ForEach(entry =>
                     {
                         // Find the associated project on the task entry
@@ -165,13 +170,8 @@ namespace Coengineer.Portal.ApiClient
                         }
                         if (task == null) { return; }
 
-                        // Find associated timeoff
-                        var associatedTimeoffs = timeoffs?.FindAll(timeoff => timeoff.DateEntry.Equals(daily.DateEntry));
-
-                        // Find associated user
-                        var associatedUser = users?.Find(user => user.Id == entry.CreatorId);
-
                         // Assign the item records
+                        var associatedUser = users?.Find(user => user.Id == entry.CreatorId);
                         var timesheetReport = new ReportTimesheetResponseDto
                         {
                             ProjectName = project?.Name,
@@ -189,7 +189,8 @@ namespace Coengineer.Portal.ApiClient
                             TimesheetBillableHours = entry.BillingType == BillingType.Billable ? entry.Hours : 0,
                             TimesheetNonBillableHours = entry.BillingType == BillingType.NonBillable ? entry.Hours : 0,
                             TimesheetLeaveHours = associatedTimeoffs.IsNullOrEmpty() ?
-                                0.0M : (decimal)associatedTimeoffs?.Select(timeoff => timeoff.DurationInHours).Sum()
+                                0.0M : 
+                                associatedTimeoffs?.Select(timeoff => timeoff.DurationInHours).Sum()
                         };
                         timesheetReport.TimesheetWorkHours = timesheetReport.TimesheetBillableHours +
                             timesheetReport.TimesheetNonBillableHours;
@@ -197,23 +198,38 @@ namespace Coengineer.Portal.ApiClient
                         timesheetReport.TimesheetTotalHours = timesheetReport.TimesheetWorkHours +
                             timesheetReport.TimesheetLeaveHours;
 
-                        // TODO(apascual): check this out man
+                        // Standard work hours calculation
                         var timeOffInLieu = associatedTimeoffs.IsNullOrEmpty() ?
                                 0.0M :
                                 (decimal)associatedTimeoffs
                                 ?.Where(timeoff => timeoff.Type == TimeoffType.TimeOffInLieu)
                                 ?.Select(timeoff => timeoff.DurationInHours)
                                 .Sum();
-                        timesheetReport.TimesheetStandardWorkHours = timesheetReport.TimesheetWorkHours > 0 ?
-                             7.6M - (timesheetReport.TimesheetLeaveHours - timeOffInLieu) : 0.0M;
-                        timesheetReport.TimesheetUtilisation = timesheetReport.TimesheetBillableHours /
-                            timesheetReport.TimesheetStandardWorkHours;
+
+                        // Utilisation calculation
+                        var utilisation = Math.Min(
+                            (decimal)(timesheetReport.TimesheetBillableHours / standardWorkHoursPerDay) * 100, 
+                            100);
+                        timesheetReport.TimesheetUtilisation = Math.Max(utilisation, 0.0M);
 
                         timesheetReports.Add(timesheetReport);
                     });
                 });
             });
             return timesheetReports;
+        }
+
+        private decimal CalculateStandardWorkHoursPerDay(List<TimeoffDto> timeoffs)
+        {
+            if (timeoffs.IsNullOrEmpty()) 
+                return GlobalConstants.StandardWorkHours;
+
+            var consideredLeaveHours = timeoffs
+                .Where(timeoff => timeoff.Type != TimeoffType.TimeOffInLieu)
+                .Select(timeoff => timeoff.DurationInHours)
+                .Sum();
+
+            return GlobalConstants.StandardWorkHours - consideredLeaveHours;
         }
     }
 }

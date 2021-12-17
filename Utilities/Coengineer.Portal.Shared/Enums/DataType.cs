@@ -14,6 +14,7 @@ namespace Coengineer.Portal.Shared
         Option,
         Guid,
         Boolean,
-        Enum
+        Enum,
+        Percentage
     }
 }

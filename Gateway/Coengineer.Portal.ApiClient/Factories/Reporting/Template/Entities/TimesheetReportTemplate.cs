@@ -84,13 +84,9 @@ namespace Coengineer.Portal.ApiClient
                         GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetTotalHours),
                         DataType.Numeric, GetNumericSummaryOption()),
                     new ReportTemplateColumnDto(
-                        nameof(timesheetColumn.TimesheetStandardWorkHours),
-                        GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetStandardWorkHours),
-                        DataType.Numeric, GetNumericSummaryOption()),
-                    new ReportTemplateColumnDto(
                         nameof(timesheetColumn.TimesheetUtilisation),
                         GetDisplayName<ReportTimesheetResponseDto>(entity => entity.TimesheetUtilisation),
-                        DataType.Numeric, GetNumericSummaryOption())
+                        DataType.Percentage, GetPercentageSummaryOption())
                 });
             _reportTemplateModel.AddColumnGroup(timesheetColumnGroup);
 
