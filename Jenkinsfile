@@ -14,6 +14,9 @@ def database_host = env.DATABASE_HOST;
 def public_token_credentials_id = env.PUBLIC_TOKEN_CREDENTIALS_ID;
 def private_token_credentials_id = env.PRIVATE_TOKEN_CREDENTIALS_ID;
 def git_credentials_id = env.GIT_CREDENTIALS_ID;
+def storage_credentials_id = env.STORAGE_CREDENTIALS_ID;
+def storage_endpoint_suffix = env.STORAGE_ENDPOINT_SUFFIX;
+def storage_cdn_host = env.STORAGE_CDN_HOST;
 def rabbitmq_credentials_id = env.RABBITMQ_CREDENTIALS_ID;
 def rabbitmq_webstomp_salt_id = env.RABBITMQ_WEBSTOMP_SALT_ID;
 def rabbitmq_webstomp_host = env.RABBITMQ_WEBSTOMP_HOST;
@@ -182,6 +185,11 @@ podTemplate(
                         usernameVariable: 'RABBITMQ_USERNAME',
                         passwordVariable: 'RABBITMQ_PASSWORD'
                     ),
+                    usernamePassword(
+                        credentialsId: storage_credentials_id,
+                        usernameVariable: 'STORAGE_USERNAME',
+                        passwordVariable: 'STORAGE_PASSWORD'
+                    ),
                     string(
                         credentialsId: public_token_credentials_id,
                         variable: 'PUBLIC_TOKEN'
@@ -207,9 +215,13 @@ podTemplate(
                             --set configmap.rabbitMqWebstompHost='${rabbitmq_webstomp_host}' \
                             --set configmap.rabbitMqWebstompTopic='${rabbitmq_webstomp_topic}' \
                             --set configmap.rabbitMqWebstompRoutePrefix='${rabbitmq_webstomp_route_prefix}' \
+                            --set configmap.storageEndpointSuffix='${storage_endpoint_suffix}' \
+                            --set configmap.storageCdnHost='${storage_cdn_host}' \
                             --set secret.rabbitMqUser='$RABBITMQ_USERNAME' \
                             --set secret.rabbitMqPassword='$RABBITMQ_PASSWORD' \
                             --set secret.rabbitMqWebstompSalt='$RABBITMQ_WEBSTOMP_SALT' \
+                            --set secret.storageAccountName='$STORAGE_USERNAME' \
+                            --set secret.storageAccountKey='$STORAGE_PASSWORD' \
                             --set secret.dbUser='$DB_USERNAME' \
                             --set secret.dbPassword='$DB_PASSWORD' \
                             --set secret.jwtPublicKey='$PUBLIC_TOKEN' \
