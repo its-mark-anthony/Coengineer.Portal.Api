@@ -205,7 +205,7 @@ namespace Coengineer.Portal.Administration.Domain
             var userContext = await UserContext.GetInstanceAsync();
             var jobSummary = new JobSummaryDto()
             {
-                JobId = Guid.NewGuid(),
+                JobId = attachmentRequest.JobId.Value,
                 JobType = JobType.ReportAttachment,
                 ReferenceObject = attachmentRequest.ReferenceObject
             };
