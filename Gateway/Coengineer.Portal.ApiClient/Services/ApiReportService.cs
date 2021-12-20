@@ -180,7 +180,6 @@ namespace Coengineer.Portal.ApiClient
                     .GetReportGenerateFactory();
 
                 // Execute export generate on director
-                // TODO(apascual): Need to find a way on how to pass the id of Job inside so we could reference it outside
                 var jobSummary = new JobSummaryDto()
                 {
                     JobId = Guid.NewGuid(),
@@ -226,7 +225,7 @@ namespace Coengineer.Portal.ApiClient
         public async Task EnqueueExportReportAsync(
             Guid reportId,
             FileType fileType,
-            dynamic referenceObject)
+            JobSummaryDto jobSummary)
         {
             if (!_reportGenerateDirector.HasFactory) return;
 
@@ -247,7 +246,9 @@ namespace Coengineer.Portal.ApiClient
                 EntityType = EntityType.Report,
                 Content = fileData.Content,
                 FileName = fileData.FileName,
-                ReferenceObject = referenceObject
+
+                JobId = jobSummary.JobId,
+                ReferenceObject = jobSummary.ReferenceObject
             });
         }
     }
