@@ -97,7 +97,7 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 // Assign the corresponding status of each records
-                timesheetResponse.Data.ForEach(record =>
+                timesheetResponse.Data?.ForEach(record =>
                 {
                     var foundHistory = approvalHistories.Find(history => history.EntityId == record.Id);
                     if (foundHistory == null) { return; }
