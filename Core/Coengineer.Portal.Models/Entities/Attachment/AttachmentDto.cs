@@ -16,5 +16,6 @@ namespace Coengineer.Portal.Models
 
         public EntityType EntityType { get; set; }
 
+        public string SavedFileName { get; set; }
     }
 }

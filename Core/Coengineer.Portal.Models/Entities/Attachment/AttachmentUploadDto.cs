@@ -16,5 +16,20 @@ namespace Coengineer.Portal.Models
         public string FileUrl { get; set; }
 
         public byte[] Content { get; set; }
+
+        private string _savedFileName;
+        public string SavedFileName
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(_savedFileName))
+                {
+                    return FileName;
+                }
+                return _savedFileName;
+            }
+
+            set { _savedFileName = value; }
+        }
     }
 }

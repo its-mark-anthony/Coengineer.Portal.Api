@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Administration.Domain
             var attachment = queryResult.Data.FirstOrDefault();
             var storageData = await _blobStorage.GetContentAsync(new()
             {
-                Name = attachment.FileName,
+                Name = attachment.SavedFileName,
                 EntityType = attachment.EntityType
             });
             var attachmentDto = Mapper.Map<AttachmentDto>(attachment);
@@ -70,7 +70,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var storageData = await _blobStorage.GetContentAsync(new()
                 {
-                    Name = attachment.FileName,
+                    Name = attachment.SavedFileName,
                     EntityType = attachment.EntityType
 
                 });
@@ -119,7 +119,7 @@ namespace Coengineer.Portal.Administration.Domain
             // Upload the attachment to the cloud and get the associated url for it
             var storageInfo = await _blobStorage.UploadAsync(new()
             {
-                Name = attachment.FileName,
+                Name = attachment.SavedFileName,
                 EntityType = attachment.EntityType
             },
             attachment.Content);
@@ -161,7 +161,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var storageInfo = await _blobStorage.UploadAsync(new()
                 {
-                    Name = attachment.FileName,
+                    Name = attachment.SavedFileName,
                     EntityType = attachment.EntityType
                 },
                 attachment.Content);
@@ -272,7 +272,7 @@ namespace Coengineer.Portal.Administration.Domain
             var attachment = queryResult.Data.FirstOrDefault();
             var deleteResult = await _blobStorage.DeleteAsync(new()
             {
-                Name = attachment.FileName,
+                Name = attachment.SavedFileName,
                 EntityType = attachment.EntityType
             });
 

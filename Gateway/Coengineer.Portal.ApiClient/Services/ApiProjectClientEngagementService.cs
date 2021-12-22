@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -254,6 +255,7 @@ namespace Coengineer.Portal.ApiClient
                     EntityId = entityId,
                     EntityType = entityType,
                     FileName = create.FileName,
+                    SavedFileName = AddTimeStamp(create.FileName),
                     Content = create.HasContent ?
                                 Convert.FromBase64String(create.Base64Contents) : null
                 });
@@ -293,6 +295,7 @@ namespace Coengineer.Portal.ApiClient
                     EntityId = entityId,
                     EntityType = entityType,
                     FileName = create.FileName,
+                    SavedFileName = AddTimeStamp(create.FileName),
                     Content = create.HasContent ?
                                 Convert.FromBase64String(create.Base64Contents) : null
                 });
@@ -303,6 +306,14 @@ namespace Coengineer.Portal.ApiClient
             });
 
             return response;
+        }
+
+        private string AddTimeStamp(string filename)
+        {
+            var name = Path.GetFileNameWithoutExtension(filename);
+            var extension = Path.GetExtension(filename);
+
+            return $"{name}-{NodatimeUtility.GetTimestamp()}{extension}";
         }
     }
 }
