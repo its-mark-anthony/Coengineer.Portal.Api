@@ -7,5 +7,7 @@
         public const string DisplayedTimeFormat = "HH:mm";
 
         public const decimal StandardWorkHours = 7.6M;
+
+        public const int TimeStampFixLength = 19;
     }
 }
