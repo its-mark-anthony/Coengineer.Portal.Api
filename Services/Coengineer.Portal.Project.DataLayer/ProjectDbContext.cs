@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Project.DataLayer
         public DbSet<ClientEngagement> ClientEngagements { get; set; }
         public DbSet<ClientEngagementContract> ClientEngagementContracts { get; set; }
         public DbSet<ClientEngagementPurchaseOrder> ClientEngagementPurchaseOrders { get; set; }
-
+        public DbSet<ProjectBudget> ProjectBudget { get; set; }
+        public DbSet<ProjectDurationMonth> ProjectDurationMonth { get; set; }
         public ProjectDbContext(DbContextOptions<DbContextBase> options)
              : base(options)
         {
@@ -45,6 +46,48 @@ namespace Coengineer.Portal.Project.DataLayer
                 .HasOne(contract => contract.ClientEngagement)
                 .WithOne()
                 .HasForeignKey<ClientEngagementContract>(contract => contract.ClientEngagementId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Project>()
+                .HasMany(budget => budget.Budgets)
+                .WithOne()
+                .HasForeignKey(budget => budget.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Project>()
+               .HasMany(duration => duration.ProjectDurationMonths)
+               .WithOne()
+               .HasForeignKey(duration => duration.ProjectId)
+               .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ProjectBudget>()
+                .HasMany(entries => entries.BudgetEntries)
+                .WithOne()
+                .HasForeignKey(entries => entries.ProjectBudgetId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<BudgetEntries>()
+                .HasMany(forecast => forecast.BudgetEntryForecast)
+                .WithOne()
+                .HasForeignKey(forecast => forecast.BudgetEntryId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<BudgetEntryForecast>()
+                .HasOne(forecast => forecast.Forecast)
+                .WithOne()
+                .HasForeignKey<BudgetEntryForecast>(forecast => forecast.BudgetEntryId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            //modelBuilder.Entity<BudgetEntryForecast>()
+            //    .HasOne(duration => duration.DurationMonth)
+            //    .WithOne()
+            //    .HasForeignKey<BudgetEntryForecast>(duration => duration.ProjectDurationMonthId)
+            //    .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<ProjectDurationMonth>()
+                .HasOne(duration => duration.DurationMonth)
+                .WithOne()
+                .HasForeignKey<ProjectDurationMonth>(duration => duration.ProjectId)
                 .OnDelete(DeleteBehavior.NoAction);
 
             base.OnModelCreating(modelBuilder);

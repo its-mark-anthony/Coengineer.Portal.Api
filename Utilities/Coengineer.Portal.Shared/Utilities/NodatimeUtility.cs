@@ -350,6 +350,30 @@ namespace Coengineer.Portal.Shared
         }
 
         /// <summary>
+        /// Retrieves the months by a specified date range
+        /// </summary>
+        /// <param name="startDate">Start date</param>
+        /// <param name="endDate">End date</param>
+        public static List<string> GetMonthsByDateRange(Instant startDate, Instant endDate)
+        {
+            var monthsRange = new List<string>();
+            var utcStartDate = startDate.InUtc();
+            var utcEndDate = endDate.InUtc();
+            var daysInEndDateMonth = utcEndDate.Calendar.GetDaysInMonth(utcEndDate.Year, utcEndDate.Month);
+            var endDateRemainingDays = daysInEndDateMonth - utcEndDate.Day;
+            endDate = endDate.Plus(Duration.FromDays(endDateRemainingDays));
+
+            while (startDate <= endDate)
+            {
+                var daysInMonth = utcStartDate.Calendar.GetDaysInMonth(utcStartDate.Year, utcStartDate.Month);
+                monthsRange.Add(String.Format("{0:MMMM}", startDate) + " " + String.Format("{0:yyyy}", startDate));
+                startDate = startDate.Plus(Duration.FromDays(daysInMonth));
+            }
+
+            return monthsRange;
+        }
+
+        /// <summary>
         /// Change the Start And End Week of a Month if less than 3 days
         /// </summary>
         /// <param name="weekRanges">Week Range of a Month</param>

@@ -56,6 +56,9 @@ namespace Coengineer.Portal.Api
 
             CreateMap<ClientPurchaseOrderCriteriaDto, ClientPurchaseOrderCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<ClientContractCriteriaDto, ClientContractCriteria>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ProjectBudgetCriteriaDto, ProjectBudgetCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectDurationMonthCriteriaDto, ProjectDurationMonthCriteria>(MemberList.Destination).ReverseMap();
         }
     }
 }

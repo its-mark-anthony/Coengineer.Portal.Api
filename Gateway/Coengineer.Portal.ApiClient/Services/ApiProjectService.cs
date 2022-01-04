@@ -375,5 +375,88 @@ namespace Coengineer.Portal.ApiClient
                 TaskUtility.UpdateTaskActualHours(tasks, taskActualHours);
             }
         }
+
+        public async Task<Response<List<ProjectBudgetDto>>> GetProjectBudgetAsync(
+           Guid id,
+           ProjectBudgetCriteriaDto criteria)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/project-budget/{criteria.ToQueryParameter()}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<List<ProjectBudgetDto>>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<ProjectBudgetDto>>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProjectBudgetDto>> GetProjectBudgetAsync(
+            Guid id,
+            Guid projectBudgetId)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/project-budget/{projectBudgetId}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, apiEndpoint, projectBudgetId));
+
+                return await MapApiEntityResponseAsync<ProjectBudgetDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProjectBudgetDto>> CreateProjectBudgetAsync(
+            Guid id,
+            ProjectBudgetCreateDto createPayload)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/{ id }/project-budget";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(route, SerializeRequestPayload(createPayload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
+
+                return await MapApiEntityResponseAsync<ProjectBudgetDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProjectBudgetDto>> UpdateProjectBudgetAsync(
+            Guid id,
+            Guid projectBudgetId,
+            ProjectBudgetUpdateDto updatePayload)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/{ id }/project-budget/{projectBudgetId}";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PutAsync(route, SerializeRequestPayload(updatePayload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, route));
+
+                return await MapApiEntityResponseAsync<ProjectBudgetDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
+            }
+        }
     }
 }

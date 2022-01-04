@@ -17,17 +17,20 @@ namespace Coengineer.Portal.Project.Api.Controllers
         private readonly IProjectService _projectService;
         private readonly ITaskService _taskService;
         private readonly IClientEngagementService _clientEngagementService;
+        private readonly IBudgetService _budgetService;
 
         public ProjectsController(
             IProjectService projectService,
             ITaskService taskService,
-            IClientEngagementService clientEngagementService
+            IClientEngagementService clientEngagementService,
+            IBudgetService budgetService
             )
         {
             // TODO(apascual): Separate the TaskService, and create TaskController
             _projectService = projectService;
             _taskService = taskService;
             _clientEngagementService = clientEngagementService;
+            _budgetService = budgetService;
         }
 
         [HttpPost]
@@ -214,6 +217,45 @@ namespace Coengineer.Portal.Project.Api.Controllers
         {
             var response = await _clientEngagementService.UpdateClientContractAsync(
                 id, contractId, updatePayload);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("{id}/project-budget")]
+        public async Task<IActionResult> GetProjectBudgetAsync(
+            Guid id,
+            [FromQuery] ProjectBudgetCriteria criteria)
+        {
+            var dbRequest = new Request<ProjectBudgetCriteria>(criteria);
+            var response = await _budgetService.GetProjectBudget(id, dbRequest);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("{id}/project-budget/{projectBudgetId}")]
+        public async Task<IActionResult> GetProjectBudgetAsync(Guid id, Guid projectBudgetId)
+        {
+            var response = await _budgetService.GetProjectBudget(id, projectBudgetId);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("{id}/project-budget")]
+        public async Task<IActionResult> CreateProjectBudgetAsync(
+            Guid id,
+            ProjectBudgetCreateDto createPayload)
+        {
+            var response = await _budgetService.CreateProjectBudgetAsync(id, createPayload);
+            return Ok(response);
+        }
+
+        [HttpPut]
+        [Route("{id}/project-budget/{projectBudgetId}")]
+        public async Task<IActionResult> UpdateProjectBudgetAsync(Guid id, Guid projectBudgetId,
+            ProjectBudgetUpdateDto updatePayload)
+        {
+            var response = await _budgetService.UpdateProjectBudgetAsync(
+                id, projectBudgetId, updatePayload);
             return Ok(response);
         }
     }

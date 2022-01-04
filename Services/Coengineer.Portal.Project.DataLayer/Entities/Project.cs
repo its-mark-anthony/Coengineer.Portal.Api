@@ -39,5 +39,9 @@ namespace Coengineer.Portal.Project.DataLayer
         public int? DisplayOrder { get; set; }
 
         public virtual ICollection<Task> Tasks { get; set; }
+
+        public virtual ICollection<ProjectBudget> Budgets { get; set; }
+
+        public virtual ICollection<ProjectDurationMonth> ProjectDurationMonths { get; set; }
     }
 }
