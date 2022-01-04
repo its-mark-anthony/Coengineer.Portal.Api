@@ -34,6 +34,11 @@ namespace Coengineer.Portal.Project.DataLayer
             // Use the BuildAndSortChildTasks function to build the tree structure level of Task
             var query = _context.Projects
                 .Include(task => task.Tasks)
+                .Include(durations => durations.ProjectDurationMonths
+                    .OrderBy(duration => duration.CreatedOn))
+                .Include(budgets => budgets.Budgets)
+                .ThenInclude(entries => entries.BudgetEntries)
+                .ThenInclude(forecasts => forecasts.BudgetEntryForecast)
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     project => project.Id.Equals(Criteria.Id.Value))
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
