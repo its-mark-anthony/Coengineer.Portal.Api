@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public GetTimeoffRangesQuery(
             TimesheetDbContext context,
             Request<TimeoffRangesCriteria> request)
-                : base(request)
+                : base(context.UserContextService, request)
         {
             _context = context;
         }

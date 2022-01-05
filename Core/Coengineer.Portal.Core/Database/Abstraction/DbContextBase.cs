@@ -11,6 +11,8 @@ namespace Coengineer.Portal.Core
 {
     public class DbContextBase : DbContext
     {
+        public IUserContextService UserContextService { get; private set; }
+
         private readonly IDbConfig _dbConfig;
 
         public DbContextBase(DbContextOptions<DbContextBase> options)
@@ -18,13 +20,14 @@ namespace Coengineer.Portal.Core
         {
         }
 
-        public DbContextBase(IDbConfig dbConfig)
+        public DbContextBase(IDbConfig dbConfig, IUserContextService userContext = default)
             : base(new DbContextOptionsBuilder<DbContext>().UseNpgsql(
                 dbConfig.ConnectionString,
                 opt => opt.MigrationsHistoryTable("EfMigrationHistory".ToSnakeCase()))
                   .UseSnakeCaseNamingConvention().Options)
         {
             _dbConfig = dbConfig;
+            UserContextService = userContext ?? throw new ArgumentNullException(nameof(userContext));
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -119,13 +122,12 @@ namespace Coengineer.Portal.Core
             var dbConfigType= entity.GetType().GetInterface(nameof(IDbEntity));
             if (Equals(dbConfigType, null)) return;
 
-            var userContext = UserContext.GetInstance();
             var dbEntity = (entity as IDbEntity);
             if (entityState == EntityState.Added)
             {
                 dbEntity.Id = dbEntity.Id == Guid.Empty ? Guid.NewGuid() : dbEntity.Id;
-                dbEntity.CreatorId = userContext.UserId;
-                dbEntity.CreatedBy = userContext.FullName;
+                dbEntity.CreatorId = UserContextService.Identity.UserId;
+                dbEntity.CreatedBy = UserContextService.Identity.FullName;
                 dbEntity.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
                 UpdateEntityUserAuthority(entity);
@@ -133,8 +135,8 @@ namespace Coengineer.Portal.Core
             }
             else if (entityState == EntityState.Modified)
             {
-                dbEntity.UpdaterId = userContext.UserId;
-                dbEntity.UpdatedBy = userContext.FullName;
+                dbEntity.UpdaterId = UserContextService.Identity.UserId;
+                dbEntity.UpdatedBy = UserContextService.Identity.FullName;
                 dbEntity.UpdatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
             }
         }
@@ -148,11 +150,10 @@ namespace Coengineer.Portal.Core
         {
             if (Equals(entity, null)) return;
 
-            var authorizeUserType = entity.GetType().GetInterface(nameof(IDbEntityAuthorizeUser));
+            var authorizeUserType = entity.GetType().GetInterface(nameof(IEntityUserAuthorized));
             if (Equals(authorizeUserType, null)) return;
 
-            var userContext = UserContext.GetInstance();
-            (entity as IDbEntityAuthorizeUser).UserId = userContext.UserId;
+            (entity as IEntityUserAuthorized).UserId = UserContextService.Identity.UserId;
         }
 
         /// <summary>
@@ -164,11 +165,10 @@ namespace Coengineer.Portal.Core
         {
             if (Equals(entity, null)) return;
 
-            var authorizeCompanyType = entity.GetType().GetInterface(nameof(IDbEntityAuthorizeCompany));
+            var authorizeCompanyType = entity.GetType().GetInterface(nameof(IEntityCompanyAuthorized));
             if (Equals(authorizeCompanyType, null)) return;
 
-            var userContext = UserContext.GetInstance();
-            (entity as IDbEntityAuthorizeCompany).CompanyId = userContext.CompanyId;
+            (entity as IEntityCompanyAuthorized).CompanyId = UserContextService.Identity.CompanyId;
         }
     }
 }

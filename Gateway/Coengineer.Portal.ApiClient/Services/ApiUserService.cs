@@ -1,14 +1,13 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -18,12 +17,14 @@ namespace Coengineer.Portal.ApiClient
 
         public ApiUserService(
             HttpClient httpClient,
-            IHttpClientOptions httpClientOptions,
+            IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
-            IMapper mapper,
-            ILogger<ApiUserService> logger,
-            IApiProjectService apiProjectService) :
-          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteUsers, mapper, logger)
+
+            IApiProjectService apiProjectService)
+            : base(apiConfig.AdministrationUrl,
+                  ApiConstants.ApiRouteUsers,
+                  httpClient, 
+                  serviceProvider)
         {
             _apiProjectService = apiProjectService;
         }
@@ -37,7 +38,8 @@ namespace Coengineer.Portal.ApiClient
                 MapApiErrorEntityResponse<UserDetailsDto>(apiResponse.ReasonPhrase);
 
             var userResponse = await MapApiEntityResponseAsync<UserDetailsDto>(apiResponse.Content);
-            var userProjectCriteria = new UserProjectsCriteria() {
+            var userProjectCriteria = new UserProjectsCriteria()
+            {
                 Paging = new Paging(ApiConstants.DefaultPageIndex, ApiConstants.MaximumDescendantsCount)
             };
             var apiEndpoint = $"/{ ApiRoute }/{ userResponse.Data.Id }/projects{ userProjectCriteria.ToQueryParameter() }";

@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
-using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -19,12 +18,14 @@ namespace Coengineer.Portal.ApiClient
 
         public ApiProjectClientEngagementService(
             HttpClient httpClient,
-            IHttpClientOptions httpClientOptions,
+            IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
-            IMapper mapper,
-            ILogger<ApiProjectService> logger,
-            IApiAttachmentService apiAttachmentService) :
-          base(httpClient, httpClientOptions, apiConfig.ProjectUrl, ApiConstants.ApiRouteProjects, mapper, logger)
+
+            IApiAttachmentService apiAttachmentService)
+            : base(apiConfig.ProjectUrl,
+                ApiConstants.ApiRouteProjects,
+                httpClient,
+                serviceProvider)
         {
             _apiAttachmentService = apiAttachmentService;
         }

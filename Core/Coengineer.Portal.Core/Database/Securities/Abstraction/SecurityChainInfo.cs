@@ -2,25 +2,29 @@
 
 namespace Coengineer.Portal.Core
 {
-    public class RequestQueryInfo<TData>
+    public class SecurityChainInfo<TData>
     {
+        public IUserContextService UserContextService { get; set; }
+
         public Type QueryType { get; set; }
 
         public TData Data { get; set; }
 
-        public RequestSecurityBit SecurityBit { get; set; }
+        public SecurityChainBit SecurityBit { get; set; }
 
         public int TotalCount { get; set; } = 0;
 
-        public RequestQueryInfo(
+        public SecurityChainInfo(
             Type queryType, 
             TData data,
-            RequestSecurityBit securityBit,
+            SecurityChainBit securityBit,
+            IUserContextService userContextService,
             int totalCount)
         {
             QueryType = queryType;
             Data = data;
             SecurityBit = securityBit;
+            UserContextService = userContextService;
             TotalCount = totalCount;
         }
     }

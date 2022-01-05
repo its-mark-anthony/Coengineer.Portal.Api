@@ -164,7 +164,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             // Dispatch the creation of approval history
             var eventPayload = new ExecuteApprovalActionEvent()
             {
-                ExecutorUserId = UserContext.GetInstance().UserId,
+                ExecutorUserId = UserContext.Identity.UserId,
                 Requests = new List<ApprovalActionRequestDto>()
                 {
                     ApprovalActionRequestDto.CreateDraftRequest(
@@ -290,7 +290,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             var request = new Request<TimesheetsCriteria>(new TimesheetsCriteria()
             {
                 WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
-                UserId = userId ?? UserContext.GetInstance().UserId,
+                UserId = userId ?? UserContext.Identity.UserId,
                 IncludeEntry = true,
                 SortEntries = true
             });

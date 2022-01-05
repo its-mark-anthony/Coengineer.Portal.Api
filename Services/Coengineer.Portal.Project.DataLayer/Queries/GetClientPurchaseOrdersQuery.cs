@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Project.DataLayer
         public GetClientPurchaseOrdersQuery(
             ProjectDbContext context,
             Request<ClientPurchaseOrderCriteria> request)
-            : base(request)
+            : base(context.UserContextService, request)
         {
             _context = context;
         }

@@ -15,7 +15,6 @@ namespace Coengineer.Portal.Administration.Domain
     public class UserService : EntityServiceBase<AdministrationDbContext>, IUserService
     {
         private readonly IEventBus _eventBus;
-        private readonly IUserContext _userContext;
         private readonly IRoleService _roleService;
         private readonly IApprovalPathService _approvalPathService;
         private readonly IApprovalService _approvalService;
@@ -32,7 +31,6 @@ namespace Coengineer.Portal.Administration.Domain
             _eventBus = eventBus;
             _roleService = roleService;
             _approvalPathService = approvalPathService;
-            _userContext = UserContext.GetInstance();
             _approvalService = approvalService;
         }
 
@@ -190,9 +188,9 @@ namespace Coengineer.Portal.Administration.Domain
             // Get the user identity and return immediately once it was found
             async Task<Response<UserIdentityDto>> queryUserFunc()
             {
-                var queryRequest = new GetUserIdentityQuery(DbContext, _userContext.Email);
+                var queryRequest = new GetUserIdentityQuery(DbContext, UserContext.Identity.Email);
                 var queryResult = await queryRequest
-                    .TrimSecurity(RequestSecurityBit.Company)
+                    .TrimSecurity(SecurityChainBit.Company)
                     .ExecuteQueryAsync();
                 return Response<UserIdentityDto>.Success(
                     Mapper.Map<UserIdentityDto>(queryResult.Data?.FirstOrDefault()));
@@ -204,7 +202,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             // Create User for the first time
-            var userEntity = Mapper.Map<User>(_userContext);
+            var userEntity = Mapper.Map<User>(UserContext.Identity);
             var createRequest = new CreateEntitiesCommand<User>(DbContext, userEntity);
             var createResult = await createRequest.ExecuteAsync();
             if (createResult.Failed)
@@ -217,10 +215,11 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<UserIdentityDto>.BadRequestError(error);
             }
 
+            // TODO(apascual): Check this out, is saving applying the Request Header?
             // Need to manually update the user context for savechanges process.
-            _userContext.UpdateUserId(createResult.Data.FirstOrDefault().Id);
-            if (!Equals(createResult.Data.FirstOrDefault().CompanyId, null))
-                _userContext.UpdateCompanyId((Guid)createResult.Data.FirstOrDefault().CompanyId);
+            //_userContext.UpdateUserId(createResult.Data.FirstOrDefault().Id);
+            //if (!Equals(createResult.Data.FirstOrDefault().CompanyId, null))
+            //    _userContext.UpdateCompanyId((Guid)createResult.Data.FirstOrDefault().CompanyId);
 
             // Create UserRole Permission Relationship
             var queryRole = await _roleService.GetRoleByNameAsync(RolePermissionConstants.RoleInternalUser);
@@ -621,7 +620,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<SettingCategoryDto>>> GetUserSettingsAsync()
         {
-            var userId = UserContext.GetInstance().UserId;
+            var userId = UserContext.Identity.UserId;
             var userSettingQuery = new GetUserSettingsQuery(DbContext,
                 new Request<UserSettingsCriteria>(new UserSettingsCriteria()
                 {
@@ -671,7 +670,7 @@ namespace Coengineer.Portal.Administration.Domain
             Guid settingId,
             SettingUpdateDto payload)
         {
-            var userId = UserContext.GetInstance().UserId;
+            var userId = UserContext.Identity.UserId;
             var query = new GetUserSettingsQuery(DbContext,
                 new Request<UserSettingsCriteria>(new UserSettingsCriteria()
                 {

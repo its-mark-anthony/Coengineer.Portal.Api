@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
-    public class TimeoffRange : DbEntityBase, IDbEntityAuthorizeUser
+    public class TimeoffRange : DbEntityBase, IEntityUserAuthorized
     {
         public Guid UserId { get; set; }
 

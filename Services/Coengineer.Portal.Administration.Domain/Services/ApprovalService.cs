@@ -41,7 +41,7 @@ namespace Coengineer.Portal.Administration.Domain
         {
             var eventPayload = new ExecuteApprovalActionEvent()
             {
-                ExecutorUserId = UserContext.GetInstance().UserId,
+                ExecutorUserId = UserContext.Identity.UserId,
                 Requests = request.Data,
                 JobDataSummary = new JobSummaryDto()
                 {
@@ -60,7 +60,7 @@ namespace Coengineer.Portal.Administration.Domain
             ApprovalActionOptionDto options = null)
         {
             // Set the applicable option from the outside caller
-            var executorUserId = options?.ExecutorUserId ?? UserContext.GetInstance().UserId;
+            var executorUserId = options?.ExecutorUserId ?? UserContext.Identity.UserId;
             var creationDate = options?.CreatedOn ?? Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
             // Get approval history of the entity requested
@@ -229,8 +229,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<ApprovalStatusDto>>> GetApprovalStatusesAsync(ApprovalStatusesRequestDto request)
         {
-            var userInstance = await UserContext.GetInstanceAsync();
-            var query = new GetApprovalStatusesQuery(DbContext, request, userInstance.UserId);
+            var query = new GetApprovalStatusesQuery(DbContext, request, UserContext.Identity.UserId);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -248,7 +247,6 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<ApprovalStatusDto>> GetApprovalStatusAsync(ApprovalStatusRequestDto request)
         {
-            var userInstance = await UserContext.GetInstanceAsync();
             var queryRequest = new ApprovalStatusesRequestDto()
             {
                 Data = new List<ApprovalStatusRequestDto>()
@@ -256,7 +254,7 @@ namespace Coengineer.Portal.Administration.Domain
                     request
                 }
             };
-            var query = new GetApprovalStatusesQuery(DbContext, queryRequest, userInstance.UserId);
+            var query = new GetApprovalStatusesQuery(DbContext, queryRequest, UserContext.Identity.UserId);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -275,8 +273,7 @@ namespace Coengineer.Portal.Administration.Domain
         public async Task<Response<List<ApprovalQueueDto>>> GetApprovalQueueAsync(Request<ApprovalQueueCriteria> request)
         {
             // Assign the associated approver user id
-            var userContext = await UserContext.GetInstanceAsync();
-            request.Criteria.ApproverUserId = request.Criteria.ApproverUserId ?? userContext.UserId;
+            request.Criteria.ApproverUserId = request.Criteria.ApproverUserId ?? UserContext.Identity.UserId;
 
             var query = new GetApprovalQueuesQuery(DbContext, request);
             var queryResult = await query.ExecuteQueryAsync();
@@ -296,7 +293,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<ApprovalStatisticsDto>> GetApprovalStatistics(ApprovalStatisticsRequestDto request)
         {
-            var userId = UserContext.GetInstance().UserId;
+            var userId = UserContext.Identity.UserId;
             var query = new GetApprovalStatisticsQuery(DbContext, userId, request);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)
@@ -332,8 +329,8 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<List<ApprovalHistoryDto>>.DatabaseRequestError(queryResult.ErrorMessage);
             }
 
-            var creatorId = UserContext.GetInstance().UserId;
-            var creatorName = UserContext.GetInstance().FullName;
+            var creatorId = UserContext.Identity.UserId;
+            var creatorName = UserContext.Identity.FullName;
 
             var requestModelList = new List<ApprovalHistory>();
             foreach(var entity in queryResult.Data)

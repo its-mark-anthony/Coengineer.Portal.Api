@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetApprovalPendingHistoriesQuery(
             AdministrationDbContext context,
             Request<ApprovalQueueCriteria> request)
-            : base(request)
+            : base(context.UserContextService, request)
         {
             _context = context;
         }

@@ -5,26 +5,28 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
-    public class UserRequestQuery<TEntity> : RequestQuery<TEntity>
+    public class CompanySecurityChain<TEntity> : SecurityChainBase<TEntity>
     {
-        public UserRequestQuery(RequestQuery<TEntity> requestQuery)
+        public CompanySecurityChain(SecurityChainBase<TEntity> requestQuery)
             : base(requestQuery)
         {
         }
 
-        public override RequestQueryInfo<IQueryable<TEntity>> ProcessRequest(
-            RequestQueryInfo<IQueryable<TEntity>> requestInfo)
+        public override SecurityChainInfo<IQueryable<TEntity>> ProcessRequest(
+            SecurityChainInfo<IQueryable<TEntity>> requestInfo)
         {
             if (!ValidateRequestInfo(requestInfo)) return requestInfo;
 
-            var isUserAuthorizable = AuthorizeTrimming(requestInfo.SecurityBit);
-            if (isUserAuthorizable)
+            var isCompanyAuthorize = AuthorizeTrimming(requestInfo);
+            if (isCompanyAuthorize)
             {
                 // Populate the expression objects to be queried
-                var userContext = UserContext.GetInstance();
+                var userIdentity = requestInfo.UserContextService.Identity;
                 var expressionRawObjects = new List<KeyValuePair<string, object>>
                 {
-                    KeyValuePair.Create<string, object>(nameof(userContext.UserId), userContext.UserId)
+                    KeyValuePair.Create<string, object>(
+                        nameof(userIdentity.CompanyId), 
+                        userIdentity?.CompanyId ?? Guid.Empty)
                 };
 
                 // Query items to be removed from the query
@@ -46,13 +48,13 @@ namespace Coengineer.Portal.Core
             return ProcessSuccessorRequest(requestInfo);
         }
 
-        public override bool AuthorizeTrimming(RequestSecurityBit securityBit, Type queryType = null)
+        public bool AuthorizeTrimming(SecurityChainInfo<IQueryable<TEntity>> requestInfo)
         {
             var entityType = typeof(TEntity);
             if (Equals(entityType, null)) return false;
 
-            var authorizeUserType = entityType.GetInterface(nameof(IDbEntityAuthorizeUser));
-            return !Equals(authorizeUserType, null) && securityBit.HasFlag(RequestSecurityBit.User);
+            var authorizeCompany = entityType.GetInterface(nameof(IEntityCompanyAuthorized));
+            return !Equals(authorizeCompany, null) && requestInfo.SecurityBit.HasFlag(SecurityChainBit.Company);
         }
     }
 }

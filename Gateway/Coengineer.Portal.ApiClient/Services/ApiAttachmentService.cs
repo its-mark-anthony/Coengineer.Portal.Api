@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
-using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -13,17 +12,13 @@ namespace Coengineer.Portal.ApiClient
     public class ApiAttachmentService : ApiClientBase, IApiAttachmentService
     {
         public ApiAttachmentService(
-           HttpClient httpClient,
-           IHttpClientOptions httpClientOptions,
-           IApiClientConfig apiConfig,
-           IMapper mapper,
-           ILogger<ApiAttachmentService> logger) :
-         base(httpClient,
-             httpClientOptions,
-             apiConfig.AdministrationUrl,
+            HttpClient httpClient,
+            IServiceProvider serviceProvider,
+            IApiClientConfig apiConfig) :
+          base(apiConfig.AdministrationUrl,
              ApiConstants.ApiRouteAttachments,
-             mapper,
-             logger)
+             httpClient, 
+             serviceProvider)
         {
         }
 

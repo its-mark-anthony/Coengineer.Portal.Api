@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetAttachmentsQuery(
             AdministrationDbContext context,
             Request<AttachmentsCriteria> dbRequest)
-                :base(dbRequest)
+                :base(context.UserContextService, dbRequest)
         {
             _context = context;
         }

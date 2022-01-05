@@ -25,6 +25,7 @@ namespace Coengineer.Portal.Api.Controllers
     public class TimesheetsController : ApiControllerBase
     {
         private readonly IApiTimesheetService _apiTimesheetService;
+        private readonly IUserContextService _userContextService;
 
         /// <summary>
         /// Constructor
@@ -32,13 +33,17 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
         /// <param name="apiTimesheetService">API Timesheets Service</param>
+        /// <param name="userContextService">API User Context Service</param>
         public TimesheetsController(
             IMapper mapper,
             ILogger<TimesheetsController> logger,
-            IApiTimesheetService apiTimesheetService)
+
+            IApiTimesheetService apiTimesheetService,
+            IUserContextService userContextService)
             : base(logger, mapper)
         {
             _apiTimesheetService = apiTimesheetService;
+            _userContextService = userContextService;
         }
 
         /// <summary>
@@ -98,7 +103,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimesheetAsync(Guid id)
         {
-            var request = UserContext.GetInstance().HasPermission(PermissionCode.TimesheetManage) ?
+            var request = _userContextService.HasPermission(PermissionCode.TimesheetManage) ?
                 ApiRequester.Admin : ApiRequester.Secured;
             var response = await _apiTimesheetService.GetTimesheetAsync(id, request);
             return ApiResponse(response);
@@ -117,7 +122,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> SaveTimesheetAsync([FromBody] TimesheetSaveDto payload)
         {
-            var requester = UserContext.GetInstance().HasPermission(PermissionCode.TimesheetManage) ?
+            var requester = _userContextService.HasPermission(PermissionCode.TimesheetManage) ?
                 ApiRequester.Admin : ApiRequester.Secured;
             var response = await _apiTimesheetService.SaveTimesheetAsync(payload, requester);
             return ApiResponse(response);

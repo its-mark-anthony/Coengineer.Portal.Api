@@ -98,8 +98,7 @@ namespace Coengineer.Portal.Administration.Domain
         // TODO (JES): Added ID in parameter for future reference
         public async Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id)
         {
-            var loggedUser = UserContext.GetInstance();
-            var timeZone = loggedUser.TimeZone;
+            var timeZone = UserContext.Identity.TimeZone;
             if (string.IsNullOrWhiteSpace(timeZone))
                 timeZone = ApiConstants.DefaultTimeZone;
 
@@ -145,14 +144,14 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<SettingCategoryDto>>> GetCompanySettingsAsync()
         {
-            var companyId = UserContext.GetInstance().CompanyId;
-            if (companyId == null)
+            var companyId = UserContext.Identity.CompanyId;
+            if (companyId == Guid.Empty)
                 return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
 
             var companySettingsQuery = new GetCompanySettingsQuery(DbContext,
                 new Request<CompanySettingsCriteria>(new CompanySettingsCriteria()
                 {
-                    CompanyId = UserContext.GetInstance().CompanyId
+                    CompanyId = UserContext.Identity.CompanyId
                 }));
             var companySettingsResponse = await companySettingsQuery.ExecuteQueryAsync();
             if (companySettingsResponse.Failed)
@@ -198,8 +197,8 @@ namespace Coengineer.Portal.Administration.Domain
             Guid settingId,
             SettingUpdateDto payload)
         {
-            var companyId = UserContext.GetInstance().CompanyId;
-            if (companyId == null)
+            var companyId = UserContext.Identity.CompanyId;
+            if (companyId == Guid.Empty)
                 return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
 
             var query = new GetCompanySettingsQuery(DbContext,

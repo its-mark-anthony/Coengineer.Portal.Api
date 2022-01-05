@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -15,7 +14,7 @@ namespace Coengineer.Portal.Project.DataLayer
         public GetProjectDurationMonthsQuery(
             ProjectDbContext context,
             Request<ProjectDurationMonthCriteria> request)
-                : base(request)
+            : base(context.UserContextService, request)
         {
             _context = context;
         }

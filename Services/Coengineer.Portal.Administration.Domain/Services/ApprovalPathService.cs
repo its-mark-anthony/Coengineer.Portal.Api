@@ -502,7 +502,7 @@ namespace Coengineer.Portal.Administration.Domain
             var request = new Request<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
             {
                 EntityType = moduleCode,
-                UserId = UserContext.GetInstance().UserId,
+                UserId = UserContext.Identity.UserId,
                 IncludeApprovalPathItems = true
             });
             var query = new GetApprovalPathsQuery(DbContext, request);

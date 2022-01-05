@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetRolePermissionsQuery(
             AdministrationDbContext context, 
             Request<RolePermissionsCriteria> request)
-                : base(request)
+                : base(context.UserContextService, request)
         {
             _context = context;
         }

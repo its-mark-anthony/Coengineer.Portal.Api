@@ -11,8 +11,10 @@ namespace Coengineer.Portal.Core
     public abstract class DbQueryBase<TEntity> : DbQueryBase<TEntity, CustomCriteria>
         where TEntity : class, new()
     {
-        public DbQueryBase(RequestFilterBit? filterBit = null)
-            : base(new Request<CustomCriteria>(), filterBit)
+        public DbQueryBase(
+            IUserContextService userContextService, 
+            RequestFilterBit? filterBit = null)
+            : base(userContextService, new Request<CustomCriteria>(), filterBit)
         {
         }
     }
@@ -24,14 +26,19 @@ namespace Coengineer.Portal.Core
         protected int TotalCount { get; set; } = 0;
         protected IDbRequest<TCriteria> Request { get; }
         protected TCriteria Criteria { get; }
-        protected RequestSecurityBit SecurityBit { get; private set; }
+        protected IUserContextService UserContextService { get; private set; }
+        protected SecurityChainBit SecurityBit { get; private set; }
         protected RequestFilterBit FilterBit { get; private set; }
 
-        public DbQueryBase(IDbRequest<TCriteria> _request, RequestFilterBit? filterBit = null)
+        public DbQueryBase(
+            IUserContextService userContextService,
+            IDbRequest<TCriteria> _request, 
+            RequestFilterBit? filterBit = null)
         {
+            UserContextService = userContextService;
             Request = _request ?? Activator.CreateInstance<IDbRequest<TCriteria>>();
             Criteria = _request?.Criteria ?? Activator.CreateInstance<TCriteria>();
-            SecurityBit = RequestSecurityBit.Admin | RequestSecurityBit.Company | RequestSecurityBit.User;
+            SecurityBit = SecurityChainBit.Admin | SecurityChainBit.Company | SecurityChainBit.User;
             FilterBit = filterBit ?? RequestFilterBit.Paging | RequestFilterBit.Sorting;
         }
 
@@ -54,7 +61,7 @@ namespace Coengineer.Portal.Core
             }
         }
 
-        public DbQueryBase<TEntity, TCriteria> TrimSecurity(RequestSecurityBit trimmedBitFlags)
+        public DbQueryBase<TEntity, TCriteria> TrimSecurity(SecurityChainBit trimmedBitFlags)
         {
             SecurityBit &= ~trimmedBitFlags;
             return this;
@@ -67,9 +74,9 @@ namespace Coengineer.Portal.Core
         {
             if (FilterBit == RequestFilterBit.None) return existingQuery;
 
-            var filteredQuery = RequestQueryChain<TEntity>.CreateInstance()
-                    .ProcessRequestQuery(new RequestQueryInfo<IQueryable<TEntity>>(
-                        GetType(), existingQuery, SecurityBit, TotalCount)).Data;
+            var filteredQuery = QuerySecurityChain<TEntity>.CreateInstance()
+                    .ProcessRequestQuery(new SecurityChainInfo<IQueryable<TEntity>>(
+                        GetType(), existingQuery, SecurityBit, UserContextService, TotalCount)).Data;
 
             if (FilterBit.HasFlag(RequestFilterBit.Paging))
             {

@@ -12,16 +12,15 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiTaskHoursService : ApiClientBase, IApiTaskHoursService
     {
-        private readonly ILogger<ApiTaskHoursService> _logger;
-
         public ApiTaskHoursService(
             HttpClient httpClient,
-            IHttpClientOptions httpClientOptions,
-            IApiClientConfig apiConfig,
-            ILogger<ApiTaskHoursService> logger) :
-          base(httpClient, httpClientOptions, apiConfig.TimesheetUrl, ApiConstants.ApiRouteTimesheets)
+            IServiceProvider serviceProvider,
+            IApiClientConfig apiConfig) 
+            : base(apiConfig.TimesheetUrl, 
+                ApiConstants.ApiRouteTimesheets,
+                httpClient,
+                serviceProvider)
         {
-            _logger = logger;
         }
 
         public async Task<Response<List<TaskActualHoursDto>>> GetTaskActualHoursAsync(
@@ -38,7 +37,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                _logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<TaskActualHoursDto>(exception.Message);
             }
         }

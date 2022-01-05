@@ -14,6 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetReportRowGroupsQuery(
             AdministrationDbContext context,
             Guid reportId)
+            : base(context.UserContextService)
         {
             _context = context;
             _reportId = reportId;

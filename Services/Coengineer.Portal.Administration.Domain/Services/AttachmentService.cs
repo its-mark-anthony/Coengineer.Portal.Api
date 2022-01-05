@@ -18,17 +18,21 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IMapper _mapper;
         private readonly IEventBus _eventBus;
         private readonly IBlobStorage _blobStorage;
+        private readonly IUserContextService _userContextService;
 
         public AttachmentService(
             AdministrationDbContext context,
             IMapper mapper,
+
             IEventBus eventBus,
-            IBlobStorage blobStorage)
+            IBlobStorage blobStorage,
+            IUserContextService userContextService)
             : base(context, mapper)
         {
             _mapper = mapper;
             _eventBus = eventBus;
             _blobStorage = blobStorage;
+            _userContextService = userContextService;
         }
 
         public async Task<Response<AttachmentDto>> GetAttachmentAsync(Guid id)
@@ -202,7 +206,6 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             // Execute Corresponding Job
-            var userContext = await UserContext.GetInstanceAsync();
             var jobSummary = new JobSummaryDto()
             {
                 JobId = attachmentRequest.JobId.Value,
@@ -210,12 +213,13 @@ namespace Coengineer.Portal.Administration.Domain
                 ReferenceObject = attachmentRequest.ReferenceObject
             };
 
+            var userIdentity = _userContextService.Identity;
             var jobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(jobSummary.JobType, jobSummary.JobId)
                 .UpdateReferenceObject(jobSummary.ReferenceObject)
-                .UpdateUserInfo(userContext.UserId, userContext.FullName)
-                .UpdateCompanyId(userContext.CompanyId.Value);
+                .UpdateUserInfo(userIdentity.UserId, userIdentity.FullName)
+                .UpdateCompanyId(userIdentity.CompanyId);
 
             jobProcess
                 .UpdateInformation(Resource.GetString(CoreResource.JobAttachmentStart, 1))

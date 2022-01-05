@@ -25,9 +25,12 @@ namespace Coengineer.Portal.Administration.Api
             services.AddTransient(provider =>
             {
                 var dbConnectionService = provider.GetRequiredService<IDbConfig>();
-                return new AdministrationDbContext(dbConnectionService);
+                var userContextService = provider.GetRequiredService<IUserContextService>();
+                return new AdministrationDbContext(dbConnectionService, userContextService);
             });
-            services.BuildServiceProvider().GetService<AdministrationDbContext>().UpdateDatabaseMigration();
+            services.BuildServiceProvider()
+                .GetService<AdministrationDbContext>()
+                .UpdateDatabaseMigration();
 
             return services;
         }

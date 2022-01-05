@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
-using AutoMapper;
 using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
@@ -20,22 +19,17 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiAttachmentService _attachmentService;
 
         public ApiReportService(
+            HttpClient httpClient,
             IServiceProvider serviceProvider,
+            IApiClientConfig apiConfig,
+
             IBackgroundJobService backgroundJobService,
             IReportGenerateDirector reportGenerateDirector,
-            IApiAttachmentService attachmentService,
-
-            HttpClient httpClient,
-            IHttpClientOptions httpClientOptions,
-            IApiClientConfig apiConfig,
-            IMapper mapper,
-            ILogger<ApiReportService> logger) :
-          base(httpClient,
-              httpClientOptions,
-              apiConfig.AdministrationUrl,
-              ApiConstants.ApiRouteReports,
-              mapper,
-              logger)
+            IApiAttachmentService attachmentService)
+            : base(apiConfig.AdministrationUrl,
+                ApiConstants.ApiRouteReports,
+                httpClient, 
+                serviceProvider)
         {
             _serviceProvider = serviceProvider;
             _backgroundJobService = backgroundJobService;
@@ -189,7 +183,7 @@ namespace Coengineer.Portal.ApiClient
 
                 _reportGenerateDirector.SetReportGenerate(reportGenerate);
                 _backgroundJobService.Enqueue(() => EnqueueExportReportAsync(
-                    reportDetails.Data.Id, 
+                    reportDetails.Data.Id,
                     payload.FileType,
                     jobSummary));
 

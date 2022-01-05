@@ -20,25 +20,45 @@ namespace Coengineer.Portal.ApiClient
         protected string ApiRoute { get; }
         protected ILogger<ApiClientBase> Logger { get; }
         protected IMapper Mapper { get; }
+        protected IUserContextService UserContext { get; }
+        protected IServiceProvider ServiceProvider { get; }
 
         public ApiClientBase(
-            HttpClient httpClient, 
-            IHttpClientOptions httpClientOptions, 
-            string baseUrl, 
+            string baseUrl,
             string baseRoute,
-            IMapper mapper = null,
-            ILogger<ApiClientBase> logger = null)
+            HttpClient httpClient,
+            IServiceProvider serviceProvider)
         {
+            ApiRoute = baseRoute;
+
             _apiHttpClient = httpClient;
             _apiHttpClient.BaseAddress = new Uri(baseUrl);
             _apiHttpClient.Timeout = TimeSpan.FromMinutes(10);
-            _httpClientOptions = httpClientOptions;
 
-            ApiRoute = baseRoute;
-            Mapper = mapper;
-            Logger = logger;
-            // TODO(apascual): Remove the logger and mapper to null when all the inherted classes has been updated
+            UserContext = serviceProvider.GetService(typeof(IUserContextService)) as IUserContextService;
+            Mapper = serviceProvider.GetService(typeof(IMapper)) as IMapper;
+            Logger = serviceProvider.GetService(typeof(ILogger<ApiClientBase>)) as ILogger<ApiClientBase>;
+            _httpClientOptions = serviceProvider.GetService(typeof(IHttpClientOptions)) as IHttpClientOptions;
         }
+
+        //public ApiClientBase(
+        //    HttpClient httpClient, 
+        //    IHttpClientOptions httpClientOptions, 
+        //    string baseUrl, 
+        //    string baseRoute,
+        //    IMapper mapper,
+        //    ILogger<ApiClientBase> logger)
+        //{
+        //    _apiHttpClient = httpClient;
+        //    _apiHttpClient.BaseAddress = new Uri(baseUrl);
+        //    _apiHttpClient.Timeout = TimeSpan.FromMinutes(10);
+        //    _httpClientOptions = httpClientOptions;
+
+        //    ApiRoute = baseRoute;
+        //    Mapper = mapper;
+        //    Logger = logger;
+        //    // TODO(apascual): Remove the logger and mapper to null when all the inherted classes has been updated
+        //}
 
         /// <summary>
         /// Gets the API HTTP Clien instance

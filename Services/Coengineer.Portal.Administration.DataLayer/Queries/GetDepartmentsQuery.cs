@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetDepartmentsQuery(
             AdministrationDbContext context, 
             Request<DepartmentsCriteria> request)
-            : base(request)
+            : base(context.UserContextService, request)
         {
             _context = context;
         }

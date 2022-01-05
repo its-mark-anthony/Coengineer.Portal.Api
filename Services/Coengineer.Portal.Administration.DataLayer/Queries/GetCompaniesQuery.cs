@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetCompaniesQuery(
             AdministrationDbContext context,
             Request<CompaniesCriteria> request)
-                : base(request)
+                : base(context.UserContextService, request)
         {
             _context = context;
         }
