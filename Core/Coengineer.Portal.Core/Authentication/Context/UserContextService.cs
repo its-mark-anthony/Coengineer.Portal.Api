@@ -23,10 +23,18 @@ namespace Coengineer.Portal.Core
             Identity.LastName = GetClaimValue(claimsIdentity, ApiConstants.ClaimSurname);
             Identity.Email = GetClaimValue(claimsIdentity, ApiConstants.ClaimEmail);
             Identity.MobilePhone = GetClaimValue(claimsIdentity, ApiConstants.ClaimMobilePhone);
+
             Identity.Roles = GetClaimValue(claimsIdentity, ApiConstants.ClaimRole)
                 .Split(",")
                 .Select(role => role.Trim())
                 .ToList();
+
+            Identity.Permissions = Identity.Roles?.ToList()
+                .SelectMany(role => RolePermissionFactory
+                    .InitializeFactories()
+                    .GetFactory(role)
+                    .GetPermissions())
+                .Distinct();
         }
 
         public void AssignUserId(Guid userId)
@@ -46,22 +54,7 @@ namespace Coengineer.Portal.Core
 
         public bool HasPermission(params PermissionCode[] requiredPermissions)
         {
-            var permissions = new List<PermissionCode>();
-            var roleFactory = RolePermissionFactory.InitializeFactories();
-
-            Identity?.Roles.ToList().ForEach(role =>
-            {
-                if (string.IsNullOrWhiteSpace(role)) return;
-
-                var rolePermissions = roleFactory
-                    .GetFactory(role)
-                    .GetPermissions();
-                if (!rolePermissions.Any()) return;
-
-                permissions.AddRange(rolePermissions);
-            });
-
-            return permissions.Intersect(requiredPermissions).Any();
+            return Identity.Permissions.Intersect(requiredPermissions).Any();
         }
 
         private string GetClaimValue(ClaimsIdentity claimsIdentity, string claimType)

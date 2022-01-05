@@ -192,8 +192,10 @@ namespace Coengineer.Portal.Administration.Domain
                 var queryResult = await queryRequest
                     .TrimSecurity(SecurityChainBit.Company)
                     .ExecuteQueryAsync();
-                return Response<UserIdentityDto>.Success(
-                    Mapper.Map<UserIdentityDto>(queryResult.Data?.FirstOrDefault()));
+
+                var userInfo = queryResult.Data?.FirstOrDefault();
+                var userIdentity = Mapper.Map(userInfo, UserContext.Identity);
+                return Response<UserIdentityDto>.Success(userIdentity);
             }
             var queryResult = await queryUserFunc();
             if (queryResult.Succeeded && !Equals(queryResult.Data, null))

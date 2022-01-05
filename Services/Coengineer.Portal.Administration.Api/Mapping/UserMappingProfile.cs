@@ -35,13 +35,8 @@ namespace Coengineer.Portal.Administration.Api
                     destination => destination.UserId,
                     opt => opt.MapFrom(source => source.Id))
                .ForMember(
-                    destination => destination.Permissions,
-                    opt => opt.MapFrom(source =>
-                        source.UserRoles
-                        .SelectMany(item => item.Role.RolePermissions
-                            .Select(rolePermission => rolePermission.Permission.Code))
-                        .Distinct()
-                        .OrderBy(item => item)))
+                    destination => destination.CompanyId,
+                    opt => opt.MapFrom(source => source.CompanyId))
                .ReverseMap();
 
             CreateMap<UserRole, UserRoleDto>(MemberList.Destination).ReverseMap();

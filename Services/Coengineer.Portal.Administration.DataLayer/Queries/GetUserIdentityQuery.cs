@@ -27,10 +27,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(user => user.Company)
                 .Include(user => user.Department)
                 .Include(user => user.Position)
-                .Include(user => user.UserRoles)
-                    .ThenInclude(userRole => userRole.Role)
-                        .ThenInclude(role => role.RolePermissions)
-                            .ThenInclude(rolePermission => rolePermission.Permission)
                 .AsNoTracking();
 
             return await Task.Run(() => userQuery);
