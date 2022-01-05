@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Models
         public Guid CompanyId { get; set; }
 
         public string DepartmentId { get; set; }
-    
+
         public string FirstName { get; set; }
 
         public string LastName { get; set; }
@@ -20,6 +20,12 @@ namespace Coengineer.Portal.Models
 
         public string MobilePhone { get; set; }
 
+        public string TimeZone { get; set; }
+
+        public IEnumerable<string> Roles { get; set; }
+
         public IEnumerable<PermissionCode> Permissions { get; set; }
+
+        public string FullName => $"{FirstName} {LastName}";
     }
 }

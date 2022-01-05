@@ -14,6 +14,7 @@ namespace Coengineer.Portal.Core
         {
             var authOptions = options();
 
+            services.AddScoped<IUserContextService, UserContextService>();
             services.AddScoped<IClaimsTransformation, ClaimsTransformation>();
 
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -39,7 +40,7 @@ namespace Coengineer.Portal.Core
 
         public static IApplicationBuilder UseCoreAuthentication(this IApplicationBuilder builder, string jwtCookieName)
         {
-            builder.UseMiddleware<HttpOnlyAuthenticationMiddleware>(jwtCookieName);
+            builder.UseMiddleware<HttpOnlyMiddleware>(jwtCookieName);
             builder.UseMiddleware<HttpUserContextMiddleware>(); // This is only applicable for microservices
             builder.UseAuthentication();
             builder.UseAuthorization();

@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetApprovalQueuesQuery(
             AdministrationDbContext context,
             Request<ApprovalQueueCriteria> request)
-            : base(request, RequestFilterBit.None)
+            : base(context.UserContextService, request, RequestFilterBit.None)
         {
             _context = context;
         }

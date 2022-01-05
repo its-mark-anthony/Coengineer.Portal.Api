@@ -6,7 +6,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class Job : DbEventEntityBase, IDbEntityAuthorizeCompany
+    public class Job : DbEventEntityBase, IEntityCompanyAuthorized
     {
         public string Title { get; set; }
 

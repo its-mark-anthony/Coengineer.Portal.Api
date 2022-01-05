@@ -16,6 +16,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetApprovalProcessorQuery(
             AdministrationDbContext context,
             ApprovalProcessorRequest request)
+            : base(context.UserContextService)
         {
             _context = context;
             _request = request;

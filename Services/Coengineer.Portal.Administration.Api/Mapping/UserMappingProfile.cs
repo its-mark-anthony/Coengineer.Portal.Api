@@ -43,7 +43,6 @@ namespace Coengineer.Portal.Administration.Api
                         .Distinct()
                         .OrderBy(item => item)))
                .ReverseMap();
-            CreateMap<User, IUserContext>(MemberList.Destination).ReverseMap();
 
             CreateMap<UserRole, UserRoleDto>(MemberList.Destination).ReverseMap();
             CreateMap<UserProject, UserProjectDto>(MemberList.Destination).ReverseMap();

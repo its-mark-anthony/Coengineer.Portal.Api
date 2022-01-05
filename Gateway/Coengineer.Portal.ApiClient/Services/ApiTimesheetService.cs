@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
-using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -16,24 +15,24 @@ namespace Coengineer.Portal.ApiClient
     {
         private readonly IApiCompanyService _apiCompanyService;
         private readonly IApiApprovalService _apiApprovalService;
+        private readonly IUserContextService _userContextService;
 
         public ApiTimesheetService(
             HttpClient httpClient,
-            IHttpClientOptions httpClientOptions,
+            IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
-            ILogger<ApiTimesheetService> logger,
-            IMapper mapper,
+
             IApiCompanyService apiCompanyService,
-            IApiApprovalService apiApprovalService) :
-          base(httpClient, 
-              httpClientOptions, 
-              apiConfig.TimesheetUrl, 
-              ApiConstants.ApiRouteTimesheets,
-              mapper,
-              logger)
+            IApiApprovalService apiApprovalService,
+            IUserContextService userContextService) 
+            : base(apiConfig.TimesheetUrl, 
+                ApiConstants.ApiRouteTimesheets,
+                httpClient,
+                serviceProvider)
         {
             _apiCompanyService = apiCompanyService;
             _apiApprovalService = apiApprovalService;
+            _userContextService = userContextService;
         }
 
         public async Task<Response<List<TimesheetDto>>> GetAllTimesheetsAsync(
@@ -45,7 +44,7 @@ namespace Coengineer.Portal.ApiClient
                 // Gets the corresponding entity ids from approval histories
                 var approvalHistories = new List<ApprovalHistoryDto>();
                 var userId = requester == ApiRequester.Secured ?
-                        UserContext.GetInstance().UserId :
+                        _userContextService.Identity.UserId :
                         criteria.UserId;
 
                 var historyCriteria = new ApprovalHistoriesCriteria()
@@ -207,7 +206,7 @@ namespace Coengineer.Portal.ApiClient
                 var apiCriteria = Mapper.Map<TimesheetOverduesCriteria>(criteria);
 
                 apiCriteria.UserId = (requester == ApiRequester.Secured) ?
-                        UserContext.GetInstance().UserId :
+                        _userContextService.Identity.UserId :
                         criteria.UserId;
 
                 apiCriteria.TimeoffIds = await GetUserValidTimeoffIds(new List<Guid>() { apiCriteria.UserId.Value });

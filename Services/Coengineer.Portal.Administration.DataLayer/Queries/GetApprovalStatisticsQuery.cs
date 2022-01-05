@@ -18,6 +18,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             AdministrationDbContext context,
             Guid approverUserId,
             ApprovalStatisticsRequestDto request)
+            : base(context.UserContextService)
         {
             _context = context;
             _approverUserId = approverUserId;

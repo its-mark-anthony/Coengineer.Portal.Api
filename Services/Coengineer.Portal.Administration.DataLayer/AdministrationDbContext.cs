@@ -1,5 +1,4 @@
 ﻿using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -44,13 +43,16 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public DbSet<Attachment> Attachments { get; set; }
 
-        public AdministrationDbContext(DbContextOptions<DbContextBase> options)
+        public AdministrationDbContext(
+            DbContextOptions<DbContextBase> options)
             : base(options)
         {
         }
 
-        public AdministrationDbContext(IDbConfig dbConfig)
-            : base(dbConfig)
+        public AdministrationDbContext(
+            IDbConfig dbConfig,
+            IUserContextService userContext)
+            : base(dbConfig, userContext)
         {
         }
 

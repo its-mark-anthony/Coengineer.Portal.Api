@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetUserProjectsQuery(
             AdministrationDbContext context, 
             Request<UserProjectsCriteria> request)
-                : base(request)
+                : base(context.UserContextService, request)
         {
             _context = context;
         }

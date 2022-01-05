@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public GetOverdueTimesheetsQuery(
             TimesheetDbContext context,
             Request<TimesheetOverduesCriteria> request)
-            : base(request)
+            : base(context.UserContextService, request)
         {
             _context = context;
         }

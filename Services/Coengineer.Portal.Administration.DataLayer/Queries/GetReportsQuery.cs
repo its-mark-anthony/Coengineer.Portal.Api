@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetReportsQuery(
             AdministrationDbContext context,
             Request<ReportsCriteria> request)
-                : base(request)
+                : base(context.UserContextService, request)
         {
             _context = context;
         }

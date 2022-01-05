@@ -7,11 +7,12 @@ namespace Coengineer.Portal.Core
 {
     public class ClaimsTransformation : IClaimsTransformation
     {
-        private readonly IUserContext _userContext;
+        private readonly IUserContextService userContextService;
 
-        public ClaimsTransformation()
+        public ClaimsTransformation(
+            IUserContextService userContextService)
         {
-            _userContext = UserContext.GetInstance();
+            this.userContextService = userContextService;
         }
 
         public async Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal)
@@ -25,8 +26,9 @@ namespace Coengineer.Portal.Core
             try
             {
                 var identity = (ClaimsIdentity)principal.Identity;
-                _userContext.UpdateUserByClaims(identity);
-                await Task.Run(() => _userContext);
+
+                userContextService.AssignIdentity(identity);
+                await Task.Run(() => userContextService);
             }
             catch
             {

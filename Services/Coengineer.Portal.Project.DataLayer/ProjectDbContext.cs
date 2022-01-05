@@ -17,8 +17,10 @@ namespace Coengineer.Portal.Project.DataLayer
         {
         }
 
-        public ProjectDbContext(IDbConfig dbConfig)
-            : base(dbConfig)
+        public ProjectDbContext(
+            IDbConfig dbConfig,
+            IUserContextService userContext)
+            : base(dbConfig, userContext)
         {
         }
 

@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetApprovalHistoriesQuery(
             AdministrationDbContext context,
             Request<ApprovalHistoriesCriteria> dbRequest)
-                : base(dbRequest)
+                : base(context.UserContextService, dbRequest)
         {
             _context = context;
         }

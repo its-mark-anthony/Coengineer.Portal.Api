@@ -15,11 +15,15 @@ namespace Coengineer.Portal.Core
     {
         protected TDbContext DbContext { get; }
         protected IMapper Mapper { get; }
+        protected IUserContextService UserContext { get; set; }
 
-        public EntityServiceBase(TDbContext dbContext, IMapper mapper)
+        public EntityServiceBase(
+            TDbContext dbContext, 
+            IMapper mapper)
         {
             DbContext = dbContext;
             Mapper = mapper;
+            UserContext = dbContext.UserContextService;
         }
 
         protected async Task<Response<TDetailsDto>> CreateEntityAsync<TEntity, TCreateDto, TDetailsDto>(

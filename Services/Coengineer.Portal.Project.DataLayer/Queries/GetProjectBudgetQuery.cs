@@ -1,11 +1,9 @@
-﻿using Coengineer.Portal.Core;
+﻿using System.Linq;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
@@ -15,7 +13,8 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public GetProjectBudgetQuery(
             ProjectDbContext context,
-            Request<ProjectBudgetCriteria> request) : base(request)
+            Request<ProjectBudgetCriteria> request) 
+            : base(context.UserContextService, request)
         {
             _context = context;
         }

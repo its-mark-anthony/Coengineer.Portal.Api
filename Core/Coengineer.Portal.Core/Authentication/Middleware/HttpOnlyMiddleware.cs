@@ -4,12 +4,12 @@ using Microsoft.AspNetCore.Http;
 
 namespace Coengineer.Portal.Core
 {
-    public class HttpOnlyAuthenticationMiddleware
+    public class HttpOnlyMiddleware
     {
         private readonly RequestDelegate _next;
         private readonly string _jwtCookieName;
 
-        public HttpOnlyAuthenticationMiddleware(RequestDelegate next, string jwtCookieName)
+        public HttpOnlyMiddleware(RequestDelegate next, string jwtCookieName)
         {
             _next = next;
             _jwtCookieName = jwtCookieName;

@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Project.DataLayer
         public GetClientContractsQuery(
             ProjectDbContext context,
             Request<ClientContractCriteria> request)
-            : base(request)
+            : base(context.UserContextService, request)
         {
             _context = context;
         }

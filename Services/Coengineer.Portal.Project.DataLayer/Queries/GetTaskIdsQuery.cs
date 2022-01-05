@@ -17,6 +17,7 @@ namespace Coengineer.Portal.Project.DataLayer
         public GetTaskIdsQuery(
             ProjectDbContext context,
             List<Guid> projectIds)
+            : base(context.UserContextService)
         {
             _context = context;
             _projectIds = projectIds;

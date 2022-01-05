@@ -9,16 +9,15 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiIdentityService : ApiClientBase, IApiIdentityService
     {
-        private readonly ILogger<ApiIdentityService> _logger;
-
         public ApiIdentityService(
             HttpClient httpClient,
-            IHttpClientOptions httpClientOptions,
-            IApiClientConfig apiConfig,
-            ILogger<ApiIdentityService> logger) :
-          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteIdentity)
+            IServiceProvider serviceProvider,
+            IApiClientConfig apiConfig) 
+            : base(apiConfig.AdministrationUrl, 
+                  ApiConstants.ApiRouteIdentity,
+                  httpClient,
+                  serviceProvider)
         {
-            _logger = logger;
         }
 
         /// <summary>
@@ -37,7 +36,7 @@ namespace Coengineer.Portal.ApiClient
             }
             catch (Exception exception)
             {
-                _logger.LogError(exception.Message);
+                Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<UserIdentityDto>(exception.Message);
             }
         }

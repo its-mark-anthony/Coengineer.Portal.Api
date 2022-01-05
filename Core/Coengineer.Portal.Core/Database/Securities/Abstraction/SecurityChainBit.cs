@@ -1,6 +1,6 @@
 ﻿namespace Coengineer.Portal.Core
 {
-    public enum RequestSecurityBit
+    public enum SecurityChainBit
     {
         Admin = 1,
         User = 2,

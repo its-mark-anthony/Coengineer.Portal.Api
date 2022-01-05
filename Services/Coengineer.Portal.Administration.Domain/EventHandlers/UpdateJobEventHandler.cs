@@ -19,19 +19,22 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IMapper _mapper;
         private readonly IEventBusJob _eventBusJob;
         private readonly IEnvironmentSettingsBase _environmentSettings;
+        private readonly IUserContextService _userContextService;
 
         public UpdateJobEventHandler(
             AdministrationDbContext context,
             IEnvironmentSettingsBase environmentSettings,
             ILogger<UpdateJobEventHandler> logger,
             IMapper mapper,
-            IEventBusJob eventBusJob)
+            IEventBusJob eventBusJob,
+            IUserContextService userContextService)
         {
             _context = context;
             _environmentSettings = environmentSettings;
             _logger = logger;
             _mapper = mapper;
             _eventBusJob = eventBusJob;
+            _userContextService = userContextService;
         }
 
         public async Task Handle(UpdateJobEvent @event)
@@ -95,8 +98,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<bool> Validate(UpdateJobEvent @event)
         {
-            var userContext = await UserContext.GetInstanceAsync();
-            if (userContext.UserId == Guid.Empty)
+            if (_userContextService.Identity.UserId != Guid.Empty)
             {
                 return false;
             }
@@ -126,10 +128,10 @@ namespace Coengineer.Portal.Administration.Domain
             if (job == null) { return; }
             var jobDto = _mapper.Map<JobDto>(job);
 
-            var userContext = UserContext.GetInstance();
+            var userIdentity = _userContextService.Identity;
             var routingKey = JobUtility.GenerateRoutingKey(
                 _environmentSettings.RabbitMqWebstompRoutePrefix,
-                userContext.CompanyId?.ToString(),
+                userIdentity.CompanyId.ToString(),
                 _environmentSettings.RabbitMqWebstompSalt);
 
             _eventBusJob.Publish(routingKey, jobDto);

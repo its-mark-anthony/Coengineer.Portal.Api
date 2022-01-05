@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
-using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -15,16 +14,12 @@ namespace Coengineer.Portal.ApiClient
     {
         public ApiApproverService(
             HttpClient httpClient,
-            IHttpClientOptions httpClientOptions,
-            IApiClientConfig apiConfig,
-            IMapper mapper,
-            ILogger<ApiApproverService> logger) :
-          base(httpClient,
-              httpClientOptions,
-              apiConfig.AdministrationUrl,
+            IServiceProvider serviceProvider,
+            IApiClientConfig apiConfig) :
+          base(apiConfig.AdministrationUrl,
               ApiConstants.ApiRouteApprovers,
-              mapper,
-              logger)
+              httpClient, 
+              serviceProvider)
         {
         }
 

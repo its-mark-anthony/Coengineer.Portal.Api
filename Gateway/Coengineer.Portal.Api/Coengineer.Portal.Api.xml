@@ -348,7 +348,7 @@
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
-            <param name="apiAdministrationService">API Administration Service</param>
+            <param name="apiIdentityService">API Identity Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.IdentityController.GetUserIdentityAsync">
             <summary>
@@ -697,13 +697,14 @@
             Timeoff controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimeoffsController},Coengineer.Portal.ApiClient.IApiTimeoffService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimeoffsController},Coengineer.Portal.ApiClient.IApiTimeoffService,Coengineer.Portal.Core.IUserContextService)">
             <summary>
             Constructor
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiTimeoffService">API Timeoff Service</param>
+            <param name="userContextService">API User Context Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetTimeoffRangeAsync(System.Guid)">
             <summary>
@@ -736,13 +737,14 @@
             Timesheets controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimesheetsController},Coengineer.Portal.ApiClient.IApiTimesheetService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimesheetsController},Coengineer.Portal.ApiClient.IApiTimesheetService,Coengineer.Portal.Core.IUserContextService)">
             <summary>
             Constructor
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiTimesheetService">API Timesheets Service</param>
+            <param name="userContextService">API User Context Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetAllTimesheetsAsync(Coengineer.Portal.Models.TimesheetsCriteriaDto)">
             <summary>

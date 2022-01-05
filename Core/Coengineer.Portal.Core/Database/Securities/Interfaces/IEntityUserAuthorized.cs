@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Core
 {
-    public interface IDbEntityAuthorizeUser
+    public interface IEntityUserAuthorized
     {
         public Guid UserId { get; set; }
     }

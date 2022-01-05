@@ -25,7 +25,8 @@ namespace Coengineer.Portal.Timesheet.Api
             services.AddTransient(provider =>
             {
                 var dbConnectionService = provider.GetRequiredService<IDbConfig>();
-                return new TimesheetDbContext(dbConnectionService);
+                var userContextService = provider.GetRequiredService<IUserContextService>();
+                return new TimesheetDbContext(dbConnectionService, userContextService);
             });
             services.BuildServiceProvider().GetService<TimesheetDbContext>().UpdateDatabaseMigration();
 

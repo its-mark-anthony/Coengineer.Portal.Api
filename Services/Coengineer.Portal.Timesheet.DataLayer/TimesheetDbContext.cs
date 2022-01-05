@@ -16,8 +16,10 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         {
         }
 
-        public TimesheetDbContext(IDbConfig dbConfig)
-            : base(dbConfig)
+        public TimesheetDbContext(
+            IDbConfig dbConfig,
+            IUserContextService userContext)
+            : base(dbConfig, userContext)
         {
         }
 

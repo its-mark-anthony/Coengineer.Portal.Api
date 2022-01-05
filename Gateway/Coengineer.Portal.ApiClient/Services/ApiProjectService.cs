@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
-using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -20,14 +19,16 @@ namespace Coengineer.Portal.ApiClient
 
         public ApiProjectService(
             HttpClient httpClient,
-            IHttpClientOptions httpClientOptions,
+            IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
-            IMapper mapper,
-            ILogger<ApiProjectService> logger,
+
             IApiCompanyService apiCompanyService,
             IApiProjectManagerService apiProjectManagerService,
-            IApiTaskHoursService apiTaskHoursService) :
-          base(httpClient, httpClientOptions, apiConfig.ProjectUrl, ApiConstants.ApiRouteProjects, mapper, logger)
+            IApiTaskHoursService apiTaskHoursService)
+            : base(apiConfig.ProjectUrl, 
+                ApiConstants.ApiRouteProjects, 
+                httpClient,
+                serviceProvider)
         {
             _apiCompanyService = apiCompanyService;
             _apiProjectManagerService = apiProjectManagerService;
@@ -90,7 +91,7 @@ namespace Coengineer.Portal.ApiClient
                 };
                 var projectManagers = await _apiProjectManagerService.SearchProjectManagersAsync(
                     projectManagerCriteria,
-                    ApiRequester.Admin); 
+                    ApiRequester.Admin);
 
                 foreach (var project in baseResponse.Data)
                 {
@@ -186,7 +187,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<ProjectTaskDto>>> GetAllProjectTasksAsync(
-            Guid id, 
+            Guid id,
             TasksCriteria criteria)
         {
             try
@@ -367,7 +368,7 @@ namespace Coengineer.Portal.ApiClient
         private async Task UpdateActualHoursAsync(IEnumerable<ProjectTaskDto> tasks)
         {
             var allTasks = TaskUtility.GetAllTasks(tasks);
-            var entriesCriteria =  new TimesheetEntriesCriteria() { TaskIds = allTasks.Select(task => task.Id) };
+            var entriesCriteria = new TimesheetEntriesCriteria() { TaskIds = allTasks.Select(task => task.Id) };
             var taskActualHoursResponse = await _apiTaskHoursService.GetTaskActualHoursAsync(entriesCriteria);
             if (taskActualHoursResponse.Succeeded && !taskActualHoursResponse.Data.IsNullOrEmpty())
             {

@@ -86,8 +86,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<bool> Validate(ExecuteApprovalActionEvent @event)
         {
-            var userContext = await UserContext.GetInstanceAsync();
-            return userContext.UserId != Guid.Empty;
+            return @event.ExecutorUserId != Guid.Empty;
         }
     }
 }

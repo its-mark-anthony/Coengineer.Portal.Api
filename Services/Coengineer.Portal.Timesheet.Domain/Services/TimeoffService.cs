@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             TimesheetDbContext context,
             IEventBus eventBus,
             IMapper mapper)
-                : base(context, mapper)
+            : base(context, mapper)
         {
             _eventBus = eventBus;
         }
@@ -147,7 +147,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             // Dispatch the creation of approval history
             var eventPayload = new ExecuteApprovalActionEvent()
             {
-                ExecutorUserId = UserContext.GetInstance().UserId,
+                ExecutorUserId = UserContext.Identity.UserId,
                 Requests = new List<ApprovalActionRequestDto>()
                 {
                     ApprovalActionRequestDto.CreateSubmitRequest(
@@ -202,7 +202,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             // Dispatch the creation of approval history
             var eventPayload = new ExecuteApprovalActionEvent()
             {
-                ExecutorUserId = UserContext.GetInstance().UserId,
+                ExecutorUserId = UserContext.Identity.UserId,
                 Requests = ApprovalActionRequestDto.CreateDraftAndSubmitRequest(
                         createdEntity.UserId,
                         createdEntity.Id,
@@ -227,7 +227,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         {
             var request = new Request<TimeoffRangesCriteria>(new TimeoffRangesCriteria()
             {
-                UserId = UserContext.GetInstance().UserId,
+                UserId = UserContext.Identity.UserId,
                 StartDate = dateFrom,
                 EndDate = dateTo,
                 Ids = IdsToAvoid
