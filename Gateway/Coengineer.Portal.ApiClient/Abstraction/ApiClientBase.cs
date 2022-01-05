@@ -30,6 +30,7 @@ namespace Coengineer.Portal.ApiClient
             IServiceProvider serviceProvider)
         {
             ApiRoute = baseRoute;
+            ServiceProvider = serviceProvider;
 
             _apiHttpClient = httpClient;
             _apiHttpClient.BaseAddress = new Uri(baseUrl);
