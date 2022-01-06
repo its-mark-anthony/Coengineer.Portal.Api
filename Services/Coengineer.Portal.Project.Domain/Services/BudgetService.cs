@@ -73,10 +73,10 @@ namespace Coengineer.Portal.Project.Domain.Services
                     Resource.GetString(CoreResource.UnprocessableEntityError));
             }
 
-            var entity = Mapper.Map<ProjectBudget>(createPayload);
+            var entity = Mapper.Map<Budget>(createPayload);
             entity.ProjectId = id;
 
-            var request = new CreateEntitiesCommand<ProjectBudget>(DbContext, entity);
+            var request = new CreateEntitiesCommand<Budget>(DbContext, entity);
             var response = await request.ExecuteAsync();
             if (response.Failed)
             {
@@ -121,7 +121,7 @@ namespace Coengineer.Portal.Project.Domain.Services
             var projectBudget = queryResult.Data.FirstOrDefault();
             Mapper.Map(updatePayload, projectBudget);
 
-            var updateRequest = new UpdateEntitiesCommand<ProjectBudget>(DbContext, projectBudget);
+            var updateRequest = new UpdateEntitiesCommand<Budget>(DbContext, projectBudget);
             var response = await updateRequest.ExecuteAsync();
             if (response.Failed)
             {
