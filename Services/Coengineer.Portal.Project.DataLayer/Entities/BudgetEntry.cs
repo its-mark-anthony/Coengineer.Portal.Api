@@ -4,12 +4,8 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
-    public class BudgetEntries : DbEntityBase
+    public class BudgetEntry : DbEntityBase
     {
-        public Guid ProjectBudgetId { get; set; }
-
-        public Guid? TaskId { get; set; }
-
         public string Name { get; set; }
 
         public string CostCode { get; set; }
@@ -20,7 +16,13 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public decimal Sell { get; set; }
 
-        //public Task Task { get; set; }
+        public Guid? TaskId { get; set; }
+
+        public virtual Task Task { get; set; }
+
+        public Guid BudgetId { get; set; }
+
+        public virtual Budget Budget { get; set; }
 
         public virtual ICollection<BudgetEntryForecast> BudgetEntryForecast { get; set; }
     }

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
-    public class GetProjectBudgetQuery : DbQueryBase<ProjectBudget, ProjectBudgetCriteria>
+    public class GetProjectBudgetQuery : DbQueryBase<Budget, ProjectBudgetCriteria>
     {
         private readonly ProjectDbContext _context;
 
@@ -19,9 +19,9 @@ namespace Coengineer.Portal.Project.DataLayer
             _context = context;
         }
 
-        protected override async Task<IQueryable<ProjectBudget>> PerformQueryAsync()
+        protected override async Task<IQueryable<Budget>> PerformQueryAsync()
         {
-            var query = _context.ProjectBudget
+            var query = _context.Budgets
                 .Include(budgetEntries => budgetEntries.BudgetEntries)
                 .ThenInclude(forecast => forecast.BudgetEntryForecast)
                 .ConditionalWhere(() => Criteria.ProjectId.HasValue,
@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Project.DataLayer
                     !string.IsNullOrEmpty(Criteria.Name),
                     (Criteria.Name, budget => budget.Name))
                 .IncludeOrderByCollection(
-                        new OrderByCollection<ProjectBudget>(
+                        new OrderByCollection<Budget>(
                             SortOrder.Ascending,
                             budget => budget.Name));
 

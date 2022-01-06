@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
-    public class GetProjectDurationMonthsQuery : DbQueryBase<ProjectDurationMonth, ProjectDurationMonthCriteria>
+    public class GetProjectDurationMonthsQuery : DbQueryBase<DurationMonth, ProjectDurationMonthCriteria>
     {
         private readonly ProjectDbContext _context;
 
@@ -19,9 +19,9 @@ namespace Coengineer.Portal.Project.DataLayer
             _context = context;
         }
 
-        protected override async Task<IQueryable<ProjectDurationMonth>> PerformQueryAsync()
+        protected override async Task<IQueryable<DurationMonth>> PerformQueryAsync()
         {
-            var durations = _context.ProjectDurationMonth
+            var durations = _context.DurationMonths
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     duration => duration.Id.Equals(Criteria.Id.Value))
                 .ConditionalWhere(() => Criteria.ProjectId.HasValue,

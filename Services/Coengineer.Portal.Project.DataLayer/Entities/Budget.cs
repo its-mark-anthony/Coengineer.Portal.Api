@@ -5,13 +5,11 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
-    public class ProjectBudget : DbEntityBase
+    public class Budget : DbEntityBase
     {
-        public Guid ProjectId { get; set; }
+        public string Name { get; set; }
 
         public BudgetType BudgetType { get; set; }
-
-        public string Name { get; set; }
 
         public decimal BudgetHours { get; set; }
 
@@ -21,6 +19,10 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public decimal SellValue { get; set; }
 
-        public virtual ICollection<BudgetEntries> BudgetEntries { get; set; }
+        public Guid ProjectId { get; set; }
+
+        public virtual Project Project { get; set; }
+
+        public virtual ICollection<BudgetEntry> BudgetEntries { get; set; }
     }
 }

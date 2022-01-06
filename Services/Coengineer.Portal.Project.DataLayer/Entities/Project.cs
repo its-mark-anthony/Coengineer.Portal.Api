@@ -40,8 +40,8 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public virtual ICollection<Task> Tasks { get; set; }
 
-        public virtual ICollection<ProjectBudget> Budgets { get; set; }
+        public virtual ICollection<Budget> Budgets { get; set; }
 
-        public virtual ICollection<ProjectDurationMonth> ProjectDurationMonths { get; set; }
+        public virtual ICollection<DurationMonth> DurationMonths { get; set; }
     }
 }

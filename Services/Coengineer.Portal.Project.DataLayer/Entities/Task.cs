@@ -29,9 +29,13 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public int? Level { get; set; }
 
+        public Guid? ParentTaskId { get; set; }
+
+        public virtual Task ParentTask { get; set; }
+
         public Guid ProjectId { get; set; }
 
-        public Guid? ParentTaskId { get; set; }
+        public virtual Project Project { get; set; }
 
         public virtual ICollection<Task> Tasks { get; set; }
     }
