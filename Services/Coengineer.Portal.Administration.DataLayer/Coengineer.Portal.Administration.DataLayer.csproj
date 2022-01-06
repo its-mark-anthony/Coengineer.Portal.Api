@@ -27,6 +27,7 @@
     <EmbeddedResource Include="Scripts\202111021446_Create-attachment-table.sql" />
     <EmbeddedResource Include="Scripts\202112111558_Remove-mimetype-from-attachment.sql" />
     <EmbeddedResource Include="Scripts\202112221415_Added-savefilename-to-attachment.sql" />
+    <EmbeddedResource Include="Scripts\202201051647_Update-company-id-of-user.sql" />
   </ItemGroup>
 
   <ItemGroup>
