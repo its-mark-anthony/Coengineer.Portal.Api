@@ -68,14 +68,14 @@ namespace Coengineer.Portal.Project.DataLayer
                         SortOrder.Ascending,
                         entity => entity.Name));
 
-            if (Criteria.IncludeDurationMonths)
-            {
-                query = query.IncludeOrderByCollection(
-                    new OrderByCollection<Project>(
-                        SortOrder.Ascending,
-                        project => project.DurationMonths,
-                        duration => duration.CreatedOn));
-            }
+            //if (Criteria.IncludeDurationMonths)
+            //{
+            //    query = query.IncludeOrderByCollection(
+            //        new OrderByCollection<Project>(
+            //            SortOrder.Ascending,
+            //            project => project.DurationMonths,
+            //            duration => duration.CreatedOn));
+            //}
 
             return await System.Threading.Tasks.Task.Run(() => query.AsQueryable());
         }

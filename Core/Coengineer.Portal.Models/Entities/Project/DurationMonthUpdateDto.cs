@@ -2,10 +2,8 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class ProjectDurationMonthCreateDto : EntityBaseDto
+    public class DurationMonthUpdateDto : EntityBaseDto
     {
-        public Guid? ProjectId { get; set; }
-
         public string Month { get; set; }
     }
 }

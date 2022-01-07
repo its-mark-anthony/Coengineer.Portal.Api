@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
     {
         public Guid? BudgetEntryId { get; set; }
 
-        public Guid? ProjectDurationMonthId { get; set; }
+        public Guid? DurationMonthId { get; set; }
 
         public string Month { get; set; }
         

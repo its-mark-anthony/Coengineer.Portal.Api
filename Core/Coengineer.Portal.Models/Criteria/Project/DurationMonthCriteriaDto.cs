@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class ProjectDurationMonthCriteriaDto : EntityBaseCriteria
+    public class DurationMonthCriteriaDto : EntityBaseCriteria
     {
         public string Month { get; set; }
     }
