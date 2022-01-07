@@ -7,13 +7,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
-    public class GetProjectDurationMonthsQuery : DbQueryBase<DurationMonth, ProjectDurationMonthCriteria>
+    public class GetProjectDurationMonthsQuery : DbQueryBase<DurationMonth, DurationMonthCriteria>
     {
         private readonly ProjectDbContext _context;
 
         public GetProjectDurationMonthsQuery(
             ProjectDbContext context,
-            Request<ProjectDurationMonthCriteria> request)
+            Request<DurationMonthCriteria> request)
             : base(context.UserContextService, request)
         {
             _context = context;

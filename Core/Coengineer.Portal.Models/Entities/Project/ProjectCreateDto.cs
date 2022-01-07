@@ -40,6 +40,6 @@ namespace Coengineer.Portal.Models
 
         public int? DisplayOrder { get; set; }
 
-        public ICollection<ProjectDurationMonthDto> ProjectDurationMonths { get; set; }
+        public ICollection<DurationMonthDto> DurationMonths { get; set; }
     }
 }

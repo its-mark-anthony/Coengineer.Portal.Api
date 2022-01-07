@@ -78,7 +78,7 @@ namespace Coengineer.Portal.Project.Domain
 
             if (createPayload.StartDate.HasValue && createPayload.EndDate.HasValue)
             {
-                createPayload.ProjectDurationMonths = (ICollection<ProjectDurationMonthDto>)GetProjectDurationMonths(
+                createPayload.DurationMonths = (ICollection<DurationMonthDto>)GetProjectDurationMonths(
                     createPayload.StartDate.Value,
                     createPayload.EndDate.Value);
             }
@@ -282,8 +282,8 @@ namespace Coengineer.Portal.Project.Domain
             Instant startDate,
             Instant endDate)
         {
-            var request = new Request<ProjectDurationMonthCriteria>(
-               new ProjectDurationMonthCriteria() { ProjectId = projectId });
+            var request = new Request<DurationMonthCriteria>(
+               new DurationMonthCriteria() { ProjectId = projectId });
             var queryRequest = new GetProjectDurationMonthsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
 

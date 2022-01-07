@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Models
 
         public UserDto User { get; set; }
 
-        public ICollection<ProjectDurationMonthDto> ProjectDurationMonths { get; set; }
+        public ICollection<DurationMonthDto> DurationMonths { get; set; }
 
         public ICollection<ProjectBudgetDto> Budgets { get; set; }
 
