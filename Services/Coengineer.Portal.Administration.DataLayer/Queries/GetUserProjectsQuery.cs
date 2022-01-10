@@ -12,9 +12,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         private readonly AdministrationDbContext _context;
 
         public GetUserProjectsQuery(
-            AdministrationDbContext context, 
+            AdministrationDbContext context,
             Request<UserProjectsCriteria> request)
-                : base(context.UserContextService, request)
+                : base(context.UserContext, request)
         {
             _context = context;
         }

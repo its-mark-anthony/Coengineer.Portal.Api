@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Administration.Domain
         public DepartmentService(
             AdministrationDbContext context,
             IMapper mapper)
-                : base(context, mapper) { }
+            : base(context, context.UserContext, mapper) { }
 
         public async Task<Response<List<DepartmentDto>>> GetDepartmentsAsync(
             Request<DepartmentsCriteria> request)

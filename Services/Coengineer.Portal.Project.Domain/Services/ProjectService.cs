@@ -20,8 +20,9 @@ namespace Coengineer.Portal.Project.Domain
         public ProjectService(
             ProjectDbContext context,
             IMapper mapper,
+
             ITaskService taskService)
-                : base(context, mapper)
+            : base(context, context.UserContext, mapper)
         {
             _taskService = taskService;
         }
@@ -51,7 +52,9 @@ namespace Coengineer.Portal.Project.Domain
                 IncludeBudgets = true,
                 IncludeDurationMonths = true
             };
-            var queryRequest = new GetProjectsQuery(DbContext, new Request<ProjectsCriteria>(criteria));
+            var queryRequest = new GetProjectsQuery(
+                DbContext,
+                new Request<ProjectsCriteria>(criteria));
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
             {
@@ -120,7 +123,9 @@ namespace Coengineer.Portal.Project.Domain
         public async Task<Response<ProjectDetailsDto>> DeleteProjectAsync(Guid id)
         {
             var criteria = new ProjectsCriteria() { Id = id };
-            var getQuery = new GetProjectsQuery(DbContext, new Request<ProjectsCriteria>(criteria));
+            var getQuery = new GetProjectsQuery(
+                DbContext,
+                new Request<ProjectsCriteria>(criteria));
             var getResponse = await getQuery.ExecuteQueryAsync();
             if (getResponse.Failed)
             {
@@ -178,7 +183,8 @@ namespace Coengineer.Portal.Project.Domain
             clonedProject.Id = Guid.Empty;
             clonedProject.Tasks = null;
 
-            var command = new CreateEntitiesCommand<DataLayer.Project>(DbContext, new[] { clonedProject });
+            var command = new CreateEntitiesCommand<DataLayer.Project>(
+                DbContext, new[] { clonedProject });
             var createResponse = await command.ExecuteAsync();
             if (createResponse.Failed || createResponse.Data.IsNullOrEmpty())
             {
@@ -308,7 +314,8 @@ namespace Coengineer.Portal.Project.Domain
             if (addedMonths.Count() > 0)
             {
                 addedMonths.ToList().ForEach(month => month.ProjectId = projectId);
-                var createRequest = new CreateEntitiesCommand<DurationMonth>(DbContext, addedMonths.ToArray());
+                var createRequest = new CreateEntitiesCommand<DurationMonth>(
+                    DbContext, addedMonths.ToArray());
                 var createResponse = await createRequest.ExecuteAsync();
                 if (createResponse.Failed)
                 {

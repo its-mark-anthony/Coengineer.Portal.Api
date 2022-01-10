@@ -17,13 +17,12 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetApprovalStatusesQuery(
             AdministrationDbContext context,
-            ApprovalStatusesRequestDto request,
-            Guid loggedInUserId)
-            : base(context.UserContextService)
+            ApprovalStatusesRequestDto request)
+            : base(context.UserContext)
         {
             _context = context;
             _request = request;
-            _loggedInUserId = loggedInUserId;
+            _loggedInUserId = context.UserContext.UserId;
         }
 
         protected async override Task<IQueryable<ApprovalStatusItem>> PerformQueryAsync()
@@ -93,7 +92,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     UserApproverId = userApprover?.Id,
                     TargetForCreation = false
                 };
-                var approvalProcessorQuery = new GetApprovalProcessorQuery(_context, approvalProcessorRequest);
+                var approvalProcessorQuery = new GetApprovalProcessorQuery(
+                    _context, approvalProcessorRequest);
                 var approvalProcessorResult = approvalProcessorQuery.ExecuteQueryAsync().Result;
                 var approvalProcessor = approvalProcessorResult.Data?.FirstOrDefault();
                 if (approvalProcessor == null) { continue; }

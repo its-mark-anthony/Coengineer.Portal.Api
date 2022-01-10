@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Administration.Domain
         public ApprovalPathService(
             AdministrationDbContext context,
             IMapper mapper)
-                : base(context, mapper) { }
+            : base(context, context.UserContext, mapper) { }
 
         public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathAsync(Guid id)
         {
@@ -333,7 +333,8 @@ namespace Coengineer.Portal.Administration.Domain
                 var approvalPathItems = Mapper.Map<List<ApprovalPathItem>>(approvalPathItemsResponse.Data);
                 UpdateSequenceNumber(approvalPathItems);
 
-                var updateCommand = new UpdateEntitiesCommand<ApprovalPathItem>(DbContext, approvalPathItems.ToArray());
+                var updateCommand = new UpdateEntitiesCommand<ApprovalPathItem>(
+                    DbContext, approvalPathItems.ToArray());
                 await updateCommand.ExecuteAsync();
             }
 
@@ -384,7 +385,8 @@ namespace Coengineer.Portal.Administration.Domain
             var deactivatedEntity = apprvalItems.FirstOrDefault(a => a.Id == approvalPathItemId);
             UpdateSequenceNumber(apprvalItems);
 
-            var command = new UpdateEntitiesCommand<ApprovalPathItem>(DbContext, apprvalItems.ToArray());
+            var command = new UpdateEntitiesCommand<ApprovalPathItem>(
+                DbContext, apprvalItems.ToArray());
             var commandResponse = await command.ExecuteAsync();
             if (commandResponse.Failed)
             {
@@ -502,7 +504,7 @@ namespace Coengineer.Portal.Administration.Domain
             var request = new Request<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
             {
                 EntityType = moduleCode,
-                UserId = UserContext.Identity.UserId,
+                UserId = UserContext.UserId,
                 IncludeApprovalPathItems = true
             });
             var query = new GetApprovalPathsQuery(DbContext, request);

@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Administration.Domain
         public ReportsService(
             AdministrationDbContext context,
             IMapper mapper)
-                : base(context, mapper)
+            : base(context, context.UserContext, mapper)
         {
         }
 
@@ -62,7 +62,8 @@ namespace Coengineer.Portal.Administration.Domain
 
             // Assign and create the report based on the payload provided
             var reportCreate = Mapper.Map<Report>(payload);
-            var createRequest = new CreateEntitiesCommand<Report>(DbContext, reportCreate);
+            var createRequest = new CreateEntitiesCommand<Report>(
+                DbContext, reportCreate);
             var createResult = await createRequest.ExecuteAsync();
             if (createResult.Failed)
             {
@@ -184,7 +185,8 @@ namespace Coengineer.Portal.Administration.Domain
                         .FirstOrDefault(column => column.FieldName == rowGroup.ReportColumnFieldName).Id
                 };
             })?.ToArray();
-            var createRowRequest = new CreateEntitiesCommand<ReportRowGroup>(DbContext, reportRowGroups);
+            var createRowRequest = new CreateEntitiesCommand<ReportRowGroup>(
+                DbContext, reportRowGroups);
             var createRowResult = await createRowRequest.ExecuteAsync();
             if (createRowResult.Failed)
             {

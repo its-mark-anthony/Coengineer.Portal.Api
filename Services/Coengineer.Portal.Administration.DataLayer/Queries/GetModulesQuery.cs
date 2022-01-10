@@ -11,9 +11,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         private readonly AdministrationDbContext _context;
 
         public GetModulesQuery(
-            AdministrationDbContext context, 
+            AdministrationDbContext context,
             Request<ModulesCriteria> request)
-            : base(context.UserContextService, request)
+            : base(context.UserContext, request)
         {
             _context = context;
         }

@@ -14,8 +14,10 @@ namespace Coengineer.Portal.Administration.Domain
     public class RoleService : EntityServiceBase<
         AdministrationDbContext>, IRoleService
     {
-        public RoleService(AdministrationDbContext context, IMapper mapper)
-            : base(context, mapper) { }
+        public RoleService(
+            AdministrationDbContext context,
+            IMapper mapper)
+            : base(context, context.UserContext, mapper) { }
 
         public async Task<Response<RoleDto>> GetRoleAsync(Guid id)
         {

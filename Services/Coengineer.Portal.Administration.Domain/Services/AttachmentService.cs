@@ -18,21 +18,18 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IMapper _mapper;
         private readonly IEventBus _eventBus;
         private readonly IBlobStorage _blobStorage;
-        private readonly IUserContextService _userContextService;
 
         public AttachmentService(
             AdministrationDbContext context,
             IMapper mapper,
 
             IEventBus eventBus,
-            IBlobStorage blobStorage,
-            IUserContextService userContextService)
-            : base(context, mapper)
+            IBlobStorage blobStorage)
+            : base(context, context.UserContext, mapper)
         {
             _mapper = mapper;
             _eventBus = eventBus;
             _blobStorage = blobStorage;
-            _userContextService = userContextService;
         }
 
         public async Task<Response<AttachmentDto>> GetAttachmentAsync(Guid id)
@@ -132,7 +129,8 @@ namespace Coengineer.Portal.Administration.Domain
             attachmentCreate.FileUrl = storageInfo.FileUrl;
 
             // Create the record information on database
-            var createRequest = new CreateEntitiesCommand<Attachment>(DbContext, attachmentCreate);
+            var createRequest = new CreateEntitiesCommand<Attachment>(
+                DbContext, attachmentCreate);
             var createResult = await createRequest.ExecuteAsync();
             if (createResult.Failed)
             {
@@ -174,7 +172,8 @@ namespace Coengineer.Portal.Administration.Domain
                 attachmentCreate.FileUrl = storageInfo?.FileUrl ?? string.Empty;
 
                 // Create the record information on database
-                var createRequest = new CreateEntitiesCommand<Attachment>(DbContext, attachmentCreate);
+                var createRequest = new CreateEntitiesCommand<Attachment>(
+                    DbContext, attachmentCreate);
                 var createResult = await createRequest.ExecuteAsync();
                 if (createResult.Failed)
                 {
@@ -213,13 +212,12 @@ namespace Coengineer.Portal.Administration.Domain
                 ReferenceObject = attachmentRequest.ReferenceObject
             };
 
-            var userIdentity = _userContextService.Identity;
             var jobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
                 .GetJobFactory(jobSummary.JobType, jobSummary.JobId)
                 .UpdateReferenceObject(jobSummary.ReferenceObject)
-                .UpdateUserInfo(userIdentity.UserId, userIdentity.FullName)
-                .UpdateCompanyId(userIdentity.CompanyId);
+                .UpdateUserInfo(UserContext.UserId, UserContext.FullName)
+                .UpdateCompanyId(UserContext.CompanyId);
 
             jobProcess
                 .UpdateInformation(Resource.GetString(CoreResource.JobAttachmentStart, 1))

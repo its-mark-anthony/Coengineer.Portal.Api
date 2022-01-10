@@ -3,9 +3,9 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Polly;
-using Polly.Retry;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using RabbitMQ.Client.Exceptions;
@@ -19,6 +19,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
         private readonly IRabbitMqConnectionManager _connectionManager;
         private readonly ILogger<EventBusRabbitMQ> _logger;
         private readonly IServiceProvider _serviceProvider;
+        private readonly IServiceScopeFactory _scopeFactory;
         private readonly IEventSubscriptionsManager _subscriptionManager;
 
         private string _consumerExchange;
@@ -30,7 +31,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             IRabbitMqConnectionManager connectionManager,
             ILogger<EventBusRabbitMQ> logger,
             IEventSubscriptionsManager subscriptionManager,
-            IServiceProvider serviceProvider,
+            IServiceScopeFactory scopeFactory,
             string consumerExchange,
             string consumerQueue = null,
             int retryCount = 5)
@@ -38,7 +39,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
             _connectionManager = connectionManager ?? throw new ArgumentNullException(nameof(connectionManager));
             _logger = logger ?? throw new ArgumentNullException(nameof(logger));
             _subscriptionManager = subscriptionManager ?? throw new ArgumentNullException(nameof(subscriptionManager));
-            _serviceProvider = serviceProvider;
+            _scopeFactory = scopeFactory;
             _consumerExchange = consumerExchange ?? BROKER_NAME;
             _consumerQueue = consumerQueue;
             _retryCount = retryCount;
@@ -54,7 +55,8 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                 _connectionManager.TryConnect();
             }
 
-            var policy = RetryPolicy.Handle<BrokerUnreachableException>()
+            var policy = Policy
+                .Handle<BrokerUnreachableException>()
                 .Or<SocketException>()
                 .WaitAndRetry(_retryCount, retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)), (ex, time) =>
                 {
@@ -73,6 +75,18 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                 channel.ExchangeDeclare(
                     exchange: eventExchange,
                     type: "direct");
+
+                // We need to update the user context prior publishing it, because
+                // the current http context will be removed immediately after processing this function
+                // and on consumer based, we need to catch the user information and populate the context.
+                using (var scope = _scopeFactory.CreateScope())
+                {
+                    var userContext = (IUserContext)scope.ServiceProvider.GetRequiredService(typeof(IUserContext));
+                    if (!string.IsNullOrWhiteSpace(userContext.Email))
+                    {
+                        @event.SerializedUserContext = userContext.SerializeEntity();
+                    }
+                }
 
                 var message = @event.SerializeEntity<object>();
                 var body = Encoding.UTF8.GetBytes(message);
@@ -208,34 +222,47 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                     return;
                 }
 
-                var subscriptions = _subscriptionManager.GetEventHandlersFor(eventName);
-                foreach (var subscription in subscriptions)
+                using (var scope = _scopeFactory.CreateScope())
                 {
-                    var handler = subscription.HandlerType;
-                    if (Equals(handler, null)) continue;
-
-                    var eventHandlerService = _serviceProvider.GetService(subscription.HandlerType);
-                    if (Equals(eventHandlerService, null))
+                    var subscriptions = _subscriptionManager.GetEventHandlersFor(eventName);
+                    foreach (var subscription in subscriptions)
                     {
-                        _logger.LogError("----- ERROR Unable to find the handler service provided. Please register it as a Service.");
-                        continue;
-                    }
+                        var handler = subscription.HandlerType;
+                        if (Equals(handler, null)) continue;
 
-                    var eventType = _subscriptionManager.GetEventTypeFor(eventName);
-                    var integrationEvent = message.DeserializeEntity(eventType);
-                    var eventHandlerType = typeof(IIntegrationEventHandler<>).MakeGenericType(eventType);
+                        var eventType = _subscriptionManager.GetEventTypeFor(eventName);
+                        var integrationEvent = message.DeserializeEntity(eventType) as IntegrationEvent;
 
-                    await Task.Yield();
+                        var userContext = (IUserContext)scope.ServiceProvider.GetRequiredService(typeof(IUserContext));
+                        if (!string.IsNullOrWhiteSpace(integrationEvent.SerializedUserContext))
+                        {
+                            var jobUserContext = integrationEvent.SerializedUserContext
+                                .DeserializeEntity<JobUserContext>();
+                            userContext.Assign(jobUserContext);
+                        }
 
-                    // We need to handle de-duplication process in rabbitmq.
-                    // See link for more info: https://www.tech693.com/2018/09/how-to-avoid-receiving-same-message.html
-                    // Heartbeat adjustment: https://stackoverflow.com/questions/56886770/how-to-change-rabbitmq-heartbeat-without-restart
-                    var validateMethod = eventHandlerType.GetMethod("Validate");
-                    var validateResult = await (Task<bool>)validateMethod.Invoke(eventHandlerService, new object[] { integrationEvent });
-                    if (validateResult == true)
-                    {
-                        var handleMethod = eventHandlerType.GetMethod("Handle");
-                        await (Task)handleMethod.Invoke(eventHandlerService, new object[] { integrationEvent });
+                        var eventHandlerType = typeof(IIntegrationEventHandler<>).MakeGenericType(eventType);
+                        var eventHandlerService = scope.ServiceProvider.GetRequiredService(subscription.HandlerType);
+                        if (Equals(eventHandlerService, null))
+                        {
+                            _logger.LogError("----- ERROR Unable to find the handler service provided. Please register it as a Service.");
+                            continue;
+                        }
+
+                        await Task.Yield();
+
+                        // We need to handle de-duplication process in rabbitmq.
+                        // See link for more info: https://www.tech693.com/2018/09/how-to-avoid-receiving-same-message.html
+                        // Heartbeat adjustment: https://stackoverflow.com/questions/56886770/how-to-change-rabbitmq-heartbeat-without-restart
+                        var validateMethod = eventHandlerType.GetMethod("Validate");
+                        var validateResult = await (Task<bool>)validateMethod
+                            .Invoke(eventHandlerService, new object[] { integrationEvent });
+
+                        if (validateResult == true)
+                        {
+                            var handleMethod = eventHandlerType.GetMethod("Handle");
+                            await (Task)handleMethod.Invoke(eventHandlerService, new object[] { integrationEvent });
+                        }
                     }
                 }
             }

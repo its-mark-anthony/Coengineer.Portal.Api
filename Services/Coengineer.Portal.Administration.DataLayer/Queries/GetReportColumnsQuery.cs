@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetReportColumnsQuery(
             AdministrationDbContext context,
             Guid reportId)
-            : base(context.UserContextService)
+            : base(context.UserContext)
         {
             _context = context;
             _reportId = reportId;

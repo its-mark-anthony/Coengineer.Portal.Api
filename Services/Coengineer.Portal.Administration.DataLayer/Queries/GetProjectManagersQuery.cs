@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetProjectManagersQuery(
             AdministrationDbContext context,
             Request<ProjectManagersCriteria> request)
-                : base(context.UserContextService, request)
+                : base(context.UserContext, request)
         {
             _context = context;
         }

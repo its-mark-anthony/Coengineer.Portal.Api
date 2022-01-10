@@ -23,8 +23,8 @@ namespace Coengineer.Portal.Api
 
             // Validate by user id information.
             var userContextService = context.HttpContext.RequestServices
-                .GetService(typeof(IUserContextService)) as IUserContextService;
-            if (userContextService?.Identity?.UserId == Guid.Empty)
+                .GetService(typeof(IUserContext)) as IUserContext;
+            if (userContextService?.UserId == Guid.Empty)
             {
                 context.Result = MapApiErrorResponse();
                 return;

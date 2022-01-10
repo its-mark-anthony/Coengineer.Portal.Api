@@ -20,7 +20,7 @@ namespace Coengineer.Portal.ApiClient
         protected string ApiRoute { get; }
         protected ILogger<ApiClientBase> Logger { get; }
         protected IMapper Mapper { get; }
-        protected IUserContextService UserContext { get; }
+        protected IUserContext UserContext { get; }
         protected IServiceProvider ServiceProvider { get; }
 
         public ApiClientBase(
@@ -36,7 +36,7 @@ namespace Coengineer.Portal.ApiClient
             _apiHttpClient.BaseAddress = new Uri(baseUrl);
             _apiHttpClient.Timeout = TimeSpan.FromMinutes(10);
 
-            UserContext = serviceProvider.GetService(typeof(IUserContextService)) as IUserContextService;
+            UserContext = serviceProvider.GetService(typeof(IUserContext)) as IUserContext;
             Mapper = serviceProvider.GetService(typeof(IMapper)) as IMapper;
             Logger = serviceProvider.GetService(typeof(ILogger<ApiClientBase>)) as ILogger<ApiClientBase>;
             _httpClientOptions = serviceProvider.GetService(typeof(IHttpClientOptions)) as IHttpClientOptions;

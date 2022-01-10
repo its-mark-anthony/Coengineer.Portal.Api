@@ -1,30 +1,24 @@
-﻿using AutoMapper;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Core.Properties;
-using Coengineer.Portal.EventBus;
-using Coengineer.Portal.Models;
-using Coengineer.Portal.Project.DataLayer;
-using Coengineer.Portal.Shared;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AutoMapper;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Project.DataLayer;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Project.Domain.Services
 {
     public class BudgetService 
         : EntityServiceBase<ProjectDbContext>, IBudgetService
     {
-        private readonly IEventBus _eventBus;
-
         public BudgetService(
             ProjectDbContext context,
-            IMapper mapper,
-            IEventBus eventBus
-            )
-        : base(context, mapper)
+            IMapper mapper)
+            : base(context, context.UserContext, mapper)
         {
-            _eventBus = eventBus;
         }
 
         public async Task<Response<List<ProjectBudgetDto>>> GetProjectBudget(

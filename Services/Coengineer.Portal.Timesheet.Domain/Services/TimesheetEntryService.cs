@@ -11,8 +11,11 @@ namespace Coengineer.Portal.Timesheet.Domain
     public class TimesheetEntryService
         : EntityServiceBase<TimesheetDbContext>, ITimesheetEntryService
     {
-        public TimesheetEntryService(TimesheetDbContext context, IMapper mapper)
-            : base(context, mapper)
+        public TimesheetEntryService(
+            TimesheetDbContext context,
+            IUserContext userContext,
+            IMapper mapper)
+            : base(context, userContext, mapper)
         { }
 
         public async Task<Response<List<TaskActualHoursDto>>> GetEntryTaskActualHoursAsync(

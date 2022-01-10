@@ -19,22 +19,19 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IMapper _mapper;
         private readonly IEventBusJob _eventBusJob;
         private readonly IEnvironmentSettingsBase _environmentSettings;
-        private readonly IUserContextService _userContextService;
 
         public UpdateJobEventHandler(
             AdministrationDbContext context,
             IEnvironmentSettingsBase environmentSettings,
             ILogger<UpdateJobEventHandler> logger,
             IMapper mapper,
-            IEventBusJob eventBusJob,
-            IUserContextService userContextService)
+            IEventBusJob eventBusJob)
         {
             _context = context;
             _environmentSettings = environmentSettings;
             _logger = logger;
             _mapper = mapper;
             _eventBusJob = eventBusJob;
-            _userContextService = userContextService;
         }
 
         public async Task Handle(UpdateJobEvent @event)
@@ -42,6 +39,7 @@ namespace Coengineer.Portal.Administration.Domain
             Job jobDetails = null;
             var jobAlreadyExist = false;
 
+            // Create the user information
             if (@event.Job.Id.HasValue)
             {
                 var queryRequest = new Request<JobsCriteria>(new JobsCriteria() { Id = (Guid)@event.Job.Id });
@@ -73,7 +71,8 @@ namespace Coengineer.Portal.Administration.Domain
             if (jobAlreadyExist)
             {
                 mappedEntity.UpdatedOn = @event.CreationDate;
-                var updateCommand = new UpdateEntitiesCommand<Job>(_context, mappedEntity);
+                var updateCommand = new UpdateEntitiesCommand<Job>(
+                    _context, mappedEntity);
                 var updateResult = await updateCommand.ExecuteAsync();
                 if (updateResult.Failed)
                 {
@@ -98,11 +97,6 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<bool> Validate(UpdateJobEvent @event)
         {
-            if (_userContextService.Identity.UserId != Guid.Empty)
-            {
-                return false;
-            }
-
             // Validate against content of data to prevent duplication of job
             var hasJobData = @event.Job.CompanyId.HasValue &&
                 @event.Job.CreatorId.HasValue &&
@@ -117,7 +111,9 @@ namespace Coengineer.Portal.Administration.Domain
                 EndDate = @event.Job.EndDate,
                 Statuses = new List<JobStatus>() { @event.Job.Status }
             };
-            var jobQuery = new GetJobsQuery(_context, new Request<JobsCriteria>(jobCriteria));
+            var jobQuery = new GetJobsQuery(
+                _context, 
+                new Request<JobsCriteria>(jobCriteria));
             var jobResult = await jobQuery.ExecuteQueryAsync();
             var jobList = jobResult.Data?.ToList();
             return !jobList.Any();
@@ -128,10 +124,9 @@ namespace Coengineer.Portal.Administration.Domain
             if (job == null) { return; }
             var jobDto = _mapper.Map<JobDto>(job);
 
-            var userIdentity = _userContextService.Identity;
             var routingKey = JobUtility.GenerateRoutingKey(
                 _environmentSettings.RabbitMqWebstompRoutePrefix,
-                userIdentity.CompanyId.ToString(),
+                job.CompanyId.ToString(),
                 _environmentSettings.RabbitMqWebstompSalt);
 
             _eventBusJob.Publish(routingKey, jobDto);

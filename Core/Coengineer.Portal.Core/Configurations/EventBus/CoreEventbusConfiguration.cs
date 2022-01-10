@@ -29,24 +29,24 @@ namespace Coengineer.Portal.Core
                 return new RabbitMQConnectionManager(connectionFactory, logger, retryCount);
             });
 
+            services.AddSingleton<IEventSubscriptionsManager, EventSubscriptionsManager>();
             services.AddSingleton<IEventBus, EventBusRabbitMQ>(service =>
             {
                 var logger = service.GetRequiredService<ILogger<EventBusRabbitMQ>>();
                 var rabbitMQConnection = service.GetRequiredService<IRabbitMqConnectionManager>();
                 var eventBusSubscription = service.GetRequiredService<IEventSubscriptionsManager>();
+                var scopeFactory = service.GetRequiredService<IServiceScopeFactory>();
                 int.TryParse(environmentSettings.RabbitMqRetryCount, out var retryCount);
 
                 return new EventBusRabbitMQ(
                     rabbitMQConnection, 
                     logger, 
-                    eventBusSubscription, 
-                    service,
+                    eventBusSubscription,
+                    scopeFactory,
                     environmentSettings.RabbitMqExchange,
                     environmentSettings.RabbitMqQueueName,
                     retryCount);
             });
-
-            services.AddSingleton<IEventSubscriptionsManager, EventSubscriptionsManager>();
             return services;
         }
     }

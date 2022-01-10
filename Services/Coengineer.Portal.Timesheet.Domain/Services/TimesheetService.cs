@@ -19,10 +19,12 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         public TimesheetService(
             TimesheetDbContext context,
+            IUserContext userContext,
             IMapper mapper,
-            IEventBus eventBus,
-            ITimeoffService timeoffService) : base(context, mapper)
 
+            IEventBus eventBus,
+            ITimeoffService timeoffService) 
+            : base(context, userContext, mapper)
         {
             _eventBus = eventBus;
             _timeoffService = timeoffService;
@@ -131,7 +133,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             }
             else
             {
-                var createRequest = new CreateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
+                var createRequest = new CreateEntitiesCommand<DataLayer.Timesheet>(
+                    DbContext, timesheet);
                 var createResult = await createRequest.ExecuteAsync();
                 if (createResult.Failed)
                 {
@@ -164,7 +167,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             // Dispatch the creation of approval history
             var eventPayload = new ExecuteApprovalActionEvent()
             {
-                ExecutorUserId = UserContext.Identity.UserId,
+                ExecutorUserId = UserContext.UserId,
                 Requests = new List<ApprovalActionRequestDto>()
                 {
                     ApprovalActionRequestDto.CreateDraftRequest(
@@ -290,7 +293,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             var request = new Request<TimesheetsCriteria>(new TimesheetsCriteria()
             {
                 WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
-                UserId = userId ?? UserContext.Identity.UserId,
+                UserId = userId ?? UserContext.UserId,
                 IncludeEntry = true,
                 SortEntries = true
             });

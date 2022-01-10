@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Core.UnitTest
     public class EntityServiceBaseTest : EntityServiceBase<TimesheetDbContext>
     {
         public EntityServiceBaseTest()
-            : base(null, null)
+            : base(null, null, null)
         {
         }
 

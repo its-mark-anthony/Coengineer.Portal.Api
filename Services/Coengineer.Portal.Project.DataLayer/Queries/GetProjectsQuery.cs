@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Project.DataLayer
         public GetProjectsQuery(
             ProjectDbContext context,
             Request<ProjectsCriteria> request)
-            : base(context.UserContextService, request)
+            : base(context.UserContext, request)
         {
             _context = context;
         }

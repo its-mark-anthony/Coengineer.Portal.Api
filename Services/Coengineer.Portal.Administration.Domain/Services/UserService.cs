@@ -22,11 +22,12 @@ namespace Coengineer.Portal.Administration.Domain
         public UserService(
             AdministrationDbContext context,
             IMapper mapper,
+
             IEventBus eventBus,
             IRoleService roleService,
             IApprovalPathService approvalPathService,
             IApprovalService approvalService)
-                : base(context, mapper)
+            : base(context, context.UserContext, mapper)
         {
             _eventBus = eventBus;
             _roleService = roleService;
@@ -108,7 +109,8 @@ namespace Coengineer.Portal.Administration.Domain
             var createPayload = Mapper.Map<User>(createEntity);
             createPayload.IsActive = false;
 
-            var createRequest = new CreateEntitiesCommand<User>(DbContext, createPayload);
+            var createRequest = new CreateEntitiesCommand<User>(
+                DbContext, createPayload);
             var createResult = await createRequest.ExecuteAsync();
             if (createResult.Failed)
             {
@@ -188,13 +190,14 @@ namespace Coengineer.Portal.Administration.Domain
             // Get the user identity and return immediately once it was found
             async Task<Response<UserIdentityDto>> queryUserFunc()
             {
-                var queryRequest = new GetUserIdentityQuery(DbContext, UserContext.Identity.Email);
+                var queryRequest = new GetUserIdentityQuery(DbContext, UserContext.Email);
                 var queryResult = await queryRequest
                     .TrimSecurity(SecurityChainBit.Company)
                     .ExecuteQueryAsync();
 
                 var userInfo = queryResult.Data?.FirstOrDefault();
-                var userIdentity = Mapper.Map(userInfo, UserContext.Identity);
+                var userContext = Mapper.Map(userInfo, UserContext);
+                var userIdentity = Mapper.Map<UserIdentityDto>(userContext);
                 return Response<UserIdentityDto>.Success(userIdentity);
             }
             var queryResult = await queryUserFunc();
@@ -204,8 +207,9 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             // Create User for the first time
-            var userEntity = Mapper.Map<User>(UserContext.Identity);
-            var createRequest = new CreateEntitiesCommand<User>(DbContext, userEntity);
+            var userEntity = Mapper.Map<User>(UserContext);
+            var createRequest = new CreateEntitiesCommand<User>(
+                DbContext, userEntity);
             var createResult = await createRequest.ExecuteAsync();
             if (createResult.Failed)
             {
@@ -240,7 +244,8 @@ namespace Coengineer.Portal.Administration.Domain
                 UserId = createResult.Data.FirstOrDefault().Id,
                 RoleId = queryRole.Data.Id
             };
-            var createUserRoleRequest = new CreateEntitiesCommand<UserRole>(DbContext, userRole);
+            var createUserRoleRequest = new CreateEntitiesCommand<UserRole>(
+                DbContext, userRole);
             var createUserRoleResult = await createUserRoleRequest.ExecuteAsync();
             if (createUserRoleResult.Failed)
             {
@@ -288,7 +293,8 @@ namespace Coengineer.Portal.Administration.Domain
                 UserId = userId,
                 RoleId = roleId
             };
-            var userRoleRequest = new CreateEntitiesCommand<UserRole>(DbContext, userRolePayload);
+            var userRoleRequest = new CreateEntitiesCommand<UserRole>(
+                DbContext, userRolePayload);
             var userRoleResult = await userRoleRequest.ExecuteAsync();
             if (userRoleResult.Failed)
             {
@@ -395,7 +401,8 @@ namespace Coengineer.Portal.Administration.Domain
                 UserId = userId,
                 ProjectId = projectId
             };
-            var userProjectRequest = new CreateEntitiesCommand<UserProject>(DbContext, userProject);
+            var userProjectRequest = new CreateEntitiesCommand<UserProject>(
+                DbContext, userProject);
             var userProjectResult = await userProjectRequest.ExecuteAsync();
             if (userProjectResult.Failed)
             {
@@ -502,7 +509,8 @@ namespace Coengineer.Portal.Administration.Domain
                 ModuleId = moduleId,
                 ApprovalPathId = approvalPathId
             };
-            var commandRequest = new CreateEntitiesCommand<UserModuleApprovalPath>(DbContext, commandEntity);
+            var commandRequest = new CreateEntitiesCommand<UserModuleApprovalPath>(
+                DbContext, commandEntity);
             var commandResult = await commandRequest.ExecuteAsync();
             if (commandResult.Failed)
             {
@@ -622,8 +630,9 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<SettingCategoryDto>>> GetUserSettingsAsync()
         {
-            var userId = UserContext.Identity.UserId;
-            var userSettingQuery = new GetUserSettingsQuery(DbContext,
+            var userId = UserContext.UserId;
+            var userSettingQuery = new GetUserSettingsQuery(
+                DbContext,
                 new Request<UserSettingsCriteria>(new UserSettingsCriteria()
                 {
                     UserId = userId
@@ -639,7 +648,8 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             var userSettingCategories = userSettingResponse.Data;
-            var coreSettingsQuery = new GetCoreSettingCategoriesQuery(DbContext,
+            var coreSettingsQuery = new GetCoreSettingCategoriesQuery(
+                DbContext,
                 new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
                 {
                     EntityType = ModuleCode.User,
@@ -672,8 +682,9 @@ namespace Coengineer.Portal.Administration.Domain
             Guid settingId,
             SettingUpdateDto payload)
         {
-            var userId = UserContext.Identity.UserId;
-            var query = new GetUserSettingsQuery(DbContext,
+            var userId = UserContext.UserId;
+            var query = new GetUserSettingsQuery(
+                DbContext,
                 new Request<UserSettingsCriteria>(new UserSettingsCriteria()
                 {
                     UserId = userId,
@@ -699,7 +710,9 @@ namespace Coengineer.Portal.Administration.Domain
 
             var updateEntity = queryResponse.Data.FirstOrDefault();
             updateEntity.Value = payload.Value;
-            var command = new UpdateEntitiesCommand<UsertSetting>(DbContext, updateEntity);
+
+            var command = new UpdateEntitiesCommand<UsertSetting>(
+                DbContext, updateEntity);
             var commandResponse = await command.ExecuteAsync();
             if (commandResponse.Failed)
             {
@@ -741,7 +754,8 @@ namespace Coengineer.Portal.Administration.Domain
             var entity = queryResponse.Data.FirstOrDefault();
             entity.IsActive = true;
 
-            var command = new UpdateEntitiesCommand<User>(DbContext, entity);
+            var command = new UpdateEntitiesCommand<User>(
+                DbContext, entity);
             var commandResponse = await command.ExecuteAsync();
             if (commandResponse.Failed)
             {
@@ -821,7 +835,8 @@ namespace Coengineer.Portal.Administration.Domain
 
         private async Task CreateUserSettingsAsync(Guid userId)
         {
-            var query = new GetCoreSettingCategoriesQuery(DbContext,
+            var query = new GetCoreSettingCategoriesQuery(
+                DbContext,
                 new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
                 {
                     EntityType = ModuleCode.User
@@ -841,7 +856,8 @@ namespace Coengineer.Portal.Administration.Domain
                 });
             }
 
-            var command = new CreateEntitiesCommand<UsertSetting>(DbContext, createEntities.ToArray());
+            var command = new CreateEntitiesCommand<UsertSetting>(
+                DbContext, createEntities.ToArray());
             await command.ExecuteAsync();
         }
     }

@@ -1,10 +1,11 @@
 ﻿using System;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
     public class SecurityChainInfo<TData>
     {
-        public IUserContextService UserContextService { get; set; }
+        public IUserContext UserContext { get; set; }
 
         public Type QueryType { get; set; }
 
@@ -18,13 +19,13 @@ namespace Coengineer.Portal.Core
             Type queryType, 
             TData data,
             SecurityChainBit securityBit,
-            IUserContextService userContextService,
+            IUserContext userContext,
             int totalCount)
         {
             QueryType = queryType;
             Data = data;
             SecurityBit = securityBit;
-            UserContextService = userContextService;
+            UserContext = userContext;
             TotalCount = totalCount;
         }
     }

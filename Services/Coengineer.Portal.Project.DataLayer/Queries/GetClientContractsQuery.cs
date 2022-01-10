@@ -1,22 +1,21 @@
-﻿using Coengineer.Portal.Core;
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
     public class GetClientContractsQuery : DbQueryBase<ClientEngagementContract, ClientContractCriteria>
     {
         private readonly ProjectDbContext _context;
+
         public GetClientContractsQuery(
             ProjectDbContext context,
             Request<ClientContractCriteria> request)
-            : base(context.UserContextService, request)
+            : base(context.UserContext, request)
         {
             _context = context;
         }

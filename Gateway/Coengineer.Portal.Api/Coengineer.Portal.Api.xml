@@ -697,14 +697,14 @@
             Timeoff controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimeoffsController},Coengineer.Portal.ApiClient.IApiTimeoffService,Coengineer.Portal.Core.IUserContextService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimeoffsController},Coengineer.Portal.ApiClient.IApiTimeoffService,Coengineer.Portal.Shared.IUserContext)">
             <summary>
             Constructor
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiTimeoffService">API Timeoff Service</param>
-            <param name="userContextService">API User Context Service</param>
+            <param name="userContext">API User Context Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetTimeoffRangeAsync(System.Guid)">
             <summary>
@@ -737,7 +737,7 @@
             Timesheets controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimesheetsController},Coengineer.Portal.ApiClient.IApiTimesheetService,Coengineer.Portal.Core.IUserContextService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimesheetsController},Coengineer.Portal.ApiClient.IApiTimesheetService,Coengineer.Portal.Shared.IUserContext)">
             <summary>
             Constructor
             </summary>

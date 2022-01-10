@@ -15,7 +15,6 @@ namespace Coengineer.Portal.ApiClient
     {
         private readonly IApiCompanyService _apiCompanyService;
         private readonly IApiApprovalService _apiApprovalService;
-        private readonly IUserContextService _userContextService;
 
         public ApiTimesheetService(
             HttpClient httpClient,
@@ -23,8 +22,7 @@ namespace Coengineer.Portal.ApiClient
             IApiClientConfig apiConfig,
 
             IApiCompanyService apiCompanyService,
-            IApiApprovalService apiApprovalService,
-            IUserContextService userContextService) 
+            IApiApprovalService apiApprovalService) 
             : base(apiConfig.TimesheetUrl, 
                 ApiConstants.ApiRouteTimesheets,
                 httpClient,
@@ -32,7 +30,6 @@ namespace Coengineer.Portal.ApiClient
         {
             _apiCompanyService = apiCompanyService;
             _apiApprovalService = apiApprovalService;
-            _userContextService = userContextService;
         }
 
         public async Task<Response<List<TimesheetDto>>> GetAllTimesheetsAsync(
@@ -44,7 +41,7 @@ namespace Coengineer.Portal.ApiClient
                 // Gets the corresponding entity ids from approval histories
                 var approvalHistories = new List<ApprovalHistoryDto>();
                 var userId = requester == ApiRequester.Secured ?
-                        _userContextService.Identity.UserId :
+                        UserContext.UserId :
                         criteria.UserId;
 
                 var historyCriteria = new ApprovalHistoriesCriteria()
@@ -206,7 +203,7 @@ namespace Coengineer.Portal.ApiClient
                 var apiCriteria = Mapper.Map<TimesheetOverduesCriteria>(criteria);
 
                 apiCriteria.UserId = (requester == ApiRequester.Secured) ?
-                        _userContextService.Identity.UserId :
+                        UserContext.UserId :
                         criteria.UserId;
 
                 apiCriteria.TimeoffIds = await GetUserValidTimeoffIds(new List<Guid>() { apiCriteria.UserId.Value });
