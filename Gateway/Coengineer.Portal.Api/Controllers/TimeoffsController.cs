@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Api.Controllers
     public class TimeoffsController : ApiControllerBase
     {
         private readonly IApiTimeoffService _apiTimeoffService;
-        private readonly IUserContextService _userContextService;
+        private readonly IUserContext _userContext;
 
         /// <summary>
         /// Constructor
@@ -33,17 +33,17 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
         /// <param name="apiTimeoffService">API Timeoff Service</param>
-        /// <param name="userContextService">API User Context Service</param>
+        /// <param name="userContext">API User Context Service</param>
         public TimeoffsController(
             IMapper mapper,
             ILogger<TimeoffsController> logger,
 
             IApiTimeoffService apiTimeoffService,
-            IUserContextService userContextService)
+            IUserContext userContext)
             : base(logger, mapper)
         {
             _apiTimeoffService = apiTimeoffService;
-            _userContextService = userContextService;
+            _userContext = userContext;
         }
 
         /// <summary>
@@ -59,7 +59,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<TimeoffRangeDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimeoffRangeAsync(Guid id)
         {
-            var requester = _userContextService.HasPermission(PermissionCode.TimeOffManage)
+            var requester = _userContext.HasPermission(PermissionCode.TimeOffManage)
                 ? ApiRequester.Admin : ApiRequester.Secured;
             var response = await _apiTimeoffService.GetTimeoffRangeAsync(id, requester);
             return ApiResponse(response);

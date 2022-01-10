@@ -11,9 +11,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         private readonly AdministrationDbContext _context;
 
         public GetRolePermissionsQuery(
-            AdministrationDbContext context, 
+            AdministrationDbContext context,
             Request<RolePermissionsCriteria> request)
-                : base(context.UserContextService, request)
+                : base(context.UserContext, request)
         {
             _context = context;
         }

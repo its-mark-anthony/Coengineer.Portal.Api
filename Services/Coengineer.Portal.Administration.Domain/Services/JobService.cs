@@ -18,8 +18,9 @@ namespace Coengineer.Portal.Administration.Domain
         public JobService(
             AdministrationDbContext context,
             IMapper mapper,
+
             IEnvironmentSettingsBase environmentSettings)
-            : base(context, mapper)
+            : base(context, context.UserContext, mapper)
         {
             _environmentSettings = environmentSettings;
         }
@@ -33,7 +34,7 @@ namespace Coengineer.Portal.Administration.Domain
                 ExchangeKey = ApiConstants.JobDefaultTopic,
                 RoutingKey = JobUtility.GenerateRoutingKey(
                     _environmentSettings.RabbitMqWebstompRoutePrefix,
-                    UserContext.Identity.CompanyId.ToString(),
+                    UserContext.CompanyId.ToString(),
                     _environmentSettings.RabbitMqWebstompSalt),
                 Expiry = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow).Plus(Duration.FromDays(1))
             };

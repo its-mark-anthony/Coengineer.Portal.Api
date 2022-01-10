@@ -2,34 +2,39 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
-using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Http;
 
 namespace Coengineer.Portal.Core
 {
-    public class UserContextService : IUserContextService
+    public class UserContextService : UserContextBase, IUserContext
     {
-        public bool BypassSecurity { get; private set; }
-        public UserIdentityDto Identity { get; private set; }
-
-        public UserContextService()
+        public UserContextService(IHttpContextAccessor httpContextAccessor)
         {
-            Identity = new UserIdentityDto();
+            SetUserIdentity(httpContextAccessor);
+            SetUserId(httpContextAccessor);
+            SetCompanyId(httpContextAccessor);
+            SetBypassSecurityFlag(httpContextAccessor);
         }
 
-        public void AssignIdentity(ClaimsIdentity claimsIdentity)
+        private void SetUserIdentity(IHttpContextAccessor httpContextAccessor)
         {
-            Identity.FirstName = GetClaimValue(claimsIdentity, ApiConstants.ClaimGivenName);
-            Identity.LastName = GetClaimValue(claimsIdentity, ApiConstants.ClaimSurname);
-            Identity.Email = GetClaimValue(claimsIdentity, ApiConstants.ClaimEmail);
-            Identity.MobilePhone = GetClaimValue(claimsIdentity, ApiConstants.ClaimMobilePhone);
+            if (httpContextAccessor.HttpContext == null) return;
 
-            Identity.Roles = GetClaimValue(claimsIdentity, ApiConstants.ClaimRole)
+            var claimsIdentity = (ClaimsIdentity)httpContextAccessor.HttpContext.User.Identity;
+
+            FirstName = GetClaimValue(claimsIdentity, ApiConstants.ClaimGivenName);
+            LastName = GetClaimValue(claimsIdentity, ApiConstants.ClaimSurname);
+            Email = GetClaimValue(claimsIdentity, ApiConstants.ClaimEmail);
+            MobilePhone = GetClaimValue(claimsIdentity, ApiConstants.ClaimMobilePhone);
+
+            Roles = GetClaimValue(claimsIdentity, ApiConstants.ClaimRole)
                 .Split(",")
                 .Select(role => role.Trim())
-                .ToList();
+                .ToList() ?? new List<string>();
 
-            Identity.Permissions = Identity.Roles?.ToList()
+            Permissions = Roles
+                .Where(role => !string.IsNullOrWhiteSpace(role))
                 .SelectMany(role => RolePermissionFactory
                     .InitializeFactories()
                     .GetFactory(role)
@@ -37,24 +42,41 @@ namespace Coengineer.Portal.Core
                 .Distinct();
         }
 
-        public void AssignUserId(Guid userId)
+        private void SetUserId(IHttpContextAccessor httpContextAccessor)
         {
-            Identity.UserId = userId;
+            if (httpContextAccessor.HttpContext == null) return;
+
+            bool userIdPresent = httpContextAccessor.HttpContext.Request.Headers
+                .ContainsKey(ApiConstants.HttpHeaderUserId);
+            if (!userIdPresent) return;
+
+            httpContextAccessor.HttpContext.Request.Headers
+                .TryGetValue(ApiConstants.HttpHeaderUserId, out var userIdStr);
+            if (Guid.TryParse(userIdStr, out var userId) && userId != Guid.Empty)
+                UserId = userId;
         }
 
-        public void AssignCompanyId(Guid companyId)
+        private void SetCompanyId(IHttpContextAccessor httpContextAccessor)
         {
-            Identity.CompanyId = companyId;
+            if (httpContextAccessor.HttpContext == null) return;
+
+            bool companyIdPrsent = httpContextAccessor.HttpContext.Request.Headers
+                .ContainsKey(ApiConstants.HttpHeaderCompanyId);
+            if (!companyIdPrsent) return;
+
+            httpContextAccessor.HttpContext.Request.Headers
+                .TryGetValue(ApiConstants.HttpHeaderCompanyId, out var companyIdStr);
+            if (Guid.TryParse(companyIdStr, out var companyId) && companyId != Guid.Empty)
+                CompanyId = companyId;
         }
 
-        public void AssignBypassSecurity(bool bypassSecurity)
+        private void SetBypassSecurityFlag(IHttpContextAccessor httpContextAccessor)
         {
+            if (httpContextAccessor.HttpContext == null) return;
+
+            bool bypassSecurity = httpContextAccessor.HttpContext.Request.Headers
+                .ContainsKey(ApiConstants.HttpHeaderBypassSecurity);
             BypassSecurity = bypassSecurity;
-        }
-
-        public bool HasPermission(params PermissionCode[] requiredPermissions)
-        {
-            return Identity.Permissions.Intersect(requiredPermissions).Any();
         }
 
         private string GetClaimValue(ClaimsIdentity claimsIdentity, string claimType)

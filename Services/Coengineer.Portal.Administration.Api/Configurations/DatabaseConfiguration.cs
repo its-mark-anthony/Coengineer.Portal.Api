@@ -2,6 +2,7 @@
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Administration.DataLayer;
 using Microsoft.Extensions.DependencyInjection;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -25,8 +26,8 @@ namespace Coengineer.Portal.Administration.Api
             services.AddTransient(provider =>
             {
                 var dbConnectionService = provider.GetRequiredService<IDbConfig>();
-                var userContextService = provider.GetRequiredService<IUserContextService>();
-                return new AdministrationDbContext(dbConnectionService, userContextService);
+                var userContext = provider.GetRequiredService<IUserContext>();
+                return new AdministrationDbContext(dbConnectionService, userContext);
             });
             services.BuildServiceProvider()
                 .GetService<AdministrationDbContext>()

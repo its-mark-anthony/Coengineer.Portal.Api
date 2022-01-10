@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Api.Controllers
     public class TimesheetsController : ApiControllerBase
     {
         private readonly IApiTimesheetService _apiTimesheetService;
-        private readonly IUserContextService _userContextService;
+        private readonly IUserContext _userContext;
 
         /// <summary>
         /// Constructor
@@ -39,11 +39,11 @@ namespace Coengineer.Portal.Api.Controllers
             ILogger<TimesheetsController> logger,
 
             IApiTimesheetService apiTimesheetService,
-            IUserContextService userContextService)
+            IUserContext userContext)
             : base(logger, mapper)
         {
             _apiTimesheetService = apiTimesheetService;
-            _userContextService = userContextService;
+            _userContext = userContext;
         }
 
         /// <summary>
@@ -103,7 +103,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimesheetAsync(Guid id)
         {
-            var request = _userContextService.HasPermission(PermissionCode.TimesheetManage) ?
+            var request = _userContext.HasPermission(PermissionCode.TimesheetManage) ?
                 ApiRequester.Admin : ApiRequester.Secured;
             var response = await _apiTimesheetService.GetTimesheetAsync(id, request);
             return ApiResponse(response);
@@ -122,7 +122,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> SaveTimesheetAsync([FromBody] TimesheetSaveDto payload)
         {
-            var requester = _userContextService.HasPermission(PermissionCode.TimesheetManage) ?
+            var requester = _userContext.HasPermission(PermissionCode.TimesheetManage) ?
                 ApiRequester.Admin : ApiRequester.Secured;
             var response = await _apiTimesheetService.SaveTimesheetAsync(payload, requester);
             return ApiResponse(response);

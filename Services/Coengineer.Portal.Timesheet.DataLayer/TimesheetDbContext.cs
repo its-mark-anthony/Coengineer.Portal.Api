@@ -1,4 +1,5 @@
 ﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
@@ -16,9 +17,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         {
         }
 
-        public TimesheetDbContext(
-            IDbConfig dbConfig,
-            IUserContextService userContext)
+        public TimesheetDbContext(IDbConfig dbConfig, IUserContext userContext)
             : base(dbConfig, userContext)
         {
         }

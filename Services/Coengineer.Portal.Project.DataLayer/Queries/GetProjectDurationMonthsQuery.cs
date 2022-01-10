@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Project.DataLayer
         public GetProjectDurationMonthsQuery(
             ProjectDbContext context,
             Request<DurationMonthCriteria> request)
-            : base(context.UserContextService, request)
+            : base(context.UserContext, request)
         {
             _context = context;
         }

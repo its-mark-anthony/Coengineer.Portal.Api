@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Administration.Domain
         public PositionService(
             AdministrationDbContext context,
             IMapper mapper)
-                : base(context, mapper) { }
+            : base(context, context.UserContext, mapper) { }
 
         public async Task<Response<List<PositionDto>>> GetPositionsAsync(
             Request<PositionsCriteria> request)

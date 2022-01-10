@@ -1,4 +1,5 @@
 ﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -49,9 +50,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
         }
 
-        public AdministrationDbContext(
-            IDbConfig dbConfig,
-            IUserContextService userContext)
+        public AdministrationDbContext(IDbConfig dbConfig, IUserContext userContext)
             : base(dbConfig, userContext)
         {
         }

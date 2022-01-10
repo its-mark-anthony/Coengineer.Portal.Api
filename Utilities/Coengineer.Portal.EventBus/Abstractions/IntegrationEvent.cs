@@ -5,6 +5,14 @@ namespace Coengineer.Portal.EventBus
 {
     public class IntegrationEvent
     {
+        public Guid Id { get; private set; }
+
+        public Instant CreationDate { get; private set; }
+
+        public int? ExpirationInMs { get; protected set; }
+
+        public string SerializedUserContext { get; set; }
+
         public IntegrationEvent()
         {
             Id = Guid.NewGuid();
@@ -16,11 +24,5 @@ namespace Coengineer.Portal.EventBus
             Id = id;
             CreationDate = creationDate;
         }
-
-        public Guid Id { get; private set; }
-
-        public Instant CreationDate { get; private set; }
-
-        public int? ExpirationInMs { get; protected set; }
     }
 }

@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -15,7 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetApprovalPathsQuery(
             AdministrationDbContext context,
             Request<ApprovalPathsCriteria> dbRequest = null)
-                : base(context.UserContextService, dbRequest)
+                : base(context.UserContext, dbRequest)
         {
             _context = context;
         }

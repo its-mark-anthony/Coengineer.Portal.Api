@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetJobsQuery(
             AdministrationDbContext context,
             Request<JobsCriteria> request)
-            : base(context.UserContextService, request)
+            : base(context.UserContext, request)
         {
             _context = context;
         }

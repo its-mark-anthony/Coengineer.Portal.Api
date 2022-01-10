@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetUserIdentityQuery(
             AdministrationDbContext context,
             string userEmail)
-            : base(context.UserContextService)
+            : base(null)
         {
             _context = context;
             _userEmail = userEmail;

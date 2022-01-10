@@ -1,4 +1,5 @@
 ﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Project.DataLayer
@@ -22,9 +23,7 @@ namespace Coengineer.Portal.Project.DataLayer
         {
         }
 
-        public ProjectDbContext(
-            IDbConfig dbConfig,
-            IUserContextService userContext)
+        public ProjectDbContext(IDbConfig dbConfig, IUserContext userContext)
             : base(dbConfig, userContext)
         {
         }

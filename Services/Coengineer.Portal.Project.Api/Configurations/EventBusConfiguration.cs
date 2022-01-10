@@ -1,6 +1,5 @@
 ﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
-using Coengineer.Portal.Project.Domain;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Project.Api

@@ -14,8 +14,10 @@ namespace Coengineer.Portal.Administration.Domain
     public class ApproverService
         : EntityServiceBase<AdministrationDbContext>, IApproverService
     {
-        public ApproverService(AdministrationDbContext context, IMapper mapper)
-            : base(context, mapper) { }
+        public ApproverService(
+            AdministrationDbContext context,
+            IMapper mapper)
+            : base(context, context.UserContext, mapper) { }
 
 
         public async Task<Response<List<ApproverDto>>> GetApproversAsync(

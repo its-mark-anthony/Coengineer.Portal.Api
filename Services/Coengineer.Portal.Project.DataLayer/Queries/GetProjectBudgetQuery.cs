@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Project.DataLayer
         public GetProjectBudgetQuery(
             ProjectDbContext context,
             Request<ProjectBudgetCriteria> request) 
-            : base(context.UserContextService, request)
+            : base(context.UserContext, request)
         {
             _context = context;
         }

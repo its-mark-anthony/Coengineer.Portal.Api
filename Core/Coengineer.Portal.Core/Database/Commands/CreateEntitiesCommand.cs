@@ -11,7 +11,9 @@ namespace Coengineer.Portal.Core
         private readonly IEnumerable<TEntity> _payload;
         private readonly DbContextBase _context;
 
-        public CreateEntitiesCommand(DbContextBase context, params TEntity[] payload)
+        public CreateEntitiesCommand(
+            DbContextBase context,
+            params TEntity[] payload)
         {
             _payload = payload;
             _context = context;

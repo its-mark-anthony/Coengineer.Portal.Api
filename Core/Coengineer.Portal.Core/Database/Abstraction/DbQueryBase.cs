@@ -12,9 +12,9 @@ namespace Coengineer.Portal.Core
         where TEntity : class, new()
     {
         public DbQueryBase(
-            IUserContextService userContextService, 
+            IUserContext userContext,
             RequestFilterBit? filterBit = null)
-            : base(userContextService, new Request<CustomCriteria>(), filterBit)
+            : base(userContext, new Request<CustomCriteria>(), filterBit)
         {
         }
     }
@@ -26,20 +26,20 @@ namespace Coengineer.Portal.Core
         protected int TotalCount { get; set; } = 0;
         protected IDbRequest<TCriteria> Request { get; }
         protected TCriteria Criteria { get; }
-        protected IUserContextService UserContextService { get; private set; }
         protected SecurityChainBit SecurityBit { get; private set; }
         protected RequestFilterBit FilterBit { get; private set; }
+        protected IUserContext UserContext { get; private set; }
 
         public DbQueryBase(
-            IUserContextService userContextService,
+            IUserContext userContext,
             IDbRequest<TCriteria> _request, 
             RequestFilterBit? filterBit = null)
         {
-            UserContextService = userContextService;
             Request = _request ?? Activator.CreateInstance<IDbRequest<TCriteria>>();
             Criteria = _request?.Criteria ?? Activator.CreateInstance<TCriteria>();
             SecurityBit = SecurityChainBit.Admin | SecurityChainBit.Company | SecurityChainBit.User;
             FilterBit = filterBit ?? RequestFilterBit.Paging | RequestFilterBit.Sorting;
+            UserContext = UserContext;
         }
 
         public virtual async Task<Result<IEnumerable<TEntity>>> ExecuteQueryAsync()
@@ -76,7 +76,7 @@ namespace Coengineer.Portal.Core
 
             var filteredQuery = QuerySecurityChain<TEntity>.CreateInstance()
                     .ProcessRequestQuery(new SecurityChainInfo<IQueryable<TEntity>>(
-                        GetType(), existingQuery, SecurityBit, UserContextService, TotalCount)).Data;
+                        GetType(), existingQuery, SecurityBit, UserContext, TotalCount)).Data;
 
             if (FilterBit.HasFlag(RequestFilterBit.Paging))
             {

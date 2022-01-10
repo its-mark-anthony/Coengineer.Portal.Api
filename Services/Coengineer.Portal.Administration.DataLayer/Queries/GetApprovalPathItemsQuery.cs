@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetApprovalPathItemsQuery(
             AdministrationDbContext context,
             Request<ApprovalPathItemsCriteria> dbRequest = null)
-                : base(context.UserContextService, dbRequest)
+                : base(context.UserContext, dbRequest)
         {
             _context = context;
         }

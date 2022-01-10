@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Administration.Domain
         public ModuleService(
             AdministrationDbContext context,
             IMapper mapper)
-                : base(context, mapper) { }
+            : base(context, context.UserContext, mapper) { }
 
         public async Task<Response<List<ModuleDto>>> GetModulesAsync(
             Request<ModulesCriteria> request)

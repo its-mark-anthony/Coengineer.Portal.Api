@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Core
             if (isCompanyAuthorize)
             {
                 // Populate the expression objects to be queried
-                var userIdentity = requestInfo.UserContextService.Identity;
+                var userIdentity = requestInfo.UserContext;
                 var expressionRawObjects = new List<KeyValuePair<string, object>>
                 {
                     KeyValuePair.Create<string, object>(

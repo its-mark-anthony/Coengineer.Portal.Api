@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Text;
-using Microsoft.AspNetCore.Authentication;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,12 +10,14 @@ namespace Coengineer.Portal.Core
 {
     public static class CoreAuthenticationConfiguration
     {
-        public static IServiceCollection ConfigureCoreAuthentication(this IServiceCollection services, Func<CoreAuthenticationOptions> options)
+        public static IServiceCollection ConfigureCoreAuthentication(
+            this IServiceCollection services, 
+            Func<CoreAuthenticationOptions> options)
         {
             var authOptions = options();
 
-            services.AddScoped<IUserContextService, UserContextService>();
-            services.AddScoped<IClaimsTransformation, ClaimsTransformation>();
+            services.AddHttpContextAccessor();
+            services.AddScoped<IUserContext, UserContextService>();
 
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
@@ -41,7 +43,6 @@ namespace Coengineer.Portal.Core
         public static IApplicationBuilder UseCoreAuthentication(this IApplicationBuilder builder, string jwtCookieName)
         {
             builder.UseMiddleware<HttpOnlyMiddleware>(jwtCookieName);
-            builder.UseMiddleware<HttpUserContextMiddleware>(); // This is only applicable for microservices
             builder.UseAuthentication();
             builder.UseAuthorization();
 

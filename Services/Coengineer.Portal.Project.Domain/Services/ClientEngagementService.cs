@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
-using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Project.DataLayer;
 using Coengineer.Portal.Shared;
@@ -18,9 +17,8 @@ namespace Coengineer.Portal.Project.Domain
 
         public ClientEngagementService(
             ProjectDbContext context,
-            IMapper mapper
-            )
-        : base(context, mapper)
+            IMapper mapper)
+            : base(context, context.UserContext, mapper)
         {
         }
 

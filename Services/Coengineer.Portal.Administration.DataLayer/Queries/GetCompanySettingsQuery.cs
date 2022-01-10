@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetCompanySettingsQuery(
             AdministrationDbContext context,
             Request<CompanySettingsCriteria> request)
-                : base(context.UserContextService, request)
+                : base(context.UserContext, request)
         {
             _context = context;
         }

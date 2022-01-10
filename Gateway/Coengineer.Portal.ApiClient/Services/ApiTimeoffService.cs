@@ -93,7 +93,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var userId = requester == ApiRequester.Secured ?
-                                        UserContext.Identity.UserId :
+                                        UserContext.UserId :
                                         criteria.UserId;
                 var historyCriteria = new ApprovalHistoriesCriteria()
                 {
@@ -194,7 +194,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 await _apiApprovalService.ValidateUserApprovalPath(
-                    UserContext.Identity.UserId, 
+                    UserContext.UserId, 
                     ModuleCode.Timeoff);
 
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)

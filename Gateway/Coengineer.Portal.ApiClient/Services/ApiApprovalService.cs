@@ -33,8 +33,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var userIdentity = UserContext.Identity;
-                await ValidateUserApprovalPath(userIdentity.UserId, request.EntityType);
+                await ValidateUserApprovalPath(UserContext.UserId, request.EntityType);
 
                 var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/action",
                         SerializeRequestPayload(request));
@@ -188,7 +187,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task ValidateUserApprovalPath(Guid? userId, ModuleCode moduleCode)
         {
-            var id = userId ?? UserContext.Identity.UserId;
+            var id = userId ?? UserContext.UserId;
             var apiCriteria = new UserModuleApprovalPathsCriteria() { EntityType = moduleCode };
             var response = await _apiUserService.GetAllUserModuleApprovalPathsAsync(id, apiCriteria);
             if (response.Failed || response.Data.IsNullOrEmpty())
