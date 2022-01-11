@@ -1,4 +1,6 @@
+using System;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using Hangfire;
@@ -30,14 +32,14 @@ namespace Coengineer.Portal.Api
                     .ConfigureAuthentication()
                     .ConfigureResponseCompression()
                     .ConfigureApiClient()
-                    .ConfigureHangfire()
+                    .ConfigureBackgroundJob()
                     .ConfigureSwaggerDocumentation();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -51,6 +53,7 @@ namespace Coengineer.Portal.Api
                 action.SwaggerEndpoint($"/docs/{ApiConstants.DocumentVersion}/swagger.json", ApiConstants.DocumentVersion);
             });
 
+            app.UseBackgroundJobs();
             app.UseRouting();
             app.UseCors(ApiConstants.CoengineerPolicyName);
 

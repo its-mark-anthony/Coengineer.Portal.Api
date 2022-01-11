@@ -10,4 +10,8 @@
     <PackageReference Include="Hangfire.PostgreSql" Version="1.8.6" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Coengineer.Portal.Shared\Coengineer.Portal.Shared.csproj" />
+  </ItemGroup>
+
 </Project>

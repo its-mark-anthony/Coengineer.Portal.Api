@@ -7,6 +7,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
@@ -14,18 +15,17 @@ namespace Coengineer.Portal.ApiClient
     public class ApiReportService : ApiClientBase, IApiReportService
     {
         private readonly IServiceProvider _serviceProvider;
-        private readonly IBackgroundJobService _backgroundJobService;
+        private readonly IBackgroundJobEventBus _backgroundJobService;
         private readonly IReportGenerateDirector _reportGenerateDirector;
-        private readonly IApiAttachmentService _attachmentService;
 
         public ApiReportService(
             HttpClient httpClient,
             IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
+            IServiceScopeFactory serviceScopeFactory,
 
-            IBackgroundJobService backgroundJobService,
-            IReportGenerateDirector reportGenerateDirector,
-            IApiAttachmentService attachmentService)
+            IBackgroundJobEventBus backgroundJobService,
+            IReportGenerateDirector reportGenerateDirector)
             : base(apiConfig.AdministrationUrl,
                 ApiConstants.ApiRouteReports,
                 httpClient, 
@@ -34,7 +34,6 @@ namespace Coengineer.Portal.ApiClient
             _serviceProvider = serviceProvider;
             _backgroundJobService = backgroundJobService;
             _reportGenerateDirector = reportGenerateDirector;
-            _attachmentService = attachmentService;
         }
 
         public async Task<Response<List<ReportTemplateDto>>> GetReportTemplatesAsync()
@@ -182,10 +181,14 @@ namespace Coengineer.Portal.ApiClient
                 };
 
                 _reportGenerateDirector.SetReportGenerate(reportGenerate);
-                _backgroundJobService.Enqueue(() => EnqueueExportReportAsync(
-                    reportDetails.Data.Id,
-                    payload.FileType,
-                    jobSummary));
+
+                var backgroundJobRequest = new ExportReportBackgroundJob()
+                {
+                    ReportId = reportDetails.Data.Id,
+                    FileType = payload.FileType,
+                    JobSummary = jobSummary
+                };
+                _backgroundJobService.Publish(backgroundJobRequest);
 
                 return Response<JobSummaryDto>.Success(jobSummary);
             }
@@ -214,36 +217,6 @@ namespace Coengineer.Portal.ApiClient
             Guid id)
         {
             return await DeleteEntityAsync<ReportDetailsDto>(id);
-        }
-
-        public async Task EnqueueExportReportAsync(
-            Guid reportId,
-            FileType fileType,
-            JobSummaryDto jobSummary)
-        {
-            if (!_reportGenerateDirector.HasFactory) return;
-
-            var reportManagerMap = new Dictionary<FileType, Func<Task<FileData>>>()
-            {
-                { FileType.Xlsx, _reportGenerateDirector.GenerateExcelDocumentAsync },
-                { FileType.Csv, _reportGenerateDirector.GenerateCsvDocumentAsync },
-                { FileType.Pdf, _reportGenerateDirector.GeneratePdfDocumentAsync }
-            };
-
-            var result = reportManagerMap.TryGetValue(fileType, out var generateOutput);
-            if (!result) return;
-
-            var fileData = await generateOutput();
-            await _attachmentService.UploadAttachmentAsync(new AttachmentUploadJobDto()
-            {
-                EntityId = reportId,
-                EntityType = EntityType.Report,
-                Content = fileData.Content,
-                FileName = fileData.FileName,
-
-                JobId = jobSummary.JobId,
-                ReferenceObject = jobSummary.ReferenceObject
-            });
         }
     }
 }

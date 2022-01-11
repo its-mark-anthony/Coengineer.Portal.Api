@@ -1,6 +1,8 @@
 ﻿using System;
 using Coengineer.Portal.BackgroundJob;
+using Hangfire;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Core
 {
@@ -24,13 +26,32 @@ namespace Coengineer.Portal.Core
                 };
             });
 
-            services.AddSingleton<IBackgroundJobEvent, BackgroundJobEvent>();
+            services.AddSingleton<IBackgroundJobSubscriptions, BackgroundJobSubscriptions>();
+            services.AddSingleton<IBackgroundJobService, BackgroundJobService>(service =>
+            {
+                var backgroundJobConfig = service.GetRequiredService<IBackgroundJobConfig>();
+                return new BackgroundJobService(services, backgroundJobConfig);
+            });
             services.BuildServiceProvider()
-                .GetService<IBackgroundJobEvent>()
-                .Subscribe(services);
+                .GetService<IBackgroundJobService>()
+                .Register();
 
-            services.AddSingleton<IBackgroundJobService, BackgroundJobService>();
+            services.AddSingleton<IBackgroundJobEventBus, BackgroundJobEventBus>(service =>
+            {
+                var backgroundJobConfig = service.GetRequiredService<IBackgroundJobConfig>();
+                var backgroundJobSubs = service.GetRequiredService<IBackgroundJobSubscriptions>();
+                //var backgroundJobClient = service.GetRequiredService<IBackgroundJobClient>();
+                var serviceScopeFactory = service.GetRequiredService<IServiceScopeFactory>();
+                var logger = service.GetRequiredService<ILogger<BackgroundJobEventBus>>();
 
+                return new BackgroundJobEventBus(
+                    serviceScopeFactory, 
+                    services, 
+                    //backgroundJobClient,
+                    logger, 
+                    backgroundJobConfig, 
+                    backgroundJobSubs);
+            });
             return services;
         }
     }
