@@ -81,9 +81,11 @@ namespace Coengineer.Portal.Project.Domain
 
             if (createPayload.StartDate.HasValue && createPayload.EndDate.HasValue)
             {
-                createPayload.DurationMonths = (ICollection<DurationMonthDto>)GetProjectDurationMonths(
+                var durationMonth = GetProjectDurationMonths(
                     createPayload.StartDate.Value,
                     createPayload.EndDate.Value);
+
+                createPayload.DurationMonths = Mapper.Map<ICollection<DurationMonthDto>>(durationMonth);
             }
 
             var response = await CreateEntityAsync<
