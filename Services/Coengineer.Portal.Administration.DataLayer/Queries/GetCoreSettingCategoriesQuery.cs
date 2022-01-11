@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetCoreSettingCategoriesQuery(
             AdministrationDbContext context,
             Request<CoreSettingsCriteria> request)
-                : base(request)
+                : base(context.UserContext, request)
         {
             _context = context;
         }

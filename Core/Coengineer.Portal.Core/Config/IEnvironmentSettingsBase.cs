@@ -9,6 +9,8 @@
 
         string DbName { get; }
 
+        string DbHangfire { get; }
+
         string DbUser { get; }
 
         string DbPassword { get; }
@@ -46,6 +48,20 @@
         string JwtValidIssuer { get; }
 
         string JwtCookieName { get; }
+
+        string JwtPrivateKey { get; }
+
+        string JwtExpiryDays { get; }
+        #endregion
+
+        #region Azure CDN Assets
+        string StorageAccountName { get; }
+
+        string StorageAccountKey { get; }
+
+        string StorageEndpointSuffix { get; }
+
+        string StorageCdnHost { get; }
         #endregion
     }
 }

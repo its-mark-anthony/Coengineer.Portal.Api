@@ -1,0 +1,13 @@
+﻿namespace Coengineer.Portal.Shared
+{
+    public static class GlobalConstants
+    {
+        public const string SeparatorComma = ", ";
+
+        public const string SeparatorSpace = ", ";
+
+        public const string DisplayedTimeFormat = "HH:mm";
+
+        public const decimal StandardWorkHours = 7.6M;
+    }
+}

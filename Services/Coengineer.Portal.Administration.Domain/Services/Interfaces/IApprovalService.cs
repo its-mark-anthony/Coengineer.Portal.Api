@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -25,5 +26,9 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<List<ApprovalQueueDto>>> GetApprovalQueueAsync(Request<ApprovalQueueCriteria> request);
 
         Task<Response<ApprovalStatisticsDto>> GetApprovalStatistics(ApprovalStatisticsRequestDto request);
+
+        Task<Response<List<ApprovalHistoryDto>>> ClosePendingApprovalHistories
+            (Guid userId, ModuleCode moduleCode);
+
     }
 }

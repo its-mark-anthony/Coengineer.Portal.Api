@@ -19,9 +19,11 @@ namespace Coengineer.Portal.Timesheet.Domain
 
         public TimeoffService(
             TimesheetDbContext context,
-            IEventBus eventBus,
-            IMapper mapper)
-                : base(context, mapper)
+            IUserContext userContext,
+            IMapper mapper,
+
+            IEventBus eventBus)
+            : base(context, userContext, mapper)
         {
             _eventBus = eventBus;
         }
@@ -130,7 +132,8 @@ namespace Coengineer.Portal.Timesheet.Domain
             entity.Timeoffs.ToList().ForEach(timeoff => Mapper.Map(payload, timeoff));
 
             var timeoffRange = Mapper.Map<TimeoffRange>(entity);
-            var updateCommand = new UpdateEntitiesCommand<TimeoffRange>(DbContext, timeoffRange);
+            var updateCommand = new UpdateEntitiesCommand<TimeoffRange>(
+                DbContext, timeoffRange);
             var updateResponse = await updateCommand.ExecuteAsync();
             if (updateResponse.Failed || updateResponse.Data == null)
             {
@@ -147,7 +150,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             // Dispatch the creation of approval history
             var eventPayload = new ExecuteApprovalActionEvent()
             {
-                ExecutorUserId = UserContext.GetInstance().UserId,
+                ExecutorUserId = UserContext.UserId,
                 Requests = new List<ApprovalActionRequestDto>()
                 {
                     ApprovalActionRequestDto.CreateSubmitRequest(
@@ -202,7 +205,7 @@ namespace Coengineer.Portal.Timesheet.Domain
             // Dispatch the creation of approval history
             var eventPayload = new ExecuteApprovalActionEvent()
             {
-                ExecutorUserId = UserContext.GetInstance().UserId,
+                ExecutorUserId = UserContext.UserId,
                 Requests = ApprovalActionRequestDto.CreateDraftAndSubmitRequest(
                         createdEntity.UserId,
                         createdEntity.Id,
@@ -227,7 +230,7 @@ namespace Coengineer.Portal.Timesheet.Domain
         {
             var request = new Request<TimeoffRangesCriteria>(new TimeoffRangesCriteria()
             {
-                UserId = UserContext.GetInstance().UserId,
+                UserId = UserContext.UserId,
                 StartDate = dateFrom,
                 EndDate = dateTo,
                 Ids = IdsToAvoid

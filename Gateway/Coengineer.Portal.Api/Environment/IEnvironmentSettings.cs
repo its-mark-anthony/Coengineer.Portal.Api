@@ -1,6 +1,8 @@
-﻿namespace Coengineer.Portal.Api
+﻿using Coengineer.Portal.Core;
+
+namespace Coengineer.Portal.Api
 {
-    public interface IEnvironmentSettings
+    public interface IEnvironmentSettings : IEnvironmentSettingsBase
     {
         #region Microservices Urls
 
@@ -10,21 +12,6 @@
 
         string AdministrationUrl { get; }
 
-        #endregion
-
-        #region Authentication
-
-        string JwtValidIssuer { get; }
-
-        string JwtValidAudience { get; }
-
-        string JwtPublicKey { get; }
-
-        string JwtPrivateKey { get; }
-
-        string JwtExpiryDays { get; }
-
-        string JwtCookieName { get; }
         #endregion
     }
 }

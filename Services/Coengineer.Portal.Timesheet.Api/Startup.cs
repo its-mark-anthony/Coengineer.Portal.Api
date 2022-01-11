@@ -25,10 +25,11 @@ namespace Coengineer.Portal.Timesheet.Api
                     .ConfigureControllers()
                     .ConfigureAutoMapper()
                     .ConfigureCorsPolicy()
-                    .ConfigureDatabase()
                     .ConfigureAuthentication()
+                    .ConfigureDatabase()
                     .ConfigureResponseCompression()
                     .ConfigureServices()
+                    //.ConfigureHangfire()
                     .ConfigureEventBus();
                     //.ConfigureEventHandlers()
                     //.ConfigureEventSubscribers();

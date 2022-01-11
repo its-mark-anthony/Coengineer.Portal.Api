@@ -14,15 +14,15 @@ namespace Coengineer.Portal.Project.Domain
     public class ClientEngagementService
         : EntityServiceBase<ProjectDbContext>, IClientEngagementService
     {
+
         public ClientEngagementService(
             ProjectDbContext context,
             IMapper mapper)
-        : base(context, mapper)
+            : base(context, context.UserContext, mapper)
         {
-
         }
 
-        public async Task<Response<List<ClientPurchaseOrderDto>>> GetClientPurchaseOrdersAsync(Guid id,
+        public async Task<Response<List<ClientPurchaseOrderDto>>> GetClientPurchaseOrderAsync(Guid id,
             Request<ClientPurchaseOrderCriteria> request)
         {
             request.Criteria.ProjectId = id;
@@ -38,7 +38,7 @@ namespace Coengineer.Portal.Project.Domain
             return Response<List<ClientPurchaseOrderDto>>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientPurchaseOrderDto>> GetClientPurchaseOrdersAsync(Guid id, Guid purchaseOrderId)
+        public async Task<Response<ClientPurchaseOrderDto>> GetClientPurchaseOrderAsync(Guid id, Guid purchaseOrderId)
         {
             var request = new Request<ClientPurchaseOrderCriteria>(
                 new ClientPurchaseOrderCriteria() {Id = purchaseOrderId });
@@ -54,7 +54,7 @@ namespace Coengineer.Portal.Project.Domain
             return Response<ClientPurchaseOrderDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientPurchaseOrderDto>> CreateClientPurchaseOrdersAsync(Guid id,
+        public async Task<Response<ClientPurchaseOrderDto>> CreateClientPurchaseOrderAsync(Guid id,
             ClientPurchaseOrderCreateDto createPayload)
         {
             var validationErrors = ValidateProperties(createPayload);
@@ -74,12 +74,14 @@ namespace Coengineer.Portal.Project.Domain
             {
                 return Response<ClientPurchaseOrderDto>.DatabaseRequestError(response.ErrorMessage);
             }
+            var record = response.Data.FirstOrDefault();
 
-            var mappedEntity = Mapper.Map<ClientPurchaseOrderDto>(response.Data.FirstOrDefault());
+            var mappedEntity = Mapper.Map<ClientPurchaseOrderDto>(record);
             return Response<ClientPurchaseOrderDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientPurchaseOrderDto>> UpdateClientPurchaseOrdersAsync(Guid id,
+        public async Task<Response<ClientPurchaseOrderDto>> UpdateClientPurchaseOrderAsync(
+            Guid id,
             Guid purchaseOrderId,
             ClientPurchaseOrderUpdateDto updatePayload)
         {
@@ -120,7 +122,7 @@ namespace Coengineer.Portal.Project.Domain
             return Response<ClientPurchaseOrderDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<List<ClientContractDto>>> GetClientContractsAsync(Guid id,
+        public async Task<Response<List<ClientContractDto>>> GetClientContractAsync(Guid id,
             Request<ClientContractCriteria> request)
         {
             request.Criteria.ProjectId = id;
@@ -136,7 +138,7 @@ namespace Coengineer.Portal.Project.Domain
             return Response<List<ClientContractDto>>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientContractDto>> GetClientContractsAsync(Guid id, Guid contractId)
+        public async Task<Response<ClientContractDto>> GetClientContractAsync(Guid id, Guid contractId)
         {
             var request = new Request<ClientContractCriteria>(new ClientContractCriteria() {Id = contractId });
 
@@ -151,7 +153,7 @@ namespace Coengineer.Portal.Project.Domain
             return Response<ClientContractDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientContractDto>> CreateClientContractsAsync(Guid id,
+        public async Task<Response<ClientContractDto>> CreateClientContractAsync(Guid id,
             ClientContractCreateDto createPayload)
         {
             var validationErrors = ValidateProperties(createPayload);
@@ -170,12 +172,13 @@ namespace Coengineer.Portal.Project.Domain
             {
                 return Response<ClientContractDto>.DatabaseRequestError(response.ErrorMessage);
             }
+            var record = response.Data.FirstOrDefault();
 
-            var mappedEntity = Mapper.Map<ClientContractDto>(response.Data.FirstOrDefault());
+            var mappedEntity = Mapper.Map<ClientContractDto>(record);
             return Response<ClientContractDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientContractDto>> UpdateClientContractsAsync(
+        public async Task<Response<ClientContractDto>> UpdateClientContractAsync(
                     Guid id,
                     Guid contractId,
                     ClientContractUpdateDto updatePayload)

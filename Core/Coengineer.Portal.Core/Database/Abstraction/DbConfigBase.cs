@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Coengineer.Portal.Core
+﻿namespace Coengineer.Portal.Core
 {
     public class DbConfigBase : IDbConfig
     {

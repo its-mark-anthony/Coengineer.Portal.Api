@@ -10,20 +10,28 @@ using NodaTime;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class ExecuteApprovalActionEventHandler : IIntegrationEventHandler<ExecuteApprovalActionEvent>
+    public class ExecuteApprovalActionEventHandler : 
+        IntegrationEventHandlerBase, 
+        IIntegrationEventHandler<ExecuteApprovalActionEvent>
     {
         private readonly AdministrationDbContext _context;
         private readonly IEventBus _eventBus;
         private readonly IApprovalService _approvalService;
+        private readonly IUserContext _userContext;
 
         public ExecuteApprovalActionEventHandler(
+            IServiceProvider serviceProvider,
+
             AdministrationDbContext context,
             IEventBus eventBus,
-            IApprovalService approvalService)
+            IApprovalService approvalService,
+            IUserContext userContext)
+            : base(serviceProvider)
         {
             _context = context;
             _eventBus = eventBus;
             _approvalService = approvalService;
+            _userContext = userContext;
         }
 
         public async Task Handle(ExecuteApprovalActionEvent @event)
@@ -66,7 +74,7 @@ namespace Coengineer.Portal.Administration.Domain
                 };
                 var approvalHistory = await _approvalService.DispatchApprovalActionAsync(
                     request, approvalOption);
-                
+
                 if (approvalHistory.Succeeded)
                 {
                     taskProcessor
@@ -86,8 +94,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<bool> Validate(ExecuteApprovalActionEvent @event)
         {
-            var userContext = await UserContext.GetInstanceAsync();
-            return userContext.UserId != Guid.Empty;
+            return _userContext.UserId != Guid.Empty;
         }
     }
 }

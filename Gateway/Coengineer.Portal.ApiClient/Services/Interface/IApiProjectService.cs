@@ -59,38 +59,21 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<ProjectDetailsDto>> DeleteProjectAsync(
             Guid id);
 
-        Task<Response<List<ClientPurchaseOrderDto>>> GetClientPurchaseOrderAsync(
-            Guid id,
-            ClientPurchaseOrderCriteriaDto criteria);
+        Task<Response<List<ProjectBudgetDto>>> GetProjectBudgetAsync(
+           Guid id,
+           ProjectBudgetCriteriaDto criteria);
 
-        Task<Response<ClientPurchaseOrderDto>> GetClientPurchaseOrderAsync(
-            Guid id,
-            Guid purchaseOrderId);
+        Task<Response<ProjectBudgetDto>> GetProjectBudgetAsync(
+           Guid id,
+           Guid projectBudgetId);
 
-        Task<Response<ClientPurchaseOrderDto>> CreateClientPurchaseOrderAsync(
+        Task<Response<ProjectBudgetDto>> CreateProjectBudgetAsync(
             Guid id,
-            ClientPurchaseOrderCreateDto createPayload);
+            ProjectBudgetCreateDto createPayload);
 
-        Task<Response<ClientPurchaseOrderDto>> UpdateClientPurchaseOrderAsync(
+        Task<Response<ProjectBudgetDto>> UpdateProjectBudgetAsync(
             Guid id,
-            Guid purchaseOrderId,
-            ClientPurchaseOrderUpdateDto updatePayload);
-
-        Task<Response<List<ClientContractDto>>> GetClientContractAsync(
-            Guid id,
-            ClientContractCriteriaDto criteria);
-
-        Task<Response<ClientContractDto>> GetClientContractAsync(
-            Guid id,
-            Guid contractId);
-
-        Task<Response<ClientContractDto>> CreateClientContractAsync(
-            Guid id,
-            ClientContractCreateDto createPayload);
-
-        Task<Response<ClientContractDto>> UpdateClientContractAsync(
-            Guid id,
-            Guid contractId,
-            ClientContractUpdateDto updatePayload);
+            Guid projectBudgetId,
+            ProjectBudgetUpdateDto updatePayload);
     }
 }

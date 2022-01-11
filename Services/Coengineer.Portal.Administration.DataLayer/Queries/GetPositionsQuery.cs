@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetPositionsQuery(
             AdministrationDbContext context,
             Request<PositionsCriteria> request)
-                : base(request)
+                : base(context.UserContext, request)
         {
             _context = context;
         }

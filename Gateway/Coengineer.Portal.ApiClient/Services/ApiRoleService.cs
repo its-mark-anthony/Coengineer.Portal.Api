@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
-using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -14,11 +13,12 @@ namespace Coengineer.Portal.ApiClient
     {
         public ApiRoleService(
             HttpClient httpClient,
-            IHttpClientOptions httpClientOptions,
-            IApiClientConfig apiConfig,
-            IMapper mapper,
-            ILogger<ApiRoleService> logger) :
-          base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteRoles, mapper, logger)
+            IServiceProvider serviceProvider,
+            IApiClientConfig apiConfig) 
+            : base(apiConfig.AdministrationUrl, 
+                ApiConstants.ApiRouteRoles, 
+                httpClient,
+                serviceProvider)
         {
         }
 

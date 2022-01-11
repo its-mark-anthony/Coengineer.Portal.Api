@@ -69,7 +69,12 @@ namespace Coengineer.Portal.ApiClient
             // TODO(apascual): Add the settings of header here, this could be use by others file format
         }
 
-        public ReportGenerateModel GetReport()
+        public ReportDetailsDto GetReportDetails()
+        {
+            return ReportDetails;
+        }
+
+        public ReportGenerateModel GetReportGenerateModel()
         {
             return _timeoffReportModel;
         }

@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -16,7 +15,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetApprovalQueuesQuery(
             AdministrationDbContext context,
             Request<ApprovalQueueCriteria> request)
-            : base(request, RequestFilterBit.None)
+            : base(context.UserContext, request, RequestFilterBit.None)
         {
             _context = context;
         }
@@ -24,7 +23,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected async override Task<IQueryable<ApprovalQueueItem>> PerformQueryAsync()
         {
             var pendingHistoryRequest = new Request<ApprovalQueueCriteria>(Request.Criteria);
-            var pendingHistoriesQuery = new GetApprovalPendingHistoriesQuery(_context, pendingHistoryRequest);
+            var pendingHistoriesQuery = new GetApprovalPendingHistoriesQuery(
+                _context, pendingHistoryRequest);
             var pendingHistoriesResponse = await pendingHistoriesQuery.ExecuteQueryAsync();
             var pendingHistories = pendingHistoriesResponse.Data.ToList();
             if (pendingHistories.IsNullOrEmpty())
@@ -55,7 +55,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     UserApproverId = userApprover.Id,
                     TargetForCreation = false
                 };
-                var approvalProcessorQuery = new GetApprovalProcessorQuery(_context, approvalProcessorRequest);
+                var approvalProcessorQuery = new GetApprovalProcessorQuery(
+                    _context, approvalProcessorRequest);
                 var approvalProcessorResult = approvalProcessorQuery.ExecuteQueryAsync().Result;
                 var approvalProcessor = approvalProcessorResult.Data?.FirstOrDefault();
                 if (approvalProcessor == null) { return; }

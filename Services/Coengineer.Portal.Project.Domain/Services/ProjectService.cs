@@ -8,6 +8,7 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Project.DataLayer;
 using Coengineer.Portal.Shared;
+using NodaTime;
 
 namespace Coengineer.Portal.Project.Domain
 {
@@ -19,26 +20,11 @@ namespace Coengineer.Portal.Project.Domain
         public ProjectService(
             ProjectDbContext context,
             IMapper mapper,
+
             ITaskService taskService)
-                : base(context, mapper)
+            : base(context, context.UserContext, mapper)
         {
             _taskService = taskService;
-        }
-
-        public async Task<Response<ProjectDetailsDto>> GetProjectAsync(Guid id)
-        {
-            var criteria = new ProjectsCriteria() { Id = id };
-            var queryRequest = new GetProjectsQuery(DbContext, new Request<ProjectsCriteria>(criteria));
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-            {
-                return Response<ProjectDetailsDto>.DatabaseRequestError(queryResult.ErrorMessage);
-            }
-
-            var mappedEntity = Mapper.Map<ProjectDetailsDto>(queryResult.Data.FirstOrDefault());
-            mappedEntity = SetAndSortChildTasks(mappedEntity);
-
-            return Response<ProjectDetailsDto>.Success(mappedEntity);
         }
 
         public async Task<Response<List<ProjectDto>>> GetProjectsAsync(
@@ -58,6 +44,29 @@ namespace Coengineer.Portal.Project.Domain
             return Response<List<ProjectDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
 
+        public async Task<Response<ProjectDetailsDto>> GetProjectAsync(Guid id)
+        {
+            var criteria = new ProjectsCriteria()
+            {
+                Id = id,
+                IncludeBudgets = true,
+                IncludeDurationMonths = true
+            };
+            var queryRequest = new GetProjectsQuery(
+                DbContext,
+                new Request<ProjectsCriteria>(criteria));
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
+            {
+                return Response<ProjectDetailsDto>.DatabaseRequestError(queryResult.ErrorMessage);
+            }
+
+            var mappedEntity = Mapper.Map<ProjectDetailsDto>(queryResult.Data.FirstOrDefault());
+            mappedEntity = SetAndSortChildTasks(mappedEntity);
+
+            return Response<ProjectDetailsDto>.Success(mappedEntity);
+        }
+
         public async Task<Response<ProjectDetailsDto>> CreateProjectAsync(
             ProjectCreateDto createPayload)
         {
@@ -65,13 +74,26 @@ namespace Coengineer.Portal.Project.Domain
             if (!validationErrors.IsNullOrEmpty())
             {
                 return Response<ProjectDetailsDto>.UnprocessableEntityError(
+
+
                     Resource.GetString(CoreResource.UnprocessableEntityError));
             }
 
-            return await CreateEntityAsync<
+            if (createPayload.StartDate.HasValue && createPayload.EndDate.HasValue)
+            {
+                var durationMonth = GetProjectDurationMonths(
+                    createPayload.StartDate.Value,
+                    createPayload.EndDate.Value);
+
+                createPayload.DurationMonths = Mapper.Map<ICollection<DurationMonthDto>>(durationMonth);
+            }
+
+            var response = await CreateEntityAsync<
                 DataLayer.Project,
                 ProjectCreateDto,
                 ProjectDetailsDto>(createPayload);
+
+            return response;
         }
 
         public async Task<Response<ProjectDetailsDto>> UpdateProjectAsync(
@@ -85,18 +107,27 @@ namespace Coengineer.Portal.Project.Domain
                     Resource.GetString(CoreResource.UnprocessableEntityError));
             }
 
+            if (updatePayload.StartDate.HasValue && updatePayload.EndDate.HasValue)
+            {
+                await UpdateProjectMonthsDuration(id, updatePayload.StartDate.Value, updatePayload.EndDate.Value);
+            }
+
             // Execute update entity
-            return await UpdateEntityAsync<
+            var response = await UpdateEntityAsync<
                 DataLayer.Project,
                 ProjectUpdateDto,
                 ProjectsCriteria,
                 ProjectDetailsDto>(id, updatePayload);
+
+            return response;
         }
 
         public async Task<Response<ProjectDetailsDto>> DeleteProjectAsync(Guid id)
         {
             var criteria = new ProjectsCriteria() { Id = id };
-            var getQuery = new GetProjectsQuery(DbContext, new Request<ProjectsCriteria>(criteria));
+            var getQuery = new GetProjectsQuery(
+                DbContext,
+                new Request<ProjectsCriteria>(criteria));
             var getResponse = await getQuery.ExecuteQueryAsync();
             if (getResponse.Failed)
             {
@@ -154,7 +185,8 @@ namespace Coengineer.Portal.Project.Domain
             clonedProject.Id = Guid.Empty;
             clonedProject.Tasks = null;
 
-            var command = new CreateEntitiesCommand<DataLayer.Project>(DbContext, new[] { clonedProject });
+            var command = new CreateEntitiesCommand<DataLayer.Project>(
+                DbContext, new[] { clonedProject });
             var createResponse = await command.ExecuteAsync();
             if (createResponse.Failed || createResponse.Data.IsNullOrEmpty())
             {
@@ -234,6 +266,75 @@ namespace Coengineer.Portal.Project.Domain
                     SortOrder.Ascending,
                     nameof(ProjectTaskDto.Name))?.ToList();
             return project;
+        }
+
+        private ICollection<DurationMonth> GetProjectDurationMonths(Instant startDate, Instant endDate)
+        {
+            var projectMonthsDuration = new List<DurationMonth>();
+            var months = NodatimeUtility.GetMonthsByDateRange(startDate, endDate);
+            foreach (var duration in months)
+            {
+                var projectDuration = new DurationMonth()
+                {
+                    Month = duration.ToString()
+                };
+
+                projectMonthsDuration.Add(projectDuration);
+            }
+
+            return projectMonthsDuration;
+        }
+
+        private async System.Threading.Tasks.Task UpdateProjectMonthsDuration(
+            Guid projectId,
+            Instant startDate,
+            Instant endDate)
+        {
+            var request = new Request<DurationMonthCriteria>(
+               new DurationMonthCriteria() { ProjectId = projectId });
+            var queryRequest = new GetProjectDurationMonthsQuery(DbContext, request);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+
+            if (queryResult.Failed)
+            {
+                Response<ProjectDetailsDto>.DatabaseRequestError(queryResult.ErrorMessage);
+            }
+
+            if (queryResult.Data.IsNullOrEmpty())
+            {
+                Response<ProjectDetailsDto>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.EntityNotFound, projectId));
+            }
+
+            // Get existing project duration
+            var existingProjectDuration = queryResult.Data.ToList();
+            // Get new project duration
+            var newProjectDuration = GetProjectDurationMonths(startDate, endDate);
+
+            var addedMonths = newProjectDuration.Where(curr => existingProjectDuration.All(newMonth => newMonth.Month != curr.Month));
+            var deletedMonths = existingProjectDuration.Where(newMonth => !newProjectDuration.Any(curr => curr.Month == newMonth.Month));
+            if (addedMonths.Count() > 0)
+            {
+                addedMonths.ToList().ForEach(month => month.ProjectId = projectId);
+                var createRequest = new CreateEntitiesCommand<DurationMonth>(
+                    DbContext, addedMonths.ToArray());
+                var createResponse = await createRequest.ExecuteAsync();
+                if (createResponse.Failed)
+                {
+                    Response<DurationMonth>.DatabaseRequestError(createResponse.ErrorMessage);
+                }
+            }
+
+            if (deletedMonths.Count() > 0)
+            {
+                var deleteRequest = new DeleteEntitiesCommand<DurationMonth>(DbContext, deletedMonths.ToArray());
+                var deleteResponse = await deleteRequest.ExecuteAsync();
+                if (deleteResponse.Failed || deleteResponse.Data.IsNullOrEmpty())
+                {
+                    Response<List<DurationMonth>>.DatabaseRequestError(deleteResponse.Failed ?
+                        deleteResponse.ErrorMessage : Resource.GetString(CoreResource.DatabaseIssue));
+                }
+            }
         }
     }
 }

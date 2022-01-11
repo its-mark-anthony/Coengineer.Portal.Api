@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetApprovalPendingHistoriesQuery(
             AdministrationDbContext context,
             Request<ApprovalQueueCriteria> request)
-            : base(request)
+            : base(context.UserContext, request)
         {
             _context = context;
         }
@@ -65,10 +65,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             var userIds = new List<Guid>();
             if (!string.IsNullOrWhiteSpace(Criteria.UserName))
             {
-                var userQuery = new GetUsersQuery(_context, new Request<UsersCriteria>(new UsersCriteria()
-                {
-                    UserName = Criteria.UserName
-                }));
+                var userQuery = new GetUsersQuery(_context,
+                    new Request<UsersCriteria>(new UsersCriteria()
+                    {
+                        UserName = Criteria.UserName
+                    }));
                 var userResponse = await userQuery.ExecuteQueryAsync();
                 if (userResponse.Succeeded)
                     userIds = userResponse.Data.Select(user => user.Id).ToList();

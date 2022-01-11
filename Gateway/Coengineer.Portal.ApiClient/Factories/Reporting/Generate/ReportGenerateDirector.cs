@@ -1,60 +1,86 @@
-﻿using System.Data;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public class ReportGenerateDirector
+    public class ReportGenerateDirector : IReportGenerateDirector
     {
-        private readonly IReportGenerate _reportGenerate;
+        private IReportGenerate _reportGenerate;
 
-        public ReportGenerateDirector(IReportGenerate reportGenerate)
+        public ReportGenerateDirector()
+        {
+        }
+
+        public bool HasFactory => _reportGenerate != null;
+
+        public void SetReportGenerate(IReportGenerate reportGenerate)
         {
             _reportGenerate = reportGenerate;
         }
 
-        public async Task<ReportGenerateModel> GenerateViewTable()
+        public async Task<ReportGenerateModel> GenerateViewTableAsync()
         {
             await _reportGenerate.BuildContentAsync();
 
-            return _reportGenerate.GetReport();
+            return _reportGenerate.GetReportGenerateModel();
         }
 
-        public async Task GenerateExcelDocument()
-        {
-            await _reportGenerate.BuildHeaderAsync();
-            await _reportGenerate.BuildContentAsync();
-            await _reportGenerate.BuildFooterAsync();
-
-            var generatedReport = _reportGenerate.GetReport();
-            if (generatedReport == null) { return; }
-
-            // Add the excel document algorithm here and dispatch
-            // the job containing the documentid to download from cdn
-        }
-
-        public async Task GeneratePdfDocument()
-        {
-            await _reportGenerate.BuildHeaderAsync();
-            await _reportGenerate.BuildContentAsync();
-            await _reportGenerate.BuildFooterAsync();
-
-            var generatedReport = _reportGenerate.GetReport();
-            if (generatedReport == null) { return; }
-
-            // Add the Pdf document algorithm here and dispatch
-            // the job containing the documentid to download from cdn
-        }
-
-        public async Task<byte[]> GenerateCsvDocument()
+        public async Task<FileData> GenerateCsvDocumentAsync()
         {
             await _reportGenerate.BuildHeaderAsync();
             await _reportGenerate.BuildContentAsync();
             await _reportGenerate.BuildFooterAsync();
 
             var generatedReport = _reportGenerate.GetReportDataTable();
-            return ExportUtility.ExportCsv(generatedReport);
+            var reportBytes = ExportUtility.ExportCsv(generatedReport);
+
+            return new FileData()
+            {
+                Content = reportBytes,
+                FileName = $"{GenerateFileName()}.csv"
+            };
+        }
+
+        public async Task<FileData> GenerateExcelDocumentAsync()
+        {
+            await _reportGenerate.BuildHeaderAsync();
+            await _reportGenerate.BuildContentAsync();
+            await _reportGenerate.BuildFooterAsync();
+
+            var generatedReport = _reportGenerate.GetReportGenerateModel();
+            if (generatedReport == null) { return null; }
+
+            return new FileData()
+            {
+                Content = null,
+                FileName = $"{GenerateFileName()}.xlsx"
+            };
+        }
+
+        public async Task<FileData> GeneratePdfDocumentAsync()
+        {
+            await _reportGenerate.BuildHeaderAsync();
+            await _reportGenerate.BuildContentAsync();
+            await _reportGenerate.BuildFooterAsync();
+
+            var generatedReport = _reportGenerate.GetReportGenerateModel();
+            if (generatedReport == null) { return null; }
+
+            return new FileData()
+            {
+                Content = null,
+                FileName = $"{GenerateFileName()}.pdf"
+            };
+        }
+
+        private string GenerateFileName()
+        {
+            return @$"{ _reportGenerate
+                .GetReportDetails()
+                .Name
+                .ToPascalCase()
+                .ToSnakeCase() }-{ NodatimeUtility.GetTimestamp() }";
         }
     }
 }

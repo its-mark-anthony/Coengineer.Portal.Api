@@ -10,7 +10,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class UpdateApproverEventHandler : IIntegrationEventHandler<UpdateApproverEvent>
+    public class UpdateApproverEventHandler : 
+        IntegrationEventHandlerBase,
+        IIntegrationEventHandler<UpdateApproverEvent>
     {
         private readonly IMapper _mapper;
         private readonly ILogger<UpdateApproverEventHandler> _logger;
@@ -20,12 +22,15 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly AdministrationDbContext _context;
 
         public UpdateApproverEventHandler(
+            IServiceProvider serviceProvider,
+
+            AdministrationDbContext context,
             IMapper mapper,
             ILogger<UpdateApproverEventHandler> logger,
             IUserService userService,
             IApproverService approverService,
-            IApprovalPathService approvalPathService,
-            AdministrationDbContext context)
+            IApprovalPathService approvalPathService)
+            : base(serviceProvider)
         {
             _mapper = mapper;
             _logger = logger;
@@ -128,8 +133,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<bool> Validate(UpdateApproverEvent @event)
         {
-            var userContext = await UserContext.GetInstanceAsync();
-            return userContext.UserId != Guid.Empty;
+            return true;
         }
     }
 }

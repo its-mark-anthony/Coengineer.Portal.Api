@@ -10,8 +10,10 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         private readonly AdministrationDbContext _context;
 
-        public GetRolesQuery(AdministrationDbContext context, Request<RolesCriteria> request)
-            : base(request)
+        public GetRolesQuery(
+            AdministrationDbContext context,
+            Request<RolesCriteria> request)
+            : base(context.UserContext, request)
         {
             _context = context;
         }

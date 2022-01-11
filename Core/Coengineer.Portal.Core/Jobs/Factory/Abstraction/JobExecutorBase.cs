@@ -73,9 +73,10 @@ namespace Coengineer.Portal.Core
             _jobDetails.Status = JobStatus.InProgress;
             _jobDetails.StartDate = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
-            _eventBus.Publish(new UpdateJobEvent()
+            _eventBus.Publish(new NotifyJobEvent()
             {
-                Job = _jobDetails
+                Job = _jobDetails,
+                SerializedUserContext = GetSerializedUserContext()
             });
         }
 
@@ -98,9 +99,10 @@ namespace Coengineer.Portal.Core
             if (hasOnGoingTask)
             {
                 _jobDetails.Status = JobStatus.InProgress;
-                _eventBus.Publish(new UpdateJobEvent()
+                _eventBus.Publish(new NotifyJobEvent()
                 {
-                    Job = _jobDetails
+                    Job = _jobDetails,
+                    SerializedUserContext = GetSerializedUserContext()
                 });
                 return;
             }
@@ -115,9 +117,10 @@ namespace Coengineer.Portal.Core
                 _jobDetails.Description = Resource.GetString(CoreResource.JobFailedDescription);
                 _jobDetails.Information = Resource.GetString(CoreResource.JobFailedInformation, failedTasksCount);
                 _jobDetails.Status = JobStatus.Failed;
-                _eventBus.Publish(new UpdateJobEvent()
+                _eventBus.Publish(new NotifyJobEvent()
                 {
-                    Job = _jobDetails
+                    Job = _jobDetails,
+                    SerializedUserContext = GetSerializedUserContext()
                 });
                 return;
             }
@@ -126,9 +129,10 @@ namespace Coengineer.Portal.Core
             _jobDetails.Description = Resource.GetString(CoreResource.JobCompletedDescription);
             _jobDetails.Information = Resource.GetString(CoreResource.JobCompletedInformation, _jobDetails.Tasks?.Count);
             _jobDetails.Status = JobStatus.Completed;
-            _eventBus.Publish(new UpdateJobEvent()
+            _eventBus.Publish(new NotifyJobEvent()
             {
-                Job = _jobDetails
+                Job = _jobDetails,
+                SerializedUserContext = GetSerializedUserContext()
             });
         }
 
@@ -149,6 +153,18 @@ namespace Coengineer.Portal.Core
                 var jobTask = JobProcessorDirector.ConstructJobTask(jobProcessor);
                 _jobDetails.Tasks.Add(jobTask);
             });
+        }
+
+        private string GetSerializedUserContext()
+        {
+            var userContext = new JobUserContext();
+            userContext.Assign(new JobUserContextModel
+            {
+                CompanyId = _jobDetails.CompanyId.Value,
+                UserId = _jobDetails.CreatorId.Value,
+                FullName = _jobDetails.CreatedBy
+            });
+            return userContext.SerializeEntity();
         }
     }
 }

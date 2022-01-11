@@ -12,6 +12,10 @@ namespace Coengineer.Portal.Project.Api
             CreateMap<DataLayer.Project, ProjectUpdateDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Project, ProjectDetailsDto>(MemberList.Destination).ReverseMap();
             CreateMap<DataLayer.Project, ProjectCloneDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<DataLayer.DurationMonth, DurationMonthDto>(MemberList.Destination).ReverseMap();
+            CreateMap<DataLayer.DurationMonth, DurationMonthCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<DataLayer.DurationMonth, DurationMonthUpdateDto>(MemberList.Destination).ReverseMap();
         }
     }
 }

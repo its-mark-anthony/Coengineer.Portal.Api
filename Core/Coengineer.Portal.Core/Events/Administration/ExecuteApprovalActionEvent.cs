@@ -9,8 +9,8 @@ namespace Coengineer.Portal.Core
     {
         public Guid? ExecutorUserId { get; set; }
 
-        public IEnumerable<ApprovalActionRequestDto> Requests { get; set; }
-
         public JobSummaryDto JobDataSummary { get; set; }
+
+        public IEnumerable<ApprovalActionRequestDto> Requests { get; set; }
     }
 }

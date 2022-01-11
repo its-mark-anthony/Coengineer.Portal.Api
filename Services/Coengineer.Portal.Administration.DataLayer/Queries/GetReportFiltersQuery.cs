@@ -13,6 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetReportFiltersQuery(
             AdministrationDbContext context,
             Guid reportId)
+            : base(context.UserContext)
         {
             _context = context;
             _reportId = reportId;

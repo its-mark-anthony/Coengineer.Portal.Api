@@ -25,11 +25,12 @@ namespace Coengineer.Portal.Project.Api
                     .ConfigureControllers()
                     .ConfigureAutoMapper()
                     .ConfigureCorsPolicy()
-                    .ConfigureDatabase()
                     .ConfigureAuthentication()
+                    .ConfigureDatabase()
                     .ConfigureResponseCompression()
-                    .ConfigureEventBus()
-                    .ConfigureCoreServices<IEntityServiceBase>("Coengineer.Portal.Project.Domain");
+                    .ConfigureCoreServices<IEntityServiceBase>("Coengineer.Portal.Project.Domain")
+                    //.ConfigureHangfire()
+                    .ConfigureEventBus();
                     //.ConfigureEventHandlers()
                     //.ConfigureEventSubscribers();
         }

@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Project.Domain
         public TaskService(
             ProjectDbContext context,
             IMapper mapper)
-                : base(context, mapper)
+            : base(context, context.UserContext, mapper)
         {
         }
 
@@ -96,7 +96,8 @@ namespace Coengineer.Portal.Project.Domain
             var tasksForCreation = Mapper.Map<IEnumerable<DataLayer.Task>>(tasksPayload.Tasks);
             SetupTasksProperties(1, id, tasksForCreation);
 
-            var createTasksRequest = new CreateEntitiesCommand<DataLayer.Task>(DbContext, tasksForCreation.ToArray());
+            var createTasksRequest = new CreateEntitiesCommand<DataLayer.Task>(
+                DbContext, tasksForCreation.ToArray());
             var createTasksResponse = await createTasksRequest.ExecuteAsync();
             if (createTasksResponse.Failed || createTasksResponse.Data.IsNullOrEmpty())
             {
@@ -188,7 +189,8 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             entity = SetTaskProperties(getResponse.Data, true, entity);
-            var request = new CreateEntitiesCommand<DataLayer.Task>(DbContext, entity);
+            var request = new CreateEntitiesCommand<DataLayer.Task>(
+                DbContext, entity);
             var response = await request.ExecuteAsync();
             if (response.Failed)
             {
@@ -240,7 +242,8 @@ namespace Coengineer.Portal.Project.Domain
             task.Tasks = null;
             tasksForUpdate.Add(task);
 
-            var updateRequest = new UpdateEntitiesCommand<DataLayer.Task>(DbContext, tasksForUpdate.ToArray());
+            var updateRequest = new UpdateEntitiesCommand<DataLayer.Task>(
+                DbContext, tasksForUpdate.ToArray());
             var updateResult = await updateRequest.ExecuteAsync();
             if (updateResult.Failed)
             {
@@ -354,7 +357,9 @@ namespace Coengineer.Portal.Project.Domain
         private async Task<Response<List<DataLayer.Task>>> RetrieveTaskTreeByProjectId(Guid projectId)
         {
             var criteria = new TasksCriteria() { ProjectId = projectId };
-            var getQuery = new GetTasksQuery(DbContext, new Request<TasksCriteria>(criteria));
+            var getQuery = new GetTasksQuery(
+                DbContext,
+                new Request<TasksCriteria>(criteria));
             var getResponse = await getQuery.ExecuteQueryAsync();
             if (getResponse.Failed)
             {

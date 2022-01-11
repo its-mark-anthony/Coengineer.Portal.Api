@@ -2,11 +2,12 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
-using AutoMapper;
+using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.ApiClient
@@ -14,22 +15,25 @@ namespace Coengineer.Portal.ApiClient
     public class ApiReportService : ApiClientBase, IApiReportService
     {
         private readonly IServiceProvider _serviceProvider;
+        private readonly IBackgroundJobEventBus _backgroundJobService;
+        private readonly IReportGenerateDirector _reportGenerateDirector;
 
         public ApiReportService(
             HttpClient httpClient,
-            IHttpClientOptions httpClientOptions,
+            IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
-            IMapper mapper,
-            ILogger<ApiReportService> logger,
-            IServiceProvider serviceProvider) :
-          base(httpClient,
-              httpClientOptions,
-              apiConfig.AdministrationUrl,
-              ApiConstants.ApiRouteReports,
-              mapper,
-              logger)
+            IServiceScopeFactory serviceScopeFactory,
+
+            IBackgroundJobEventBus backgroundJobService,
+            IReportGenerateDirector reportGenerateDirector)
+            : base(apiConfig.AdministrationUrl,
+                ApiConstants.ApiRouteReports,
+                httpClient, 
+                serviceProvider)
         {
             _serviceProvider = serviceProvider;
+            _backgroundJobService = backgroundJobService;
+            _reportGenerateDirector = reportGenerateDirector;
         }
 
         public async Task<Response<List<ReportTemplateDto>>> GetReportTemplatesAsync()
@@ -125,8 +129,9 @@ namespace Coengineer.Portal.ApiClient
                     .GetReportGenerateFactory();
 
                 // Execute the generate on director
-                var reportDirector = new ReportGenerateDirector(reportGenerate);
-                var generatedReportViewTable = await reportDirector.GenerateViewTable();
+                //var reportDirector = new ReportGenerateDirector(reportGenerate);
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+                var generatedReportViewTable = await _reportGenerateDirector.GenerateViewTableAsync();
 
                 var generatedReportResponse = new ReportGenerateResponseDto() { Entities = generatedReportViewTable.DataRecords };
                 return Response<ReportGenerateResponseDto>.Success(generatedReportResponse, generatedReportViewTable.TotalCount);
@@ -138,7 +143,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ReportExportResponseDto>> ExportAsync(
+        public async Task<Response<JobSummaryDto>> ExportAsync(
             Guid id,
             ReportExportRequestDto payload)
         {
@@ -147,14 +152,14 @@ namespace Coengineer.Portal.ApiClient
                 // Validate File Type to be outputted
                 if (payload.FileType == FileType.None)
                 {
-                    return Response<ReportExportResponseDto>.Success(new ReportExportResponseDto());
+                    return Response<JobSummaryDto>.Success(new JobSummaryDto());
                 }
 
                 // Get report details
                 var reportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
                 if (!reportResponse.IsSuccessStatusCode)
                 {
-                    return MapApiErrorEntityResponse<ReportExportResponseDto>(reportResponse.ReasonPhrase);
+                    return MapApiErrorEntityResponse<JobSummaryDto>(reportResponse.ReasonPhrase);
                 }
 
                 // Get the associated factory to be converted based on provided report details
@@ -167,31 +172,30 @@ namespace Coengineer.Portal.ApiClient
                     .InitializeFactories(_serviceProvider, reportDetails.Data, reportGenerateRequest)
                     .GetReportGenerateFactory();
 
-                // Execute the generate on director
-                var reportDirector = new ReportGenerateDirector(reportGenerate);
-                byte[] reportExportedFileBytes = null;
-                switch (payload.FileType)
+                // Execute export generate on director
+                var jobSummary = new JobSummaryDto()
                 {
-                    case FileType.Csv:
-                        reportExportedFileBytes = await reportDirector.GenerateCsvDocument();
-                        break;
-                    case FileType.None:
-                    default:
-                        break;
-                }
-
-                var exportFileDto = new ReportExportResponseDto()
-                {
-                    FileType = payload.FileType,
-                    FileName = @$"{ reportDetails.Data.Name.ToPascalCase() }_{ Guid.NewGuid() }",
-                    FileBytes = Convert.ToBase64String(reportExportedFileBytes)
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.ReportAttachment,
+                    ReferenceObject = payload.ReferenceObject
                 };
-                return Response<ReportExportResponseDto>.Success(exportFileDto);
+
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+
+                var backgroundJobRequest = new ExportReportBackgroundJob()
+                {
+                    ReportId = reportDetails.Data.Id,
+                    FileType = payload.FileType,
+                    JobSummary = jobSummary
+                };
+                _backgroundJobService.Publish(backgroundJobRequest);
+
+                return Response<JobSummaryDto>.Success(jobSummary);
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
-                return MapApiErrorEntityResponse<ReportExportResponseDto>(ex.Message);
+                return MapApiErrorEntityResponse<JobSummaryDto>(ex.Message);
             }
         }
 

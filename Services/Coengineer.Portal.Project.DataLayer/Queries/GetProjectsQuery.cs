@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Project.DataLayer
         public GetProjectsQuery(
             ProjectDbContext context,
             Request<ProjectsCriteria> request)
-            : base(request)
+            : base(context.UserContext, request)
         {
             _context = context;
         }
@@ -34,6 +34,13 @@ namespace Coengineer.Portal.Project.DataLayer
             // Use the BuildAndSortChildTasks function to build the tree structure level of Task
             var query = _context.Projects
                 .Include(task => task.Tasks)
+                .ConditionalInclude(() => Criteria.IncludeDurationMonths,
+                    project => project.DurationMonths)
+                .ConditionalInclude(() => Criteria.IncludeBudgets, 
+                    project => project.Budgets,
+                    budget => budget.BudgetEntries,
+                    entry => entry.BudgetEntryForecast)
+
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     project => project.Id.Equals(Criteria.Id.Value))
                 .ConditionalWhere(() => !Criteria.Ids.IsNullOrEmpty(),
@@ -56,14 +63,19 @@ namespace Coengineer.Portal.Project.DataLayer
                 .WherePropertyExists(projectIds,
                     (source => source.Id, target => target))
 
-                .OrderBy(entity => entity.Name)
-                .AsQueryable();
-
-            query = query
                 .IncludeOrderByCollection(
                     new OrderByCollection<Project>(
                         SortOrder.Ascending,
                         entity => entity.Name));
+
+            //if (Criteria.IncludeDurationMonths)
+            //{
+            //    query = query.IncludeOrderByCollection(
+            //        new OrderByCollection<Project>(
+            //            SortOrder.Ascending,
+            //            project => project.DurationMonths,
+            //            duration => duration.CreatedOn));
+            //}
 
             return await System.Threading.Tasks.Task.Run(() => query.AsQueryable());
         }

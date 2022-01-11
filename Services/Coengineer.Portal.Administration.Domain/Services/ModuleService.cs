@@ -8,7 +8,7 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.Administration
+namespace Coengineer.Portal.Administration.Domain
 {
     public class ModuleService
         : EntityServiceBase<AdministrationDbContext>, IModuleService
@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Administration
         public ModuleService(
             AdministrationDbContext context,
             IMapper mapper)
-                : base(context, mapper) { }
+            : base(context, context.UserContext, mapper) { }
 
         public async Task<Response<List<ModuleDto>>> GetModulesAsync(
             Request<ModulesCriteria> request)

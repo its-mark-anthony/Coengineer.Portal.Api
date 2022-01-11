@@ -12,19 +12,23 @@ namespace Coengineer.Portal.Core
     public class DbContextBase : DbContext
     {
         private readonly IDbConfig _dbConfig;
+        private readonly IUserContext _userContext;
+
+        public IUserContext UserContext => _userContext;
 
         public DbContextBase(DbContextOptions<DbContextBase> options)
             : base(options)
         {
         }
 
-        public DbContextBase(IDbConfig dbConfig)
+        public DbContextBase(IDbConfig dbConfig, IUserContext userContext)
             : base(new DbContextOptionsBuilder<DbContext>().UseNpgsql(
                 dbConfig.ConnectionString,
                 opt => opt.MigrationsHistoryTable("EfMigrationHistory".ToSnakeCase()))
                   .UseSnakeCaseNamingConvention().Options)
         {
             _dbConfig = dbConfig;
+            _userContext = userContext;
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -106,69 +110,43 @@ namespace Coengineer.Portal.Core
             DbUpMigration.Start(connectionString, assembly);
         }
 
-        /// <summary>
-        /// Updates the entity base information
-        /// </summary>
-        /// <typeparam name="TEntity">Type of the entity</typeparam>
-        /// <param name="entity">Target entity instance to be updated</param>
-        /// <param name="entityState">Entity state of saving</param>
         private void UpdateEntityBaseInfo<TEntity>(TEntity entity, EntityState entityState)
         {
             if (Equals(entity, null)) return;
 
-            var dbConfigType= entity.GetType().GetInterface(nameof(IDbEntity));
+            var dbConfigType = entity.GetType().GetInterface(nameof(IDbEntity));
             if (Equals(dbConfigType, null)) return;
 
-            var userContext = UserContext.GetInstance();
             var dbEntity = (entity as IDbEntity);
             if (entityState == EntityState.Added)
             {
-                dbEntity.Id = dbEntity.Id == Guid.Empty ? Guid.NewGuid() : dbEntity.Id;
-                dbEntity.CreatorId = userContext.UserId;
-                dbEntity.CreatedBy = userContext.FullName;
+                // Set Log information
+                dbEntity.CreatorId = UserContext.UserId;
+                dbEntity.CreatedBy = UserContext.FullName;
                 dbEntity.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
-                UpdateEntityUserAuthority(entity);
-                UpdateEntityCompanyAuthority(entity);
+                // Set authorized user information
+                var authorizedUserType = entity.GetType().GetInterface(nameof(IEntityUserAuthorized));
+                if (authorizedUserType != null)
+                {
+                    var authorizedUserEntity = (IEntityUserAuthorized)entity;
+                    authorizedUserEntity.UserId = UserContext.UserId;
+                }
+
+                // Set authorized company information
+                var authorizedCompanyType = entity.GetType().GetInterface(nameof(IEntityCompanyAuthorized));
+                if (authorizedCompanyType != null)
+                {
+                    var authorizedCompanyEntity = (IEntityCompanyAuthorized)entity;
+                    authorizedCompanyEntity.CompanyId = UserContext.CompanyId;
+                }
             }
             else if (entityState == EntityState.Modified)
             {
-                dbEntity.UpdaterId = userContext.UserId;
-                dbEntity.UpdatedBy = userContext.FullName;
+                dbEntity.UpdaterId = UserContext.UserId;
+                dbEntity.UpdatedBy = UserContext.FullName;
                 dbEntity.UpdatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
             }
-        }
-
-        /// <summary>
-        /// Updates the entity user authority
-        /// </summary>
-        /// <typeparam name="TEntity">Type of the entity</typeparam>
-        /// <param name="entity">Target entity to apply the User information</param>
-        private void UpdateEntityUserAuthority<TEntity>(TEntity entity)
-        {
-            if (Equals(entity, null)) return;
-
-            var authorizeUserType = entity.GetType().GetInterface(nameof(IDbEntityAuthorizeUser));
-            if (Equals(authorizeUserType, null)) return;
-
-            var userContext = UserContext.GetInstance();
-            (entity as IDbEntityAuthorizeUser).UserId = userContext.UserId;
-        }
-
-        /// <summary>
-        /// Updates the entity company authority
-        /// </summary>
-        /// <typeparam name="TEntity">Type of the entity</typeparam>
-        /// <param name="entity">Target entity to apply the Company information</param>
-        private void UpdateEntityCompanyAuthority<TEntity>(TEntity entity)
-        {
-            if (Equals(entity, null)) return;
-
-            var authorizeCompanyType = entity.GetType().GetInterface(nameof(IDbEntityAuthorizeCompany));
-            if (Equals(authorizeCompanyType, null)) return;
-
-            var userContext = UserContext.GetInstance();
-            (entity as IDbEntityAuthorizeCompany).CompanyId = userContext.CompanyId;
         }
     }
 }

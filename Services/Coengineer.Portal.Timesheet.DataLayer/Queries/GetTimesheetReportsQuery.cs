@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Timesheet.DataLayer
 {
@@ -15,7 +14,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public GetTimesheetReportsQuery(
             TimesheetDbContext context,
             Request<TimesheetsCriteria> request)
-            : base(request)
+            : base(context.UserContext, request)
         {
             _context = context;
         }

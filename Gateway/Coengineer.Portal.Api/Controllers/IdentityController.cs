@@ -28,14 +28,14 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
-        /// <param name="apiAdministrationService">API Administration Service</param>
+        /// <param name="apiIdentityService">API Identity Service</param>
         public IdentityController(
             IMapper mapper,
             ILogger<IdentityController> logger,
-            IApiIdentityService apiAdministrationService)
+            IApiIdentityService apiIdentityService)
             : base(logger, mapper)
         {
-            _apiIdentityService = apiAdministrationService;
+            _apiIdentityService = apiIdentityService;
         }
 
         /// <summary>

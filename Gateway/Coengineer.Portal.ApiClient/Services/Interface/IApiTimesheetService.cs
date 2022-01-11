@@ -6,7 +6,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
-    public interface IApiTimesheetService
+    public interface IApiTimesheetService : IApiClientBase
     {
         Task<Response<List<TimesheetDto>>> GetAllTimesheetsAsync(
             TimesheetsCriteria request,

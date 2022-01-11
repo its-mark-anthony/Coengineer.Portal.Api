@@ -1,6 +1,9 @@
+using System;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
+using Hangfire;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
@@ -26,16 +29,20 @@ namespace Coengineer.Portal.Api
                     .ConfigureLogging()
                     .ConfigureAutoMapper()
                     .ConfigureCorsPolicy()
-                    .ConfigureResponseCompression()
                     .ConfigureAuthentication()
+                    .ConfigureResponseCompression()
                     .ConfigureApiClient()
+                    .ConfigureEventBus()
+                    .ConfigureEventHandlers()
+                    .ConfigureEventSubscribers()
+                    .ConfigureBackgroundJob()
                     .ConfigureSwaggerDocumentation();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
-            
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -49,6 +56,7 @@ namespace Coengineer.Portal.Api
                 action.SwaggerEndpoint($"/docs/{ApiConstants.DocumentVersion}/swagger.json", ApiConstants.DocumentVersion);
             });
 
+            app.UseBackgroundJobs();
             app.UseRouting();
             app.UseCors(ApiConstants.CoengineerPolicyName);
 

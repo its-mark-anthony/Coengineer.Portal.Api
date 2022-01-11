@@ -234,6 +234,37 @@
             Gets the available users for approver
             </summary>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.AttachmentsController">
+            <summary>
+            Attachments controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AttachmentsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.AttachmentsController},Coengineer.Portal.ApiClient.IApiAttachmentService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiAttachmentService">API Attachments Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AttachmentsController.GetAttachmentAsync(System.Guid)">
+            <summary>
+            Gets the attachment details by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AttachmentsController.UploadAttachmentAsync(Coengineer.Portal.Models.AttachmentUploadDto)">
+            <summary>
+            Upload the attachment and save to database the attachment information
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AttachmentsController.DeleteAttachmentAsync(System.Guid)">
+            <summary>
+            Deletes the attachment by id
+            </summary>
+            <param name="id">Id of the target entity to be deleted.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.CompaniesController">
             <summary>
             Company controller class
@@ -317,7 +348,7 @@
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
-            <param name="apiAdministrationService">API Administration Service</param>
+            <param name="apiIdentityService">API Identity Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.IdentityController.GetUserIdentityAsync">
             <summary>
@@ -378,7 +409,7 @@
             Project controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiProjectService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiProjectService,Coengineer.Portal.ApiClient.IApiProjectClientEngagementService)">
             <summary>
             Constructor
             </summary>
@@ -518,6 +549,35 @@
             <param name="contractId">Client Contract Id</param>
             <param name="updatePayload">Payload to update the Project Client Contract.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectBudgetsAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetCriteriaDto)">
+            <summary>
+            Gets the list of Budgets related to the project
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectBudgetsAsync(System.Guid,System.Guid)">
+            <summary>
+            Gets the Project Budget by Id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="projectBudgetId">Project Budget Id</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.CreateProjectBudgetAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetCreateDto)">
+            <summary>
+            Creates Project Budget related to the project
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.UpdateProjectBudgetAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProjectBudgetUpdateDto)">
+            <summary>
+            Updates the Project Budget by id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="projectBudgetId">Project Budget Id</param>
+            <param name="updatePayload">Payload to update the Project Budget.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ReportsController">
             <summary>
             Report controller class
@@ -637,13 +697,14 @@
             Timeoff controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimeoffsController},Coengineer.Portal.ApiClient.IApiTimeoffService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimeoffsController},Coengineer.Portal.ApiClient.IApiTimeoffService,Coengineer.Portal.Shared.IUserContext)">
             <summary>
             Constructor
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiTimeoffService">API Timeoff Service</param>
+            <param name="userContext">API User Context Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetTimeoffRangeAsync(System.Guid)">
             <summary>
@@ -676,13 +737,14 @@
             Timesheets controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimesheetsController},Coengineer.Portal.ApiClient.IApiTimesheetService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.TimesheetsController},Coengineer.Portal.ApiClient.IApiTimesheetService,Coengineer.Portal.Shared.IUserContext)">
             <summary>
             Constructor
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiTimesheetService">API Timesheets Service</param>
+            <param name="userContextService">API User Context Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetAllTimesheetsAsync(Coengineer.Portal.Models.TimesheetsCriteriaDto)">
             <summary>

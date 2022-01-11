@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class ReportExportRequestDto
+    public class ReportExportRequestDto : JobReferenceDto
     {
         /// <summary>
         /// The dynamic request filter based on provided information

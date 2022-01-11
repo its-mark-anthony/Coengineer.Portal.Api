@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Timesheet.DataLayer
         public GetTimeoffReportsQuery(
             TimesheetDbContext context,
             Request<TimeoffReportCriteria> request)
-                : base(request, RequestFilterBit.None)
+                : base(context.UserContext, request, RequestFilterBit.None)
         {
             _context = context;
         }

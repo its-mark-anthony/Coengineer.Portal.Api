@@ -1,13 +1,12 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Net.Http;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -15,11 +14,12 @@ namespace Coengineer.Portal.ApiClient
     {
         public ApiCompanyService(
             HttpClient httpClient,
-            IHttpClientOptions httpClientOptions,
-            IApiClientConfig apiConfig,
-            IMapper mapper,
-            ILogger<ApiCompanyService> logger) :
-                base(httpClient, httpClientOptions, apiConfig.AdministrationUrl, ApiConstants.ApiRouteCompanies, mapper, logger)
+            IServiceProvider serviceProvider,
+            IApiClientConfig apiConfig) 
+            : base(apiConfig.AdministrationUrl, 
+                ApiConstants.ApiRouteCompanies, 
+                httpClient, 
+                serviceProvider)
         {
         }
 

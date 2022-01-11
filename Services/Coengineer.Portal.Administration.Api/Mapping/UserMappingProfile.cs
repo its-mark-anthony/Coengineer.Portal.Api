@@ -1,8 +1,8 @@
 ﻿using System.Linq;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -30,20 +30,24 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<User, UserCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<User, UserUpdateDto>(MemberList.Destination).ReverseMap();
 
+            CreateMap<User, IUserContext>(MemberList.Destination)
+               .ForMember(
+                    destination => destination.UserId,
+                    opt => opt.MapFrom(source => source.Id))
+               .ForMember(
+                    destination => destination.CompanyId,
+                    opt => opt.MapFrom(source => source.CompanyId))
+                .ReverseMap();
+            CreateMap<IUserContext, UserIdentityDto>(MemberList.Destination).ReverseMap();
+
             CreateMap<User, UserIdentityDto>(MemberList.Destination)
                .ForMember(
                     destination => destination.UserId,
                     opt => opt.MapFrom(source => source.Id))
                .ForMember(
-                    destination => destination.Permissions,
-                    opt => opt.MapFrom(source =>
-                        source.UserRoles
-                        .SelectMany(item => item.Role.RolePermissions
-                            .Select(rolePermission => rolePermission.Permission.Code))
-                        .Distinct()
-                        .OrderBy(item => item)))
+                    destination => destination.CompanyId,
+                    opt => opt.MapFrom(source => source.CompanyId))
                .ReverseMap();
-            CreateMap<User, IUserContext>(MemberList.Destination).ReverseMap();
 
             CreateMap<UserRole, UserRoleDto>(MemberList.Destination).ReverseMap();
             CreateMap<UserProject, UserProjectDto>(MemberList.Destination).ReverseMap();

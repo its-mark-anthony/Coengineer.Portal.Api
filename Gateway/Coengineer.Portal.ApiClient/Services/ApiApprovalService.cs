@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
-using AutoMapper;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -13,29 +13,28 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiApprovalService : ApiClientBase, IApiApprovalService
     {
-        private readonly IServiceProvider _serviceProvider;
+        private readonly IApiUserService _apiUserService;
 
         public ApiApprovalService(
             HttpClient httpClient,
-            IHttpClientOptions httpClientOptions,
+            IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
-            IMapper mapper,
-            ILogger<ApiApprovalService> logger,
-            IServiceProvider serviceProvider) :
-          base(httpClient, 
-              httpClientOptions, 
-              apiConfig.AdministrationUrl, 
-              ApiConstants.ApiRouteApprovals, 
-              mapper, 
-              logger)
+
+            IApiUserService apiUserService) :
+          base(apiConfig.AdministrationUrl, 
+              ApiConstants.ApiRouteApprovals,
+              httpClient,
+              serviceProvider)
         {
-            _serviceProvider = serviceProvider;
+            _apiUserService = apiUserService;
         }
 
         public async Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(ApprovalActionRequestDto request)
         {
             try
             {
+                await ValidateUserApprovalPath(UserContext.UserId, request.EntityType);
+
                 var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/action",
                         SerializeRequestPayload(request));
 
@@ -125,7 +124,7 @@ namespace Coengineer.Portal.ApiClient
                 {
                     var entityRecordIds = group.Select(entity => entity.EntityId).ToList();
                     var approvalFactory = ApprovalEntityCreator
-                        .InitializeFactories(_serviceProvider)
+                        .InitializeFactories(ServiceProvider)
                         .GetApprovalEntity(group.Key);
                     var obtainedRecords = approvalFactory.GetEntitiesAsync<EntityBaseDto>(entityRecordIds).Result;
                     approvalResources.AddRange(obtainedRecords);
@@ -183,6 +182,17 @@ namespace Coengineer.Portal.ApiClient
             {
                 Logger.LogError(exception.Message);
                 return MapApiErrorCollectionResponse<ApprovalHistoryDto>(exception.Message);
+            }
+        }
+
+        public async Task ValidateUserApprovalPath(Guid? userId, ModuleCode moduleCode)
+        {
+            var id = userId ?? UserContext.UserId;
+            var apiCriteria = new UserModuleApprovalPathsCriteria() { EntityType = moduleCode };
+            var response = await _apiUserService.GetAllUserModuleApprovalPathsAsync(id, apiCriteria);
+            if (response.Failed || response.Data.IsNullOrEmpty())
+            {
+                throw new Exception(Resource.GetString(CoreResource.InvalidRequestOnNoApprovalPath));
             }
         }
     }

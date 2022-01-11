@@ -21,17 +21,19 @@ namespace Coengineer.Portal.Administration.Api
         public void ConfigureServices(IServiceCollection services)
         {
             services.ConfigureEnvironment()
-                    .ConfigureLogging()
                     .ConfigureControllers()
+                    .ConfigureLogging()
                     .ConfigureAutoMapper()
                     .ConfigureCorsPolicy()
-                    .ConfigureDatabase()
                     .ConfigureAuthentication()
+                    .ConfigureDatabase()
                     .ConfigureResponseCompression()
                     .ConfigureCoreServices<IEntityServiceBase>("Coengineer.Portal.Administration.Domain")
+                    //.ConfigureHangfire()
                     .ConfigureEventBus()
                     .ConfigureEventHandlers()
-                    .ConfigureEventSubscribers();
+                    .ConfigureEventSubscribers()
+                    .ConfigureStorage();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

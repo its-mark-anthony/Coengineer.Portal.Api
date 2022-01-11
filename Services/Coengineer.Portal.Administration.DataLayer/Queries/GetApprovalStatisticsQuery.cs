@@ -16,11 +16,11 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public GetApprovalStatisticsQuery(
             AdministrationDbContext context,
-            Guid approverUserId,
             ApprovalStatisticsRequestDto request)
+            : base(context.UserContext)
         {
             _context = context;
-            _approverUserId = approverUserId;
+            _approverUserId = context.UserContext.UserId;
             _request = request;
         }
 

@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -15,7 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public GetApprovalPathsQuery(
             AdministrationDbContext context,
             Request<ApprovalPathsCriteria> dbRequest = null)
-                : base(dbRequest)
+                : base(context.UserContext, dbRequest)
         {
             _context = context;
         }
@@ -24,7 +23,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var query = _context.ApprovalPaths
                 .ConditionalInclude(() => Criteria.IncludeApprovalPathItems,
-                    approvalPath => approvalPath.ApprovalPathItems, item => item.Approver, item => item.User)
+                    approvalPath => approvalPath.ApprovalPathItems, 
+                    item => item.Approver, 
+                    item => item.User)
 
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     approvalPath => approvalPath.Id.Equals(Criteria.Id))
@@ -34,8 +35,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     !string.IsNullOrWhiteSpace(Criteria.Description),
                     (Criteria.Name, entity => entity.Name),
                     (Criteria.Description, entity => entity.Description));
-                 //.ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(Criteria.Description),
-                 //   (Criteria.Description, entity => entity.Description));
 
             if (Criteria.EntityType.HasValue)
             {

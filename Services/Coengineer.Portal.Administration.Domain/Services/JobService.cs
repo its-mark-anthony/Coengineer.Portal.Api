@@ -18,16 +18,15 @@ namespace Coengineer.Portal.Administration.Domain
         public JobService(
             AdministrationDbContext context,
             IMapper mapper,
+
             IEnvironmentSettingsBase environmentSettings)
-            : base(context, mapper)
+            : base(context, context.UserContext, mapper)
         {
             _environmentSettings = environmentSettings;
         }
 
         public async Task<Response<JobConnectionDto>> GetConnectionAsync()
         {
-            var userContext = UserContext.GetInstance();
-
             var jobConnection = new JobConnectionDto()
             {
                 Host = _environmentSettings.RabbitMqWebstompHost,
@@ -35,7 +34,7 @@ namespace Coengineer.Portal.Administration.Domain
                 ExchangeKey = ApiConstants.JobDefaultTopic,
                 RoutingKey = JobUtility.GenerateRoutingKey(
                     _environmentSettings.RabbitMqWebstompRoutePrefix,
-                    userContext.CompanyId?.ToString(),
+                    UserContext.CompanyId.ToString(),
                     _environmentSettings.RabbitMqWebstompSalt),
                 Expiry = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow).Plus(Duration.FromDays(1))
             };

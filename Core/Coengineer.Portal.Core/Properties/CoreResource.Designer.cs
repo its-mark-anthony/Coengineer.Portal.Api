@@ -223,11 +223,38 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to process action when no approval path is assigned..
+        /// </summary>
+        public static string InvalidRequestOnNoApprovalPath {
+            get {
+                return ResourceManager.GetString("InvalidRequestOnNoApprovalPath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Current status is not for {0} status change..
         /// </summary>
         public static string InvalidStatusForUpdate {
             get {
                 return ResourceManager.GetString("InvalidStatusForUpdate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Initializing process of {0} attachment/s for upload..
+        /// </summary>
+        public static string JobAttachmentEnd {
+            get {
+                return ResourceManager.GetString("JobAttachmentEnd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The process ended successfully with {0} attachment/s completed..
+        /// </summary>
+        public static string JobAttachmentStart {
+            get {
+                return ResourceManager.GetString("JobAttachmentStart", resourceCulture);
             }
         }
         

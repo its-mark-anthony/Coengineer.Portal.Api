@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Administration.Domain
             AdministrationDbContext context,
             IMapper mapper,
             IEventBus eventBus)
-                : base(context, mapper)
+            : base(context, context.UserContext, mapper)
         {
             _eventBus = eventBus;
 
@@ -41,7 +41,7 @@ namespace Coengineer.Portal.Administration.Domain
         {
             var eventPayload = new ExecuteApprovalActionEvent()
             {
-                ExecutorUserId = UserContext.GetInstance().UserId,
+                ExecutorUserId = UserContext.UserId,
                 Requests = request.Data,
                 JobDataSummary = new JobSummaryDto()
                 {
@@ -60,12 +60,14 @@ namespace Coengineer.Portal.Administration.Domain
             ApprovalActionOptionDto options = null)
         {
             // Set the applicable option from the outside caller
-            var executorUserId = options?.ExecutorUserId ?? UserContext.GetInstance().UserId;
+            var executorUserId = options?.ExecutorUserId ?? UserContext.UserId;
             var creationDate = options?.CreatedOn ?? Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
             // Get approval history of the entity requested
             var approvalCriteria = new ApprovalHistoriesCriteria() { EntityIds = new List<Guid>() { request.EntityId } };
-            var approvalQuery = new GetApprovalHistoriesQuery(DbContext, new Request<ApprovalHistoriesCriteria>(approvalCriteria));
+            var approvalQuery = new GetApprovalHistoriesQuery(
+                DbContext, 
+                new Request<ApprovalHistoriesCriteria>(approvalCriteria));
             var approvalResponse = await approvalQuery.ExecuteQueryAsync();
             if (approvalResponse.Failed)
             {
@@ -107,7 +109,8 @@ namespace Coengineer.Portal.Administration.Domain
                 if (subjectForUpdate && (requestForDraftUpdate || requestForSubmitUpdate))
                 {
                     latestHistory.Comment = request.Comment;
-                    var updateCommand = new UpdateEntitiesCommand<ApprovalHistory>(DbContext, latestHistory);
+                    var updateCommand = new UpdateEntitiesCommand<ApprovalHistory>(
+                        DbContext, latestHistory);
                     var updateResponse = await updateCommand.ExecuteAsync();
                     if (updateResponse.Failed)
                     {
@@ -154,7 +157,9 @@ namespace Coengineer.Portal.Administration.Domain
             if (requestModel.ActionStatus != ApprovalAction.Draft)
             {
                 var approverCriteria = new ApproversCriteria() { UserId = executorUserId };
-                var approverQuery = new GetApproversQuery(DbContext, new Request<ApproversCriteria>(approverCriteria));
+                var approverQuery = new GetApproversQuery(
+                    DbContext,
+                    new Request<ApproversCriteria>(approverCriteria));
                 var approverResult = await approverQuery.ExecuteQueryAsync();
 
                 // TODO(apascual): Check this out, sometimes the approver submit and reopen the entity
@@ -174,7 +179,8 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             // Create the approval history
-            var createCommand = new CreateEntitiesCommand<ApprovalHistory>(DbContext, requestModel);
+            var createCommand = new CreateEntitiesCommand<ApprovalHistory>(
+                DbContext, requestModel);
             var createResult = await createCommand.ExecuteAsync();
             if (createResult.Failed)
             {
@@ -229,8 +235,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<ApprovalStatusDto>>> GetApprovalStatusesAsync(ApprovalStatusesRequestDto request)
         {
-            var userInstance = await UserContext.GetInstanceAsync();
-            var query = new GetApprovalStatusesQuery(DbContext, request, userInstance.UserId);
+            var query = new GetApprovalStatusesQuery(DbContext, request);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -248,7 +253,6 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<ApprovalStatusDto>> GetApprovalStatusAsync(ApprovalStatusRequestDto request)
         {
-            var userInstance = await UserContext.GetInstanceAsync();
             var queryRequest = new ApprovalStatusesRequestDto()
             {
                 Data = new List<ApprovalStatusRequestDto>()
@@ -256,7 +260,7 @@ namespace Coengineer.Portal.Administration.Domain
                     request
                 }
             };
-            var query = new GetApprovalStatusesQuery(DbContext, queryRequest, userInstance.UserId);
+            var query = new GetApprovalStatusesQuery(DbContext, queryRequest);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -275,8 +279,7 @@ namespace Coengineer.Portal.Administration.Domain
         public async Task<Response<List<ApprovalQueueDto>>> GetApprovalQueueAsync(Request<ApprovalQueueCriteria> request)
         {
             // Assign the associated approver user id
-            var userContext = await UserContext.GetInstanceAsync();
-            request.Criteria.ApproverUserId = request.Criteria.ApproverUserId ?? userContext.UserId;
+            request.Criteria.ApproverUserId = request.Criteria.ApproverUserId ?? UserContext.UserId;
 
             var query = new GetApprovalQueuesQuery(DbContext, request);
             var queryResult = await query.ExecuteQueryAsync();
@@ -296,8 +299,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<ApprovalStatisticsDto>> GetApprovalStatistics(ApprovalStatisticsRequestDto request)
         {
-            var userId = UserContext.GetInstance().UserId;
-            var query = new GetApprovalStatisticsQuery(DbContext, userId, request);
+            var query = new GetApprovalStatisticsQuery(DbContext, request);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -313,6 +315,64 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<ApprovalStatisticsDto>.Success(mappedResult, queryResult.TotalCount);
         }
 
+        public async Task<Response<List<ApprovalHistoryDto>>> ClosePendingApprovalHistories(
+            Guid userId,
+            ModuleCode moduleCode)
+        {
+            // Get latest approval history with Waiting for Approval
+            var approvalCriteria = new ApprovalHistoriesCriteria()
+            {
+                UserIds = new List<Guid>() { userId },
+                ModuleCode = moduleCode,
+                EntityStatuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval },
+                LatestHistoryOnly = true
+            };
+            var approvalQuery = new GetApprovalHistoriesQuery(
+                DbContext,
+                new Request<ApprovalHistoriesCriteria>(approvalCriteria));
+            var queryResult = await approvalQuery.ExecuteQueryAsync();
+            if (queryResult.Failed)
+            {
+                return Response<List<ApprovalHistoryDto>>.DatabaseRequestError(queryResult.ErrorMessage);
+            }
+
+            var creatorId = UserContext.UserId;
+            var creatorName = UserContext.FullName;
+
+            var requestModelList = new List<ApprovalHistory>();
+            foreach (var entity in queryResult.Data)
+            {
+                // Up the BatchNumber to close the previous Waiting for Approval records
+                var requestModel = new ApprovalHistory()
+                {
+                    ActionStatus = ApprovalAction.Draft,
+                    BatchNumber = entity.BatchNumber + 1,
+                    EntityId = entity.EntityId,
+                    ModuleCode = entity.ModuleCode,
+                    Comment = string.Empty,
+                    CreatorId = creatorId,
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                    CreatedBy = creatorName,
+                    UserId = userId,
+                    EntityStatus = ApprovalStatus.Drafted,
+                };
+
+                requestModelList.Add(requestModel);
+            }
+
+            // Create the approval history
+            var createCommand = new CreateEntitiesCommand<ApprovalHistory>(
+                DbContext, requestModelList.ToArray());
+            var createResult = await createCommand.ExecuteAsync();
+            if (createResult.Failed)
+            {
+                return Response<List<ApprovalHistoryDto>>.DatabaseRequestError(createResult.ErrorMessage);
+            }
+
+            var approvalHistoryDto = Mapper.Map<List<ApprovalHistoryDto>>(createResult.Data);
+            return Response<List<ApprovalHistoryDto>>.Success(approvalHistoryDto);
+        }
+
         #region Approval Processor Method
         private async Task<ApprovalProcessor> GetNextApproverAsync(ApprovalHistory latestHistory)
         {
@@ -321,7 +381,8 @@ namespace Coengineer.Portal.Administration.Domain
                 ApprovalHistory = latestHistory,
                 TargetForCreation = true
             };
-            var approvalProcessorQuery = new GetApprovalProcessorQuery(DbContext, approvalProcessorRequest);
+            var approvalProcessorQuery = new GetApprovalProcessorQuery(
+                DbContext, approvalProcessorRequest);
             var approvalProcessorResult = await approvalProcessorQuery.ExecuteQueryAsync();
             return approvalProcessorResult.Data?.FirstOrDefault();
         }
@@ -335,7 +396,8 @@ namespace Coengineer.Portal.Administration.Domain
             approvalPathCriteria.UserId = requesterUserId;
             approvalPathCriteria.EntityType = request.EntityType;
 
-            var approvalPathQuery = new GetUserModuleApprovalPathsQuery(DbContext,
+            var approvalPathQuery = new GetUserModuleApprovalPathsQuery(
+                DbContext,
                 new Request<UserModuleApprovalPathsCriteria>(approvalPathCriteria));
             var approvalPaths = await approvalPathQuery.ExecuteQueryAsync();
             var approvalPath = approvalPaths.Data?.FirstOrDefault();
@@ -371,7 +433,8 @@ namespace Coengineer.Portal.Administration.Domain
             if (!userId.HasValue) { return null; }
 
             var userCriteria = new UsersCriteria() { Id = userId };
-            var userQuery = new GetUsersQuery(DbContext, new Request<UsersCriteria>(userCriteria));
+            var userQuery = new GetUsersQuery(DbContext,
+                new Request<UsersCriteria>(userCriteria));
             var userResult = await userQuery.ExecuteQueryAsync();
             return userResult.Data?.FirstOrDefault();
         }
@@ -410,7 +473,9 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 // Validate if user is a approver when action is Approve
                 var approverRequest = new ApproversCriteria() { UserId = executorUserId };
-                var approverQuery = new GetApproversQuery(DbContext, new Request<ApproversCriteria>(approverRequest));
+                var approverQuery = new GetApproversQuery(
+                    DbContext,
+                    new Request<ApproversCriteria>(approverRequest));
                 var approverResult = approverQuery.ExecuteQueryAsync().Result;
                 if (approverResult.Data.IsNullOrEmpty())
                 {

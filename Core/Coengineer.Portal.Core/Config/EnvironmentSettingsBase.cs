@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Reflection;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
@@ -11,6 +10,8 @@ namespace Coengineer.Portal.Core
         public string DbPort => GetEnvVariable(EnvironmentConstants.DbPort);
 
         public string DbName => GetEnvVariable(EnvironmentConstants.DbName);
+
+        public string DbHangfire => GetEnvVariable(EnvironmentConstants.DbHangfire);
 
         public string DbUser => GetEnvVariable(EnvironmentConstants.DbUser);
 
@@ -46,7 +47,19 @@ namespace Coengineer.Portal.Core
 
         public string JwtCookieName => GetEnvVariable(EnvironmentConstants.JwtCookieName);
 
-        protected string GetEnvVariable(string environmentKey)
+        public string JwtPrivateKey => GetEnvVariable(EnvironmentConstants.JwtPrivateKey);
+
+        public string JwtExpiryDays => GetEnvVariable(EnvironmentConstants.JwtExpiryDays);
+
+        public string StorageAccountName => GetEnvVariable(EnvironmentConstants.StorageAccountName);
+
+        public string StorageAccountKey => GetEnvVariable(EnvironmentConstants.StorageAccountKey);
+
+        public string StorageEndpointSuffix => GetEnvVariable(EnvironmentConstants.StorageEndpointSuffix);
+
+        public string StorageCdnHost => GetEnvVariable(EnvironmentConstants.StorageCdnHost);
+
+        protected static string GetEnvVariable(string environmentKey)
         {
             try
             {

@@ -1,4 +1,5 @@
-﻿using Coengineer.Portal.Core;
+﻿using System;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -20,9 +21,17 @@ namespace Coengineer.Portal.Api
         {
             if (!context.HttpContext.User.Identity.IsAuthenticated) { return; }
 
-            var userContext = UserContext.GetInstance();
-            var hasPermission = userContext.HasPermission(_permissions);
+            // Validate by user id information.
+            var userContextService = context.HttpContext.RequestServices
+                .GetService(typeof(IUserContext)) as IUserContext;
+            if (userContextService?.UserId == Guid.Empty)
+            {
+                context.Result = MapApiErrorResponse();
+                return;
+            }
 
+            // Validate by user role permissions.
+            var hasPermission = userContextService.HasPermission(_permissions);
             if (!hasPermission)
             {
                 context.Result = MapApiErrorResponse();

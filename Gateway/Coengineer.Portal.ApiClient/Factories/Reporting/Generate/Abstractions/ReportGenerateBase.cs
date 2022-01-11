@@ -74,39 +74,21 @@ namespace Coengineer.Portal.ApiClient
                 finalReportsMap.TryAdd(priorityGroupKey, newGroupList);
             });
 
-            // Get the first priority group
-            var groupOperatorColumns = ReportDetails.ReportColumns.Where(reportColumn =>
-                reportColumn.DataOperator.HasValue && reportColumn.DataOperator != DataOperator.None);
-
             foreach (var itemMap in finalReportsMap)
             {
                 var recordType = typeof(TResponse);
 
                 // Add the main group to the list of records
-                var mainGroupEntry = Activator.CreateInstance<TResponse>();
-                var mainGroupProperty = recordType.GetProperty(priorityRowGroup);
-                var mainGroupValue = CommonUtility.ConvertDataByType<object>(
-                    mainGroupProperty.PropertyType, itemMap.Key);
-                mainGroupProperty.SetValue(mainGroupEntry, mainGroupValue);
-
-                if (!groupOperatorColumns.IsNullOrEmpty())
                 {
-                    var allRecords = itemMap.Value
-                        .SelectMany(subGroup => subGroup.ToList())
-                        .ToList();
-                    groupOperatorColumns.ToList().ForEach(operatorColumn =>
-                    {
-                        var targetProperty = recordType.GetProperty(operatorColumn.FieldName);
-                        if (targetProperty == null) { return; }
+                    var mainGroupEntry = CreateEntityEntry(
+                         itemMap.Key,
+                         priorityRowGroup,
+                         ReportDetails.ReportColumns.ToList(),
+                         itemMap.Value,
+                         true);
 
-                        var calculatedValue = ExecuteDataOperator(
-                            allRecords,
-                            record => (decimal)targetProperty.GetValue(record, null),
-                            operatorColumn.DataOperator.Value);
-                        targetProperty?.SetValue(mainGroupEntry, calculatedValue);
-                    });
+                    finalReports.Add(mainGroupEntry);
                 }
-                finalReports.Add(mainGroupEntry);
 
                 // Iterate in each values
                 itemMap.Value.ForEach(itemGroup =>
@@ -120,27 +102,12 @@ namespace Coengineer.Portal.ApiClient
                     {
                         if (columnIdx == 0) { continue; }
 
-                        var subGroupEntry = Activator.CreateInstance<TResponse>();
-                        var subGroupProperty = recordType.GetProperty(rowGroupColumnNames[columnIdx]);
-                        var subGroupValue = CommonUtility.ConvertDataByType<object>(
-                            subGroupProperty.PropertyType, splittedKey[columnIdx]);
-                        subGroupProperty.SetValue(subGroupEntry, subGroupValue);
+                        var subGroupEntry = CreateEntityEntry(
+                            splittedKey[columnIdx],
+                            rowGroupColumnNames[columnIdx],
+                            ReportDetails.ReportColumns.ToList(),
+                            new List<IGrouping<string, TResponse>>() { itemGroup });
 
-                        if (!groupOperatorColumns.IsNullOrEmpty())
-                        {
-                            var subGroupRecords = itemGroup.ToList();
-                            groupOperatorColumns.ToList().ForEach(operatorColumn =>
-                            {
-                                var targetProperty = recordType.GetProperty(operatorColumn.FieldName);
-                                if (targetProperty == null) { return; }
-
-                                var calculatedValue = ExecuteDataOperator(
-                                    subGroupRecords,
-                                    record => (decimal)targetProperty.GetValue(record, null),
-                                    operatorColumn.DataOperator.Value);
-                                targetProperty?.SetValue(subGroupEntry, calculatedValue);
-                            });
-                        }
                         finalReports.Add(subGroupEntry);
                     }
 
@@ -156,34 +123,6 @@ namespace Coengineer.Portal.ApiClient
                 });
             }
             return finalReports;
-        }
-
-        /// <summary>
-        /// Executes the Data Operator on the Summary Option for Grouping
-        /// </summary>
-        protected decimal ExecuteDataOperator(
-            List<TResponse> records, 
-            Expression<Func<TResponse, decimal>> recordFunc,
-            DataOperator dataOperator)
-        {
-            if (records.IsNullOrEmpty()) { return 0; }
-
-            var calculatedValue = 0.0M;
-            switch (dataOperator)
-            {
-                case DataOperator.Sum:
-                    calculatedValue = records
-                        .Select(record => recordFunc.Compile().Invoke(record))
-                        .Sum();
-                    break;
-                case DataOperator.Average:
-                    calculatedValue = records
-                        .Select(record => recordFunc.Compile().Invoke(record))
-                        .Average();
-                    break;
-                // You can add more operators here if you wish to
-            }
-            return calculatedValue;
         }
 
         protected DataTable GenerateDataTable<TResponseEntity>(IEnumerable<TResponseEntity> responseEntities)
@@ -230,6 +169,148 @@ namespace Coengineer.Portal.ApiClient
                 ?.DisplayOrder ?? 0;
 
             return firstSortOrder.CompareTo(secondSortOrder);
+        }
+
+        protected decimal ExecuteDataGroupOperator(
+            List<IGrouping<string, TResponse>> groupRecords,
+            PropertyInfo propertyInfo,
+            DataOperator dataOperator)
+        {
+            var flatRecords = groupRecords
+                .SelectMany(subGroup => subGroup.ToList())
+                .ToList();
+            if (flatRecords.IsNullOrEmpty()) { return 0; }
+
+            var calculatedValue = 0.0M;
+            Expression<Func<TResponse, decimal>> recordFunc = record => (decimal)propertyInfo.GetValue(record);
+
+            switch (dataOperator)
+            {
+                case DataOperator.Sum:
+                    calculatedValue = flatRecords
+                        .Select(record => recordFunc.Compile().Invoke(record))
+                        .Sum();
+                    break;
+
+                case DataOperator.Average:
+                    calculatedValue = flatRecords
+                        .Select(record => recordFunc.Compile().Invoke(record))
+                        .Average();
+                    break;
+
+                case DataOperator.Percentage:
+                    var groupKeyAttribute = propertyInfo
+                        .GetAttribute<PropertyGroupKeyAttribute>(true);
+
+                    var percentageSum = flatRecords
+                        .Select(record => recordFunc.Compile().Invoke(record))
+                        .Sum();
+                    if (groupKeyAttribute != null)
+                    {
+                        var customGroupCount = flatRecords
+                            .GroupBy(item => item.GetType()
+                                ?.GetProperty(groupKeyAttribute.PropertyName)
+                                ?.GetValue(item))
+                            .Count();
+                        calculatedValue = Math.Max(0, percentageSum / customGroupCount);
+                    }
+                    else
+                    {
+                        calculatedValue = Math.Max(0, percentageSum / groupRecords.Count);
+                    }
+                    break;
+            }
+            return calculatedValue;
+        }
+
+        private TResponse CreateEntityEntry(
+            object entityCurrentRawValue,
+            string propertyName,
+            List<ReportColumnDto> reportColumns,
+            List<IGrouping<string, TResponse>> groupRecords,
+            bool isHeaderRow = false)
+        {
+            var recordType = typeof(TResponse);
+            var entity = Activator.CreateInstance<TResponse>();
+            var entityProperty = recordType.GetProperty(propertyName);
+
+            var operatorColumns = reportColumns
+                .Where(reportColumn => reportColumn.DataOperator.HasValue &&
+                    reportColumn.DataOperator != DataOperator.None)
+                .ToList();
+
+            var operatorColumnFound = operatorColumns
+                ?.Find(operatorColumn => operatorColumn.FieldName == propertyName);
+
+            if (operatorColumnFound != null)
+            {
+                var associatedOperator = isHeaderRow ?
+                    operatorColumnFound.DataOperator.Value :
+                    DataOperator.Sum;
+
+                var calculatedValue = ExecuteDataGroupOperator(
+                    groupRecords,
+                    entityProperty,
+                    associatedOperator);
+                entityProperty?.SetValue(entity, calculatedValue);
+            }
+            else
+            {
+                var entityValue = CommonUtility.ConvertDataByType<object>(
+                    entityProperty.PropertyType,
+                    entityCurrentRawValue);
+
+                entityProperty.SetValue(entity, entityValue);
+            }
+
+            // This will populate all group headers
+            if (isHeaderRow)
+            {
+                var nextOperatorColumns = operatorColumns
+                    .Where(operatorColumn => operatorColumn.FieldName != propertyName)
+                    .ToList();
+
+                nextOperatorColumns.ForEach(nextOperatorColumn =>
+                {
+                    var nextEntityProperty = recordType.GetProperty(nextOperatorColumn.FieldName);
+                    if (nextEntityProperty == null) return;
+
+                    var associatedOperator = isHeaderRow ?
+                        nextOperatorColumn.DataOperator.Value :
+                        DataOperator.Sum;
+
+                    var calculatedValue = ExecuteDataGroupOperator(
+                       groupRecords,
+                       nextEntityProperty,
+                       associatedOperator);
+                    nextEntityProperty?.SetValue(entity, calculatedValue);
+                });
+            }
+
+            // TODO(apascual): This will print all the items
+            //var subGroupEntry = Activator.CreateInstance<TResponse>();
+            //var subGroupProperty = recordType.GetProperty(rowGroupColumnNames[columnIdx]);
+            //var subGroupValue = CommonUtility.ConvertDataByType<object>(
+            //    subGroupProperty.PropertyType, splittedKey[columnIdx]);
+            //subGroupProperty.SetValue(subGroupEntry, subGroupValue);
+
+            //if (!groupOperatorColumns.IsNullOrEmpty())
+            //{
+            //    var subGroupRecords = itemGroup.ToList();
+            //    groupOperatorColumns.ToList().ForEach(operatorColumn =>
+            //    {
+            //        var targetProperty = recordType.GetProperty(operatorColumn.FieldName);
+            //        if (targetProperty == null) { return; }
+
+            //        var calculatedValue = ExecuteDataOperator(
+            //            subGroupRecords,
+            //            record => (decimal)targetProperty.GetValue(record, null),
+            //            operatorColumn.DataOperator.Value);
+            //        targetProperty?.SetValue(subGroupEntry, calculatedValue);
+            //    });
+            //}
+
+            return entity;
         }
     }
 }

@@ -11,7 +11,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Coengineer.Portal.Administration
+namespace Coengineer.Portal.Administration.Domain
 {
     public class CompanyService
         : EntityServiceBase<AdministrationDbContext>, ICompanyService
@@ -19,7 +19,7 @@ namespace Coengineer.Portal.Administration
         public CompanyService(
             AdministrationDbContext context,
             IMapper mapper)
-                : base(context, mapper) { }
+            : base(context, context.UserContext, mapper) { }
 
         public async Task<Response<CompanyDetailsDto>> GetCompanyAsync(Guid id)
         {
@@ -77,7 +77,8 @@ namespace Coengineer.Portal.Administration
             }
 
             var createPayload = Mapper.Map<Company>(createEntity);
-            var createRequest = new CreateEntitiesCommand<Company>(DbContext, createPayload);
+            var createRequest = new CreateEntitiesCommand<Company>(
+                DbContext, createPayload);
             var createResult = await createRequest.ExecuteAsync();
             if (createResult.Failed)
             {
@@ -98,8 +99,7 @@ namespace Coengineer.Portal.Administration
         // TODO (JES): Added ID in parameter for future reference
         public async Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id)
         {
-            var loggedUser = UserContext.GetInstance();
-            var timeZone = loggedUser.TimeZone;
+            var timeZone = UserContext.TimeZone;
             if (string.IsNullOrWhiteSpace(timeZone))
                 timeZone = ApiConstants.DefaultTimeZone;
 
@@ -145,14 +145,15 @@ namespace Coengineer.Portal.Administration
 
         public async Task<Response<List<SettingCategoryDto>>> GetCompanySettingsAsync()
         {
-            var companyId = UserContext.GetInstance().CompanyId;
-            if (companyId == null)
+            var companyId = UserContext.CompanyId;
+            if (companyId == Guid.Empty)
                 return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
 
-            var companySettingsQuery = new GetCompanySettingsQuery(DbContext,
+            var companySettingsQuery = new GetCompanySettingsQuery(
+                DbContext,
                 new Request<CompanySettingsCriteria>(new CompanySettingsCriteria()
                 {
-                    CompanyId = UserContext.GetInstance().CompanyId
+                    CompanyId = UserContext.CompanyId
                 }));
             var companySettingsResponse = await companySettingsQuery.ExecuteQueryAsync();
             if (companySettingsResponse.Failed)
@@ -165,7 +166,8 @@ namespace Coengineer.Portal.Administration
             }
 
             var companySettingCategories = companySettingsResponse.Data;
-            var coreSettingsQuery = new GetCoreSettingCategoriesQuery(DbContext,
+            var coreSettingsQuery = new GetCoreSettingCategoriesQuery(
+                DbContext,
                 new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
                 {
                     EntityType = ModuleCode.Company,
@@ -198,11 +200,12 @@ namespace Coengineer.Portal.Administration
             Guid settingId,
             SettingUpdateDto payload)
         {
-            var companyId = UserContext.GetInstance().CompanyId;
-            if (companyId == null)
+            var companyId = UserContext.CompanyId;
+            if (companyId == Guid.Empty)
                 return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
 
-            var query = new GetCompanySettingsQuery(DbContext,
+            var query = new GetCompanySettingsQuery(
+                DbContext,
                 new Request<CompanySettingsCriteria>(new CompanySettingsCriteria()
                 {
                     CompanyId = companyId,
@@ -228,7 +231,9 @@ namespace Coengineer.Portal.Administration
 
             var updateEntity = queryResponse.Data.FirstOrDefault();
             updateEntity.Value = payload.Value;
-            var command = new UpdateEntitiesCommand<CompanySetting>(DbContext, updateEntity);
+
+            var command = new UpdateEntitiesCommand<CompanySetting>(
+                DbContext, updateEntity);
             var commandResponse = await command.ExecuteAsync();
             if (commandResponse.Failed)
             {
@@ -244,7 +249,8 @@ namespace Coengineer.Portal.Administration
 
         private async Task CreateCompanySettingsAsync(Guid companyId)
         {
-            var query = new GetCoreSettingCategoriesQuery(DbContext,
+            var query = new GetCoreSettingCategoriesQuery(
+                DbContext,
                 new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
                 {
                     EntityType = ModuleCode.Company
@@ -264,7 +270,8 @@ namespace Coengineer.Portal.Administration
                 });
             }
 
-            var command = new CreateEntitiesCommand<CompanySetting>(DbContext, createEntities.ToArray());
+            var command = new CreateEntitiesCommand<CompanySetting>(
+                DbContext, createEntities.ToArray());
             await command.ExecuteAsync();
         }
     }

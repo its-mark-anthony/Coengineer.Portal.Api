@@ -15,7 +15,8 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<Guid> TaskIds { get; set; }
 
-        // TODO (Elliot --- Check if used)
-        //public bool IncludeActualHours { get; set; }
+        public bool IncludeDurationMonths { get; set; }
+
+        public bool IncludeBudgets { get; set; }
     }
 }

@@ -11,9 +11,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         private readonly AdministrationDbContext _context;
 
         public GetDepartmentsQuery(
-            AdministrationDbContext context, 
+            AdministrationDbContext context,
             Request<DepartmentsCriteria> request)
-            : base(request)
+            : base(context.UserContext, request)
         {
             _context = context;
         }

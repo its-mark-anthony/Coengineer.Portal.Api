@@ -19,6 +19,7 @@ namespace Coengineer.Portal.Administration.Api
             services.AddScoped<IPositionService, PositionService>();
             services.AddScoped<IProjectManagerService, ProjectManagerService>();
             services.AddScoped<IJobService, JobService>();
+            services.AddScoped<IAttachmentService, AttachmentService>();
 
             return services;
         }

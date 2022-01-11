@@ -6,13 +6,9 @@
 
   <ItemGroup>
     <Compile Remove="Events\Project\**" />
-    <Compile Remove="Reports\Context\**" />
     <EmbeddedResource Remove="Events\Project\**" />
-    <EmbeddedResource Remove="Reports\Context\**" />
     <EntityDeploy Remove="Events\Project\**" />
-    <EntityDeploy Remove="Reports\Context\**" />
     <None Remove="Events\Project\**" />
-    <None Remove="Reports\Context\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -31,10 +27,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Coengineer.Portal.EventBus.RabbitMQ\Coengineer.Portal.EventBus.RabbitMQ.csproj" />
-    <ProjectReference Include="..\Coengineer.Portal.EventBus\Coengineer.Portal.EventBus.csproj" />
+    <ProjectReference Include="..\..\Utilities\Coengineer.Portal.BackgroundJob\Coengineer.Portal.BackgroundJob.csproj" />
+    <ProjectReference Include="..\..\Utilities\Coengineer.Portal.EventBus\Coengineer.Portal.EventBus.csproj" />
+    <ProjectReference Include="..\..\Utilities\Coengineer.Portal.EventBus.RabbitMQ\Coengineer.Portal.EventBus.RabbitMQ.csproj" />
+    <ProjectReference Include="..\..\Utilities\Coengineer.Portal.Shared\Coengineer.Portal.Shared.csproj" />
+    <ProjectReference Include="..\..\Utilities\Coengineer.Portal.Storage\Coengineer.Portal.Storage.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
-    <ProjectReference Include="..\Coengineer.Portal.Shared\Coengineer.Portal.Shared.csproj" />
   </ItemGroup>
 
   <ItemGroup>

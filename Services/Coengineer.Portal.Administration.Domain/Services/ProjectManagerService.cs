@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Administration.Domain
         public ProjectManagerService(
             AdministrationDbContext context,
             IMapper mapper)
-                : base(context, mapper) { }
+            : base(context, context.UserContext, mapper) { }
 
         public async Task<Response<List<ProjectManagerDto>>> GetProjectManagersAsync(
             Request<ProjectManagersCriteria> request)

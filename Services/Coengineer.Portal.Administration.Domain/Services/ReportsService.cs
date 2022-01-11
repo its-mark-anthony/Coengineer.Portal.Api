@@ -9,7 +9,7 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.Administration
+namespace Coengineer.Portal.Administration.Domain
 {
     public class ReportsService
         : EntityServiceBase<AdministrationDbContext>, IReportsService
@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Administration
         public ReportsService(
             AdministrationDbContext context,
             IMapper mapper)
-                : base(context, mapper)
+            : base(context, context.UserContext, mapper)
         {
         }
 
@@ -62,7 +62,8 @@ namespace Coengineer.Portal.Administration
 
             // Assign and create the report based on the payload provided
             var reportCreate = Mapper.Map<Report>(payload);
-            var createRequest = new CreateEntitiesCommand<Report>(DbContext, reportCreate);
+            var createRequest = new CreateEntitiesCommand<Report>(
+                DbContext, reportCreate);
             var createResult = await createRequest.ExecuteAsync();
             if (createResult.Failed)
             {
@@ -184,7 +185,8 @@ namespace Coengineer.Portal.Administration
                         .FirstOrDefault(column => column.FieldName == rowGroup.ReportColumnFieldName).Id
                 };
             })?.ToArray();
-            var createRowRequest = new CreateEntitiesCommand<ReportRowGroup>(DbContext, reportRowGroups);
+            var createRowRequest = new CreateEntitiesCommand<ReportRowGroup>(
+                DbContext, reportRowGroups);
             var createRowResult = await createRowRequest.ExecuteAsync();
             if (createRowResult.Failed)
             {
