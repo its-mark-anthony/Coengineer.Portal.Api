@@ -39,22 +39,21 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
+        public async Task<IActionResult> UploadAttachmentAsync(
+            [FromBody] AttachmentUploadDto attachment)
+        {
+            var status = await _attachmentService.UploadAttachmentAsync(attachment);
+            return Ok(status);
+        }
+
+        [HttpPost]
+        [Route("list")]
         public async Task<IActionResult> UploadAttachmentsAsync(
             [FromBody] AttachmentUploadRequestsDto attachments)
         {
             var status = await _attachmentService.UploadAttachmentsAsync(attachments);
             return Ok(status);
         }
-
-        [HttpPost]
-        [Route("job")]
-        public async Task<IActionResult> UploadAttachmentJobAsync(
-            [FromBody] AttachmentUploadJobDto attachment)
-        {
-            var status = await _attachmentService.UploadAttachmentAsync(attachment);
-            return Ok(status);
-        }
-
 
         [HttpDelete]
         [Route("{id}")]

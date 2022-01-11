@@ -82,7 +82,7 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                 {
                     var userContext = (IUserContext)scope.ServiceProvider
                         .GetRequiredService(typeof(IUserContext));
-                    if (!string.IsNullOrWhiteSpace(userContext.Email))
+                    if (!string.IsNullOrWhiteSpace(userContext?.Email))
                     {
                         @event.SerializedUserContext = userContext.SerializeEntity();
                     }
@@ -233,14 +233,6 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                         var eventType = _subscriptionManager.GetEventTypeFor(eventName);
                         var integrationEvent = message.DeserializeEntity(eventType) as IntegrationEvent;
 
-                        var userContext = (IUserContext)scope.ServiceProvider.GetRequiredService(typeof(IUserContext));
-                        if (!string.IsNullOrWhiteSpace(integrationEvent.SerializedUserContext))
-                        {
-                            var jobUserContext = integrationEvent.SerializedUserContext
-                                .DeserializeEntity<JobUserContext>();
-                            userContext.Assign(jobUserContext);
-                        }
-
                         var eventHandlerType = typeof(IIntegrationEventHandler<>).MakeGenericType(eventType);
                         var eventHandlerService = scope.ServiceProvider.GetRequiredService(subscription.HandlerType);
                         if (Equals(eventHandlerService, null))
@@ -250,6 +242,16 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                         }
 
                         await Task.Yield();
+
+                        // Assign the user context
+                        if (subscription.HandlerType.IsAssignableTo(typeof(IntegrationEventHandlerBase)))
+                        {
+                            var assignUserContextMethod = typeof(IntegrationEventHandlerBase)
+                                .GetMethod("AssignUserContext", new Type[] { typeof(string) });
+
+                            assignUserContextMethod.Invoke(eventHandlerService, 
+                                new object[] { integrationEvent.SerializedUserContext });
+                        }
 
                         // We need to handle de-duplication process in rabbitmq.
                         // See link for more info: https://www.tech693.com/2018/09/how-to-avoid-receiving-same-message.html

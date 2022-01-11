@@ -10,16 +10,21 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class SaveAttachmentEventHandler : IIntegrationEventHandler<SaveAttachmentEvent>
+    public class SaveAttachmentEventHandler : 
+        IntegrationEventHandlerBase,
+        IIntegrationEventHandler<SaveAttachmentEvent>
     {
         private readonly AdministrationDbContext _context;
         private readonly IEventBus _eventBus;
         private readonly IAttachmentService _attachmentService;
 
         public SaveAttachmentEventHandler(
+            IServiceProvider serviceProvider,
+
             AdministrationDbContext context,
             IEventBus eventBus,
             IAttachmentService attachmentService)
+            : base(serviceProvider)
         {
             _context = context;
             _eventBus = eventBus;

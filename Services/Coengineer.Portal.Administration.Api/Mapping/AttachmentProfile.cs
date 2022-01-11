@@ -12,7 +12,6 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<Attachment, AttachmentUploadDto>(MemberList.Destination).ReverseMap();
             CreateMap<AttachmentSaveDto, AttachmentDto>(MemberList.Destination).ReverseMap();
-            CreateMap<AttachmentUploadJobDto, AttachmentUploadDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<Attachment, AttachmentRequestDto> (MemberList.Destination).ReverseMap();
 

@@ -48,6 +48,10 @@
         string JwtValidIssuer { get; }
 
         string JwtCookieName { get; }
+
+        string JwtPrivateKey { get; }
+
+        string JwtExpiryDays { get; }
         #endregion
 
         #region Azure CDN Assets

@@ -12,7 +12,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class NotifyJobEventHandler : IIntegrationEventHandler<NotifyJobEvent>
+    public class NotifyJobEventHandler :
+        IntegrationEventHandlerBase,
+        IIntegrationEventHandler<NotifyJobEvent>
     {
         private readonly AdministrationDbContext _context;
         private readonly ILogger<NotifyJobEventHandler> _logger;
@@ -21,11 +23,14 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IEnvironmentSettingsBase _environmentSettings;
 
         public NotifyJobEventHandler(
+            IServiceProvider serviceProvider,
+
             AdministrationDbContext context,
             IEnvironmentSettingsBase environmentSettings,
             ILogger<NotifyJobEventHandler> logger,
             IMapper mapper,
             IEventBusJob eventBusJob)
+            : base(serviceProvider)
         {
             _context = context;
             _environmentSettings = environmentSettings;

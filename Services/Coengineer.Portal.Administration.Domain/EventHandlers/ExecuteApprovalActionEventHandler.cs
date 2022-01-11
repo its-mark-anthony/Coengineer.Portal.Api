@@ -10,7 +10,9 @@ using NodaTime;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class ExecuteApprovalActionEventHandler : IIntegrationEventHandler<ExecuteApprovalActionEvent>
+    public class ExecuteApprovalActionEventHandler : 
+        IntegrationEventHandlerBase, 
+        IIntegrationEventHandler<ExecuteApprovalActionEvent>
     {
         private readonly AdministrationDbContext _context;
         private readonly IEventBus _eventBus;
@@ -18,10 +20,13 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IUserContext _userContext;
 
         public ExecuteApprovalActionEventHandler(
+            IServiceProvider serviceProvider,
+
             AdministrationDbContext context,
             IEventBus eventBus,
             IApprovalService approvalService,
             IUserContext userContext)
+            : base(serviceProvider)
         {
             _context = context;
             _eventBus = eventBus;

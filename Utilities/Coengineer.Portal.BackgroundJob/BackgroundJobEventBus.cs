@@ -104,7 +104,7 @@ namespace Coengineer.Portal.BackgroundJob
                     if (!string.IsNullOrWhiteSpace(eventArgs.SerializedUserContext))
                     {
                         var hangfireUserContext = eventArgs.SerializedUserContext
-                            .DeserializeEntity<HangfireUserContext>();
+                            .DeserializeEntity<BackgroundJobUserContext>();
                         userContext.Assign(hangfireUserContext);
                     }
 
@@ -148,7 +148,7 @@ namespace Coengineer.Portal.BackgroundJob
                 if (!string.IsNullOrWhiteSpace(eventArgs.SerializedUserContext))
                 {
                     var hangfireUserContext = eventArgs.SerializedUserContext
-                        .DeserializeEntity<HangfireUserContext>();
+                        .DeserializeEntity<BackgroundJobUserContext>();
                     userContext.Assign(hangfireUserContext);
                 }
 
