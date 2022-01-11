@@ -47,6 +47,10 @@ namespace Coengineer.Portal.Core
 
         public string JwtCookieName => GetEnvVariable(EnvironmentConstants.JwtCookieName);
 
+        public string JwtPrivateKey => GetEnvVariable(EnvironmentConstants.JwtPrivateKey);
+
+        public string JwtExpiryDays => GetEnvVariable(EnvironmentConstants.JwtExpiryDays);
+
         public string StorageAccountName => GetEnvVariable(EnvironmentConstants.StorageAccountName);
 
         public string StorageAccountKey => GetEnvVariable(EnvironmentConstants.StorageAccountKey);

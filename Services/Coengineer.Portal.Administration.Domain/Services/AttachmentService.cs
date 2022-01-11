@@ -16,19 +16,16 @@ namespace Coengineer.Portal.Administration.Domain
     public class AttachmentService : EntityServiceBase<AdministrationDbContext>, IAttachmentService
     {
         private readonly IMapper _mapper;
-        private readonly IEventBus _eventBus;
         private readonly IBlobStorage _blobStorage;
 
         public AttachmentService(
             AdministrationDbContext context,
             IMapper mapper,
 
-            IEventBus eventBus,
             IBlobStorage blobStorage)
             : base(context, context.UserContext, mapper)
         {
             _mapper = mapper;
-            _eventBus = eventBus;
             _blobStorage = blobStorage;
         }
 
@@ -149,6 +146,9 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<AttachmentDto>>> UploadAttachmentsAsync(AttachmentUploadRequestsDto attachments)
         {
+            // TODO(apascual): Need to adjust this, the functionality is just similar to the above
+            // Are we going to use Job here since its multiple upload?
+
             // Validates all fields in the payload
             var validationErrors = ValidateProperties(attachments);
             if (!validationErrors.IsNullOrEmpty())
@@ -191,71 +191,6 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             return Response<List<AttachmentDto>>.Success(attachmentEntities);
-        }
-
-        public async Task<Response<JobSummaryDto>> UploadAttachmentAsync(
-            AttachmentUploadJobDto attachmentRequest)
-        {
-            // Validates all fields in the payload
-            var validationErrors = ValidateProperties(attachmentRequest);
-            if (!validationErrors.IsNullOrEmpty())
-            {
-                return Response<JobSummaryDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.DatabaseIssue));
-            }
-
-            // Execute Corresponding Job
-            var jobSummary = new JobSummaryDto()
-            {
-                JobId = attachmentRequest.JobId.Value,
-                JobType = JobType.ReportAttachment,
-                ReferenceObject = attachmentRequest.ReferenceObject
-            };
-
-            var jobProcess = JobFactoryManager
-                .InitializeFactories(_eventBus)
-                .GetJobFactory(jobSummary.JobType, jobSummary.JobId)
-                .UpdateReferenceObject(jobSummary.ReferenceObject)
-                .UpdateUserInfo(UserContext.UserId, UserContext.FullName)
-                .UpdateCompanyId(UserContext.CompanyId);
-
-            jobProcess
-                .UpdateInformation(Resource.GetString(CoreResource.JobAttachmentStart, 1))
-                .NotifyJobStart();
-
-            // Create the attachment
-            var taskProcessor = jobProcess
-                .GenerateTaskProcessor()
-                .SetStatus(JobStatus.InProgress)
-                .SetResourceId(attachmentRequest.EntityId);
-
-            var mappedAttachment = _mapper.Map<AttachmentUploadDto>(attachmentRequest);
-            var attachmentResult = await UploadAttachmentAsync(mappedAttachment);
-            if (attachmentResult.Succeeded)
-            {
-                var jobInfo = new AttachmentJobInfo()
-                {
-                    FileName = attachmentResult.Data.FileName,
-                    AttachmentId = attachmentResult.Data.Id
-                };
-                taskProcessor
-                    .SetStatus(JobStatus.Completed)
-                    .SetResourceObject(jobInfo);
-            }
-            else
-            {
-                var errorMessages = string.Join(",", attachmentResult.Errors?.Select(error => error.Message));
-                taskProcessor
-                    .SetStatus(JobStatus.Failed)
-                    .SetInformation(errorMessages);
-            }
-
-            // Notify job completion
-            jobProcess
-                .UpdateInformation(Resource.GetString(CoreResource.JobAttachmentEnd, 1))
-                .NotifyJobEnd();
-
-            return Response<JobSummaryDto>.Success(jobSummary);
         }
 
         public async Task<Response<bool>> DeleteAttachmentAsync(Guid id)

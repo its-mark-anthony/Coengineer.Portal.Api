@@ -59,37 +59,20 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<JobSummaryDto>> UploadAttachmentAsync(AttachmentUploadJobDto attachment)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient()
-                    .PostAsync($"/{ ApiRoute }/job", SerializeRequestPayload(attachment));
-
-                return apiResponse.IsSuccessStatusCode ?
-                     await MapApiEntityResponseAsync<JobSummaryDto>(apiResponse.Content) :
-                     MapApiErrorEntityResponse<JobSummaryDto>(apiResponse.ReasonPhrase);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<JobSummaryDto>(exception.Message);
-            }
-        }
-
         public async Task<Response<AttachmentDto>> UploadAttachmentAsync(AttachmentUploadDto payload)
         {
             return await CreateEntityAsync<AttachmentDto, AttachmentUploadDto>(
-                payload, 
+                payload,
                 ApiRequester.Admin);
         }
 
-        public async Task<Response<List<AttachmentDto>>> UploadAttachmentsAsync(AttachmentUploadRequestsDto attachments)
+        public async Task<Response<List<AttachmentDto>>> UploadAttachmentsAsync(
+            AttachmentUploadRequestsDto attachments)
         {
             try
             {
                 var apiResponse = await ApiHttpClient()
-                    .PostAsync($"/{ ApiRoute }", SerializeRequestPayload(attachments));
+                    .PostAsync($"/{ ApiRoute }/list", SerializeRequestPayload(attachments));
 
                 return apiResponse.IsSuccessStatusCode ?
                      await MapApiEntityResponseAsync<List<AttachmentDto>>(apiResponse.Content) :

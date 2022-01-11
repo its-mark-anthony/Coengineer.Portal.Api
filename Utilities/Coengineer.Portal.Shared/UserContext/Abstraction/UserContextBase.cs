@@ -18,13 +18,12 @@ namespace Coengineer.Portal.Shared
         public IEnumerable<string> Roles { get; set; }
         public IEnumerable<PermissionCode> Permissions { get; set; }
 
-        public bool HasPermission(params PermissionCode[] requiredPermissions) 
+        public bool HasPermission(params PermissionCode[] requiredPermissions)
             => Permissions?.Intersect(requiredPermissions).Any() ?? false;
 
         public void Assign(IUserContext userContext)
         {
-            if (string.IsNullOrWhiteSpace(userContext.Email)) 
-                return;
+            if (userContext.UserId == Guid.Empty) return;
 
             UserId = userContext.UserId;
             CompanyId = userContext.CompanyId;

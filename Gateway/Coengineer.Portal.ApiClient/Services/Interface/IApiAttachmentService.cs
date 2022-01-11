@@ -16,8 +16,6 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<List<AttachmentDto>>> UploadAttachmentsAsync(AttachmentUploadRequestsDto attachments);
 
-        Task<Response<JobSummaryDto>> UploadAttachmentAsync(AttachmentUploadJobDto attachment);
-
         Task<Response<AttachmentDto>> DeleteAttachmentAsync(Guid id);
     }
 }
