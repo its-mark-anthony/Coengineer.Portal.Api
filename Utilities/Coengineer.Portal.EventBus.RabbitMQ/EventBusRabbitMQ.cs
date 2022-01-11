@@ -18,7 +18,6 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
 
         private readonly IRabbitMqConnectionManager _connectionManager;
         private readonly ILogger<EventBusRabbitMQ> _logger;
-        private readonly IServiceProvider _serviceProvider;
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly IEventSubscriptionsManager _subscriptionManager;
 
@@ -81,7 +80,8 @@ namespace Coengineer.Portal.EventBus.RabbitMQ
                 // and on consumer based, we need to catch the user information and populate the context.
                 using (var scope = _scopeFactory.CreateScope())
                 {
-                    var userContext = (IUserContext)scope.ServiceProvider.GetRequiredService(typeof(IUserContext));
+                    var userContext = (IUserContext)scope.ServiceProvider
+                        .GetRequiredService(typeof(IUserContext));
                     if (!string.IsNullOrWhiteSpace(userContext.Email))
                     {
                         @event.SerializedUserContext = userContext.SerializeEntity();

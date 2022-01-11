@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Administration.Api
 
         public static IServiceCollection ConfigureEventHandlers(this IServiceCollection services)
         {
-            services.AddTransient<UpdateJobEventHandler>();
+            services.AddTransient<NotifyJobEventHandler>();
             services.AddTransient<UpdateApproverEventHandler>();
             services.AddTransient<ExecuteApprovalActionEventHandler>();
             services.AddTransient<SaveAttachmentEventHandler>();
@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Administration.Api
         {
             var eventBus = services.BuildServiceProvider().GetRequiredService<IEventBus>();
 
-            eventBus.Subscribe<UpdateJobEvent, UpdateJobEventHandler>();
+            eventBus.Subscribe<NotifyJobEvent, NotifyJobEventHandler>();
             eventBus.Subscribe<UpdateApproverEvent, UpdateApproverEventHandler>();
             eventBus.Subscribe<ExecuteApprovalActionEvent, ExecuteApprovalActionEventHandler>();
             eventBus.Subscribe<SaveAttachmentEvent, SaveAttachmentEventHandler>();

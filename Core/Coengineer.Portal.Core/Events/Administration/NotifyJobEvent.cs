@@ -3,11 +3,11 @@ using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Core
 {
-    public class UpdateJobEvent : IntegrationEvent
+    public class NotifyJobEvent : IntegrationEvent
     {
         public JobSaveDto Job { get; set; }
 
-        public UpdateJobEvent()
+        public NotifyJobEvent()
         {
             ExpirationInMs = 60000;
         }

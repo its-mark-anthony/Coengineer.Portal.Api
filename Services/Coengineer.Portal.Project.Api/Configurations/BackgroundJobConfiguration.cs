@@ -2,14 +2,14 @@
 using Coengineer.Portal.Core;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Coengineer.Portal.Api
+namespace Coengineer.Portal.Project.Api
 {
-    public static class HangfireConfiguration
+    public static class BackgroundJobConfiguration
     {
-        public static IServiceCollection ConfigureHangfire(this IServiceCollection services)
+        public static IServiceCollection ConfigureBackgroundJobs(this IServiceCollection services)
         {
             var environment = services.BuildServiceProvider()
-                .GetService<IEnvironmentSettings>();
+                .GetService<IEnvironmentSettingsBase>();
 
             services.ConfigureCoreBackgroundJob(() =>
             {

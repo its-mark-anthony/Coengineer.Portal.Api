@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Core
             Criteria = _request?.Criteria ?? Activator.CreateInstance<TCriteria>();
             SecurityBit = SecurityChainBit.Admin | SecurityChainBit.Company | SecurityChainBit.User;
             FilterBit = filterBit ?? RequestFilterBit.Paging | RequestFilterBit.Sorting;
-            UserContext = UserContext;
+            UserContext = userContext;
         }
 
         public virtual async Task<Result<IEnumerable<TEntity>>> ExecuteQueryAsync()

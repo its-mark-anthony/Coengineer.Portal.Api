@@ -12,18 +12,18 @@ using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class UpdateJobEventHandler : IIntegrationEventHandler<UpdateJobEvent>
+    public class NotifyJobEventHandler : IIntegrationEventHandler<NotifyJobEvent>
     {
         private readonly AdministrationDbContext _context;
-        private readonly ILogger<UpdateJobEventHandler> _logger;
+        private readonly ILogger<NotifyJobEventHandler> _logger;
         private readonly IMapper _mapper;
         private readonly IEventBusJob _eventBusJob;
         private readonly IEnvironmentSettingsBase _environmentSettings;
 
-        public UpdateJobEventHandler(
+        public NotifyJobEventHandler(
             AdministrationDbContext context,
             IEnvironmentSettingsBase environmentSettings,
-            ILogger<UpdateJobEventHandler> logger,
+            ILogger<NotifyJobEventHandler> logger,
             IMapper mapper,
             IEventBusJob eventBusJob)
         {
@@ -34,7 +34,7 @@ namespace Coengineer.Portal.Administration.Domain
             _eventBusJob = eventBusJob;
         }
 
-        public async Task Handle(UpdateJobEvent @event)
+        public async Task Handle(NotifyJobEvent @event)
         {
             Job jobDetails = null;
             var jobAlreadyExist = false;
@@ -95,7 +95,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<bool> Validate(UpdateJobEvent @event)
+        public async Task<bool> Validate(NotifyJobEvent @event)
         {
             // Validate against content of data to prevent duplication of job
             var hasJobData = @event.Job.CompanyId.HasValue &&
