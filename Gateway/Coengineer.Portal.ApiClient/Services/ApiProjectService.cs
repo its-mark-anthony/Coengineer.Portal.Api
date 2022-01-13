@@ -16,6 +16,7 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiCompanyService _apiCompanyService;
         private readonly IApiProjectManagerService _apiProjectManagerService;
         private readonly IApiTaskHoursService _apiTaskHoursService;
+        private readonly IApiProjectClientEngagementService _apiProjectClientEngagementService;
 
         public ApiProjectService(
             HttpClient httpClient,
@@ -24,7 +25,8 @@ namespace Coengineer.Portal.ApiClient
 
             IApiCompanyService apiCompanyService,
             IApiProjectManagerService apiProjectManagerService,
-            IApiTaskHoursService apiTaskHoursService)
+            IApiTaskHoursService apiTaskHoursService,
+            IApiProjectClientEngagementService apiProjectClientEngagementService)
             : base(apiConfig.ProjectUrl, 
                 ApiConstants.ApiRouteProjects, 
                 httpClient,
@@ -33,6 +35,7 @@ namespace Coengineer.Portal.ApiClient
             _apiCompanyService = apiCompanyService;
             _apiProjectManagerService = apiProjectManagerService;
             _apiTaskHoursService = apiTaskHoursService;
+            _apiProjectClientEngagementService = apiProjectClientEngagementService;
         }
 
         public async Task<Response<List<ProjectDto>>> SearchProjectsAsync(
@@ -349,6 +352,9 @@ namespace Coengineer.Portal.ApiClient
         public async Task<Response<ProjectDetailsDto>> DeleteProjectAsync(
             Guid id)
         {
+
+            await DeleteRelatedAttachmentsByProjectId(id);
+
             return await DeleteEntityAsync<ProjectDetailsDto>(id, ApiRequester.Admin);
         }
 
@@ -457,6 +463,57 @@ namespace Coengineer.Portal.ApiClient
             {
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProjectBudgetDto>> DeleteProjectBudgetAsync(Guid id, Guid projectBudgetId)
+        {
+            try
+            {
+                var route = $"/{ ApiRoute }/{ id }/project-budget/{projectBudgetId}";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .DeleteAsync(route);
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, route));
+
+                return await MapApiEntityResponseAsync<ProjectBudgetDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
+            }
+        }
+
+        private async Task<Response<ProjectDetailsDto>> DeleteRelatedAttachmentsByProjectId(Guid id)
+        {
+            try
+            {
+                var purchaseOrdersResponse = await _apiProjectClientEngagementService.GetClientPurchaseOrderAsync(id, new ClientPurchaseOrderCriteriaDto());
+                if (!purchaseOrdersResponse.Failed && !purchaseOrdersResponse.Data.IsNullOrEmpty())
+                {
+                    foreach (var purchaseOrder in purchaseOrdersResponse.Data)
+                    {
+                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(purchaseOrder.Id, EntityType.Project);
+                    }
+                }
+
+
+                var contractsResponse = await _apiProjectClientEngagementService.GetClientContractAsync(id, new ClientContractCriteriaDto());
+                if (!contractsResponse.Failed && !contractsResponse.Data.IsNullOrEmpty())
+                {
+                    foreach (var contracts in contractsResponse.Data)
+                    {
+                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(contracts.Id, EntityType.Project);
+                    }
+                }
+
+                return Response<ProjectDetailsDto>.Success(new ProjectDetailsDto());
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectDetailsDto>(exception.Message);
             }
         }
     }
