@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
 {
     public class BudgetEntryDto : ProjectBudgetDto
     {
-        public Guid ProjectBudgetId { get; set; }
+        public Guid BudgetId { get; set; }
 
         public Guid? TaskId { get; set; }
 

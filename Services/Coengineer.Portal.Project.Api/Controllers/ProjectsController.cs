@@ -181,6 +181,16 @@ namespace Coengineer.Portal.Project.Api.Controllers
             return Ok(response);
         }
 
+        [HttpDelete]
+        [Route("{id}/client-purchase-order/{purchaseOrderId}")]
+        public async Task<IActionResult> DeleteClientPurchaseOrderAsync(
+            Guid id,
+            Guid purchaseOrderId)
+        {
+            var response = await _clientEngagementService.DeleteClientPurchaseOrderAsync(id, purchaseOrderId);
+            return Ok(response);
+        }
+
         [HttpGet]
         [Route("{id}/client-contract")]
         public async Task<IActionResult> GetClientContractAsync(
@@ -216,6 +226,16 @@ namespace Coengineer.Portal.Project.Api.Controllers
         {
             var response = await _clientEngagementService.UpdateClientContractAsync(
                 id, contractId, updatePayload);
+            return Ok(response);
+        }
+
+        [HttpDelete]
+        [Route("{id}/client-contract/{contractId}")]
+        public async Task<IActionResult> DeleteClientContractAsync(
+            Guid id,
+            Guid contractId)
+        {
+            var response = await _clientEngagementService.DeleteClientContractAsync(id, contractId);
             return Ok(response);
         }
 
@@ -255,6 +275,16 @@ namespace Coengineer.Portal.Project.Api.Controllers
         {
             var response = await _budgetService.UpdateProjectBudgetAsync(
                 id, projectBudgetId, updatePayload);
+            return Ok(response);
+        }
+
+        [HttpDelete]
+        [Route("{id}/project-budget/{projectBudgetId}")]
+        public async Task<IActionResult> DeleteProjectBudgetAsync(
+            Guid id,
+            Guid projectBudgetId)
+        {
+            var response = await _budgetService.DeleteProjectBudgetAsync(id, projectBudgetId);
             return Ok(response);
         }
     }

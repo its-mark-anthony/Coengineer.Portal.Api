@@ -27,6 +27,10 @@ namespace Coengineer.Portal.Project.Domain
             Guid purchaseOrderId,
             ClientPurchaseOrderUpdateDto updatePayload);
 
+        Task<Response<ClientPurchaseOrderDto>> DeleteClientPurchaseOrderAsync(
+            Guid id,
+            Guid purchaseOrderId);
+
         Task<Response<List<ClientContractDto>>> GetClientContractAsync(
             Guid id,
             Request<ClientContractCriteria> request);
@@ -43,6 +47,11 @@ namespace Coengineer.Portal.Project.Domain
             Guid id,
             Guid contractId,
             ClientContractUpdateDto updatePayload);
+
+        Task<Response<ClientContractDto>> DeleteClientContractAsync(
+            Guid id,
+            Guid contractId);
+            
 
     }
 }

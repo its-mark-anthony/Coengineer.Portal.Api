@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Project.DataLayer
                 .HasOne(purchaseOrder => purchaseOrder.ClientEngagement)
                 .WithOne()
                 .HasForeignKey<ClientEngagementPurchaseOrder>(contract => contract.ClientEngagementId)
-                .OnDelete(DeleteBehavior.NoAction);
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

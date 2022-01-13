@@ -25,6 +25,10 @@ namespace Coengineer.Portal.ApiClient
             Guid purchaseOrderId,
             ClientPurchaseOrderUpdateDto updatePayload);
 
+        Task<Response<ClientPurchaseOrderDto>> DeleteClientPurchaseOrderAsync(
+            Guid id,
+            Guid purchaseOrderId);
+
         Task<Response<List<ClientContractDto>>> GetClientContractAsync(
             Guid id,
             ClientContractCriteriaDto criteria);
@@ -41,5 +45,14 @@ namespace Coengineer.Portal.ApiClient
             Guid id,
             Guid contractId,
             ClientContractUpdateDto updatePayload);
+
+        Task<Response<ClientContractDto>> DeleteClientContractAsync(
+            Guid id,
+            Guid contractId);
+
+        Task<Response<List<AttachmentDto>>> DeleteAttachmentsAsync(
+            Guid entityId,
+            EntityType entityType,
+            IEnumerable<AttachmentRequestDto> attachmentSaveList = null);
     }
 }

@@ -112,8 +112,26 @@ namespace Coengineer.Portal.Project.Domain.Services
                     Resource.GetString(CoreResource.EntityNotFound, projectBudgetId));
             }
 
+            // Delete Budget Entries
+            var deleteResult = await DeleteBudgetEntriesByBudgetId(projectBudgetId);
+            if (deleteResult.Failed)
+            {
+                return Response<ProjectBudgetDto>.DatabaseRequestError(deleteResult.Errors.FirstOrDefault().Message);
+            }
+
             var projectBudget = queryResult.Data.FirstOrDefault();
             Mapper.Map(updatePayload, projectBudget);
+
+            // Recreate Entries and Forecast
+            foreach (var entry in projectBudget.BudgetEntries)
+            {
+                entry.Id = Guid.Empty;
+                foreach (var forecast in entry.BudgetEntryForecast)
+                {
+                    forecast.Id = Guid.Empty;
+                    forecast.BudgetEntryId = Guid.Empty;
+                }
+            }
 
             var updateRequest = new UpdateEntitiesCommand<Budget>(DbContext, projectBudget);
             var response = await updateRequest.ExecuteAsync();
@@ -125,5 +143,68 @@ namespace Coengineer.Portal.Project.Domain.Services
             var mappedEntity = Mapper.Map<ProjectBudgetDto>(response.Data.FirstOrDefault());
             return Response<ProjectBudgetDto>.Success(mappedEntity);
         }
+
+        public async Task<Response<ProjectBudgetDto>> DeleteProjectBudgetAsync(Guid id, Guid projectBudgetId)
+        {
+            var request = new Request<ProjectBudgetCriteria>(
+                new ProjectBudgetCriteria()
+                {
+                    ProjectId = id,
+                    ProjectBudgetId = projectBudgetId
+                });
+
+            var queryRequest = new GetProjectBudgetQuery(DbContext, request);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (queryResult.Failed)
+            {
+                return Response<ProjectBudgetDto>.DatabaseRequestError(queryResult.ErrorMessage);
+            }
+
+            if (queryResult.Data.IsNullOrEmpty())
+            {
+                return Response<ProjectBudgetDto>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
+            }
+
+            var deleteRequest = new DeleteEntitiesCommand<Budget>(DbContext, queryResult.Data.FirstOrDefault());
+            var deleteResult = await deleteRequest.ExecuteAsync();
+            if (deleteResult.Failed)
+            {
+                return Response<ProjectBudgetDto>.DatabaseRequestError(deleteResult.ErrorMessage);
+            }
+
+            var mappedEntity = Mapper.Map<ProjectBudgetDto>(deleteResult.Data.FirstOrDefault());
+            return Response<ProjectBudgetDto>.Success(mappedEntity);
+        }
+
+        public async Task<Response<List<BudgetEntryDto>>> DeleteBudgetEntriesByBudgetId(Guid projectBudgetId)
+        {
+            var request = new Request<BudgetEntryCriteria>(new BudgetEntryCriteria()
+            {
+                ProjectBudgetId = projectBudgetId
+            });
+            var getQuery = new GetBudgetEntriesQuery(DbContext, request);
+            var queryResult = await getQuery.ExecuteQueryAsync();
+            if (queryResult.Failed)
+            {
+                return Response<List<BudgetEntryDto>>.DatabaseRequestError(queryResult.ErrorMessage);
+            }
+
+            if (queryResult.Data.IsNullOrEmpty())
+            {
+                return Response<List<BudgetEntryDto>>.Success(new List<BudgetEntryDto>());
+            }
+
+            var deleteRequest = new DeleteEntitiesCommand<BudgetEntry>(DbContext, queryResult.Data.ToArray());
+            var deleteResult = await deleteRequest.ExecuteAsync();
+            if (deleteResult.Failed)
+            {
+                return Response<List<BudgetEntryDto>>.DatabaseRequestError(deleteResult.ErrorMessage);
+            }
+
+            var mappedEntity = Mapper.Map<List<BudgetEntryDto>>(deleteResult.Data);
+            return Response<List<BudgetEntryDto>>.Success(mappedEntity.ToList());
+        }
+
     }
 }
