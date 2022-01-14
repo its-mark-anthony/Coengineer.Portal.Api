@@ -94,8 +94,9 @@ namespace Coengineer.Portal.ApiClient
                 var content = await MapApiEntityResponseAsync<ClientPurchaseOrderDto>(response.Content);
 
                 // Upload the Attachments
-                var attachmentResponse = await CreateAttachmentsAsync(content.Data.Id,
-                    EntityType.Project, createPayload.Attachments);
+                await CreateAttachmentsAsync(content.Data.Id,
+                    EntityType.Project,
+                    createPayload.Attachments);
 
                 return content;
             }
@@ -121,7 +122,9 @@ namespace Coengineer.Portal.ApiClient
                 var content = await MapApiEntityResponseAsync<ClientPurchaseOrderDto>(response.Content);
 
                 // Upload new attachments and remove attachments
-                var attachmentResponse = await SaveAttachmentsAsync(content.Data.Id, EntityType.Project,
+                await SaveAttachmentsAsync(
+                    content.Data.Id, 
+                    EntityType.Project,
                     updatePayload.Attachments);
 
                 return content;
@@ -217,7 +220,8 @@ namespace Coengineer.Portal.ApiClient
                 var content = await MapApiEntityResponseAsync<ClientContractDto>(response.Content);
 
                 // Upload the Attachments
-                var attachmentResponse = await CreateAttachmentsAsync(content.Data.Id, EntityType.Project,
+                await CreateAttachmentsAsync(content.Data.Id,
+                    EntityType.Project,
                     createPayload.Attachments);
 
                 return content;
@@ -244,7 +248,9 @@ namespace Coengineer.Portal.ApiClient
                 var content = await MapApiEntityResponseAsync<ClientContractDto>(response.Content);
 
                 // Upload new attachments and remove attachments
-                var attachmentResponse = await SaveAttachmentsAsync(content.Data.Id, EntityType.Project,
+                await SaveAttachmentsAsync(
+                    content.Data.Id, 
+                    EntityType.Project,
                     updatePayload.Attachments);
 
                 return content;
@@ -288,10 +294,13 @@ namespace Coengineer.Portal.ApiClient
             return attachments.Data;
         }
 
-        private async Task<Response<List<AttachmentDto>>> CreateAttachmentsAsync(Guid entityId, EntityType entityType,
+        private async Task<Response<List<AttachmentDto>>> CreateAttachmentsAsync(
+            Guid entityId,
+            EntityType entityType,
             IEnumerable<AttachmentRequestDto> attachmentCreateList)
         {
-            // Obtain new attachments
+            if (attachmentCreateList.IsNullOrEmpty()) return null;
+
             var createAttachments = attachmentCreateList
                 .Where(entity => !entity.IsExisting)
                 .Select(create => new AttachmentUploadDto()
@@ -312,13 +321,18 @@ namespace Coengineer.Portal.ApiClient
             return response;
         }
 
-        private async Task<Response<List<AttachmentDto>>> SaveAttachmentsAsync(Guid entityId, EntityType entityType,
+        private async Task<Response<List<AttachmentDto>>> SaveAttachmentsAsync(
+            Guid entityId, 
+            EntityType entityType,
             IEnumerable<AttachmentRequestDto> attachmentSaveList)
         {
             // Delete removed attachments
             var deleteResponse = await DeleteAttachmentsAsync(entityId, entityType, attachmentSaveList);
 
             // Create new attachments
+            if (attachmentSaveList.IsNullOrEmpty())
+                return Response<List<AttachmentDto>>.Success(new List<AttachmentDto>());
+
             var createAttachments = attachmentSaveList
                 .Where(entity => !entity.IsExisting)
                 .Select(create => new AttachmentUploadDto()
@@ -339,7 +353,9 @@ namespace Coengineer.Portal.ApiClient
             return response;
         }
 
-        public async Task<Response<List<AttachmentDto>>> DeleteAttachmentsAsync(Guid entityId, EntityType entityType,
+        public async Task<Response<List<AttachmentDto>>> DeleteAttachmentsAsync(
+            Guid entityId, 
+            EntityType entityType,
             IEnumerable<AttachmentRequestDto> attachmentSaveList = null)
         {
             // Get existing attachment of client engagement

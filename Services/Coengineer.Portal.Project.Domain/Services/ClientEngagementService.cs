@@ -41,7 +41,10 @@ namespace Coengineer.Portal.Project.Domain
         public async Task<Response<ClientPurchaseOrderDto>> GetClientPurchaseOrderAsync(Guid id, Guid purchaseOrderId)
         {
             var request = new Request<ClientPurchaseOrderCriteria>(
-                new ClientPurchaseOrderCriteria() {Id = purchaseOrderId });
+                new ClientPurchaseOrderCriteria()
+                {
+                    Id = purchaseOrderId
+                });
 
             var queryRequest = new GetClientPurchaseOrdersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -65,8 +68,11 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             var entity = Mapper.Map<ClientEngagementPurchaseOrder>(createPayload);
-            entity.ClientEngagement = new ClientEngagement() {
-                ProjectId = id, Type = ClientEngagementType.PurchaseOrder };
+            entity.ClientEngagement = new ClientEngagement()
+            {
+                ProjectId = id,
+                Type = ClientEngagementType.PurchaseOrder
+            };
 
             var request = new CreateEntitiesCommand<ClientEngagementPurchaseOrder>(DbContext, entity);
             var response = await request.ExecuteAsync();
@@ -182,7 +188,7 @@ namespace Coengineer.Portal.Project.Domain
 
         public async Task<Response<ClientContractDto>> GetClientContractAsync(Guid id, Guid contractId)
         {
-            var request = new Request<ClientContractCriteria>(new ClientContractCriteria() {Id = contractId });
+            var request = new Request<ClientContractCriteria>(new ClientContractCriteria() { Id = contractId });
 
             var queryRequest = new GetClientContractsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -206,7 +212,11 @@ namespace Coengineer.Portal.Project.Domain
             }
 
             var entity = Mapper.Map<ClientEngagementContract>(createPayload);
-            entity.ClientEngagement = new ClientEngagement() { ProjectId = id, Type = ClientEngagementType.Contract };
+            entity.ClientEngagement = new ClientEngagement()
+            {
+                ProjectId = id,
+                Type = ClientEngagementType.Contract
+            };
 
             var request = new CreateEntitiesCommand<ClientEngagementContract>(DbContext, entity);
             var response = await request.ExecuteAsync();
