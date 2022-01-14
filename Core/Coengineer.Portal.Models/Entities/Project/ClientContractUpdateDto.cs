@@ -6,7 +6,13 @@ namespace Coengineer.Portal.Models
 {
     public class ClientContractUpdateDto
     {
+        [PropertyRequired]
+        public string ReferenceNo { get; set; }
+
         public string Description { get; set; }
+
+        [PropertyRequired]
+        public Instant? ContractDate { get; set; }
 
         public Instant? CompletionDate { get; set; }
 

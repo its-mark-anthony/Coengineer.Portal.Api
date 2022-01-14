@@ -42,7 +42,7 @@ namespace Coengineer.Portal.ApiClient
                 DateTo = ReportRequest.DateRange?.EndDate,
                 Ranges = ReportRequest.DayTypes,
                 Types = ReportRequest.Types,
-                Paging = ReportPaging
+                //Paging = ReportPaging
             };
             var timeoffQuery = await _apiTimeoffService.SearchTimeoffsAsync(timeoffCriteria, ApiRequester.Admin);
             var timeoffResults = timeoffQuery.Data;
