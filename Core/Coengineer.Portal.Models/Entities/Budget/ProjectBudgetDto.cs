@@ -23,72 +23,13 @@ namespace Coengineer.Portal.Models
 
         public decimal SellValue { get; set; }
 
-        public decimal TotalEntriesCost
-        {
-            get
-            {
-                var totalCost = 0M;
-                if (BudgetEntries != null && BudgetEntries.Any())
-                {
-                    foreach (var entry in BudgetEntries)
-                    {
-                        totalCost += entry.Cost;
-                    }
-                    return totalCost;
-                }
-                return totalCost;
-            }
-        }
+        public decimal TotalEntriesCost => BudgetEntries?.Sum(entry => entry.Cost) ?? 0M;
 
-        public decimal TotalSell
-        {
-            get
-            {
-                var totalSell = 0M;
-                if (BudgetEntries != null && BudgetEntries.Any())
-                {
-                    foreach (var entry in BudgetEntries)
-                    {
-                        totalSell += entry.Sell;
-                    }
-                    return totalSell;
-                }
-                return totalSell;
-            }
-        }
+        public decimal TotalSell => BudgetEntries?.Sum(entry => entry.Sell) ?? 0M;
 
-        public decimal TotalEntryForecastValue
-        {
-            get
-            {
-                var totalHours = 0M;
-                if (BudgetEntries != null && BudgetEntries.Any())
-                {
-                    foreach (var entry in BudgetEntries)
-                    {
-                        totalHours += entry.TotalForecastValue;
-                    }
-                    return totalHours;
-                }
-                return totalHours;
-            }
-        }
+        public decimal TotalEntryForecastValue => BudgetEntries?.Sum(entry => entry.TotalForecastValue) ?? 0M;
 
-        public decimal TotalEntryActualValue
-        {
-            get
-            {
-                var totalHours = 0M;
-                if (BudgetEntries != null && BudgetEntries.Any())
-                {
-                    foreach (var entry in BudgetEntries)
-                    {
-                        totalHours += entry.TotalActualValue;
-                    }
-                    return totalHours;
-                }
-                return totalHours;
-            }
-        }
+        public decimal TotalEntryActualValue => BudgetEntries?.Sum(entry => entry.TotalActualValue) ?? 0M;
+
     }
 }

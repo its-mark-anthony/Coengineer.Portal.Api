@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Project.DataLayer
                 .HasOne(durationMonth => durationMonth.Project)
                 .WithMany(project => project.DurationMonths)
                 .HasForeignKey(durationMonth => durationMonth.ProjectId)
-                .OnDelete(DeleteBehavior.NoAction);
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

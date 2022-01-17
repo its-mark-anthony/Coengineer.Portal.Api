@@ -16,15 +16,17 @@ namespace Coengineer.Portal.Project.Domain
         : EntityServiceBase<ProjectDbContext>, IProjectService
     {
         private readonly ITaskService _taskService;
+        private readonly IBudgetService _budgetService;
 
         public ProjectService(
             ProjectDbContext context,
             IMapper mapper,
-
-            ITaskService taskService)
+            ITaskService taskService,
+            IBudgetService budgetService)
             : base(context, context.UserContext, mapper)
         {
             _taskService = taskService;
+            _budgetService = budgetService;
         }
 
         public async Task<Response<List<ProjectDto>>> GetProjectsAsync(
@@ -74,8 +76,6 @@ namespace Coengineer.Portal.Project.Domain
             if (!validationErrors.IsNullOrEmpty())
             {
                 return Response<ProjectDetailsDto>.UnprocessableEntityError(
-
-
                     Resource.GetString(CoreResource.UnprocessableEntityError));
             }
 
@@ -109,7 +109,7 @@ namespace Coengineer.Portal.Project.Domain
 
             if (updatePayload.StartDate.HasValue && updatePayload.EndDate.HasValue)
             {
-                await UpdateProjectMonthsDuration(id, updatePayload.StartDate.Value, updatePayload.EndDate.Value);
+                var updateDurationMonthResponse = await UpdateProjectDurationMonths(id, updatePayload.StartDate.Value, updatePayload.EndDate.Value);
             }
 
             // Execute update entity
@@ -166,7 +166,6 @@ namespace Coengineer.Portal.Project.Domain
                 return Response<ProjectDto>.DatabaseRequestError(response.ErrorMessage);
             }
 
-            // Not Found
             if (response.Data.IsNullOrEmpty())
             {
                 return Response<ProjectDto>.UnprocessableEntityError(
@@ -274,18 +273,16 @@ namespace Coengineer.Portal.Project.Domain
             var months = NodatimeUtility.GetMonthsByDateRange(startDate, endDate);
             foreach (var duration in months)
             {
-                var projectDuration = new DurationMonth()
+                projectMonthsDuration.Add(new DurationMonth()
                 {
                     Month = duration.ToString()
-                };
-
-                projectMonthsDuration.Add(projectDuration);
+                });
             }
 
             return projectMonthsDuration;
         }
 
-        private async System.Threading.Tasks.Task UpdateProjectMonthsDuration(
+        private async Task<Response<List<DurationMonthDto>>> UpdateProjectDurationMonths(
             Guid projectId,
             Instant startDate,
             Instant endDate)
@@ -297,44 +294,93 @@ namespace Coengineer.Portal.Project.Domain
 
             if (queryResult.Failed)
             {
-                Response<ProjectDetailsDto>.DatabaseRequestError(queryResult.ErrorMessage);
-            }
-
-            if (queryResult.Data.IsNullOrEmpty())
-            {
-                Response<ProjectDetailsDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, projectId));
+                return Response<List<DurationMonthDto>>.DatabaseRequestError(queryResult.ErrorMessage);
             }
 
             // Get existing project duration
-            var existingProjectDuration = queryResult.Data.ToList();
+            var existingProjectDuration = queryResult.Data?.ToList();
+
             // Get new project duration
             var newProjectDuration = GetProjectDurationMonths(startDate, endDate);
 
-            var addedMonths = newProjectDuration.Where(curr => existingProjectDuration.All(newMonth => newMonth.Month != curr.Month));
-            var deletedMonths = existingProjectDuration.Where(newMonth => !newProjectDuration.Any(curr => curr.Month == newMonth.Month));
+            var addedMonths = newProjectDuration.Where(curr =>
+                existingProjectDuration?.All(newMonth => newMonth.Month != curr.Month) ?? true);
             if (addedMonths.Count() > 0)
             {
+                // Add new months
                 addedMonths.ToList().ForEach(month => month.ProjectId = projectId);
                 var createRequest = new CreateEntitiesCommand<DurationMonth>(
                     DbContext, addedMonths.ToArray());
                 var createResponse = await createRequest.ExecuteAsync();
                 if (createResponse.Failed)
                 {
-                    Response<DurationMonth>.DatabaseRequestError(createResponse.ErrorMessage);
+                    return Response<List<DurationMonthDto>>.DatabaseRequestError(createResponse.ErrorMessage);
+                }
+
+                var createForecastResponse = await CreateBudgetForecastByMonth(projectId, createResponse.Data);
+                if (createForecastResponse.Failed)
+                {
+                    return Response<List<DurationMonthDto>>.BadRequestError(createForecastResponse.Errors.ToArray());
                 }
             }
 
-            if (deletedMonths.Count() > 0)
+            if (!existingProjectDuration.IsNullOrEmpty())
             {
-                var deleteRequest = new DeleteEntitiesCommand<DurationMonth>(DbContext, deletedMonths.ToArray());
-                var deleteResponse = await deleteRequest.ExecuteAsync();
-                if (deleteResponse.Failed || deleteResponse.Data.IsNullOrEmpty())
+                var deletedMonths = existingProjectDuration.Where(newMonth =>
+                    !newProjectDuration.Any(curr => curr.Month == newMonth.Month));
+                if (deletedMonths.Count() > 0)
                 {
-                    Response<List<DurationMonth>>.DatabaseRequestError(deleteResponse.Failed ?
-                        deleteResponse.ErrorMessage : Resource.GetString(CoreResource.DatabaseIssue));
+                    // Delete removed months and related forecasts
+                    var deleteRequest = new DeleteEntitiesCommand<DurationMonth>(DbContext, deletedMonths.ToArray());
+                    var deleteResponse = await deleteRequest.ExecuteAsync();
+                    if (deleteResponse.Failed || deleteResponse.Data.IsNullOrEmpty())
+                    {
+                        return Response<List<DurationMonthDto>>.DatabaseRequestError(deleteResponse.Failed ?
+                            deleteResponse.ErrorMessage : Resource.GetString(CoreResource.DatabaseIssue));
+                    }
                 }
             }
+            var mappedEntity = Mapper.Map<List<DurationMonthDto>>(queryResult.Data);
+            return Response<List<DurationMonthDto>>.Success(mappedEntity);
+        }
+
+        private async Task<Response<List<BudgetEntryForecastDto>>> CreateBudgetForecastByMonth(Guid projectId,
+            IQueryable<DurationMonth> durationMonths)
+        {
+            var projectBudgetResponse = await _budgetService.GetProjectBudget(projectId,
+                new Request<ProjectBudgetCriteria>());
+
+            // Add forecast of new months for existing project Budget
+            if (!projectBudgetResponse.Data.IsNullOrEmpty())
+            {
+                foreach (var budget in projectBudgetResponse.Data)
+                {
+                    List<BudgetEntryForecast> newForecasts = new List<BudgetEntryForecast>();
+                    budget.BudgetEntries?.ToList()?.ForEach(entry =>
+                    {
+                        foreach (var month in durationMonths)
+                        {
+                            newForecasts.Add(new BudgetEntryForecast()
+                            {
+                                Id = Guid.Empty,
+                                BudgetEntryId = entry.Id,
+                                Month = month.Month,
+                                DurationMonthId = month.Id,
+                                ForecastValue = 0M,
+                                ActualValue = 0M,
+                            });
+                        }
+                    });
+
+                    var queryRequest = new CreateEntitiesCommand<BudgetEntryForecast>(DbContext,
+                        newForecasts.ToArray());
+                    var queryResult = await queryRequest.ExecuteAsync();
+                    if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
+                        return Response<List<BudgetEntryForecastDto>>.DatabaseRequestError(queryResult.ErrorMessage);
+                }
+            }
+
+            return Response<List<BudgetEntryForecastDto>>.Success(new List<BudgetEntryForecastDto>());
         }
     }
 }

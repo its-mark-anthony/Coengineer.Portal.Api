@@ -412,7 +412,8 @@ namespace Coengineer.Portal.ApiClient
                 var apiEndpoint = $"/{ApiRoute}/{id}/project-budget/{projectBudgetId}";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, apiEndpoint, projectBudgetId));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, apiEndpoint,
+                        projectBudgetId));
 
                 return await MapApiEntityResponseAsync<ProjectBudgetDto>(apiResponse.Content);
             }
@@ -489,22 +490,26 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var purchaseOrdersResponse = await _apiProjectClientEngagementService.GetClientPurchaseOrderAsync(id, new ClientPurchaseOrderCriteriaDto());
+                var purchaseOrdersResponse = await _apiProjectClientEngagementService.GetClientPurchaseOrderAsync(id,
+                    new ClientPurchaseOrderCriteriaDto());
                 if (!purchaseOrdersResponse.Failed && !purchaseOrdersResponse.Data.IsNullOrEmpty())
                 {
                     foreach (var purchaseOrder in purchaseOrdersResponse.Data)
                     {
-                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(purchaseOrder.Id, EntityType.Project);
+                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(purchaseOrder.Id,
+                            EntityType.Project);
                     }
                 }
 
 
-                var contractsResponse = await _apiProjectClientEngagementService.GetClientContractAsync(id, new ClientContractCriteriaDto());
+                var contractsResponse = await _apiProjectClientEngagementService.GetClientContractAsync(id,
+                    new ClientContractCriteriaDto());
                 if (!contractsResponse.Failed && !contractsResponse.Data.IsNullOrEmpty())
                 {
                     foreach (var contracts in contractsResponse.Data)
                     {
-                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(contracts.Id, EntityType.Project);
+                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(contracts.Id,
+                            EntityType.Project);
                     }
                 }
 
