@@ -378,85 +378,85 @@ namespace Coengineer.Portal.Api.Controllers
             return ApiResponse(response);
         }
 
-        /// <summary>
-        /// Gets the list of Budgets related to the project
-        /// </summary>
-        /// <param name="id">Project Id</param>
-        /// <param name="criteria">Search Criteria</param>
-        [HttpGet]
-        [Route("{id}/project-budget")]
-        [ProducesResponseType(typeof(Response<List<ProjectBudgetDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> GetProjectBudgetsAsync(
-            Guid id,
-            [FromQuery] ProjectBudgetCriteriaDto criteria)
-        {
-            var response = await _apiProjectService.GetProjectBudgetAsync(id, criteria);
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Gets the list of Budgets related to the project
+        ///// </summary>
+        ///// <param name="id">Project Id</param>
+        ///// <param name="criteria">Search Criteria</param>
+        //[HttpGet]
+        //[Route("{id}/project-budget")]
+        //[ProducesResponseType(typeof(Response<List<ProjectBudgetDto>>), (int)HttpStatusCode.OK)]
+        //[AuthorizePermission(PermissionCode.ProjectView)]
+        //public async Task<IActionResult> GetProjectBudgetsAsync(
+        //    Guid id,
+        //    [FromQuery] ProjectBudgetCriteriaDto criteria)
+        //{
+        //    var response = await _apiProjectService.GetProjectBudgetAsync(id, criteria);
+        //    return ApiResponse(response);
+        //}
 
-        /// <summary>
-        /// Gets the Project Budget by Id
-        /// </summary>
-        /// <param name="id">Project Id</param>
-        /// <param name="projectBudgetId">Project Budget Id</param>
-        [HttpGet]
-        [Route("{id}/project-budget/{projectBudgetId}")]
-        [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> GetProjectBudgetsAsync(Guid id, Guid projectBudgetId)
-        {
-            var response = await _apiProjectService.GetProjectBudgetAsync(id, projectBudgetId);
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Gets the Project Budget by Id
+        ///// </summary>
+        ///// <param name="id">Project Id</param>
+        ///// <param name="projectBudgetId">Project Budget Id</param>
+        //[HttpGet]
+        //[Route("{id}/project-budget/{projectBudgetId}")]
+        //[ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.OK)]
+        //[AuthorizePermission(PermissionCode.ProjectView)]
+        //public async Task<IActionResult> GetProjectBudgetsAsync(Guid id, Guid projectBudgetId)
+        //{
+        //    var response = await _apiProjectService.GetProjectBudgetAsync(id, projectBudgetId);
+        //    return ApiResponse(response);
+        //}
 
-        /// <summary>
-        /// Creates Project Budget related to the project
-        /// </summary>
-        /// <param name="id">Project Id</param>
-        /// <param name="payload">Entity payload to create.</param>
-        [HttpPost]
-        [Route("{id}/project-budget")]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
-        [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> CreateProjectBudgetAsync(Guid id, [FromBody] ProjectBudgetCreateDto payload)
-        {
-            var response = await _apiProjectService.CreateProjectBudgetAsync(id, payload);
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Creates Project Budget related to the project
+        ///// </summary>
+        ///// <param name="id">Project Id</param>
+        ///// <param name="payload">Entity payload to create.</param>
+        //[HttpPost]
+        //[Route("{id}/project-budget")]
+        //[AuthorizePermission(PermissionCode.ProjectEdit)]
+        //[ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.OK)]
+        //public async Task<IActionResult> CreateProjectBudgetAsync(Guid id, [FromBody] ProjectBudgetCreateDto payload)
+        //{
+        //    var response = await _apiProjectService.CreateProjectBudgetAsync(id, payload);
+        //    return ApiResponse(response);
+        //}
 
-        /// <summary>
-        /// Updates the Project Budget by id
-        /// </summary>
-        /// <param name="id">Project Id</param>
-        /// <param name="projectBudgetId">Project Budget Id</param>
-        /// <param name="updatePayload">Payload to update the Project Budget.</param>
-        [HttpPut]
-        [Route("{id}/project-budget/{projectBudgetId}")]
-        [ProducesResponseType(typeof(Response<ProjectTaskDto>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> UpdateProjectBudgetAsync(
-            Guid id,
-            Guid projectBudgetId,
-            [FromBody] ProjectBudgetUpdateDto updatePayload)
-        {
-            var response = await _apiProjectService.UpdateProjectBudgetAsync(id, projectBudgetId, updatePayload);
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Updates the Project Budget by id
+        ///// </summary>
+        ///// <param name="id">Project Id</param>
+        ///// <param name="projectBudgetId">Project Budget Id</param>
+        ///// <param name="updatePayload">Payload to update the Project Budget.</param>
+        //[HttpPut]
+        //[Route("{id}/project-budget/{projectBudgetId}")]
+        //[ProducesResponseType(typeof(Response<ProjectTaskDto>), (int)HttpStatusCode.OK)]
+        //[AuthorizePermission(PermissionCode.ProjectEdit)]
+        //public async Task<IActionResult> UpdateProjectBudgetAsync(
+        //    Guid id,
+        //    Guid projectBudgetId,
+        //    [FromBody] ProjectBudgetUpdateDto updatePayload)
+        //{
+        //    var response = await _apiProjectService.UpdateProjectBudgetAsync(id, projectBudgetId, updatePayload);
+        //    return ApiResponse(response);
+        //}
 
-        /// <summary>
-        /// Deletes the Project Budget by id
-        /// </summary>
-        /// <param name="id">Project Id</param>
-        /// <param name="projectBudgetId">Project Budget Id</param>
-        [HttpDelete]
-        [Route("{id}/project-budget/{projectBudgetId}")]
-        [ProducesResponseType(typeof(Response<ProjectTaskDto>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> DeleteProjectBudgetAsync(Guid id, Guid projectBudgetId)
-        {
-            var response = await _apiProjectService.DeleteProjectBudgetAsync(id, projectBudgetId);
-            return ApiResponse(response);
-        }
+        ///// <summary>
+        ///// Deletes the Project Budget by id
+        ///// </summary>
+        ///// <param name="id">Project Id</param>
+        ///// <param name="projectBudgetId">Project Budget Id</param>
+        //[HttpDelete]
+        //[Route("{id}/project-budget/{projectBudgetId}")]
+        //[ProducesResponseType(typeof(Response<ProjectTaskDto>), (int)HttpStatusCode.OK)]
+        //[AuthorizePermission(PermissionCode.ProjectEdit)]
+        //public async Task<IActionResult> DeleteProjectBudgetAsync(Guid id, Guid projectBudgetId)
+        //{
+        //    var response = await _apiProjectService.DeleteProjectBudgetAsync(id, projectBudgetId);
+        //    return ApiResponse(response);
+        //}
     }
 }
