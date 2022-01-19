@@ -357,17 +357,13 @@ namespace Coengineer.Portal.Shared
         public static List<string> GetMonthsByDateRange(Instant startDate, Instant endDate)
         {
             var monthsRange = new List<string>();
-            var utcStartDate = startDate.InUtc();
-            var utcEndDate = endDate.InUtc();
-            var daysInEndDateMonth = utcEndDate.Calendar.GetDaysInMonth(utcEndDate.Year, utcEndDate.Month);
-            var endDateRemainingDays = daysInEndDateMonth - utcEndDate.Day;
-            endDate = endDate.Plus(Duration.FromDays(endDateRemainingDays));
+            var monthPeriods = Period.Between(startDate.InZone(DateTimeZone.Utc).LocalDateTime,
+                endDate.InZone(DateTimeZone.Utc).LocalDateTime, PeriodUnits.YearMonthDay);
 
-            while (startDate <= endDate)
+            for (int count = 0; count <= monthPeriods.Months; count++)
             {
-                var daysInMonth = utcStartDate.Calendar.GetDaysInMonth(utcStartDate.Year, utcStartDate.Month);
-                monthsRange.Add(String.Format("{0:MMMM}", startDate) + " " + String.Format("{0:yyyy}", startDate));
-                startDate = startDate.Plus(Duration.FromDays(daysInMonth));
+                var date = (startDate.InZone(DateTimeZone.Utc).LocalDateTime + Period.FromMonths(count));
+                monthsRange.Add(String.Format("{0:MMMM}", date) + " " + String.Format("{0:yyyy}", date));
             }
 
             return monthsRange;

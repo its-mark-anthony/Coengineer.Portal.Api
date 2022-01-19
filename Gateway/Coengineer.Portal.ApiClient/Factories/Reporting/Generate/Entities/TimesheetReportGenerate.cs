@@ -57,7 +57,7 @@ namespace Coengineer.Portal.ApiClient
                 DateTo = ReportRequest.DateRange?.EndDate,
                 UserIds = ReportRequest.UserIds,
                 TaskIds = taskIds,
-                Paging = ReportPaging
+                //Paging = ReportPaging
             };
             var timesheetQuery = await _apiTimesheetService.GetAllTimesheetsAsync(timesheetCriteria, ApiRequester.Admin);
             var timesheetResults = timesheetQuery.Data;
@@ -142,7 +142,9 @@ namespace Coengineer.Portal.ApiClient
                 {
                     if (daily.TimesheetEntries.IsNullOrEmpty()) return;
 
-                    var associatedTimeoffs = timeoffs?.FindAll(timeoff => timeoff.DateEntry.Equals(daily.DateEntry));
+                    var associatedTimeoffs = timeoffs?.FindAll(timeoff => 
+                        timeoff.DateEntry.Equals(daily.DateEntry) &&
+                        timeoff.CreatorId.Equals(timesheet.UserId));
                     var standardWorkHoursPerDay = CalculateStandardWorkHoursPerDay(associatedTimeoffs);
 
                     daily.TimesheetEntries?.ToList().ForEach(entry =>

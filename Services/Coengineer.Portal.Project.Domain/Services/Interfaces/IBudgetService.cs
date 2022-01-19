@@ -21,5 +21,11 @@ namespace Coengineer.Portal.Project.Domain
         Task<Response<ProjectBudgetDto>> UpdateProjectBudgetAsync(Guid id,
             Guid projectBudgetId,
             ProjectBudgetUpdateDto updatePayload);
+
+        Task<Response<ProjectBudgetDto>> DeleteProjectBudgetAsync(Guid id,
+            Guid projectBudgetId);
+
+        Task<Response<List<BudgetEntryDto>>> DeleteBudgetEntriesByBudgetId(
+            Guid projectBudgetId);
     }
 }

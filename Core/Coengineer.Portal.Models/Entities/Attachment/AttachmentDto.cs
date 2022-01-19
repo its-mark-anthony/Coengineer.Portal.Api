@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Text.Json.Serialization;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models

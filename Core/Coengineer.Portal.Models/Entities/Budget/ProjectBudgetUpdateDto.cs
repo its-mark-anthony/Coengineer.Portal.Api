@@ -16,6 +16,6 @@ namespace Coengineer.Portal.Models
 
         public decimal SellValue { get; set; }
 
-        public ICollection<BudgetEntryUpdateDto> BudgetEntries { get; set; }
+        public ICollection<BudgetEntryDto> BudgetEntries { get; set; }
     }
 }

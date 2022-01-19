@@ -6,7 +6,13 @@ namespace Coengineer.Portal.Models
 {
     public class ClientPurchaseOrderUpdateDto
     {
+        [PropertyRequired]
+        public string PurchaseOrderNo { get; set; }
+
         public string Description { get; set; }
+
+        [PropertyRequired]
+        public Instant? OrderDate { get; set; }
 
         public Instant? DueDate { get; set; }
 

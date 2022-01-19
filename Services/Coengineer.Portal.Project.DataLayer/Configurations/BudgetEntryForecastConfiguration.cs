@@ -11,13 +11,13 @@ namespace Coengineer.Portal.Project.DataLayer
                 .HasOne(budgetEntryForecast => budgetEntryForecast.BudgetEntry)
                 .WithMany(budgetEntry => budgetEntry.BudgetEntryForecast)
                 .HasForeignKey(budgetEntryForecast => budgetEntryForecast.BudgetEntryId)
-                .OnDelete(DeleteBehavior.NoAction);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder
                 .HasOne(budgetEntryForecast => budgetEntryForecast.DurationMonth)
                 .WithMany()
                 .HasForeignKey(budgetEntryForecast => budgetEntryForecast.DurationMonthId)
-                .OnDelete(DeleteBehavior.NoAction);
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

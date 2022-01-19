@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
 {
     public class BudgetEntryDto : ProjectBudgetDto
     {
-        public Guid ProjectBudgetId { get; set; }
+        public Guid BudgetId { get; set; }
 
         public Guid? TaskId { get; set; }
 
@@ -20,46 +20,10 @@ namespace Coengineer.Portal.Models
 
         public ICollection<BudgetEntryForecastDto> BudgetEntryForecast { get; set; }
 
-        public decimal TotalValue
-        {
-            get
-            {
-                return TotalForecastValue + TotalActualValue;
-            }
-        }
+        public decimal TotalValue => TotalForecastValue + TotalActualValue;
 
-        public decimal TotalForecastValue
-        {
-            get
-            {
-                var totalHours = 0M;
-                if (BudgetEntryForecast != null && BudgetEntryForecast.Any())
-                {
-                    foreach (var forecast in BudgetEntryForecast)
-                    {
-                        totalHours += forecast.ForecastValue;
-                    }
-                    return totalHours;
-                }
-                return totalHours;
-            }
-        }
+        public decimal TotalForecastValue => BudgetEntryForecast?.Sum(entry => entry.ForecastValue) ?? 0M;
 
-        public decimal TotalActualValue
-        {
-            get
-            {
-                var totalHours = 0M;
-                if (BudgetEntryForecast != null && BudgetEntryForecast.Any())
-                {
-                    foreach (var forecast in BudgetEntryForecast)
-                    {
-                        totalHours += forecast.ActualValue;
-                    }
-                    return totalHours;
-                }
-                return totalHours;
-            }
-        }
+        public decimal TotalActualValue => BudgetEntryForecast?.Sum(entry => entry.ActualValue) ?? 0M;
     }
 }

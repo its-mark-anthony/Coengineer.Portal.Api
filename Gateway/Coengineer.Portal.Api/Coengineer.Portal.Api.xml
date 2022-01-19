@@ -520,6 +520,13 @@
             <param name="purchaseOrderId">Client Purchase Order Id</param>
             <param name="updatePayload">Payload to update the Project Client Purchase Order.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.DeleteProjectPurchaseOrderAsync(System.Guid,System.Guid)">
+            <summary>
+            Deletes the Project Order by id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="purchaseOrderId">Purchase Order Id</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectClientContractAsync(System.Guid,Coengineer.Portal.Models.ClientContractCriteriaDto)">
             <summary>
             Gets the list of Contracts related to the project
@@ -549,34 +556,12 @@
             <param name="contractId">Client Contract Id</param>
             <param name="updatePayload">Payload to update the Project Client Contract.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectBudgetsAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.DeleteProjectContractAsync(System.Guid,System.Guid)">
             <summary>
-            Gets the list of Budgets related to the project
+            Deletes the Project Budget by id
             </summary>
             <param name="id">Project Id</param>
-            <param name="criteria">Search Criteria</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectBudgetsAsync(System.Guid,System.Guid)">
-            <summary>
-            Gets the Project Budget by Id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="projectBudgetId">Project Budget Id</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.CreateProjectBudgetAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetCreateDto)">
-            <summary>
-            Creates Project Budget related to the project
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="payload">Entity payload to create.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.UpdateProjectBudgetAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProjectBudgetUpdateDto)">
-            <summary>
-            Updates the Project Budget by id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="projectBudgetId">Project Budget Id</param>
-            <param name="updatePayload">Payload to update the Project Budget.</param>
+            <param name="contractId">Contract Id</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ReportsController">
             <summary>

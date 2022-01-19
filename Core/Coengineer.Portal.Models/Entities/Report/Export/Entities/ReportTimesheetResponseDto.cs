@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Models
         [DisplayName("Time Out")]
         public LocalTime? TimesheetTimeOut { get; set; }
 
-        [DisplayName("Date Entry")]
+        [DisplayName("Entry Date")]
         public Instant? TimesheetDateEntry { get; set; }
 
         [DisplayName("Billable Hours")]

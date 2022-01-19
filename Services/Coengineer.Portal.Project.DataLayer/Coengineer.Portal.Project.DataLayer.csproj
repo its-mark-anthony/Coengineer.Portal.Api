@@ -5,12 +5,30 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Configurations\BudgetConfiguration.cs" />
+    <Compile Remove="Configurations\BudgetEntryConfiguration.cs" />
+    <Compile Remove="Configurations\BudgetEntryForecastConfiguration.cs" />
+    <Compile Remove="Configurations\DurationMonthConfiguration.cs" />
+    <Compile Remove="Entities\Budget.cs" />
+    <Compile Remove="Entities\BudgetEntry.cs" />
+    <Compile Remove="Entities\BudgetEntryForecast.cs" />
+    <Compile Remove="Entities\DurationMonth.cs" />
+    <Compile Remove="Queries\GetBudgetEntriesQuery.cs" />
+    <Compile Remove="Queries\GetProjectBudgetQuery.cs" />
+    <Compile Remove="Queries\GetProjectDurationMonthsQuery.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Scripts\202201051637_Create-Project-budget.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="Scripts\202104291019_Create-Portal-Project.sql" />
     <EmbeddedResource Include="Scripts\202108101512_Changed-some-project-column-name.sql" />
     <EmbeddedResource Include="Scripts\202108131136_Correct-project-billing-types.sql" />
-    <EmbeddedResource Include="Scripts\202201051637_Create-Project-budget.sql" />
     <EmbeddedResource Include="Scripts\202110051411_Create-Client-Engagement.sql" />
     <EmbeddedResource Include="Scripts\202110191408_Update-task-project-id.sql" />
+    <EmbeddedResource Include="Scripts\202201131512_Update-Client-Engagement-Contract.sql" />
   </ItemGroup>
 
   <ItemGroup>

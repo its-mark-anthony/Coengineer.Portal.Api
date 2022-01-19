@@ -16,20 +16,20 @@ namespace Coengineer.Portal.Project.Api.Controllers
         private readonly IProjectService _projectService;
         private readonly ITaskService _taskService;
         private readonly IClientEngagementService _clientEngagementService;
-        private readonly IBudgetService _budgetService;
+        //private readonly IBudgetService _budgetService;
 
         public ProjectsController(
             IProjectService projectService,
             ITaskService taskService,
-            IClientEngagementService clientEngagementService,
-            IBudgetService budgetService
+            IClientEngagementService clientEngagementService
+            //IBudgetService budgetService
             )
         {
             // TODO(apascual): Separate the TaskService, and create TaskController
             _projectService = projectService;
             _taskService = taskService;
             _clientEngagementService = clientEngagementService;
-            _budgetService = budgetService;
+            //_budgetService = budgetService;
         }
 
         [HttpPost]
@@ -181,6 +181,16 @@ namespace Coengineer.Portal.Project.Api.Controllers
             return Ok(response);
         }
 
+        [HttpDelete]
+        [Route("{id}/client-purchase-order/{purchaseOrderId}")]
+        public async Task<IActionResult> DeleteClientPurchaseOrderAsync(
+            Guid id,
+            Guid purchaseOrderId)
+        {
+            var response = await _clientEngagementService.DeleteClientPurchaseOrderAsync(id, purchaseOrderId);
+            return Ok(response);
+        }
+
         [HttpGet]
         [Route("{id}/client-contract")]
         public async Task<IActionResult> GetClientContractAsync(
@@ -219,43 +229,63 @@ namespace Coengineer.Portal.Project.Api.Controllers
             return Ok(response);
         }
 
-        [HttpGet]
-        [Route("{id}/project-budget")]
-        public async Task<IActionResult> GetProjectBudgetAsync(
+        [HttpDelete]
+        [Route("{id}/client-contract/{contractId}")]
+        public async Task<IActionResult> DeleteClientContractAsync(
             Guid id,
-            [FromQuery] ProjectBudgetCriteria criteria)
+            Guid contractId)
         {
-            var dbRequest = new Request<ProjectBudgetCriteria>(criteria);
-            var response = await _budgetService.GetProjectBudget(id, dbRequest);
+            var response = await _clientEngagementService.DeleteClientContractAsync(id, contractId);
             return Ok(response);
         }
 
-        [HttpGet]
-        [Route("{id}/project-budget/{projectBudgetId}")]
-        public async Task<IActionResult> GetProjectBudgetAsync(Guid id, Guid projectBudgetId)
-        {
-            var response = await _budgetService.GetProjectBudget(id, projectBudgetId);
-            return Ok(response);
-        }
+        //[HttpGet]
+        //[Route("{id}/project-budget")]
+        //public async Task<IActionResult> GetProjectBudgetAsync(
+        //    Guid id,
+        //    [FromQuery] ProjectBudgetCriteria criteria)
+        //{
+        //    var dbRequest = new Request<ProjectBudgetCriteria>(criteria);
+        //    var response = await _budgetService.GetProjectBudget(id, dbRequest);
+        //    return Ok(response);
+        //}
 
-        [HttpPost]
-        [Route("{id}/project-budget")]
-        public async Task<IActionResult> CreateProjectBudgetAsync(
-            Guid id,
-            ProjectBudgetCreateDto createPayload)
-        {
-            var response = await _budgetService.CreateProjectBudgetAsync(id, createPayload);
-            return Ok(response);
-        }
+        //[HttpGet]
+        //[Route("{id}/project-budget/{projectBudgetId}")]
+        //public async Task<IActionResult> GetProjectBudgetAsync(Guid id, Guid projectBudgetId)
+        //{
+        //    var response = await _budgetService.GetProjectBudget(id, projectBudgetId);
+        //    return Ok(response);
+        //}
 
-        [HttpPut]
-        [Route("{id}/project-budget/{projectBudgetId}")]
-        public async Task<IActionResult> UpdateProjectBudgetAsync(Guid id, Guid projectBudgetId,
-            ProjectBudgetUpdateDto updatePayload)
-        {
-            var response = await _budgetService.UpdateProjectBudgetAsync(
-                id, projectBudgetId, updatePayload);
-            return Ok(response);
-        }
+        //[HttpPost]
+        //[Route("{id}/project-budget")]
+        //public async Task<IActionResult> CreateProjectBudgetAsync(
+        //    Guid id,
+        //    ProjectBudgetCreateDto createPayload)
+        //{
+        //    var response = await _budgetService.CreateProjectBudgetAsync(id, createPayload);
+        //    return Ok(response);
+        //}
+
+        //[HttpPut]
+        //[Route("{id}/project-budget/{projectBudgetId}")]
+        //public async Task<IActionResult> UpdateProjectBudgetAsync(Guid id, Guid projectBudgetId,
+        //    ProjectBudgetUpdateDto updatePayload)
+        //{
+        //    var response = await _budgetService.UpdateProjectBudgetAsync(
+        //        id, projectBudgetId, updatePayload);
+        //    return Ok(response);
+        //}
+
+        //[HttpDelete]
+        //[Route("{id}/project-budget/{projectBudgetId}")]
+        //public async Task<IActionResult> DeleteProjectBudgetAsync(
+        //    Guid id,
+        //    Guid projectBudgetId)
+        //{
+        //    var response = await _budgetService.DeleteProjectBudgetAsync(id, projectBudgetId);
+        //    return Ok(response);
+        //}
     }
 }

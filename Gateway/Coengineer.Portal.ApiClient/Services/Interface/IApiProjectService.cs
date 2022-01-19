@@ -59,21 +59,25 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<ProjectDetailsDto>> DeleteProjectAsync(
             Guid id);
 
-        Task<Response<List<ProjectBudgetDto>>> GetProjectBudgetAsync(
-           Guid id,
-           ProjectBudgetCriteriaDto criteria);
+        //Task<Response<List<ProjectBudgetDto>>> GetProjectBudgetAsync(
+        //   Guid id,
+        //   ProjectBudgetCriteriaDto criteria);
 
-        Task<Response<ProjectBudgetDto>> GetProjectBudgetAsync(
-           Guid id,
-           Guid projectBudgetId);
+        //Task<Response<ProjectBudgetDto>> GetProjectBudgetAsync(
+        //   Guid id,
+        //   Guid projectBudgetId);
 
-        Task<Response<ProjectBudgetDto>> CreateProjectBudgetAsync(
-            Guid id,
-            ProjectBudgetCreateDto createPayload);
+        //Task<Response<ProjectBudgetDto>> CreateProjectBudgetAsync(
+        //    Guid id,
+        //    ProjectBudgetCreateDto createPayload);
 
-        Task<Response<ProjectBudgetDto>> UpdateProjectBudgetAsync(
-            Guid id,
-            Guid projectBudgetId,
-            ProjectBudgetUpdateDto updatePayload);
+        //Task<Response<ProjectBudgetDto>> UpdateProjectBudgetAsync(
+        //    Guid id,
+        //    Guid projectBudgetId,
+        //    ProjectBudgetUpdateDto updatePayload);
+
+        //Task<Response<ProjectBudgetDto>> DeleteProjectBudgetAsync(
+        //    Guid id,
+        //    Guid projectBudgetId);
     }
 }

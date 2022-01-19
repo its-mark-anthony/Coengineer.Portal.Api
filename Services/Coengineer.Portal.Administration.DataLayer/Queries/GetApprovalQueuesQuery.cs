@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var pendingHistoriesQuery = new GetApprovalPendingHistoriesQuery(
                 _context, pendingHistoryRequest);
             var pendingHistoriesResponse = await pendingHistoriesQuery.ExecuteQueryAsync();
-            var pendingHistories = pendingHistoriesResponse.Data.ToList();
+            var pendingHistories = pendingHistoriesResponse.Data?.ToList();
             if (pendingHistories.IsNullOrEmpty())
             {
                 return new List<ApprovalQueueItem>().AsQueryable();

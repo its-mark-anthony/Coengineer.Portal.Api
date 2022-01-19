@@ -140,7 +140,7 @@ begin
 	    constraint fk_duration_months foreign key (duration_month_id)
         references public.duration_months (id) match simple
 		    on update no action
-        on delete no action
+        on delete cascade
   	)
     tablespace pg_default;
 
