@@ -8,17 +8,13 @@ namespace Coengineer.Portal.Project.Api
     {
         public BudgetMappingProfile()
         {
-            CreateMap<Budget, ProjectBudgetDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Budget, ProjectBudgetCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Budget, ProjectBudgetUpdateDto>(MemberList.Destination).ReverseMap();
-
-            CreateMap<BudgetEntry, BudgetEntryDto>(MemberList.Destination).ReverseMap();
-            CreateMap<BudgetEntry, BudgetEntryCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<BudgetEntry, BudgetEntryUpdateDto>(MemberList.Destination).ReverseMap();
-
-            CreateMap<BudgetEntryForecast, BudgetEntryForecastDto>(MemberList.Destination).ReverseMap();
-            CreateMap<BudgetEntryForecast, BudgetEntryForecastCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<BudgetEntryForecast, BudgetEntryForecastUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Budget, ProjectBudgetDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.Budgets,
+                    opt => opt.Ignore())
+                .ReverseMap();
+            
+            CreateMap<ProjectBudgetSaveItemDto, Budget>(MemberList.Destination).ReverseMap();
         }
     }
 }
