@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -39,7 +38,5 @@ namespace Coengineer.Portal.Models
         public decimal? Billing { get; set; }
 
         public int? DisplayOrder { get; set; }
-
-        public ICollection<DurationMonthCreateDto> DurationMonths { get; set; }
     }
 }

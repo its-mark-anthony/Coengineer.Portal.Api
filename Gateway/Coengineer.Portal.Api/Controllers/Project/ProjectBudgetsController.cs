@@ -1,0 +1,94 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
+using AutoMapper;
+using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+
+namespace Coengineer.Portal.Api.Controllers
+{
+    /// <summary>
+    /// Project budgets controller class
+    /// </summary>
+    [Authorize]
+    [ApiController]
+    [Route(ApiConstants.ApiRouteProjects)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
+    public class ProjectBudgetsController : ApiControllerBase
+    {
+        private readonly IApiProjectBudgetService _apiProjectBudgetService;
+
+        /// <summary>
+        /// Constructor
+        /// </summary>
+        /// <param name="mapper">Data mapper</param>
+        /// <param name="logger">Data logger</param>
+        /// <param name="apiProjectBudgetService">API Project Budget Service</param>
+        public ProjectBudgetsController(
+            IMapper mapper,
+            ILogger<ProjectBudgetsController> logger,
+
+            IApiProjectBudgetService apiProjectBudgetService)
+            : base(logger, mapper)
+        {
+            _apiProjectBudgetService = apiProjectBudgetService;
+        }
+
+        /// <summary>
+        /// Get the list of project budgets
+        /// </summary>
+        /// <param name="projectId">The unique id of the project</param>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("{projectId}/budgets")]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        [ProducesResponseType(typeof(Response<List<ProjectBudgetDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetBudgetsAsync(
+            Guid projectId,
+            [FromQuery] ProjectBudgetCriteriaDto criteria)
+        {
+            var apiCriteria = mapper.Map<ProjectBudgetCriteria>(criteria);
+            var response = await _apiProjectBudgetService.GetProjectBudgetsAsync(projectId, apiCriteria);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Save project budgets
+        /// </summary>
+        /// <param name="projectId">The unique id of the project</param>
+        /// <param name="payload">Entity payload to save.</param>
+        [HttpPost]
+        [Route("{projectId}/budgets")]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> SaveBudgetsAsync(
+            Guid projectId,
+            [FromBody] ProjectBudgetSaveDto payload)
+        {
+            var response = await _apiProjectBudgetService.SaveProjectBudgetsAsync(projectId, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Deletes the project budget by id
+        /// </summary>
+        /// <param name="budgetId">The unique id of the budget</param>
+        [HttpDelete]
+        [Route("budgets/{budgetId}")]
+        [ProducesResponseType(typeof(Response<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> DeleteAsync(Guid budgetId)
+        {
+            var response = await _apiProjectBudgetService.DeleteProjectBudgetAsync(budgetId);
+            return ApiResponse(response);
+        }
+    }
+}

@@ -8,15 +8,11 @@ namespace Coengineer.Portal.Project.DataLayer
     {
         public DbSet<Project> Projects { get; set; }
         public DbSet<Task> Tasks { get; set; }
-        //public DbSet<DurationMonth> DurationMonths { get; set; }
+        public DbSet<Budget> Budgets { get; set; }
 
         public DbSet<ClientEngagement> ClientEngagements { get; set; }
         public DbSet<ClientEngagementContract> ClientEngagementContracts { get; set; }
         public DbSet<ClientEngagementPurchaseOrder> ClientEngagementPurchaseOrders { get; set; }
-
-        //public DbSet<Budget> Budgets { get; set; }
-        //public DbSet<BudgetEntry> BudgetEntries { get; set; }
-        //public DbSet<BudgetEntryForecast> BudgetEntryForecasts { get; set; }
 
         public ProjectDbContext(DbContextOptions<DbContextBase> options)
              : base(options)

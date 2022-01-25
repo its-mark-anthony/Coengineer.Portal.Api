@@ -404,6 +404,39 @@
             </summary>
             <param name="criteria">Search Criteria</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ProjectBudgetsController">
+            <summary>
+            Project budgets controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectBudgetsController},Coengineer.Portal.ApiClient.IApiProjectBudgetService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiProjectBudgetService">API Project Budget Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.GetBudgetsAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetCriteriaDto)">
+            <summary>
+            Get the list of project budgets
+            </summary>
+            <param name="projectId">The unique id of the project</param>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.SaveBudgetsAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetSaveDto)">
+            <summary>
+            Save project budgets
+            </summary>
+            <param name="projectId">The unique id of the project</param>
+            <param name="payload">Entity payload to save.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.DeleteAsync(System.Guid)">
+            <summary>
+            Deletes the project budget by id
+            </summary>
+            <param name="budgetId">The unique id of the budget</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectsController">
             <summary>
             Project controller class
