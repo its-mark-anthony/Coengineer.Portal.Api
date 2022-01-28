@@ -424,12 +424,20 @@
             <param name="projectId">The unique id of the project</param>
             <param name="criteria">Search Criteria</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.SaveBudgetsAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetSaveDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.CreateBudgetAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetCreateDto)">
             <summary>
-            Save project budgets
+            Create project budget
             </summary>
             <param name="projectId">The unique id of the project</param>
             <param name="payload">Entity payload to save.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.UpdateBudgetAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProjectBudgetUpdateDto)">
+            <summary>
+            Update project budget
+            </summary>
+            <param name="projectId">The unique id of the project</param>
+            <param name="budgetId">The unique id of the budget</param>
+            <param name="payload">Entity payload to update.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.DeleteAsync(System.Guid)">
             <summary>
