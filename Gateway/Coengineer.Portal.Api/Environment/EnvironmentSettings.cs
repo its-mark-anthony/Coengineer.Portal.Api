@@ -10,5 +10,7 @@ namespace Coengineer.Portal.Api
         public string ProjectUrl => GetEnvVariable(EnvironmentConstants.ServiceProjectUrl);
 
         public string AdministrationUrl => GetEnvVariable(EnvironmentConstants.ServiceAdministrationUrl);
+
+        public string AccountingUrl => GetEnvVariable(EnvironmentConstants.ServiceAccountingUrl);
     }
 }

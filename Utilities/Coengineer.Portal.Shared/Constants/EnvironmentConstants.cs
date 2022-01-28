@@ -54,6 +54,8 @@
 
         public const string ServiceAdministrationUrl = "SERVICE_ADMINISTRATION_URL";
 
+        public const string ServiceAccountingUrl = "SERVICE_ACCOUNTING_URL";
+
         public const string StorageAccountName = "STORAGE_ACCOUNT_NAME";
 
         public const string StorageAccountKey = "STORAGE_ACCOUNT_KEY";

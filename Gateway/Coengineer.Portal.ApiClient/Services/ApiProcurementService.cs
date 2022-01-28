@@ -1,0 +1,155 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Logging;
+
+namespace Coengineer.Portal.ApiClient
+{
+    public class ApiProcurementService : ApiClientBase, IApiProcurementService
+    {
+        private readonly IApiApprovalService _apiApprovalService;
+
+        public ApiProcurementService(
+            HttpClient httpClient,
+            IServiceProvider serviceProvider,
+            IApiClientConfig apiConfig,
+            IApiApprovalService apiApprovalService) :
+          base(apiConfig.AccountingUrl, 
+              ApiConstants.ApiRouteProcurements, 
+              httpClient,
+              serviceProvider)
+        {
+            _apiApprovalService = apiApprovalService;
+        }
+
+        public async Task<Response<List<ProcurementSummaryDto>>> GetAllProcurementAsync(ProcurementsCriteriaDto criteria)
+        {
+            try
+            {
+                var apiCriteria = Mapper.Map<ProcurementsCriteriaDto>(criteria);
+                var apiEndpoint = $"/{ApiRoute}{ apiCriteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+                }
+                var procurementResponse = await MapApiEntityResponseAsync<List<ProcurementSummaryDto>>(apiResponse.Content);
+
+                // Obtain and assign the associated approval status
+                if (procurementResponse.Data != null)
+                {
+                    foreach (var record in procurementResponse.Data)
+                    {
+                        var approvalRequest = new ApprovalStatusRequestDto()
+                        {
+                            EntityId = record.Id,
+                            EntityType = ModuleCode.Procurement
+                        };
+                        var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
+                        record.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
+                        record.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
+                    }
+                }
+                return procurementResponse;
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<ProcurementSummaryDto>>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProcurementDto>> GetProcurementAsync(Guid id)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+                }
+                var procurementResponse = await MapApiEntityResponseAsync<ProcurementDto>(apiResponse.Content);
+
+                // Obtain and assign the associated approval status
+                if (procurementResponse.Data != null)
+                {
+                    var approvalRequest = new ApprovalStatusRequestDto()
+                    {
+                        EntityId = procurementResponse.Data.Id,
+                        EntityType = ModuleCode.Procurement
+                    };
+                    var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
+                    procurementResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
+                    procurementResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
+                }
+                return procurementResponse;
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProcurementDto>(exception.Message);
+            }
+        }
+
+
+        public async Task<Response<ProcurementDto>> CreateProcurementAsync(ProcurementCreateDto payload)
+        {
+            try
+            {
+                var procurementResponse = await CreateEntityAsync<ProcurementDto, ProcurementCreateDto>(payload);
+
+                // Obtain and assign the associated approval status
+                if (procurementResponse.Data != null)
+                {
+                    var approvalRequest = new ApprovalStatusRequestDto()
+                    {
+                        EntityId = procurementResponse.Data.Id,
+                        EntityType = ModuleCode.Procurement
+                    };
+                    var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
+                    procurementResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
+                    procurementResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
+                }
+                return procurementResponse;
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProcurementDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProcurementDto>> UpdateProcurementAsync(Guid id, ProcurementUpdateDto payload)
+        {
+            try
+            {
+                var procurementResponse = await UpdateEntityAsync<ProcurementDto, ProcurementUpdateDto>(id, payload);
+
+                // Obtain and assign the associated approval status of the timeoff
+                if (procurementResponse.Data != null)
+                {
+                    var approvalRequest = new ApprovalStatusRequestDto()
+                    {
+                        EntityId = procurementResponse.Data.Id,
+                        EntityType = ModuleCode.Procurement
+                    };
+                    var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
+                    procurementResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
+                    procurementResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
+                }
+                return procurementResponse;
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProcurementDto>(exception.Message);
+            }
+        }
+    }
+}

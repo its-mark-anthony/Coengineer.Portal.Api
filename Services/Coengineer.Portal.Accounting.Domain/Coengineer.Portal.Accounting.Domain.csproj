@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net5.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="10.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Core\Coengineer.Portal.Core\Coengineer.Portal.Core.csproj" />
+    <ProjectReference Include="..\..\Core\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
+    <ProjectReference Include="..\Coengineer.Portal.Accounting.DataLayer\Coengineer.Portal.Accounting.DataLayer.csproj" />
+  </ItemGroup>
+
+</Project>

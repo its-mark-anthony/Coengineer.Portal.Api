@@ -16,7 +16,8 @@ namespace Coengineer.Portal.Api
                 {
                     TimesheetUrl = environmentConfig.TimesheetUrl,
                     ProjectUrl = environmentConfig.ProjectUrl,
-                    AdministrationUrl = environmentConfig.AdministrationUrl
+                    AdministrationUrl = environmentConfig.AdministrationUrl,
+                    AccountingUrl = environmentConfig.AccountingUrl
                 };
             });
             services.AddSingleton<IHttpClientOptions, HttpClientOptions>();

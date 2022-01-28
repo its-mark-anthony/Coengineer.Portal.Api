@@ -12,6 +12,8 @@ namespace Coengineer.Portal.Api
 
         string AdministrationUrl { get; }
 
+        string AccountingUrl { get; }
+
         #endregion
     }
 }
