@@ -17,6 +17,7 @@ namespace Coengineer.Portal.Core
                 PermissionCode.ReportEdit,
                 PermissionCode.ReportManage,
                 PermissionCode.ReportView,
+                PermissionCode.AttachmentView,
                 PermissionCode.TimeOffEdit,
                 PermissionCode.TimeOffManage,
                 PermissionCode.TimeOffView,
