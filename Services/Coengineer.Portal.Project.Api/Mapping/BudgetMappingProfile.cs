@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Project.DataLayer;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Project.Api
 {
@@ -15,6 +16,23 @@ namespace Coengineer.Portal.Project.Api
                 .ReverseMap();
             
             CreateMap<ProjectBudgetSaveItemDto, Budget>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ProjectBudgetCreateDto, Budget>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.ValueUnit,
+                    opt => opt.MapFrom(source => source.Type == BudgetType.Labor ? 
+                        UnitOfValue.Hour : UnitOfValue.Amount))
+                .ForMember(
+                    destination => destination.CostRateUnit,
+                    opt => opt.MapFrom(source => source.Type == BudgetType.Labor ?
+                        UnitOfValue.Amount : UnitOfValue.Amount))
+                .ForMember(
+                    destination => destination.SellRateUnit,
+                    opt => opt.MapFrom(source => source.Type == BudgetType.Labor ?
+                        UnitOfValue.Amount : UnitOfValue.Percentage))
+                .ReverseMap();
+
+            CreateMap<Budget, DataLayer.Task>(MemberList.Destination).ReverseMap();
         }
     }
 }

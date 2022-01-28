@@ -60,7 +60,7 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Save project budgets
+        /// Create project budget
         /// </summary>
         /// <param name="projectId">The unique id of the project</param>
         /// <param name="payload">Entity payload to save.</param>
@@ -69,11 +69,31 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> SaveBudgetsAsync(
+        public async Task<IActionResult> CreateBudgetAsync(
             Guid projectId,
-            [FromBody] ProjectBudgetSaveDto payload)
+            [FromBody] ProjectBudgetCreateDto payload)
         {
-            var response = await _apiProjectBudgetService.SaveProjectBudgetsAsync(projectId, payload);
+            var response = await _apiProjectBudgetService.CreateProjectBudgetsAsync(projectId, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Update project budget
+        /// </summary>
+        /// <param name="projectId">The unique id of the project</param>
+        /// <param name="budgetId">The unique id of the budget</param>
+        /// <param name="payload">Entity payload to update.</param>
+        [HttpPost]
+        [Route("{projectId}/budgets/{budgetId}")]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> UpdateBudgetAsync(
+            Guid projectId,
+            Guid budgetId,
+            [FromBody] ProjectBudgetUpdateDto payload)
+        {
+            var response = await _apiProjectBudgetService.UpdateProjectBudgetsAsync(projectId, budgetId, payload);
             return ApiResponse(response);
         }
 

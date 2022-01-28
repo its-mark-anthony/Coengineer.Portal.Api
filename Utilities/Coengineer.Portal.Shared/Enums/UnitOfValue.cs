@@ -6,7 +6,8 @@ namespace Coengineer.Portal.Shared
     public enum UnitOfValue
     {
         None = 0,
-        ConstantValue,
-        Percentage
+        Amount,
+        Percentage,
+        Hour
     }
 }

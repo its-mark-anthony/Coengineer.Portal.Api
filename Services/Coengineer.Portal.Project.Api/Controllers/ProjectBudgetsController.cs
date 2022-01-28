@@ -35,11 +35,22 @@ namespace Coengineer.Portal.Project.Api.Controllers
 
         [HttpPost]
         [Route("{projectId}/budgets")]
-        public async Task<IActionResult> SaveBudgetsAsync(
+        public async Task<IActionResult> CreateBudgetAsync(
             Guid projectId,
-            ProjectBudgetSaveDto payload)
+            ProjectBudgetCreateDto payload)
         {
-            var response = await budgetService.SaveBudgetsAsync(projectId, payload);
+            var response = await budgetService.CreateBudgetAsync(projectId, payload);
+            return Ok(response);
+        }
+
+        [HttpPut]
+        [Route("{projectId}/budgets/{budgetId}")]
+        public async Task<IActionResult> UpdateBudgetAsync(
+            Guid projectId,
+            Guid budgetId,
+            ProjectBudgetUpdateDto payload)
+        {
+            var response = await budgetService.UpdateBudgetAsync(projectId, budgetId, payload);
             return Ok(response);
         }
 
