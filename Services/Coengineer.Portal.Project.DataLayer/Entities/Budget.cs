@@ -1,7 +1,6 @@
-﻿using Coengineer.Portal.Core;
+﻿using System;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
-using System;
-using System.Collections.Generic;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
@@ -9,20 +8,40 @@ namespace Coengineer.Portal.Project.DataLayer
     {
         public string Name { get; set; }
 
-        public BudgetType BudgetType { get; set; }
+        public string Code { get; set; }
 
-        public decimal BudgetHours { get; set; }
+        public bool TimeEntryEnabled { get; set; }
 
-        public decimal BudgetCost { get; set; }
+        public int DisplayOrder { get; set; }
 
-        public decimal CostValue { get; set; }
+        public BudgetType Type { get; set; }
 
-        public decimal SellValue { get; set; }
+        public decimal Value { get; set; }
+
+        public UnitOfValue ValueUnit { get; set; }
+
+        public decimal Actual { get; set; }
+
+        public decimal Forecast { get; set; }
+
+        public decimal CostRate { get; set; }
+
+        public UnitOfValue CostRateUnit { get; set; }
+
+        public decimal SellRate { get; set; }
+
+        public UnitOfValue SellRateUnit { get; set; }
 
         public Guid ProjectId { get; set; }
 
         public virtual Project Project { get; set; }
 
-        public virtual ICollection<BudgetEntry> BudgetEntries { get; set; }
+        public Guid? TaskId { get; set; }
+
+        public virtual Task Task { get; set; }
+
+        public Guid? ParentBudgetId { get; set; }
+
+        public virtual Budget ParentBudget { get; set; }
     }
 }

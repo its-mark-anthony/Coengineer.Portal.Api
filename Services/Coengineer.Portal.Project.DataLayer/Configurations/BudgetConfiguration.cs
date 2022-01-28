@@ -7,16 +7,19 @@ namespace Coengineer.Portal.Project.DataLayer
     {
         public void Configure(EntityTypeBuilder<Budget> builder)
         {
-            builder
-                .HasOne(budget => budget.Project)
-                .WithMany(project => project.Budgets)
+            builder.HasOne(budget => budget.Project)
+                .WithMany()
                 .HasForeignKey(budget => budget.ProjectId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder.HasOne(budget => budget.Task)
+                .WithMany()
+                .HasForeignKey(budget => budget.TaskId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            builder
-                .HasMany(budget => budget.BudgetEntries)
-                .WithOne(budgetEntry => budgetEntry.Budget)
-                .HasForeignKey(budgetEntry => budgetEntry.BudgetId)
+            builder.HasOne(budget => budget.ParentBudget)
+                .WithMany()
+                .HasForeignKey(budget => budget.ParentBudgetId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }

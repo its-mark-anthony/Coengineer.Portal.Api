@@ -45,6 +45,20 @@ namespace Coengineer.Portal.Shared
             return Error(HttpStatusCode.BadRequest, errors);
         }
 
+        public static Response<TData> BadRequestError(params string[] messages)
+        {
+            var errors = new List<Error>();
+            Array.ForEach(messages, message =>
+            {
+                errors.Add(new Error()
+                {
+                    Code = ErrorCode.BadRequest,
+                    Message = message
+                });
+            });
+            return Error(HttpStatusCode.BadRequest, errors.ToArray());
+        }
+
         public static Response<TData> DatabaseRequestError(params string[] messages)
         {
             var errors = new List<Error>();

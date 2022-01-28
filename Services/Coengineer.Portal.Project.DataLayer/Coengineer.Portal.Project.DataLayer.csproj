@@ -5,11 +5,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Configurations\BudgetConfiguration.cs" />
     <Compile Remove="Configurations\BudgetEntryConfiguration.cs" />
     <Compile Remove="Configurations\BudgetEntryForecastConfiguration.cs" />
     <Compile Remove="Configurations\DurationMonthConfiguration.cs" />
-    <Compile Remove="Entities\Budget.cs" />
     <Compile Remove="Entities\BudgetEntry.cs" />
     <Compile Remove="Entities\BudgetEntryForecast.cs" />
     <Compile Remove="Entities\DurationMonth.cs" />
@@ -29,6 +27,7 @@
     <EmbeddedResource Include="Scripts\202110051411_Create-Client-Engagement.sql" />
     <EmbeddedResource Include="Scripts\202110191408_Update-task-project-id.sql" />
     <EmbeddedResource Include="Scripts\202201131512_Update-Client-Engagement-Contract.sql" />
+    <EmbeddedResource Include="Scripts\202201251546_Create-Project-budget.sql" />
   </ItemGroup>
 
   <ItemGroup>
