@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Accounting.DataLayer
     {
         public DbSet<Procurement> Procurements { get; set; }
 
-        public DbSet<ProcurementDetail> ProcurementDetails { get; set; }
+        public DbSet<ProcurementItem> ProcurementItems { get; set; }
 
         public DbSet<Delivery> Deliveries { get; set; }
 

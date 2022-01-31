@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using Coengineer.Portal.Shared;
-using NodaTime;
 
 namespace Coengineer.Portal.Models
 {

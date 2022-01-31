@@ -1,7 +1,6 @@
 ﻿using System;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
-using NodaTime;
 
 namespace Coengineer.Portal.Accounting.DataLayer
 {

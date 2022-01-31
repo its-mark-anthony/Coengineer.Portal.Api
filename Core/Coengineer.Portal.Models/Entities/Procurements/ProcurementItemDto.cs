@@ -1,12 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using Coengineer.Portal.Shared;
-using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProcurementDetailDto : EntityBaseDto
+    public class ProcurementItemDto : EntityBaseDto
     {
         public Guid ProcurementId { get; set; }
 
@@ -20,8 +17,8 @@ namespace Coengineer.Portal.Models
 
         public decimal UnitPrice { get; set; }
 
-        public decimal Amount => UnitPrice;
+        public decimal Amount => UnitPrice * Quantity;
 
-        public int Status { get; set; }
+        public DeliveryStatus Status { get; set; }
     }
 }

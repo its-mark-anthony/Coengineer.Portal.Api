@@ -1,11 +1,10 @@
 ﻿using System;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
-using NodaTime;
 
 namespace Coengineer.Portal.Accounting.DataLayer
 {
-    public class ProcurementDetail : DbEntityBase
+    public class ProcurementItem : DbEntityBase
     {
         public Guid ProcurementId { get; set; }
 
@@ -19,7 +18,7 @@ namespace Coengineer.Portal.Accounting.DataLayer
 
         public decimal UnitPrice { get; set; }
 
-        public int Status { get; set; }
+        public DeliveryStatus Status { get; set; }
 
         public virtual Procurement Procurement { get; set; }
     }

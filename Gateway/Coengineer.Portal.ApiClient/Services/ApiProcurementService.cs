@@ -27,7 +27,8 @@ namespace Coengineer.Portal.ApiClient
             _apiApprovalService = apiApprovalService;
         }
 
-        public async Task<Response<List<ProcurementSummaryDto>>> GetAllProcurementAsync(ProcurementsCriteriaDto criteria)
+        public async Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(
+            ProcurementsCriteriaDto criteria)
         {
             try
             {
@@ -35,10 +36,10 @@ namespace Coengineer.Portal.ApiClient
                 var apiEndpoint = $"/{ApiRoute}{ apiCriteria.ToQueryParameter() }";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
-                {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
-                }
-                var procurementResponse = await MapApiEntityResponseAsync<List<ProcurementSummaryDto>>(apiResponse.Content);
+
+                var procurementResponse = await MapApiEntityResponseAsync<List<ProcurementSummaryDto>>(
+                    apiResponse.Content);
 
                 // Obtain and assign the associated approval status
                 if (procurementResponse.Data != null)
@@ -55,6 +56,7 @@ namespace Coengineer.Portal.ApiClient
                         record.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
                     }
                 }
+
                 return procurementResponse;
             }
             catch (Exception exception)
@@ -71,9 +73,8 @@ namespace Coengineer.Portal.ApiClient
                 var apiEndpoint = $"/{ApiRoute}/{id}";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
-                {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
-                }
+
                 var procurementResponse = await MapApiEntityResponseAsync<ProcurementDto>(apiResponse.Content);
 
                 // Obtain and assign the associated approval status
@@ -88,6 +89,7 @@ namespace Coengineer.Portal.ApiClient
                     procurementResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
                     procurementResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
                 }
+
                 return procurementResponse;
             }
             catch (Exception exception)
@@ -102,7 +104,39 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var procurementResponse = await CreateEntityAsync<ProcurementDto, ProcurementCreateDto>(payload);
+                var procurementResponse = await CreateEntityAsync<ProcurementDto,
+                    ProcurementCreateDto>(payload, ApiRequester.Admin);
+
+                // Obtain and assign the associated approval status
+                if (procurementResponse.Data != null)
+                {
+                    var approvalRequest = new ApprovalStatusRequestDto()
+                    {
+                        EntityId = procurementResponse.Data.Id,
+                        EntityType = ModuleCode.Procurement
+                    };
+                    var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
+                    procurementResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
+                    procurementResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
+                }
+
+                return procurementResponse;
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProcurementDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProcurementDto>> UpdateProcurementAsync(
+            Guid id,
+            ProcurementUpdateDto payload)
+        {
+            try
+            {
+                var procurementResponse = await UpdateEntityAsync<ProcurementDto,
+                    ProcurementUpdateDto>(id, payload, ApiRequester.Admin);
 
                 // Obtain and assign the associated approval status
                 if (procurementResponse.Data != null)
@@ -125,30 +159,84 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ProcurementDto>> UpdateProcurementAsync(Guid id, ProcurementUpdateDto payload)
+        public async Task<Response<List<ProcurementItemDto>>> GetProcurementItemsAsync(Guid procurementId)
         {
             try
             {
-                var procurementResponse = await UpdateEntityAsync<ProcurementDto, ProcurementUpdateDto>(id, payload);
+                var apiEndpoint = $"/{ApiRoute}/{procurementId}/items";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
 
-                // Obtain and assign the associated approval status of the timeoff
-                if (procurementResponse.Data != null)
-                {
-                    var approvalRequest = new ApprovalStatusRequestDto()
-                    {
-                        EntityId = procurementResponse.Data.Id,
-                        EntityType = ModuleCode.Procurement
-                    };
-                    var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
-                    procurementResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
-                    procurementResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
-                }
-                return procurementResponse;
+                return await MapApiEntityResponseAsync<List<ProcurementItemDto>>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProcurementDto>(exception.Message);
+                return MapApiErrorEntityResponse<List<ProcurementItemDto>>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProcurementItemDto>> GetProcurementItemAsync(
+            Guid procurementId,
+            Guid itemId)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{procurementId}/items/{itemId}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<ProcurementItemDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProcurementItemDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProcurementItemDto>> CreateProcurementItemAsync(
+            Guid procurementId,
+            ProcurementItemCreateDto payload)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{procurementId}/items";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(apiEndpoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+                
+                return await MapApiEntityResponseAsync<ProcurementItemDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProcurementItemDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProcurementItemDto>> UpdateProcurementItemAsync(
+            Guid procurementId,
+            Guid itemId,
+            ProcurementItemUpdateDto payload)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{procurementId}/items/{itemId}";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PutAsync(apiEndpoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<ProcurementItemDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProcurementItemDto>(exception.Message);
             }
         }
     }

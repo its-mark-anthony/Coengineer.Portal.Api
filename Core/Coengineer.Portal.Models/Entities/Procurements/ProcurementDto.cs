@@ -28,11 +28,11 @@ namespace Coengineer.Portal.Models
 
         public VendorDto Vendor { get; set; }
 
-        public decimal TotalAmount => ProcurementDetails?.Sum(details => details.Amount) ?? 0M;
+        public decimal TotalAmount => ProcurementItems?.Sum(details => details.Amount) ?? 0M;
 
         public decimal TotalGST => 10M; //10% of General Value Company Settings;
 
-        public ICollection<ProcurementDetailDto> ProcurementDetails { get; set; }
+        public ICollection<ProcurementItemDto> ProcurementItems { get; set; }
 
         public ApprovalStatus Status { get; set; }
 
