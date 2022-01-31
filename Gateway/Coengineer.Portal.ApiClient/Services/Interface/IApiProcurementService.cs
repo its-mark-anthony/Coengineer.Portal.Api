@@ -8,14 +8,29 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiProcurementService : IApiClientBase
     {
-        // Approval Paths
-        Task<Response<List<ProcurementSummaryDto>>> GetAllProcurementAsync(ProcurementsCriteriaDto criteria);
+        Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(ProcurementsCriteriaDto criteria);
 
         Task<Response<ProcurementDto>> GetProcurementAsync(Guid id);
 
         Task<Response<ProcurementDto>> CreateProcurementAsync(ProcurementCreateDto payload);
 
-        Task<Response<ProcurementDto>> UpdateProcurementAsync(Guid id, ProcurementUpdateDto payload);
+        Task<Response<ProcurementDto>> UpdateProcurementAsync(
+            Guid id,
+            ProcurementUpdateDto payload);
 
+        Task<Response<List<ProcurementItemDto>>> GetProcurementItemsAsync(Guid procurementId);
+
+        Task<Response<ProcurementItemDto>> GetProcurementItemAsync(
+            Guid procurementId,
+            Guid itemId);
+
+        Task<Response<ProcurementItemDto>> CreateProcurementItemAsync(
+            Guid procurementId,
+            ProcurementItemCreateDto payload);
+
+        Task<Response<ProcurementItemDto>> UpdateProcurementItemAsync(
+            Guid procurementId,
+            Guid itemId,
+            ProcurementItemUpdateDto payload);
     }
 }

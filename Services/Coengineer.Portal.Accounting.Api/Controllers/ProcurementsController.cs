@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Accounting.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllAsync([FromQuery] ProcurementsCriteria criteria)
+        public async Task<IActionResult> GetProcurementsAsync([FromQuery] ProcurementsCriteria criteria)
         {
             var request = new Request<ProcurementsCriteria>(criteria);
             var response = await _procurementService.GetProcurementsAsync(request);
@@ -32,14 +32,14 @@ namespace Coengineer.Portal.Accounting.Api.Controllers
 
         [HttpGet]
         [Route("{id}")]
-        public async Task<IActionResult> GetAsync(Guid id)
+        public async Task<IActionResult> GetProcurementAsync(Guid id)
         {
             var response = await _procurementService.GetProcurementAsync(id);
             return Ok(response);
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateAsync([FromBody] ProcurementCreateDto payload)
+        public async Task<IActionResult> CreateProcurementAsync([FromBody] ProcurementCreateDto payload)
         {
             var response = await _procurementService.CreateProcurementAsync(payload);
             return Ok(response);
@@ -47,9 +47,50 @@ namespace Coengineer.Portal.Accounting.Api.Controllers
 
         [HttpPut]
         [Route("{id}")]
-        public async Task<IActionResult> CreateAsync(Guid id, [FromBody] ProcurementCreateDto payload)
+        public async Task<IActionResult> UpdateProcurementAsync(
+            Guid id,
+            [FromBody] ProcurementUpdateDto payload)
         {
             var response = await _procurementService.UpdateProcurementAsync(id, payload);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("{id}/items")]
+        public async Task<IActionResult> GetProcurementItemsAsync(Guid id)
+        {
+            var response = await _procurementService.GetProcurementItemsAsync(id);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("{id}/items/{itemId}")]
+        public async Task<IActionResult> GetProcurementItemAsync(
+            Guid id,
+            Guid itemId)
+        {
+            var response = await _procurementService.GetProcurementItemAsync(id, itemId);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("{id}/items")]
+        public async Task<IActionResult> CreateProcurementItemAsync(
+            Guid id,
+            [FromBody] ProcurementItemCreateDto payload)
+        {
+            var response = await _procurementService.CreateProcurementItemAsync(id, payload);
+            return Ok(response);
+        }
+
+        [HttpPut]
+        [Route("{id}/items/{itemId}")]
+        public async Task<IActionResult> UpdateProcurementItemAsync(
+            Guid id,
+            Guid itemId,
+            [FromBody] ProcurementItemUpdateDto payload)
+        {
+            var response = await _procurementService.UpdateProcurementItemAsync(id, itemId, payload);
             return Ok(response);
         }
     }

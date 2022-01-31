@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Accounting.DataLayer
 
         public EntityType EntityType { get; set; }
 
-        public virtual ICollection<ProcurementDetail> ProcurementDetails { get; set; }
+        public virtual ICollection<ProcurementItem> ProcurementItems { get; set; }
 
         public Guid? DeliveryId { get; set; }
 

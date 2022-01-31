@@ -32,9 +32,9 @@ begin
 
   end if;
 
-  -- Procurement Details
-  if (select not exists(select from information_schema.tables where table_schema = 'public' and table_name = 'procurement_details')) then
-    create table public.procurement_details
+  -- Procurement Items
+  if (select not exists(select from information_schema.tables where table_schema = 'public' and table_name = 'procurement_items')) then
+    create table public.procurement_items
     (
       id uuid not null,
       procurement_id uuid not null,
@@ -50,7 +50,7 @@ begin
       updated_on timestamp with time zone,
       updater_id uuid,
       updated_by text,
-      constraint pk_procurement_details primary key (id),
+      constraint pk_procurement_items primary key (id),
       constraint fk_procurements foreign key (procurement_id)
         references public.procurements (id) match simple
         on update no action
@@ -58,13 +58,13 @@ begin
     )
     tablespace pg_default;
 
-    create unique index idx_procurement_details_id
-      on public.procurement_details using btree
+    create unique index idx_procurement_items_id
+      on public.procurement_items using btree
       (id asc nulls last)
       tablespace pg_default;
 
-    create index idx_procurement_details_procurements_id
-      on public.procurement_details USING btree
+    create index idx_procurement_items_procurements_id
+      on public.procurement_items USING btree
       (procurement_id asc nulls last)
       tablespace pg_default;
   end if;

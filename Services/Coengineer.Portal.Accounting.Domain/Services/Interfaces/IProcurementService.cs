@@ -5,7 +5,6 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
-
 namespace Coengineer.Portal.Accounting.Domain
 {
     public interface IProcurementService : IEntityServiceBase
@@ -16,6 +15,23 @@ namespace Coengineer.Portal.Accounting.Domain
 
         Task<Response<ProcurementDto>> CreateProcurementAsync(ProcurementCreateDto payload);
 
-        Task<Response<ProcurementDto>> UpdateProcurementAsync(Guid id, ProcurementUpdateDto payload);
+        Task<Response<ProcurementDto>> UpdateProcurementAsync(
+            Guid id,
+            ProcurementUpdateDto payload);
+
+        Task<Response<List<ProcurementItemDto>>> GetProcurementItemsAsync(Guid procurementId);
+
+        Task<Response<ProcurementItemDto>> GetProcurementItemAsync(
+            Guid procurementId,
+            Guid itemId);
+
+        Task<Response<ProcurementItemDto>> CreateProcurementItemAsync(
+            Guid procurementId,
+            ProcurementItemCreateDto payload);
+
+        Task<Response<ProcurementItemDto>> UpdateProcurementItemAsync(
+            Guid procurementId,
+            Guid itemId,
+            ProcurementItemUpdateDto payload);
     }
 }

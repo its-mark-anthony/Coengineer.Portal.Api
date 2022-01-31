@@ -8,6 +8,6 @@ namespace Coengineer.Portal.Models
 
         public VendorDto Vendor{ get; set; }
 
-        public ICollection<ProcurementDetailDto> ProcurementDetails { get; set; }
+        public ICollection<ProcurementItemDto> ProcurementItems { get; set; }
     }
 }

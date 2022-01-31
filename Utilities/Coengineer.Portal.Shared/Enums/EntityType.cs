@@ -14,6 +14,7 @@ namespace Coengineer.Portal.Shared
         Company,
         Department,
         Task,
-        Report
+        Report,
+        Procurement
     }
 }

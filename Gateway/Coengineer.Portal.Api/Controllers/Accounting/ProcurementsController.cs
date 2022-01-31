@@ -4,7 +4,6 @@ using System.Net;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -48,10 +47,10 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [ProducesResponseType(typeof(Response<List<ProcurementSummaryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> GetAllAsync(
+        public async Task<IActionResult> GetProcurementsAsync(
             [FromQuery] ProcurementsCriteriaDto criteria)
         {
-            var response = await _apiProcurementService.GetAllProcurementAsync(criteria);
+            var response = await _apiProcurementService.GetProcurementsAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -64,7 +63,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProjectManage)]
-        public async Task<IActionResult> GetByIdAsync(Guid id)
+        public async Task<IActionResult> GetProcurementAsync(Guid id)
         {
             var response = await _apiProcurementService.GetProcurementAsync(id);
             return ApiResponse(response);
@@ -78,7 +77,7 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> CreateAsync([FromBody] ProcurementCreateDto payload)
+        public async Task<IActionResult> CreateProcurementAsync([FromBody] ProcurementCreateDto payload)
         {
             var response = await _apiProcurementService.CreateProcurementAsync(payload);
             return ApiResponse(response);
@@ -95,9 +94,82 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.NotFound)]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProcurementUpdateDto payload)
+        public async Task<IActionResult> UpdateProcurementAsync(
+            Guid id,
+            [FromBody] ProcurementUpdateDto payload)
         {
             var response = await _apiProcurementService.UpdateProcurementAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets the Procurement Detail List
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        [HttpGet]
+        [Route("{id}/items")]
+        [ProducesResponseType(typeof(Response<List<ProcurementItemDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<ProcurementItemDto>>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
+        public async Task<IActionResult> GetLineItemsAsync(Guid id)
+        {
+            var response = await _apiProcurementService.GetProcurementItemsAsync(id);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets specific Procurement Detail Item
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        /// <param name="itemId">Id of the specific item to obtain.</param>
+        [HttpGet]
+        [Route("{id}/items/{itemId}")]
+        [ProducesResponseType(typeof(Response<List<ProcurementItemDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<ProcurementItemDto>>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
+        public async Task<IActionResult> GetProcurementItemAsync(
+            Guid id,
+            Guid itemId)
+        {
+            var response = await _apiProcurementService.GetProcurementItemAsync(id, itemId);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates a Procurement Line Item
+        /// </summary>
+        /// <param name="id">Id of the Procurement</param>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("{id}/items")]
+        [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> CreateProcurementItemAsync(
+            Guid id,
+            [FromBody] ProcurementItemCreateDto payload)
+        {
+            var response = await _apiProcurementService.CreateProcurementItemAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Updates a Procurement Line Item
+        /// </summary>
+        /// <param name="id">Id of the Procurement</param>
+        /// <param name="itemId">Line Item Id of the Procurement Details</param>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPut]
+        [Route("{id}/items/{itemId}")]
+        [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> UpdateProcurementItemAsync(
+            Guid id,
+            Guid itemId,
+            [FromBody] ProcurementItemUpdateDto payload)
+        {
+            var response = await _apiProcurementService.UpdateProcurementItemAsync(id, itemId, payload);
             return ApiResponse(response);
         }
     }

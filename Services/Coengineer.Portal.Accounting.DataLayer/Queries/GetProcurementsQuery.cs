@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Accounting.DataLayer
 {
@@ -23,7 +22,7 @@ namespace Coengineer.Portal.Accounting.DataLayer
         {
             var query = _context.Procurements
                 .ConditionalInclude(() => Criteria.IncludeDetails,
-                    procurement => procurement.ProcurementDetails)
+                    procurement => procurement.ProcurementItems)
                 .ConditionalInclude(() => Criteria.IncludeDetails,
                     procurement => procurement.Delivery)
                 .ConditionalInclude(() => Criteria.IncludeDetails,
