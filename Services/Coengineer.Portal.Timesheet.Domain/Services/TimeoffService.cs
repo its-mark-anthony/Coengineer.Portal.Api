@@ -156,7 +156,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     ApprovalActionRequestDto.CreateSubmitRequest(
                         updatedTimeoffRange.UserId,
                         updatedTimeoffRange.Id,
-                        ModuleCode.Timeoff)
+                        EntityType.Timeoff)
                 },
                 JobDataSummary = new JobSummaryDto()
                 {
@@ -209,7 +209,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                 Requests = ApprovalActionRequestDto.CreateDraftAndSubmitRequest(
                         createdEntity.UserId,
                         createdEntity.Id,
-                        ModuleCode.Timeoff),
+                        EntityType.Timeoff),
                 JobDataSummary = new JobSummaryDto()
                 {
                     JobId = Guid.NewGuid(),

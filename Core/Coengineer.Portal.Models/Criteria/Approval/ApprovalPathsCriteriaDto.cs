@@ -9,6 +9,6 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
-        public ModuleCode? EntityType { get; set; }
+        public EntityType? EntityType { get; set; }
     }
 }

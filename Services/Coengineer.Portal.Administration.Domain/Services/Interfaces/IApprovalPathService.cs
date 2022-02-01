@@ -51,6 +51,6 @@ namespace Coengineer.Portal.Administration.Domain
             ApprovalPathCloneDto payload);
 
         Task<Response<ApprovalPathDetailsDto>> GetApprovalPathByCodeAsync(
-            ModuleCode moduleCode);
+            EntityType entityType);
     }
 }

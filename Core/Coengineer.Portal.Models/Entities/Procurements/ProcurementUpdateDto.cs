@@ -4,7 +4,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProcurementUpdateDto
+    public class ProcurementUpdateDto : JobReferenceDto
     {
         [PropertyRequired]
         public string OrderNo { get; set; }

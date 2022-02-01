@@ -8,17 +8,22 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Accounting.DataLayer;
 using Coengineer.Portal.Shared;
+using Coengineer.Portal.EventBus;
 
 namespace Coengineer.Portal.Accounting.Domain
 {
     public class ProcurementService
         : EntityServiceBase<AccountingDbContext>, IProcurementService
     {
+        private readonly IEventBus _eventBus;
+
         public ProcurementService(
             AccountingDbContext context,
-            IMapper mapper)
+            IMapper mapper,
+            IEventBus eventBus)
             : base(context, context.UserContext, mapper)
         {
+            _eventBus = eventBus;
         }
 
         public async Task<Response<List<ProcurementDto>>> GetProcurementsAsync(Request<ProcurementsCriteria> request)
@@ -64,6 +69,54 @@ namespace Coengineer.Portal.Accounting.Domain
                 return Response<ProcurementDto>.DatabaseRequestError(response.ErrorMessage);
 
             var record = response.Data.FirstOrDefault();
+            if (createPayload.Delivery != null)
+            {
+                var deliveryEntity = Mapper.Map<Delivery>(record.Delivery);
+                deliveryEntity.EntityId = response.Data.FirstOrDefault().Id;
+                deliveryEntity.EntityType = EntityType.Procurement;
+
+                var deliveryRequest = new UpdateEntitiesCommand<Delivery>(DbContext, deliveryEntity);
+                var deliveryResponse = await deliveryRequest.ExecuteAsync();
+                if (deliveryResponse.Failed)
+                    return Response<ProcurementDto>.DatabaseRequestError(deliveryResponse.ErrorMessage);
+
+                record.Delivery = deliveryResponse.Data.FirstOrDefault();
+            }
+
+            if (createPayload.Vendor != null)
+            {
+                var vendorEntity = Mapper.Map<Vendor>(record.Vendor);
+                vendorEntity.EntityId = response.Data.FirstOrDefault().Id;
+                vendorEntity.EntityType = EntityType.Procurement;
+
+                var vendorRequest = new UpdateEntitiesCommand<Vendor>(DbContext, vendorEntity);
+                var vendorResponse = await vendorRequest.ExecuteAsync();
+                if (vendorResponse.Failed)
+                    return Response<ProcurementDto>.DatabaseRequestError(vendorResponse.ErrorMessage);
+
+                record.Vendor = vendorResponse.Data.FirstOrDefault();
+            }
+
+            // Dispatch the creation of approval history
+            var entityResponse = await GetProcurementAsync(record.Id);
+            var eventPayload = new ExecuteApprovalActionEvent()
+            {
+                ExecutorUserId = UserContext.UserId,
+                Requests = new List<ApprovalActionRequestDto>()
+                {
+                    ApprovalActionRequestDto.CreateDraftRequest(
+                        UserContext.UserId,
+                        entityResponse.Data.Id,
+                        EntityType.Procurement)
+                },
+                JobDataSummary = new JobSummaryDto()
+                {
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.Approval,
+                    ReferenceObject = createPayload.ReferenceObject
+                }
+            };
+            _eventBus.Publish(eventPayload);
 
             var mappedEntity = Mapper.Map<ProcurementDto>(record);
             return Response<ProcurementDto>.Success(mappedEntity);

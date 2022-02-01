@@ -317,7 +317,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<ApprovalHistoryDto>>> ClosePendingApprovalHistories(
             Guid userId,
-            ModuleCode moduleCode)
+            EntityType moduleCode)
         {
             // Get latest approval history with Waiting for Approval
             var approvalCriteria = new ApprovalHistoriesCriteria()

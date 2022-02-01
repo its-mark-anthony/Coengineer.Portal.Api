@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Models
 
         public bool IncludeOthersApproval { get; set; }
 
-        public ModuleCode EntityType { get; set; }
+        public EntityType EntityType { get; set; }
 
         public string UserName { get; set; }
 

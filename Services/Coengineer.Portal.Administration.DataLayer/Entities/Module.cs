@@ -5,7 +5,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 {
     public class Module : DbEntityBase
     {
-        public ModuleCode Code { get; set; }
+        public EntityType Code { get; set; }
 
         public string Name { get; set; }
 

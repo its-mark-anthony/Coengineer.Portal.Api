@@ -71,7 +71,7 @@ namespace Coengineer.Portal.ApiClient
                     var approvalRequest = new ApprovalStatusRequestDto()
                     {
                         EntityId = timeoffRangeResponse.Data.Id,
-                        EntityType = ModuleCode.Timeoff
+                        EntityType = EntityType.Timeoff
                     };
                     var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
                     timeoffRangeResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
@@ -98,7 +98,7 @@ namespace Coengineer.Portal.ApiClient
                 var historyCriteria = new ApprovalHistoriesCriteria()
                 {
                     UserIds = userId.HasValue ? new List<Guid>() { userId.Value } : null,
-                    ModuleCode = ModuleCode.Timeoff,
+                    ModuleCode = EntityType.Timeoff,
                     EntityStatuses = criteria.Statuses,
                     LatestHistoryOnly = true
                 };
@@ -194,8 +194,8 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 await _apiApprovalService.ValidateUserApprovalPath(
-                    UserContext.UserId, 
-                    ModuleCode.Timeoff);
+                    UserContext.UserId,
+                    EntityType.Timeoff);
 
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
                     .PostAsync($"/{ApiRoute}/range", SerializeRequestPayload(payload));

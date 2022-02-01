@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Models
 
         public Guid EntityId { get; set; }
 
-        public ModuleCode EntityType { get; set; }
+        public EntityType EntityType { get; set; }
 
         public ApprovalAction Action { get; set; }
 
@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Models
         public static ApprovalActionRequestDto CreateDraftRequest(
             Guid userId,
             Guid entityId,
-            ModuleCode entityType)
+            EntityType entityType)
         {
             return new ApprovalActionRequestDto()
             {
@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Models
         public static ApprovalActionRequestDto CreateReopenRequest(
             Guid userId,
             Guid entityId,
-            ModuleCode entityType)
+            EntityType entityType)
         {
             return new ApprovalActionRequestDto()
             {
@@ -54,7 +54,7 @@ namespace Coengineer.Portal.Models
         public static ApprovalActionRequestDto CreateSubmitRequest(
             Guid userId,
             Guid entityId,
-            ModuleCode entityType)
+            EntityType entityType)
         {
             return new ApprovalActionRequestDto()
             {
@@ -69,7 +69,7 @@ namespace Coengineer.Portal.Models
         public static IList<ApprovalActionRequestDto> CreateDraftAndSubmitRequest(
             Guid userId,
             Guid entityId,
-            ModuleCode entityType)
+            EntityType entityType)
         {
             var draftRequest = CreateDraftRequest(userId, entityId, entityType);
             var submitRequest = CreateSubmitRequest(userId, entityId, entityType);
@@ -79,7 +79,7 @@ namespace Coengineer.Portal.Models
         public static IList<ApprovalActionRequestDto> CreateReopenAndSubmitRequest(
             Guid userId,
             Guid entityId,
-            ModuleCode entityType)
+            EntityType entityType)
         {
             var draftRequest = CreateReopenRequest(userId, entityId, entityType);
             var submitRequest = CreateSubmitRequest(userId, entityId, entityType);
