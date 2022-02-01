@@ -499,11 +499,11 @@ namespace Coengineer.Portal.Administration.Domain
                 Mapper.Map<ApprovalPathDetailsDto>(commandResponse.Data.FirstOrDefault()));
         }
 
-        public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathByCodeAsync(ModuleCode moduleCode)
+        public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathByCodeAsync(EntityType entityType)
         {
             var request = new Request<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
             {
-                EntityType = moduleCode,
+                EntityType = entityType,
                 UserId = UserContext.UserId,
                 IncludeApprovalPathItems = true
             });

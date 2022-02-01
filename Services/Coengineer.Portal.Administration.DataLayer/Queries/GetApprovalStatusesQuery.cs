@@ -117,7 +117,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             public IEnumerable<ApprovalHistory> ApprovalHistories { get; set; }
 
             public Guid UserId => ApprovalHistories?.FirstOrDefault()?.UserId ?? Guid.Empty;
-            public ModuleCode EntityType => ApprovalHistories?.FirstOrDefault()?.ModuleCode ?? ModuleCode.None;
+            public EntityType EntityType => ApprovalHistories?.FirstOrDefault()?.ModuleCode ?? EntityType.None;
             public ApprovalStatus ApprovalStatus => ApprovalHistories?.FirstOrDefault()?.EntityStatus ?? ApprovalStatus.None;
         }
 

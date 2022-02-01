@@ -218,7 +218,7 @@ namespace Coengineer.Portal.Api.Controllers
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
-        public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] ModuleCode moduleCode)
+        public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] EntityType moduleCode)
         {
             var response = await _apiApprovalPathService.GetApprovalPathByCodeAsync(moduleCode);
             return ApiResponse(response);

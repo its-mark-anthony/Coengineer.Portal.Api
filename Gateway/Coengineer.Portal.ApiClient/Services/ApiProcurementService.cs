@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -49,11 +50,17 @@ namespace Coengineer.Portal.ApiClient
                         var approvalRequest = new ApprovalStatusRequestDto()
                         {
                             EntityId = record.Id,
-                            EntityType = ModuleCode.Procurement
+                            EntityType = EntityType.Procurement
                         };
                         var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
                         record.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
                         record.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
+                    }
+
+                    if (!criteria.Statuses.IsNullOrEmpty())
+                    {
+                        procurementResponse.Data = procurementResponse.Data.Where(data => criteria.Statuses.Contains(data.Status)).ToList();
+                        procurementResponse.TotalCount = procurementResponse.Data.Count;
                     }
                 }
 
@@ -83,7 +90,7 @@ namespace Coengineer.Portal.ApiClient
                     var approvalRequest = new ApprovalStatusRequestDto()
                     {
                         EntityId = procurementResponse.Data.Id,
-                        EntityType = ModuleCode.Procurement
+                        EntityType = EntityType.Procurement
                     };
                     var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
                     procurementResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
@@ -113,7 +120,7 @@ namespace Coengineer.Portal.ApiClient
                     var approvalRequest = new ApprovalStatusRequestDto()
                     {
                         EntityId = procurementResponse.Data.Id,
-                        EntityType = ModuleCode.Procurement
+                        EntityType = EntityType.Procurement
                     };
                     var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
                     procurementResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
@@ -144,7 +151,7 @@ namespace Coengineer.Portal.ApiClient
                     var approvalRequest = new ApprovalStatusRequestDto()
                     {
                         EntityId = procurementResponse.Data.Id,
-                        EntityType = ModuleCode.Procurement
+                        EntityType = EntityType.Procurement
                     };
                     var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
                     procurementResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;

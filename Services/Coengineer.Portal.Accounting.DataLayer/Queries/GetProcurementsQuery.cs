@@ -28,9 +28,14 @@ namespace Coengineer.Portal.Accounting.DataLayer
                 .ConditionalInclude(() => Criteria.IncludeDetails,
                     procurement => procurement.Vendor)
                 .ConditionalWhere(() => Criteria.Id.HasValue,
-                    history => history.Id.Equals(Criteria.Id))
+                    procurement => procurement.Id.Equals(Criteria.Id))
+                .ConditionalWhereContains(() =>
+                    !string.IsNullOrWhiteSpace(Criteria.OrderNo) ||
+                    !string.IsNullOrWhiteSpace(Criteria.Description),
+                    (Criteria.OrderNo, contract => contract.OrderNo),
+                    (Criteria.Description, contract => contract.Description))
                 .ConditionalWhere(() => Criteria.EntityType.HasValue,
-                    history => history.EntityType.Equals(Criteria.EntityType.Value))
+                    procurement => procurement.EntityType.Equals(Criteria.EntityType.Value))
                 .WherePropertyExists(Criteria.EntityIds,
                     (source => source.EntityId, targetId => targetId));
 

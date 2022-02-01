@@ -37,7 +37,7 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<List<ModuleDto>>.Success(mappedEntities, response.TotalCount);
         }
 
-        public async Task<Response<ModuleDto>> GetModuleByCodeAsync(ModuleCode code)
+        public async Task<Response<ModuleDto>> GetModuleByCodeAsync(EntityType code)
         {
             var request = new Request<ModulesCriteria>(new ModulesCriteria() { Code = code });
             var queryRequest = new GetModulesQuery(DbContext, request);

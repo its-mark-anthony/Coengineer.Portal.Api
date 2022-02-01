@@ -29,6 +29,7 @@
     <EmbeddedResource Include="Scripts\202112221415_Added-savefilename-to-attachment.sql" />
     <EmbeddedResource Include="Scripts\202201051647_Update-company-id-of-user.sql" />
     <EmbeddedResource Include="Scripts\202201141421_Update-date-entry-in-reports-table.sql" />
+    <EmbeddedResource Include="Scripts\202201311357_Add-module-for-procurement.sql" />
   </ItemGroup>
 
   <ItemGroup>

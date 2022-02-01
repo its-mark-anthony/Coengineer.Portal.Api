@@ -185,10 +185,10 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task ValidateUserApprovalPath(Guid? userId, ModuleCode moduleCode)
+        public async Task ValidateUserApprovalPath(Guid? userId, EntityType entityType)
         {
             var id = userId ?? UserContext.UserId;
-            var apiCriteria = new UserModuleApprovalPathsCriteria() { EntityType = moduleCode };
+            var apiCriteria = new UserModuleApprovalPathsCriteria() { EntityType = entityType };
             var response = await _apiUserService.GetAllUserModuleApprovalPathsAsync(id, apiCriteria);
             if (response.Failed || response.Data.IsNullOrEmpty())
             {

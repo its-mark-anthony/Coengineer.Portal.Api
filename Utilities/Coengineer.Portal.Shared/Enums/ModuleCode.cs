@@ -1,7 +1,9 @@
-﻿using System.Text.Json.Serialization;
+﻿using System;
+using System.Text.Json.Serialization;
 
 namespace Coengineer.Portal.Shared
 {
+    [Obsolete("Use EntityType instead of ModuleCode")]
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public enum ModuleCode
     {
@@ -14,6 +16,7 @@ namespace Coengineer.Portal.Shared
         Company,
         Department,
         Task,
-        Procurement,
+        Report,
+        Procurement
     }
 }

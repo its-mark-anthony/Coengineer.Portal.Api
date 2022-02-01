@@ -173,7 +173,7 @@ namespace Coengineer.Portal.Timesheet.Domain
                     ApprovalActionRequestDto.CreateDraftRequest(
                         entityResponse.Data.UserId,
                         entityResponse.Data.Id,
-                        ModuleCode.Timesheet)
+                        EntityType.Timesheet)
                 },
                 JobDataSummary = new JobSummaryDto()
                 {

@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{code}")]
         public async Task<IActionResult> GetByCodeAsync(int code)
         {
-            var entity = await _moduleService.GetModuleByCodeAsync((ModuleCode)code);
+            var entity = await _moduleService.GetModuleByCodeAsync((EntityType)code);
             return Ok(entity);
         }
     }

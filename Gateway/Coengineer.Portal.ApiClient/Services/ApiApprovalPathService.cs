@@ -57,7 +57,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathByCodeAsync(ModuleCode moduleCode)
+        public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathByCodeAsync(EntityType moduleCode)
         {
             try
             {

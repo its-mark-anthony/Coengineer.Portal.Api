@@ -4,6 +4,6 @@ namespace Coengineer.Portal.Models
 {
     public class ApprovalStatisticsRequestDto
     {
-        public ModuleCode EntityType { get; set; }
+        public EntityType EntityType { get; set; }
     }
 }

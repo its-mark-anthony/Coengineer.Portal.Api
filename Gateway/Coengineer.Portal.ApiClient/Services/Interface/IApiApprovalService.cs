@@ -28,6 +28,6 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<ApprovalHistoryDto>>> GetAllApprovalHistoriesAsync(
             ApprovalHistoriesCriteria request);
 
-        Task ValidateUserApprovalPath( System.Guid? userId, ModuleCode moduleCode);
+        Task ValidateUserApprovalPath( System.Guid? userId, EntityType entityType);
     }
 }

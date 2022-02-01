@@ -190,7 +190,7 @@
             <param name="id">Approval path id to clone</param>
             <param name="payload">Approval path details</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.GetApprovalPathByCodeAsync(Coengineer.Portal.Shared.ModuleCode)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.GetApprovalPathByCodeAsync(Coengineer.Portal.Shared.EntityType)">
             <summary>
             Retrieves the Approval Path of the currently logged user based from module code
             </summary>
