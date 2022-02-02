@@ -14,11 +14,13 @@ namespace Coengineer.Portal.ApiClient
     public class ApiProcurementService : ApiClientBase, IApiProcurementService
     {
         private readonly IApiApprovalService _apiApprovalService;
+        private readonly IApiCompanyService _apiCompanyService;
 
         public ApiProcurementService(
             HttpClient httpClient,
             IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
+            IApiCompanyService apiCompanyService,
             IApiApprovalService apiApprovalService) :
           base(apiConfig.AccountingUrl, 
               ApiConstants.ApiRouteProcurements, 
@@ -26,6 +28,7 @@ namespace Coengineer.Portal.ApiClient
               serviceProvider)
         {
             _apiApprovalService = apiApprovalService;
+            _apiCompanyService = apiCompanyService;
         }
 
         public async Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(
@@ -59,7 +62,9 @@ namespace Coengineer.Portal.ApiClient
 
                     if (!criteria.Statuses.IsNullOrEmpty())
                     {
-                        procurementResponse.Data = procurementResponse.Data.Where(data => criteria.Statuses.Contains(data.Status)).ToList();
+                        procurementResponse.Data = procurementResponse.Data
+                            .Where(data => criteria.Statuses.Contains(data.Status))
+                            .ToList();
                         procurementResponse.TotalCount = procurementResponse.Data.Count;
                     }
                 }
@@ -87,6 +92,18 @@ namespace Coengineer.Portal.ApiClient
                 // Obtain and assign the associated approval status
                 if (procurementResponse.Data != null)
                 {
+                    var companySettings = await _apiCompanyService.GetSettingsAsync();
+                    if (companySettings.Succeeded)
+                    {
+                        var taxSetting = companySettings.Data
+                            .SelectMany(category => category.Settings)
+                            .FirstOrDefault(setting =>
+                                setting.Code == SettingConstants.CompanyProcurementDefaultTaxPercentage)
+                            ?.Value;
+                        if (taxSetting != null && int.TryParse(taxSetting, out var taxPercentage))
+                            procurementResponse.Data.TaxPercent = taxPercentage;
+                    }
+
                     var approvalRequest = new ApprovalStatusRequestDto()
                     {
                         EntityId = procurementResponse.Data.Id,
