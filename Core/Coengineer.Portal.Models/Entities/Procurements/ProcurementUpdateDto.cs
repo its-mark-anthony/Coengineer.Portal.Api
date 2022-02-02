@@ -6,13 +6,7 @@ namespace Coengineer.Portal.Models
 {
     public class ProcurementUpdateDto : JobReferenceDto
     {
-        [PropertyRequired]
-        public string OrderNo { get; set; }
-
-        [PropertyRequired]
-        public decimal Value { get; set; }
-
-        public bool ApplyGst { get; set; }
+        public bool IsApplyGst { get; set; }
 
         [PropertyRequired]
         public Instant OrderDate { get; set; }
@@ -22,11 +16,9 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
-        [PropertyRequired]
-        public Guid EntityId { get; set; }
+        public DeliveryDto Delivery { get; set; }
 
-        [PropertyRequired]
-        public EntityType EntityType { get; set; }
+        public VendorDto Vendor { get; set; }
 
     }
 }

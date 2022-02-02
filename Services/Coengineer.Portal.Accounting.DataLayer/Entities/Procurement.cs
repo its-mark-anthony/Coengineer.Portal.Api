@@ -10,9 +10,7 @@ namespace Coengineer.Portal.Accounting.DataLayer
     {
         public string OrderNo { get; set; }
 
-        public decimal Value { get; set; }
-
-        public bool ApplyGst { get; set; }
+        public bool IsApplyGst { get; set; }
 
         public Instant OrderDate { get; set; }
 

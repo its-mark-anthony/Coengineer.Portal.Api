@@ -10,9 +10,7 @@ namespace Coengineer.Portal.Models
     {
         public string OrderNo { get; set; }
 
-        public decimal Value { get; set; }
-
-        public bool ApplyGst { get; set; }
+        public bool IsApplyGst { get; set; }
 
         public Instant OrderDate { get; set; }
 
@@ -33,7 +31,7 @@ namespace Coengineer.Portal.Models
 
         public decimal TaxPercent { get; set; }
 
-        public decimal TotalGST => ApplyGst ?
+        public decimal TotalGST => IsApplyGst ?
             ((TaxPercent/100)*TotalAmount) : TotalAmount;
 
         public ICollection<ProcurementItemDto> ProcurementItems { get; set; }

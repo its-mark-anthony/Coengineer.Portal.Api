@@ -28,6 +28,8 @@ namespace Coengineer.Portal.Accounting.Domain
 
         public async Task<Response<List<ProcurementDto>>> GetProcurementsAsync(Request<ProcurementsCriteria> request)
         {
+            request.Criteria.IncludeDetails = true;
+
             var queryRequest = new GetProcurementsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
@@ -132,7 +134,7 @@ namespace Coengineer.Portal.Accounting.Domain
                     Resource.GetString(CoreResource.UnprocessableEntityError));
 
             var request = new Request<ProcurementsCriteria>(
-                new ProcurementsCriteria() { Id = id });
+                new ProcurementsCriteria() { Id = id, IncludeDetails = true});
 
             var queryRequest = new GetProcurementsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -142,10 +144,21 @@ namespace Coengineer.Portal.Accounting.Domain
             if (queryResult.Data.IsNullOrEmpty())
                 return Response<ProcurementDto>.UnprocessableEntityError(
                     Resource.GetString(CoreResource.EntityNotFound, id));
-            
 
             var procurement = queryResult.Data.FirstOrDefault();
             Mapper.Map(updatePayload, procurement);
+
+            if (procurement.Delivery != null)
+            {
+                procurement.Delivery.EntityId = procurement.Id;
+                procurement.Delivery.EntityType = EntityType.Procurement;
+            }
+
+            if (procurement.Vendor != null)
+            {
+                procurement.Vendor.EntityId = procurement.Id;
+                procurement.Vendor.EntityType = EntityType.Procurement;
+            }
 
             var updateRequest = new UpdateEntitiesCommand<Procurement>(DbContext, procurement);
             var response = await updateRequest.ExecuteAsync();

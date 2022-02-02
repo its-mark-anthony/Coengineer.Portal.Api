@@ -1,13 +1,19 @@
-﻿using System.Collections.Generic;
+﻿using Coengineer.Portal.Shared;
+using System;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
     public class ProcurementCreateDto : ProcurementUpdateDto
     {
-        public DeliveryDto Delivery { get; set; }
+        [PropertyRequired]
+        public string OrderNo { get; set; }
 
-        public VendorDto Vendor{ get; set; }
+        [PropertyRequired]
+        public Guid EntityId { get; set; }
 
-        public ICollection<ProcurementItemDto> ProcurementItems { get; set; }
+        [PropertyRequired]
+        public EntityType EntityType { get; set; }
+
     }
 }
