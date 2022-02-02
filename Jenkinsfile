@@ -48,6 +48,7 @@ def getImageDefinitions() {
         "portal-administration-api: Services/Coengineer.Portal.Administration.Api",
         "portal-timesheet-api: Services/Coengineer.Portal.Timesheet.Api",
         "portal-project-api: Services/Coengineer.Portal.Project.Api",
+        "portal-accounting-api: Services/Coengineer.Portal.Accounting.Api",
         "portal-api: Gateway/Coengineer.Portal.Api"
     ];
 }
