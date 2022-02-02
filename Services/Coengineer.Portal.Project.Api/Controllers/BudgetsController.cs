@@ -10,11 +10,11 @@ namespace Coengineer.Portal.Project.Api.Controllers
     [Authorize]
     [ApiController]
     [Route(ApiConstants.ApiRouteProjects)]
-    public class ProjectBudgetsController : ControllerBase
+    public class BudgetsController : ControllerBase
     {
         private readonly IBudgetService budgetService;
 
-        public ProjectBudgetsController(
+        public BudgetsController(
             IBudgetService budgetService)
         {
             this.budgetService = budgetService;
@@ -44,13 +44,12 @@ namespace Coengineer.Portal.Project.Api.Controllers
         }
 
         [HttpPut]
-        [Route("{projectId}/budgets/{budgetId}")]
+        [Route("budgets/{id}")]
         public async Task<IActionResult> UpdateBudgetAsync(
-            Guid projectId,
-            Guid budgetId,
+            Guid id,
             ProjectBudgetUpdateDto payload)
         {
-            var response = await budgetService.UpdateBudgetAsync(projectId, budgetId, payload);
+            var response = await budgetService.UpdateBudgetAsync(id, payload);
             return Ok(response);
         }
 

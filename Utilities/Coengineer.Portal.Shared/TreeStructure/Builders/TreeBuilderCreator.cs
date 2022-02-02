@@ -10,17 +10,20 @@ namespace Coengineer.Portal.Shared
         private readonly Func<TEntity, bool> IsParentFunc;
         private readonly Func<TEntity, TEntity, bool> FindChildFunc;
         private readonly Action<TResult, TResult> AddChildFunc;
+        private readonly Comparison<TEntity> SortFunc;
 
         public TreeBuilderCreator(
             Func<TEntity, TResult> transformFunc,
             Func<TEntity, bool> isParentFunc,
             Func<TEntity, TEntity, bool> findChildFunc,
-            Action<TResult, TResult> addChildFunc)
+            Action<TResult, TResult> addChildFunc,
+            Comparison<TEntity> sortFunc = null)
         {
             TransformFunc = transformFunc;
             IsParentFunc = isParentFunc;
             FindChildFunc = findChildFunc;
             AddChildFunc = addChildFunc;
+            SortFunc = sortFunc;
         }
 
         public IList<TResult> Results { get; private set; }
@@ -31,41 +34,44 @@ namespace Coengineer.Portal.Shared
 
             // Convert flat records to tree items
             var flatRecords = entities.ToList();
-            var flatTreeRecords = ConvertFlatRecordsToTreeItems(flatRecords);
+            var flatTreeRecords = ConvertFlatRecordsToTreeItems(flatRecords)?.ToList();
+            if (SortFunc != null)
+                flatTreeRecords?.Sort((first, second) => SortFunc(first.Data, second.Data));
 
             // Get all parents and remove it from the entity list
-            var treeRecords = BuildParentTreeNodes(ref flatTreeRecords);
+            var treeNodes = BuildTreeNodes(flatTreeRecords);
 
             var treeResults = new List<TResult>();
-            treeRecords.ToList().ForEach(treeRecord => {
-                var result = BuildChildrenTreeResult(treeRecord, flatTreeRecords);
+            treeNodes.parentNodes.ToList().ForEach(treeRecord => {
+                var result = BuildChildrenTreeResult(treeRecord, treeNodes.childNodes);
                 treeResults.Add(result);
             });
 
             Results = treeResults;
         }
 
-        private IList<TreeNode<TEntity>> BuildParentTreeNodes(
-            ref IList<TreeNode<TEntity>> flatNodes)
+        private (IList<TreeNode<TEntity>> parentNodes, IList<TreeNode<TEntity>> childNodes) BuildTreeNodes(
+            IList<TreeNode<TEntity>> flatNodes)
         {
-            if (flatNodes.IsNullOrEmpty()) return null;
+            if (flatNodes.IsNullOrEmpty()) return (null, null);
 
-            var flatParentTreeRecords = GetParentTreeItems(flatNodes)?.ToList();
+            var flatParentNodes = GetParentTreeItems(flatNodes)?.ToList();
+            var flatChildNodes = flatNodes.ToList();
 
-            foreach (var record in flatParentTreeRecords)
+            foreach (var record in flatParentNodes)
             {
-                var parentTreeFound = flatParentTreeRecords
+                var parentTreeFound = flatParentNodes
                     .Find(treeRecord => treeRecord.Id == record.Id);
                 if (parentTreeFound == null) continue;
 
-                flatNodes.Remove(parentTreeFound);
+                flatChildNodes.Remove(parentTreeFound);
             }
-            return flatParentTreeRecords;
+            return (flatParentNodes, flatChildNodes);
         }
 
         private TResult BuildChildrenTreeResult(
-                    TreeNode<TEntity> parentNode,
-                    IList<TreeNode<TEntity>> targetNodes)
+            TreeNode<TEntity> parentNode,
+            IList<TreeNode<TEntity>> targetNodes)
         {
             if (parentNode == null) return default;
 
@@ -74,6 +80,9 @@ namespace Coengineer.Portal.Shared
                 .Where(node => FindChildFunc(parentNode.Data, node.Data))
                 .ToList();
 
+            if (SortFunc != null)
+                childrenNodes?.Sort((first, second) => SortFunc(first.Data, second.Data));
+
             childrenNodes?.ForEach(childNode =>
             {
                 var childResult = BuildChildrenTreeResult(childNode, targetNodes);
@@ -81,18 +90,6 @@ namespace Coengineer.Portal.Shared
             });
 
             return parentResult;
-
-            //targetNodes.ToList().ForEach(targetNode =>
-            //{
-            //    if (treeBuilder.FindParentFunc(parentNode.Data, targetNode.Data))
-            //    {
-            //        var childResult = treeBuilder.TransformFunc(targetNode.Data);
-            //        treeBuilder.AddChildFunc(parentResult, childResult);
-
-            //        BuildChildrenTreeResult(targetNode, targetNodes);
-            //        return;
-            //    }
-            //});
         }
 
         private IList<TreeNode<TEntity>> GetParentTreeItems(

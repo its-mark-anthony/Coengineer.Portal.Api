@@ -80,20 +80,18 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Update project budget
         /// </summary>
-        /// <param name="projectId">The unique id of the project</param>
-        /// <param name="budgetId">The unique id of the budget</param>
+        /// <param name="id">The unique id of the budget</param>
         /// <param name="payload">Entity payload to update.</param>
-        [HttpPost]
-        [Route("{projectId}/budgets/{budgetId}")]
+        [HttpPut]
+        [Route("budgets/{id}")]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> UpdateBudgetAsync(
-            Guid projectId,
-            Guid budgetId,
+            Guid id,
             [FromBody] ProjectBudgetUpdateDto payload)
         {
-            var response = await _apiProjectBudgetService.UpdateProjectBudgetsAsync(projectId, budgetId, payload);
+            var response = await _apiProjectBudgetService.UpdateProjectBudgetsAsync(id, payload);
             return ApiResponse(response);
         }
 

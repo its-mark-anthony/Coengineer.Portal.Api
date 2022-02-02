@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class TasksCriteria : TasksCriteriaDto
+    public class ProjectTasksCriteria : ProjectTasksCriteriaDto
     {
         public Guid? ProjectId { get; set; }
     }

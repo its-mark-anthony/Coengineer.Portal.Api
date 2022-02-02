@@ -7,13 +7,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Project.DataLayer
 {
-    public class GetTasksQuery : DbQueryBase<Task, TasksCriteria>
+    public class GetTasksQuery : DbQueryBase<Task, ProjectTasksCriteria>
     {
         private readonly ProjectDbContext _context;
 
         public GetTasksQuery(
             ProjectDbContext context,
-            Request<TasksCriteria> request)
+            Request<ProjectTasksCriteria> request)
             : base(context.UserContext, request)
         {
             _context = context;

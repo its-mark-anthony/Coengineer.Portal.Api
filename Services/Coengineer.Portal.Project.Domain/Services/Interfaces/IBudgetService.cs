@@ -17,8 +17,7 @@ namespace Coengineer.Portal.Project
             ProjectBudgetCreateDto create);
 
         Task<Response<ProjectBudgetDto>> UpdateBudgetAsync(
-            Guid projectId, 
-            Guid budgetId,
+            Guid id,
             ProjectBudgetUpdateDto update);
 
         Task<Response<ProjectBudgetDto>> DeleteBudgetAsync(Guid id);

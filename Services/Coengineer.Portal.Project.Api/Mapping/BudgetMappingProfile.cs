@@ -32,7 +32,8 @@ namespace Coengineer.Portal.Project.Api
                         UnitOfValue.Amount : UnitOfValue.Percentage))
                 .ReverseMap();
 
-            CreateMap<Budget, DataLayer.Task>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectBudgetUpdateDto, Budget>(MemberList.Destination).ReverseMap();
+            CreateMap<Budget, Task>(MemberList.Destination).ReverseMap();
         }
     }
 }
