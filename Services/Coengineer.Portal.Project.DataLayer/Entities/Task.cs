@@ -15,6 +15,8 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public bool AllowTimeEntry { get; set; }
 
+        public int DisplayOrder { get; set; }
+
         public Instant? StartDate { get; set; }
 
         public Instant? EndDate { get; set; }
@@ -24,8 +26,6 @@ namespace Coengineer.Portal.Project.DataLayer
         public decimal? ActualHours { get; set; }       // TODO: Possibly removed when get all duration is OK
 
         public decimal? Cost { get; set; }
-
-        public int? DisplayOrder { get; set; }
 
         public int? Level { get; set; }
 

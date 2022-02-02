@@ -17,8 +17,7 @@ namespace Coengineer.Portal.ApiClient
             ProjectBudgetCreateDto payload);
 
         Task<Response<ProjectBudgetDto>> UpdateProjectBudgetsAsync(
-            Guid projectId,
-            Guid budgetId,
+            Guid id,
             ProjectBudgetUpdateDto payload);
 
         Task<Response<ProjectBudgetDto>> DeleteProjectBudgetAsync(Guid id);

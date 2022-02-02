@@ -65,13 +65,12 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<ProjectBudgetDto>> UpdateProjectBudgetsAsync(
-            Guid projectId,
-            Guid budgetId,
+            Guid id,
             ProjectBudgetUpdateDto payload)
         {
             try
             {
-                var route = $"/{ApiRoute}/{projectId}/budgets/{budgetId}";
+                var route = $"/{ApiRoute}/budgets/{id}";
                 var response = await ApiHttpClient(ApiRequester.Admin)
                     .PutAsync(route, SerializeRequestPayload(payload));
                 if (!response.IsSuccessStatusCode)

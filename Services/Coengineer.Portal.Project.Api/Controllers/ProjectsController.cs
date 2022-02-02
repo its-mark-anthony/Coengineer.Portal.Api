@@ -70,72 +70,11 @@ namespace Coengineer.Portal.Project.Api.Controllers
         }
 
         [HttpPost]
-        [Route("search-task-ids")]
-        public async Task<IActionResult> SearchTaskIds([FromBody] EntitySummaryRequestDto request)
-        {
-            var entitySummary = await _taskService.GetTaskIdsByProjects(request);
-            return Ok(entitySummary);
-        }
-
-        [HttpPost]
         [Route("{id}/clone")]
         public async Task<IActionResult> CloneAsync(Guid id, [FromBody] ProjectCloneDto payload)
         {
             var clonedEntity = await _projectService.CloneEntityAsync(id, payload);
             return Ok(clonedEntity);
-        }
-
-        [HttpGet]
-        [Route("{id}/tasks")]
-        public async Task<IActionResult> GetAllTasksAsync(
-            Guid id,
-            [FromQuery] TasksCriteria criteria)
-        {
-            var dbRequest = new Request<TasksCriteria>(criteria);
-            dbRequest.Criteria.ProjectId = id;
-            var response = await _taskService.GetTasksAsync(dbRequest);
-            return Ok(response);
-        }
-
-        [HttpGet]
-        [Route("{id}/tasks/{taskId}")]
-        public async Task<IActionResult> GetTaskAsync(
-            Guid id,
-            Guid taskId)
-        {
-            var response = await _taskService.GetTaskAsync(id, taskId);
-            return Ok(response);
-        }
-
-        [HttpPost]
-        [Route("{id}/tasks")]
-        public async Task<IActionResult> CreateTaskAsync(
-            Guid id,
-            ProjectTaskCreateDto createPayload)
-        {
-            var response = await _taskService.CreateTaskAsync(id, createPayload);
-            return Ok(response);
-        }
-
-        [HttpPut]
-        [Route("{id}/tasks/{taskId}")]
-        public async Task<IActionResult> UpdateTaskAsync(
-            Guid id,
-            Guid taskId,
-            ProjectTaskUpdateDto updatePayload)
-        {
-            var response = await _taskService.UpdateTaskAsync(id, taskId, updatePayload);
-            return Ok(response);
-        }
-
-        [HttpDelete]
-        [Route("{id}/tasks/{taskId}")]
-        public async Task<IActionResult> DeleteTaskAsync(
-            Guid id,
-            Guid taskId)
-        {
-            var response = await _taskService.DeleteTaskAsync(id, taskId);
-            return Ok(response);
         }
 
         [HttpGet]

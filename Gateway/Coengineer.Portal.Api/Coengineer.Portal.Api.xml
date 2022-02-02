@@ -497,12 +497,11 @@
             <param name="projectId">The unique id of the project</param>
             <param name="payload">Entity payload to save.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.UpdateBudgetAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProjectBudgetUpdateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.UpdateBudgetAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetUpdateDto)">
             <summary>
             Update project budget
             </summary>
-            <param name="projectId">The unique id of the project</param>
-            <param name="budgetId">The unique id of the budget</param>
+            <param name="id">The unique id of the budget</param>
             <param name="payload">Entity payload to update.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.DeleteAsync(System.Guid)">
@@ -561,42 +560,6 @@
             </summary>
             <param name="id">Id of the target entity to be cloned</param>
             <param name="payload">Information of the cloned project</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetAllProjectTasksAsync(System.Guid,Coengineer.Portal.Models.TasksCriteriaDto)">
-            <summary>
-            Gets the list of project tasks
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="criteria">Search Criteria</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectTaskAsync(System.Guid,System.Guid)">
-            <summary>
-            Gets the project task details by id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="taskId">Project Task Id</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.CreateProjectTaskAsync(System.Guid,Coengineer.Portal.Models.ProjectTaskCreateDto)">
-            <summary>
-            Creates the project task
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="createPayload">Entity payload to create.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.UpdateProjectTaskAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProjectTaskUpdateDto)">
-            <summary>
-            Updates the project by id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="taskId">Task Id to be updated.</param>
-            <param name="updatePayload">Payload to update the Project Task.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.DeleteProjectTaskAsync(System.Guid,System.Guid)">
-            <summary>
-            Deletes the project task by id
-            </summary>
-            <param name="id">Project Task</param>
-            <param name="taskId">Task Id to be Deleted</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectClientPurchaseOrderAsync(System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderCriteriaDto)">
             <summary>
@@ -669,6 +632,26 @@
             </summary>
             <param name="id">Project Id</param>
             <param name="contractId">Contract Id</param>
+        </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ProjectTasksController">
+            <summary>
+            Project tasks controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectTasksController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectBudgetsController},Coengineer.Portal.ApiClient.IApiProjectTaskService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiProjectTaskService">API Project Task Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectTasksController.GetTasksAsync(System.Guid,Coengineer.Portal.Models.ProjectTasksCriteriaDto)">
+            <summary>
+            Get the list of project tasks
+            </summary>
+            <param name="projectId">The unique id of the project</param>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ReportsController">
             <summary>

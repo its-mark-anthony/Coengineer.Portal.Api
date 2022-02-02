@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Models
 
         public string Code { get; set; }
 
-        public bool TimeEntryEnabled { get; set; }
+        public bool AllowTimeEntry { get; set; }
 
         public int DisplayOrder { get; set; }
 
@@ -34,6 +34,6 @@ namespace Coengineer.Portal.Models
 
         public Guid? TaskId { get; set; }
 
-        public ICollection<ProjectBudgetDto> Budgets { get; set; }
+        public ICollection<ProjectBudgetDto> Budgets { get; set; } = new List<ProjectBudgetDto>();
     }
 }
