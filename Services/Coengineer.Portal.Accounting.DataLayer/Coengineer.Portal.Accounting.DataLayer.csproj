@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net5.0</TargetFramework>
@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Scripts\202201211348_Create-Procurement.sql" />
+    <EmbeddedResource Include="Scripts\202202021341_Update-Procurement-column-items.sql" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,5 +25,5 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Core\Coengineer.Portal.Core\Coengineer.Portal.Core.csproj" />
   </ItemGroup>
-  
+
 </Project>

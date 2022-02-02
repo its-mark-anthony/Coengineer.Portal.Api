@@ -1,6 +1,6 @@
 do $$
 begin
-  -- procurement
+  -- Procurements
   if (select not exists(select from information_schema.tables where table_schema = 'public' and table_name = 'procurements')) then
     create table public.procurements
     (
@@ -69,7 +69,7 @@ begin
       tablespace pg_default;
   end if;
 
-  --Delivery Details
+  -- Deliveries
   if (select not exists(select from information_schema.tables where table_schema = 'public' and table_name = 'deliveries')) then
     create table public.deliveries
     (
@@ -100,7 +100,7 @@ begin
       tablespace pg_default;
   end if;
 
-  -- Vendor Details
+  -- Vendors
   if (select not exists(select from information_schema.tables where table_schema = 'public' and table_name = 'vendors')) then
     create table public.vendors
     (

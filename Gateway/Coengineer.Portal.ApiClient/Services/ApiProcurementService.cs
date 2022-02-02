@@ -15,11 +15,13 @@ namespace Coengineer.Portal.ApiClient
     {
         private readonly IApiApprovalService _apiApprovalService;
         private readonly IApiCompanyService _apiCompanyService;
+        private readonly IApiUserService _apiUserService;
 
         public ApiProcurementService(
             HttpClient httpClient,
             IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
+            IApiUserService apiUserService,
             IApiCompanyService apiCompanyService,
             IApiApprovalService apiApprovalService) :
           base(apiConfig.AccountingUrl, 
@@ -29,6 +31,7 @@ namespace Coengineer.Portal.ApiClient
         {
             _apiApprovalService = apiApprovalService;
             _apiCompanyService = apiCompanyService;
+            _apiUserService = apiUserService;
         }
 
         public async Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(
@@ -128,6 +131,13 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+                //Get User Information if provided User Id.
+                if (payload.Delivery != null && payload.Delivery.ContactUserId != null)
+                {
+                    var userQuery = await _apiUserService.GetUserAsync(payload.Delivery.ContactUserId.Value);
+                    payload.Delivery.ContactUserName = userQuery.Data?.FullName ?? string.Empty;
+                }
+
                 var procurementResponse = await CreateEntityAsync<ProcurementDto,
                     ProcurementCreateDto>(payload, ApiRequester.Admin);
 
@@ -159,6 +169,13 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+                //Get User Information if provided User Id.
+                if (payload.Delivery != null && payload.Delivery.ContactUserId != null)
+                {
+                    var userQuery = await _apiUserService.GetUserAsync(payload.Delivery.ContactUserId.Value);
+                    payload.Delivery.ContactUserName = userQuery.Data?.FullName ?? string.Empty;
+                }
+
                 var procurementResponse = await UpdateEntityAsync<ProcurementDto,
                     ProcurementUpdateDto>(id, payload, ApiRequester.Admin);
 

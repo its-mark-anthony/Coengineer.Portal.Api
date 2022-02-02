@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Models
     {
         public string OrderNo { get; set; }
 
-        public decimal Value { get; set; }
+        public decimal TotalAmount { get; set; }
 
         public Instant OrderDate { get; set; }
 
