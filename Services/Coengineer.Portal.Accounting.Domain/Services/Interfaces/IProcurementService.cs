@@ -33,5 +33,7 @@ namespace Coengineer.Portal.Accounting.Domain
             Guid procurementId,
             Guid itemId,
             ProcurementItemUpdateDto payload);
+
+        Task<Response<ProcurementItemDto>> DeleteProcurementItemAsync(Guid id);
     }
 }

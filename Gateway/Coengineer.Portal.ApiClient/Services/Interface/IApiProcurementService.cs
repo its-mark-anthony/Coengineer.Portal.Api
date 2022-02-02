@@ -32,5 +32,9 @@ namespace Coengineer.Portal.ApiClient
             Guid procurementId,
             Guid itemId,
             ProcurementItemUpdateDto payload);
+
+        Task<Response<ProcurementItemDto>> DeleteProcurementItemAsync(
+            Guid procurementId,
+            Guid itemId);
     }
 }

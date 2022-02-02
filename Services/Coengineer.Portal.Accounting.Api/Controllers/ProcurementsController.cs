@@ -93,5 +93,15 @@ namespace Coengineer.Portal.Accounting.Api.Controllers
             var response = await _procurementService.UpdateProcurementItemAsync(id, itemId, payload);
             return Ok(response);
         }
+
+        [HttpDelete]
+        [Route("{id}/items/{itemId}")]
+        public async Task<IActionResult> DeleteProcurementItemAsync(
+            Guid id,
+            Guid itemId)
+        {
+            var response = await _procurementService.DeleteProcurementItemAsync(itemId);
+            return Ok(response);
+        }
     }
 }

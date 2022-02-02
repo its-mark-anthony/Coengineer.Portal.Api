@@ -21,6 +21,7 @@ namespace Coengineer.Portal.Api.Controllers
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
     public class ProcurementsController : ApiControllerBase
     {
         private readonly IApiProcurementService _apiProcurementService;
@@ -91,7 +92,6 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPut]
         [Route("{id}")]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.NotFound)]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> UpdateProcurementAsync(
@@ -109,7 +109,6 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("{id}/items")]
         [ProducesResponseType(typeof(Response<List<ProcurementItemDto>>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<List<ProcurementItemDto>>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetLineItemsAsync(Guid id)
         {
@@ -157,7 +156,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// Updates a Procurement Line Item
         /// </summary>
         /// <param name="id">Id of the Procurement</param>
-        /// <param name="itemId">Line Item Id of the Procurement Details</param>
+        /// <param name="itemId">Line Item Id of the Procurement Item</param>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPut]
         [Route("{id}/items/{itemId}")]
@@ -170,6 +169,22 @@ namespace Coengineer.Portal.Api.Controllers
             [FromBody] ProcurementItemUpdateDto payload)
         {
             var response = await _apiProcurementService.UpdateProcurementItemAsync(id, itemId, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Deletes a Procurement Line Item
+        /// </summary>
+        /// <param name="id">Id of the Procurement</param>
+        /// <param name="itemId">Line Item Id of the Procurement Item</param>
+        [HttpDelete]
+        [Route("{id}/items/{itemId}")]
+        [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> DeleteProcurementItemAsync(Guid id, Guid itemId)
+        {
+            var response = await _apiProcurementService.DeleteProcurementItemAsync(id, itemId);
             return ApiResponse(response);
         }
     }

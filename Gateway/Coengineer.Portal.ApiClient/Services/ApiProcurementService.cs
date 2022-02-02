@@ -39,7 +39,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiCriteria = Mapper.Map<ProcurementsCriteriaDto>(criteria);
+                var apiCriteria = Mapper.Map<ProcurementsCriteria>(criteria);
                 var apiEndpoint = $"/{ApiRoute}{ apiCriteria.ToQueryParameter() }";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
@@ -269,6 +269,26 @@ namespace Coengineer.Portal.ApiClient
                 var apiEndpoint = $"/{ApiRoute}/{procurementId}/items/{itemId}";
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
                     .PutAsync(apiEndpoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<ProcurementItemDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProcurementItemDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProcurementItemDto>> DeleteProcurementItemAsync(
+            Guid procurementId,
+            Guid itemId)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{procurementId}/items/{itemId}";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).DeleteAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
 
