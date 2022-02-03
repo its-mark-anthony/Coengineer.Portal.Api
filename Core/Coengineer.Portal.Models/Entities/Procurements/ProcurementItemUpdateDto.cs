@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
     {
         public string Description { get; set; }
 
-        public string AccountAllocation { get; set; }
+        public AllocationType AccountAllocation { get; set; }
 
         public int Quantity { get; set; }
 

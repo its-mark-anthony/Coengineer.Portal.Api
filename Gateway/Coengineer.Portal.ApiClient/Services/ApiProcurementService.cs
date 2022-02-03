@@ -13,6 +13,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiProcurementService : ApiClientBase, IApiProcurementService
     {
+        private readonly IApiProjectService _apiProjectService;
         private readonly IApiApprovalService _apiApprovalService;
         private readonly IApiCompanyService _apiCompanyService;
         private readonly IApiUserService _apiUserService;
@@ -21,6 +22,7 @@ namespace Coengineer.Portal.ApiClient
             HttpClient httpClient,
             IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
+            IApiProjectService apiProjectService,
             IApiUserService apiUserService,
             IApiCompanyService apiCompanyService,
             IApiApprovalService apiApprovalService) :
@@ -29,6 +31,7 @@ namespace Coengineer.Portal.ApiClient
               httpClient,
               serviceProvider)
         {
+            _apiProjectService = apiProjectService;
             _apiApprovalService = apiApprovalService;
             _apiCompanyService = apiCompanyService;
             _apiUserService = apiUserService;
@@ -200,6 +203,31 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<ProcurementDto>> CloneProcurementAsync(Guid id)
+        {
+            try
+            {
+                var payload = new ProcurementCloneDto()
+                {
+                    OrderNo = await DetermineNextOrderNo(id)
+                };
+
+                var apiEndpoint = $"/{ApiRoute}/{id}/clone";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(apiEndpoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<ProcurementDto>(apiResponse.Content);
+
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProcurementDto>(exception.Message);
+            }
+        }
+
         public async Task<Response<List<ProcurementItemDto>>> GetProcurementItemsAsync(Guid procurementId)
         {
             try
@@ -300,5 +328,24 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<ProcurementItemDto>(exception.Message);
             }
         }
+
+        private async Task<string> DetermineNextOrderNo(Guid id)
+        {
+            var procurementResponse = await GetProcurementAsync(id);
+            var procurementsSummary = await GetProcurementsAsync(new ProcurementsCriteriaDto()
+            {
+                EntityId = procurementResponse.Data.EntityId
+            });
+
+            var projectCriteria = new ProjectsCriteria()
+            {
+                Id = procurementResponse.Data.EntityId
+            };
+            var projectResponse = await _apiProjectService.SearchProjectsAsync(projectCriteria);
+
+            return await Task.Run(
+                () => $"{projectResponse.Data.FirstOrDefault().Name}-{++procurementsSummary.TotalCount:000}");
+        }
+
     }
 }

@@ -18,6 +18,8 @@ namespace Coengineer.Portal.ApiClient
             Guid id,
             ProcurementUpdateDto payload);
 
+        Task<Response<ProcurementDto>> CloneProcurementAsync(Guid id);
+
         Task<Response<List<ProcurementItemDto>>> GetProcurementItemsAsync(Guid procurementId);
 
         Task<Response<ProcurementItemDto>> GetProcurementItemAsync(

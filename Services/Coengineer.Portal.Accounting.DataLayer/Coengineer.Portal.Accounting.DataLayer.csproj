@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Scripts\202201211348_Create-Procurement.sql" />
+    <EmbeddedResource Include="Scripts\202202021341_Update-Procurement-account-allocation.sql" />
     <EmbeddedResource Include="Scripts\202202021341_Update-Procurement-column-items.sql" />
   </ItemGroup>
 

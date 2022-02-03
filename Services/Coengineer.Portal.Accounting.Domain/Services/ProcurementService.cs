@@ -173,6 +173,32 @@ namespace Coengineer.Portal.Accounting.Domain
             return Response<ProcurementDto>.Success(mappedEntity);
         }
 
+        public async Task<Response<ProcurementDto>> CloneProcurementAsync(
+            Guid id,
+            ProcurementCloneDto payload)
+        {
+            var criteria = new ProcurementsCriteria()
+            {
+                Id = id,
+                IncludeDetails = true,
+            };
+            var queryRequest = new GetProcurementsQuery(DbContext, new Request<ProcurementsCriteria>(criteria));
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
+                return Response<ProcurementDto>.DatabaseRequestError(queryResult.ErrorMessage);
+
+            var createPayload = Mapper.Map<ProcurementCreateDto>(queryResult.Data.FirstOrDefault());
+            createPayload.OrderNo = payload.OrderNo;
+
+            if (createPayload.Vendor != null)
+                createPayload.Vendor.Id = Guid.Empty;
+
+            if (createPayload.Delivery != null)
+                createPayload.Delivery.Id = Guid.Empty;
+
+            return await CreateProcurementAsync(createPayload);
+        }
+
         public async Task<Response<List<ProcurementItemDto>>> GetProcurementItemsAsync(Guid procurementId)
         {
             var criteria = new ProcurementItemsCriteria()
