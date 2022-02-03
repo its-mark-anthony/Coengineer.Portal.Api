@@ -33,7 +33,8 @@ namespace Coengineer.Portal.Accounting.Domain
             var queryRequest = new GetProcurementsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
-                return Response<List<ProcurementDto>>.DatabaseRequestError(queryResult.ErrorMessage);
+                return Response<List<ProcurementDto>>
+                    .DatabaseRequestError(queryResult.ErrorMessage);
 
             var mappedEntity = Mapper.Map<List<ProcurementDto>>(queryResult.Data);
             return Response<List<ProcurementDto>>.Success(mappedEntity);
@@ -68,7 +69,8 @@ namespace Coengineer.Portal.Accounting.Domain
             var request = new CreateEntitiesCommand<Procurement>(DbContext, entity);
             var response = await request.ExecuteAsync();
             if (response.Failed)
-                return Response<ProcurementDto>.DatabaseRequestError(response.ErrorMessage);
+                return Response<ProcurementDto>
+                    .DatabaseRequestError(response.ErrorMessage);
 
             var record = response.Data.FirstOrDefault();
             if (createPayload.Delivery != null)
@@ -94,7 +96,8 @@ namespace Coengineer.Portal.Accounting.Domain
                 var vendorRequest = new UpdateEntitiesCommand<Vendor>(DbContext, vendorEntity);
                 var vendorResponse = await vendorRequest.ExecuteAsync();
                 if (vendorResponse.Failed)
-                    return Response<ProcurementDto>.DatabaseRequestError(vendorResponse.ErrorMessage);
+                    return Response<ProcurementDto>
+                        .DatabaseRequestError(vendorResponse.ErrorMessage);
 
                 record.Vendor = vendorResponse.Data.FirstOrDefault();
             }
@@ -163,11 +166,10 @@ namespace Coengineer.Portal.Accounting.Domain
             var updateRequest = new UpdateEntitiesCommand<Procurement>(DbContext, procurement);
             var response = await updateRequest.ExecuteAsync();
             if (response.Failed)
-                return Response<ProcurementDto>.DatabaseRequestError(response.ErrorMessage);
+                return Response<ProcurementDto>
+                    .DatabaseRequestError(response.ErrorMessage);
 
-            var record = response.Data.FirstOrDefault();
-
-            var mappedEntity = Mapper.Map<ProcurementDto>(record);
+            var mappedEntity = Mapper.Map<ProcurementDto>(response.Data.FirstOrDefault());
             return Response<ProcurementDto>.Success(mappedEntity);
         }
 
@@ -200,7 +202,8 @@ namespace Coengineer.Portal.Accounting.Domain
                 new Request<ProcurementItemsCriteria>(criteria));
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-                return Response<ProcurementItemDto>.DatabaseRequestError(queryResult.ErrorMessage);
+                return Response<ProcurementItemDto>
+                    .DatabaseRequestError(queryResult.ErrorMessage);
 
             var mappedEntities = Mapper.Map<ProcurementItemDto>(queryResult.Data.FirstOrDefault());
             return Response<ProcurementItemDto>.Success(mappedEntities, queryResult.TotalCount);
@@ -222,11 +225,10 @@ namespace Coengineer.Portal.Accounting.Domain
             var request = new CreateEntitiesCommand<ProcurementItem>(DbContext, entity);
             var response = await request.ExecuteAsync();
             if (response.Failed)
-                return Response<ProcurementItemDto>.DatabaseRequestError(response.ErrorMessage);
+                return Response<ProcurementItemDto>
+                    .DatabaseRequestError(response.ErrorMessage);
 
-            var record = response.Data.FirstOrDefault();
-
-            var mappedEntity = Mapper.Map<ProcurementItemDto>(record);
+            var mappedEntity = Mapper.Map<ProcurementItemDto>(response.Data.FirstOrDefault());
             return Response<ProcurementItemDto>.Success(mappedEntity);
         }
 
@@ -246,7 +248,8 @@ namespace Coengineer.Portal.Accounting.Domain
             var queryRequest = new GetProcurementItemsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
-                return Response<ProcurementItemDto>.DatabaseRequestError(queryResult.ErrorMessage);
+                return Response<ProcurementItemDto>
+                    .DatabaseRequestError(queryResult.ErrorMessage);
 
             if (queryResult.Data.IsNullOrEmpty())
                 return Response<ProcurementItemDto>.UnprocessableEntityError(
@@ -258,11 +261,36 @@ namespace Coengineer.Portal.Accounting.Domain
             var updateRequest = new UpdateEntitiesCommand<ProcurementItem>(DbContext, procurementDetails);
             var response = await updateRequest.ExecuteAsync();
             if (response.Failed)
-                return Response<ProcurementItemDto>.DatabaseRequestError(response.ErrorMessage);
+                return Response<ProcurementItemDto>
+                    .DatabaseRequestError(response.ErrorMessage);
 
-            var record = response.Data.FirstOrDefault();
+            var mappedEntity = Mapper.Map<ProcurementItemDto>(response.Data.FirstOrDefault());
+            return Response<ProcurementItemDto>.Success(mappedEntity);
+        }
 
-            var mappedEntity = Mapper.Map<ProcurementItemDto>(record);
+        public async Task<Response<ProcurementItemDto>> DeleteProcurementItemAsync(Guid id)
+        {
+            var request = new Request<ProcurementItemsCriteria>(
+                new ProcurementItemsCriteria() { Id = id });
+
+            var queryRequest = new GetProcurementItemsQuery(DbContext, request);
+            var queryResult = await queryRequest.ExecuteQueryAsync();
+            if (queryResult.Failed)
+                return Response<ProcurementItemDto>
+                    .DatabaseRequestError(queryResult.ErrorMessage);
+
+            if (queryResult.Data.IsNullOrEmpty())
+                return Response<ProcurementItemDto>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
+
+            var procurementDetails = queryResult.Data.FirstOrDefault();
+            var updateRequest = new DeleteEntitiesCommand<ProcurementItem>(DbContext, procurementDetails);
+            var response = await updateRequest.ExecuteAsync();
+            if (response.Failed)
+                return Response<ProcurementItemDto>
+                    .DatabaseRequestError(response.ErrorMessage);
+
+            var mappedEntity = Mapper.Map<ProcurementItemDto>(response.Data.FirstOrDefault());
             return Response<ProcurementItemDto>.Success(mappedEntity);
         }
     }
