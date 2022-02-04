@@ -19,6 +19,10 @@ namespace Coengineer.Portal.Accounting.Domain
             Guid id,
             ProcurementUpdateDto payload);
 
+        Task<Response<ProcurementDto>> CloneProcurementAsync(
+            Guid id,
+            ProcurementCloneDto payload);
+
         Task<Response<List<ProcurementItemDto>>> GetProcurementItemsAsync(Guid procurementId);
 
         Task<Response<ProcurementItemDto>> GetProcurementItemAsync(

@@ -103,6 +103,21 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Clones the selected Procurement
+        /// </summary>
+        /// <param name="id">Id of the target entity to be updated.</param>
+        [HttpPost]
+        [Route("{id}/clone")]
+        [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> CloneProcurementAsync(Guid id)
+        {
+            var response = await _apiProcurementService.CloneProcurementAsync(id);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Gets the Procurement Detail List
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
