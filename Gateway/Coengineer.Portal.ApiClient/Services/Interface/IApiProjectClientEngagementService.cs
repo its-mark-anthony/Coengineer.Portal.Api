@@ -52,7 +52,6 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<List<AttachmentDto>>> DeleteAttachmentsAsync(
             Guid entityId,
-            EntityType entityType,
-            IEnumerable<AttachmentRequestDto> attachmentSaveList = null);
+            EntityType entityType);
     }
 }
