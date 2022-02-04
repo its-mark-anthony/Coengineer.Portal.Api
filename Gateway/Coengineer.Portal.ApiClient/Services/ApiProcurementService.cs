@@ -14,6 +14,7 @@ namespace Coengineer.Portal.ApiClient
     public class ApiProcurementService : ApiClientBase, IApiProcurementService
     {
         private readonly IApiProjectService _apiProjectService;
+        private readonly IApiProjectBudgetService _apiProjectBudgetService;
         private readonly IApiApprovalService _apiApprovalService;
         private readonly IApiCompanyService _apiCompanyService;
         private readonly IApiUserService _apiUserService;
@@ -24,6 +25,7 @@ namespace Coengineer.Portal.ApiClient
             IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
             IApiProjectService apiProjectService,
+            IApiProjectBudgetService apiProjectBudgetService,
             IApiUserService apiUserService,
             IApiCompanyService apiCompanyService,
             IApiApprovalService apiApprovalService,
@@ -34,6 +36,7 @@ namespace Coengineer.Portal.ApiClient
               serviceProvider)
         {
             _apiProjectService = apiProjectService;
+            _apiProjectBudgetService = apiProjectBudgetService;
             _apiApprovalService = apiApprovalService;
             _apiCompanyService = apiCompanyService;
             _apiUserService = apiUserService;
@@ -54,9 +57,9 @@ namespace Coengineer.Portal.ApiClient
                 var procurementResponse = await MapApiEntityResponseAsync<List<ProcurementSummaryDto>>(
                     apiResponse.Content);
 
-                // Obtain and assign the associated approval status
-                if (procurementResponse.Data != null)
+                if (!procurementResponse.Data.IsNullOrEmpty())
                 {
+                    // Obtain and assign the associated approval status
                     foreach (var record in procurementResponse.Data)
                     {
                         var approvalRequest = new ApprovalStatusRequestDto()
@@ -265,7 +268,29 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
 
-                return await MapApiEntityResponseAsync<List<ProcurementItemDto>>(apiResponse.Content);
+                var lineItems = await MapApiEntityResponseAsync<List<ProcurementItemDto>>(apiResponse.Content);
+
+                if (!lineItems.Data.IsNullOrEmpty())
+                {
+                    var procurementResponse = await GetProcurementAsync(procurementId);
+
+                    // Get Budget Code
+                    foreach(var item in lineItems.Data)
+                    {
+                        var criteria = new ProjectBudgetCriteria()
+                        {
+                            Id = item.BudgetId
+                        };
+                        var budgetResponse = await _apiProjectBudgetService.GetProjectBudgetsAsync(
+                            procurementResponse.Data.EntityId,
+                            criteria);
+
+                        if (!budgetResponse.Data.IsNullOrEmpty())
+                            item.Code = budgetResponse.Data.FirstOrDefault().Code;
+                    }
+                }
+
+                return lineItems;
             }
             catch (Exception exception)
             {
@@ -285,7 +310,25 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
 
-                return await MapApiEntityResponseAsync<ProcurementItemDto>(apiResponse.Content);
+                var lineItem = await MapApiEntityResponseAsync<ProcurementItemDto>(apiResponse.Content);
+
+                if (lineItem.Data != null)
+                {
+                    // Get Budget Code
+                    var procurementResponse = await GetProcurementAsync(procurementId);
+                    var criteria = new ProjectBudgetCriteria()
+                    {
+                        Id = lineItem.Data.BudgetId
+                    };
+                    var budgetResponse = await _apiProjectBudgetService.GetProjectBudgetsAsync(
+                        procurementResponse.Data.EntityId,
+                        criteria);
+
+                    if (!budgetResponse.Data.IsNullOrEmpty())
+                        lineItem.Data.Code = budgetResponse.Data.FirstOrDefault().Code;
+                }
+
+                return lineItem;
             }
             catch (Exception exception)
             {

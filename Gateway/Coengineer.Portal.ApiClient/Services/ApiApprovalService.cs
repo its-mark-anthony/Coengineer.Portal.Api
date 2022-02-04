@@ -33,7 +33,8 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                await ValidateUserApprovalPath(UserContext.UserId, request.EntityType);
+                if (request.Action.Equals(ApprovalAction.Submit))
+                    await ValidateUserApprovalPath(UserContext.UserId, request.EntityType);
 
                 var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/action",
                         SerializeRequestPayload(request));

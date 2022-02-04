@@ -9,6 +9,8 @@ namespace Coengineer.Portal.Models
 
         public Guid BudgetId { get; set; }
 
+        public string Code { get; set; }
+
         public string Description { get; set; }
 
         public AllocationType AccountAllocation { get; set; }
