@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json;
@@ -104,6 +105,19 @@ namespace Coengineer.Portal.Shared
             return Enum.GetValues(typeof(TValue))
                 .Cast<TValue>()
                 .ToList();
+        }
+
+        /// <summary>
+        /// Add a Time Stamp for the file
+        /// </summary>
+        /// <param name="filename">File name of the file</param>
+        /// <returns></returns>
+        public static string AddTimeStamp(string filename)
+        {
+            var name = Path.GetFileNameWithoutExtension(filename);
+            var extension = Path.GetExtension(filename);
+
+            return $"{name}-{NodatimeUtility.GetTimestamp()}{extension}";
         }
     }
 }

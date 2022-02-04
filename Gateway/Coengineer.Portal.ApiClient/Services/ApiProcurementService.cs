@@ -17,6 +17,7 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiApprovalService _apiApprovalService;
         private readonly IApiCompanyService _apiCompanyService;
         private readonly IApiUserService _apiUserService;
+        private readonly IApiAttachmentService _apiAttachmentService;
 
         public ApiProcurementService(
             HttpClient httpClient,
@@ -25,7 +26,8 @@ namespace Coengineer.Portal.ApiClient
             IApiProjectService apiProjectService,
             IApiUserService apiUserService,
             IApiCompanyService apiCompanyService,
-            IApiApprovalService apiApprovalService) :
+            IApiApprovalService apiApprovalService,
+            IApiAttachmentService apiAttachmentService) :
           base(apiConfig.AccountingUrl, 
               ApiConstants.ApiRouteProcurements, 
               httpClient,
@@ -35,6 +37,7 @@ namespace Coengineer.Portal.ApiClient
             _apiApprovalService = apiApprovalService;
             _apiCompanyService = apiCompanyService;
             _apiUserService = apiUserService;
+            _apiAttachmentService = apiAttachmentService;
         }
 
         public async Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(
@@ -95,9 +98,9 @@ namespace Coengineer.Portal.ApiClient
 
                 var procurementResponse = await MapApiEntityResponseAsync<ProcurementDto>(apiResponse.Content);
 
-                // Obtain and assign the associated approval status
                 if (procurementResponse.Data != null)
                 {
+                    // Get Global Tax Percentage
                     var companySettings = await _apiCompanyService.GetSettingsAsync();
                     if (companySettings.Succeeded)
                     {
@@ -110,6 +113,7 @@ namespace Coengineer.Portal.ApiClient
                             procurementResponse.Data.TaxPercent = taxPercentage;
                     }
 
+                    // Obtain and assign the associated approval status
                     var approvalRequest = new ApprovalStatusRequestDto()
                     {
                         EntityId = procurementResponse.Data.Id,
@@ -118,6 +122,18 @@ namespace Coengineer.Portal.ApiClient
                     var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
                     procurementResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
                     procurementResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
+
+                    // Get Related Attachments
+                    if (procurementResponse.Data.Vendor != null)
+                    {
+                        var criteria = new AttachmentsCriteriaDto()
+                        {
+                            EntityId = procurementResponse.Data.Vendor.Id,
+                            EntityType = EntityType.Procurement
+                        };
+                        var attachmentsResponse = await _apiAttachmentService.GetAttachmentsAsync(criteria);
+                        procurementResponse.Data.Vendor.Attachments = attachmentsResponse.Data;
+                    }
                 }
 
                 return procurementResponse;
@@ -144,9 +160,15 @@ namespace Coengineer.Portal.ApiClient
                 var procurementResponse = await CreateEntityAsync<ProcurementDto,
                     ProcurementCreateDto>(payload, ApiRequester.Admin);
 
-                // Obtain and assign the associated approval status
                 if (procurementResponse.Data != null)
                 {
+                    // Upload the Attachments
+                    await _apiAttachmentService.CreateAttachmentRequestAsync(
+                        procurementResponse.Data.Vendor.Id,
+                        EntityType.Procurement,
+                        payload.Vendor?.Attachments);
+
+                    // Obtain and assign the associated approval status
                     var approvalRequest = new ApprovalStatusRequestDto()
                     {
                         EntityId = procurementResponse.Data.Id,
@@ -182,9 +204,15 @@ namespace Coengineer.Portal.ApiClient
                 var procurementResponse = await UpdateEntityAsync<ProcurementDto,
                     ProcurementUpdateDto>(id, payload, ApiRequester.Admin);
 
-                // Obtain and assign the associated approval status
                 if (procurementResponse.Data != null)
                 {
+                    // Upload the Attachments
+                    await _apiAttachmentService.SaveAttachmentRequestAsync(
+                        procurementResponse.Data.Vendor.Id,
+                        EntityType.Procurement,
+                        payload.Vendor?.Attachments);
+
+                    // Obtain and assign the associated approval status
                     var approvalRequest = new ApprovalStatusRequestDto()
                     {
                         EntityId = procurementResponse.Data.Id,
@@ -346,6 +374,5 @@ namespace Coengineer.Portal.ApiClient
             return await Task.Run(
                 () => $"{projectResponse.Data.FirstOrDefault().Name}-{++procurementsSummary.TotalCount:000}");
         }
-
     }
 }

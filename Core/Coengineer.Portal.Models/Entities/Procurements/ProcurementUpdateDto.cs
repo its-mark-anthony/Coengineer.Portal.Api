@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Models
 
         public DeliveryDto Delivery { get; set; }
 
-        public VendorDto Vendor { get; set; }
+        public VendorSaveDto Vendor { get; set; }
 
     }
 }

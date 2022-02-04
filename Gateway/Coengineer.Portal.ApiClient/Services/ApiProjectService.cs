@@ -238,28 +238,23 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var purchaseOrdersResponse = await _apiProjectClientEngagementService.GetClientPurchaseOrderAsync(id,
+                var purchaseOrdersResponse = await _apiProjectClientEngagementService.GetClientPurchaseOrderAsync(
+                    id,
                     new ClientPurchaseOrderCriteriaDto());
                 if (!purchaseOrdersResponse.Failed && !purchaseOrdersResponse.Data.IsNullOrEmpty())
-                {
                     foreach (var purchaseOrder in purchaseOrdersResponse.Data)
-                    {
-                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(purchaseOrder.Id,
+                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(
+                            purchaseOrder.Id,
                             EntityType.Project);
-                    }
-                }
 
-
-                var contractsResponse = await _apiProjectClientEngagementService.GetClientContractAsync(id,
+                var contractsResponse = await _apiProjectClientEngagementService.GetClientContractAsync(
+                    id,
                     new ClientContractCriteriaDto());
                 if (!contractsResponse.Failed && !contractsResponse.Data.IsNullOrEmpty())
-                {
                     foreach (var contracts in contractsResponse.Data)
-                    {
-                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(contracts.Id,
+                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(
+                            contracts.Id,
                             EntityType.Project);
-                    }
-                }
 
                 return Response<ProjectDetailsDto>.Success(new ProjectDetailsDto());
             }

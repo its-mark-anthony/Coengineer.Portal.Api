@@ -17,5 +17,20 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<AttachmentDto>>> UploadAttachmentsAsync(AttachmentUploadRequestsDto attachments);
 
         Task<Response<AttachmentDto>> DeleteAttachmentAsync(Guid id);
+
+        Task<Response<List<AttachmentDto>>> CreateAttachmentRequestAsync(
+            Guid id,
+            EntityType entityType,
+            IEnumerable<AttachmentRequestDto> attachments);
+
+        Task<Response<List<AttachmentDto>>> SaveAttachmentRequestAsync(
+            Guid entityId,
+            EntityType entityType,
+            IEnumerable<AttachmentRequestDto> attachments);
+
+        Task<Response<List<AttachmentDto>>> DeleteAttachmentRequestAsync(
+            Guid entityId,
+            EntityType entityType,
+            IEnumerable<AttachmentRequestDto> attachmentSaveList = null);
     }
 }
