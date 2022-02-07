@@ -608,6 +608,85 @@
             <param name="id">Project Id</param>
             <param name="contractId">Contract Id</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ProjectProcurementsController">
+            <summary>
+            Project Procurement controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectProcurementsController},Coengineer.Portal.ApiClient.IApiProcurementService,Coengineer.Portal.ApiClient.IApiApprovalService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiProcurementService">API Procurement Service</param>
+            <param name="apiApprovalService">API Approval Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.GetProjectProcurementsAsync(System.Guid,Coengineer.Portal.Models.ProcurementsCriteriaDto)">
+            <summary>
+            Gets the list of approval paths
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.GetProcurementAsync(System.Guid,System.Guid)">
+            <summary>
+            Gets the Procurement information by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.CreateProjectProcurementAsync(System.Guid,Coengineer.Portal.Models.ProcurementCreateDto)">
+            <summary>
+            Creates the Procurement
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.UpdateProjectProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProcurementUpdateDto)">
+            <summary>
+            Updates the Procurement by id
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="procurementId">Id of the target entity to be updated.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.CloneProcurementAsync(System.Guid,System.Guid)">
+            <summary>
+            Clones the selected Procurement
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="procurementId">Id of the target entity to be updated.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.SubmitProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
+            <summary>
+            Submit the selected Procurement for Approval
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="procurementId">Id of the Procurement.</param>
+            <param name="request">Approval action request payload</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.ApproveProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
+            <summary>
+            Approve the selected Procurement
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="procurementId">Id of the Procurement.</param>
+            <param name="request">Approval action request payload</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.RejectProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
+            <summary>
+            Reject the selected Procurement
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="procurementId">Id of the Procurement.</param>
+            <param name="request">Approval action request payload</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.ReopenProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
+            <summary>
+            Reopen the selected Procurement
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="procurementId">Id of the Procurement.</param>
+            <param name="request">Approval action request payload</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectsController">
             <summary>
             Project controller class
