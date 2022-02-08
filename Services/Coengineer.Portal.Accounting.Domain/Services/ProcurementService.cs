@@ -51,7 +51,6 @@ namespace Coengineer.Portal.Accounting.Domain
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
                 return Response<ProcurementDto>.DatabaseRequestError(queryResult.ErrorMessage);
-            
 
             var mappedEntities = Mapper.Map<ProcurementDto>(queryResult.Data.FirstOrDefault());
             return Response<ProcurementDto>.Success(mappedEntities, queryResult.TotalCount);
@@ -137,7 +136,7 @@ namespace Coengineer.Portal.Accounting.Domain
                     Resource.GetString(CoreResource.UnprocessableEntityError));
 
             var request = new Request<ProcurementsCriteria>(
-                new ProcurementsCriteria() { Id = id, IncludeDetails = true});
+                new ProcurementsCriteria() { Id = id, IncludeDetails = true });
 
             var queryRequest = new GetProcurementsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
@@ -168,6 +167,27 @@ namespace Coengineer.Portal.Accounting.Domain
             if (response.Failed)
                 return Response<ProcurementDto>
                     .DatabaseRequestError(response.ErrorMessage);
+
+            // Dispatch the creation of approval history
+            var record = response.Data.FirstOrDefault();
+            var eventPayload = new ExecuteApprovalActionEvent()
+            {
+                ExecutorUserId = UserContext.UserId,
+                Requests = new List<ApprovalActionRequestDto>()
+                {
+                    ApprovalActionRequestDto.CreateDraftRequest(
+                        UserContext.UserId,
+                        record.Id,
+                        EntityType.Procurement)
+                },
+                JobDataSummary = new JobSummaryDto()
+                {
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.Approval,
+                    ReferenceObject = updatePayload.ReferenceObject
+                }
+            };
+            _eventBus.Publish(eventPayload);
 
             var mappedEntity = Mapper.Map<ProcurementDto>(response.Data.FirstOrDefault());
             return Response<ProcurementDto>.Success(mappedEntity);
