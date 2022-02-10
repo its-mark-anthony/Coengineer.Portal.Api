@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Accounting.Api
         public ProcurementProfile()
         {
             CreateMap<Procurement, ProcurementDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Procurement, ProcurementCreateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<Procurement, ProcurementCreate>(MemberList.Destination).ReverseMap();
             CreateMap<Procurement, ProcurementUpdateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<ProcurementItem, ProcurementItemDto>(MemberList.Destination).ReverseMap();

@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Accounting.Domain
 
         Task<Response<ProcurementDto>> GetProcurementAsync(Guid id);
 
-        Task<Response<ProcurementDto>> CreateProcurementAsync(ProcurementCreateDto payload);
+        Task<Response<ProcurementDto>> CreateProcurementAsync(ProcurementCreate payload);
 
         Task<Response<ProcurementDto>> UpdateProcurementAsync(
             Guid id,
