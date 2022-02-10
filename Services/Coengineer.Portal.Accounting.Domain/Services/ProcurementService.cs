@@ -112,12 +112,6 @@ namespace Coengineer.Portal.Accounting.Domain
                         UserContext.UserId,
                         entityResponse.Data.Id,
                         EntityType.Procurement)
-                },
-                JobDataSummary = new JobSummaryDto()
-                {
-                    JobId = Guid.NewGuid(),
-                    JobType = JobType.Approval,
-                    ReferenceObject = createPayload.ReferenceObject
                 }
             };
             _eventBus.Publish(eventPayload);
@@ -179,12 +173,6 @@ namespace Coengineer.Portal.Accounting.Domain
                         UserContext.UserId,
                         record.Id,
                         EntityType.Procurement)
-                },
-                JobDataSummary = new JobSummaryDto()
-                {
-                    JobId = Guid.NewGuid(),
-                    JobType = JobType.Approval,
-                    ReferenceObject = updatePayload.ReferenceObject
                 }
             };
             _eventBus.Publish(eventPayload);

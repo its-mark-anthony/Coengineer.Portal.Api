@@ -6,7 +6,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetDto : EntityBaseDto, IAuditableCreate, IJobSummaryEntity
+    public class TimesheetDto : EntityBaseDto, IAuditableCreate
     {
         public Guid UserId { get; set; }
 
@@ -32,8 +32,6 @@ namespace Coengineer.Portal.Models
         public List<TimeoffDto> Timeoffs {get;set;}
 
         public ICollection<TimesheetDailyDto> TimesheetDailies { get; set; }
-
-        public JobSummaryDto JobSummary { get; set; }
 
         public ApprovalProcessorDto ApprovalProcessor { get; set; }
 
