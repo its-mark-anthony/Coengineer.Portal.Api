@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Accounting.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateProcurementAsync([FromBody] ProcurementCreateDto payload)
+        public async Task<IActionResult> CreateProcurementAsync([FromBody] ProcurementCreate payload)
         {
             var response = await _procurementService.CreateProcurementAsync(payload);
             return Ok(response);

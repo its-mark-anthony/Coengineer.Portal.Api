@@ -37,7 +37,12 @@ namespace Coengineer.Portal.Accounting.DataLayer
                 .ConditionalWhere(() => Criteria.EntityType.HasValue,
                     procurement => procurement.EntityType.Equals(Criteria.EntityType.Value))
                 .WherePropertyExists(Criteria.EntityIds,
-                    (source => source.EntityId, targetId => targetId));
+                    (source => source.EntityId, targetId => targetId))
+
+                .IncludeOrderByCollection(
+                    new OrderByCollection<Procurement>(
+                        SortOrder.Ascending,
+                        entity => entity.OrderNo));
 
             return await Task.Run(() => query);
         }

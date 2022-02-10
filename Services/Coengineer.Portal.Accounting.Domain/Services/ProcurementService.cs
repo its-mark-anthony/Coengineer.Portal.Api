@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Accounting.Domain
             return Response<ProcurementDto>.Success(mappedEntities, queryResult.TotalCount);
         }
 
-        public async Task<Response<ProcurementDto>> CreateProcurementAsync(ProcurementCreateDto createPayload)
+        public async Task<Response<ProcurementDto>> CreateProcurementAsync(ProcurementCreate createPayload)
         {
             var validationErrors = ValidateProperties(createPayload);
             if (!validationErrors.IsNullOrEmpty())
@@ -207,7 +207,7 @@ namespace Coengineer.Portal.Accounting.Domain
             if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
                 return Response<ProcurementDto>.DatabaseRequestError(queryResult.ErrorMessage);
 
-            var createPayload = Mapper.Map<ProcurementCreateDto>(queryResult.Data.FirstOrDefault());
+            var createPayload = Mapper.Map<ProcurementCreate>(queryResult.Data.FirstOrDefault());
             createPayload.OrderNo = payload.OrderNo;
 
             if (createPayload.Vendor != null)
