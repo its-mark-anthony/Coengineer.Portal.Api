@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Coengineer.Portal.EventBus;
+using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
@@ -15,6 +16,7 @@ namespace Coengineer.Portal.Core
             _eventBus = eventBus;
             _jobFactories = new Dictionary<JobType, JobExecutorBase>()
             {
+                { JobType.Unknown, new UnknownExecutor(_eventBus) },
                 { JobType.Approval, new ApprovalHistoryExecutor(_eventBus) },
                 { JobType.Attachment, new AttachmentExecutor(_eventBus) },
                 { JobType.ReportAttachment, new ReportExecutor(_eventBus) }
@@ -28,6 +30,11 @@ namespace Coengineer.Portal.Core
             var isObtained = _jobFactories.TryGetValue(jobType, out var jobProcess);
             if (!isObtained) throw new KeyNotFoundException();
             return jobId == null ? jobProcess : jobProcess.UpdateJobId((Guid)jobId);
+        }
+
+        public JobExecutorBase GetJobFactory(JobSummaryDto jobSummaryDto)
+        {
+            return GetJobFactory(jobSummaryDto?.JobType ?? JobType.Unknown, jobSummaryDto?.JobId);
         }
     }
 }

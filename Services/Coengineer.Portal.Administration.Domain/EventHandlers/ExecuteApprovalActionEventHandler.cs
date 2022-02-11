@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Administration.DataLayer;
@@ -45,20 +46,20 @@ namespace Coengineer.Portal.Administration.Domain
                 return;
             }
             var userExecutor = userResult.Data.FirstOrDefault();
+            var requestList = @event.Requests.ToList();
 
             // Execute Corresponding Job
             var jobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
-                .GetJobFactory(@event.JobDataSummary.JobType, @event.JobDataSummary.JobId)
-                .UpdateReferenceObject(@event.JobDataSummary.ReferenceObject)
+                .GetJobFactory(@event.JobDataSummary)
+                .UpdateJobSummary(@event.JobDataSummary)
+                .UpdateReferenceObject(@event.JobDataSummary?.ReferenceObject)
                 .UpdateUserInfo(userExecutor.Id, userExecutor.GenerateDisplayName())
                 .UpdateCompanyId(userExecutor.CompanyId.Value);
             jobProcess.NotifyJobStart();
 
             // Process each record on approval action based on approval status
             var requestOffsetInSeconds = 0;
-            var requestList = @event.Requests.ToList();
-
             foreach (var request in requestList)
             {
                 // Generate task for this approval process and execute the approval action

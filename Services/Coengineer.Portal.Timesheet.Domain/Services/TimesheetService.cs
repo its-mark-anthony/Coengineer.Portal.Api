@@ -174,18 +174,11 @@ namespace Coengineer.Portal.Timesheet.Domain
                         entityResponse.Data.UserId,
                         entityResponse.Data.Id,
                         EntityType.Timesheet)
-                },
-                JobDataSummary = new JobSummaryDto()
-                {
-                    JobId = Guid.NewGuid(),
-                    JobType = JobType.Approval,
-                    ReferenceObject = payload.ReferenceObject
                 }
             };
             _eventBus.Publish(eventPayload);
 
             // Attach the job to action response
-            entityResponse.Data.JobSummary = eventPayload.JobDataSummary;
             entityResponse.Data.Status = ApprovalStatus.Drafted;
             return entityResponse;
         }
