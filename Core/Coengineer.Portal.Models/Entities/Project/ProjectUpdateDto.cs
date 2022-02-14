@@ -11,6 +11,7 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
+        [PropertyRequired]
         public string Code { get; set; }
 
         public Instant? StartDate { get; set; }

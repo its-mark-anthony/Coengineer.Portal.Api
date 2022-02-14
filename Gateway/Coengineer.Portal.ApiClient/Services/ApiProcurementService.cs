@@ -418,8 +418,12 @@ namespace Coengineer.Portal.ApiClient
             if (projectResponse.Failed || projectResponse.Data.IsNullOrEmpty())
                 throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, projectResponse));
 
+            var projectCode = projectResponse.Data.FirstOrDefault().Code;
+            if (string.IsNullOrEmpty(projectCode))
+                projectCode = GlobalConstants.DefaultProjectCode;
+
             return await Task.Run(
-                () => $"{projectResponse.Data.FirstOrDefault().Name}-PO-{++procurementsSummary.TotalCount:000}");
+                () => $"{projectCode}-PO-{++procurementsSummary.TotalCount:000}");
         }
     }
 }
