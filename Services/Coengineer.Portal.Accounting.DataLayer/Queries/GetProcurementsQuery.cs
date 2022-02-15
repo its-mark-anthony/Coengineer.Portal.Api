@@ -41,7 +41,8 @@ namespace Coengineer.Portal.Accounting.DataLayer
 
                 .IncludeOrderByCollection(
                     new OrderByCollection<Procurement>(
-                        SortOrder.Ascending,
+                        SortOrder.Descending,
+                        entity => entity.CreatedOn,
                         entity => entity.OrderNo));
 
             return await Task.Run(() => query);

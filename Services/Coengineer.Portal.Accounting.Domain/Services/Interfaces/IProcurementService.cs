@@ -33,6 +33,10 @@ namespace Coengineer.Portal.Accounting.Domain
             Guid procurementId,
             ProcurementItemCreateDto payload);
 
+        Task<Response<List<ProcurementItemDto>>> CreateProcurementItemAsync(
+            Guid procurementId,
+            List<ProcurementItemCreateDto> payload);
+
         Task<Response<ProcurementItemDto>> UpdateProcurementItemAsync(
             Guid procurementId,
             Guid itemId,
