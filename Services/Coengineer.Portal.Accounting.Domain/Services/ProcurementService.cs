@@ -195,7 +195,8 @@ namespace Coengineer.Portal.Accounting.Domain
             if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
                 return Response<ProcurementDto>.DatabaseRequestError(queryResult.ErrorMessage);
 
-            var createPayload = Mapper.Map<ProcurementCreate>(queryResult.Data.FirstOrDefault());
+            var copyData = queryResult.Data.FirstOrDefault();
+            var createPayload = Mapper.Map<ProcurementCreate>(copyData);
             createPayload.OrderNo = payload.OrderNo;
 
             if (createPayload.Vendor != null)
@@ -204,7 +205,16 @@ namespace Coengineer.Portal.Accounting.Domain
             if (createPayload.Delivery != null)
                 createPayload.Delivery.Id = Guid.Empty;
 
-            return await CreateProcurementAsync(createPayload);
+            var createResponse = await CreateProcurementAsync(createPayload);
+            if (createResponse.Succeeded && !copyData.ProcurementItems.IsNullOrEmpty())
+            {
+                var itemCreatePayload = Mapper.Map<List<ProcurementItemCreateDto>>(copyData.ProcurementItems);
+                var itemCreateResponse = await CreateProcurementItemAsync(createResponse.Data.Id, itemCreatePayload);
+                if (!itemCreateResponse.Failed && !itemCreateResponse.Data.IsNullOrEmpty())
+                    createResponse.Data.ProcurementItems = itemCreateResponse.Data;
+            }
+
+            return createResponse;
         }
 
         public async Task<Response<List<ProcurementItemDto>>> GetProcurementItemsAsync(Guid procurementId)
@@ -264,6 +274,30 @@ namespace Coengineer.Portal.Accounting.Domain
 
             var mappedEntity = Mapper.Map<ProcurementItemDto>(response.Data.FirstOrDefault());
             return Response<ProcurementItemDto>.Success(mappedEntity);
+        }
+
+        public async Task<Response<List<ProcurementItemDto>>> CreateProcurementItemAsync(
+            Guid procurementId,
+            List<ProcurementItemCreateDto> payload)
+        {
+            foreach(var record in payload)
+                record.ProcurementId = procurementId;
+
+            var validationErrors = ValidateProperties(payload);
+            if (!validationErrors.IsNullOrEmpty())
+                return Response<List<ProcurementItemDto>>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.UnprocessableEntityError));
+
+            var entity = Mapper.Map<List<ProcurementItem>>(payload);
+
+            var request = new CreateEntitiesCommand<ProcurementItem>(DbContext, entity.ToArray());
+            var response = await request.ExecuteAsync();
+            if (response.Failed)
+                return Response<List<ProcurementItemDto>>
+                    .DatabaseRequestError(response.ErrorMessage);
+
+            var mappedEntity = Mapper.Map<List<ProcurementItemDto>>(response.Data);
+            return Response<List<ProcurementItemDto>>.Success(mappedEntity);
         }
 
         public async Task<Response<ProcurementItemDto>> UpdateProcurementItemAsync(
