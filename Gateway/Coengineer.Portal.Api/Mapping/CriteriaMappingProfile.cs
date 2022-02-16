@@ -63,6 +63,7 @@ namespace Coengineer.Portal.Api
                     destination => destination.EntityIds,
                     opt => opt.MapFrom(source => source.EntityId.HasValue ? new List<Guid>() { source.EntityId.Value } : null))
                 .ReverseMap();
+            CreateMap<EntityModuleApprovalPathsCriteriaDto, EntityModuleApprovalPathsCriteria>(MemberList.Destination).ReverseMap();
         }
     }
 }

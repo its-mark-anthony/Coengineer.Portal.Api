@@ -6,19 +6,23 @@ namespace Coengineer.Portal.ApiClient
 {
     internal class ApprovalEntityCreator : ApprovalEntityCreatorBase
     {
-        private readonly IDictionary<ModuleCode, IApprovalEntity> _approvalEntities;
+        private readonly IDictionary<EntityType, IApprovalEntity> _approvalEntities;
 
         private ApprovalEntityCreator(IServiceProvider serviceProvider)
         {
-            _approvalEntities = new Dictionary<ModuleCode, IApprovalEntity>()
+            _approvalEntities = new Dictionary<EntityType, IApprovalEntity>()
             {
                 {
-                    ModuleCode.Timesheet, 
+                    EntityType.Timesheet, 
                     new TimesheetApprovalEntity(serviceProvider.GetService(typeof(IApiTimesheetService)) as IApiTimesheetService) 
                 },
                 {
-                    ModuleCode.Timeoff,
+                    EntityType.Timeoff,
                     new TimeoffRangeApprovalEntity(serviceProvider.GetService(typeof(IApiTimeoffService)) as IApiTimeoffService)
+                },
+                {
+                    EntityType.Procurement,
+                    new ProcurementApprovalEntity(serviceProvider.GetService(typeof(IApiProcurementService)) as IApiProcurementService)
                 }
             };
         }
@@ -29,7 +33,7 @@ namespace Coengineer.Portal.ApiClient
         /// Gets the approval entity factory
         /// </summary>
         /// <param name="type">Type of approval entity to be obtained</param>
-        public override IApprovalEntity GetApprovalEntity(ModuleCode type)
+        public override IApprovalEntity GetApprovalEntity(EntityType type)
         {
             var isObtained = _approvalEntities.TryGetValue(type, out var entityFactory);
             if (!isObtained) throw new KeyNotFoundException();

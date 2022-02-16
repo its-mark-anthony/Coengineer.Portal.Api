@@ -22,6 +22,18 @@ namespace Coengineer.Portal.Shared
         }
 
         /// <summary>
+        /// Entity Types that uses the Entity Module Approval Path table
+        /// </summary>
+        /// <returns></returns>
+        public static IEnumerable<EntityType> GetEntityModuleApprovalPathTypes()
+        {
+            return new List<EntityType>()
+            {
+                EntityType.Procurement,
+            };
+        }
+
+        /// <summary>
         /// Converts dynamic object to its corresponding class
         /// </summary>
         /// <param name="dynamicData">Dynamic input data</param>

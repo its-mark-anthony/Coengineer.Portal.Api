@@ -31,6 +31,7 @@
     <EmbeddedResource Include="Scripts\202201141421_Update-date-entry-in-reports-table.sql" />
     <EmbeddedResource Include="Scripts\202201311357_Add-module-for-procurement.sql" />
     <EmbeddedResource Include="Scripts\202201311653_Add-core-settings-for-procurement-tax.sql" />
+    <EmbeddedResource Include="Scripts\202202151421_Add-dynamic-module-approval-path-table.sql" />
   </ItemGroup>
 
   <ItemGroup>

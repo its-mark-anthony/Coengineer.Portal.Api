@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
+    
     public class GetUserModuleApprovalPathsQuery : DbQueryBase<UserModuleApprovalPath, UserModuleApprovalPathsCriteria>
     {
         private readonly AdministrationDbContext _context;

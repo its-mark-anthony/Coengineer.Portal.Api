@@ -49,10 +49,10 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var apiCriteria = Mapper.Map<ProcurementsCriteria>(criteria);
-                var apiEndpoint = $"/{ApiRoute}{ apiCriteria.ToQueryParameter() }";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                var apiEndPoint = $"/{ApiRoute}{ apiCriteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
 
                 var procurementResponse = await MapApiEntityResponseAsync<List<ProcurementSummaryDto>>(
                     apiResponse.Content);
@@ -65,7 +65,8 @@ namespace Coengineer.Portal.ApiClient
                         var approvalRequest = new ApprovalStatusRequestDto()
                         {
                             EntityId = record.Id,
-                            EntityType = EntityType.Procurement
+                            EntityType = EntityType.Procurement,
+                            EntityParentId = record.EntityId
                         };
                         var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
                         record.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
@@ -94,10 +95,10 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{id}";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                var apiEndPoint = $"/{ApiRoute}/{id}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
 
                 var procurementResponse = await MapApiEntityResponseAsync<ProcurementDto>(apiResponse.Content);
 
@@ -120,7 +121,8 @@ namespace Coengineer.Portal.ApiClient
                     var approvalRequest = new ApprovalStatusRequestDto()
                     {
                         EntityId = procurementResponse.Data.Id,
-                        EntityType = EntityType.Procurement
+                        EntityType = EntityType.Procurement,
+                        EntityParentId = procurementResponse.Data.EntityId
                     };
                     var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
                     procurementResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
@@ -178,7 +180,8 @@ namespace Coengineer.Portal.ApiClient
                     var approvalRequest = new ApprovalStatusRequestDto()
                     {
                         EntityId = procurementResponse.Data.Id,
-                        EntityType = EntityType.Procurement
+                        EntityType = EntityType.Procurement,
+                        EntityParentId = procurementResponse.Data.EntityId
                     };
                     var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
                     procurementResponse.Data.Status = ApprovalStatus.Drafted;
@@ -221,7 +224,8 @@ namespace Coengineer.Portal.ApiClient
                     var approvalRequest = new ApprovalStatusRequestDto()
                     {
                         EntityId = procurementResponse.Data.Id,
-                        EntityType = EntityType.Procurement
+                        EntityType = EntityType.Procurement,
+                        EntityParentId = procurementResponse.Data.EntityId
                     };
                     var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
                     procurementResponse.Data.Status = ApprovalStatus.Drafted;
@@ -245,11 +249,11 @@ namespace Coengineer.Portal.ApiClient
                     OrderNo = await DetermineNextOrderNo(procurementResponse.Data.EntityId)
                 };
 
-                var apiEndpoint = $"/{ApiRoute}/{id}/clone";
+                var apiEndPoint = $"/{ApiRoute}/{id}/clone";
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync(apiEndpoint, SerializeRequestPayload(payload));
+                    .PostAsync(apiEndPoint, SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
 
                 return await MapApiEntityResponseAsync<ProcurementDto>(apiResponse.Content);
 
@@ -265,10 +269,10 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{procurementId}/items";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                var apiEndPoint = $"/{ApiRoute}/{procurementId}/items";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
 
                 var lineItems = await MapApiEntityResponseAsync<List<ProcurementItemDto>>(apiResponse.Content);
 
@@ -307,10 +311,10 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{procurementId}/items/{itemId}";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                var apiEndPoint = $"/{ApiRoute}/{procurementId}/items/{itemId}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
 
                 var lineItem = await MapApiEntityResponseAsync<ProcurementItemDto>(apiResponse.Content);
 
@@ -345,11 +349,11 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{procurementId}/items";
+                var apiEndPoint = $"/{ApiRoute}/{procurementId}/items";
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync(apiEndpoint, SerializeRequestPayload(payload));
+                    .PostAsync(apiEndPoint, SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
                 
                 return await MapApiEntityResponseAsync<ProcurementItemDto>(apiResponse.Content);
             }
@@ -367,11 +371,11 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{procurementId}/items/{itemId}";
+                var apiEndPoint = $"/{ApiRoute}/{procurementId}/items/{itemId}";
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .PutAsync(apiEndpoint, SerializeRequestPayload(payload));
+                    .PutAsync(apiEndPoint, SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndpoint));
+                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, apiEndPoint));
 
                 return await MapApiEntityResponseAsync<ProcurementItemDto>(apiResponse.Content);
             }
@@ -388,10 +392,10 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{procurementId}/items/{itemId}";
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin).DeleteAsync(apiEndpoint);
+                var apiEndPoint = $"/{ApiRoute}/{procurementId}/items/{itemId}";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).DeleteAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, apiEndpoint));
+                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, apiEndPoint));
 
                 return await MapApiEntityResponseAsync<ProcurementItemDto>(apiResponse.Content);
             }

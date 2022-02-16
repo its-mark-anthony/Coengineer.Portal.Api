@@ -1,0 +1,91 @@
+﻿using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
+using AutoMapper;
+using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+
+namespace Coengineer.Portal.Api.Controllers
+{
+    /// <summary>
+    /// Procurement Approvals controller class
+    /// </summary>
+    [Authorize]
+    [ApiController]
+    [Route(ApiConstants.ApiRouteProcurements)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
+    public class ProcurementApprovalsController : ApiControllerBase
+    {
+        private readonly IApiApprovalService _apiApprovalService;
+
+        /// <summary>
+        /// Constructor
+        /// </summary>
+        /// <param name="mapper">Data mapper</param>
+        /// <param name="logger">Data logger</param>
+        /// <param name="apiApprovalService">API Approval Service</param>
+        public ProcurementApprovalsController(
+            IMapper mapper,
+            ILogger<ProcurementsController> logger,
+            IApiApprovalService apiApprovalService)
+            : base(logger, mapper)
+        {
+            _apiApprovalService = apiApprovalService;
+        }
+
+        /// <summary>
+        /// Gets the approval queues for procurements
+        /// </summary>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("approvals/queues")]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
+        [ProducesResponseType(typeof(Response<List<ApprovalQueueDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetAllEntityApprovalQueuesAsync(
+            [FromQuery] ApprovalQueueCriteriaDto criteria)
+        {
+            var apiCriteria = mapper.Map<ApprovalQueueCriteria>(criteria);
+            apiCriteria.EntityType = EntityType.Procurement;
+
+            var response = await _apiApprovalService.GetAllApprovalQueuesAsync(apiCriteria);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Dispatches an approval action based on the request payload provided for procurements
+        /// </summary>
+        /// <param name="request">Approval action request payload</param>
+        [HttpPost]
+        [Route("approvals/action")]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
+        [ProducesResponseType(typeof(Response<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> DispatchApprovalActionsAsync(
+            [FromBody] ApprovalActionRequestDto request)
+        {
+            var response = await _apiApprovalService.DispatchApprovalActionAsync(request);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Dispatches an approval action based on the request payload provided provided for procurements
+        /// </summary>
+        /// <param name="request">Approval action request payload</param>
+        [HttpPost]
+        [Route("approvals/actions")]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
+        [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> DispatchApprovalActionsAsync(
+            [FromBody] ApprovalActionRequestsDto request)
+        {
+            var response = await _apiApprovalService.DispatchApprovalActionsAsync(request);
+            return ApiResponse(response);
+        }
+    }
+}

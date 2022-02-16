@@ -198,5 +198,85 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<ApprovalPathDetailsDto>(exception.Message);
             }
         }
+
+        public async Task<Response<List<EntityModuleApprovalPathDto>>> GetEntityApprovalPathsAsync(
+            EntityModuleApprovalPathsCriteria criteria)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/entity-approval-paths{ criteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiCollectionResponseAsync<EntityModuleApprovalPathDto>(apiResponse.Content) :
+                    MapApiErrorCollectionResponse<EntityModuleApprovalPathDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<EntityModuleApprovalPathDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<EntityModuleApprovalPathDto>> CreateEntityApprovalPathAsync(
+            Guid entityId,
+            EntityModuleApprovalPathCreateDto createPayload)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ ApiRoute }/entity-approval-paths";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(apiEndPoint, SerializeRequestPayload(createPayload));
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiEntityResponseAsync<EntityModuleApprovalPathDto>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<EntityModuleApprovalPathDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<EntityModuleApprovalPathDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<EntityModuleApprovalPathDto>> UpdateEntityApprovalPathAsync(
+            Guid id,
+            EntityModuleApprovalPathUpdateDto updatePayload)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ ApiRoute }/entity-approval-paths/{id}";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PutAsync(apiEndPoint, SerializeRequestPayload(updatePayload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<EntityModuleApprovalPathDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<EntityModuleApprovalPathDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<EntityModuleApprovalPathDto>> DeleteEntityApprovalPathAsync(Guid id)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ ApiRoute }/entity-approval-paths/{id}";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .DeleteAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<EntityModuleApprovalPathDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<EntityModuleApprovalPathDto>(exception.Message);
+            }
+        }
     }
 }

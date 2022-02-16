@@ -14,19 +14,22 @@ namespace Coengineer.Portal.ApiClient
     public class ApiApprovalService : ApiClientBase, IApiApprovalService
     {
         private readonly IApiUserService _apiUserService;
+        private readonly IApiApprovalPathService _apiApprovalPathService;
 
         public ApiApprovalService(
             HttpClient httpClient,
             IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
 
-            IApiUserService apiUserService) :
+            IApiUserService apiUserService,
+            IApiApprovalPathService apiApprovalPathService) :
           base(apiConfig.AdministrationUrl, 
               ApiConstants.ApiRouteApprovals,
               httpClient,
               serviceProvider)
         {
             _apiUserService = apiUserService;
+            _apiApprovalPathService = apiApprovalPathService;
         }
 
         public async Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(ApprovalActionRequestDto request)
@@ -34,7 +37,12 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 if (request.Action.Equals(ApprovalAction.Submit))
-                    await ValidateUserApprovalPath(UserContext.UserId, request.EntityType);
+                {
+                    if (CommonUtility.GetEntityModuleApprovalPathTypes().Contains(request.EntityType))
+                        await ValidateEntityApprovalPath(request.EntityParentId, request.EntityType);
+                    else
+                        await ValidateUserApprovalPath(UserContext.UserId, request.EntityType);
+                }
 
                 var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/action",
                         SerializeRequestPayload(request));
@@ -186,15 +194,25 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task ValidateUserApprovalPath(Guid? userId, EntityType entityType)
+        public async Task ValidateUserApprovalPath(Guid? entityId, EntityType entityType)
         {
-            var id = userId ?? UserContext.UserId;
+            var id = entityId ?? UserContext.UserId;
             var apiCriteria = new UserModuleApprovalPathsCriteria() { EntityType = entityType };
             var response = await _apiUserService.GetAllUserModuleApprovalPathsAsync(id, apiCriteria);
             if (response.Failed || response.Data.IsNullOrEmpty())
-            {
                 throw new Exception(Resource.GetString(CoreResource.InvalidRequestOnNoApprovalPath));
-            }
+        }
+
+        public async Task ValidateEntityApprovalPath(Guid entityId, EntityType entityType)
+        {
+            var criteria = new EntityModuleApprovalPathsCriteria()
+            {
+                EntityId = entityId,
+                EntityType = entityType
+            };
+            var response = await _apiApprovalPathService.GetEntityApprovalPathsAsync(criteria);
+            if (response.Failed || response.Data.IsNullOrEmpty())
+                throw new Exception(Resource.GetString(CoreResource.InvalidRequestOnNoApprovalPath));
         }
     }
 }
