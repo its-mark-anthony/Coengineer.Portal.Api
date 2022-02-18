@@ -59,15 +59,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(history => new ApprovalPathStruct()
                 {
                     EntityId = history.EntityId,
-                    ApprovalPath = _context.UserModuleApprovalPaths
-                        .Include(entity => entity.Module)
-                        .Include(entity => entity.ApprovalPath)
-                            .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
-                                .ThenInclude(approvalPathItem => approvalPathItem.Approver)
-                                    .ThenInclude(approver => approver.User)
-                        .Where(entity => entity.UserId == history.UserId 
-                            && entity.Module.Code == history.EntityType)
-                        .FirstOrDefault()?.ApprovalPath
+                    ApprovalPath = GetApprovalPath(history),
+                    EntityParentId = history.EntityParentId,
                 })
                 .AsEnumerable();
 
@@ -90,7 +83,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     ApprovalHistory = recentHistory,
                     UserApproverId = userApprover?.Id,
-                    TargetForCreation = false
+                    TargetForCreation = false,
+                    EntityParentId = recentHistoriesRecordList[entityIdx].EntityParentId,
                 };
                 var approvalProcessorQuery = new GetApprovalProcessorQuery(
                     _context, approvalProcessorRequest);
@@ -111,9 +105,38 @@ namespace Coengineer.Portal.Administration.DataLayer
             return await Task.Run(() => approvalStatuses.AsQueryable());
         }
 
+        private ApprovalPath GetApprovalPath(ApprovalHistoryStruct history)
+        {
+            if (CommonUtility.GetEntityModuleApprovalPathTypes().Contains(history.EntityType))
+            {
+                return _context.EntityModuleApprovalPaths
+                    .Include(entity => entity.Module)
+                    .Include(entity => entity.ApprovalPath)
+                        .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
+                            .ThenInclude(approvalPathItem => approvalPathItem.Approver)
+                                .ThenInclude(approver => approver.User)
+                    .Where(entity => entity.EntityId == history.EntityParentId
+                        && entity.Module.Code == history.EntityType)
+                    .FirstOrDefault()?.ApprovalPath;
+            }
+            else
+            {
+                return _context.UserModuleApprovalPaths
+                    .Include(entity => entity.Module)
+                    .Include(entity => entity.ApprovalPath)
+                        .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
+                            .ThenInclude(approvalPathItem => approvalPathItem.Approver)
+                                .ThenInclude(approver => approver.User)
+                    .Where(entity => entity.UserId == history.UserId
+                        && entity.Module.Code == history.EntityType)
+                    .FirstOrDefault()?.ApprovalPath;
+            }
+        }
+
         private struct ApprovalHistoryStruct
         {
             public Guid EntityId { get; set; }
+            public Guid EntityParentId { get; set; }
             public IEnumerable<ApprovalHistory> ApprovalHistories { get; set; }
 
             public Guid UserId => ApprovalHistories?.FirstOrDefault()?.UserId ?? Guid.Empty;
@@ -124,6 +147,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         private struct ApprovalPathStruct
         {
             public Guid EntityId { get; set; }
+            public Guid EntityParentId { get; set; }
             public ApprovalPath ApprovalPath { get; set; }
 
             public IEnumerable<ApprovalPathItem> ApprovalPathItems => ApprovalPath?.ApprovalPathItems

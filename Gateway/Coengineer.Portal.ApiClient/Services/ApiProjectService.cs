@@ -17,6 +17,7 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiProjectManagerService _apiProjectManagerService;
         private readonly IApiTaskHoursService _apiTaskHoursService;
         private readonly IApiProjectClientEngagementService _apiProjectClientEngagementService;
+        private readonly IApiApprovalPathService _apiApprovalPathService;
 
         public ApiProjectService(
             HttpClient httpClient,
@@ -26,7 +27,8 @@ namespace Coengineer.Portal.ApiClient
             IApiCompanyService apiCompanyService,
             IApiProjectManagerService apiProjectManagerService,
             IApiTaskHoursService apiTaskHoursService,
-            IApiProjectClientEngagementService apiProjectClientEngagementService)
+            IApiProjectClientEngagementService apiProjectClientEngagementService,
+            IApiApprovalPathService apiApprovalPathService)
             : base(apiConfig.ProjectUrl, 
                 ApiConstants.ApiRouteProjects, 
                 httpClient,
@@ -36,6 +38,7 @@ namespace Coengineer.Portal.ApiClient
             _apiProjectManagerService = apiProjectManagerService;
             _apiTaskHoursService = apiTaskHoursService;
             _apiProjectClientEngagementService = apiProjectClientEngagementService;
+            _apiApprovalPathService = apiApprovalPathService;
         }
 
         public async Task<Response<List<ProjectDto>>> SearchProjectsAsync(
@@ -159,6 +162,16 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 await UpdateActualHoursAsync(baseResponse.Data.Tasks);
+
+                //Get Approval Path
+                var criteria = new EntityModuleApprovalPathsCriteria()
+                {
+                    EntityId = id,
+                    EntityType = EntityType.Project
+                };
+                var approvalPathResponse = await _apiApprovalPathService.GetEntityApprovalPathsAsync(criteria);
+                baseResponse.Data.EntityModuleApprovalPath = approvalPathResponse.Data?.FirstOrDefault();
+
                 return baseResponse;
             }
             catch (Exception exception)
@@ -192,20 +205,73 @@ namespace Coengineer.Portal.ApiClient
         public async Task<Response<ProjectDetailsDto>> CreateProjectAsync(
             ProjectCreateDto payload)
         {
-            return await CreateEntityAsync<ProjectDetailsDto, ProjectCreateDto>(payload, ApiRequester.Admin);
+            var createResponse = await CreateEntityAsync<ProjectDetailsDto, ProjectCreateDto>(payload, ApiRequester.Admin);
+            if (createResponse.Succeeded)
+            {
+                //Create Approval Path
+                var createApprovalResponse = await _apiApprovalPathService.CreateEntityApprovalPathAsync(
+                    createResponse.Data.Id, payload.EntityModuleApprovalPath);
+                if (createApprovalResponse.Succeeded)
+                    createResponse.Data.EntityModuleApprovalPath = createApprovalResponse.Data;
+            }
+            return createResponse;
         }
 
         public async Task<Response<ProjectDetailsDto>> UpdateProjectAsync(
             Guid id,
             ProjectUpdateDto payload)
         {
-            return await UpdateEntityAsync<ProjectDetailsDto, ProjectUpdateDto>(id, payload, ApiRequester.Admin);
+            var updateResponse = await UpdateEntityAsync<ProjectDetailsDto, ProjectUpdateDto>(id, payload, ApiRequester.Admin);
+            if (updateResponse.Succeeded)
+            {
+                //Update Approval Path
+                if (payload.EntityModuleApprovalPath != null && payload.EntityModuleApprovalPath.Id.HasValue)
+                {
+                    var updateApprovalDto = new EntityModuleApprovalPathUpdateDto()
+                    {
+                        EntityId = id,
+                        ApprovalPathId = payload.EntityModuleApprovalPath.ApprovalPathId,
+                        ModuleId = payload.EntityModuleApprovalPath.ModuleId
+                    };
+                    var updateApprovalResponse = await _apiApprovalPathService.UpdateEntityApprovalPathAsync(
+                            id, updateApprovalDto);
+                    if (updateApprovalResponse.Succeeded)
+                        updateResponse.Data.EntityModuleApprovalPath = updateApprovalResponse.Data;
+                }
+                else if (payload.EntityModuleApprovalPath != null)
+                {
+                    //Create Approval Path
+                    var createApprovalDto = new EntityModuleApprovalPathCreateDto()
+                    {
+                        ApprovalPathId = payload.EntityModuleApprovalPath.ApprovalPathId,
+                        ModuleId = payload.EntityModuleApprovalPath.ModuleId
+                    };
+                    var createApprovalResponse = await _apiApprovalPathService.CreateEntityApprovalPathAsync(
+                        id, createApprovalDto);
+                    if (createApprovalResponse.Succeeded)
+                        updateResponse.Data.EntityModuleApprovalPath = createApprovalResponse.Data;
+                }
+            }
+
+            return updateResponse;
         }
 
         public async Task<Response<ProjectDetailsDto>> DeleteProjectAsync(
             Guid id)
         {
-            await DeleteRelatedAttachmentsByProjectId(id);
+            var deleteResponse = await DeleteRelatedAttachmentsByProjectId(id);
+            if (deleteResponse.Succeeded)
+            {
+                // Delete Approval Path
+                var criteria = new EntityModuleApprovalPathsCriteria()
+                {
+                    EntityId = id,
+                    EntityType = EntityType.Project
+                };
+                var getApprovalResponse = await _apiApprovalPathService.GetEntityApprovalPathsAsync(criteria);
+                foreach (var approval in getApprovalResponse.Data)
+                    await _apiApprovalPathService.DeleteEntityApprovalPathAsync(approval.Id);
+            }
             return await DeleteEntityAsync<ProjectDetailsDto>(id, ApiRequester.Admin);
         }
 

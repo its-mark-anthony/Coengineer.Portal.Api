@@ -39,5 +39,7 @@ namespace Coengineer.Portal.Models
         public decimal? Billing { get; set; }
 
         public int? DisplayOrder { get; set; }
+
+        public EntityModuleApprovalPathUpdateDto EntityModuleApprovalPath { get; set; }
     }
 }

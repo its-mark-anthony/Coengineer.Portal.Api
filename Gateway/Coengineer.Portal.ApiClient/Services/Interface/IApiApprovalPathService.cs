@@ -40,5 +40,19 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
             Guid approvalPathId,
             Guid approvalPathItemId);
+
+        //Entity Approval Paths
+        Task<Response<List<EntityModuleApprovalPathDto>>> GetEntityApprovalPathsAsync(
+            EntityModuleApprovalPathsCriteria criteria);
+
+        Task<Response<EntityModuleApprovalPathDto>> CreateEntityApprovalPathAsync(
+            Guid entityId,
+            EntityModuleApprovalPathCreateDto createPayload);
+
+        Task<Response<EntityModuleApprovalPathDto>> UpdateEntityApprovalPathAsync(
+            Guid id,
+            EntityModuleApprovalPathUpdateDto updatePayload);
+
+        Task<Response<EntityModuleApprovalPathDto>> DeleteEntityApprovalPathAsync(Guid id);
     }
 }

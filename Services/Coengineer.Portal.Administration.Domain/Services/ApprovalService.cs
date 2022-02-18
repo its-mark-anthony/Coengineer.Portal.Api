@@ -173,7 +173,7 @@ namespace Coengineer.Portal.Administration.Domain
             // Assign next approver to the history
             if (requestModel.EntityStatus == ApprovalStatus.WaitingForApproval)
             {
-                var approvalProcessor = await GetNextApproverAsync(requestModel);
+                var approvalProcessor = await GetNextApproverAsync(request, requestModel);
                 requestModel.NextApproverId = approvalProcessor.NextApproverId;
                 requestModel.NextApprover = approvalProcessor?.NextApprover;
             }
@@ -374,12 +374,13 @@ namespace Coengineer.Portal.Administration.Domain
         }
 
         #region Approval Processor Method
-        private async Task<ApprovalProcessor> GetNextApproverAsync(ApprovalHistory latestHistory)
+        private async Task<ApprovalProcessor> GetNextApproverAsync(ApprovalActionRequestDto request, ApprovalHistory latestHistory)
         {
             var approvalProcessorRequest = new ApprovalProcessorRequest()
             {
                 ApprovalHistory = latestHistory,
-                TargetForCreation = true
+                TargetForCreation = true,
+                EntityParentId = request.EntityParentId,
             };
             var approvalProcessorQuery = new GetApprovalProcessorQuery(
                 DbContext, approvalProcessorRequest);
@@ -391,6 +392,65 @@ namespace Coengineer.Portal.Administration.Domain
                     ApprovalActionRequestDto request,
                     Guid requesterUserId,
                     IEnumerable<ApprovalHistory> latestBatchHistories)
+        {
+            ApprovalPath approvalPath = null;
+
+            if (CommonUtility.GetEntityModuleApprovalPathTypes().Contains(request.EntityType))
+            {
+                var approvalPathCriteria = new EntityModuleApprovalPathsCriteria();
+                approvalPathCriteria.EntityId = request.EntityParentId;
+                approvalPathCriteria.EntityType = request.EntityType;
+
+                var approvalPathQuery = new GetEntityModuleApprovalPathsQuery(
+                    DbContext,
+                    new Request<EntityModuleApprovalPathsCriteria>(approvalPathCriteria));
+                var approvalPaths = await approvalPathQuery.ExecuteQueryAsync();
+                approvalPath = approvalPaths.Data?.FirstOrDefault()?.ApprovalPath;
+            }
+            else
+            {
+                var approvalPathCriteria = new UserModuleApprovalPathsCriteria();
+                approvalPathCriteria.UserId = requesterUserId;
+                approvalPathCriteria.EntityType = request.EntityType;
+
+                var approvalPathQuery = new GetUserModuleApprovalPathsQuery(
+                    DbContext,
+                    new Request<UserModuleApprovalPathsCriteria>(approvalPathCriteria));
+                var approvalPaths = await approvalPathQuery.ExecuteQueryAsync();
+                approvalPath = approvalPaths.Data?.FirstOrDefault()?.ApprovalPath;
+            }
+
+            if (approvalPath == null)
+            {
+                // The status of the entity is auto approved once there are no
+                // assigned approval path to them.
+                return request.Action == ApprovalAction.Draft ?
+                        ApprovalStatus.WaitingForApproval : ApprovalStatus.Approved;
+            }
+
+            // Get the associated approval action count based on approvers
+            var approvalHistoryCount = latestBatchHistories
+                .Where(history => history.ActionStatus == ApprovalAction.Approve)
+                .Count();
+
+            // We need to determine the status of entity based on approval histories
+            // because currently, the bypass approver should bypass all approvers inidividually.
+            // In addition, once the action take from user is Submit or Approve, the entity is subject
+            // for juding the approval status. Otherwise, just change directly the status based on provided map table.
+            _approvalActionStateMap.TryGetValue(request.Action, out var approvalState);
+            var nextApprovalCount = (approvalHistoryCount + 1);
+            if (nextApprovalCount < approvalPath.ApprovalPathItems.Count() &&
+                (request.Action == ApprovalAction.Submit || request.Action == ApprovalAction.Approve))
+            {
+                return ApprovalStatus.WaitingForApproval;
+            }
+            return approvalState;
+        }
+
+        private async Task<ApprovalStatus> GetEntityNextApprovalStatusAsync(
+            ApprovalActionRequestDto request,
+            Guid requesterUserId,
+            IEnumerable<ApprovalHistory> latestBatchHistories)
         {
             var approvalPathCriteria = new UserModuleApprovalPathsCriteria();
             approvalPathCriteria.UserId = requesterUserId;

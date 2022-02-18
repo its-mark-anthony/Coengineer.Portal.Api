@@ -39,6 +39,11 @@ namespace Coengineer.Portal.Administration.Api
                     destination => destination.Comment,
                     opt => opt.MapFrom(source => source.Comment))
                 .ReverseMap();
+
+            CreateMap<EntityModuleApprovalPath, EntityModuleApprovalPathDto>(MemberList.Destination)
+                .ReverseMap();
+            CreateMap<EntityModuleApprovalPath, EntityModuleApprovalPathCreateDto>(MemberList.Destination)
+                .ReverseMap();
         }
     }
 }

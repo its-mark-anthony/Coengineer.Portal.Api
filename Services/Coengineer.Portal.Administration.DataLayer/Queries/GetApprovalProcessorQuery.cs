@@ -43,17 +43,35 @@ namespace Coengineer.Portal.Administration.DataLayer
                 return new List<ApprovalProcessor>() { approvalProcessor }.AsQueryable();
             }
 
-            // Set next approver details based on approval paths
-            var relatedApprovalPath = _context.UserModuleApprovalPaths
-                .Include(entity => entity.Module)
-                .Include(entity => entity.ApprovalPath)
-                    .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
-                        .ThenInclude(approvalPathItem => approvalPathItem.Approver)
-                            .ThenInclude(approver => approver.User)
-                .Where(entity => entity.UserId == _request.ApprovalHistory.UserId
-                    && entity.Module.Code == _request.ApprovalHistory.ModuleCode)
-                .Select(entity => entity.ApprovalPath)
-                .FirstOrDefault();
+            var relatedApprovalPath = new ApprovalPath();
+            if (_request.IsEntityModuleApprovalPath)
+            {
+                // Set next approver details based on approval paths of entity modules
+                relatedApprovalPath = _context.EntityModuleApprovalPaths
+                    .Include(entity => entity.Module)
+                    .Include(entity => entity.ApprovalPath)
+                        .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
+                            .ThenInclude(approvalPathItem => approvalPathItem.Approver)
+                                .ThenInclude(approver => approver.User)
+                    .Where(entity => entity.EntityId == _request.EntityParentId
+                        && entity.Module.Code == _request.ApprovalHistory.ModuleCode)
+                    .Select(entity => entity.ApprovalPath)
+                    .FirstOrDefault();
+            }
+            else
+            {
+                // Set next approver details based on approval paths of users
+                relatedApprovalPath = _context.UserModuleApprovalPaths
+                    .Include(entity => entity.Module)
+                    .Include(entity => entity.ApprovalPath)
+                        .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
+                            .ThenInclude(approvalPathItem => approvalPathItem.Approver)
+                                .ThenInclude(approver => approver.User)
+                    .Where(entity => entity.UserId == _request.ApprovalHistory.UserId
+                        && entity.Module.Code == _request.ApprovalHistory.ModuleCode)
+                    .Select(entity => entity.ApprovalPath)
+                    .FirstOrDefault();
+            }
 
             var approvalPathItems = relatedApprovalPath?.ApprovalPathItems
                 .OrderBy(entity => entity.ApprovalOrderNumber)

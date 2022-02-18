@@ -18,6 +18,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ApprovalPathItem> ApprovalPathItems { get; set; }
         public DbSet<UserModuleApprovalPath> UserModuleApprovalPaths { get; set; }
 
+        public DbSet<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
+
         public DbSet<Report> Reports { get; set; }
         public DbSet<ReportColumn> ReportColumns { get; set; }
         public DbSet<ReportFilter> ReportFilters { get; set; }

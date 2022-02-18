@@ -4,7 +4,7 @@ namespace Coengineer.Portal.Models
 {
     public class ModuleDto : EntityBaseDto
     {
-        public ModuleCode Code { get; set; }
+        public EntityType Code { get; set; }
 
         public string Name { get; set; }
 

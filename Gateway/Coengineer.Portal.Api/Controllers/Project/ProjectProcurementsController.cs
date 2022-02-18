@@ -148,6 +148,8 @@ namespace Coengineer.Portal.Api.Controllers
             Guid procurementId,
             [FromBody] ApprovalActionRequestDto request)
         {
+            request.EntityId = procurementId;
+            request.EntityParentId = id;
             var response = await _apiApprovalService.DispatchApprovalActionAsync(request);
             return ApiResponse(response);
         }
@@ -167,6 +169,8 @@ namespace Coengineer.Portal.Api.Controllers
             Guid procurementId,
             [FromBody] ApprovalActionRequestDto request)
         {
+            request.EntityId = procurementId;
+            request.EntityParentId = id;
             var response = await _apiApprovalService.DispatchApprovalActionAsync(request);
             return ApiResponse(response);
         }
@@ -186,6 +190,8 @@ namespace Coengineer.Portal.Api.Controllers
             Guid procurementId,
             [FromBody] ApprovalActionRequestDto request)
         {
+            request.EntityId = procurementId;
+            request.EntityParentId = id;
             var response = await _apiApprovalService.DispatchApprovalActionAsync(request);
             return ApiResponse(response);
         }
@@ -205,6 +211,8 @@ namespace Coengineer.Portal.Api.Controllers
             Guid procurementId,
             [FromBody] ApprovalActionRequestDto request)
         {
+            request.EntityId = procurementId;
+            request.EntityParentId = id;
             var response = await _apiApprovalService.DispatchApprovalActionAsync(request);
             return ApiResponse(response);
         }

@@ -44,6 +44,37 @@
             </summary>
             <param name="response">Response to be converted</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController">
+            <summary>
+            Procurement Approvals controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProcurementsController},Coengineer.Portal.ApiClient.IApiApprovalService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiApprovalService">API Approval Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController.GetAllEntityApprovalQueuesAsync(Coengineer.Portal.Models.ApprovalQueueCriteriaDto)">
+            <summary>
+            Gets the approval queues for procurements
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController.DispatchApprovalActionsAsync(Coengineer.Portal.Models.ApprovalActionRequestDto)">
+            <summary>
+            Dispatches an approval action based on the request payload provided for procurements
+            </summary>
+            <param name="request">Approval action request payload</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController.DispatchApprovalActionsAsync(Coengineer.Portal.Models.ApprovalActionRequestsDto)">
+            <summary>
+            Dispatches an approval action based on the request payload provided provided for procurements
+            </summary>
+            <param name="request">Approval action request payload</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProcurementsController">
             <summary>
             Procurement controller class

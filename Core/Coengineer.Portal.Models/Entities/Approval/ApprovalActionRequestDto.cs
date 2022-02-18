@@ -13,6 +13,10 @@ namespace Coengineer.Portal.Models
         /// </summary>
         public Guid? EntityUserId { get; set; }
 
+        // To be used for Entity Module Approval Path
+        // e.g. Procurement is under Project should send also Project Id to determine Approval Path settings
+        public Guid EntityParentId { get; set; }
+
         public Guid EntityId { get; set; }
 
         public EntityType EntityType { get; set; }

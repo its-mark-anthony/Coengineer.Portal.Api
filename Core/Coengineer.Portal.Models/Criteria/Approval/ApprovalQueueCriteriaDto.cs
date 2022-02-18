@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -9,6 +10,8 @@ namespace Coengineer.Portal.Models
         public bool Others { get; set; }
 
         public bool IncludeOthersApproval { get; set; }
+
+        public Guid EntityParentId { get; set; }
 
         public EntityType EntityType { get; set; }
 
