@@ -15,6 +15,7 @@ namespace Coengineer.Portal.ApiClient
     {
         private readonly IApiCompanyService _apiCompanyService;
         private readonly IApiApprovalService _apiApprovalService;
+        private readonly IApiTimeoffService _apiTimeoffService;
 
         public ApiTimesheetService(
             HttpClient httpClient,
@@ -22,7 +23,8 @@ namespace Coengineer.Portal.ApiClient
             IApiClientConfig apiConfig,
 
             IApiCompanyService apiCompanyService,
-            IApiApprovalService apiApprovalService) 
+            IApiApprovalService apiApprovalService,
+            IApiTimeoffService apiTimeoffService)
             : base(apiConfig.TimesheetUrl, 
                 ApiConstants.ApiRouteTimesheets,
                 httpClient,
@@ -30,6 +32,7 @@ namespace Coengineer.Portal.ApiClient
         {
             _apiCompanyService = apiCompanyService;
             _apiApprovalService = apiApprovalService;
+            _apiTimeoffService = apiTimeoffService;
         }
 
         public async Task<Response<List<TimesheetDto>>> GetAllTimesheetsAsync(
@@ -253,6 +256,9 @@ namespace Coengineer.Portal.ApiClient
                 // Get Pending Approval Paths
                 timesheetResponse.Data = timesheetResponse.Data
                     .Where(timesheet => CommonUtility.GetUnsubmittedStatuses().Contains(timesheet.Status)).ToList();
+
+                // Search overdue timeoffs
+                timesheetResponse.Data = await SearchOverdueTimeoffWeek(apiCriteria.UserId.Value, timesheetResponse.Data);
                 timesheetResponse.TotalCount = timesheetResponse.Data.Count;
 
                 return timesheetResponse;
@@ -381,6 +387,46 @@ namespace Coengineer.Portal.ApiClient
             var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
             response.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
             response.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
+        }
+
+        private async Task<List<TimesheetDto>> SearchOverdueTimeoffWeek(Guid userId, List<TimesheetDto> timesheetData)
+        {
+            // check timeoff week (without daily entries)
+            var haveTimeoffWeekOnly = timesheetData
+                    .Where(record =>
+                        record.TimesheetDailies.IsNullOrEmpty() &&
+                        !record.Timeoffs.IsNullOrEmpty())
+                    .Any();
+            if (!haveTimeoffWeekOnly)
+                return timesheetData;
+
+            //Check Timeoff Week
+            var timesheetFilteredData = new List<TimesheetDto>();
+            foreach (var record in timesheetData)
+            {
+                if (record.TimesheetDailies.IsNullOrEmpty() && !record.Timeoffs.IsNullOrEmpty())
+                {
+                    var timeOffCriteria = new TimeoffRangesCriteria()
+                    {
+                        UserId = userId,
+                        StartDate = record.DateFrom,
+                        EndDate = record.DateTo
+                    };
+
+                    // Consider overdue timeoffs without approval
+                    var timeoffRangeResponse = await _apiTimeoffService.SearchTimeoffRangesAsync(timeOffCriteria);
+                    if (!timeoffRangeResponse.Data.IsNullOrEmpty() &&
+                        timeoffRangeResponse.Data
+                        .Where(timeoff => CommonUtility.GetUnsubmittedStatuses().Contains(timeoff.Status))
+                        .Any())
+                        timesheetFilteredData.Add(record);
+                }
+                else
+                    timesheetFilteredData.Add(record);
+            }
+            timesheetData = timesheetFilteredData;
+
+            return timesheetData;
         }
     }
 }

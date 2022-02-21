@@ -306,7 +306,7 @@ namespace Coengineer.Portal.Shared
         {
             var days = Period.Between(startDate.InZone(DateTimeZone.Utc).LocalDateTime, endDate.InZone(DateTimeZone.Utc).LocalDateTime, PeriodUnits.Days);
 
-            var monthlyWeekRange = new Dictionary<int, List<InstantRange>>();
+            var monthlyWeekRange = new Dictionary<string, List<InstantRange>>();
             var weekRanges = new List<InstantRange>();
             var weekRange = new InstantRange();
             var dayIndex = 0;
@@ -315,6 +315,7 @@ namespace Coengineer.Portal.Shared
                 var date = startDate.Plus(Duration.FromDays(dayIndex++));
 
                 var utcDate = date.InUtc();
+                var dateKey = $"{utcDate.Month}-{utcDate.Year}";
                 var lastDayOfMonth = utcDate.Calendar.GetDaysInMonth(utcDate.Year, utcDate.Month);
 
                 if (date.InUtc().Day == lastDayOfMonth)
@@ -323,7 +324,7 @@ namespace Coengineer.Portal.Shared
                     weekRange.EndDate = date;
                     weekRanges.Add(weekRange);
                     weekRange = new InstantRange();
-                    monthlyWeekRange.Add(utcDate.Month, weekRanges);
+                    monthlyWeekRange.Add(dateKey, weekRanges);
                     weekRanges = new List<InstantRange>();
                 }
                 else if (date.InUtc().DayOfWeek == IsoDayOfWeek.Sunday)
@@ -336,7 +337,7 @@ namespace Coengineer.Portal.Shared
                     // End the week range
                     if (date >= endDate)
                     {
-                        monthlyWeekRange.Add(utcDate.Month, weekRanges);
+                        monthlyWeekRange.Add(dateKey, weekRanges);
                         break;
                     }
                 }
