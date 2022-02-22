@@ -40,6 +40,6 @@ namespace Coengineer.Portal.Models
 
         public int? DisplayOrder { get; set; }
 
-        public EntityModuleApprovalPathUpdateDto EntityModuleApprovalPath { get; set; }
+        public ProjectApprovalPathSaveDto EntityModuleApprovalPath { get; set; }
     }
 }

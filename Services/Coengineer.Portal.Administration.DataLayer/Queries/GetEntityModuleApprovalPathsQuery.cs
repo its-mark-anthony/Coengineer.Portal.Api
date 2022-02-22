@@ -23,15 +23,18 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var query = _context.EntityModuleApprovalPaths
                 .ConditionalWhere(() => Criteria.Id.HasValue,
-                    userApprovalPath => userApprovalPath.Id.Equals(Criteria.Id))
+                   approvalPath => approvalPath.Id.Equals(Criteria.Id))
 
                 .ConditionalWhere(() => Criteria.ModuleId.HasValue,
-                    userApprovalPath => userApprovalPath.ModuleId.Equals(Criteria.ModuleId))
+                    approvalPath => approvalPath.ModuleId.Equals(Criteria.ModuleId))
                 .ConditionalWhere(() => Criteria.EntityType.HasValue,
-                    userApprovalPath => userApprovalPath.Module.Code == Criteria.EntityType)
+                    approvalPath => approvalPath.EntityType == Criteria.EntityType)
+
+                .ConditionalWhere(() => Criteria.EntityId.HasValue,
+                    approvalPath => approvalPath.EntityId.Equals(Criteria.EntityId))
 
                 .ConditionalWhere(() => !Criteria.ApprovalPathIds.IsNullOrEmpty(),
-                    userApprovalPath => Criteria.ApprovalPathIds.Contains(userApprovalPath.ApprovalPathId))
+                    approvalPath => Criteria.ApprovalPathIds.Contains(approvalPath.ApprovalPathId))
 
                 .Include(entity => entity.Module)
                 .Include(entity => entity.ApprovalPath)

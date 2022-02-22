@@ -66,7 +66,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("approvals/action")]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> DispatchApprovalActionsAsync(
+        public async Task<IActionResult> DispatchApprovalActionAsync(
             [FromBody] ApprovalActionRequestDto request)
         {
             var response = await _apiApprovalService.DispatchApprovalActionAsync(request);

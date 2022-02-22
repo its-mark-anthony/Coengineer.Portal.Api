@@ -218,8 +218,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<EntityModuleApprovalPathDto>> CreateEntityApprovalPathAsync(
-            Guid entityId,
+        public async Task<Response<EntityModuleApprovalPathDto>> AssignEntityApprovalPathAsync(
             EntityModuleApprovalPathCreateDto createPayload)
         {
             try
@@ -231,27 +230,6 @@ namespace Coengineer.Portal.ApiClient
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiEntityResponseAsync<EntityModuleApprovalPathDto>(apiResponse.Content) :
                     MapApiErrorEntityResponse<EntityModuleApprovalPathDto>(apiResponse.ReasonPhrase);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<EntityModuleApprovalPathDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<EntityModuleApprovalPathDto>> UpdateEntityApprovalPathAsync(
-            Guid id,
-            EntityModuleApprovalPathUpdateDto updatePayload)
-        {
-            try
-            {
-                var apiEndPoint = $"/{ ApiRoute }/entity-approval-paths/{id}";
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .PutAsync(apiEndPoint, SerializeRequestPayload(updatePayload));
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, apiEndPoint));
-
-                return await MapApiEntityResponseAsync<EntityModuleApprovalPathDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
