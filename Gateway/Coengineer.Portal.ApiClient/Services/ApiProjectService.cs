@@ -209,8 +209,10 @@ namespace Coengineer.Portal.ApiClient
             if (createResponse.Succeeded)
             {
                 //Create Approval Path
-                var createApprovalResponse = await _apiApprovalPathService.CreateEntityApprovalPathAsync(
-                    createResponse.Data.Id, payload.EntityModuleApprovalPath);
+                var approvalCreate = Mapper.Map<EntityModuleApprovalPathCreateDto>(payload.EntityModuleApprovalPath);
+                approvalCreate.EntityId = createResponse.Data.Id;
+                approvalCreate.EntityType = EntityType.Project;
+                var createApprovalResponse = await _apiApprovalPathService.AssignEntityApprovalPathAsync(approvalCreate);
                 if (createApprovalResponse.Succeeded)
                     createResponse.Data.EntityModuleApprovalPath = createApprovalResponse.Data;
             }
@@ -222,36 +224,12 @@ namespace Coengineer.Portal.ApiClient
             ProjectUpdateDto payload)
         {
             var updateResponse = await UpdateEntityAsync<ProjectDetailsDto, ProjectUpdateDto>(id, payload, ApiRequester.Admin);
-            if (updateResponse.Succeeded)
-            {
-                //Update Approval Path
-                if (payload.EntityModuleApprovalPath != null && payload.EntityModuleApprovalPath.Id.HasValue)
-                {
-                    var updateApprovalDto = new EntityModuleApprovalPathUpdateDto()
-                    {
-                        EntityId = id,
-                        ApprovalPathId = payload.EntityModuleApprovalPath.ApprovalPathId,
-                        ModuleId = payload.EntityModuleApprovalPath.ModuleId
-                    };
-                    var updateApprovalResponse = await _apiApprovalPathService.UpdateEntityApprovalPathAsync(
-                            id, updateApprovalDto);
-                    if (updateApprovalResponse.Succeeded)
-                        updateResponse.Data.EntityModuleApprovalPath = updateApprovalResponse.Data;
-                }
-                else if (payload.EntityModuleApprovalPath != null)
-                {
-                    //Create Approval Path
-                    var createApprovalDto = new EntityModuleApprovalPathCreateDto()
-                    {
-                        ApprovalPathId = payload.EntityModuleApprovalPath.ApprovalPathId,
-                        ModuleId = payload.EntityModuleApprovalPath.ModuleId
-                    };
-                    var createApprovalResponse = await _apiApprovalPathService.CreateEntityApprovalPathAsync(
-                        id, createApprovalDto);
-                    if (createApprovalResponse.Succeeded)
-                        updateResponse.Data.EntityModuleApprovalPath = createApprovalResponse.Data;
-                }
-            }
+            if (updateResponse.Failed)
+                return updateResponse;
+
+            // Update Approval Path
+            updateResponse.Data.EntityModuleApprovalPath = await SaveProjectApprovalPath(
+                updateResponse.Data.Id, payload.EntityModuleApprovalPath);
 
             return updateResponse;
         }
@@ -329,6 +307,42 @@ namespace Coengineer.Portal.ApiClient
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<ProjectDetailsDto>(exception.Message);
             }
+        }
+
+        private async Task<EntityModuleApprovalPathDto> SaveProjectApprovalPath(
+            Guid projectId,
+            ProjectApprovalPathSaveDto projectApprovalPathDto)
+        {
+            if (Equals(projectApprovalPathDto, null))
+                return null;
+
+            if (projectApprovalPathDto.Id.HasValue)
+            {
+                // Get existing approval path
+                var getApprovalPath = await _apiApprovalPathService.GetEntityApprovalPathsAsync(
+                    new EntityModuleApprovalPathsCriteria() { Id = projectApprovalPathDto.Id.Value });
+                if (getApprovalPath.Failed || getApprovalPath.Data.IsNullOrEmpty())
+                    return null;
+
+                // compare existing and new approval path
+                var approvalPath = getApprovalPath.Data.FirstOrDefault();
+                if (Equals(approvalPath.ApprovalPath.Id, projectApprovalPathDto.ApprovalPathId) &&
+                    Equals(approvalPath.Module.Id, projectApprovalPathDto.ModuleId))
+                        return approvalPath;
+
+                // Change in data, remove previous approval path
+                await _apiApprovalPathService.DeleteEntityApprovalPathAsync(approvalPath.Id);
+            }
+
+            // Create new Approval Path
+            var approvalCreate = Mapper.Map<EntityModuleApprovalPathCreateDto>(projectApprovalPathDto);
+            approvalCreate.EntityId = projectId;
+            approvalCreate.EntityType = EntityType.Project;
+            var createApprovalResponse = await _apiApprovalPathService.AssignEntityApprovalPathAsync(approvalCreate);
+            if (createApprovalResponse.Failed)
+                return null;
+
+            return createApprovalResponse.Data;
         }
     }
 }

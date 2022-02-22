@@ -14,15 +14,12 @@ namespace Coengineer.Portal.Administration.Domain
     public class ApprovalPathService :
         EntityServiceBase<AdministrationDbContext>, IApprovalPathService
     {
-        private IApprovalService _approvalService;
 
         public ApprovalPathService(
             AdministrationDbContext context,
-            IMapper mapper,
-            IApprovalService approvalService)
+            IMapper mapper)
             : base(context, context.UserContext, mapper)
         {
-            _approvalService = approvalService;
         }
 
         public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathAsync(Guid id)
@@ -387,7 +384,7 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<List<EntityModuleApprovalPathDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
 
-        public async Task<Response<EntityModuleApprovalPathDto>> CreateEntityApprovalPathsAsync(
+        public async Task<Response<EntityModuleApprovalPathDto>> AssignEntityApprovalPathsAsync(
             EntityModuleApprovalPathCreateDto createPayload)
         {
             var validationErrors = ValidateProperties(createPayload);
@@ -403,10 +400,8 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<EntityModuleApprovalPathDto>.DatabaseRequestError(
                     Resource.GetString(CoreResource.CreateEntityError));
 
-            var request = new Request<EntityModuleApprovalPathsCriteria>(new EntityModuleApprovalPathsCriteria()
-            {
-                Id = commandResult.Data.FirstOrDefault().Id
-            });
+            var request = new Request<EntityModuleApprovalPathsCriteria>(
+                new EntityModuleApprovalPathsCriteria() { Id = commandResult.Data.FirstOrDefault().Id });
             var queryRequest = new GetEntityModuleApprovalPathsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
@@ -417,44 +412,10 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<EntityModuleApprovalPathDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<EntityModuleApprovalPathDto>> UpdateEntityApprovalPathsAsync(Guid id, EntityModuleApprovalPathUpdateDto payload)
-        {
-            var validationErrors = ValidateProperties(payload);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<EntityModuleApprovalPathDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
-
-            var request = new Request<EntityModuleApprovalPathsCriteria>(new EntityModuleApprovalPathsCriteria()
-            {
-                Id = id
-            });
-            var query = new GetEntityModuleApprovalPathsQuery(DbContext, request);
-            var queryResponse = await query.ExecuteQueryAsync();
-            if (queryResponse.Failed)
-                return Response<EntityModuleApprovalPathDto>.DatabaseRequestError(queryResponse.ErrorMessage);
-            if (queryResponse.Data.IsNullOrEmpty())
-                return Response<EntityModuleApprovalPathDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
-
-            var approvalPath = queryResponse.Data.FirstOrDefault();
-            approvalPath.ApprovalPathId = payload.ApprovalPathId;
-            approvalPath.ModuleId= payload.ModuleId;
-
-            var command = new UpdateEntitiesCommand<EntityModuleApprovalPath>(DbContext, approvalPath);
-            var commandResponse = await command.ExecuteAsync();
-            if (commandResponse.Failed)
-                return Response<EntityModuleApprovalPathDto>.DatabaseRequestError(queryResponse.ErrorMessage);
-
-            var updatedItem = Mapper.Map<EntityModuleApprovalPathDto>(commandResponse.Data.FirstOrDefault());
-            return Response<EntityModuleApprovalPathDto>.Success(updatedItem);
-        }
-
         public async Task<Response<EntityModuleApprovalPathDto>> DeleteEntityApprovalPathsAsync(Guid id)
         {
-            var request = new Request<EntityModuleApprovalPathsCriteria>(new EntityModuleApprovalPathsCriteria()
-            {
-                Id = id
-            });
+            var request = new Request<EntityModuleApprovalPathsCriteria>(
+                new EntityModuleApprovalPathsCriteria() { Id = id });
             var queryRequest = new GetEntityModuleApprovalPathsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)

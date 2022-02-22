@@ -126,20 +126,10 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpPost]
         [Route("entity-approval-paths")]
-        public async Task<IActionResult> CreateEntityApprovalPathsAsync(
+        public async Task<IActionResult> AssignEntityApprovalPathsAsync(
             [FromBody] EntityModuleApprovalPathCreateDto payload)
         {
-            var response = await _approvalPathService.CreateEntityApprovalPathsAsync(payload);
-            return Ok(response);
-        }
-
-        [HttpPut]
-        [Route("entity-approval-paths/{id}")]
-        public async Task<IActionResult> UpdateEntityApprovalPathsAsync(
-            Guid id,
-            [FromBody] EntityModuleApprovalPathUpdateDto payload)
-        {
-            var response = await _approvalPathService.UpdateEntityApprovalPathsAsync(id, payload);
+            var response = await _approvalPathService.AssignEntityApprovalPathsAsync(payload);
             return Ok(response);
         }
 
