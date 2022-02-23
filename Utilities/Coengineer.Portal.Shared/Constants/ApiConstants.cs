@@ -153,6 +153,8 @@
         public const string ErrorMessageSeparator = ";";
 
         public const string NoDataToDisplay = "No data to display";
+
+        public const string AutoApproveComment = "Auto-Approve for Same Approver";
         #endregion
 
         #region Delimeters
