@@ -10,5 +10,7 @@ namespace Coengineer.Portal.Models
         public EntityType? EntityType { get; set; }
 
         public Guid? ModuleId { get; set; }
+
+        public EntityType? ModuleType { get; set; }
     }
 }

@@ -27,8 +27,12 @@ namespace Coengineer.Portal.Administration.DataLayer
 
                 .ConditionalWhere(() => Criteria.ModuleId.HasValue,
                     approvalPath => approvalPath.ModuleId.Equals(Criteria.ModuleId))
+
                 .ConditionalWhere(() => Criteria.EntityType.HasValue,
                     approvalPath => approvalPath.EntityType == Criteria.EntityType)
+
+                .ConditionalWhere(() => Criteria.ModuleType.HasValue,
+                    approvalPath => approvalPath.Module.Code == Criteria.ModuleType)
 
                 .ConditionalWhere(() => Criteria.EntityId.HasValue,
                     approvalPath => approvalPath.EntityId.Equals(Criteria.EntityId))
