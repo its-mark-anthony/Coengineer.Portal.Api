@@ -40,6 +40,23 @@ namespace Coengineer.Portal.Models
             };
         }
 
+        public static ApprovalActionRequestDto CreateDraftRequest(
+            Guid userId,
+            Guid entityId,
+            Guid entityParentId,
+            EntityType entityType)
+        {
+            return new ApprovalActionRequestDto()
+            {
+                Action = ApprovalAction.Draft,
+                EntityId = entityId,
+                Comment = string.Empty,
+                EntityType = entityType,
+                EntityUserId = userId,
+                EntityParentId = entityParentId
+            };
+        }
+
         public static ApprovalActionRequestDto CreateReopenRequest(
             Guid userId,
             Guid entityId,

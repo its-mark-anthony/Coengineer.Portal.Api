@@ -111,6 +111,7 @@ namespace Coengineer.Portal.Accounting.Domain
                     ApprovalActionRequestDto.CreateDraftRequest(
                         UserContext.UserId,
                         entityResponse.Data.Id,
+                        entityResponse.Data.EntityId,
                         EntityType.Procurement)
                 }
             };
@@ -172,6 +173,7 @@ namespace Coengineer.Portal.Accounting.Domain
                     ApprovalActionRequestDto.CreateDraftRequest(
                         UserContext.UserId,
                         record.Id,
+                        record.EntityId,
                         EntityType.Procurement)
                 }
             };

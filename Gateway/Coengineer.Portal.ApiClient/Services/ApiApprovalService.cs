@@ -208,7 +208,7 @@ namespace Coengineer.Portal.ApiClient
             var criteria = new EntityModuleApprovalPathsCriteria()
             {
                 EntityId = entityId,
-                EntityType = entityType
+                ModuleType = entityType
             };
             var response = await _apiApprovalPathService.GetEntityApprovalPathsAsync(criteria);
             if (response.Failed || response.Data.IsNullOrEmpty())

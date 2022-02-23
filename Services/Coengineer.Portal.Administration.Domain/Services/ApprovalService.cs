@@ -442,11 +442,12 @@ namespace Coengineer.Portal.Administration.Domain
         {
             ApprovalPath approvalPath = null;
 
-            if (CommonUtility.GetEntityModuleApprovalPathTypes().Contains(request.EntityType))
+            var IsEntityApprovalPath = CommonUtility.GetEntityModuleApprovalPathTypes().Contains(request.EntityType);
+            if (IsEntityApprovalPath)
             {
                 var approvalPathCriteria = new EntityModuleApprovalPathsCriteria();
                 approvalPathCriteria.EntityId = request.EntityParentId;
-                approvalPathCriteria.EntityType = request.EntityType;
+                approvalPathCriteria.ModuleType = request.EntityType;
 
                 var approvalPathQuery = new GetEntityModuleApprovalPathsQuery(
                     DbContext,
@@ -469,6 +470,9 @@ namespace Coengineer.Portal.Administration.Domain
 
             if (approvalPath == null)
             {
+                // For Entity modules without Approval Path make it Drafted and have an error preventing for Submit.
+                if (IsEntityApprovalPath) return ApprovalStatus.Drafted;
+
                 // The status of the entity is auto approved once there are no
                 // assigned approval path to them.
                 return request.Action == ApprovalAction.Draft ?
