@@ -10,15 +10,19 @@ namespace Coengineer.Portal.Shared
 {
     public class CommonUtility
     {
-        public static IEnumerable<ApprovalStatus> GetUnsubmittedStatuses()
+        public static IEnumerable<ApprovalStatus> GetUnsubmittedStatuses(EntityType entityType = EntityType.None)
         {
-            return new List<ApprovalStatus>()
+            var statuses = new List<ApprovalStatus>()
             {
                 ApprovalStatus.None,
                 ApprovalStatus.Drafted,
                 ApprovalStatus.Reopened,
-                ApprovalStatus.Cancelled
             };
+
+            if (!entityType.Equals(EntityType.Timeoff))
+                statuses.Add(ApprovalStatus.Cancelled);
+
+            return statuses;
         }
 
         /// <summary>

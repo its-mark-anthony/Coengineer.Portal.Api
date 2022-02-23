@@ -63,7 +63,7 @@
             </summary>
             <param name="criteria">Search Criteria</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController.DispatchApprovalActionsAsync(Coengineer.Portal.Models.ApprovalActionRequestDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController.DispatchApprovalActionAsync(Coengineer.Portal.Models.ApprovalActionRequestDto)">
             <summary>
             Dispatches an approval action based on the request payload provided for procurements
             </summary>

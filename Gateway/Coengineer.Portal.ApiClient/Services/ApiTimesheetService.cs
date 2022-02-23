@@ -417,7 +417,8 @@ namespace Coengineer.Portal.ApiClient
                     var timeoffRangeResponse = await _apiTimeoffService.SearchTimeoffRangesAsync(timeOffCriteria);
                     if (!timeoffRangeResponse.Data.IsNullOrEmpty() &&
                         timeoffRangeResponse.Data
-                        .Where(timeoff => CommonUtility.GetUnsubmittedStatuses().Contains(timeoff.Status))
+                        .Where(timeoff =>
+                            CommonUtility.GetUnsubmittedStatuses(EntityType.Timeoff).Contains(timeoff.Status))
                         .Any())
                         timesheetFilteredData.Add(record);
                 }
