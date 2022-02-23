@@ -193,6 +193,11 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             var approvalHistoryDto = Mapper.Map<ApprovalHistoryDto>(createResult.Data?.FirstOrDefault());
+
+            // Check Next Approval and Do Auto Approval upon user is next approver
+            approvalHistoryDto = await CheckNextApprovalAndAutoApproval(approvalHistoryDto,
+                requestModel, creationDate.Plus(Duration.FromSeconds(1)));
+
             return Response<ApprovalHistoryDto>.Success(approvalHistoryDto);
         }
 
@@ -372,6 +377,50 @@ namespace Coengineer.Portal.Administration.Domain
             var approvalHistoryDto = Mapper.Map<List<ApprovalHistoryDto>>(createResult.Data);
             return Response<List<ApprovalHistoryDto>>.Success(approvalHistoryDto);
         }
+
+        private async Task<ApprovalHistoryDto> CheckNextApprovalAndAutoApproval(
+            ApprovalHistoryDto approvalHistoryDto,
+            ApprovalHistory requestModel,
+            Instant creationDate)
+        {
+            if ((requestModel.ActionStatus != ApprovalAction.Submit &&
+                 requestModel.ActionStatus != ApprovalAction.Approve) ||
+                 Equals(requestModel.NextApproverId, null))
+                return approvalHistoryDto;
+
+            // Check if current timesheet users is an approver.
+            var approverCriteria = new ApproversCriteria() { UserId = requestModel.UserId };
+            var approverQuery = new GetApproversQuery(
+                DbContext,
+                new Request<ApproversCriteria>(approverCriteria));
+            var approverResult = await approverQuery.ExecuteQueryAsync();
+            if (approverResult.Succeeded && !approverResult.Data.IsNullOrEmpty())
+            {
+                // Check if Next Approver is same as the User's Approver
+                if (Equals(approverResult.Data?.FirstOrDefault().Id, requestModel.NextApproverId))
+                {
+                    var autoApprove = await DispatchApprovalActionAsync(
+                        new ApprovalActionRequestDto()
+                        {
+                            Action = ApprovalAction.Approve,
+                            Comment = ApiConstants.AutoApproveComment,
+                            EntityId = approvalHistoryDto.EntityId,
+                            EntityType = requestModel.ModuleCode,
+                            EntityUserId = approvalHistoryDto.UserId,
+                        },
+                        new ApprovalActionOptionDto()
+                        {
+                            ExecutorUserId = approvalHistoryDto.UserId,
+                            CreatedOn = creationDate.Plus(Duration.FromSeconds(1))
+                        });
+
+                    return autoApprove.Data;
+                }
+            }
+
+            return approvalHistoryDto;
+        }
+
 
         #region Approval Processor Method
         private async Task<ApprovalProcessor> GetNextApproverAsync(ApprovalHistory latestHistory)
