@@ -29,6 +29,7 @@
     <EmbeddedResource Include="Scripts\202201131512_Update-Client-Engagement-Contract.sql" />
     <EmbeddedResource Include="Scripts\202201251546_Create-Project-budget.sql" />
     <EmbeddedResource Include="Scripts\202201271503_Update-project-budget.sql" />
+    <EmbeddedResource Include="Scripts\202202241955_Create-budget-related-to-task.sql" />
   </ItemGroup>
 
   <ItemGroup>
