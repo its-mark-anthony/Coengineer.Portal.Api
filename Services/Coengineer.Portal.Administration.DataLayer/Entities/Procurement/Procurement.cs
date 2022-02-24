@@ -4,7 +4,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
-namespace Coengineer.Portal.Accounting.DataLayer
+namespace Coengineer.Portal.Administration.DataLayer
 {
     public class Procurement : DbEntityBase
     {

@@ -33,6 +33,7 @@
     <EmbeddedResource Include="Scripts\202201311653_Add-core-settings-for-procurement-tax.sql" />
     <EmbeddedResource Include="Scripts\202202151421_Add-dynamic-module-approval-path-table.sql" />
     <EmbeddedResource Include="Scripts\202202221634_Fixed-company-id-of-users.sql" />
+    <EmbeddedResource Include="Scripts\202202241350_Create-Procurement.sql" />
   </ItemGroup>
 
   <ItemGroup>

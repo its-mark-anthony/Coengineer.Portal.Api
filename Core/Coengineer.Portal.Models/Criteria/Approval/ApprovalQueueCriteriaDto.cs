@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Models
 
         public bool IncludeOthersApproval { get; set; }
 
-        public Guid EntityParentId { get; set; }
+        public Guid? EntityParentId { get; set; }
 
         public EntityType EntityType { get; set; }
 

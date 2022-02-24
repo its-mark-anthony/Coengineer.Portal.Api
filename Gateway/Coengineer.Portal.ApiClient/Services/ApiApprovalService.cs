@@ -203,8 +203,11 @@ namespace Coengineer.Portal.ApiClient
                 throw new Exception(Resource.GetString(CoreResource.InvalidRequestOnNoApprovalPath));
         }
 
-        public async Task ValidateEntityApprovalPath(Guid entityId, EntityType entityType)
-        {
+        public async Task ValidateEntityApprovalPath(Guid? entityId, EntityType entityType)
+        { 
+            if (!entityId.HasValue)
+                throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestActionOnSubmit));
+
             var criteria = new EntityModuleApprovalPathsCriteria()
             {
                 EntityId = entityId,

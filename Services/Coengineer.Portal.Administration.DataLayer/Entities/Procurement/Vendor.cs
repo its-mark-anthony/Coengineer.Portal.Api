@@ -2,17 +2,13 @@
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.Accounting.DataLayer
+namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class Delivery : DbEntityIdBase
+    public class Vendor : DbEntityIdBase
     {
-        public string ContactUserName { get; set; }
+        public string Name { get; set; }
 
-        public Guid? ContactUserId { get; set; }
-
-        public string ContactPhone{ get; set; }
-
-        public string Instructions { get; set; }
+        public string SupplierReference { get; set; }
 
         public string AddressStreet { get; set; }
 
@@ -27,5 +23,6 @@ namespace Coengineer.Portal.Accounting.DataLayer
         public Guid EntityId { get; set; }
 
         public EntityType EntityType { get; set; }
+
     }
 }

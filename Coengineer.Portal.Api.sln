@@ -63,12 +63,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Storage",
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.BackgroundJob", "Utilities\Coengineer.Portal.BackgroundJob\Coengineer.Portal.BackgroundJob.csproj", "{93D18070-6E95-46FD-9988-5A9AA122B804}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Accounting.Domain", "Services\Coengineer.Portal.Accounting.Domain\Coengineer.Portal.Accounting.Domain.csproj", "{6B43857F-E930-44AD-B3C8-88D667BA457D}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Accounting.DataLayer", "Services\Coengineer.Portal.Accounting.DataLayer\Coengineer.Portal.Accounting.DataLayer.csproj", "{CF1964A1-1EAE-4BB7-BE8D-9DDDB64732C8}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Accounting.Api", "Services\Coengineer.Portal.Accounting.Api\Coengineer.Portal.Accounting.Api.csproj", "{F0B73B8C-C4F5-4A55-8E7D-DFE7B17D72C7}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -159,18 +153,6 @@ Global
 		{93D18070-6E95-46FD-9988-5A9AA122B804}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{93D18070-6E95-46FD-9988-5A9AA122B804}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{93D18070-6E95-46FD-9988-5A9AA122B804}.Release|Any CPU.Build.0 = Release|Any CPU
-		{6B43857F-E930-44AD-B3C8-88D667BA457D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{6B43857F-E930-44AD-B3C8-88D667BA457D}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{6B43857F-E930-44AD-B3C8-88D667BA457D}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{6B43857F-E930-44AD-B3C8-88D667BA457D}.Release|Any CPU.Build.0 = Release|Any CPU
-		{CF1964A1-1EAE-4BB7-BE8D-9DDDB64732C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{CF1964A1-1EAE-4BB7-BE8D-9DDDB64732C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{CF1964A1-1EAE-4BB7-BE8D-9DDDB64732C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{CF1964A1-1EAE-4BB7-BE8D-9DDDB64732C8}.Release|Any CPU.Build.0 = Release|Any CPU
-		{F0B73B8C-C4F5-4A55-8E7D-DFE7B17D72C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{F0B73B8C-C4F5-4A55-8E7D-DFE7B17D72C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{F0B73B8C-C4F5-4A55-8E7D-DFE7B17D72C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{F0B73B8C-C4F5-4A55-8E7D-DFE7B17D72C7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -197,9 +179,6 @@ Global
 		{780CD075-1D51-4501-AD0C-9871649E800B} = {4A868422-4E98-401B-B65D-C83F4D8059B9}
 		{BDA0E370-BA6D-4EE6-987F-98F3B637D8CC} = {4A868422-4E98-401B-B65D-C83F4D8059B9}
 		{93D18070-6E95-46FD-9988-5A9AA122B804} = {4A868422-4E98-401B-B65D-C83F4D8059B9}
-		{6B43857F-E930-44AD-B3C8-88D667BA457D} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}
-		{CF1964A1-1EAE-4BB7-BE8D-9DDDB64732C8} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}
-		{F0B73B8C-C4F5-4A55-8E7D-DFE7B17D72C7} = {9AB03918-F29A-4D5A-8ED1-70CA899666D4}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {A39BA6AE-4229-46A3-BCDD-C1325A6AD75A}

@@ -6,23 +6,32 @@ using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Accounting.DataLayer;
+using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.EventBus;
 
-namespace Coengineer.Portal.Accounting.Domain
+namespace Coengineer.Portal.Administration.Domain
 {
     public class ProcurementService
-        : EntityServiceBase<AccountingDbContext>, IProcurementService
+        : EntityServiceBase<AdministrationDbContext>, IProcurementService
     {
         private readonly IEventBus _eventBus;
+        private readonly IApprovalService _approvalService;
+        private readonly ICompanyService _companyService;
+        private readonly IAttachmentService _attachmentService;
 
         public ProcurementService(
-            AccountingDbContext context,
+            AdministrationDbContext context,
             IMapper mapper,
-            IEventBus eventBus)
+            IEventBus eventBus,
+            IApprovalService approvalService,
+            ICompanyService companyService,
+            IAttachmentService attachmentService)
             : base(context, context.UserContext, mapper)
         {
+            _approvalService = approvalService;
+            _companyService = companyService;
+            _attachmentService = attachmentService;
             _eventBus = eventBus;
         }
 
@@ -37,6 +46,15 @@ namespace Coengineer.Portal.Accounting.Domain
                     .DatabaseRequestError(queryResult.ErrorMessage);
 
             var mappedEntity = Mapper.Map<List<ProcurementDto>>(queryResult.Data);
+
+            foreach(var entity in mappedEntity)
+                await GetApprovalStatusAsync(entity);
+
+            if (!request.Criteria.Statuses.IsNullOrEmpty())
+                mappedEntity = mappedEntity
+                    .Where(entity => request.Criteria.Statuses.Contains(entity.Status))
+                    .ToList();
+
             return Response<List<ProcurementDto>>.Success(mappedEntity);
         }
 
@@ -52,8 +70,13 @@ namespace Coengineer.Portal.Accounting.Domain
             if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
                 return Response<ProcurementDto>.DatabaseRequestError(queryResult.ErrorMessage);
 
-            var mappedEntities = Mapper.Map<ProcurementDto>(queryResult.Data.FirstOrDefault());
-            return Response<ProcurementDto>.Success(mappedEntities, queryResult.TotalCount);
+            var mappedEntity = Mapper.Map<ProcurementDto>(queryResult.Data.FirstOrDefault());
+            
+            await UpdateTaxPercentAsync(mappedEntity);
+            await GetApprovalStatusAsync(mappedEntity);
+            await GetRelatedAttachmentsAsync(mappedEntity);
+
+            return Response<ProcurementDto>.Success(mappedEntity, queryResult.TotalCount);
         }
 
         public async Task<Response<ProcurementDto>> CreateProcurementAsync(ProcurementCreate createPayload)
@@ -102,7 +125,6 @@ namespace Coengineer.Portal.Accounting.Domain
             }
 
             // Dispatch the creation of approval history
-            var entityResponse = await GetProcurementAsync(record.Id);
             var eventPayload = new ExecuteApprovalActionEvent()
             {
                 ExecutorUserId = UserContext.UserId,
@@ -110,14 +132,18 @@ namespace Coengineer.Portal.Accounting.Domain
                 {
                     ApprovalActionRequestDto.CreateDraftRequest(
                         UserContext.UserId,
-                        entityResponse.Data.Id,
-                        entityResponse.Data.EntityId,
+                        record.Id,
+                        record.EntityId,
                         EntityType.Procurement)
                 }
             };
             _eventBus.Publish(eventPayload);
 
             var mappedEntity = Mapper.Map<ProcurementDto>(record);
+            mappedEntity.Status = ApprovalStatus.Drafted;
+
+            await UploadRelatedAttachmentsAsync(mappedEntity, createPayload.Vendor);
+
             return Response<ProcurementDto>.Success(mappedEntity);
         }
 
@@ -180,6 +206,10 @@ namespace Coengineer.Portal.Accounting.Domain
             _eventBus.Publish(eventPayload);
 
             var mappedEntity = Mapper.Map<ProcurementDto>(response.Data.FirstOrDefault());
+            mappedEntity.Status = ApprovalStatus.Drafted;
+
+            await SaveRelatedAttachmentsAsync(mappedEntity, updatePayload.Vendor);
+
             return Response<ProcurementDto>.Success(mappedEntity);
         }
 
@@ -362,6 +392,96 @@ namespace Coengineer.Portal.Accounting.Domain
 
             var mappedEntity = Mapper.Map<ProcurementItemDto>(response.Data.FirstOrDefault());
             return Response<ProcurementItemDto>.Success(mappedEntity);
+        }
+
+        private async Task GetApprovalStatusAsync(ProcurementDto procurement)
+        {
+            var approvalStatusResponse = await _approvalService.GetApprovalStatusAsync(
+                new ApprovalStatusRequestDto()
+                {
+                    EntityId = procurement.Id,
+                    EntityType = EntityType.Procurement,
+                    EntityParentId = procurement.EntityId,
+                });
+
+            procurement.Status = approvalStatusResponse.Data?.Status ?? ApprovalStatus.None;
+            procurement.ApprovalProcessor = approvalStatusResponse.Data?.ApprovalProcessor;
+        }
+
+        private async Task UpdateTaxPercentAsync(ProcurementDto procurement)
+        {
+            var companySettingResponse = await _companyService.GetCompanySettingsAsync();
+            var taxSetting = companySettingResponse.Data?
+                .SelectMany(category => category.Settings)
+                .FirstOrDefault(setting => setting.Code.Equals(SettingConstants.CompanyProcurementDefaultTaxPercentage))
+                ?.Value;
+            if (!Equals(taxSetting, null) &&
+                int.TryParse(taxSetting, out var percentage))
+                procurement.TaxPercent = percentage;
+        }
+
+        private async Task GetRelatedAttachmentsAsync(ProcurementDto procurement)
+        {
+            if (Equals(procurement.Vendor, null))
+                return;
+
+            var attachmentResponse = await _attachmentService.GetAttachmentsAsync(
+                new Request<AttachmentsCriteria>(
+                    new AttachmentsCriteria()
+                    {
+                        EntityId = procurement.Id,
+                        EntityType = EntityType.Procurement,
+                    })
+                );
+
+            procurement.Vendor.Attachments = attachmentResponse.Data;
+        }
+
+        private async Task UploadRelatedAttachmentsAsync(
+            ProcurementDto procurement,
+            VendorSaveDto vendor)
+        {
+            if (Equals(vendor, null) ||
+                vendor.Attachments.IsNullOrEmpty()) 
+                return;
+
+            var saveAttachments = vendor.Attachments.Select(file => new AttachmentUploadDto()
+            {
+                EntityId = procurement.Id,
+                EntityType = EntityType.Procurement,
+                FileName = file.FileName,
+                SavedFileName = CommonUtility.AddTimeStamp(file.FileName),
+                Content = file.HasContent ?
+                    Convert.FromBase64String(file.Base64Contents) : null
+            });
+            var attachmentResponse = await _attachmentService.UploadAttachmentsAsync(
+                new AttachmentUploadRequestsDto()
+                {
+                    Attachments = saveAttachments
+                });
+            procurement.Vendor.Attachments = attachmentResponse.Data;
+        }
+
+        private async Task SaveRelatedAttachmentsAsync(
+            ProcurementDto procurement,
+            VendorSaveDto vendor)
+        {
+            await GetRelatedAttachmentsAsync(procurement);
+
+            // Determine removed attachments
+            var attachmentList = vendor?.Attachments;
+            var allAttachments = procurement.Vendor.Attachments;
+            var removeAttachments = allAttachments?.Where(source => !Equals(attachmentList, null)?
+                !attachmentList.Any(attachment => attachment.Id.HasValue ?
+                        attachment.Id.Value.Equals(source.Id) : false) : true)
+                .ToList();
+
+            // Remove the attachments
+            if (!removeAttachments.IsNullOrEmpty())
+                foreach (var record in removeAttachments)
+                    await _attachmentService.DeleteAttachmentAsync(record.Id);
+
+            await UploadRelatedAttachmentsAsync(procurement, vendor);
         }
     }
 }
