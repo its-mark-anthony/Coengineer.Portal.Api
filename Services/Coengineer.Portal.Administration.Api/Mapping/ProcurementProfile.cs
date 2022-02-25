@@ -1,8 +1,8 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Accounting.DataLayer;
+using Coengineer.Portal.Administration.DataLayer;
 
-namespace Coengineer.Portal.Accounting.Api
+namespace Coengineer.Portal.Administration.Api
 {
     public class ProcurementProfile : Profile
     {

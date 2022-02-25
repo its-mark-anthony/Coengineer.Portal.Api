@@ -88,8 +88,6 @@
 
         public const string TimeoffCorsPolicyName = "CoengineerTimeoffCorsPolicy";
 
-        public const string AccountingCorsPolicyName = "CoengineerAccountingCorsPolicy";
-
         #endregion
 
         #region Date Formats

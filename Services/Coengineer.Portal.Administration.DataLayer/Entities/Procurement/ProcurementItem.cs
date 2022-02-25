@@ -2,7 +2,7 @@
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.Accounting.DataLayer
+namespace Coengineer.Portal.Administration.DataLayer
 {
     public class ProcurementItem : DbEntityBase
     {

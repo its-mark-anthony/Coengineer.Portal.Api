@@ -194,7 +194,7 @@ namespace Coengineer.Portal.Administration.Domain
             var approvalHistoryDto = Mapper.Map<ApprovalHistoryDto>(createResult.Data?.FirstOrDefault());
 
             // Check Next Approval and Do Auto Approval upon user is next approver
-            approvalHistoryDto = await CheckNextApprovalAndAutoApproval(approvalHistoryDto,
+            approvalHistoryDto = await ExecuteAutoApprovalProcess(approvalHistoryDto,
                 requestModel, creationDate.Plus(Duration.FromSeconds(1)));
 
             return Response<ApprovalHistoryDto>.Success(approvalHistoryDto);
@@ -377,7 +377,7 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<List<ApprovalHistoryDto>>.Success(approvalHistoryDto);
         }
 
-        private async Task<ApprovalHistoryDto> CheckNextApprovalAndAutoApproval(
+        private async Task<ApprovalHistoryDto> ExecuteAutoApprovalProcess(
             ApprovalHistoryDto approvalHistoryDto,
             ApprovalHistory requestModel,
             Instant creationDate)
@@ -427,7 +427,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 ApprovalHistory = latestHistory,
                 TargetForCreation = true,
-                EntityParentId = request.EntityParentId,
+                EntityParentId = request.EntityParentId ?? Guid.Empty,
             };
             var approvalProcessorQuery = new GetApprovalProcessorQuery(
                 DbContext, approvalProcessorRequest);
@@ -497,48 +497,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
             return approvalState;
         }
-
-        private async Task<ApprovalStatus> GetEntityNextApprovalStatusAsync(
-            ApprovalActionRequestDto request,
-            Guid requesterUserId,
-            IEnumerable<ApprovalHistory> latestBatchHistories)
-        {
-            var approvalPathCriteria = new UserModuleApprovalPathsCriteria();
-            approvalPathCriteria.UserId = requesterUserId;
-            approvalPathCriteria.EntityType = request.EntityType;
-
-            var approvalPathQuery = new GetUserModuleApprovalPathsQuery(
-                DbContext,
-                new Request<UserModuleApprovalPathsCriteria>(approvalPathCriteria));
-            var approvalPaths = await approvalPathQuery.ExecuteQueryAsync();
-            var approvalPath = approvalPaths.Data?.FirstOrDefault();
-            if (approvalPath == null)
-            {
-                // The status of the entity is auto approved once there are no
-                // assigned approval path to them.
-                return request.Action == ApprovalAction.Draft ?
-                        ApprovalStatus.WaitingForApproval : ApprovalStatus.Approved;
-            }
-
-            // Get the associated approval action count based on approvers
-            var approvalHistoryCount = latestBatchHistories
-                .Where(history => history.ActionStatus == ApprovalAction.Approve)
-                .Count();
-
-            // We need to determine the status of entity based on approval histories
-            // because currently, the bypass approver should bypass all approvers inidividually.
-            // In addition, once the action take from user is Submit or Approve, the entity is subject
-            // for juding the approval status. Otherwise, just change directly the status based on provided map table.
-            _approvalActionStateMap.TryGetValue(request.Action, out var approvalState);
-            var nextApprovalCount = (approvalHistoryCount + 1);
-            if (nextApprovalCount < approvalPath.ApprovalPath.ApprovalPathItems.Count() &&
-                (request.Action == ApprovalAction.Submit || request.Action == ApprovalAction.Approve))
-            {
-                return ApprovalStatus.WaitingForApproval;
-            }
-            return approvalState;
-        }
-
+        
         private async Task<User> GetUserAsync(Guid? userId)
         {
             if (!userId.HasValue) { return null; }

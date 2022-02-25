@@ -4,14 +4,14 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
-namespace Coengineer.Portal.Accounting.DataLayer
+namespace Coengineer.Portal.Administration.DataLayer
 {
     public class GetProcurementItemsQuery : DbQueryBase<ProcurementItem, ProcurementItemsCriteria>
     {
-        private readonly AccountingDbContext _context;
+        private readonly AdministrationDbContext _context;
 
         public GetProcurementItemsQuery(
-            AccountingDbContext context,
+            AdministrationDbContext context,
             Request<ProcurementItemsCriteria> dbRequest)
                 : base(context.UserContext, dbRequest)
         {

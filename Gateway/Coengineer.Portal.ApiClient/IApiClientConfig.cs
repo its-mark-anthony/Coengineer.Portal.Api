@@ -8,6 +8,5 @@
 
         string AdministrationUrl { get; }
 
-        string AccountingUrl { get; }
     }
 }

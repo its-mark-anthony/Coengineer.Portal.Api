@@ -8,6 +8,5 @@
 
         public string AdministrationUrl { get; set; }
 
-        public string AccountingUrl { get; set; }
     }
 }

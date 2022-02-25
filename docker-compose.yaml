@@ -31,15 +31,6 @@ services:
     ports:
       - "8000:80"
 
-  coengineer.portal.accounting.api:
-    image: coengineercontainerregistry.azurecr.io/coengineer/portal-accounting-api:latest
-    container_name: portal-accounting-api
-    build:
-      context: ./Services/Coengineer.Portal.Accounting.Api
-      dockerfile: Dockerfile
-    ports:
-      - "9000:80"
-
   # This is the API Gateway
   coengineer.portal.api:
     image: coengineercontainerregistry.azurecr.io/coengineer/portal-api:latest
@@ -51,6 +42,5 @@ services:
       - coengineer.portal.administration.api
       - coengineer.portal.timesheet.api
       - coengineer.portal.project.api
-      - coengineer.portal.accounting.api
     ports:
       - "5000:80"

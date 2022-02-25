@@ -15,10 +15,7 @@ namespace Coengineer.Portal.ApiClient
     {
         private readonly IApiProjectService _apiProjectService;
         private readonly IApiProjectBudgetService _apiProjectBudgetService;
-        private readonly IApiApprovalService _apiApprovalService;
-        private readonly IApiCompanyService _apiCompanyService;
         private readonly IApiUserService _apiUserService;
-        private readonly IApiAttachmentService _apiAttachmentService;
 
         public ApiProcurementService(
             HttpClient httpClient,
@@ -26,21 +23,15 @@ namespace Coengineer.Portal.ApiClient
             IApiClientConfig apiConfig,
             IApiProjectService apiProjectService,
             IApiProjectBudgetService apiProjectBudgetService,
-            IApiUserService apiUserService,
-            IApiCompanyService apiCompanyService,
-            IApiApprovalService apiApprovalService,
-            IApiAttachmentService apiAttachmentService) :
-          base(apiConfig.AccountingUrl, 
+            IApiUserService apiUserService) :
+          base(apiConfig.AdministrationUrl, 
               ApiConstants.ApiRouteProcurements, 
               httpClient,
               serviceProvider)
         {
             _apiProjectService = apiProjectService;
             _apiProjectBudgetService = apiProjectBudgetService;
-            _apiApprovalService = apiApprovalService;
-            _apiCompanyService = apiCompanyService;
             _apiUserService = apiUserService;
-            _apiAttachmentService = apiAttachmentService;
         }
 
         public async Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(
@@ -56,32 +47,6 @@ namespace Coengineer.Portal.ApiClient
 
                 var procurementResponse = await MapApiEntityResponseAsync<List<ProcurementSummaryDto>>(
                     apiResponse.Content);
-
-                if (!procurementResponse.Data.IsNullOrEmpty())
-                {
-                    // Obtain and assign the associated approval status
-                    foreach (var record in procurementResponse.Data)
-                    {
-                        var approvalRequest = new ApprovalStatusRequestDto()
-                        {
-                            EntityId = record.Id,
-                            EntityType = EntityType.Procurement,
-                            EntityParentId = record.EntityId
-                        };
-                        var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
-                        record.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
-                        record.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
-                    }
-
-                    if (!criteria.Statuses.IsNullOrEmpty())
-                    {
-                        procurementResponse.Data = procurementResponse.Data
-                            .Where(data => criteria.Statuses.Contains(data.Status))
-                            .ToList();
-                        procurementResponse.TotalCount = procurementResponse.Data.Count;
-                    }
-                }
-
                 return procurementResponse;
             }
             catch (Exception exception)
@@ -101,46 +66,6 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
 
                 var procurementResponse = await MapApiEntityResponseAsync<ProcurementDto>(apiResponse.Content);
-
-                if (procurementResponse.Data != null)
-                {
-                    // Get Global Tax Percentage
-                    var companySettings = await _apiCompanyService.GetSettingsAsync();
-                    if (companySettings.Succeeded)
-                    {
-                        var taxSetting = companySettings.Data
-                            .SelectMany(category => category.Settings)
-                            .FirstOrDefault(setting =>
-                                setting.Code == SettingConstants.CompanyProcurementDefaultTaxPercentage)
-                            ?.Value;
-                        if (taxSetting != null && int.TryParse(taxSetting, out var taxPercentage))
-                            procurementResponse.Data.TaxPercent = taxPercentage;
-                    }
-
-                    // Obtain and assign the associated approval status
-                    var approvalRequest = new ApprovalStatusRequestDto()
-                    {
-                        EntityId = procurementResponse.Data.Id,
-                        EntityType = EntityType.Procurement,
-                        EntityParentId = procurementResponse.Data.EntityId
-                    };
-                    var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
-                    procurementResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
-                    procurementResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
-
-                    // Get Related Attachments
-                    if (procurementResponse.Data.Vendor != null)
-                    {
-                        var criteria = new AttachmentsCriteriaDto()
-                        {
-                            EntityId = procurementResponse.Data.Vendor.Id,
-                            EntityType = EntityType.Procurement
-                        };
-                        var attachmentsResponse = await _apiAttachmentService.GetAttachmentsAsync(criteria);
-                        procurementResponse.Data.Vendor.Attachments = attachmentsResponse.Data;
-                    }
-                }
-
                 return procurementResponse;
             }
             catch (Exception exception)
@@ -168,25 +93,6 @@ namespace Coengineer.Portal.ApiClient
                 var procurementResponse = await CreateEntityAsync<ProcurementDto,
                     ProcurementCreate>(createPayload, ApiRequester.Admin);
 
-                if (procurementResponse.Data != null)
-                {
-                    // Upload the Attachments
-                    await _apiAttachmentService.CreateAttachmentRequestAsync(
-                        procurementResponse.Data.Vendor.Id,
-                        EntityType.Procurement,
-                        createPayload.Vendor?.Attachments);
-
-                    // Obtain and assign the associated approval status
-                    var approvalRequest = new ApprovalStatusRequestDto()
-                    {
-                        EntityId = procurementResponse.Data.Id,
-                        EntityType = EntityType.Procurement,
-                        EntityParentId = procurementResponse.Data.EntityId
-                    };
-                    var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
-                    procurementResponse.Data.Status = ApprovalStatus.Drafted;
-                }
-
                 return procurementResponse;
             }
             catch (Exception exception)
@@ -211,25 +117,6 @@ namespace Coengineer.Portal.ApiClient
 
                 var procurementResponse = await UpdateEntityAsync<ProcurementDto,
                     ProcurementUpdateDto>(id, payload, ApiRequester.Admin);
-
-                if (procurementResponse.Data != null)
-                {
-                    // Upload the Attachments
-                    await _apiAttachmentService.SaveAttachmentRequestAsync(
-                        procurementResponse.Data.Vendor.Id,
-                        EntityType.Procurement,
-                        payload.Vendor?.Attachments);
-
-                    // Obtain and assign the associated approval status
-                    var approvalRequest = new ApprovalStatusRequestDto()
-                    {
-                        EntityId = procurementResponse.Data.Id,
-                        EntityType = EntityType.Procurement,
-                        EntityParentId = procurementResponse.Data.EntityId
-                    };
-                    var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
-                    procurementResponse.Data.Status = ApprovalStatus.Drafted;
-                }
                 return procurementResponse;
             }
             catch (Exception exception)

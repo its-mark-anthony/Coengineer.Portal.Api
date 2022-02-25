@@ -6,8 +6,7 @@ begin
     (
       id uuid not null,
       order_no text not null,
-      value decimal not null,
-      apply_gst boolean not null,
+      is_apply_gst boolean not null,
       order_date timestamp with time zone not null,
       delivery_date timestamp with time zone not null,
       description text,
@@ -40,7 +39,7 @@ begin
       procurement_id uuid not null,
       budget_id uuid not null,
       description text,
-      account_allocation text,
+      account_allocation integer not null,
       quantity integer not null,
       unit_price numeric not null,
       status integer not null,
