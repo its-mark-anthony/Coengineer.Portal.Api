@@ -37,6 +37,7 @@ begin
 
 for task in (select id, name, code, project_id, allow_time_entry from public.tasks where id not in (select task_id from budgets) order by project_id, level, display_order) loop
   generated_code :=  '';
+  project := null;
   
   select * into project from projects where id = task.project_id;
   if (coalesce(TRIM(project.code), '') = '') then
