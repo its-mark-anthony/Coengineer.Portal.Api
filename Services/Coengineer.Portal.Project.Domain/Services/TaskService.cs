@@ -67,7 +67,6 @@ namespace Coengineer.Portal.Project.Domain
             Guid id,
             ProjectTaskUpdateDto update)
         {
-            // Validate properties
             var validationErrors = ValidateProperties(update);
             if (!validationErrors.IsNullOrEmpty())
                 return Response<ProjectTaskDto>.UnprocessableEntityError(

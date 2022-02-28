@@ -313,6 +313,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to assign the entity id as a parent id..
+        /// </summary>
+        public static string ParentIdAssignError {
+            get {
+                return ResourceManager.GetString("ParentIdAssignError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} field should be numeric..
         /// </summary>
         public static string PropertyNumericError {

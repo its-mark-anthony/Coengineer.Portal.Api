@@ -15,8 +15,6 @@ namespace Coengineer.Portal.Project.Api
                     opt => opt.Ignore())
                 .ReverseMap();
             
-            CreateMap<ProjectBudgetSaveItemDto, Budget>(MemberList.Destination).ReverseMap();
-
             CreateMap<ProjectBudgetCreateDto, Budget>(MemberList.Destination)
                 .ForMember(
                     destination => destination.ValueUnit,
