@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
@@ -24,6 +25,12 @@ namespace Coengineer.Portal.Models
         public ApprovalAction Action { get; set; }
 
         public string Comment { get; set; }
+
+        // Under Entity Approval Path or User Approval Path
+        public bool IsUnderEntityApprovalPath => 
+            CommonUtility
+            .GetEntityModuleApprovalPathTypes()
+            .Contains(EntityType);
 
         public static ApprovalActionRequestDto CreateDraftRequest(
             Guid userId,

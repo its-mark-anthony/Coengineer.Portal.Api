@@ -34,6 +34,7 @@
     <EmbeddedResource Include="Scripts\202202151421_Add-dynamic-module-approval-path-table.sql" />
     <EmbeddedResource Include="Scripts\202202221634_Fixed-company-id-of-users.sql" />
     <EmbeddedResource Include="Scripts\202202241350_Create-Procurement.sql" />
+    <EmbeddedResource Include="Scripts\202202280954_Add-Entity-Parent-Id-on-approval-histories.sql" />
   </ItemGroup>
 
   <ItemGroup>

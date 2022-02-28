@@ -167,8 +167,11 @@ namespace Coengineer.Portal.Administration.Domain
                 // this approverid should be null, meaning to say, we cannot depend on this.
                 requestModel.ApproverId = approverResult.Data.FirstOrDefault()?.Id;
             }
+
             requestModel.UserId = latestHistory?.UserId ?? request.EntityUserId.Value;
             requestModel.EntityStatus = await GetNextApprovalStatusAsync(request, requestModel.UserId, latestBatchHistories);
+            requestModel.EntityParentId = latestHistory?.EntityParentId ??
+                (request.IsUnderEntityApprovalPath ? request.EntityParentId : requestModel.UserId);
 
             // Assign next approver to the history
             if (requestModel.EntityStatus == ApprovalStatus.WaitingForApproval)
@@ -358,6 +361,7 @@ namespace Coengineer.Portal.Administration.Domain
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                     CreatedBy = creatorName,
                     UserId = userId,
+                    EntityParentId = entity.EntityParentId,
                     EntityStatus = ApprovalStatus.Drafted,
                 };
 
@@ -442,8 +446,7 @@ namespace Coengineer.Portal.Administration.Domain
         {
             ApprovalPath approvalPath = null;
 
-            var IsEntityApprovalPath = CommonUtility.GetEntityModuleApprovalPathTypes().Contains(request.EntityType);
-            if (IsEntityApprovalPath)
+            if (request.IsUnderEntityApprovalPath)
             {
                 var approvalPathCriteria = new EntityModuleApprovalPathsCriteria();
                 approvalPathCriteria.EntityId = request.EntityParentId;
@@ -471,7 +474,7 @@ namespace Coengineer.Portal.Administration.Domain
             if (approvalPath == null)
             {
                 // For Entity modules without Approval Path make it Drafted and have an error preventing for Submit.
-                if (IsEntityApprovalPath) return ApprovalStatus.Drafted;
+                if (request.IsUnderEntityApprovalPath) return ApprovalStatus.Drafted;
 
                 // The status of the entity is auto approved once there are no
                 // assigned approval path to them.
