@@ -103,7 +103,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("budgets/{budgetId}")]
         [ProducesResponseType(typeof(Response<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> DeleteAsync(Guid budgetId)
+        public async Task<IActionResult> DeleteBudgetAsync(Guid budgetId)
         {
             var response = await _apiProjectBudgetService.DeleteProjectBudgetAsync(budgetId);
             return ApiResponse(response);

@@ -9,10 +9,12 @@ namespace Coengineer.Portal.Models
         [PropertyRequired]
         public string Name { get; set; }
 
+        [PropertyRequired]
         public string Code { get; set; }
 
         public string Description { get; set; }
 
+        [PropertyRequired]
         public bool AllowTimeEntry { get; set; }
 
         public Instant? StartDate { get; set; }

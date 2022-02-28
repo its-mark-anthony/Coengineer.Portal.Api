@@ -10,9 +10,9 @@ namespace Coengineer.Portal.Models
 
         public string Code { get; set; }
 
-        public bool AllowTimeEntry { get; set; }
-
         public int DisplayOrder { get; set; }
+
+        public bool AllowTimeEntry { get; set; }
 
         public BudgetType Type { get; set; }
 
@@ -32,8 +32,24 @@ namespace Coengineer.Portal.Models
 
         public UnitOfValue SellRateUnit { get; set; }
 
+        public Guid? ParentBudgetId { get; set; }
+
         public Guid? TaskId { get; set; }
 
         public ICollection<ProjectBudgetDto> Budgets { get; set; } = new List<ProjectBudgetDto>();
+
+        public decimal TotalValue => Actual + Forecast;
+
+        public decimal TotalCostRate =>
+            CostRateUnit == UnitOfValue.Amount ? TotalValue * CostRate :
+            CostRateUnit == UnitOfValue.Percentage ? TotalValue + (TotalValue * CostRate) :
+            CostRateUnit == UnitOfValue.Hour ? TotalValue * CostRate : 
+            TotalValue;
+
+        public decimal TotalSellRate =>
+            SellRateUnit == UnitOfValue.Amount ? TotalValue + SellRate :
+            SellRateUnit == UnitOfValue.Percentage ? TotalValue + (TotalValue * SellRate) :
+            SellRateUnit == UnitOfValue.Hour ? TotalValue * SellRate :
+            TotalValue;
     }
 }

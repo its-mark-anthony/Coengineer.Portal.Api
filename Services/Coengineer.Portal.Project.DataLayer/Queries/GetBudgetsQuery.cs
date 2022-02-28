@@ -33,7 +33,9 @@ namespace Coengineer.Portal.Project.DataLayer
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Name),
                     budget => budget.Name.Equals(Criteria.Name))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Code),
-                    budget => budget.Code.Equals(Criteria.Code));
+                    budget => budget.Code.Equals(Criteria.Code))
+                .ConditionalWhere(() => Criteria.Type.HasValue,
+                    budget => budget.Type.Equals(Criteria.Type.Value));
 
             return await System.Threading.Tasks.Task
                 .Run(() => query.AsNoTracking());

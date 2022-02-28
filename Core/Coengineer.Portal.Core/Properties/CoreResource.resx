@@ -252,4 +252,7 @@
   <data name="UpdateEntityError" xml:space="preserve">
     <value>Sorry, something went wrong. Unable to update record with id {0}.</value>
   </data>
+  <data name="ParentIdAssignError" xml:space="preserve">
+    <value>Unable to assign the entity id as a parent id.</value>
+  </data>
 </root>
