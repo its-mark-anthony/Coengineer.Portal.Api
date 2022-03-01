@@ -34,15 +34,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 approvalProcessor.PreviousApprover = previousApprover.GenerateDisplayName();
             }
 
-            // Set the next approver details based on existing record of approver in history
-            if (_request.ApprovalHistory.NextApproverId.HasValue)
-            {
-                approvalProcessor.NextApproverId = _request.ApprovalHistory.NextApproverId;
-                approvalProcessor.NextApprover = _request.ApprovalHistory.NextApprover;
-                approvalProcessor.isPendingOnOthers = _request.UserApproverId != approvalProcessor.NextApproverId;
-                return new List<ApprovalProcessor>() { approvalProcessor }.AsQueryable();
-            }
-
             var relatedApprovalPath = new ApprovalPath();
             if (_request.IsEntityModuleApprovalPath)
             {
@@ -83,6 +74,21 @@ namespace Coengineer.Portal.Administration.DataLayer
                 return new List<ApprovalProcessor>() { approvalProcessor }.AsQueryable();
             }
 
+            if (_request.UserApproverId.HasValue)
+            {
+                approvalProcessor.IsUnderMyApproval = approvalPathItems.Exists(approvalPath =>
+                    approvalPath.ApproverId == _request.UserApproverId);
+            }
+
+            // Set the next approver details based on existing record of approver in history
+            if (_request.ApprovalHistory.NextApproverId.HasValue)
+            {
+                approvalProcessor.NextApproverId = _request.ApprovalHistory.NextApproverId;
+                approvalProcessor.NextApprover = _request.ApprovalHistory.NextApprover;
+                approvalProcessor.isPendingOnOthers = _request.UserApproverId != approvalProcessor.NextApproverId;
+                return new List<ApprovalProcessor>() { approvalProcessor }.AsQueryable();
+            }
+
             // Filter only histories which was done by the approvers and not by user
             var relatedHistoryCount = await _context.ApprovalHistories
                 .Where(entity => entity.EntityId == _request.ApprovalHistory.EntityId &&
@@ -100,12 +106,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             var associatedItem = _request.ApprovalHistory.EntityStatus == ApprovalStatus.WaitingForApproval ?
                 approvalPathItems[nextApproverTargetIdx] :
                 null;
-
-            if (_request.UserApproverId.HasValue)
-            {
-                approvalProcessor.IsUnderMyApproval = approvalPathItems.Exists(approvalPath =>
-                    approvalPath.ApproverId == _request.UserApproverId);
-            }
 
             if (associatedItem != null)
             {

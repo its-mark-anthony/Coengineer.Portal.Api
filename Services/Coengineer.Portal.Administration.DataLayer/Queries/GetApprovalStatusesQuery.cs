@@ -60,7 +60,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     EntityId = history.EntityId,
                     ApprovalPath = GetApprovalPath(history),
-                    EntityParentId = history.EntityParentId,
                 })
                 .AsEnumerable();
 
@@ -136,18 +135,17 @@ namespace Coengineer.Portal.Administration.DataLayer
         private struct ApprovalHistoryStruct
         {
             public Guid EntityId { get; set; }
-            public Guid EntityParentId { get; set; }
             public IEnumerable<ApprovalHistory> ApprovalHistories { get; set; }
 
             public Guid UserId => ApprovalHistories?.FirstOrDefault()?.UserId ?? Guid.Empty;
             public EntityType EntityType => ApprovalHistories?.FirstOrDefault()?.ModuleCode ?? EntityType.None;
             public ApprovalStatus ApprovalStatus => ApprovalHistories?.FirstOrDefault()?.EntityStatus ?? ApprovalStatus.None;
+            public Guid EntityParentId => ApprovalHistories?.FirstOrDefault()?.EntityParentId ?? Guid.Empty;
         }
 
         private struct ApprovalPathStruct
         {
             public Guid EntityId { get; set; }
-            public Guid EntityParentId { get; set; }
             public ApprovalPath ApprovalPath { get; set; }
 
             public IEnumerable<ApprovalPathItem> ApprovalPathItems => ApprovalPath?.ApprovalPathItems

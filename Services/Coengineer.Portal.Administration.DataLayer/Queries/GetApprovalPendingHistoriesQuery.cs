@@ -42,6 +42,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(entity => entity.User)
                 .AsEnumerable();
 
+            // Get all the entities assigned to my/all approval path
+            var entitiesAssigned = _context.EntityModuleApprovalPaths
+                .Where(entity => entity.Module.Code == Criteria.EntityType &&
+                    userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId))
+                .ConditionalWhere(() => Criteria.EntityParentId.HasValue,
+                       entity => entity.EntityId == Criteria.EntityParentId.Value)
+                .Select(entity => entity)
+                .AsEnumerable();
+
             // Gets the associated approver for the logged in user
             var userApprover = userApprovalPaths
                 .SelectMany(entity => entity.ApprovalPathItems.Select(approvalItem => approvalItem.Approver))
@@ -53,7 +62,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             // However, the issue on this one is its fully dependent on CreatedOn, so once the
             // CreatedOn is incorrectly added in the database, the record will mess up
             var orderedHistories = _context.ApprovalHistories
-                .Where(entity => entity.ModuleCode == Criteria.EntityType &&
+                .ConditionalWhere(() => Criteria.IsUnderEntityApprovalPath,
+                    entity => entity.ModuleCode == Criteria.EntityType &&
+                    entitiesAssigned.Any(approvalPaths => approvalPaths.EntityId == entity.EntityParentId))
+                .ConditionalWhere(() => !Criteria.IsUnderEntityApprovalPath,
+                    entity => entity.ModuleCode == Criteria.EntityType &&
                     usersAssigned.Any(user => user.Id == entity.UserId))
                 .Include(entity => entity.User)
                 .Include(entity => entity.Approver)
