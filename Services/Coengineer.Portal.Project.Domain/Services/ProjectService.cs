@@ -30,8 +30,24 @@ namespace Coengineer.Portal.Project.Domain
             if (queryResult.Failed)
                 return Response<List<ProjectDto>>.DatabaseRequestError(queryResult.ErrorMessage);
 
-            var mappedEntities = Mapper.Map<List<ProjectDto>>(queryResult.Data);
-            return Response<List<ProjectDto>>.Success(mappedEntities, queryResult.TotalCount);
+            // Create the tree structure of the tasks obtained
+            var treeBuilder = new TreeBuilderCreator<DataLayer.Task, ProjectTaskDto>(
+                task => Mapper.Map<ProjectTaskDto>(task),
+                task => !task.ParentTaskId.HasValue,
+                (parent, target) => parent.Id == target.ParentTaskId,
+                (parent, child) => parent.Tasks.Add(child),
+                (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
+
+            var projectDtoList = new List<ProjectDto>();
+            queryResult.Data.ToList().ForEach(project =>
+            {
+                var projectDto = Mapper.Map<ProjectDto>(project);
+                projectDto.Tasks = new TreeStructureDirector<DataLayer.Task, ProjectTaskDto>(treeBuilder)
+                    .TransformTreeNodes(project.Tasks.ToList())
+                    .ToList();
+                projectDtoList.Add(projectDto);
+            });
+            return Response<List<ProjectDto>>.Success(projectDtoList, queryResult.TotalCount);
         }
 
         public async Task<Response<ProjectDetailsDto>> GetProjectAsync(Guid id)
