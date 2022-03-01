@@ -87,7 +87,7 @@ namespace Coengineer.Portal.Project.Domain
                     return Response<ProjectBudgetDto>.BadRequestError(budgetResult.ErrorMessage);
 
                 var parentBudget = budgetResult.Data.FirstOrDefault();
-                toCreateBudget.Task.ParentTaskId = parentBudget.TaskId.Value;
+                toCreateBudget.Task.ParentTaskId = parentBudget.Task.Id;
             }
 
             // Create the entity
@@ -136,11 +136,11 @@ namespace Coengineer.Portal.Project.Domain
             {
                 Name = existingBudget.Name,
                 Code = existingBudget.Code,
-                ParentTaskId = parentBudget?.TaskId,
+                ParentTaskId = parentBudget?.Task.Id,
                 AllowTimeEntry = existingBudget.AllowTimeEntry
             };
             await _taskService.UpdateTaskAsync(
-                existingBudget.TaskId.Value,
+                existingBudget.Task.Id,
                 updateTaskPayload);
 
             // Update the existing budget
