@@ -27,6 +27,7 @@
     <EmbeddedResource Include="Scripts\202201271503_Update-project-budget.sql" />
     <EmbeddedResource Include="Scripts\202202241955_Create-budget-related-to-task.sql" />
     <EmbeddedResource Include="Scripts\202202251616_Update-budget-parent-id.sql" />
+    <EmbeddedResource Include="Scripts\202203011653-Fix-deletion-of-task-and-budget.sql" />
   </ItemGroup>
 
   <ItemGroup>

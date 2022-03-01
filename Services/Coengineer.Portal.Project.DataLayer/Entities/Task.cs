@@ -38,5 +38,7 @@ namespace Coengineer.Portal.Project.DataLayer
         public virtual Project Project { get; set; }
 
         public virtual ICollection<Task> Tasks { get; set; }
+
+        public Guid BudgetId { get; set; }
     }
 }
