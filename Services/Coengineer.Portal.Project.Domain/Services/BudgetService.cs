@@ -174,14 +174,14 @@ namespace Coengineer.Portal.Project.Domain
 
         private string GenerateBudgetCode(DataLayer.Project project)
         {
-            var maximumCodeGenerated = project.Tasks
+            var maximumCodeGenerated = (!project.Tasks.IsNullOrEmpty()) ? project.Tasks
                 .Select(task =>
                 {
                     var splittedCode = task.Code.Split("-");
                     return splittedCode?.Length > 1 ?
                         int.Parse(splittedCode[1]) :
                         project.Tasks.Count;
-                }).Max();
+                }).Max() : 0;
             var nextTargetNo = maximumCodeGenerated + 1;
             var sequenceCode = nextTargetNo.ToString("D3");
 
