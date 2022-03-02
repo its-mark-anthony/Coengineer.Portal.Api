@@ -175,7 +175,7 @@ namespace Coengineer.Portal.Project.Domain
         private string GenerateBudgetCode(DataLayer.Project project)
         {
             // TODO: Change to budget count instead
-            var sequenceCode = project.Tasks.Count().ToString("D3");
+            var sequenceCode = (project.Tasks.Count() + 1).ToString("D3");
             return $"{project.Code}-{sequenceCode}";
         }
 
