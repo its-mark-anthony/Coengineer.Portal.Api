@@ -410,6 +410,7 @@ namespace Coengineer.Portal.Administration.Domain
                             EntityId = approvalHistoryDto.EntityId,
                             EntityType = requestModel.ModuleCode,
                             EntityUserId = approvalHistoryDto.UserId,
+                            EntityParentId = requestModel.EntityParentId,
                         },
                         new ApprovalActionOptionDto()
                         {
