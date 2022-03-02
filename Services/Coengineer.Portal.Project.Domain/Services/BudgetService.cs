@@ -144,7 +144,7 @@ namespace Coengineer.Portal.Project.Domain
                 updateTaskPayload);
 
             // Update the existing budget
-            return await UpdateEntityAsync<Budget, 
+            return await UpdateEntityAsync<Budget,
                 ProjectBudgetUpdateDto,
                 ProjectBudgetCriteria,
                 ProjectBudgetDto>(id, update);
@@ -174,8 +174,17 @@ namespace Coengineer.Portal.Project.Domain
 
         private string GenerateBudgetCode(DataLayer.Project project)
         {
-            // TODO: Change to budget count instead
-            var sequenceCode = (project.Tasks.Count() + 1).ToString("D3");
+            var maximumCodeGenerated = project.Tasks
+                .Select(task =>
+                {
+                    var splittedCode = task.Code.Split("-");
+                    return splittedCode?.Length > 1 ?
+                        int.Parse(splittedCode[1]) :
+                        project.Tasks.Count;
+                }).Max();
+            var nextTargetNo = maximumCodeGenerated + 1;
+            var sequenceCode = nextTargetNo.ToString("D3");
+
             return $"{project.Code}-{sequenceCode}";
         }
 
@@ -184,7 +193,7 @@ namespace Coengineer.Portal.Project.Domain
             var genericValidationErrors = ValidateProperties(update) ?? new List<string>();
 
             // Validate duplicate parent id
-            if (update.ParentBudgetId.HasValue && 
+            if (update.ParentBudgetId.HasValue &&
                 update.ParentBudgetId.Value.Equals(targetId))
             {
                 genericValidationErrors.Add(Resource.GetString(CoreResource.ParentIdAssignError));
