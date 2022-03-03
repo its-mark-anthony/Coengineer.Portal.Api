@@ -35,6 +35,11 @@ namespace Coengineer.Portal.Shared
             {
                 EntityType.Procurement,
             };
+
+            if (!entityType.Equals(EntityType.Timeoff))
+                statuses.Add(ApprovalStatus.Cancelled);
+
+            return statuses;
         }
 
         /// <summary>
