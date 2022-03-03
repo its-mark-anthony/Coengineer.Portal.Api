@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -24,33 +25,21 @@ namespace Coengineer.Portal.Administration.Domain
             var query = new GetModulesQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<ModuleDto>>.BadRequestError(error);
-            }
-
+                return Response<List<ModuleDto>>.DatabaseRequestError(response.ErrorMessage);
+            
             var mappedEntities = Mapper.Map<List<ModuleDto>>(response.Data);
             return Response<List<ModuleDto>>.Success(mappedEntities, response.TotalCount);
         }
 
-        public async Task<Response<ModuleDto>> GetModuleByCodeAsync(ModuleCode code)
+        public async Task<Response<ModuleDto>> GetModuleByCodeAsync(EntityType code)
         {
             var request = new Request<ModulesCriteria>(new ModulesCriteria() { Code = code });
             var queryRequest = new GetModulesQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
-            {
-                var error = new Error() {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<ModuleDto>.BadRequestError(error);
-            }
-
+                return Response<ModuleDto>.DatabaseRequestError(
+                    Resource.GetString(CoreResource.DatabaseIssue));
+            
             var module = queryResult.Data.FirstOrDefault();
             return Response<ModuleDto>.Success(Mapper.Map<ModuleDto>(module));
         }

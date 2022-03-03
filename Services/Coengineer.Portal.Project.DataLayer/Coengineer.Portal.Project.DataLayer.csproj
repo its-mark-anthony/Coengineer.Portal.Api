@@ -17,10 +17,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="Scripts\202201051637_Create-Project-budget.sql" />
-  </ItemGroup>
-
-  <ItemGroup>
     <EmbeddedResource Include="Scripts\202104291019_Create-Portal-Project.sql" />
     <EmbeddedResource Include="Scripts\202108101512_Changed-some-project-column-name.sql" />
     <EmbeddedResource Include="Scripts\202108131136_Correct-project-billing-types.sql" />
@@ -28,6 +24,10 @@
     <EmbeddedResource Include="Scripts\202110191408_Update-task-project-id.sql" />
     <EmbeddedResource Include="Scripts\202201131512_Update-Client-Engagement-Contract.sql" />
     <EmbeddedResource Include="Scripts\202201251546_Create-Project-budget.sql" />
+    <EmbeddedResource Include="Scripts\202201271503_Update-project-budget.sql" />
+    <EmbeddedResource Include="Scripts\202202241955_Create-budget-related-to-task.sql" />
+    <EmbeddedResource Include="Scripts\202202251616_Update-budget-parent-id.sql" />
+    <EmbeddedResource Include="Scripts\202203011653-Fix-deletion-of-task-and-budget.sql" />
   </ItemGroup>
 
   <ItemGroup>

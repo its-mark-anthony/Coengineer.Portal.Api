@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -47,8 +46,15 @@ namespace Coengineer.Portal.ApiClient
                 // Get Related Attachments
                 foreach (var order in purchaseOrderResponse.Data)
                 {
-                    order.Attachments = await GetAttachmentsAsync(order.Id, EntityType.Project);
+                    var attachmentCriteria = new AttachmentsCriteriaDto()
+                    {
+                        EntityId = order.Id,
+                        EntityType = EntityType.Project
+                    };
+                    var attachmentResponse = await _apiAttachmentService.GetAttachmentsAsync(attachmentCriteria);
+                    order.Attachments = attachmentResponse.Data;
                 }
+
                 return purchaseOrderResponse;
             }
             catch (Exception exception)
@@ -94,7 +100,7 @@ namespace Coengineer.Portal.ApiClient
                 var content = await MapApiEntityResponseAsync<ClientPurchaseOrderDto>(response.Content);
 
                 // Upload the Attachments
-                await CreateAttachmentsAsync(content.Data.Id,
+                await _apiAttachmentService.CreateAttachmentRequestAsync(content.Data.Id,
                     EntityType.Project,
                     createPayload.Attachments);
 
@@ -122,7 +128,7 @@ namespace Coengineer.Portal.ApiClient
                 var content = await MapApiEntityResponseAsync<ClientPurchaseOrderDto>(response.Content);
 
                 // Upload new attachments and remove attachments
-                await SaveAttachmentsAsync(
+                await _apiAttachmentService.SaveAttachmentRequestAsync(
                     content.Data.Id, 
                     EntityType.Project,
                     updatePayload.Attachments);
@@ -174,7 +180,13 @@ namespace Coengineer.Portal.ApiClient
                 // Get Related Attachments
                 foreach (var contract in contractResponse.Data)
                 {
-                    contract.Attachments = await GetAttachmentsAsync(contract.Id, EntityType.Project);
+                    var attachmentCriteria = new AttachmentsCriteriaDto()
+                    {
+                        EntityId = contract.Id,
+                        EntityType = EntityType.Project
+                    };
+                    var attachmentResponse = await _apiAttachmentService.GetAttachmentsAsync(attachmentCriteria);
+                    contract.Attachments = attachmentResponse.Data;
                 }
 
                 return contractResponse;
@@ -220,7 +232,7 @@ namespace Coengineer.Portal.ApiClient
                 var content = await MapApiEntityResponseAsync<ClientContractDto>(response.Content);
 
                 // Upload the Attachments
-                await CreateAttachmentsAsync(content.Data.Id,
+                await _apiAttachmentService.CreateAttachmentRequestAsync(content.Data.Id,
                     EntityType.Project,
                     createPayload.Attachments);
 
@@ -248,7 +260,7 @@ namespace Coengineer.Portal.ApiClient
                 var content = await MapApiEntityResponseAsync<ClientContractDto>(response.Content);
 
                 // Upload new attachments and remove attachments
-                await SaveAttachmentsAsync(
+                await _apiAttachmentService.SaveAttachmentRequestAsync(
                     content.Data.Id, 
                     EntityType.Project,
                     updatePayload.Attachments);
@@ -272,6 +284,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, route));
 
+                // Delete related Attachments
                 var deleteResponse = await DeleteAttachmentsAsync(contractId, EntityType.Project);
 
                 return await MapApiEntityResponseAsync<ClientContractDto>(response.Content);
@@ -283,107 +296,11 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        private async Task<IList<AttachmentDto>> GetAttachmentsAsync(Guid entityId, EntityType entityType)
-        {
-            var criteria = new AttachmentsCriteriaDto()
-            {
-                EntityId = entityId,
-                EntityType = entityType
-            };
-            var attachments = await _apiAttachmentService.GetAttachmentsAsync(criteria);
-            return attachments.Data;
-        }
-
-        private async Task<Response<List<AttachmentDto>>> CreateAttachmentsAsync(
-            Guid entityId,
-            EntityType entityType,
-            IEnumerable<AttachmentRequestDto> attachmentCreateList)
-        {
-            if (attachmentCreateList.IsNullOrEmpty()) return null;
-
-            var createAttachments = attachmentCreateList
-                .Where(entity => !entity.IsExisting)
-                .Select(create => new AttachmentUploadDto()
-                {
-                    EntityId = entityId,
-                    EntityType = entityType,
-                    FileName = create.FileName,
-                    SavedFileName = AddTimeStamp(create.FileName),
-                    Content = create.HasContent ?
-                                Convert.FromBase64String(create.Base64Contents) : null
-                });
-
-            var response = await _apiAttachmentService.UploadAttachmentsAsync(new AttachmentUploadRequestsDto()
-            {
-                Attachments = createAttachments
-            });
-
-            return response;
-        }
-
-        private async Task<Response<List<AttachmentDto>>> SaveAttachmentsAsync(
-            Guid entityId, 
-            EntityType entityType,
-            IEnumerable<AttachmentRequestDto> attachmentSaveList)
-        {
-            // Delete removed attachments
-            var deleteResponse = await DeleteAttachmentsAsync(entityId, entityType, attachmentSaveList);
-
-            // Create new attachments
-            if (attachmentSaveList.IsNullOrEmpty())
-                return Response<List<AttachmentDto>>.Success(new List<AttachmentDto>());
-
-            var createAttachments = attachmentSaveList
-                .Where(entity => !entity.IsExisting)
-                .Select(create => new AttachmentUploadDto()
-                {
-                    EntityId = entityId,
-                    EntityType = entityType,
-                    FileName = create.FileName,
-                    SavedFileName = AddTimeStamp(create.FileName),
-                    Content = create.HasContent ?
-                                Convert.FromBase64String(create.Base64Contents) : null
-                });
-
-            var response = await _apiAttachmentService.UploadAttachmentsAsync(new AttachmentUploadRequestsDto()
-            {
-                Attachments = createAttachments
-            });
-
-            return response;
-        }
-
         public async Task<Response<List<AttachmentDto>>> DeleteAttachmentsAsync(
             Guid entityId, 
-            EntityType entityType,
-            IEnumerable<AttachmentRequestDto> attachmentSaveList = null)
+            EntityType entityType)
         {
-            // Get existing attachment of client engagement
-            var allAttachments = await GetAttachmentsAsync(entityId, entityType);
-
-            // Remove not found attachments
-            var removeAttachments = allAttachments.Where(source => (attachmentSaveList != null) ?
-                !attachmentSaveList.Any(attachment => attachment.Id.HasValue ?
-                        attachment.Id.Value.Equals(source.Id) : false) : true)
-                .ToList();
-
-            if (!removeAttachments.IsNullOrEmpty())
-            {
-                foreach (var record in removeAttachments)
-                {
-                    await _apiAttachmentService.DeleteAttachmentAsync(record.Id);
-                }
-            }
-
-            return Response<List<AttachmentDto>>.Success(removeAttachments, removeAttachments.Count);
-        }
-
-        private string AddTimeStamp(string filename)
-        {
-            var name = Path.GetFileNameWithoutExtension(filename);
-            var extension = Path.GetExtension(filename);
-
-            return $"{name}-{NodatimeUtility.GetTimestamp()}{extension}";
+            return await _apiAttachmentService.DeleteAttachmentRequestAsync(entityId, entityType);
         }
     }
 }

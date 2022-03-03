@@ -11,6 +11,6 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<List<ModuleDto>>> GetModulesAsync(
             Request<ModulesCriteria> request);
 
-        Task<Response<ModuleDto>> GetModuleByCodeAsync(ModuleCode code);
+        Task<Response<ModuleDto>> GetModuleByCodeAsync(EntityType code);
     }
 }

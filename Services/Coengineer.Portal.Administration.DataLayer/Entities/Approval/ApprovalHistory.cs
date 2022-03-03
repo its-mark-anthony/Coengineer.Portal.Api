@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -16,6 +17,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid? ApproverId { get; set; }
 
+        public Guid? EntityParentId { get; set; }
+
         public Guid EntityId { get; set; }
 
         public ApprovalStatus EntityStatus { get; set; }
@@ -24,7 +27,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string Comment { get; set; }
 
-        public ModuleCode ModuleCode { get; set; }
+        public EntityType ModuleCode { get; set; }
 
         public int BatchNumber { get; set; }
 

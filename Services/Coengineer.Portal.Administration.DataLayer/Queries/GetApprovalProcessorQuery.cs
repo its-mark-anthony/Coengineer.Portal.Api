@@ -34,26 +34,35 @@ namespace Coengineer.Portal.Administration.DataLayer
                 approvalProcessor.PreviousApprover = previousApprover.GenerateDisplayName();
             }
 
-            // Set the next approver details based on existing record of approver in history
-            if (_request.ApprovalHistory.NextApproverId.HasValue)
+            var relatedApprovalPath = new ApprovalPath();
+            if (_request.IsEntityModuleApprovalPath)
             {
-                approvalProcessor.NextApproverId = _request.ApprovalHistory.NextApproverId;
-                approvalProcessor.NextApprover = _request.ApprovalHistory.NextApprover;
-                approvalProcessor.isPendingOnOthers = _request.UserApproverId != approvalProcessor.NextApproverId;
-                return new List<ApprovalProcessor>() { approvalProcessor }.AsQueryable();
+                // Set next approver details based on approval paths of entity modules
+                relatedApprovalPath = _context.EntityModuleApprovalPaths
+                    .Include(entity => entity.Module)
+                    .Include(entity => entity.ApprovalPath)
+                        .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
+                            .ThenInclude(approvalPathItem => approvalPathItem.Approver)
+                                .ThenInclude(approver => approver.User)
+                    .Where(entity => entity.EntityId == _request.EntityParentId
+                        && entity.Module.Code == _request.ApprovalHistory.ModuleCode)
+                    .Select(entity => entity.ApprovalPath)
+                    .FirstOrDefault();
             }
-
-            // Set next approver details based on approval paths
-            var relatedApprovalPath = _context.UserModuleApprovalPaths
-                .Include(entity => entity.Module)
-                .Include(entity => entity.ApprovalPath)
-                    .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
-                        .ThenInclude(approvalPathItem => approvalPathItem.Approver)
-                            .ThenInclude(approver => approver.User)
-                .Where(entity => entity.UserId == _request.ApprovalHistory.UserId
-                    && entity.Module.Code == _request.ApprovalHistory.ModuleCode)
-                .Select(entity => entity.ApprovalPath)
-                .FirstOrDefault();
+            else
+            {
+                // Set next approver details based on approval paths of users
+                relatedApprovalPath = _context.UserModuleApprovalPaths
+                    .Include(entity => entity.Module)
+                    .Include(entity => entity.ApprovalPath)
+                        .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
+                            .ThenInclude(approvalPathItem => approvalPathItem.Approver)
+                                .ThenInclude(approver => approver.User)
+                    .Where(entity => entity.UserId == _request.ApprovalHistory.UserId
+                        && entity.Module.Code == _request.ApprovalHistory.ModuleCode)
+                    .Select(entity => entity.ApprovalPath)
+                    .FirstOrDefault();
+            }
 
             var approvalPathItems = relatedApprovalPath?.ApprovalPathItems
                 .OrderBy(entity => entity.ApprovalOrderNumber)
@@ -62,6 +71,21 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Validates related approval path based on the recent history information
             if (approvalPathItems.IsNullOrEmpty())
             {
+                return new List<ApprovalProcessor>() { approvalProcessor }.AsQueryable();
+            }
+
+            if (_request.UserApproverId.HasValue)
+            {
+                approvalProcessor.IsUnderMyApproval = approvalPathItems.Exists(approvalPath =>
+                    approvalPath.ApproverId == _request.UserApproverId);
+            }
+
+            // Set the next approver details based on existing record of approver in history
+            if (_request.ApprovalHistory.NextApproverId.HasValue)
+            {
+                approvalProcessor.NextApproverId = _request.ApprovalHistory.NextApproverId;
+                approvalProcessor.NextApprover = _request.ApprovalHistory.NextApprover;
+                approvalProcessor.isPendingOnOthers = _request.UserApproverId != approvalProcessor.NextApproverId;
                 return new List<ApprovalProcessor>() { approvalProcessor }.AsQueryable();
             }
 
@@ -82,12 +106,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             var associatedItem = _request.ApprovalHistory.EntityStatus == ApprovalStatus.WaitingForApproval ?
                 approvalPathItems[nextApproverTargetIdx] :
                 null;
-
-            if (_request.UserApproverId.HasValue)
-            {
-                approvalProcessor.IsUnderMyApproval = approvalPathItems.Exists(approvalPath =>
-                    approvalPath.ApproverId == _request.UserApproverId);
-            }
 
             if (associatedItem != null)
             {

@@ -29,7 +29,12 @@
     <EmbeddedResource Include="Scripts\202112221415_Added-savefilename-to-attachment.sql" />
     <EmbeddedResource Include="Scripts\202201051647_Update-company-id-of-user.sql" />
     <EmbeddedResource Include="Scripts\202201141421_Update-date-entry-in-reports-table.sql" />
+    <EmbeddedResource Include="Scripts\202201311357_Add-module-for-procurement.sql" />
+    <EmbeddedResource Include="Scripts\202201311653_Add-core-settings-for-procurement-tax.sql" />
+    <EmbeddedResource Include="Scripts\202202151421_Add-dynamic-module-approval-path-table.sql" />
     <EmbeddedResource Include="Scripts\202202221634_Fixed-company-id-of-users.sql" />
+    <EmbeddedResource Include="Scripts\202202241350_Create-Procurement.sql" />
+    <EmbeddedResource Include="Scripts\202202280954_Add-Entity-Parent-Id-on-approval-histories.sql" />
   </ItemGroup>
 
   <ItemGroup>

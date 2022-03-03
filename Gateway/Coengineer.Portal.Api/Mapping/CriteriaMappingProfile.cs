@@ -24,7 +24,8 @@ namespace Coengineer.Portal.Api
             CreateMap<AttachmentsCriteriaDto, AttachmentsCriteria>(MemberList.Destination).ReverseMap();
 
             CreateMap<ProjectsCriteriaDto, ProjectsCriteria>(MemberList.Destination).ReverseMap();
-            CreateMap<TasksCriteriaDto, TasksCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectTasksCriteriaDto, ProjectTasksCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectBudgetCriteriaDto, ProjectBudgetCriteria>(MemberList.Destination).ReverseMap();
 
             CreateMap<ReportColumnGroupsCriteriaDto, ReportColumnGroupsCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<ReportColumnsCriteriaDto, ReportColumnsCriteria>(MemberList.Destination).ReverseMap();
@@ -57,8 +58,12 @@ namespace Coengineer.Portal.Api
             CreateMap<ClientPurchaseOrderCriteriaDto, ClientPurchaseOrderCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<ClientContractCriteriaDto, ClientContractCriteria>(MemberList.Destination).ReverseMap();
 
-            CreateMap<ProjectBudgetCriteriaDto, ProjectBudgetCriteria>(MemberList.Destination).ReverseMap();
-            CreateMap<DurationMonthCriteriaDto, DurationMonthCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ProcurementsCriteriaDto, ProcurementsCriteria>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.EntityIds,
+                    opt => opt.MapFrom(source => source.EntityId.HasValue ? new List<Guid>() { source.EntityId.Value } : null))
+                .ReverseMap();
+            CreateMap<EntityModuleApprovalPathsCriteriaDto, EntityModuleApprovalPathsCriteria>(MemberList.Destination).ReverseMap();
         }
     }
 }

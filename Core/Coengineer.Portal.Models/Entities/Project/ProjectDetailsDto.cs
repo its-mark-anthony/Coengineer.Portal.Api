@@ -13,5 +13,7 @@ namespace Coengineer.Portal.Models
         public UserDto User { get; set; }
 
         public ICollection<ProjectBudgetDto> Budgets { get; set; }
+
+        public EntityModuleApprovalPathDto EntityModuleApprovalPath { get; set; }
     }
 }

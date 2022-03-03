@@ -62,6 +62,9 @@
         public const string ApiRouteApprovals = "approvals";
 
         public const string ApiRouteAttachments = "attachments";
+
+        public const string ApiRouteProcurements = "procurements";
+
         #endregion
 
         #region Caching
@@ -84,6 +87,7 @@
         public const string ApproverCorsPolicyName = "CoengineerApproverCorsPolicy";
 
         public const string TimeoffCorsPolicyName = "CoengineerTimeoffCorsPolicy";
+
         #endregion
 
         #region Date Formats

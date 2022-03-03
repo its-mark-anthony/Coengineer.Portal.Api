@@ -31,15 +31,6 @@ services:
     ports:
       - "8000:80"
 
-  coengineer.portal.timeoff.api:
-    image: coengineercontainerregistry.azurecr.io/coengineer/portal-timeoff-api:latest
-    container_name: portal-timeoff-api
-    build:
-      context: ./Services/Coengineer.Portal.Timeoff.Api
-      dockerfile: Dockerfile
-    ports:
-      - "9000:80"
-
   # This is the API Gateway
   coengineer.portal.api:
     image: coengineercontainerregistry.azurecr.io/coengineer/portal-api:latest
@@ -48,8 +39,8 @@ services:
       context: ./gateway/Coengineer.Portal.Api
       dockerfile: Dockerfile
     depends_on:
+      - coengineer.portal.administration.api
       - coengineer.portal.timesheet.api
       - coengineer.portal.project.api
-      - coengineer.portal.user.api
     ports:
       - "5000:80"

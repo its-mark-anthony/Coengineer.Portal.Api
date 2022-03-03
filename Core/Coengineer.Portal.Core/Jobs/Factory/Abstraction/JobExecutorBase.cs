@@ -14,6 +14,7 @@ namespace Coengineer.Portal.Core
         private readonly JobSaveDto _jobDetails;
         private readonly IEventBus _eventBus;
         private readonly List<IJobProcessor> _jobProcessors;
+        private JobSummaryDto _jobSummaryDto;
 
         protected abstract JobExecutorConfig GetJobProcessorConfig();
 
@@ -26,9 +27,11 @@ namespace Coengineer.Portal.Core
                 Id = Guid.NewGuid(),
                 Title = GetJobProcessorConfig().Title,
                 Type = GetJobProcessorConfig().Type,
-                Tasks = new List<JobTaskSaveDto>()
+                Tasks = new List<JobTaskSaveDto>(),
             };
         }
+
+        private bool IsNotify => !Equals(_jobSummaryDto, null);
 
         public JobExecutorBase UpdateJobId(Guid id)
         {
@@ -61,6 +64,12 @@ namespace Coengineer.Portal.Core
             return this;
         }
 
+        public JobExecutorBase UpdateJobSummary(JobSummaryDto jobSummaryDto)
+        {
+            _jobSummaryDto = jobSummaryDto;
+            return this;
+        }
+
         public JobSaveDto GetJobInfo()
         {
             return _jobDetails;
@@ -68,6 +77,8 @@ namespace Coengineer.Portal.Core
 
         public void NotifyJobStart()
         {
+            if (!IsNotify) return;
+
             _jobDetails.Description = Resource.GetString(CoreResource.JobInProgressDescription);
             _jobDetails.Information = Resource.GetString(CoreResource.JobInProgressInformation, _jobDetails.Title);
             _jobDetails.Status = JobStatus.InProgress;

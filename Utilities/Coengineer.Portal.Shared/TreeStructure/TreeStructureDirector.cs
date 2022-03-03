@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Shared
             if (treeCreator == null) return new List<TResult>();
 
             treeCreator.BuildStructure(entities);
-            return treeCreator.Results;
+            return treeCreator.Results ?? new List<TResult>();
         }
     }
 }

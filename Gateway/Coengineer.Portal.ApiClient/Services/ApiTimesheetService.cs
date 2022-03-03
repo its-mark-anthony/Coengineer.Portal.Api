@@ -50,7 +50,7 @@ namespace Coengineer.Portal.ApiClient
                 var historyCriteria = new ApprovalHistoriesCriteria()
                 {
                     UserIds = userId.HasValue ? new List<Guid>() { userId.Value } : null,
-                    ModuleCode = ModuleCode.Timesheet,
+                    ModuleCode = EntityType.Timesheet,
                     EntityStatuses = criteria.Statuses,
                     LatestHistoryOnly = true
                 };
@@ -232,7 +232,7 @@ namespace Coengineer.Portal.ApiClient
                 var historyCriteria = new ApprovalHistoriesCriteria()
                 {
                     UserIds = new List<Guid>() { apiCriteria.UserId.Value },
-                    ModuleCode = ModuleCode.Timesheet,
+                    ModuleCode = EntityType.Timesheet,
                     LatestHistoryOnly = true
                 };
                 historyCriteria.EntityIds = timesheetResponse.Data?.Select(entity => entity.Id);
@@ -275,7 +275,7 @@ namespace Coengineer.Portal.ApiClient
             // Obtain the timeoff statuses
             var offHistoryRequest = new ApprovalHistoriesCriteria()
             {
-                ModuleCode = ModuleCode.Timeoff,
+                ModuleCode = EntityType.Timeoff,
                 EntityStatuses = new[] { ApprovalStatus.Approved, ApprovalStatus.WaitingForApproval },
                 UserIds = userIds
             };
@@ -382,7 +382,7 @@ namespace Coengineer.Portal.ApiClient
             var approvalRequest = new ApprovalStatusRequestDto()
             {
                 EntityId = response.Data.Id,
-                EntityType = ModuleCode.Timesheet
+                EntityType = EntityType.Timesheet
             };
             var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
             response.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;

@@ -167,13 +167,16 @@ namespace Coengineer.Portal.Administration.Domain
                 // this approverid should be null, meaning to say, we cannot depend on this.
                 requestModel.ApproverId = approverResult.Data.FirstOrDefault()?.Id;
             }
+
             requestModel.UserId = latestHistory?.UserId ?? request.EntityUserId.Value;
             requestModel.EntityStatus = await GetNextApprovalStatusAsync(request, requestModel.UserId, latestBatchHistories);
+            requestModel.EntityParentId = latestHistory?.EntityParentId ??
+                (request.IsUnderEntityApprovalPath ? request.EntityParentId : requestModel.UserId);
 
             // Assign next approver to the history
             if (requestModel.EntityStatus == ApprovalStatus.WaitingForApproval)
             {
-                var approvalProcessor = await GetNextApproverAsync(requestModel);
+                var approvalProcessor = await GetNextApproverAsync(request, requestModel);
                 requestModel.NextApproverId = approvalProcessor.NextApproverId;
                 requestModel.NextApprover = approvalProcessor?.NextApprover;
             }
@@ -191,11 +194,10 @@ namespace Coengineer.Portal.Administration.Domain
                 };
                 return Response<ApprovalHistoryDto>.BadRequestError(error);
             }
-
             var approvalHistoryDto = Mapper.Map<ApprovalHistoryDto>(createResult.Data?.FirstOrDefault());
 
             // Check Next Approval and Do Auto Approval upon user is next approver
-            approvalHistoryDto = await CheckNextApprovalAndAutoApproval(approvalHistoryDto,
+            approvalHistoryDto = await ExecuteAutoApprovalProcess(approvalHistoryDto,
                 requestModel, creationDate.Plus(Duration.FromSeconds(1)));
 
             return Response<ApprovalHistoryDto>.Success(approvalHistoryDto);
@@ -322,7 +324,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<ApprovalHistoryDto>>> ClosePendingApprovalHistories(
             Guid userId,
-            ModuleCode moduleCode)
+            EntityType moduleCode)
         {
             // Get latest approval history with Waiting for Approval
             var approvalCriteria = new ApprovalHistoriesCriteria()
@@ -359,6 +361,7 @@ namespace Coengineer.Portal.Administration.Domain
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                     CreatedBy = creatorName,
                     UserId = userId,
+                    EntityParentId = entity.EntityParentId,
                     EntityStatus = ApprovalStatus.Drafted,
                 };
 
@@ -378,7 +381,7 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<List<ApprovalHistoryDto>>.Success(approvalHistoryDto);
         }
 
-        private async Task<ApprovalHistoryDto> CheckNextApprovalAndAutoApproval(
+        private async Task<ApprovalHistoryDto> ExecuteAutoApprovalProcess(
             ApprovalHistoryDto approvalHistoryDto,
             ApprovalHistory requestModel,
             Instant creationDate)
@@ -407,6 +410,7 @@ namespace Coengineer.Portal.Administration.Domain
                             EntityId = approvalHistoryDto.EntityId,
                             EntityType = requestModel.ModuleCode,
                             EntityUserId = approvalHistoryDto.UserId,
+                            EntityParentId = requestModel.EntityParentId,
                         },
                         new ApprovalActionOptionDto()
                         {
@@ -421,14 +425,14 @@ namespace Coengineer.Portal.Administration.Domain
             return approvalHistoryDto;
         }
 
-
         #region Approval Processor Method
-        private async Task<ApprovalProcessor> GetNextApproverAsync(ApprovalHistory latestHistory)
+        private async Task<ApprovalProcessor> GetNextApproverAsync(ApprovalActionRequestDto request, ApprovalHistory latestHistory)
         {
             var approvalProcessorRequest = new ApprovalProcessorRequest()
             {
                 ApprovalHistory = latestHistory,
-                TargetForCreation = true
+                TargetForCreation = true,
+                EntityParentId = request.EntityParentId ?? Guid.Empty,
             };
             var approvalProcessorQuery = new GetApprovalProcessorQuery(
                 DbContext, approvalProcessorRequest);
@@ -441,17 +445,38 @@ namespace Coengineer.Portal.Administration.Domain
                     Guid requesterUserId,
                     IEnumerable<ApprovalHistory> latestBatchHistories)
         {
-            var approvalPathCriteria = new UserModuleApprovalPathsCriteria();
-            approvalPathCriteria.UserId = requesterUserId;
-            approvalPathCriteria.EntityType = request.EntityType;
+            ApprovalPath approvalPath = null;
 
-            var approvalPathQuery = new GetUserModuleApprovalPathsQuery(
-                DbContext,
-                new Request<UserModuleApprovalPathsCriteria>(approvalPathCriteria));
-            var approvalPaths = await approvalPathQuery.ExecuteQueryAsync();
-            var approvalPath = approvalPaths.Data?.FirstOrDefault();
+            if (request.IsUnderEntityApprovalPath)
+            {
+                var approvalPathCriteria = new EntityModuleApprovalPathsCriteria();
+                approvalPathCriteria.EntityId = request.EntityParentId;
+                approvalPathCriteria.ModuleType = request.EntityType;
+
+                var approvalPathQuery = new GetEntityModuleApprovalPathsQuery(
+                    DbContext,
+                    new Request<EntityModuleApprovalPathsCriteria>(approvalPathCriteria));
+                var approvalPaths = await approvalPathQuery.ExecuteQueryAsync();
+                approvalPath = approvalPaths.Data?.FirstOrDefault()?.ApprovalPath;
+            }
+            else
+            {
+                var approvalPathCriteria = new UserModuleApprovalPathsCriteria();
+                approvalPathCriteria.UserId = requesterUserId;
+                approvalPathCriteria.EntityType = request.EntityType;
+
+                var approvalPathQuery = new GetUserModuleApprovalPathsQuery(
+                    DbContext,
+                    new Request<UserModuleApprovalPathsCriteria>(approvalPathCriteria));
+                var approvalPaths = await approvalPathQuery.ExecuteQueryAsync();
+                approvalPath = approvalPaths.Data?.FirstOrDefault()?.ApprovalPath;
+            }
+
             if (approvalPath == null)
             {
+                // For Entity modules without Approval Path make it Drafted and have an error preventing for Submit.
+                if (request.IsUnderEntityApprovalPath) return ApprovalStatus.Drafted;
+
                 // The status of the entity is auto approved once there are no
                 // assigned approval path to them.
                 return request.Action == ApprovalAction.Draft ?
@@ -469,14 +494,14 @@ namespace Coengineer.Portal.Administration.Domain
             // for juding the approval status. Otherwise, just change directly the status based on provided map table.
             _approvalActionStateMap.TryGetValue(request.Action, out var approvalState);
             var nextApprovalCount = (approvalHistoryCount + 1);
-            if (nextApprovalCount < approvalPath.ApprovalPath.ApprovalPathItems.Count() &&
+            if (nextApprovalCount < approvalPath.ApprovalPathItems.Count() &&
                 (request.Action == ApprovalAction.Submit || request.Action == ApprovalAction.Approve))
             {
                 return ApprovalStatus.WaitingForApproval;
             }
             return approvalState;
         }
-
+        
         private async Task<User> GetUserAsync(Guid? userId)
         {
             if (!userId.HasValue) { return null; }

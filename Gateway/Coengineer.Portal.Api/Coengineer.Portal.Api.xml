@@ -44,6 +44,85 @@
             </summary>
             <param name="response">Response to be converted</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ProcurementsController">
+            <summary>
+            Procurement controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProcurementsController},Coengineer.Portal.ApiClient.IApiProcurementService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiProcurementService">API Procurement Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementsAsync(Coengineer.Portal.Models.ProcurementsCriteriaDto)">
+            <summary>
+            Gets the list of approval paths
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementAsync(System.Guid)">
+            <summary>
+            Gets the Procurement information by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CreateProcurementAsync(Coengineer.Portal.Models.ProcurementCreateDto)">
+            <summary>
+            Creates the Procurement
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.UpdateProcurementAsync(System.Guid,Coengineer.Portal.Models.ProcurementUpdateDto)">
+            <summary>
+            Updates the Procurement by id
+            </summary>
+            <param name="id">Id of the target entity to be updated.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CloneProcurementAsync(System.Guid)">
+            <summary>
+            Clones the selected Procurement
+            </summary>
+            <param name="id">Id of the target entity to be updated.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetLineItemsAsync(System.Guid)">
+            <summary>
+            Gets the Procurement Detail List
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementItemAsync(System.Guid,System.Guid)">
+            <summary>
+            Gets specific Procurement Detail Item
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+            <param name="itemId">Id of the specific item to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CreateProcurementItemAsync(System.Guid,Coengineer.Portal.Models.ProcurementItemCreateDto)">
+            <summary>
+            Creates a Procurement Line Item
+            </summary>
+            <param name="id">Id of the Procurement</param>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.UpdateProcurementItemAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProcurementItemUpdateDto)">
+            <summary>
+            Updates a Procurement Line Item
+            </summary>
+            <param name="id">Id of the Procurement</param>
+            <param name="itemId">Line Item Id of the Procurement Item</param>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.DeleteProcurementItemAsync(System.Guid,System.Guid)">
+            <summary>
+            Deletes a Procurement Line Item
+            </summary>
+            <param name="id">Id of the Procurement</param>
+            <param name="itemId">Line Item Id of the Procurement Item</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ApprovalPathsController">
             <summary>
             Approval Path controller class
@@ -124,7 +203,7 @@
             <param name="id">Approval path id to clone</param>
             <param name="payload">Approval path details</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.GetApprovalPathByCodeAsync(Coengineer.Portal.Shared.ModuleCode)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.GetApprovalPathByCodeAsync(Coengineer.Portal.Shared.EntityType)">
             <summary>
             Retrieves the Approval Path of the currently logged user based from module code
             </summary>
@@ -424,25 +503,230 @@
             <param name="projectId">The unique id of the project</param>
             <param name="criteria">Search Criteria</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.SaveBudgetsAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetSaveDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.CreateBudgetAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetCreateDto)">
             <summary>
-            Save project budgets
+            Create project budget
             </summary>
             <param name="projectId">The unique id of the project</param>
             <param name="payload">Entity payload to save.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.DeleteAsync(System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.UpdateBudgetAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetUpdateDto)">
+            <summary>
+            Update project budget
+            </summary>
+            <param name="id">The unique id of the budget</param>
+            <param name="payload">Entity payload to update.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.DeleteBudgetAsync(System.Guid)">
             <summary>
             Deletes the project budget by id
             </summary>
             <param name="budgetId">The unique id of the budget</param>
+        </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController">
+            <summary>
+            Project Client Engagements controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiProjectClientEngagementService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiProjectClientEngagementService"></param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.GetProjectClientPurchaseOrderAsync(System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderCriteriaDto)">
+            <summary>
+            Gets the list of Purchase Orders related to the project
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.GetProjectClientPurchaseOrderAsync(System.Guid,System.Guid)">
+            <summary>
+            Gets the Purchase Orders by Id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="purchaseOrderId">Client Purchase Order Id</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.CreateClientPurchaseOrderAsync(System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderCreateDto)">
+            <summary>
+            Creates Purchase Orders related to the project
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="createPayload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.UpdateProjectPurchaseOrderAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderUpdateDto)">
+            <summary>
+            Updates the Purchase Order by Id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="purchaseOrderId">Client Purchase Order Id</param>
+            <param name="updatePayload">Payload to update the Project Client Purchase Order.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.DeleteProjectPurchaseOrderAsync(System.Guid,System.Guid)">
+            <summary>
+            Deletes the Project Order by id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="purchaseOrderId">Purchase Order Id</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.GetProjectClientContractAsync(System.Guid,Coengineer.Portal.Models.ClientContractCriteriaDto)">
+            <summary>
+            Gets the list of Contracts related to the project
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.GetProjectClientContractAsync(System.Guid,System.Guid)">
+            <summary>
+            Gets the  Contract by Id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="contractId">Client Contract Id</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.CreateClientContractAsync(System.Guid,Coengineer.Portal.Models.ClientContractCreateDto)">
+            <summary>
+            Creates Contracts related to the project
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.UpdateProjectContractAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ClientContractUpdateDto)">
+            <summary>
+            Updates the Contracts by id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="contractId">Client Contract Id</param>
+            <param name="updatePayload">Payload to update the Project Client Contract.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.DeleteProjectContractAsync(System.Guid,System.Guid)">
+            <summary>
+            Deletes the Project Budget by id
+            </summary>
+            <param name="id">Project Id</param>
+            <param name="contractId">Contract Id</param>
+        </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController">
+            <summary>
+            Project Procurement Approvals controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProcurementsController},Coengineer.Portal.ApiClient.IApiApprovalService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiApprovalService">API Approval Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController.GetProcurementApprovalQueuesAsync(System.Guid,Coengineer.Portal.Models.ApprovalQueueCriteriaDto)">
+            <summary>
+            Gets the approval queues for project procurements
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController.DispatchProcurementApprovalActionAsync(System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
+            <summary>
+            Dispatches an approval action based on the request payload provided for project procurements
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="request">Approval action request payload</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController.DispatchProcurementApprovalActionsAsync(System.Guid,Coengineer.Portal.Models.ApprovalActionRequestsDto)">
+            <summary>
+            Dispatches an approval action based on the request payload provided provided for project procurements
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="request">Approval action request payload</param>
+        </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ProjectProcurementsController">
+            <summary>
+            Project Procurement controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectProcurementsController},Coengineer.Portal.ApiClient.IApiProcurementService,Coengineer.Portal.ApiClient.IApiApprovalService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiProcurementService">API Procurement Service</param>
+            <param name="apiApprovalService">API Approval Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.GetProjectProcurementsAsync(System.Guid,Coengineer.Portal.Models.ProcurementsCriteriaDto)">
+            <summary>
+            Gets the list of approval paths
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.GetProcurementAsync(System.Guid,System.Guid)">
+            <summary>
+            Gets the Procurement information by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.CreateProjectProcurementAsync(System.Guid,Coengineer.Portal.Models.ProcurementCreateDto)">
+            <summary>
+            Creates the Procurement
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.UpdateProjectProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProcurementUpdateDto)">
+            <summary>
+            Updates the Procurement by id
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="procurementId">Id of the target entity to be updated.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.CloneProcurementAsync(System.Guid,System.Guid)">
+            <summary>
+            Clones the selected Procurement
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="procurementId">Id of the target entity to be updated.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.SubmitProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
+            <summary>
+            Submit the selected Procurement for Approval
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="procurementId">Id of the Procurement.</param>
+            <param name="request">Approval action request payload</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.ApproveProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
+            <summary>
+            Approve the selected Procurement
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="procurementId">Id of the Procurement.</param>
+            <param name="request">Approval action request payload</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.RejectProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
+            <summary>
+            Reject the selected Procurement
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="procurementId">Id of the Procurement.</param>
+            <param name="request">Approval action request payload</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.ReopenProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
+            <summary>
+            Reopen the selected Procurement
+            </summary>
+            <param name="id">Id of the Project.</param>
+            <param name="procurementId">Id of the Procurement.</param>
+            <param name="request">Approval action request payload</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectsController">
             <summary>
             Project controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiProjectService,Coengineer.Portal.ApiClient.IApiProjectClientEngagementService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiProjectService)">
             <summary>
             Constructor
             </summary>
@@ -488,113 +772,25 @@
             <param name="id">Id of the target entity to be cloned</param>
             <param name="payload">Information of the cloned project</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetAllProjectTasksAsync(System.Guid,Coengineer.Portal.Models.TasksCriteriaDto)">
+        <member name="T:Coengineer.Portal.Api.Controllers.ProjectTasksController">
             <summary>
-            Gets the list of project tasks
+            Project tasks controller class
             </summary>
-            <param name="id">Project Id</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectTasksController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectBudgetsController},Coengineer.Portal.ApiClient.IApiProjectTaskService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiProjectTaskService">API Project Task Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectTasksController.GetTasksAsync(System.Guid,Coengineer.Portal.Models.ProjectTasksCriteriaDto)">
+            <summary>
+            Get the list of project tasks
+            </summary>
+            <param name="projectId">The unique id of the project</param>
             <param name="criteria">Search Criteria</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectTaskAsync(System.Guid,System.Guid)">
-            <summary>
-            Gets the project task details by id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="taskId">Project Task Id</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.CreateProjectTaskAsync(System.Guid,Coengineer.Portal.Models.ProjectTaskCreateDto)">
-            <summary>
-            Creates the project task
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="createPayload">Entity payload to create.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.UpdateProjectTaskAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProjectTaskUpdateDto)">
-            <summary>
-            Updates the project by id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="taskId">Task Id to be updated.</param>
-            <param name="updatePayload">Payload to update the Project Task.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.DeleteProjectTaskAsync(System.Guid,System.Guid)">
-            <summary>
-            Deletes the project task by id
-            </summary>
-            <param name="id">Project Task</param>
-            <param name="taskId">Task Id to be Deleted</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectClientPurchaseOrderAsync(System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderCriteriaDto)">
-            <summary>
-            Gets the list of Purchase Orders related to the project
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="criteria">Search Criteria</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectClientPurchaseOrderAsync(System.Guid,System.Guid)">
-            <summary>
-            Gets the Purchase Orders by Id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="purchaseOrderId">Client Purchase Order Id</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.CreateClientPurchaseOrderAsync(System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderCreateDto)">
-            <summary>
-            Creates Purchase Orders related to the project
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="createPayload">Entity payload to create.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.UpdateProjectPurchaseOrderAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderUpdateDto)">
-            <summary>
-            Updates the Purchase Order by Id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="purchaseOrderId">Client Purchase Order Id</param>
-            <param name="updatePayload">Payload to update the Project Client Purchase Order.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.DeleteProjectPurchaseOrderAsync(System.Guid,System.Guid)">
-            <summary>
-            Deletes the Project Order by id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="purchaseOrderId">Purchase Order Id</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectClientContractAsync(System.Guid,Coengineer.Portal.Models.ClientContractCriteriaDto)">
-            <summary>
-            Gets the list of Contracts related to the project
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="criteria">Search Criteria</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectClientContractAsync(System.Guid,System.Guid)">
-            <summary>
-            Gets the  Contract by Id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="contractId">Client Contract Id</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.CreateClientContractAsync(System.Guid,Coengineer.Portal.Models.ClientContractCreateDto)">
-            <summary>
-            Creates Contracts related to the project
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="payload">Entity payload to create.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.UpdateProjectContractAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ClientContractUpdateDto)">
-            <summary>
-            Updates the Contracts by id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="contractId">Client Contract Id</param>
-            <param name="updatePayload">Payload to update the Project Client Contract.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.DeleteProjectContractAsync(System.Guid,System.Guid)">
-            <summary>
-            Deletes the Project Budget by id
-            </summary>
-            <param name="id">Project Id</param>
-            <param name="contractId">Contract Id</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ReportsController">
             <summary>

@@ -1,0 +1,26 @@
+﻿using System;
+using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.Models
+{
+    public class ProcurementItemDto : EntityBaseDto
+    {
+        public Guid ProcurementId { get; set; }
+
+        public Guid BudgetId { get; set; }
+
+        public string Code { get; set; }
+
+        public string Description { get; set; }
+
+        public AllocationType AccountAllocation { get; set; }
+
+        public int Quantity { get; set; }
+
+        public decimal UnitPrice { get; set; }
+
+        public decimal Amount => UnitPrice * Quantity;
+
+        public DeliveryStatus Status { get; set; }
+    }
+}

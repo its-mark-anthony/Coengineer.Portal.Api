@@ -4,6 +4,6 @@ namespace Coengineer.Portal.Models
 {
     public class ModulesCriteria : ModulesCriteriaDto
     {
-        public ModuleCode? Code { get; set; }
+        public EntityType? Code { get; set; }
     }
 }

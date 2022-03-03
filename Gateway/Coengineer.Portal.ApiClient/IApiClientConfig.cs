@@ -7,5 +7,6 @@
         string ProjectUrl { get; }
 
         string AdministrationUrl { get; }
+
     }
 }

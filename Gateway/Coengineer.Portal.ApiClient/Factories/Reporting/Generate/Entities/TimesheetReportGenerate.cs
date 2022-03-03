@@ -13,6 +13,7 @@ namespace Coengineer.Portal.ApiClient
     {
         private readonly IApiUserService _apiUsersService;
         private readonly IApiProjectService _apiProjectService;
+        private readonly IApiProjectTaskService _apiProjectTaskService;
         private readonly IApiTimeoffService _apiTimeoffService;
         private readonly IApiTimesheetService _apiTimesheetService;
 
@@ -28,6 +29,7 @@ namespace Coengineer.Portal.ApiClient
 
             _apiUsersService = serviceProvider.GetService(typeof(IApiUserService)) as IApiUserService;
             _apiProjectService = serviceProvider.GetService(typeof(IApiProjectService)) as IApiProjectService;
+            _apiProjectTaskService = serviceProvider.GetService(typeof(IApiProjectTaskService)) as IApiProjectTaskService;
             _apiTimeoffService = serviceProvider.GetService(typeof(IApiTimeoffService)) as IApiTimeoffService;
             _apiTimesheetService = serviceProvider.GetService(typeof(IApiTimesheetService)) as IApiTimesheetService;
         }
@@ -43,8 +45,8 @@ namespace Coengineer.Portal.ApiClient
             var taskIds = new List<Guid>();
             if (!ReportRequest.ProjectIds.IsNullOrEmpty())
             {
-                var taskIdRequest = new EntitySummaryRequestDto() { Ids = ReportRequest.ProjectIds.ToList() };
-                var tasksResponse = await _apiProjectService.SearchTaskIdsByProjects(taskIdRequest);
+                var taskIdRequest = new ProjectTaskIdRequestDto() { ProjectIds = ReportRequest.ProjectIds.ToList() };
+                var tasksResponse = await _apiProjectTaskService.SearchTaskIdsAsync(taskIdRequest);
                 taskIds = tasksResponse.Data?.Ids;
             }
 

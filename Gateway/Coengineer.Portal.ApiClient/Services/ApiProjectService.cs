@@ -17,6 +17,7 @@ namespace Coengineer.Portal.ApiClient
         private readonly IApiProjectManagerService _apiProjectManagerService;
         private readonly IApiTaskHoursService _apiTaskHoursService;
         private readonly IApiProjectClientEngagementService _apiProjectClientEngagementService;
+        private readonly IApiApprovalPathService _apiApprovalPathService;
 
         public ApiProjectService(
             HttpClient httpClient,
@@ -26,7 +27,8 @@ namespace Coengineer.Portal.ApiClient
             IApiCompanyService apiCompanyService,
             IApiProjectManagerService apiProjectManagerService,
             IApiTaskHoursService apiTaskHoursService,
-            IApiProjectClientEngagementService apiProjectClientEngagementService)
+            IApiProjectClientEngagementService apiProjectClientEngagementService,
+            IApiApprovalPathService apiApprovalPathService)
             : base(apiConfig.ProjectUrl, 
                 ApiConstants.ApiRouteProjects, 
                 httpClient,
@@ -36,6 +38,7 @@ namespace Coengineer.Portal.ApiClient
             _apiProjectManagerService = apiProjectManagerService;
             _apiTaskHoursService = apiTaskHoursService;
             _apiProjectClientEngagementService = apiProjectClientEngagementService;
+            _apiApprovalPathService = apiApprovalPathService;
         }
 
         public async Task<Response<List<ProjectDto>>> SearchProjectsAsync(
@@ -159,6 +162,16 @@ namespace Coengineer.Portal.ApiClient
                 }
 
                 await UpdateActualHoursAsync(baseResponse.Data.Tasks);
+
+                //Get Approval Path
+                var criteria = new EntityModuleApprovalPathsCriteria()
+                {
+                    EntityId = id,
+                    EntityType = EntityType.Project
+                };
+                var approvalPathResponse = await _apiApprovalPathService.GetEntityApprovalPathsAsync(criteria);
+                baseResponse.Data.EntityModuleApprovalPath = approvalPathResponse.Data?.FirstOrDefault();
+
                 return baseResponse;
             }
             catch (Exception exception)
@@ -189,172 +202,54 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ProjectTaskDto>>> GetAllProjectTasksAsync(
-            Guid id,
-            TasksCriteria criteria)
-        {
-            try
-            {
-                var response = await ApiHttpClient(ApiRequester.Admin).GetAsync(
-                    $"/{ ApiRoute }/{ id }/tasks{ criteria.ToQueryParameter() }");
-                if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError));
-
-                var tasks = await MapApiCollectionResponseAsync<ProjectTaskDto>(response.Content);
-                // TODO (Elliot --- Check if used)
-                //if (criteria.IncludeActualHours)
-                //    await UpdateActualHoursAsync(tasks.Data);
-
-                return tasks;
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<ProjectTaskDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<ProjectTaskDto>> GetProjectTaskAsync(Guid id, Guid taskId)
-        {
-            try
-            {
-                var response = await ApiHttpClient(ApiRequester.Admin)
-                    .GetAsync($"/{ ApiRoute }/{ id }/tasks/{ taskId }");
-                if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
-
-                var task = await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
-                await UpdateActualHoursAsync(task.Data);
-
-                return task;
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<List<ProjectTaskDto>>> SaveProjectTasksAsync(
-            Guid id,
-            ProjectTaskSaveListDto tasksPayload)
-        {
-            try
-            {
-                var response = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync($"/{ ApiRoute }/{ id }/tasks", SerializeRequestPayload(tasksPayload));
-                if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, id));
-
-                return await MapApiCollectionResponseAsync<ProjectTaskDto>(response.Content);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<ProjectTaskDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<ProjectTaskDto>> CreateProjectTaskAsync(
-            Guid id,
-            ProjectTaskCreateDto createPayload)
-        {
-            try
-            {
-                var route = $"/{ ApiRoute }/{ id }/tasks";
-                var response = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync(route, SerializeRequestPayload(createPayload));
-                if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
-
-                return await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<ProjectTaskDto>> UpdateProjectTaskAsync(
-            Guid id,
-            Guid taskId,
-            ProjectTaskUpdateDto updatePayload)
-        {
-            try
-            {
-                var route = $"/{ ApiRoute }/{ id }/tasks/{ taskId }";
-                var response = await ApiHttpClient(ApiRequester.Admin)
-                    .PutAsync(route, SerializeRequestPayload(updatePayload));
-                if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, route));
-
-                return await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<ProjectTaskDto>> DeleteProjectTaskAsync(Guid id, Guid taskId)
-        {
-            try
-            {
-                var route = $"/{ ApiRoute }/{ id }/tasks/{ taskId }";
-                var response = await ApiHttpClient(ApiRequester.Admin)
-                    .DeleteAsync(route);
-                if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, route));
-
-                return await MapApiEntityResponseAsync<ProjectTaskDto>(response.Content);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectTaskDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<EntitySummaryResponseDto>> SearchTaskIdsByProjects(EntitySummaryRequestDto request)
-        {
-            try
-            {
-                var route = $"/{ ApiRoute }/search-task-ids";
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync(route, SerializeRequestPayload(request));
-
-                return apiResponse.IsSuccessStatusCode ?
-                     await MapApiEntityResponseAsync<EntitySummaryResponseDto>(apiResponse.Content) :
-                     MapApiErrorEntityResponse<EntitySummaryResponseDto>(apiResponse.ReasonPhrase);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<EntitySummaryResponseDto>(exception.Message);
-            }
-        }
-
         public async Task<Response<ProjectDetailsDto>> CreateProjectAsync(
             ProjectCreateDto payload)
         {
-            return await CreateEntityAsync<ProjectDetailsDto, ProjectCreateDto>(payload, ApiRequester.Admin);
+            var createResponse = await CreateEntityAsync<ProjectDetailsDto, ProjectCreateDto>(payload, ApiRequester.Admin);
+            if (createResponse.Succeeded)
+            {
+                //Create Approval Path
+                var approvalCreate = Mapper.Map<EntityModuleApprovalPathCreateDto>(payload.EntityModuleApprovalPath);
+                approvalCreate.EntityId = createResponse.Data.Id;
+                approvalCreate.EntityType = EntityType.Project;
+                var createApprovalResponse = await _apiApprovalPathService.AssignEntityApprovalPathAsync(approvalCreate);
+                if (createApprovalResponse.Succeeded)
+                    createResponse.Data.EntityModuleApprovalPath = createApprovalResponse.Data;
+            }
+            return createResponse;
         }
 
         public async Task<Response<ProjectDetailsDto>> UpdateProjectAsync(
             Guid id,
             ProjectUpdateDto payload)
         {
-            return await UpdateEntityAsync<ProjectDetailsDto, ProjectUpdateDto>(id, payload, ApiRequester.Admin);
+            var updateResponse = await UpdateEntityAsync<ProjectDetailsDto, ProjectUpdateDto>(id, payload, ApiRequester.Admin);
+            if (updateResponse.Failed)
+                return updateResponse;
+
+            // Update Approval Path
+            updateResponse.Data.EntityModuleApprovalPath = await SaveProjectApprovalPath(
+                updateResponse.Data.Id, payload.EntityModuleApprovalPath);
+
+            return updateResponse;
         }
 
         public async Task<Response<ProjectDetailsDto>> DeleteProjectAsync(
             Guid id)
         {
-
-            await DeleteRelatedAttachmentsByProjectId(id);
-
+            var deleteResponse = await DeleteRelatedAttachmentsByProjectId(id);
+            if (deleteResponse.Succeeded)
+            {
+                // Delete Approval Path
+                var criteria = new EntityModuleApprovalPathsCriteria()
+                {
+                    EntityId = id,
+                    EntityType = EntityType.Project
+                };
+                var getApprovalResponse = await _apiApprovalPathService.GetEntityApprovalPathsAsync(criteria);
+                foreach (var approval in getApprovalResponse.Data)
+                    await _apiApprovalPathService.DeleteEntityApprovalPathAsync(approval.Id);
+            }
             return await DeleteEntityAsync<ProjectDetailsDto>(id, ApiRequester.Admin);
         }
 
@@ -383,135 +278,27 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        //public async Task<Response<List<ProjectBudgetDto>>> GetProjectBudgetAsync(
-        //   Guid id,
-        //   ProjectBudgetCriteriaDto criteria)
-        //{
-        //    try
-        //    {
-        //        var apiEndpoint = $"/{ApiRoute}/{id}/project-budget/{criteria.ToQueryParameter()}";
-        //        var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
-        //        if (!apiResponse.IsSuccessStatusCode)
-        //            throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
-
-        //        return await MapApiEntityResponseAsync<List<ProjectBudgetDto>>(apiResponse.Content);
-        //    }
-        //    catch (Exception exception)
-        //    {
-        //        Logger.LogError(exception.Message);
-        //        return MapApiErrorEntityResponse<List<ProjectBudgetDto>>(exception.Message);
-        //    }
-        //}
-
-        //public async Task<Response<ProjectBudgetDto>> GetProjectBudgetAsync(
-        //    Guid id,
-        //    Guid projectBudgetId)
-        //{
-        //    try
-        //    {
-        //        var apiEndpoint = $"/{ApiRoute}/{id}/project-budget/{projectBudgetId}";
-        //        var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
-        //        if (!apiResponse.IsSuccessStatusCode)
-        //            throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, apiEndpoint,
-        //                projectBudgetId));
-
-        //        return await MapApiEntityResponseAsync<ProjectBudgetDto>(apiResponse.Content);
-        //    }
-        //    catch (Exception exception)
-        //    {
-        //        Logger.LogError(exception.Message);
-        //        return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
-        //    }
-        //}
-
-        //public async Task<Response<ProjectBudgetDto>> CreateProjectBudgetAsync(
-        //    Guid id,
-        //    ProjectBudgetCreateDto createPayload)
-        //{
-        //    try
-        //    {
-        //        var route = $"/{ ApiRoute }/{ id }/project-budget";
-        //        var response = await ApiHttpClient(ApiRequester.Admin)
-        //            .PostAsync(route, SerializeRequestPayload(createPayload));
-        //        if (!response.IsSuccessStatusCode)
-        //            throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
-
-        //        return await MapApiEntityResponseAsync<ProjectBudgetDto>(response.Content);
-        //    }
-        //    catch (Exception exception)
-        //    {
-        //        Logger.LogError(exception.Message);
-        //        return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
-        //    }
-        //}
-
-        //public async Task<Response<ProjectBudgetDto>> UpdateProjectBudgetAsync(
-        //    Guid id,
-        //    Guid projectBudgetId,
-        //    ProjectBudgetUpdateDto updatePayload)
-        //{
-        //    try
-        //    {
-        //        var route = $"/{ ApiRoute }/{ id }/project-budget/{projectBudgetId}";
-        //        var response = await ApiHttpClient(ApiRequester.Admin)
-        //            .PutAsync(route, SerializeRequestPayload(updatePayload));
-        //        if (!response.IsSuccessStatusCode)
-        //            throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, route));
-
-        //        return await MapApiEntityResponseAsync<ProjectBudgetDto>(response.Content);
-        //    }
-        //    catch (Exception exception)
-        //    {
-        //        Logger.LogError(exception.Message);
-        //        return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
-        //    }
-        //}
-
-        //public async Task<Response<ProjectBudgetDto>> DeleteProjectBudgetAsync(Guid id, Guid projectBudgetId)
-        //{
-        //    try
-        //    {
-        //        var route = $"/{ ApiRoute }/{ id }/project-budget/{projectBudgetId}";
-        //        var response = await ApiHttpClient(ApiRequester.Admin)
-        //            .DeleteAsync(route);
-        //        if (!response.IsSuccessStatusCode)
-        //            throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, route));
-
-        //        return await MapApiEntityResponseAsync<ProjectBudgetDto>(response.Content);
-        //    }
-        //    catch (Exception exception)
-        //    {
-        //        Logger.LogError(exception.Message);
-        //        return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
-        //    }
-        //}
-
         private async Task<Response<ProjectDetailsDto>> DeleteRelatedAttachmentsByProjectId(Guid id)
         {
             try
             {
-                var purchaseOrdersResponse = await _apiProjectClientEngagementService.GetClientPurchaseOrderAsync(id,
+                var purchaseOrdersResponse = await _apiProjectClientEngagementService.GetClientPurchaseOrderAsync(
+                    id,
                     new ClientPurchaseOrderCriteriaDto());
                 if (!purchaseOrdersResponse.Failed && !purchaseOrdersResponse.Data.IsNullOrEmpty())
-                {
                     foreach (var purchaseOrder in purchaseOrdersResponse.Data)
-                    {
-                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(purchaseOrder.Id,
+                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(
+                            purchaseOrder.Id,
                             EntityType.Project);
-                    }
-                }
 
-
-                var contractsResponse = await _apiProjectClientEngagementService.GetClientContractAsync(id,
+                var contractsResponse = await _apiProjectClientEngagementService.GetClientContractAsync(
+                    id,
                     new ClientContractCriteriaDto());
                 if (!contractsResponse.Failed && !contractsResponse.Data.IsNullOrEmpty())
-                {
                     foreach (var contracts in contractsResponse.Data)
-                    {
-                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(contracts.Id,
+                        await _apiProjectClientEngagementService.DeleteAttachmentsAsync(
+                            contracts.Id,
                             EntityType.Project);
-                    }
-                }
 
                 return Response<ProjectDetailsDto>.Success(new ProjectDetailsDto());
             }
@@ -520,6 +307,42 @@ namespace Coengineer.Portal.ApiClient
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<ProjectDetailsDto>(exception.Message);
             }
+        }
+
+        private async Task<EntityModuleApprovalPathDto> SaveProjectApprovalPath(
+            Guid projectId,
+            ProjectApprovalPathSaveDto projectApprovalPathDto)
+        {
+            if (Equals(projectApprovalPathDto, null))
+                return null;
+
+            if (projectApprovalPathDto.Id.HasValue)
+            {
+                // Get existing approval path
+                var getApprovalPath = await _apiApprovalPathService.GetEntityApprovalPathsAsync(
+                    new EntityModuleApprovalPathsCriteria() { Id = projectApprovalPathDto.Id.Value });
+                if (getApprovalPath.Failed || getApprovalPath.Data.IsNullOrEmpty())
+                    return null;
+
+                // compare existing and new approval path
+                var approvalPath = getApprovalPath.Data.FirstOrDefault();
+                if (Equals(approvalPath.ApprovalPath.Id, projectApprovalPathDto.ApprovalPathId) &&
+                    Equals(approvalPath.Module.Id, projectApprovalPathDto.ModuleId))
+                        return approvalPath;
+
+                // Change in data, remove previous approval path
+                await _apiApprovalPathService.DeleteEntityApprovalPathAsync(approvalPath.Id);
+            }
+
+            // Create new Approval Path
+            var approvalCreate = Mapper.Map<EntityModuleApprovalPathCreateDto>(projectApprovalPathDto);
+            approvalCreate.EntityId = projectId;
+            approvalCreate.EntityType = EntityType.Project;
+            var createApprovalResponse = await _apiApprovalPathService.AssignEntityApprovalPathAsync(approvalCreate);
+            if (createApprovalResponse.Failed)
+                return null;
+
+            return createApprovalResponse.Data;
         }
     }
 }

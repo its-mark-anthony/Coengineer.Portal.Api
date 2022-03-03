@@ -4,6 +4,6 @@ namespace Coengineer.Portal.ApiClient
 {
     internal abstract class ApprovalEntityCreatorBase
     {
-        public abstract IApprovalEntity GetApprovalEntity(ModuleCode type);
+        public abstract IApprovalEntity GetApprovalEntity(EntityType type);
     }
 }

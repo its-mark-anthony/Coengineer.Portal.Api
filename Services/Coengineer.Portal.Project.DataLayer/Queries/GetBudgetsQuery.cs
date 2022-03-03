@@ -23,18 +23,19 @@ namespace Coengineer.Portal.Project.DataLayer
         {
             var query = _context.Budgets
                 .Include(budget => budget.ParentBudget)
-                .ConditionalInclude(() => Criteria.Id.HasValue,
-                    budget => budget.Id.Equals(Criteria.Id.Value) ||
-                        budget.ParentBudgetId.Equals(Criteria.Id.Value))
-                .ConditionalInclude(() => !string.IsNullOrWhiteSpace(Criteria.Name),
-                    budget => budget.Name.Equals(Criteria.Name))
-                .ConditionalInclude(() => !string.IsNullOrWhiteSpace(Criteria.Code),
-                    budget => budget.Code.Equals(Criteria.Code))
-                
+                .Include(budget => budget.Task)
+                    .ThenInclude(task => task.ParentTask)
+
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     budget => budget.Id.Equals(Criteria.Id.Value))
                 .ConditionalWhere(() => Criteria.ProjectId.HasValue,
-                    budget => budget.ProjectId.Equals(Criteria.ProjectId.Value));
+                    budget => budget.ProjectId.Equals(Criteria.ProjectId.Value))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Name),
+                    budget => budget.Name.Equals(Criteria.Name))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Code),
+                    budget => budget.Code.Equals(Criteria.Code))
+                .ConditionalWhere(() => Criteria.Type.HasValue,
+                    budget => budget.Type.Equals(Criteria.Type.Value));
 
             return await System.Threading.Tasks.Task
                 .Run(() => query.AsNoTracking());

@@ -43,24 +43,45 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ProjectBudgetDto>>> SaveProjectBudgetsAsync(
+        public async Task<Response<ProjectBudgetDto>> CreateProjectBudgetsAsync(
             Guid projectId,
-            ProjectBudgetSaveDto payload)
+            ProjectBudgetCreateDto payload)
         {
             try
             {
-                var route = $"/{ApiRoute}/{projectId}/save";
+                var route = $"/{ApiRoute}/{projectId}/budgets";
                 var response = await ApiHttpClient(ApiRequester.Admin)
                     .PostAsync(route, SerializeRequestPayload(payload));
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
 
-                return await MapApiEntityResponseAsync<List<ProjectBudgetDto>>(response.Content);
+                return await MapApiEntityResponseAsync<ProjectBudgetDto>(response.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<List<ProjectBudgetDto>>(exception.Message);
+                return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProjectBudgetDto>> UpdateProjectBudgetsAsync(
+            Guid id,
+            ProjectBudgetUpdateDto payload)
+        {
+            try
+            {
+                var route = $"/{ApiRoute}/budgets/{id}";
+                var response = await ApiHttpClient(ApiRequester.Admin)
+                    .PutAsync(route, SerializeRequestPayload(payload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, route));
+
+                return await MapApiEntityResponseAsync<ProjectBudgetDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
             }
         }
 

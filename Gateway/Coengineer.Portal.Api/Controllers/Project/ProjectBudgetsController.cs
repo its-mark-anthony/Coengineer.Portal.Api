@@ -60,7 +60,7 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Save project budgets
+        /// Create project budget
         /// </summary>
         /// <param name="projectId">The unique id of the project</param>
         /// <param name="payload">Entity payload to save.</param>
@@ -69,11 +69,29 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> SaveBudgetsAsync(
+        public async Task<IActionResult> CreateBudgetAsync(
             Guid projectId,
-            [FromBody] ProjectBudgetSaveDto payload)
+            [FromBody] ProjectBudgetCreateDto payload)
         {
-            var response = await _apiProjectBudgetService.SaveProjectBudgetsAsync(projectId, payload);
+            var response = await _apiProjectBudgetService.CreateProjectBudgetsAsync(projectId, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Update project budget
+        /// </summary>
+        /// <param name="id">The unique id of the budget</param>
+        /// <param name="payload">Entity payload to update.</param>
+        [HttpPut]
+        [Route("budgets/{id}")]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> UpdateBudgetAsync(
+            Guid id,
+            [FromBody] ProjectBudgetUpdateDto payload)
+        {
+            var response = await _apiProjectBudgetService.UpdateProjectBudgetsAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -85,7 +103,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("budgets/{budgetId}")]
         [ProducesResponseType(typeof(Response<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> DeleteAsync(Guid budgetId)
+        public async Task<IActionResult> DeleteBudgetAsync(Guid budgetId)
         {
             var response = await _apiProjectBudgetService.DeleteProjectBudgetAsync(budgetId);
             return ApiResponse(response);

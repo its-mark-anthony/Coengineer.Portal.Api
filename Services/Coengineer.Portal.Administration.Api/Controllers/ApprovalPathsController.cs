@@ -108,9 +108,36 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpGet]
         [Route("details")]
-        public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] ModuleCode moduleCode)
+        public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] EntityType moduleCode)
         {
             var response = await _approvalPathService.GetApprovalPathByCodeAsync(moduleCode);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("entity-approval-paths")]
+        public async Task<IActionResult> GetEntityApprovalPathsAsync(
+            [FromQuery] EntityModuleApprovalPathsCriteria criteria)
+        {
+            var dbRequest = new Request<EntityModuleApprovalPathsCriteria>(criteria);
+            var response = await _approvalPathService.GetEntityApprovalPathsAsync(dbRequest);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("entity-approval-paths")]
+        public async Task<IActionResult> AssignEntityApprovalPathsAsync(
+            [FromBody] EntityModuleApprovalPathCreateDto payload)
+        {
+            var response = await _approvalPathService.AssignEntityApprovalPathsAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpDelete]
+        [Route("entity-approval-paths/{id}")]
+        public async Task<IActionResult> DeleteEntityApprovalPathsAsync(Guid id)
+        {
+            var response = await _approvalPathService.DeleteEntityApprovalPathsAsync(id);
             return Ok(response);
         }
     }

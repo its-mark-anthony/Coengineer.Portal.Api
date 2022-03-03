@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -28,6 +29,9 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<ApprovalHistoryDto>>> GetAllApprovalHistoriesAsync(
             ApprovalHistoriesCriteria request);
 
-        Task ValidateUserApprovalPath( System.Guid? userId, ModuleCode moduleCode);
+        Task ValidateUserApprovalPath(Guid? userId, EntityType entityType);
+
+        Task ValidateEntityApprovalPath(Guid? entityId, EntityType entityType);
+
     }
 }

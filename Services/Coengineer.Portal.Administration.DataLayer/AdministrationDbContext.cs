@@ -18,6 +18,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ApprovalPathItem> ApprovalPathItems { get; set; }
         public DbSet<UserModuleApprovalPath> UserModuleApprovalPaths { get; set; }
 
+        public DbSet<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
+
         public DbSet<Report> Reports { get; set; }
         public DbSet<ReportColumn> ReportColumns { get; set; }
         public DbSet<ReportFilter> ReportFilters { get; set; }
@@ -43,6 +45,11 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<CoreSetting> CoreSettings { get; set; }
 
         public DbSet<Attachment> Attachments { get; set; }
+
+        public DbSet<Procurement> Procurements { get; set; }
+        public DbSet<ProcurementItem> ProcurementItems { get; set; }
+        public DbSet<Delivery> Deliveries { get; set; }
+        public DbSet<Vendor> Vendors { get; set; }
 
         public AdministrationDbContext(
             DbContextOptions<DbContextBase> options)

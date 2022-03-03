@@ -12,9 +12,13 @@ namespace Coengineer.Portal.Project
         Task<Response<List<ProjectBudgetDto>>> GetBudgetsAsync(
             Request<ProjectBudgetCriteria> request);
 
-        Task<Response<List<ProjectBudgetDto>>> SaveBudgetsAsync(
-            Guid projectId,
-            ProjectBudgetSaveDto update);
+        Task<Response<ProjectBudgetDto>> CreateBudgetAsync(
+            Guid projectId, 
+            ProjectBudgetCreateDto create);
+
+        Task<Response<ProjectBudgetDto>> UpdateBudgetAsync(
+            Guid id,
+            ProjectBudgetUpdateDto update);
 
         Task<Response<ProjectBudgetDto>> DeleteBudgetAsync(Guid id);
     }

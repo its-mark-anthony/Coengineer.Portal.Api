@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
@@ -13,18 +14,28 @@ namespace Coengineer.Portal.Models
         /// </summary>
         public Guid? EntityUserId { get; set; }
 
+        // To be used for Entity Module Approval Path
+        // e.g. Procurement is under Project should send also Project Id to determine Approval Path settings
+        public Guid? EntityParentId { get; set; }
+
         public Guid EntityId { get; set; }
 
-        public ModuleCode EntityType { get; set; }
+        public EntityType EntityType { get; set; }
 
         public ApprovalAction Action { get; set; }
 
         public string Comment { get; set; }
 
+        // Under Entity Approval Path or User Approval Path
+        public bool IsUnderEntityApprovalPath => 
+            CommonUtility
+            .GetEntityModuleApprovalPathTypes()
+            .Contains(EntityType);
+
         public static ApprovalActionRequestDto CreateDraftRequest(
             Guid userId,
             Guid entityId,
-            ModuleCode entityType)
+            EntityType entityType)
         {
             return new ApprovalActionRequestDto()
             {
@@ -36,10 +47,27 @@ namespace Coengineer.Portal.Models
             };
         }
 
+        public static ApprovalActionRequestDto CreateDraftRequest(
+            Guid userId,
+            Guid entityId,
+            Guid entityParentId,
+            EntityType entityType)
+        {
+            return new ApprovalActionRequestDto()
+            {
+                Action = ApprovalAction.Draft,
+                EntityId = entityId,
+                Comment = string.Empty,
+                EntityType = entityType,
+                EntityUserId = userId,
+                EntityParentId = entityParentId
+            };
+        }
+
         public static ApprovalActionRequestDto CreateReopenRequest(
             Guid userId,
             Guid entityId,
-            ModuleCode entityType)
+            EntityType entityType)
         {
             return new ApprovalActionRequestDto()
             {
@@ -54,7 +82,7 @@ namespace Coengineer.Portal.Models
         public static ApprovalActionRequestDto CreateSubmitRequest(
             Guid userId,
             Guid entityId,
-            ModuleCode entityType)
+            EntityType entityType)
         {
             return new ApprovalActionRequestDto()
             {
@@ -69,7 +97,7 @@ namespace Coengineer.Portal.Models
         public static IList<ApprovalActionRequestDto> CreateDraftAndSubmitRequest(
             Guid userId,
             Guid entityId,
-            ModuleCode entityType)
+            EntityType entityType)
         {
             var draftRequest = CreateDraftRequest(userId, entityId, entityType);
             var submitRequest = CreateSubmitRequest(userId, entityId, entityType);
@@ -79,7 +107,7 @@ namespace Coengineer.Portal.Models
         public static IList<ApprovalActionRequestDto> CreateReopenAndSubmitRequest(
             Guid userId,
             Guid entityId,
-            ModuleCode entityType)
+            EntityType entityType)
         {
             var draftRequest = CreateReopenRequest(userId, entityId, entityType);
             var submitRequest = CreateSubmitRequest(userId, entityId, entityType);

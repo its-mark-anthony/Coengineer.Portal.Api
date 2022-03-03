@@ -9,23 +9,14 @@ namespace Coengineer.Portal.Project
 {
     public interface ITaskService : IEntityServiceBase
     {
-        Task<Response<EntitySummaryResponseDto>> GetTaskIdsByProjects(EntitySummaryRequestDto request);
+        Task<Response<List<ProjectTaskDto>>> GetTasksAsync(
+            Request<ProjectTasksCriteria> request);
 
-        Task<Response<List<ProjectTaskDto>>> GetTasksAsync(Request<TasksCriteria> request);
-
-        Task<Response<ProjectTaskDto>> GetTaskAsync(Guid id, Guid taskId);
-
-        Task<Response<List<ProjectTaskDto>>> DeleteAllTaskByProjectId(Guid id);
-
-        Task<Response<ProjectTaskDto>> DeleteTaskAsync(Guid id, Guid taskId);
-
-        Task<Response<List<ProjectTaskDto>>> SaveTaskAsync(Guid id, ProjectTaskSaveListDto tasksPayload);
-
-        Task<Response<ProjectTaskDto>> CreateTaskAsync(Guid id, ProjectTaskCreateDto createPayload);
+        Task<Response<EntitySummaryResponseDto>> GetTaskIdsByProjects(
+            ProjectTaskIdRequestDto request);
 
         Task<Response<ProjectTaskDto>> UpdateTaskAsync(
             Guid id,
-            Guid taskId,
-            ProjectTaskUpdateDto updatePayload);
+            ProjectTaskUpdateDto update);
     }
 }

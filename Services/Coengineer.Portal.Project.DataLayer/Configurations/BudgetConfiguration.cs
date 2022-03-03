@@ -12,11 +12,6 @@ namespace Coengineer.Portal.Project.DataLayer
                 .HasForeignKey(budget => budget.ProjectId)
                 .OnDelete(DeleteBehavior.NoAction);
 
-            builder.HasOne(budget => budget.Task)
-                .WithMany()
-                .HasForeignKey(budget => budget.TaskId)
-                .OnDelete(DeleteBehavior.Cascade);
-
             builder.HasOne(budget => budget.ParentBudget)
                 .WithMany()
                 .HasForeignKey(budget => budget.ParentBudgetId)

@@ -12,6 +12,7 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
+        [PropertyRequired]
         public string Code { get; set; }
 
         public Instant? StartDate { get; set; }
@@ -39,5 +40,7 @@ namespace Coengineer.Portal.Models
         public decimal? Billing { get; set; }
 
         public int? DisplayOrder { get; set; }
+
+        public ProjectApprovalPathSaveDto EntityModuleApprovalPath { get; set; }
     }
 }

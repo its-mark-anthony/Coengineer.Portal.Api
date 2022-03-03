@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Project.DataLayer
 
         public string Code { get; set; }
 
-        public bool TimeEntryEnabled { get; set; }
+        public bool AllowTimeEntry { get; set; }
 
         public int DisplayOrder { get; set; }
 
@@ -19,8 +19,6 @@ namespace Coengineer.Portal.Project.DataLayer
         public decimal Value { get; set; }
 
         public UnitOfValue ValueUnit { get; set; }
-
-        public decimal Actual { get; set; }
 
         public decimal Forecast { get; set; }
 
@@ -35,8 +33,6 @@ namespace Coengineer.Portal.Project.DataLayer
         public Guid ProjectId { get; set; }
 
         public virtual Project Project { get; set; }
-
-        public Guid? TaskId { get; set; }
 
         public virtual Task Task { get; set; }
 
