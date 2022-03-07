@@ -46,7 +46,8 @@ namespace Coengineer.Portal.Administration.Domain
             // Execute Corresponding Job
             var jobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
-                .GetJobFactory(@event.JobDataSummary.JobType, @event.JobDataSummary.JobId)
+                .GetJobFactory(@event.JobDataSummary)
+                .UpdateJobSummary(@event.JobDataSummary)
                 .UpdateReferenceObject(@event.JobDataSummary.ReferenceObject)
                 .UpdateUserInfo(userExecutor.Id, userExecutor.GenerateDisplayName())
                 .UpdateCompanyId(userExecutor.CompanyId.Value);

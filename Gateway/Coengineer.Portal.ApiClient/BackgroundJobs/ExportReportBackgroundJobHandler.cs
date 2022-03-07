@@ -49,7 +49,8 @@ namespace Coengineer.Portal.ApiClient
             @event.JobSummary.JobType = JobType.ReportAttachment;
             var jobProcess = JobFactoryManager
                 .InitializeFactories(_eventBus)
-                .GetJobFactory(@event.JobSummary.JobType, @event.JobSummary.JobId)
+                .GetJobFactory(@event.JobSummary)
+                .UpdateJobSummary(@event.JobSummary)
                 .UpdateReferenceObject(@event.JobSummary.ReferenceObject)
                 .UpdateUserInfo(_userContext.UserId, _userContext.FullName)
                 .UpdateCompanyId(_userContext.CompanyId);
