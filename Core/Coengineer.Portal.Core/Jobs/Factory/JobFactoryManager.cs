@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Core
 
         public static JobFactoryManager InitializeFactories(IEventBus eventBus) => new JobFactoryManager(eventBus);
 
-        public JobExecutorBase GetJobFactory(JobType jobType, Guid? jobId = null)
+        private JobExecutorBase GetJobFactory(JobType jobType, Guid? jobId = null)
         {
             var isObtained = _jobFactories.TryGetValue(jobType, out var jobProcess);
             if (!isObtained) throw new KeyNotFoundException();
