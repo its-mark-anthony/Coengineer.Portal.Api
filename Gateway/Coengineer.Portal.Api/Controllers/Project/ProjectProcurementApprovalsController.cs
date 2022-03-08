@@ -55,6 +55,7 @@ namespace Coengineer.Portal.Api.Controllers
         {
             var apiCriteria = mapper.Map<ApprovalQueueCriteria>(criteria);
             apiCriteria.EntityParentId = id;
+            apiCriteria.EntityType = EntityType.Procurement;
 
             var response = await _apiApprovalService.GetAllApprovalQueuesAsync(apiCriteria);
             return ApiResponse(response);
@@ -93,6 +94,24 @@ namespace Coengineer.Portal.Api.Controllers
                 record.EntityParentId = id;
 
             var response = await _apiApprovalService.DispatchApprovalActionsAsync(request);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets the approval statistics of the currently logged in approver under the project procurements
+        /// </summary>
+        /// <param name="id">Id of the Project.</param>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("{id}/procurements/approvals/statistics")]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
+        [ProducesResponseType(typeof(Response<ApprovalStatisticsDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> DispatchProcurementApprovalActionsAsync(Guid id,
+            [FromBody] ApprovalStatisticsRequestDto criteria)
+        {
+            criteria.EntityType = EntityType.Procurement;
+
+            var response = await _apiApprovalService.GetAllApprovalStatisticsAsync(criteria);
             return ApiResponse(response);
         }
     }

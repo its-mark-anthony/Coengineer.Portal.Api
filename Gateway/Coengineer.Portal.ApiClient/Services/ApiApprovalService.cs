@@ -36,6 +36,9 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+                // Validate Action of Approval Path
+                ValidateActionByEntity(request.EntityType, request.Action);
+
                 if (request.Action.Equals(ApprovalAction.Submit))
                 {
                     if (CommonUtility.GetEntityModuleApprovalPathTypes().Contains(request.EntityType))
@@ -62,6 +65,10 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+                // Validate Action of Approval Path
+                request.Data.ToList()
+                    .ForEach(data => ValidateActionByEntity(data.EntityType, data.Action));
+
                 var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/actions",
                         SerializeRequestPayload(request));
                 return apiResponse.IsSuccessStatusCode ?
@@ -216,6 +223,17 @@ namespace Coengineer.Portal.ApiClient
             var response = await _apiApprovalPathService.GetEntityApprovalPathsAsync(criteria);
             if (response.Failed || response.Data.IsNullOrEmpty())
                 throw new Exception(Resource.GetString(CoreResource.InvalidRequestOnNoApprovalPath));
+        }
+
+        private void ValidateActionByEntity(EntityType entityType, ApprovalAction action)
+        {
+            var permissions = ApprovalActionPermissionFactory
+                .InitializeFactories()
+                .GetFactory(entityType)
+                .GetApprovalActionPermissions();
+
+            if (!permissions.Contains(action))
+                throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestActionPermission));
         }
     }
 }
