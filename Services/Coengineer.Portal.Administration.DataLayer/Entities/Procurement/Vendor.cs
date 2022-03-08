@@ -23,6 +23,5 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid EntityId { get; set; }
 
         public EntityType EntityType { get; set; }
-
     }
 }

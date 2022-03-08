@@ -17,9 +17,7 @@ namespace Coengineer.Portal.ApiClient
         public async Task<IEnumerable<TEntity>> GetEntitiesAsync<TEntity>(IList<Guid> entityIds)
             where TEntity : EntityBaseDto
         {
-            var entityRequest = new ProcurementsCriteria();
-            entityRequest.EntityIds = entityIds;
-
+            var entityRequest = new ProcurementsCriteria() { EntityIds = entityIds };
             var searchResults = await _procurementService.GetProcurementsAsync(entityRequest);
             return searchResults?.Data as IEnumerable<TEntity>;
         }

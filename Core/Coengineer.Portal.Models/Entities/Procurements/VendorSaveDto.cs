@@ -4,7 +4,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class VendorSaveDto : EntityBaseDto
+    public class VendorSaveDto
     {
         public string Name { get; set; }
 

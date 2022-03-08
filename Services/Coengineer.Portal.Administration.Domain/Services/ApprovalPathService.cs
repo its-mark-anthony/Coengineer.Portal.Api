@@ -392,6 +392,17 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<EntityModuleApprovalPathDto>.UnprocessableEntityError(
                     Resource.GetString(CoreResource.UnprocessableEntityError));
 
+            // Validate and delete existing to re-create new approval path
+            var getRequest = new Request<EntityModuleApprovalPathsCriteria>(
+                new EntityModuleApprovalPathsCriteria() {
+                    EntityId = createPayload.EntityId,
+                    ModuleId = createPayload.ModuleId
+                });
+            var getApprovalPathResult = await GetEntityApprovalPathsAsync(getRequest);
+            if (getApprovalPathResult.Succeeded && !getApprovalPathResult.Data.IsNullOrEmpty())
+                foreach(var entity in getApprovalPathResult.Data)
+                    await DeleteEntityApprovalPathsAsync(entity.Id);
+
             var commandEntity = Mapper.Map<EntityModuleApprovalPath>(createPayload);
             var commandRequest = new CreateEntitiesCommand<EntityModuleApprovalPath>(
                 DbContext, commandEntity);
@@ -402,13 +413,12 @@ namespace Coengineer.Portal.Administration.Domain
 
             var request = new Request<EntityModuleApprovalPathsCriteria>(
                 new EntityModuleApprovalPathsCriteria() { Id = commandResult.Data.FirstOrDefault().Id });
-            var queryRequest = new GetEntityModuleApprovalPathsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            var getResult = await GetEntityApprovalPathsAsync(request);
+            if (getResult.Failed)
                 return Response<EntityModuleApprovalPathDto>.DatabaseRequestError(
                     Resource.GetString(CoreResource.DatabaseIssue));
 
-            var mappedEntity = Mapper.Map<EntityModuleApprovalPathDto>(queryResult.Data.FirstOrDefault());
+            var mappedEntity = Mapper.Map<EntityModuleApprovalPathDto>(getResult.Data.FirstOrDefault());
             return Response<EntityModuleApprovalPathDto>.Success(mappedEntity);
         }
 

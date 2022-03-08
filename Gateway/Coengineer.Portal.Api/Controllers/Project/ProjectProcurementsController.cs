@@ -59,7 +59,10 @@ namespace Coengineer.Portal.Api.Controllers
         {
             criteria.EntityId = id;
             criteria.EntityType = EntityType.Project;
-            var response = await _apiProcurementService.GetProcurementsAsync(criteria);
+
+            var apiCriteria = mapper.Map<ProcurementsCriteria>(criteria);
+            apiCriteria.IncludeDetails = true;
+            var response = await _apiProcurementService.GetProcurementsAsync(apiCriteria);
             return ApiResponse(response);
         }
 
@@ -67,6 +70,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// Gets the Procurement information by id
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
+        /// <param name="procurementId">Id of the target entity to be updated.</param>
         [HttpGet]
         [Route("{id}/procurements/{procurementId}")]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]

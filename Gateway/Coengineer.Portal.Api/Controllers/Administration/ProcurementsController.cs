@@ -51,7 +51,10 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetProcurementsAsync(
             [FromQuery] ProcurementsCriteriaDto criteria)
         {
-            var response = await _apiProcurementService.GetProcurementsAsync(criteria);
+            var apiCriteria = mapper.Map<ProcurementsCriteria>(criteria);
+            apiCriteria.IncludeDetails = true;
+
+            var response = await _apiProcurementService.GetProcurementsAsync(apiCriteria);
             return ApiResponse(response);
         }
 

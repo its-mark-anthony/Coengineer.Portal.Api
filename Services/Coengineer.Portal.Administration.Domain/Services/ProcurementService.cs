@@ -37,8 +37,6 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<ProcurementDto>>> GetProcurementsAsync(Request<ProcurementsCriteria> request)
         {
-            request.Criteria.IncludeDetails = true;
-
             var queryRequest = new GetProcurementsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
@@ -46,9 +44,7 @@ namespace Coengineer.Portal.Administration.Domain
                     .DatabaseRequestError(queryResult.ErrorMessage);
 
             var mappedEntity = Mapper.Map<List<ProcurementDto>>(queryResult.Data);
-
-            foreach(var entity in mappedEntity)
-                await GetApprovalStatusAsync(entity);
+            await GetProcurementStatusesAsync(mappedEntity);
 
             if (!request.Criteria.Statuses.IsNullOrEmpty())
                 mappedEntity = mappedEntity
@@ -73,7 +69,7 @@ namespace Coengineer.Portal.Administration.Domain
             var mappedEntity = Mapper.Map<ProcurementDto>(queryResult.Data.FirstOrDefault());
             
             await UpdateTaxPercentAsync(mappedEntity);
-            await GetApprovalStatusAsync(mappedEntity);
+            await GetProcurementStatusAsync(mappedEntity);
             await GetRelatedAttachmentsAsync(mappedEntity);
 
             return Response<ProcurementDto>.Success(mappedEntity, queryResult.TotalCount);
@@ -182,6 +178,7 @@ namespace Coengineer.Portal.Administration.Domain
                 procurement.Vendor.EntityId = procurement.Id;
                 procurement.Vendor.EntityType = EntityType.Procurement;
             }
+            //await UpdateRelatedAttachmentsAsync(procurement, updatePayload.Vendor);
 
             var updateRequest = new UpdateEntitiesCommand<Procurement>(DbContext, procurement);
             var response = await updateRequest.ExecuteAsync();
@@ -230,12 +227,6 @@ namespace Coengineer.Portal.Administration.Domain
             var copyData = queryResult.Data.FirstOrDefault();
             var createPayload = Mapper.Map<ProcurementCreate>(copyData);
             createPayload.OrderNo = payload.OrderNo;
-
-            if (createPayload.Vendor != null)
-                createPayload.Vendor.Id = Guid.Empty;
-
-            if (createPayload.Delivery != null)
-                createPayload.Delivery.Id = Guid.Empty;
 
             var createResponse = await CreateProcurementAsync(createPayload);
             if (createResponse.Succeeded && !copyData.ProcurementItems.IsNullOrEmpty())
@@ -394,7 +385,33 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<ProcurementItemDto>.Success(mappedEntity);
         }
 
-        private async Task GetApprovalStatusAsync(ProcurementDto procurement)
+        private async Task GetProcurementStatusesAsync(List<ProcurementDto> procurements)
+        {
+            if (procurements.IsNullOrEmpty())
+                return;
+
+            var approvalStatusRequests = procurements
+                .Select(entity => new ApprovalStatusRequestDto()
+                    {
+                        EntityId = entity.Id,
+                        EntityType = EntityType.Procurement,
+                        EntityParentId = entity.EntityId
+                    });
+
+            var approvalStatusResponse = await _approvalService.GetApprovalStatusesAsync(
+                new ApprovalStatusesRequestDto() { Data = approvalStatusRequests.ToList() });
+            if (approvalStatusResponse.Succeeded && !approvalStatusResponse.Data.IsNullOrEmpty())
+                procurements.ForEach(entity =>
+                    {
+                        var approvalStatus = approvalStatusResponse.Data
+                            .Where(status => status.EntityId.Equals(entity.Id))
+                            .FirstOrDefault();
+                        entity.Status = approvalStatus?.Status ?? ApprovalStatus.None;
+                        entity.ApprovalProcessor = approvalStatus?.ApprovalProcessor;
+                    });
+        }
+
+        private async Task GetProcurementStatusAsync(ProcurementDto procurement)
         {
             var approvalStatusResponse = await _approvalService.GetApprovalStatusAsync(
                 new ApprovalStatusRequestDto()
@@ -429,7 +446,7 @@ namespace Coengineer.Portal.Administration.Domain
                 new Request<AttachmentsCriteria>(
                     new AttachmentsCriteria()
                     {
-                        EntityId = procurement.Id,
+                        EntityId = procurement.Vendor.Id,
                         EntityType = EntityType.Procurement,
                     })
                 );
@@ -447,7 +464,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             var saveAttachments = vendor.Attachments.Select(file => new AttachmentUploadDto()
             {
-                EntityId = procurement.Id,
+                EntityId = procurement.Vendor.Id,
                 EntityType = EntityType.Procurement,
                 FileName = file.FileName,
                 SavedFileName = CommonUtility.AddTimeStamp(file.FileName),

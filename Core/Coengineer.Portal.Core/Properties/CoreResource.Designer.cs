@@ -223,6 +223,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to process action when Entity Type don&apos;t have permission..
+        /// </summary>
+        public static string InvalidApprovalRequestActionPermission {
+            get {
+                return ResourceManager.GetString("InvalidApprovalRequestActionPermission", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to process action when no approval path is assigned..
         /// </summary>
         public static string InvalidRequestOnNoApprovalPath {
