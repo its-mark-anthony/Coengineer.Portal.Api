@@ -7,9 +7,5 @@ namespace Coengineer.Portal.Models
     {
         [PropertyRequired]
         public Guid ProcurementId { get; set; }
-
-        [PropertyRequired]
-        public Guid BudgetId { get; set; }
-
     }
 }

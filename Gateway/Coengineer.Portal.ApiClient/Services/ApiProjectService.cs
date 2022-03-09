@@ -99,6 +99,13 @@ namespace Coengineer.Portal.ApiClient
                     projectManagerCriteria,
                     ApiRequester.Admin);
 
+                //Get Approval Path
+                var entityModuleCriteria = new EntityModuleApprovalPathsCriteria()
+                {
+                    EntityType = EntityType.Project
+                };
+                var approvalPathResponse = await _apiApprovalPathService.GetEntityApprovalPathsAsync(entityModuleCriteria);
+
                 foreach (var project in baseResponse.Data)
                 {
                     var companyData = companyList
@@ -110,6 +117,9 @@ namespace Coengineer.Portal.ApiClient
                         .FirstOrDefault(projectManager => projectManager.Id == project.ProjectManagerId);
                     if (projectManagerData != null)
                         project.ProjectManagerName = projectManagerData.UserFullName;
+
+                    project.EntityModuleApprovalPath = approvalPathResponse.Data
+                        .FirstOrDefault(path => path.EntityId == project.Id);
 
                     // TODO (Elliot --- Check if used)
                     //if (request.IncludeActualHours)

@@ -1,10 +1,15 @@
 ﻿using System;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
     public class EntityModuleApprovalPathDto : EntityBaseDto, IAuditableCreate
     {
+        public Guid EntityId { get; set; }
+
+        public EntityType EntityType { get; set; }
+
         public ApprovalPathDto ApprovalPath { get; set; }
 
         public ModuleDto Module { get; set; }

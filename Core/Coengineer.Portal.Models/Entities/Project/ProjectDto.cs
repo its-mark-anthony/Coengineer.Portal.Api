@@ -66,6 +66,10 @@ namespace Coengineer.Portal.Models
             }
         }
 
+        public decimal? TotalContractValue { get; set; }
+
         public ICollection<ProjectTaskDto> Tasks { get; set; }
+
+        public EntityModuleApprovalPathDto EntityModuleApprovalPath { get; set; }
     }
 }

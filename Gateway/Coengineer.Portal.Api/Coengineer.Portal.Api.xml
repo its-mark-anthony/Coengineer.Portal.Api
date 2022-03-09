@@ -642,7 +642,7 @@
             <param name="id">Id of the Project.</param>
             <param name="request">Approval action request payload</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController.DispatchProcurementApprovalActionsAsync(System.Guid,Coengineer.Portal.Models.ApprovalStatisticsRequestDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController.GetProcurementApprovalStatisticsAsync(System.Guid,Coengineer.Portal.Models.ApprovalStatisticsRequestDto)">
             <summary>
             Gets the approval statistics of the currently logged in approver under the project procurements
             </summary>
