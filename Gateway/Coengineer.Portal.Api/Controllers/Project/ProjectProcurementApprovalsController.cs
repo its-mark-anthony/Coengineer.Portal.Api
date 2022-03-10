@@ -106,7 +106,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/procurements/approvals/statistics")]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<ApprovalStatisticsDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> DispatchProcurementApprovalActionsAsync(Guid id,
+        public async Task<IActionResult> GetProcurementApprovalStatisticsAsync(Guid id,
             [FromBody] ApprovalStatisticsRequestDto criteria)
         {
             criteria.EntityType = EntityType.Procurement;
