@@ -177,7 +177,7 @@ namespace Coengineer.Portal.Project.Domain
             var maximumCodeGenerated = (!project.Tasks.IsNullOrEmpty()) ? project.Tasks
                 .Select(task =>
                 {
-                    var splittedCode = task.Code.Split("-");
+                    var splittedCode = task.Code?.Split("-");
                     return splittedCode?.Length > 1 ?
                         int.Parse(splittedCode[1]) :
                         project.Tasks.Count;
@@ -185,7 +185,10 @@ namespace Coengineer.Portal.Project.Domain
             var nextTargetNo = maximumCodeGenerated + 1;
             var sequenceCode = nextTargetNo.ToString("D3");
 
-            return $"{project.Code}-{sequenceCode}";
+            var projectCode = !string.IsNullOrWhiteSpace(project.Code) ?
+                    project.Code :
+                    project.Name?.Split("-")[0].Trim();
+            return $"{projectCode}-{sequenceCode}";
         }
 
         private IList<string> ValidateUpdatePayload(Guid targetId, ProjectBudgetUpdateDto update)
