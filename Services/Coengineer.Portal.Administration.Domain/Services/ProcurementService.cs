@@ -462,15 +462,18 @@ namespace Coengineer.Portal.Administration.Domain
                 vendor.Attachments.IsNullOrEmpty()) 
                 return;
 
-            var saveAttachments = vendor.Attachments.Select(file => new AttachmentUploadDto()
-            {
-                EntityId = procurement.Vendor.Id,
-                EntityType = EntityType.Procurement,
-                FileName = file.FileName,
-                SavedFileName = CommonUtility.AddTimeStamp(file.FileName),
-                Content = file.HasContent ?
-                    Convert.FromBase64String(file.Base64Contents) : null
-            });
+            var saveAttachments = vendor.Attachments
+                .Where(entity => !entity.IsExisting)
+                .Select(file => new AttachmentUploadDto()
+                {
+                    EntityId = procurement.Vendor.Id,
+                    EntityType = EntityType.Procurement,
+                    FileName = file.FileName,
+                    SavedFileName = CommonUtility.AddTimeStamp(file.FileName),
+                    Content = file.HasContent ?
+                        Convert.FromBase64String(file.Base64Contents) : null
+                });
+
             var attachmentResponse = await _attachmentService.UploadAttachmentsAsync(
                 new AttachmentUploadRequestsDto()
                 {
