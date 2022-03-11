@@ -8,7 +8,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiProcurementService : IApiClientBase
     {
-        Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(ProcurementsCriteriaDto criteria);
+        Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(ProcurementsCriteria criteria);
 
         Task<Response<ProcurementDto>> GetProcurementAsync(Guid id);
 

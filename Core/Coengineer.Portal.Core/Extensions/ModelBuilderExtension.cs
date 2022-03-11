@@ -141,11 +141,17 @@ namespace Coengineer.Portal.Core
             {
                 var applyConfigurationMethod = modelBuilder
                     .GetType()
-                    .GetMethod("ApplyConfiguration", new Type[] { typeof(IEntityTypeConfiguration<>) });
+                    .GetMethods()
+                    .FirstOrDefault(method =>
+                        method.Name == "ApplyConfiguration" &&
+                        method.IsGenericMethod);
+
                 if (applyConfigurationMethod == null) { return; }
 
                 var entityConfigurationInstance = Activator.CreateInstance(entityConfiguration);
-                applyConfigurationMethod.Invoke(modelBuilder, new object[] { entityConfigurationInstance });
+                var type = entityConfiguration.GetInterfaces().FirstOrDefault().GetGenericArguments();
+                var method = applyConfigurationMethod.MakeGenericMethod(type);
+                method.Invoke(modelBuilder, new[] { entityConfigurationInstance });
             });
         }
     }

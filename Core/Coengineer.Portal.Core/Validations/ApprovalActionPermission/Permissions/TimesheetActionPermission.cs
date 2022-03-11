@@ -1,0 +1,23 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.Core
+{
+    public class TimesheetActionPermission : IApprovalActionPermission
+    {
+        public ICollection<ApprovalAction> GetApprovalActionPermissions()
+        {
+            return new List<ApprovalAction>()
+            {
+                ApprovalAction.None,
+                ApprovalAction.Draft,
+                ApprovalAction.Submit,
+                ApprovalAction.Approve,
+                ApprovalAction.Reopen,
+                ApprovalAction.Reject,
+            };
+        }
+    }
+}

@@ -35,12 +35,11 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(
-            ProcurementsCriteriaDto criteria)
+            ProcurementsCriteria criteria)
         {
             try
             {
-                var apiCriteria = Mapper.Map<ProcurementsCriteria>(criteria);
-                var apiEndPoint = $"/{ApiRoute}{ apiCriteria.ToQueryParameter() }";
+                var apiEndPoint = $"/{ApiRoute}{ criteria.ToQueryParameter() }";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
@@ -296,16 +295,10 @@ namespace Coengineer.Portal.ApiClient
         private async Task<string> DetermineNextOrderNo(Guid entityId)
         {
             var procurementsSummary = await GetProcurementsAsync(
-                new ProcurementsCriteriaDto()
-                {
-                    EntityId = entityId
-                });
+                new ProcurementsCriteria() { EntityIds = new List<Guid>() { entityId } });
 
             var projectResponse = await _apiProjectService.SearchProjectsAsync(
-                new ProjectsCriteria()
-                {
-                    Id = entityId
-                });
+                new ProjectsCriteria() { Id = entityId });
             if (projectResponse.Failed || projectResponse.Data.IsNullOrEmpty())
                 throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, projectResponse));
 
