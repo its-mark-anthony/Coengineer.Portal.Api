@@ -15,7 +15,6 @@ namespace Coengineer.Portal.Api
                 return new ApiClientConfig()
                 {
                     TimesheetUrl = environmentConfig.TimesheetUrl,
-                    ProjectUrl = environmentConfig.ProjectUrl,
                     AdministrationUrl = environmentConfig.AdministrationUrl,
                 };
             });

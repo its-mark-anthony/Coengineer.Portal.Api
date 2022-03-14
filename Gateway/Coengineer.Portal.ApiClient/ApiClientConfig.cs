@@ -4,8 +4,6 @@
     {
         public string TimesheetUrl { get; set; }
 
-        public string ProjectUrl { get; set; }
-
         public string AdministrationUrl { get; set; }
 
     }

@@ -51,6 +51,13 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<Delivery> Deliveries { get; set; }
         public DbSet<Vendor> Vendors { get; set; }
 
+        public DbSet<Project> Projects { get; set; }
+        public DbSet<ProjectTask> Tasks { get; set; }
+        public DbSet<Budget> Budgets { get; set; }
+
+        public DbSet<ClientEngagement> ClientEngagements { get; set; }
+        public DbSet<ClientEngagementContract> ClientEngagementContracts { get; set; }
+        public DbSet<ClientEngagementPurchaseOrder> ClientEngagementPurchaseOrders { get; set; }
         public AdministrationDbContext(
             DbContextOptions<DbContextBase> options)
             : base(options)
