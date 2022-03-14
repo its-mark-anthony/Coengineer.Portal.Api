@@ -4,10 +4,10 @@ create extension if not exists dblink;
 -- Don't forget to adjust the user and admin accordingly
 DO
 $$
-declare 
+declare
   connection_string text;
 begin
-  connection_string := 'dbname=portal-project user=admin password=admin';
+  connection_string := 'dbname=portal-project host=<redacted> user=<redacted> password=<redacted>';
 
   -- Copy Projects
   if ((select exists (select from information_schema.tables where table_schema = 'public' AND table_name = 'projects')) and
@@ -35,8 +35,8 @@ begin
       (select not exists (select from public.tasks))) then
   insert into public.tasks
     select * from dblink(connection_string::text, 'select * from public.tasks')
-    as t1(id uuid, name text, code text, description text, allow_time_entry boolean, start_date timestamp with time zone, end_date timestamp with time zone, 
-          estimated_hours numeric, actual_hours numeric, cost numeric, display_order integer, level integer, project_id uuid, parent_task_id uuid, 
+    as t1(id uuid, name text, code text, description text, allow_time_entry boolean, start_date timestamp with time zone, end_date timestamp with time zone,
+          estimated_hours numeric, actual_hours numeric, cost numeric, display_order integer, level integer, project_id uuid, parent_task_id uuid,
           created_on timestamp with time zone, creator_id uuid, created_by text, updated_on timestamp with time zone, updater_id uuid, updated_by text, budget_id uuid);
   end if;
 
@@ -48,7 +48,7 @@ begin
     as t1(id uuid, type integer, project_id uuid, created_on timestamp with time zone, creator_id uuid, created_by text, updated_on timestamp with time zone,
           updater_id uuid, updated_by text);
   end if;
-  
+
   -- Copy Client Engagements Contracts
     if ((select exists (select from information_schema.tables where table_schema = 'public' AND table_name = 'client_engagement_contracts')) and
       (select not exists (select from public.client_engagement_contracts))) then
