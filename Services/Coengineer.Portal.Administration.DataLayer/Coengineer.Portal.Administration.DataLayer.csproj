@@ -5,6 +5,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Scripts\Migration\ManualExecution\202203091629-Export-data-of-project.sql" />
+    <None Remove="Scripts\Migration\ManualExecution\202203101244-Export-data-of-timesheet.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="Scripts\202104291019_Create-Portal-Administration.sql" />
     <EmbeddedResource Include="Scripts\202104291424_SeedDataScript.sql" />
     <EmbeddedResource Include="Scripts\202105281153_Create-Job-Tasks-Table.sql" />
@@ -47,6 +52,12 @@
     <EmbeddedResource Include="Scripts\Migration\Project\202202241955_Create-budget-related-to-task.sql" />
     <EmbeddedResource Include="Scripts\Migration\Project\202202251616_Update-budget-parent-id.sql" />
     <EmbeddedResource Include="Scripts\Migration\Project\202203011653-Fix-deletion-of-task-and-budget.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202104291019_Create-Portal-Timesheet.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202106281422_Create-and-seed-Timeoff-Ranges.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202107091632_Moved-user-id-column-from-timeoff-to-range.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202108041020_Added-timesheet-entry-time-expense.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202108101523_Change-some-timesheet-entry-column-name.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202108121545_Create-timeoff-range-for-timeoffs-without-range.sql" />
   </ItemGroup>
 
   <ItemGroup>
@@ -58,10 +69,6 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Scripts\Project\" />
   </ItemGroup>
 
 </Project>

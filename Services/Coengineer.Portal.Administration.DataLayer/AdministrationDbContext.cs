@@ -54,10 +54,16 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<Project> Projects { get; set; }
         public DbSet<ProjectTask> Tasks { get; set; }
         public DbSet<Budget> Budgets { get; set; }
-
         public DbSet<ClientEngagement> ClientEngagements { get; set; }
         public DbSet<ClientEngagementContract> ClientEngagementContracts { get; set; }
         public DbSet<ClientEngagementPurchaseOrder> ClientEngagementPurchaseOrders { get; set; }
+
+        public DbSet<Timesheet> Timesheets { get; set; }
+        public DbSet<TimesheetDaily> TimesheetDailies { get; set; }
+        public DbSet<TimesheetEntry> TimesheetEntries { get; set; }
+        public DbSet<Timeoff> Timeoffs { get; set; }
+        public DbSet<TimeoffRange> TimeoffRanges { get; set; }
+
         public AdministrationDbContext(
             DbContextOptions<DbContextBase> options)
             : base(options)

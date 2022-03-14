@@ -13,16 +13,6 @@ services:
     ports:
       - "6000:80"
 
-  coengineer.portal.timesheet.api:
-    image: coengineercontainerregistry.azurecr.io/coengineer/portal-timesheet-api:latest
-    container_name: portal-timesheet-api
-    build:
-      context: ./Services/Coengineer.Portal.Timesheet.Api
-      dockerfile: Dockerfile
-    ports:
-      - "7000:80"
-
-
   # This is the API Gateway
   coengineer.portal.api:
     image: coengineercontainerregistry.azurecr.io/coengineer/portal-api:latest
@@ -32,6 +22,5 @@ services:
       dockerfile: Dockerfile
     depends_on:
       - coengineer.portal.administration.api
-      - coengineer.portal.timesheet.api
     ports:
       - "5000:80"

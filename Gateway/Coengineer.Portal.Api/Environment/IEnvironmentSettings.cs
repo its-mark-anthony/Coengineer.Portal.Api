@@ -6,8 +6,6 @@ namespace Coengineer.Portal.Api
     {
         #region Microservices Urls
 
-        string TimesheetUrl { get; }
-
         string AdministrationUrl { get; }
 
         #endregion

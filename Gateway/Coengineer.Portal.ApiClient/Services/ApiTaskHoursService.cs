@@ -16,7 +16,7 @@ namespace Coengineer.Portal.ApiClient
             HttpClient httpClient,
             IServiceProvider serviceProvider,
             IApiClientConfig apiConfig) 
-            : base(apiConfig.TimesheetUrl, 
+            : base(apiConfig.AdministrationUrl, 
                 ApiConstants.ApiRouteTimesheets,
                 httpClient,
                 serviceProvider)

@@ -2,8 +2,6 @@
 {
     public interface IApiClientConfig
     {
-        string TimesheetUrl { get; }
-
         string AdministrationUrl { get; }
 
     }

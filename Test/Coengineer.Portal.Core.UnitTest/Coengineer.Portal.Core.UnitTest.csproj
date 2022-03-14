@@ -23,7 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\Core\Coengineer.Portal.Core\Coengineer.Portal.Core.csproj" />
     <ProjectReference Include="..\..\Core\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
-    <ProjectReference Include="..\..\Services\Coengineer.Portal.Timesheet.DataLayer\Coengineer.Portal.Timesheet.DataLayer.csproj" />
+    <ProjectReference Include="..\..\Services\Coengineer.Portal.Administration.DataLayer\Coengineer.Portal.Administration.DataLayer.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -46,7 +46,6 @@ def docker_already_logged_in = false;
 def getImageDefinitions() {
     return [
         "portal-administration-api: Services/Coengineer.Portal.Administration.Api",
-        "portal-timesheet-api: Services/Coengineer.Portal.Timesheet.Api",
         "portal-api: Gateway/Coengineer.Portal.Api"
     ];
 }
