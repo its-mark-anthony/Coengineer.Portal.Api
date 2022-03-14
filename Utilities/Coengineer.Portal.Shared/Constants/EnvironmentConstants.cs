@@ -50,8 +50,6 @@
 
         public const string ServiceTimesheetUrl = "SERVICE_TIMESHEET_URL";
 
-        public const string ServiceProjectUrl = "SERVICE_PROJECT_URL";
-
         public const string ServiceAdministrationUrl = "SERVICE_ADMINISTRATION_URL";
 
         public const string StorageAccountName = "STORAGE_ACCOUNT_NAME";

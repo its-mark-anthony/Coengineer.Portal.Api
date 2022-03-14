@@ -7,8 +7,6 @@ namespace Coengineer.Portal.Api
     {
         public string TimesheetUrl => GetEnvVariable(EnvironmentConstants.ServiceTimesheetUrl);
 
-        public string ProjectUrl => GetEnvVariable(EnvironmentConstants.ServiceProjectUrl);
-
         public string AdministrationUrl => GetEnvVariable(EnvironmentConstants.ServiceAdministrationUrl);
     }
 }
