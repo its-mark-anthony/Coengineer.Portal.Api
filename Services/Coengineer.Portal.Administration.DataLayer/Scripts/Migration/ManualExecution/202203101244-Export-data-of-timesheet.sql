@@ -4,10 +4,10 @@ create extension if not exists dblink;
 -- Don't forget to adjust the user and admin accordingly
 DO
 $$
-declare 
+declare
   connection_string text;
 begin
-  connection_string := 'dbname=portal-timesheet user=admin password=admin';
+  connection_string := 'dbname=portal-timesheet host=<redacted> user=<redacted> password=<redacted>';
 
   -- Copy Timesheets
   if ((select exists (select from information_schema.tables where table_schema = 'public' AND table_name = 'timesheets')) and
@@ -32,7 +32,7 @@ begin
       (select not exists (select from public.timesheet_entries))) then
     insert into public.timesheet_entries
     select * from dblink(connection_string::text, 'select * from public.timesheet_entries')
-    as t1(id uuid, timesheet_daily_id uuid, time_in text, time_out text, task_id uuid, comment text, created_on timestamp with time zone, creator_id uuid, created_by text, 
+    as t1(id uuid, timesheet_daily_id uuid, time_in text, time_out text, task_id uuid, comment text, created_on timestamp with time zone, creator_id uuid, created_by text,
           updated_on timestamp with time zone, updater_id uuid, updated_by text, billing_type integer);
   end if;
 
