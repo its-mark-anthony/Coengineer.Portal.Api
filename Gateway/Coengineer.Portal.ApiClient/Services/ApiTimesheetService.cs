@@ -25,7 +25,7 @@ namespace Coengineer.Portal.ApiClient
             IApiCompanyService apiCompanyService,
             IApiApprovalService apiApprovalService,
             IApiTimeoffService apiTimeoffService)
-            : base(apiConfig.TimesheetUrl, 
+            : base(apiConfig.AdministrationUrl, 
                 ApiConstants.ApiRouteTimesheets,
                 httpClient,
                 serviceProvider)

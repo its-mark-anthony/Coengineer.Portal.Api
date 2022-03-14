@@ -22,7 +22,7 @@ namespace Coengineer.Portal.ApiClient
             IApiClientConfig apiConfig,
 
             IApiApprovalService apiApprovalService)
-            : base(apiConfig.TimesheetUrl,
+            : base(apiConfig.AdministrationUrl,
                 ApiConstants.ApiRouteTimeOffs,
                 httpClient,
                 serviceProvider)

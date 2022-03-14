@@ -14,7 +14,6 @@ namespace Coengineer.Portal.Api
                 var environmentConfig = service.GetRequiredService<IEnvironmentSettings>();
                 return new ApiClientConfig()
                 {
-                    TimesheetUrl = environmentConfig.TimesheetUrl,
                     AdministrationUrl = environmentConfig.AdministrationUrl,
                 };
             });

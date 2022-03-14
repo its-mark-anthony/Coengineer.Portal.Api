@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Timesheet.DataLayer;
+using Coengineer.Portal.Administration.DataLayer;
 using Xunit;
 
 namespace Coengineer.Portal.Core.UnitTest
 {
-    public class EntityServiceBaseTest : EntityServiceBase<TimesheetDbContext>
+    public class EntityServiceBaseTest : EntityServiceBase<AdministrationDbContext>
     {
         public EntityServiceBaseTest()
             : base(null, null, null)

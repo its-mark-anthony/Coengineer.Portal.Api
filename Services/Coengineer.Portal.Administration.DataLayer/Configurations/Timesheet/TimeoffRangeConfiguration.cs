@@ -1,0 +1,17 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Coengineer.Portal.Administration.DataLayer
+{
+    public class TimeoffRangeConfiguration : IEntityTypeConfiguration<TimeoffRange>
+    {
+        public void Configure(EntityTypeBuilder<TimeoffRange> builder)
+        {
+            builder
+                .HasMany(timeoffRange => timeoffRange.Timeoffs)
+                .WithOne()
+                .HasForeignKey(timeoff => timeoff.TimeoffRangeId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+}
