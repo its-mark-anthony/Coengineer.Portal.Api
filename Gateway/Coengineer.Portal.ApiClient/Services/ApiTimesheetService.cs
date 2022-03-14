@@ -127,6 +127,7 @@ namespace Coengineer.Portal.ApiClient
                 // Obtain and assign the associated approval status of the timesheet
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDto>(apiTimesheetResponse.Content);
                 await AttachApprovalProcessorToResponseAsync(timesheetResponse);
+                await CheckApprovalPathAsync(timesheetResponse);
                 return timesheetResponse;
             }
             catch (Exception exception)
@@ -162,6 +163,7 @@ namespace Coengineer.Portal.ApiClient
                 //}
 
                 await AttachApprovalProcessorToResponseAsync(timesheetResponse);
+                await CheckApprovalPathAsync(timesheetResponse);
                 return timesheetResponse;
             }
             catch (Exception exception)
@@ -324,6 +326,7 @@ namespace Coengineer.Portal.ApiClient
                 // Attach the corresponding approval status of the entity
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDto>(apiResponse.Content);
                 await AttachApprovalProcessorToResponseAsync(timesheetResponse);
+                await CheckApprovalPathAsync(timesheetResponse);
                 return timesheetResponse;
             }
             catch (Exception exception)
@@ -428,6 +431,16 @@ namespace Coengineer.Portal.ApiClient
             timesheetData = timesheetFilteredData;
 
             return timesheetData;
+        }
+
+        private async Task CheckApprovalPathAsync(Response<TimesheetDto> response)
+        {
+            try
+            {
+                await _apiApprovalService.ValidateUserApprovalPath(response.Data.UserId, EntityType.Timesheet);
+                response.Data.HasApprovalPath = true;
+            }
+            catch (Exception exception){ }
         }
     }
 }
