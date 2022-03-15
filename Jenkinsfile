@@ -45,8 +45,8 @@ def docker_already_logged_in = false;
 // Microservices Definitions with Path
 def getImageDefinitions() {
     return [
-        "portal-administration-api: Services/Coengineer.Portal.Administration.Api",
-        "portal-api: Gateway/Coengineer.Portal.Api"
+        "portal-administration-api: coengineer.services/Coengineer.Portal.Administration.Api",
+        "portal-api: coengineer.gateway/Coengineer.Portal.Api"
     ];
 }
 def image_definitions = getImageDefinitions()
