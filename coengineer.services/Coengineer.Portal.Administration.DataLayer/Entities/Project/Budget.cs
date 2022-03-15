@@ -1,4 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 
@@ -39,5 +42,10 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid? ParentBudgetId { get; set; }
 
         public virtual Budget ParentBudget { get; set; }
+
+        [NotMapped]
+        public decimal ActualHours =>
+            Task?.TimesheetEntries?.Sum(entry => entry.Hours) ?? 0M;
+
     }
 }

@@ -12,6 +12,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne(task => task.ParentTask)
                 .HasForeignKey(task => task.ParentTaskId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            builder.HasMany(task => task.TimesheetEntries)
+                .WithOne()
+                .HasForeignKey(entry => entry.TaskId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

@@ -25,6 +25,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(budget => budget.ParentBudget)
                 .Include(budget => budget.Task)
                     .ThenInclude(task => task.ParentTask)
+                .Include(budget => budget.Task)
+                    .ThenInclude(task => task.TimesheetEntries)
 
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     budget => budget.Id.Equals(Criteria.Id.Value))
@@ -37,8 +39,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.Type.HasValue,
                     budget => budget.Type.Equals(Criteria.Type.Value));
 
-            return await System.Threading.Tasks.Task
-                .Run(() => query.AsNoTracking());
+            return await Task.Run(() => query.AsNoTracking());
         }
     }
 }
