@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetBudgetsQuery : DbQueryBase<Budget, ProjectBudgetCriteria>
+    public class GetBudgetsQuery : DbQueryBase<ProjectBudget, ProjectBudgetCriteria>
     {
         private readonly AdministrationDbContext _context;
 
@@ -19,9 +19,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             _context = context;
         }
 
-        protected override async Task<IQueryable<Budget>> PerformQueryAsync()
+        protected override async Task<IQueryable<ProjectBudget>> PerformQueryAsync()
         {
-            var query = _context.Budgets
+            var query = _context.ProjectBudgets
                 .Include(budget => budget.ParentBudget)
                 .Include(budget => budget.Task)
                     .ThenInclude(task => task.ParentTask)

@@ -5,7 +5,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class ClientEngagementPurchaseOrder : DbEntityIdBase
+    public class ProjectClientEngagementPurchaseOrder : DbEntityIdBase
     {
         public Guid ClientEngagementId { get; set; }
 
@@ -21,6 +21,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public ActionStatus Status { get; set; }
 
-        public virtual ClientEngagement ClientEngagement { get; set; }
+        public virtual ProjectClientEngagement ClientEngagement { get; set; }
     }
 }

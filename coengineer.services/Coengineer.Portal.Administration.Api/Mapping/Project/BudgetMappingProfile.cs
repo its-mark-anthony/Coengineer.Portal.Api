@@ -9,13 +9,13 @@ namespace Coengineer.Portal.Administration.Api
     {
         public BudgetMappingProfile()
         {
-            CreateMap<Budget, ProjectBudgetDto>(MemberList.Destination)
+            CreateMap<ProjectBudget, ProjectBudgetDto>(MemberList.Destination)
                 .ForMember(
                     destination => destination.Budgets,
                     opt => opt.Ignore())
                 .ReverseMap();
             
-            CreateMap<ProjectBudgetCreateDto, Budget>(MemberList.Destination)
+            CreateMap<ProjectBudgetCreateDto, ProjectBudget>(MemberList.Destination)
                 .ForMember(
                     destination => destination.ValueUnit,
                     opt => opt.MapFrom(source => source.Type == BudgetType.Labor ? 
@@ -30,8 +30,8 @@ namespace Coengineer.Portal.Administration.Api
                         UnitOfValue.Amount : UnitOfValue.Percentage))
                 .ReverseMap();
 
-            CreateMap<ProjectBudgetUpdateDto, Budget>(MemberList.Destination).ReverseMap();
-            CreateMap<Budget, ProjectTask>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectBudgetUpdateDto, ProjectBudget>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectBudget, ProjectTask>(MemberList.Destination).ReverseMap();
         }
     }
 }

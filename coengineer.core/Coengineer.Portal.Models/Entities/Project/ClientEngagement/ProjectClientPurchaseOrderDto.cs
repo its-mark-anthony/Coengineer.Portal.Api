@@ -5,7 +5,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class ClientPurchaseOrderDto : EntityBaseDto
+    public class ProjectClientPurchaseOrderDto : EntityBaseDto
     {
         public Guid ClientEngagementId { get; set; }
 

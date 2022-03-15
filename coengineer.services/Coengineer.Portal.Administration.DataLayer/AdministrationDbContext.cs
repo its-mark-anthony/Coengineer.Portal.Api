@@ -52,11 +52,11 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<Vendor> Vendors { get; set; }
 
         public DbSet<Project> Projects { get; set; }
-        public DbSet<ProjectTask> Tasks { get; set; }
-        public DbSet<Budget> Budgets { get; set; }
-        public DbSet<ClientEngagement> ClientEngagements { get; set; }
-        public DbSet<ClientEngagementContract> ClientEngagementContracts { get; set; }
-        public DbSet<ClientEngagementPurchaseOrder> ClientEngagementPurchaseOrders { get; set; }
+        public DbSet<ProjectTask> ProjectTasks { get; set; }
+        public DbSet<ProjectBudget> ProjectBudgets { get; set; }
+        public DbSet<ProjectClientEngagement> ProjectClientEngagements { get; set; }
+        public DbSet<ProjectClientEngagementContract> ProjectClientEngagementContracts { get; set; }
+        public DbSet<ProjectClientEngagementPurchaseOrder> ProjectClientEngagementPurchaseOrders { get; set; }
 
         public DbSet<Timesheet> Timesheets { get; set; }
         public DbSet<TimesheetDaily> TimesheetDailies { get; set; }

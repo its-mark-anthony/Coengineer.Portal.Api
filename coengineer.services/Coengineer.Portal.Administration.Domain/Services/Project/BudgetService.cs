@@ -36,14 +36,14 @@ namespace Coengineer.Portal.Administration.Domain
                     .DatabaseRequestError(queryResult.ErrorMessage);
 
             // Create the tree structure of the budgets obtained
-            var treeBuilder = new TreeBuilderCreator<Budget, ProjectBudgetDto>(
+            var treeBuilder = new TreeBuilderCreator<ProjectBudget, ProjectBudgetDto>(
                 budget => Mapper.Map<ProjectBudgetDto>(budget),
                 budget => !budget.ParentBudgetId.HasValue,
                 (parent, target) => parent.Id == target.ParentBudgetId,
                 (parent, child) => parent.Budgets.Add(child),
                 (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
 
-            var budgetsTree = new TreeStructureDirector<Budget, ProjectBudgetDto>(treeBuilder)
+            var budgetsTree = new TreeStructureDirector<ProjectBudget, ProjectBudgetDto>(treeBuilder)
                 .TransformTreeNodes(queryResult.Data.ToList())
                 .ToList();
 
@@ -73,7 +73,7 @@ namespace Coengineer.Portal.Administration.Domain
             var projectDetails = projectResult.Data.FirstOrDefault();
 
             // Populate the entity and assign the associated parent task to it
-            var toCreateBudget = Mapper.Map<Budget>(create);
+            var toCreateBudget = Mapper.Map<ProjectBudget>(create);
             toCreateBudget.ProjectId = projectId;
             toCreateBudget.Code = GenerateBudgetCode(projectDetails);
             toCreateBudget.Task = Mapper.Map<ProjectTask>(toCreateBudget);
@@ -91,8 +91,8 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             // Create the entity
-            var budgetArray = new List<Budget>() { toCreateBudget }.ToArray();
-            var createCommand = new CreateEntitiesCommand<Budget>(DbContext, budgetArray);
+            var budgetArray = new List<ProjectBudget>() { toCreateBudget }.ToArray();
+            var createCommand = new CreateEntitiesCommand<ProjectBudget>(DbContext, budgetArray);
             var createResult = await createCommand.ExecuteAsync();
             if (createResult.Failed)
                 return Response<ProjectBudgetDto>.BadRequestError(createResult.ErrorMessage);
@@ -120,7 +120,7 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<ProjectBudgetDto>.BadRequestError(budgetResult.ErrorMessage);
 
             var existingBudget = budgetResult.Data.FirstOrDefault();
-            Budget parentBudget = default;
+            ProjectBudget parentBudget = default;
             if (update.ParentBudgetId.HasValue)
             {
                 var parentBudgetCriteria = new ProjectBudgetCriteria() { Id = update.ParentBudgetId.Value };
@@ -144,7 +144,7 @@ namespace Coengineer.Portal.Administration.Domain
                 updateTaskPayload);
 
             // Update the existing budget
-            return await UpdateEntityAsync<Budget,
+            return await UpdateEntityAsync<ProjectBudget,
                 ProjectBudgetUpdateDto,
                 ProjectBudgetCriteria,
                 ProjectBudgetDto>(id, update);
@@ -162,7 +162,7 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<ProjectBudgetDto>
                     .DatabaseRequestError(queryResponse.ErrorMessage);
 
-            var deleteRequest = new DeleteEntitiesCommand<Budget>(DbContext, queryResponse.Data.FirstOrDefault());
+            var deleteRequest = new DeleteEntitiesCommand<ProjectBudget>(DbContext, queryResponse.Data.FirstOrDefault());
             var deleteResult = await deleteRequest.ExecuteAsync();
             if (deleteResult.Failed)
                 return Response<ProjectBudgetDto>

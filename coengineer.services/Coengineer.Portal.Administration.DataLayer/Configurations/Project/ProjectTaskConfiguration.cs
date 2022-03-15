@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class TaskConfiguration : IEntityTypeConfiguration<ProjectTask>
+    public class ProjectTaskConfiguration : IEntityTypeConfiguration<ProjectTask>
     {
         public void Configure(EntityTypeBuilder<ProjectTask> builder)
         {
