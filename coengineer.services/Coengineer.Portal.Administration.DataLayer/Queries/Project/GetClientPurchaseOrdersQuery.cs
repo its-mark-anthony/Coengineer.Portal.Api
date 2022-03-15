@@ -8,21 +8,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetClientPurchaseOrdersQuery : DbQueryBase<ClientEngagementPurchaseOrder, ClientPurchaseOrderCriteria>
+    public class GetClientPurchaseOrdersQuery : DbQueryBase<ProjectClientEngagementPurchaseOrder, ProjectClientPurchaseOrderCriteria>
     {
         private readonly AdministrationDbContext _context;
 
         public GetClientPurchaseOrdersQuery(
             AdministrationDbContext context,
-            Request<ClientPurchaseOrderCriteria> request)
+            Request<ProjectClientPurchaseOrderCriteria> request)
             : base(context.UserContext, request)
         {
             _context = context;
         }
 
-        protected async override Task<IQueryable<ClientEngagementPurchaseOrder>> PerformQueryAsync()
+        protected async override Task<IQueryable<ProjectClientEngagementPurchaseOrder>> PerformQueryAsync()
         {
-            var query = _context.ClientEngagementPurchaseOrders
+            var query = _context.ProjectClientEngagementPurchaseOrders
                 .Include(purchaseOrder => purchaseOrder.ClientEngagement)
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     purchaseOrder => purchaseOrder.Id.Equals(Criteria.Id.Value))
@@ -37,11 +37,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                     (Criteria.Description, purchaseOrder => purchaseOrder.Description))
 
                 .IncludeOrderByCollection(
-                    new OrderByCollection<ClientEngagementPurchaseOrder>(
+                    new OrderByCollection<ProjectClientEngagementPurchaseOrder>(
                         SortOrder.Ascending,
                         purchaseOrder => purchaseOrder.ClientEngagement.CreatedOn));
 
-            return await System.Threading.Tasks.Task.Run(() => query);
+            return await Task.Run(() => query);
         }
     }
 }

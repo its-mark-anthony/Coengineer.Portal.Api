@@ -1,11 +1,11 @@
-﻿using Coengineer.Portal.Shared;
+﻿using System;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using NodaTime;
-using System;
-using System.Collections.Generic;
 
-namespace Coengineer.Portal.Models
+namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class ClientContractDto : EntityBaseDto
+    public class ProjectClientEngagementContract : DbEntityIdBase
     {
         public Guid ClientEngagementId { get; set; }
 
@@ -23,8 +23,6 @@ namespace Coengineer.Portal.Models
 
         public ConfirmationStatus LiquidatedDamages { get; set; }
 
-        public ICollection<AttachmentDto> Attachments { get; set; }
-
-        public int AttachmentCount => Attachments?.Count ?? 0;
+        public virtual ProjectClientEngagement ClientEngagement { get; set; }
     }
 }

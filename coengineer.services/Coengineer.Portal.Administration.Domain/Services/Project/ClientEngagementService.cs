@@ -22,107 +22,107 @@ namespace Coengineer.Portal.Administration.Domain
         {
         }
 
-        public async Task<Response<List<ClientPurchaseOrderDto>>> GetClientPurchaseOrderAsync(
+        public async Task<Response<List<ProjectClientPurchaseOrderDto>>> GetClientPurchaseOrderAsync(
             Guid id,
-            Request<ClientPurchaseOrderCriteria> request)
+            Request<ProjectClientPurchaseOrderCriteria> request)
         {
             request.Criteria.ProjectId = id;
 
             var queryRequest = new GetClientPurchaseOrdersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
-                return Response<List<ClientPurchaseOrderDto>>
+                return Response<List<ProjectClientPurchaseOrderDto>>
                     .DatabaseRequestError(queryResult.ErrorMessage);
 
-            var mappedEntity = Mapper.Map<List<ClientPurchaseOrderDto>>(queryResult.Data);
-            return Response<List<ClientPurchaseOrderDto>>.Success(mappedEntity);
+            var mappedEntity = Mapper.Map<List<ProjectClientPurchaseOrderDto>>(queryResult.Data);
+            return Response<List<ProjectClientPurchaseOrderDto>>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientPurchaseOrderDto>> GetClientPurchaseOrderAsync(
+        public async Task<Response<ProjectClientPurchaseOrderDto>> GetClientPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId)
         {
-            var request = new Request<ClientPurchaseOrderCriteria>(
-                new ClientPurchaseOrderCriteria() { Id = purchaseOrderId });
+            var request = new Request<ProjectClientPurchaseOrderCriteria>(
+                new ProjectClientPurchaseOrderCriteria() { Id = purchaseOrderId });
 
             var queryRequest = new GetClientPurchaseOrdersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-                return Response<ClientPurchaseOrderDto>
+                return Response<ProjectClientPurchaseOrderDto>
                     .DatabaseRequestError(queryResult.ErrorMessage);
 
-            var mappedEntity = Mapper.Map<ClientPurchaseOrderDto>(queryResult.Data.FirstOrDefault());
-            return Response<ClientPurchaseOrderDto>.Success(mappedEntity);
+            var mappedEntity = Mapper.Map<ProjectClientPurchaseOrderDto>(queryResult.Data.FirstOrDefault());
+            return Response<ProjectClientPurchaseOrderDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientPurchaseOrderDto>> CreateClientPurchaseOrderAsync(
+        public async Task<Response<ProjectClientPurchaseOrderDto>> CreateClientPurchaseOrderAsync(
             Guid id,
-            ClientPurchaseOrderCreateDto createPayload)
+            ProjectClientPurchaseOrderCreateDto createPayload)
         {
             var validationErrors = ValidateProperties(createPayload);
             if (!validationErrors.IsNullOrEmpty())
-                return Response<ClientPurchaseOrderDto>.UnprocessableEntityError(
+                return Response<ProjectClientPurchaseOrderDto>.UnprocessableEntityError(
                     Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var entity = Mapper.Map<ClientEngagementPurchaseOrder>(createPayload);
-            entity.ClientEngagement = new ClientEngagement()
+            var entity = Mapper.Map<ProjectClientEngagementPurchaseOrder>(createPayload);
+            entity.ClientEngagement = new ProjectClientEngagement()
             {
                 ProjectId = id,
                 Type = ClientEngagementType.PurchaseOrder
             };
 
-            var request = new CreateEntitiesCommand<ClientEngagementPurchaseOrder>(DbContext, entity);
+            var request = new CreateEntitiesCommand<ProjectClientEngagementPurchaseOrder>(DbContext, entity);
             var response = await request.ExecuteAsync();
             if (response.Failed)
-                return Response<ClientPurchaseOrderDto>
+                return Response<ProjectClientPurchaseOrderDto>
                     .DatabaseRequestError(response.ErrorMessage);
 
-            var mappedEntity = Mapper.Map<ClientPurchaseOrderDto>(response.Data.FirstOrDefault());
-            return Response<ClientPurchaseOrderDto>.Success(mappedEntity);
+            var mappedEntity = Mapper.Map<ProjectClientPurchaseOrderDto>(response.Data.FirstOrDefault());
+            return Response<ProjectClientPurchaseOrderDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientPurchaseOrderDto>> UpdateClientPurchaseOrderAsync(
+        public async Task<Response<ProjectClientPurchaseOrderDto>> UpdateClientPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId,
-            ClientPurchaseOrderUpdateDto updatePayload)
+            ProjectClientPurchaseOrderUpdateDto updatePayload)
         {
             var validationErrors = ValidateProperties(updatePayload);
             if (!validationErrors.IsNullOrEmpty())
-                return Response<ClientPurchaseOrderDto>.UnprocessableEntityError(
+                return Response<ProjectClientPurchaseOrderDto>.UnprocessableEntityError(
                     Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var request = new Request<ClientPurchaseOrderCriteria>(
-                new ClientPurchaseOrderCriteria() { Id = purchaseOrderId });
+            var request = new Request<ProjectClientPurchaseOrderCriteria>(
+                new ProjectClientPurchaseOrderCriteria() { Id = purchaseOrderId });
 
             var queryRequest = new GetClientPurchaseOrdersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
-                return Response<ClientPurchaseOrderDto>
+                return Response<ProjectClientPurchaseOrderDto>
                     .DatabaseRequestError(queryResult.ErrorMessage);
 
             if (queryResult.Data.IsNullOrEmpty())
-                return Response<ClientPurchaseOrderDto>.UnprocessableEntityError(
+                return Response<ProjectClientPurchaseOrderDto>.UnprocessableEntityError(
                     Resource.GetString(CoreResource.EntityNotFound, purchaseOrderId));
 
             var purchaseOrder = queryResult.Data.FirstOrDefault();
             Mapper.Map(updatePayload, purchaseOrder);
 
-            var updateRequest = new UpdateEntitiesCommand<ClientEngagementPurchaseOrder>(DbContext, purchaseOrder);
+            var updateRequest = new UpdateEntitiesCommand<ProjectClientEngagementPurchaseOrder>(DbContext, purchaseOrder);
             var response = await updateRequest.ExecuteAsync();
             if (response.Failed)
-                return Response<ClientPurchaseOrderDto>
+                return Response<ProjectClientPurchaseOrderDto>
                     .DatabaseRequestError(response.ErrorMessage);
 
-            var mappedEntity = Mapper.Map<ClientPurchaseOrderDto>(response.Data.FirstOrDefault());
-            return Response<ClientPurchaseOrderDto>.Success(mappedEntity);
+            var mappedEntity = Mapper.Map<ProjectClientPurchaseOrderDto>(response.Data.FirstOrDefault());
+            return Response<ProjectClientPurchaseOrderDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientPurchaseOrderDto>> DeleteClientPurchaseOrderAsync(
+        public async Task<Response<ProjectClientPurchaseOrderDto>> DeleteClientPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId)
         {
-            var request = new Request<ClientPurchaseOrderCriteria>(
-                new ClientPurchaseOrderCriteria()
+            var request = new Request<ProjectClientPurchaseOrderCriteria>(
+                new ProjectClientPurchaseOrderCriteria()
                 {
                     Id = purchaseOrderId,
                     ProjectId = id
@@ -131,136 +131,136 @@ namespace Coengineer.Portal.Administration.Domain
             var queryRequest = new GetClientPurchaseOrdersQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
-                return Response<ClientPurchaseOrderDto>
+                return Response<ProjectClientPurchaseOrderDto>
                     .DatabaseRequestError(queryResult.ErrorMessage);
 
             if (queryResult.Data.IsNullOrEmpty())
-                return Response<ClientPurchaseOrderDto>.UnprocessableEntityError(
+                return Response<ProjectClientPurchaseOrderDto>.UnprocessableEntityError(
                     Resource.GetString(CoreResource.EntityNotFound, id));
 
-            var deleteRequest = new DeleteEntitiesCommand<ClientEngagementPurchaseOrder>(DbContext,
+            var deleteRequest = new DeleteEntitiesCommand<ProjectClientEngagementPurchaseOrder>(DbContext,
                 queryResult.Data.FirstOrDefault());
             var deleteResult = await deleteRequest.ExecuteAsync();
             if (deleteResult.Failed)
-                return Response<ClientPurchaseOrderDto>
+                return Response<ProjectClientPurchaseOrderDto>
                     .DatabaseRequestError(deleteResult.ErrorMessage);
 
-            var deleteParentRequest = new DeleteEntitiesCommand<ClientEngagement>(DbContext,
+            var deleteParentRequest = new DeleteEntitiesCommand<ProjectClientEngagement>(DbContext,
                 deleteResult.Data.FirstOrDefault().ClientEngagement);
             var deleteParentResult = await deleteParentRequest.ExecuteAsync();
             if (deleteResult.Failed)
-                return Response<ClientPurchaseOrderDto>
+                return Response<ProjectClientPurchaseOrderDto>
                     .DatabaseRequestError(deleteParentResult.ErrorMessage);
 
-            var mappedEntity = Mapper.Map<ClientPurchaseOrderDto>(deleteResult.Data.FirstOrDefault());
-            return Response<ClientPurchaseOrderDto>.Success(mappedEntity);
+            var mappedEntity = Mapper.Map<ProjectClientPurchaseOrderDto>(deleteResult.Data.FirstOrDefault());
+            return Response<ProjectClientPurchaseOrderDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<List<ClientContractDto>>> GetClientContractAsync(
+        public async Task<Response<List<ProjectClientContractDto>>> GetClientContractAsync(
             Guid id,
-            Request<ClientContractCriteria> request)
+            Request<ProjectClientContractCriteria> request)
         {
             request.Criteria.ProjectId = id;
 
             var queryRequest = new GetClientContractsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
-                return Response<List<ClientContractDto>>
+                return Response<List<ProjectClientContractDto>>
                     .DatabaseRequestError(queryResult.ErrorMessage);
 
-            var mappedEntity = Mapper.Map<List<ClientContractDto>>(queryResult.Data);
-            return Response<List<ClientContractDto>>.Success(mappedEntity);
+            var mappedEntity = Mapper.Map<List<ProjectClientContractDto>>(queryResult.Data);
+            return Response<List<ProjectClientContractDto>>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientContractDto>> GetClientContractAsync(
+        public async Task<Response<ProjectClientContractDto>> GetClientContractAsync(
             Guid id,
             Guid contractId)
         {
-            var request = new Request<ClientContractCriteria>(
-                new ClientContractCriteria() { Id = contractId });
+            var request = new Request<ProjectClientContractCriteria>(
+                new ProjectClientContractCriteria() { Id = contractId });
 
             var queryRequest = new GetClientContractsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-                return Response<ClientContractDto>
+                return Response<ProjectClientContractDto>
                     .DatabaseRequestError(queryResult.ErrorMessage);
 
-            var mappedEntity = Mapper.Map<ClientContractDto>(queryResult.Data.FirstOrDefault());
-            return Response<ClientContractDto>.Success(mappedEntity);
+            var mappedEntity = Mapper.Map<ProjectClientContractDto>(queryResult.Data.FirstOrDefault());
+            return Response<ProjectClientContractDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientContractDto>> CreateClientContractAsync(
+        public async Task<Response<ProjectClientContractDto>> CreateClientContractAsync(
             Guid id,
-            ClientContractCreateDto createPayload)
+            ProjectClientContractCreateDto createPayload)
         {
             var validationErrors = ValidateProperties(createPayload);
             if (!validationErrors.IsNullOrEmpty())
-                return Response<ClientContractDto>.UnprocessableEntityError(
+                return Response<ProjectClientContractDto>.UnprocessableEntityError(
                     Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var entity = Mapper.Map<ClientEngagementContract>(createPayload);
-            entity.ClientEngagement = new ClientEngagement()
+            var entity = Mapper.Map<ProjectClientEngagementContract>(createPayload);
+            entity.ClientEngagement = new ProjectClientEngagement()
             {
                 ProjectId = id,
                 Type = ClientEngagementType.Contract
             };
 
-            var request = new CreateEntitiesCommand<ClientEngagementContract>(DbContext, entity);
+            var request = new CreateEntitiesCommand<ProjectClientEngagementContract>(DbContext, entity);
             var response = await request.ExecuteAsync();
             if (response.Failed)
-                return Response<ClientContractDto>
+                return Response<ProjectClientContractDto>
                     .DatabaseRequestError(response.ErrorMessage);
 
             var record = response.Data.FirstOrDefault();
 
-            var mappedEntity = Mapper.Map<ClientContractDto>(record);
-            return Response<ClientContractDto>.Success(mappedEntity);
+            var mappedEntity = Mapper.Map<ProjectClientContractDto>(record);
+            return Response<ProjectClientContractDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientContractDto>> UpdateClientContractAsync(
+        public async Task<Response<ProjectClientContractDto>> UpdateClientContractAsync(
             Guid id,
             Guid contractId,
-            ClientContractUpdateDto updatePayload)
+            ProjectClientContractUpdateDto updatePayload)
         {
             var validationErrors = ValidateProperties(updatePayload);
             if (!validationErrors.IsNullOrEmpty())
-                return Response<ClientContractDto>.UnprocessableEntityError(
+                return Response<ProjectClientContractDto>.UnprocessableEntityError(
                     Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var request = new Request<ClientContractCriteria>(
-                new ClientContractCriteria() { Id = contractId });
+            var request = new Request<ProjectClientContractCriteria>(
+                new ProjectClientContractCriteria() { Id = contractId });
 
             var queryRequest = new GetClientContractsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
-                return Response<ClientContractDto>
+                return Response<ProjectClientContractDto>
                     .DatabaseRequestError(queryResult.ErrorMessage);
 
             if (queryResult.Data.IsNullOrEmpty())
             {
-                return Response<ClientContractDto>
+                return Response<ProjectClientContractDto>
                     .UnprocessableEntityError(Resource.GetString(CoreResource.EntityNotFound, contractId));
             }
 
             var contract = queryResult.Data.FirstOrDefault();
             Mapper.Map(updatePayload, contract);
 
-            var updateRequest = new UpdateEntitiesCommand<ClientEngagementContract>(DbContext, contract);
+            var updateRequest = new UpdateEntitiesCommand<ProjectClientEngagementContract>(DbContext, contract);
             var response = await updateRequest.ExecuteAsync();
             if (response.Failed)
-                return Response<ClientContractDto>
+                return Response<ProjectClientContractDto>
                     .DatabaseRequestError(response.ErrorMessage);
 
-            var mappedEntity = Mapper.Map<ClientContractDto>(response.Data.FirstOrDefault());
-            return Response<ClientContractDto>.Success(mappedEntity);
+            var mappedEntity = Mapper.Map<ProjectClientContractDto>(response.Data.FirstOrDefault());
+            return Response<ProjectClientContractDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<ClientContractDto>> DeleteClientContractAsync(
+        public async Task<Response<ProjectClientContractDto>> DeleteClientContractAsync(
             Guid id,
             Guid contractId)
         {
-            var request = new Request<ClientContractCriteria>(
-                new ClientContractCriteria()
+            var request = new Request<ProjectClientContractCriteria>(
+                new ProjectClientContractCriteria()
                 {
                     Id = contractId,
                     ProjectId = id
@@ -269,29 +269,29 @@ namespace Coengineer.Portal.Administration.Domain
             var queryRequest = new GetClientContractsQuery(DbContext, request);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
-                return Response<ClientContractDto>
+                return Response<ProjectClientContractDto>
                     .DatabaseRequestError(queryResult.ErrorMessage);
 
             if (queryResult.Data.IsNullOrEmpty())
-                return Response<ClientContractDto>.UnprocessableEntityError(
+                return Response<ProjectClientContractDto>.UnprocessableEntityError(
                     Resource.GetString(CoreResource.EntityNotFound, id));
 
-            var deleteRequest = new DeleteEntitiesCommand<ClientEngagementContract>(DbContext,
+            var deleteRequest = new DeleteEntitiesCommand<ProjectClientEngagementContract>(DbContext,
                 queryResult.Data.FirstOrDefault());
             var deleteResult = await deleteRequest.ExecuteAsync();
             if (deleteResult.Failed)
-                return Response<ClientContractDto>
+                return Response<ProjectClientContractDto>
                     .DatabaseRequestError(deleteResult.ErrorMessage);
 
-            var deleteParentRequest = new DeleteEntitiesCommand<ClientEngagement>(DbContext,
+            var deleteParentRequest = new DeleteEntitiesCommand<ProjectClientEngagement>(DbContext,
                 deleteResult.Data.FirstOrDefault().ClientEngagement);
             var deleteParentResult = await deleteParentRequest.ExecuteAsync();
             if (deleteResult.Failed)
-                return Response<ClientContractDto>
+                return Response<ProjectClientContractDto>
                     .DatabaseRequestError(deleteParentResult.ErrorMessage);
 
-            var mappedEntity = Mapper.Map<ClientContractDto>(deleteResult.Data.FirstOrDefault());
-            return Response<ClientContractDto>.Success(mappedEntity);
+            var mappedEntity = Mapper.Map<ProjectClientContractDto>(deleteResult.Data.FirstOrDefault());
+            return Response<ProjectClientContractDto>.Success(mappedEntity);
         }
     }
 }

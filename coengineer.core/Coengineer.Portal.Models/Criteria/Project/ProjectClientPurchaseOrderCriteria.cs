@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class ClientPurchaseOrderCriteria : ClientPurchaseOrderCriteriaDto
+    public class ProjectClientPurchaseOrderCriteria : ProjectClientPurchaseOrderCriteriaDto
     {
         public Guid? ProjectId { get; set; }
 

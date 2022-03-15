@@ -536,7 +536,7 @@
             <param name="logger">Data logger</param>
             <param name="apiProjectClientEngagementService"></param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.GetProjectClientPurchaseOrderAsync(System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.GetProjectClientPurchaseOrderAsync(System.Guid,Coengineer.Portal.Models.ProjectClientPurchaseOrderCriteriaDto)">
             <summary>
             Gets the list of Purchase Orders related to the project
             </summary>
@@ -550,14 +550,14 @@
             <param name="id">Project Id</param>
             <param name="purchaseOrderId">Client Purchase Order Id</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.CreateClientPurchaseOrderAsync(System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderCreateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.CreateClientPurchaseOrderAsync(System.Guid,Coengineer.Portal.Models.ProjectClientPurchaseOrderCreateDto)">
             <summary>
             Creates Purchase Orders related to the project
             </summary>
             <param name="id">Project Id</param>
             <param name="createPayload">Entity payload to create.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.UpdateProjectPurchaseOrderAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ClientPurchaseOrderUpdateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.UpdateProjectPurchaseOrderAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProjectClientPurchaseOrderUpdateDto)">
             <summary>
             Updates the Purchase Order by Id
             </summary>
@@ -572,7 +572,7 @@
             <param name="id">Project Id</param>
             <param name="purchaseOrderId">Purchase Order Id</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.GetProjectClientContractAsync(System.Guid,Coengineer.Portal.Models.ClientContractCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.GetProjectClientContractAsync(System.Guid,Coengineer.Portal.Models.ProjectClientContractCriteriaDto)">
             <summary>
             Gets the list of Contracts related to the project
             </summary>
@@ -586,14 +586,14 @@
             <param name="id">Project Id</param>
             <param name="contractId">Client Contract Id</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.CreateClientContractAsync(System.Guid,Coengineer.Portal.Models.ClientContractCreateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.CreateClientContractAsync(System.Guid,Coengineer.Portal.Models.ProjectClientContractCreateDto)">
             <summary>
             Creates Contracts related to the project
             </summary>
             <param name="id">Project Id</param>
             <param name="payload">Entity payload to create.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.UpdateProjectContractAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ClientContractUpdateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.UpdateProjectContractAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProjectClientContractUpdateDto)">
             <summary>
             Updates the Contracts by id
             </summary>

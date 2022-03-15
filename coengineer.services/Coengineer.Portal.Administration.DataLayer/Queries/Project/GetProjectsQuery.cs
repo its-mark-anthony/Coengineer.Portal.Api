@@ -83,7 +83,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         private async Task<List<Guid>> GetProjectIdsByTask(List<Guid> taskIds)
         {
             var allProjectIds = new List<Guid>();
-            var tasks = await _context.Tasks
+            var tasks = await _context.ProjectTasks
                 .WherePropertyExists(taskIds,
                     (source => source.Id, targetId => targetId))
                 .ToListAsync();

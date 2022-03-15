@@ -8,22 +8,22 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetClientContractsQuery : DbQueryBase<ClientEngagementContract, ClientContractCriteria>
+    public class GetClientContractsQuery : DbQueryBase<ProjectClientEngagementContract, ProjectClientContractCriteria>
     {
         private readonly AdministrationDbContext _context;
 
         public GetClientContractsQuery(
             AdministrationDbContext context,
-            Request<ClientContractCriteria> request)
+            Request<ProjectClientContractCriteria> request)
             : base(context.UserContext, request)
         {
             _context = context;
         }
 
 
-        protected async override Task<IQueryable<ClientEngagementContract>> PerformQueryAsync()
+        protected async override Task<IQueryable<ProjectClientEngagementContract>> PerformQueryAsync()
         {
-            var query = _context.ClientEngagementContracts
+            var query = _context.ProjectClientEngagementContracts
                 .Include(contract => contract.ClientEngagement)
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     contract => contract.Id.Equals(Criteria.Id.Value))
@@ -38,7 +38,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     (Criteria.Description, contract => contract.Description))
 
                 .IncludeOrderByCollection(
-                    new OrderByCollection<ClientEngagementContract>(
+                    new OrderByCollection<ProjectClientEngagementContract>(
                         SortOrder.Ascending,
                         contract => contract.ClientEngagement.CreatedOn));
 

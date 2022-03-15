@@ -3,14 +3,14 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class ClientEngagementPurchaseOrderConfiguration : IEntityTypeConfiguration<ClientEngagementPurchaseOrder>
+    public class ProjectClientEngagementPurchaseOrderConfiguration : IEntityTypeConfiguration<ProjectClientEngagementPurchaseOrder>
     {
-        public void Configure(EntityTypeBuilder<ClientEngagementPurchaseOrder> builder)
+        public void Configure(EntityTypeBuilder<ProjectClientEngagementPurchaseOrder> builder)
         {
             builder
                 .HasOne(purchaseOrder => purchaseOrder.ClientEngagement)
                 .WithOne()
-                .HasForeignKey<ClientEngagementPurchaseOrder>(contract => contract.ClientEngagementId)
+                .HasForeignKey<ProjectClientEngagementPurchaseOrder>(contract => contract.ClientEngagementId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }

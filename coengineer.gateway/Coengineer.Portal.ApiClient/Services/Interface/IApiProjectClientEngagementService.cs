@@ -8,45 +8,45 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiProjectClientEngagementService : IApiClientBase
     {
-        Task<Response<List<ClientPurchaseOrderDto>>> GetClientPurchaseOrderAsync(
+        Task<Response<List<ProjectClientPurchaseOrderDto>>> GetClientPurchaseOrderAsync(
             Guid id,
-            ClientPurchaseOrderCriteriaDto criteria);
+            ProjectClientPurchaseOrderCriteriaDto criteria);
 
-        Task<Response<ClientPurchaseOrderDto>> GetClientPurchaseOrderAsync(
+        Task<Response<ProjectClientPurchaseOrderDto>> GetClientPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId);
 
-        Task<Response<ClientPurchaseOrderDto>> CreateClientPurchaseOrderAsync(
+        Task<Response<ProjectClientPurchaseOrderDto>> CreateClientPurchaseOrderAsync(
             Guid id,
-            ClientPurchaseOrderCreateDto createPayload);
+            ProjectClientPurchaseOrderCreateDto createPayload);
 
-        Task<Response<ClientPurchaseOrderDto>> UpdateClientPurchaseOrderAsync(
+        Task<Response<ProjectClientPurchaseOrderDto>> UpdateClientPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId,
-            ClientPurchaseOrderUpdateDto updatePayload);
+            ProjectClientPurchaseOrderUpdateDto updatePayload);
 
-        Task<Response<ClientPurchaseOrderDto>> DeleteClientPurchaseOrderAsync(
+        Task<Response<ProjectClientPurchaseOrderDto>> DeleteClientPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId);
 
-        Task<Response<List<ClientContractDto>>> GetClientContractAsync(
+        Task<Response<List<ProjectClientContractDto>>> GetClientContractAsync(
             Guid id,
-            ClientContractCriteriaDto criteria);
+            ProjectClientContractCriteriaDto criteria);
 
-        Task<Response<ClientContractDto>> GetClientContractAsync(
+        Task<Response<ProjectClientContractDto>> GetClientContractAsync(
             Guid id,
             Guid contractId);
 
-        Task<Response<ClientContractDto>> CreateClientContractAsync(
+        Task<Response<ProjectClientContractDto>> CreateClientContractAsync(
             Guid id,
-            ClientContractCreateDto createPayload);
+            ProjectClientContractCreateDto createPayload);
 
-        Task<Response<ClientContractDto>> UpdateClientContractAsync(
+        Task<Response<ProjectClientContractDto>> UpdateClientContractAsync(
             Guid id,
             Guid contractId,
-            ClientContractUpdateDto updatePayload);
+            ProjectClientContractUpdateDto updatePayload);
 
-        Task<Response<ClientContractDto>> DeleteClientContractAsync(
+        Task<Response<ProjectClientContractDto>> DeleteClientContractAsync(
             Guid id,
             Guid contractId);
 

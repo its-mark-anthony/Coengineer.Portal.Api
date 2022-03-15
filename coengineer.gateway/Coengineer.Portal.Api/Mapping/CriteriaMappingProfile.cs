@@ -55,8 +55,8 @@ namespace Coengineer.Portal.Api
 
             CreateMap<TimeoffRangesCriteriaDto, TimeoffRangesCriteria>(MemberList.Destination).ReverseMap();
 
-            CreateMap<ClientPurchaseOrderCriteriaDto, ClientPurchaseOrderCriteria>(MemberList.Destination).ReverseMap();
-            CreateMap<ClientContractCriteriaDto, ClientContractCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectClientPurchaseOrderCriteriaDto, ProjectClientPurchaseOrderCriteria>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectClientContractCriteriaDto, ProjectClientContractCriteria>(MemberList.Destination).ReverseMap();
 
             CreateMap<ProcurementsCriteriaDto, ProcurementsCriteria>(MemberList.Destination)
                 .ForMember(

@@ -294,7 +294,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 var purchaseOrdersResponse = await _apiProjectClientEngagementService.GetClientPurchaseOrderAsync(
                     id,
-                    new ClientPurchaseOrderCriteriaDto());
+                    new ProjectClientPurchaseOrderCriteriaDto());
                 if (!purchaseOrdersResponse.Failed && !purchaseOrdersResponse.Data.IsNullOrEmpty())
                     foreach (var purchaseOrder in purchaseOrdersResponse.Data)
                         await _apiProjectClientEngagementService.DeleteAttachmentsAsync(
@@ -303,7 +303,7 @@ namespace Coengineer.Portal.ApiClient
 
                 var contractsResponse = await _apiProjectClientEngagementService.GetClientContractAsync(
                     id,
-                    new ClientContractCriteriaDto());
+                    new ProjectClientContractCriteriaDto());
                 if (!contractsResponse.Failed && !contractsResponse.Data.IsNullOrEmpty())
                     foreach (var contracts in contractsResponse.Data)
                         await _apiProjectClientEngagementService.DeleteAttachmentsAsync(

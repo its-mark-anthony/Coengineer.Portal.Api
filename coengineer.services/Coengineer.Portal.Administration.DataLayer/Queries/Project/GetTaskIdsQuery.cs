@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override async Task<IQueryable<EntitySummaryResponseDto>> PerformQueryAsync()
         {
             var allTaskIds = new List<Guid>();
-            var mainTaskIds = await _context.Tasks
+            var mainTaskIds = await _context.ProjectTasks
                 .WherePropertyExists(_projectIds,
                     (source => source.ProjectId, targetId => targetId))
                 .Select(entity => entity.Id)
@@ -42,7 +42,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         private async Task<IList<Guid>> SearchTaskIdsTree(List<Guid> taskIds)
         {
             var allSubTaskIds = new List<Guid>();
-            var subTaskIds = await _context.Tasks
+            var subTaskIds = await _context.ProjectTasks
                 .WherePropertyExists(taskIds,
                     (source => source.ParentTaskId, targetId => targetId))
                 .Select(entity => entity.Id)

@@ -3,7 +3,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class ClientContractCriteriaDto :  EntityBaseCriteria
+    public class ProjectClientContractCriteriaDto :  EntityBaseCriteria
     {
         public string ReferenceNo { get; set; }
 

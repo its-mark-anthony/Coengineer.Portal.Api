@@ -4,7 +4,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class ClientEngagement : DbEntityBase
+    public class ProjectClientEngagement : DbEntityBase
     {
         public ClientEngagementType Type { get; set; }
 

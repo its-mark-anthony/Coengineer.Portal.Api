@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using Coengineer.Portal.Core;
@@ -7,7 +6,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class Budget : DbEntityBase
+    public class ProjectBudget : DbEntityBase
     {
         public string Name { get; set; }
 
@@ -41,7 +40,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid? ParentBudgetId { get; set; }
 
-        public virtual Budget ParentBudget { get; set; }
+        public virtual ProjectBudget ParentBudget { get; set; }
 
         [NotMapped]
         public decimal ActualHours =>
