@@ -25,6 +25,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasForeignKey<Delivery>(deliveryDetail => deliveryDetail.EntityId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            builder
+                .HasMany(procurement => procurement.ApprovalHistories)
+                .WithOne()
+                .HasForeignKey(history => history.EntityId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

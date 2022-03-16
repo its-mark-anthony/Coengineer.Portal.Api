@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 
@@ -21,5 +22,10 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DeliveryStatus Status { get; set; }
 
         public virtual Procurement Procurement { get; set; }
+
+        [NotMapped]
+        public bool IsCompleted =>
+        	(Procurement?.Status.Equals(ApprovalStatus.Approved) ?? false) &&
+            Status.Equals(DeliveryStatus.Received);
     }
 }

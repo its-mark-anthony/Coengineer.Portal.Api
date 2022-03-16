@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Models
         public UnitOfValue ValueUnit { get; set; }
 
         public decimal Actual =>
-            ActualHours + Budgets?.Sum(budget => budget.Actual) ?? 0M;
+            ActualValue + Budgets?.Sum(budget => budget.Actual) ?? 0M;
 
         public decimal Forecast { get; set; }
 
@@ -54,6 +54,6 @@ namespace Coengineer.Portal.Models
             SellRateUnit == UnitOfValue.Hour ? TotalValue * SellRate :
             TotalValue;
 
-        public decimal ActualHours { get; set; }
+        public decimal ActualValue { get; set; }
     }
 }
