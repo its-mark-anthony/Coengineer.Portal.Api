@@ -188,6 +188,8 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.SaveEntityError));
 
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDto>(apiResponse.Content);
+                await CheckApprovalPathAsync(timesheetResponse);
+
                 return timesheetResponse;
             }
             catch (Exception exception)
@@ -433,6 +435,7 @@ namespace Coengineer.Portal.ApiClient
             return timesheetData;
         }
 
+        // For Improvement, Try to validate Approval Path of User's Timesheet on Microservice level.
         private async Task CheckApprovalPathAsync(Response<TimesheetDto> response)
         {
             try
