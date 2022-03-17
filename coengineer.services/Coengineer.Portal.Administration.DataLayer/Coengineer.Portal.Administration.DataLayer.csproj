@@ -7,6 +7,7 @@
   <ItemGroup>
     <None Remove="Scripts\Migration\ManualExecution\202203091629-Export-data-of-project.sql" />
     <None Remove="Scripts\Migration\ManualExecution\202203101244-Export-data-of-timesheet.sql" />
+    <None Remove="Scripts\Migration\ManualExecution\202203170905-Fix-duplicate-timesheet-entry-of-Ben.sql" />
   </ItemGroup>
 
   <ItemGroup>
