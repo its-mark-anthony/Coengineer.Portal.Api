@@ -110,20 +110,16 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Get the Project Budget Summary
+        /// Get the budget summary of the project
         /// </summary>
-        /// <param name="projectId">The unique id of the project</param>
-        /// <param name="criteria">Search Criteria</param>
+        /// <param name="projectId">The project's id.</param>
         [HttpGet]
-        [Route("{projectId}/budget-summary")]
+        [Route("{projectId}/budgets/summary")]
         [AuthorizePermission(PermissionCode.ProjectView)]
-        [ProducesResponseType(typeof(Response<List<ProjectBudgetSummaryDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetBudgetSummariesAsync(
-            Guid projectId,
-            [FromQuery] ProjectBudgetCriteriaDto criteria)
+        [ProducesResponseType(typeof(Response<ProjectBudgetSummaryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetBudgetSummariesAsync(Guid projectId)
         {
-            var apiCriteria = mapper.Map<ProjectBudgetCriteria>(criteria);
-            var response = await _apiProjectBudgetService.GetProjectBudgetSummariesAsync(projectId, apiCriteria);
+            var response = await _apiProjectBudgetService.GetProjectBudgetSummaryAsync(projectId);
             return ApiResponse(response);
         }
     }

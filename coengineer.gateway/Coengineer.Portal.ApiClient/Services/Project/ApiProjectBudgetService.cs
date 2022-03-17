@@ -103,23 +103,21 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<ProjectBudgetSummaryDto>>> GetProjectBudgetSummariesAsync(
-            Guid projectId,
-            ProjectBudgetCriteria criteria)
+        public async Task<Response<ProjectBudgetSummaryDto>> GetProjectBudgetSummaryAsync(Guid projectId)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{projectId}/budget-summary/{ criteria.ToQueryParameter() }";
+                var apiEndpoint = $"/{ApiRoute}/{projectId}/budgets/summary";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
 
-                return await MapApiEntityResponseAsync<List<ProjectBudgetSummaryDto>>(apiResponse.Content);
+                return await MapApiEntityResponseAsync<ProjectBudgetSummaryDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<List<ProjectBudgetSummaryDto>>(exception.Message);
+                return MapApiErrorEntityResponse<ProjectBudgetSummaryDto>(exception.Message);
             }
         }
     }
