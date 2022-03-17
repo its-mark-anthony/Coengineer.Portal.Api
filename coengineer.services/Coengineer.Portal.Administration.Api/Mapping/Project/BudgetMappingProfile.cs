@@ -32,6 +32,7 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<ProjectBudgetUpdateDto, ProjectBudget>(MemberList.Destination).ReverseMap();
             CreateMap<ProjectBudget, ProjectTask>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectBudgetSummary, ProjectBudgetSummaryDto>(MemberList.Destination).ReverseMap();
         }
     }
 }

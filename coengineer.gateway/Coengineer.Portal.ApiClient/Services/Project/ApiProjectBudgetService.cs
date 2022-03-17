@@ -102,5 +102,25 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
             }
         }
+
+        public async Task<Response<List<ProjectBudgetSummaryDto>>> GetProjectBudgetSummariesAsync(
+            Guid projectId,
+            ProjectBudgetCriteria criteria)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{projectId}/budget-summary/{ criteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<List<ProjectBudgetSummaryDto>>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<ProjectBudgetSummaryDto>>(exception.Message);
+            }
+        }
     }
 }

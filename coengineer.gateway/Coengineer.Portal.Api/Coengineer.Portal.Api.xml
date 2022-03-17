@@ -523,6 +523,13 @@
             </summary>
             <param name="budgetId">The unique id of the budget</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.GetBudgetSummariesAsync(System.Guid,Coengineer.Portal.Models.ProjectBudgetCriteriaDto)">
+            <summary>
+            Get the Project Budget Summary
+            </summary>
+            <param name="projectId">The unique id of the project</param>
+            <param name="criteria">Search Criteria</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController">
             <summary>
             Project Client Engagements controller class
