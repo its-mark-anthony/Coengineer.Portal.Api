@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using Coengineer.Portal.Core;
@@ -42,9 +43,13 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ProjectBudget ParentBudget { get; set; }
 
-        [NotMapped]
-        public decimal ActualHours =>
-            Task?.TimesheetEntries?.Sum(entry => entry.Hours) ?? 0M;
+        public virtual ICollection<ProcurementItem> ProcurementItems { get; set; }
 
+        [NotMapped]
+        public decimal ActualValue =>
+            Type == BudgetType.Labor ? Task?.TimesheetEntries?.Sum(entry => entry.Hours) ?? 0M :
+            Type == BudgetType.Material ? ProcurementItems?.Sum(items => items.IsCompleted ? 
+                (items.Quantity * items.UnitPrice) : 0) ?? 0M :
+            0M;
     }
 }

@@ -27,6 +27,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(task => task.ParentTask)
                 .Include(budget => budget.Task)
                     .ThenInclude(task => task.TimesheetEntries)
+                .Include(budget => budget.ProcurementItems)
+                    .ThenInclude(lineItems => lineItems.Procurement)
+                        .ThenInclude(lineItems => lineItems.ApprovalHistories)
 
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     budget => budget.Id.Equals(Criteria.Id.Value))
