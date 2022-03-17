@@ -63,15 +63,10 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{projectId}/budget-summary")]
-        public async Task<IActionResult> GetBudgetSummaryAsync(
-            Guid projectId,
-            [FromQuery] ProjectBudgetCriteria criteria)
+        [Route("{projectId}/budgets/summary")]
+        public async Task<IActionResult> GetBudgetSummaryAsync(Guid projectId)
         {
-            var dbRequest = new Request<ProjectBudgetCriteria>(criteria);
-            criteria.ProjectId = projectId;
-
-            var response = await budgetService.GetBudgetSummariesAsync(dbRequest);
+            var response = await budgetService.GetBudgetSummaryAsync(projectId);
             return Ok(response);
         }
     }

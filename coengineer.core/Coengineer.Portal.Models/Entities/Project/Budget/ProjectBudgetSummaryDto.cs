@@ -2,20 +2,20 @@
 {
     public class ProjectBudgetSummaryDto
     {
-        public decimal TotalBudgetHours { get; set; }
+        public decimal LaborBudget { get; set; }
 
-        public decimal TotalForecastHours { get; set; }
+        public decimal LaborForecast { get; set; }
 
-        public decimal TotalActualHours { get; set; }
+        public decimal LaborActual { get; set; }
 
-        public decimal TotalHours => TotalActualHours + TotalForecastHours;
+        public decimal LaborTotal => LaborActual + LaborForecast;
 
-        public decimal TotalBudgetCost { get; set; }
+        public decimal MaterialBudget { get; set; }
 
-        public decimal TotalForecastCost { get; set; }
+        public decimal MaterialForecast { get; set; }
 
-        public decimal TotalActualCost { get; set; }
+        public decimal MaterialActual { get; set; }
 
-        public decimal TotalCost => TotalActualCost + TotalForecastCost;
+        public decimal MaterialTotal => MaterialActual + MaterialForecast;
     }
 }

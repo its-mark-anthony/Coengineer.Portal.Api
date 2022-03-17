@@ -172,16 +172,15 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<ProjectBudgetDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<List<ProjectBudgetSummaryDto>>> GetBudgetSummariesAsync(Request<ProjectBudgetCriteria> request)
+        public async Task<Response<ProjectBudgetSummaryDto>> GetBudgetSummaryAsync(Guid id)
         {
-            var queryRequest = new GetBudgetSummaryQuery(DbContext, request);
+            var queryRequest = new GetBudgetSummaryQuery(DbContext, id);
             var queryResult = await queryRequest.ExecuteQueryAsync();
             if (queryResult.Failed)
-                return Response<List<ProjectBudgetSummaryDto>>
+                return Response<ProjectBudgetSummaryDto>
                     .DatabaseRequestError(queryResult.ErrorMessage);
 
-            var mappedRecord = Mapper.Map<List<ProjectBudgetSummaryDto>>(queryResult.Data);
-            return Response<List<ProjectBudgetSummaryDto>>.Success(mappedRecord);
+            return Response<ProjectBudgetSummaryDto>.Success(queryResult.Data.FirstOrDefault());
         }
 
         private string GenerateBudgetCode(Project project)

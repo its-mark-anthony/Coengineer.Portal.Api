@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -7,19 +8,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetBudgetSummaryQuery : DbQueryBase<ProjectBudgetSummary, ProjectBudgetCriteria>
+    public class GetBudgetSummaryQuery : DbQueryBase<ProjectBudgetSummaryDto>
     {
         private readonly AdministrationDbContext _context;
+        private readonly Guid _projectId;
 
         public GetBudgetSummaryQuery(
             AdministrationDbContext context,
-            Request<ProjectBudgetCriteria> request)
-            : base(context.UserContext, request)
+            Guid projectId)
+            : base(context.UserContext)
         {
             _context = context;
+            _projectId = projectId;
         }
 
-        protected override async Task<IQueryable<ProjectBudgetSummary>> PerformQueryAsync()
+        protected override async Task<IQueryable<ProjectBudgetSummaryDto>> PerformQueryAsync()
         {
             var query = _context.ProjectBudgets
                 .Include(budget => budget.ParentBudget)
@@ -31,28 +34,33 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(lineItems => lineItems.Procurement)
                         .ThenInclude(lineItems => lineItems.ApprovalHistories)
 
-                .ConditionalWhere(() => Criteria.Id.HasValue,
-                    budget => budget.Id.Equals(Criteria.Id.Value))
-                .ConditionalWhere(() => Criteria.ProjectId.HasValue,
-                    budget => budget.ProjectId.Equals(Criteria.ProjectId.Value))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Name),
-                    budget => budget.Name.Equals(Criteria.Name))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(Criteria.Code),
-                    budget => budget.Code.Equals(Criteria.Code))
-                .ConditionalWhere(() => Criteria.Type.HasValue,
-                    budget => budget.Type.Equals(Criteria.Type.Value));
+                .ConditionalWhere(() => _projectId != Guid.Empty,
+                    budget => budget.ProjectId.Equals(_projectId));
 
             var summary = query
                 .AsEnumerable()
                 .GroupBy(entity => entity.ProjectId)
-                .Select(group => new ProjectBudgetSummary()
+                .Select(group => new ProjectBudgetSummaryDto()
                 {
-                    TotalBudgetHours = group.Where(budget => budget.Type.Equals(BudgetType.Labor)).Sum(budget => budget.Value),
-                    TotalForecastHours = group.Where(budget => budget.Type.Equals(BudgetType.Labor)).Sum(budget => budget.Forecast),
-                    TotalActualHours = group.Where(budget => budget.Type.Equals(BudgetType.Labor)).Sum(budget => budget.ActualValue),
-                    TotalBudgetCost = group.Where(budget => budget.Type.Equals(BudgetType.Material)).Sum(budget => budget.Value),
-                    TotalForecastCost = group.Where(budget => budget.Type.Equals(BudgetType.Material)).Sum(budget => budget.Forecast),
-                    TotalActualCost = group.Where(budget => budget.Type.Equals(BudgetType.Material)).Sum(budget => budget.ActualValue),
+                    LaborBudget = group
+                        .Where(budget => budget.Type.Equals(BudgetType.Labor) && !budget.ParentBudgetId.HasValue)
+                        .Sum(budget => budget.Value),
+                    LaborForecast = group
+                        .Where(budget => budget.Type.Equals(BudgetType.Labor) && !budget.ParentBudgetId.HasValue)
+                        .Sum(budget => budget.Forecast),
+                    LaborActual = group
+                        .Where(budget => budget.Type.Equals(BudgetType.Labor))
+                        .Sum(budget => budget.ActualValue),
+
+                    MaterialBudget = group
+                        .Where(budget => budget.Type.Equals(BudgetType.Material) && !budget.ParentBudgetId.HasValue)
+                        .Sum(budget => budget.Value),
+                    MaterialForecast = group
+                        .Where(budget => budget.Type.Equals(BudgetType.Material) && !budget.ParentBudgetId.HasValue)
+                        .Sum(budget => budget.Forecast),
+                    MaterialActual = group
+                        .Where(budget => budget.Type.Equals(BudgetType.Material))
+                        .Sum(budget => budget.ActualValue)
                 })
                 .AsQueryable();
 
