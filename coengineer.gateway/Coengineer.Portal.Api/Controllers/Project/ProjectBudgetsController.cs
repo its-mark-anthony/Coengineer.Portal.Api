@@ -108,5 +108,23 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiProjectBudgetService.DeleteProjectBudgetAsync(budgetId);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Get the Project Budget Summary
+        /// </summary>
+        /// <param name="projectId">The unique id of the project</param>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("{projectId}/budget-summary")]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        [ProducesResponseType(typeof(Response<List<ProjectBudgetSummaryDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetBudgetSummariesAsync(
+            Guid projectId,
+            [FromQuery] ProjectBudgetCriteriaDto criteria)
+        {
+            var apiCriteria = mapper.Map<ProjectBudgetCriteria>(criteria);
+            var response = await _apiProjectBudgetService.GetProjectBudgetSummariesAsync(projectId, apiCriteria);
+            return ApiResponse(response);
+        }
     }
 }

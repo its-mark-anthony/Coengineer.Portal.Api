@@ -61,5 +61,18 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await budgetService.DeleteBudgetAsync(id);
             return Ok(response);
         }
+
+        [HttpGet]
+        [Route("{projectId}/budget-summary")]
+        public async Task<IActionResult> GetBudgetSummaryAsync(
+            Guid projectId,
+            [FromQuery] ProjectBudgetCriteria criteria)
+        {
+            var dbRequest = new Request<ProjectBudgetCriteria>(criteria);
+            criteria.ProjectId = projectId;
+
+            var response = await budgetService.GetBudgetSummariesAsync(dbRequest);
+            return Ok(response);
+        }
     }
 }
