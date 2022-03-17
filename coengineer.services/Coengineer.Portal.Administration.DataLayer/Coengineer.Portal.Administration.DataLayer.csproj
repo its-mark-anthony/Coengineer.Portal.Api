@@ -1,0 +1,76 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net5.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Scripts\Migration\ManualExecution\202203091629-Export-data-of-project.sql" />
+    <None Remove="Scripts\Migration\ManualExecution\202203101244-Export-data-of-timesheet.sql" />
+    <None Remove="Scripts\Migration\ManualExecution\202203170905-Fix-duplicate-timesheet-entry-of-Ben.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Scripts\202104291019_Create-Portal-Administration.sql" />
+    <EmbeddedResource Include="Scripts\202104291424_SeedDataScript.sql" />
+    <EmbeddedResource Include="Scripts\202105281153_Create-Job-Tasks-Table.sql" />
+    <EmbeddedResource Include="Scripts\202106181611_ApprovalHistoryAndJobTaskChange.sql" />
+    <EmbeddedResource Include="Scripts\202106221526_Set-Job-EndDate-To-Nullable.sql" />
+    <EmbeddedResource Include="Scripts\202107121024_Create-and-seed-core-settings.sql" />
+    <EmbeddedResource Include="Scripts\202107161127_Change-user-status-column-type.sql" />
+    <EmbeddedResource Include="Scripts\202107200947_Delete-bad-company-and-position-data.sql" />
+    <EmbeddedResource Include="Scripts\202107290851_Fixed-issue-on-tim-hawkins-histories.sql" />
+    <EmbeddedResource Include="Scripts\202108041010_Added-Project-Type-Columns-in-Reports.sql" />
+    <EmbeddedResource Include="Scripts\202108061140_Change-field-name-for-user-name-filters.sql" />
+    <EmbeddedResource Include="Scripts\202108111524_Set-time-sheet-overdue-offset-to-7-days.sql" />
+    <EmbeddedResource Include="Scripts\202108162144_Rename-company-and-user-settings-table.sql" />
+    <EmbeddedResource Include="Scripts\202108270922_Rename-project-task-report-filter-names.sql" />
+    <EmbeddedResource Include="Scripts\202109051105_Update-Reports.sql" />
+    <EmbeddedResource Include="Scripts\202109061110_Remove-module-templates.sql" />
+    <EmbeddedResource Include="Scripts\202109071120_Update-reports-data.sql" />
+    <EmbeddedResource Include="Scripts\202109081220_Remove-filter-goups.sql" />
+    <EmbeddedResource Include="Scripts\202110021508_Update-report-filters-option-type.sql" />
+    <EmbeddedResource Include="Scripts\202111021446_Create-attachment-table.sql" />
+    <EmbeddedResource Include="Scripts\202112111558_Remove-mimetype-from-attachment.sql" />
+    <EmbeddedResource Include="Scripts\202112221415_Added-savefilename-to-attachment.sql" />
+    <EmbeddedResource Include="Scripts\202201051647_Update-company-id-of-user.sql" />
+    <EmbeddedResource Include="Scripts\202201141421_Update-date-entry-in-reports-table.sql" />
+    <EmbeddedResource Include="Scripts\202201311357_Add-module-for-procurement.sql" />
+    <EmbeddedResource Include="Scripts\202201311653_Add-core-settings-for-procurement-tax.sql" />
+    <EmbeddedResource Include="Scripts\202202151421_Add-dynamic-module-approval-path-table.sql" />
+    <EmbeddedResource Include="Scripts\202202221634_Fixed-company-id-of-users.sql" />
+    <EmbeddedResource Include="Scripts\202202241350_Create-Procurement.sql" />
+    <EmbeddedResource Include="Scripts\202202280954_Add-Entity-Parent-Id-on-approval-histories.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202104291019_Create-Portal-Project.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202108101512_Changed-some-project-column-name.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202108131136_Correct-project-billing-types.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202110051411_Create-Client-Engagement.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202110191408_Update-task-project-id.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202110281433_Change-liquidated-to-enum.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202201131512_Update-Client-Engagement-Contract.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202201251546_Create-Project-budget.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202201271503_Update-project-budget.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202202241955_Create-budget-related-to-task.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202202251616_Update-budget-parent-id.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202203011653-Fix-deletion-of-task-and-budget.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202104291019_Create-Portal-Timesheet.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202106281422_Create-and-seed-Timeoff-Ranges.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202107091632_Moved-user-id-column-from-timeoff-to-range.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202108041020_Added-timesheet-entry-time-expense.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202108101523_Change-some-timesheet-entry-column-name.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202108121545_Create-timeoff-range-for-timeoffs-without-range.sql" />
+    <EmbeddedResource Include="Scripts\Project\202203141711_Rename-Project-tables.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\coengineer.core\Coengineer.Portal.Core\Coengineer.Portal.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="5.0.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

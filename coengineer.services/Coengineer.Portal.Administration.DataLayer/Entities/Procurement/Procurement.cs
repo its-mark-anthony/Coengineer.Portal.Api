@@ -1,0 +1,49 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
+using NodaTime;
+
+namespace Coengineer.Portal.Administration.DataLayer
+{
+    public class Procurement : DbEntityBase
+    {
+        public string OrderNo { get; set; }
+
+        public bool IsApplyGst { get; set; }
+
+        public Instant OrderDate { get; set; }
+
+        public Instant DeliveryDate { get; set; }
+
+        public string Description { get; set; }
+
+        public Guid EntityId { get; set; }
+
+        public EntityType EntityType { get; set; }
+
+        public virtual ICollection<ProcurementItem> ProcurementItems { get; set; }
+
+        public Guid? DeliveryId { get; set; }
+
+        public virtual Delivery Delivery { get; set; }
+
+        public Guid? VendorId { get; set; }
+
+        public virtual Vendor Vendor { get; set; }
+
+        [NotMapped]
+        public ApprovalStatus Status => ApprovalHistories?
+            .GroupBy(history => history.EntityId)
+            .Select(group => group.Where(items => group.Max(groupMax => groupMax.BatchNumber) == items.BatchNumber)
+                                          .OrderByDescending(item => item.CreatedOn)?
+                                          .FirstOrDefault()?.EntityStatus ?? ApprovalStatus.None)
+            .FirstOrDefault() ?? ApprovalStatus.None ;
+
+        [NotMapped]
+        public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
+
+    }
+}

@@ -1,0 +1,17 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Coengineer.Portal.Administration.DataLayer
+{
+    public class TimesheetConfiguration : IEntityTypeConfiguration<Timesheet>
+    {
+        public void Configure(EntityTypeBuilder<Timesheet> builder)
+        {
+            builder
+                .HasMany(timesheet => timesheet.TimesheetDailies)
+                .WithOne()
+                .HasForeignKey(timesheetDaily => timesheetDaily.TimesheetId)
+                .OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+}

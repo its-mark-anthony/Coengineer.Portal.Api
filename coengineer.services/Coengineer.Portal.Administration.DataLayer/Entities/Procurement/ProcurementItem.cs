@@ -1,0 +1,31 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations.Schema;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.Administration.DataLayer
+{
+    public class ProcurementItem : DbEntityBase
+    {
+        public Guid ProcurementId { get; set; }
+
+        public Guid BudgetId { get; set; }
+
+        public string Description { get; set; }
+
+        public AllocationType AccountAllocation { get; set; }
+
+        public int Quantity { get; set; }
+
+        public decimal UnitPrice { get; set; }
+
+        public DeliveryStatus Status { get; set; }
+
+        public virtual Procurement Procurement { get; set; }
+
+        [NotMapped]
+        public bool IsCompleted =>
+        	(Procurement?.Status.Equals(ApprovalStatus.Approved) ?? false) &&
+            Status.Equals(DeliveryStatus.Received);
+    }
+}
