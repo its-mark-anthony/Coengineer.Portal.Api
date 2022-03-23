@@ -87,7 +87,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}/items")]
         public async Task<IActionResult> CreateProcurementItemAsync(
             Guid id,
-            [FromBody] ProcurementItemCreateDto payload)
+            [FromBody] ProcurementItemSaveDto payload)
         {
             var response = await _procurementService.CreateProcurementItemAsync(id, payload);
             return Ok(response);
@@ -98,7 +98,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> UpdateProcurementItemAsync(
             Guid id,
             Guid itemId,
-            [FromBody] ProcurementItemUpdateDto payload)
+            [FromBody] ProcurementItemSaveDto payload)
         {
             var response = await _procurementService.UpdateProcurementItemAsync(id, itemId, payload);
             return Ok(response);
