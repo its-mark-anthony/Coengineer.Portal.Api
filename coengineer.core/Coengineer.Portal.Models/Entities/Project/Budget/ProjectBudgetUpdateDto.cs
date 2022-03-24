@@ -1,25 +1,33 @@
 ﻿using System;
-using Coengineer.Portal.Shared;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace Coengineer.Portal.Models
 {
     public class ProjectBudgetUpdateDto
     {
-        [PropertyRequired]
+        [Required(ErrorMessage = "Cannot be blank.")]
         public string Name { get; set; }
 
-        [PropertyRequired]
+        [DefaultValue(0)]
         public int DisplayOrder { get; set; }
 
-        [PropertyRequired]
+        [DefaultValue(false)]
         public bool AllowTimeEntry { get; set; }
 
-        [PropertyRequired]
+        [DefaultValue(0)]
         public decimal Value { get; set; }
 
-        [PropertyRequired]
+        [DefaultValue(0)]
         public decimal Forecast { get; set; }
 
+        [DefaultValue(0)]
+        public decimal CostRate { get; set; }
+
+        [DefaultValue(0)]
+        public decimal SellRate { get; set; }
+
+        [DefaultValue(null)]
         public Guid? ParentBudgetId { get; set; }
     }
 }

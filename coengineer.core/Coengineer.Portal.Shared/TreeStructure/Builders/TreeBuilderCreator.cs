@@ -30,6 +30,7 @@ namespace Coengineer.Portal.Shared
 
         public void BuildStructure(IList<TEntity> entities)
         {
+            Results = new List<TResult>();
             if (entities.IsNullOrEmpty()) return;
 
             // Convert flat records to tree items

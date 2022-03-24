@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetTaskIdsQuery : DbQueryBase<EntitySummaryResponseDto>
+    public class GetTaskIdsQuery : DbQueryBase<IdsResponseDto>
     {
         private readonly AdministrationDbContext _context;
         private readonly List<Guid> _projectIds;
@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             _projectIds = projectIds;
         }
 
-        protected override async Task<IQueryable<EntitySummaryResponseDto>> PerformQueryAsync()
+        protected override async Task<IQueryable<IdsResponseDto>> PerformQueryAsync()
         {
             var allTaskIds = new List<Guid>();
             var mainTaskIds = await _context.ProjectTasks
@@ -32,9 +32,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(entity => entity.Id)
                 .ToListAsync();
 
-            var query = new List<EntitySummaryResponseDto>()
+            var query = new List<IdsResponseDto>()
             {
-                new EntitySummaryResponseDto() { Ids = mainTaskIds }
+                new IdsResponseDto() { Ids = mainTaskIds }
             }.AsQueryable();
             return query;
         }

@@ -10,17 +10,17 @@ namespace Coengineer.Portal.ApiClient
     {
         Task<Response<List<ProjectBudgetDto>>> GetProjectBudgetsAsync(
             Guid projectId,
-            ProjectBudgetCriteria request);
+            ProjectBudgetCriteriaDto request);
 
-        Task<Response<ProjectBudgetDto>> CreateProjectBudgetsAsync(
+        Task<Response<IdResponseDto>> CreateProjectBudgetsAsync(
             Guid projectId,
             ProjectBudgetCreateDto payload);
 
-        Task<Response<ProjectBudgetDto>> UpdateProjectBudgetsAsync(
+        Task<Response<IdResponseDto>> UpdateProjectBudgetsAsync(
             Guid id,
             ProjectBudgetUpdateDto payload);
 
-        Task<Response<ProjectBudgetDto>> DeleteProjectBudgetAsync(Guid id);
+        Task<Response<bool>> DeleteProjectBudgetAsync(Guid id);
 
         Task<Response<ProjectBudgetSummaryDto>> GetProjectBudgetSummaryAsync(Guid projectId);
     }

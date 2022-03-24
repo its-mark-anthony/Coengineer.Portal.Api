@@ -169,7 +169,7 @@ namespace Coengineer.Portal.ApiClient
                     // Get Budget Code
                     foreach(var item in lineItems.Data)
                     {
-                        var criteria = new ProjectBudgetCriteria()
+                        var criteria = new ProjectBudgetCriteriaDto()
                         {
                             Id = item.BudgetId
                         };
@@ -208,7 +208,7 @@ namespace Coengineer.Portal.ApiClient
                 {
                     // Get Budget Code
                     var procurementResponse = await GetProcurementAsync(procurementId);
-                    var criteria = new ProjectBudgetCriteria()
+                    var criteria = new ProjectBudgetCriteriaDto()
                     {
                         Id = lineItem.Data.BudgetId
                     };

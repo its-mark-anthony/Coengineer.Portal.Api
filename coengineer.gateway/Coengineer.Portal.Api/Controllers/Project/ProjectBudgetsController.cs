@@ -54,7 +54,7 @@ namespace Coengineer.Portal.Api.Controllers
             Guid projectId,
             [FromQuery] ProjectBudgetCriteriaDto criteria)
         {
-            var apiCriteria = mapper.Map<ProjectBudgetCriteria>(criteria);
+            var apiCriteria = mapper.Map<ProjectBudgetCriteriaDto>(criteria);
             var response = await _apiProjectBudgetService.GetProjectBudgetsAsync(projectId, apiCriteria);
             return ApiResponse(response);
         }

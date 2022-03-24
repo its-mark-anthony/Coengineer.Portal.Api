@@ -7,13 +7,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetBudgetsQuery : DbQueryBase<ProjectBudget, ProjectBudgetCriteria>
+    public class GetBudgetsQuery : DbQueryBase<ProjectBudget, ProjectBudgetCriteriaDto>
     {
         private readonly AdministrationDbContext _context;
 
         public GetBudgetsQuery(
             AdministrationDbContext context,
-            Request<ProjectBudgetCriteria> request)
+            Request<ProjectBudgetCriteriaDto> request)
             : base(context.UserContext, request)
         {
             _context = context;
