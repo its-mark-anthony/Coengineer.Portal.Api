@@ -5,6 +5,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Core
 {
+    [Obsolete("Use DbCommandBase2 instead.")]
     public abstract class DbCommandBase<TEntity>
         where TEntity : class, new()
     {

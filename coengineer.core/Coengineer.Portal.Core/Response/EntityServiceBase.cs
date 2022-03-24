@@ -7,6 +7,7 @@ using AutoMapper;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Core
 {
@@ -15,16 +16,19 @@ namespace Coengineer.Portal.Core
     {
         protected TDbContext DbContext { get; }
         protected IMapper Mapper { get; }
+        protected ILogger Logger { get; }
         protected IUserContext UserContext { get; set; }
 
         public EntityServiceBase(
             TDbContext dbContext,
             IUserContext userContext,
-            IMapper mapper)
+            IMapper mapper,
+            ILogger logger = null)
         {
             DbContext = dbContext;
             UserContext = userContext;
             Mapper = mapper;
+            Logger = logger;
         }
 
         protected async Task<Response<TDetailsDto>> CreateEntityAsync<TEntity, TCreateDto, TDetailsDto>(

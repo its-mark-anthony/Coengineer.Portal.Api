@@ -25,12 +25,10 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{projectId}/budgets")]
         public async Task<IActionResult> GetBudgetsAsync(
             Guid projectId,
-            [FromQuery] ProjectBudgetCriteria criteria)
+            [FromQuery] ProjectBudgetCriteriaDto criteria)
         {
-            var dbRequest = new Request<ProjectBudgetCriteria>(criteria);
             criteria.ProjectId = projectId;
-
-            var response = await budgetService.GetBudgetsAsync(dbRequest);
+            var response = await budgetService.GetBudgetsAsync(criteria);
             return Ok(response);
         }
 

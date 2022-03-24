@@ -25,7 +25,7 @@ namespace Coengineer.Portal.ApiClient
             IApiCompanyService apiCompanyService,
             IApiApprovalService apiApprovalService,
             IApiTimeoffService apiTimeoffService)
-            : base(apiConfig.AdministrationUrl, 
+            : base(apiConfig.AdministrationUrl,
                 ApiConstants.ApiRouteTimesheets,
                 httpClient,
                 serviceProvider)
@@ -440,10 +440,15 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                await _apiApprovalService.ValidateUserApprovalPath(response.Data.UserId, EntityType.Timesheet);
-                response.Data.HasApprovalPath = true;
+                if (response.Data != null)
+                {
+                    await _apiApprovalService.ValidateUserApprovalPath(response.Data.UserId, EntityType.Timesheet);
+                    response.Data.HasApprovalPath = true;
+                }
             }
-            catch (Exception exception){ }
+            catch (Exception exception)
+            {
+            }
         }
     }
 }

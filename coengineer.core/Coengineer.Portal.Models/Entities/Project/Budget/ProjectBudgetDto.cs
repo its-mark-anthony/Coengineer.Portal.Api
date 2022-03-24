@@ -19,20 +19,11 @@ namespace Coengineer.Portal.Models
 
         public decimal Value { get; set; }
 
-        public UnitOfValue ValueUnit { get; set; }
-
-        public decimal Actual =>
-            ActualValue + Budgets?.Sum(budget => budget.Actual) ?? 0M;
-
         public decimal Forecast { get; set; }
 
         public decimal CostRate { get; set; }
 
-        public UnitOfValue CostRateUnit { get; set; }
-
         public decimal SellRate { get; set; }
-
-        public UnitOfValue SellRateUnit { get; set; }
 
         public Guid? ParentBudgetId { get; set; }
 
@@ -40,19 +31,16 @@ namespace Coengineer.Portal.Models
 
         public ICollection<ProjectBudgetDto> Budgets { get; set; } = new List<ProjectBudgetDto>();
 
+        public decimal Actual => ActualValue + Budgets?.Sum(budget => budget.Actual) ?? 0M;
+
         public decimal TotalValue => Actual + Forecast;
 
-        public decimal TotalCostRate =>
-            CostRateUnit == UnitOfValue.Amount ? TotalValue * CostRate :
-            CostRateUnit == UnitOfValue.Percentage ? TotalValue + (TotalValue * CostRate) :
-            CostRateUnit == UnitOfValue.Hour ? TotalValue * CostRate : 
-            TotalValue;
+        public decimal TotalCostRate => TotalValue * CostRate;
 
-        public decimal TotalSellRate =>
-            SellRateUnit == UnitOfValue.Amount ? TotalValue + SellRate :
-            SellRateUnit == UnitOfValue.Percentage ? TotalValue + (TotalValue * SellRate) :
-            SellRateUnit == UnitOfValue.Hour ? TotalValue * SellRate :
-            TotalValue;
+        public decimal TotalSellRate => 
+            Type == BudgetType.Labor ? TotalValue * SellRate :
+            Type == BudgetType.Material ? SellRate : 
+            0M;
 
         public decimal ActualValue { get; set; }
     }

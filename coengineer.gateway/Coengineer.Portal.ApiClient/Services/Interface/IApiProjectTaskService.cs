@@ -12,7 +12,7 @@ namespace Coengineer.Portal.ApiClient
             Guid projectId,
             ProjectTasksCriteria request);
 
-        Task<Response<EntitySummaryResponseDto>> SearchTaskIdsAsync(
+        Task<Response<IdsResponseDto>> SearchTaskIdsAsync(
             ProjectTaskIdRequestDto request);
     }
 }

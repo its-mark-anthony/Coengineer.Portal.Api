@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Coengineer.Portal.Shared;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Core
@@ -8,21 +9,31 @@ namespace Coengineer.Portal.Core
     public static class ServiceExtension
     {
         /// <summary>
-        /// Registers all services as scoped provided on TService
+        /// Registers the assemblies provided on dependency lifetime
         /// </summary>
         /// <param name="services">Services instance</param>
         /// <param name="assemblyName">Assembly name to be registered (this should be Dll / namespace name)</param>
-        public static void RegisterScopedServices<TService>(
+        /// <param name="lifetime">Lifetime type to be registered</param>
+        public static void RegisterAssemblies<TService>(
             this IServiceCollection services,
-            string assemblyName)
+            string assemblyName,
+            DependencyLifetime lifetime)
         {
             var assembly = AppDomain.CurrentDomain.Load(assemblyName);
             var types = assembly.GetTypes().Where(p => typeof(TService).IsAssignableFrom(p)).ToArray();
 
-            var addScopedMethod = typeof(ServiceCollectionServiceExtensions)
+            var lifeTimeMap = new Dictionary<DependencyLifetime, string>
+            {
+                { DependencyLifetime.Transient, "AddTransient" },
+                { DependencyLifetime.Scoped, "AddScoped" },
+                { DependencyLifetime.Singleton, "AddSingleton" }
+            };
+            lifeTimeMap.TryGetValue(lifetime, out var lifetimeName);
+
+            var addLifetimeMethod = typeof(ServiceCollectionServiceExtensions)
                 .GetMethods()
                 .FirstOrDefault(method =>
-                    method.Name == "AddScoped" &&
+                    method.Name == lifetimeName &&
                     method.IsGenericMethod == true &&
                     method.GetGenericArguments().Count() == 2);
 
@@ -39,11 +50,16 @@ namespace Coengineer.Portal.Core
 
             foreach (var serviceInfo in servicesMap)
             {
-                var method = addScopedMethod.MakeGenericMethod(new[] { serviceInfo.Key, serviceInfo.Value });
+                var method = addLifetimeMethod.MakeGenericMethod(new[] { serviceInfo.Key, serviceInfo.Value });
                 method.Invoke(services, new[] { services });
             }
         }
 
+        /// <summary>
+        /// Registers HTTP Client services.
+        /// </summary>
+        /// <param name="services">Type of http client to be registered.</param>
+        /// <param name="assemblyName">The assembly name to be registered.</param>
         public static void RegisterHttpClientServices<THttpClient>(
             this IServiceCollection services,
             string assemblyName)

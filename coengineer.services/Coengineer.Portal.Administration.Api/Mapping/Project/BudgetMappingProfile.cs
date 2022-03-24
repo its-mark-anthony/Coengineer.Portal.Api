@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
-using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.DataLayer;
-using Coengineer.Portal.Shared;
+using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -15,23 +14,13 @@ namespace Coengineer.Portal.Administration.Api
                     opt => opt.Ignore())
                 .ReverseMap();
             
-            CreateMap<ProjectBudgetCreateDto, ProjectBudget>(MemberList.Destination)
-                .ForMember(
-                    destination => destination.ValueUnit,
-                    opt => opt.MapFrom(source => source.Type == BudgetType.Labor ? 
-                        UnitOfValue.Hour : UnitOfValue.Amount))
-                .ForMember(
-                    destination => destination.CostRateUnit,
-                    opt => opt.MapFrom(source => source.Type == BudgetType.Labor ?
-                        UnitOfValue.Amount : UnitOfValue.Amount))
-                .ForMember(
-                    destination => destination.SellRateUnit,
-                    opt => opt.MapFrom(source => source.Type == BudgetType.Labor ?
-                        UnitOfValue.Amount : UnitOfValue.Percentage))
-                .ReverseMap();
-
+            CreateMap<ProjectBudgetCreateDto, ProjectBudget>(MemberList.Destination).ReverseMap();
             CreateMap<ProjectBudgetUpdateDto, ProjectBudget>(MemberList.Destination).ReverseMap();
             CreateMap<ProjectBudget, ProjectTask>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ProjectBudgetCreateDto, ProjectBudgetCreateCommandModel>(MemberList.Destination);
+            CreateMap<ProjectBudgetUpdateDto, ProjectBudgetUpdateCommandModel>(MemberList.Destination);
+            CreateMap<ProjectBudgetCriteriaDto, ListProjectBudgetQueryCriteria>(MemberList.Destination);
         }
     }
 }
