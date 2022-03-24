@@ -21,17 +21,11 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public decimal Value { get; set; }
 
-        public UnitOfValue ValueUnit { get; set; }
-
         public decimal Forecast { get; set; }
 
         public decimal CostRate { get; set; }
 
-        public UnitOfValue CostRateUnit { get; set; }
-
         public decimal SellRate { get; set; }
-
-        public UnitOfValue SellRateUnit { get; set; }
 
         public Guid ProjectId { get; set; }
 

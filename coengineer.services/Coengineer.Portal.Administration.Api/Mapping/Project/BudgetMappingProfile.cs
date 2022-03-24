@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<ProjectBudgetCreateDto, ProjectBudgetCreateCommandModel>(MemberList.Destination);
             CreateMap<ProjectBudgetUpdateDto, ProjectBudgetUpdateCommandModel>(MemberList.Destination);
-            CreateMap<ProjectBudgetCriteriaDto, ListProjectBudgetQueryCriteria>(MemberList.Destination);
+            CreateMap<ProjectBudgetCriteriaDto, ProjectBudgetListCriteria>(MemberList.Destination);
         }
     }
 }
