@@ -161,7 +161,7 @@ namespace Coengineer.Portal.Administration.Domain
             var clonedTask = TreeUtility.ConvertDataByLevel(sourceProject.Tasks,
                 (task => task.Tasks),
                 (task => task.ParentTaskId),
-                 task => task.Level);
+                 task => task.DisplayOrder);
 
             var clonedProject = Mapper.Map(payload, sourceProject);
 

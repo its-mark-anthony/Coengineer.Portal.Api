@@ -7,15 +7,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public interface IListProjectBudgetQuery :
-        IDbQuery2<ProjectBudget, ListProjectBudgetQueryCriteria>
+    public interface IProjectBudgetListQuery :
+        IDbQuery2<ProjectBudget, ProjectBudgetListCriteria>
     { }
 
-    public class ListProjectBudgetQuery :
-        DbQueryBase2<ProjectBudget, ListProjectBudgetQueryCriteria>,
-        IListProjectBudgetQuery
+    public class ProjectBudgetListQuery :
+        DbQueryBase2<ProjectBudget, ProjectBudgetListCriteria>,
+        IProjectBudgetListQuery
     {
-        public ListProjectBudgetQuery(AdministrationDbContext dbContext)
+        public ProjectBudgetListQuery(AdministrationDbContext dbContext)
             : base(dbContext)
         { }
 
@@ -67,7 +67,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         }
     }
 
-    public class ListProjectBudgetQueryCriteria : BaseCriteria
+    public class ProjectBudgetListCriteria : BaseCriteria
     {
         public string Name { get; set; }
         public string Code { get; set; }

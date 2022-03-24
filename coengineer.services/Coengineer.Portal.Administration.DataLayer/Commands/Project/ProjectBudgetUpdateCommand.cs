@@ -3,13 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public interface IProjectBudgetUpdateCommand : IDbCommand2<ProjectBudgetUpdateCommandModel> { }
+    public interface IProjectBudgetUpdateCommand : 
+        IDbCommand2<ProjectBudgetUpdateCommandModel, IdResponseDto> { }
 
-    public class ProjectBudgetUpdateCommand : DbCommandBase2<ProjectBudgetUpdateCommandModel>, IProjectBudgetUpdateCommand
+    public class ProjectBudgetUpdateCommand : 
+        DbCommandBase2<ProjectBudgetUpdateCommandModel, IdResponseDto>, 
+        IProjectBudgetUpdateCommand
     {
         private ProjectBudget _budget;
 
@@ -23,7 +27,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             var budgetsToUpdate = new List<ProjectBudget>();
             
             ProjectBudget parentBudget = _cmd.ParentBudgetId.HasValue ?
-                context.ProjectBudgets.SingleOrDefault(pb => pb.Id == _cmd.ParentBudgetId.Value) :
+                context.ProjectBudgets
+                .Include(pb => pb.Task)
+                .SingleOrDefault(pb => pb.Id == _cmd.ParentBudgetId.Value) :
                 null;
 
             // Update associated task of the budget
@@ -33,7 +39,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 _budget.Task.Code = _budget.Code;
                 _budget.Task.AllowTimeEntry = _cmd.AllowTimeEntry;
                 _budget.Task.ParentTaskId = parentBudget?.Task.Id;
+                _budget.Task.DisplayOrder = _cmd.DisplayOrder;
             }
+
+            _budget.Value = _cmd.Value;
+            _budget.Forecast = _cmd.Forecast;
             budgetsToUpdate.Add(_budget);
 
             // Obtain associated children from the budget
@@ -57,6 +67,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 });
 
             await Task.Run(() => context.UpdateRange(budgetsToUpdate));
+            _result.Id = _budget.Id;
         }
 
         protected override bool ValidateModel()
