@@ -101,14 +101,14 @@
             <param name="id">Id of the entity to obtain.</param>
             <param name="itemId">Id of the specific item to obtain.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CreateProcurementItemAsync(System.Guid,Coengineer.Portal.Models.ProcurementItemCreateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CreateProcurementItemAsync(System.Guid,Coengineer.Portal.Models.ProcurementItemSaveDto)">
             <summary>
             Creates a Procurement Line Item
             </summary>
             <param name="id">Id of the Procurement</param>
             <param name="payload">Entity payload to create.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.UpdateProcurementItemAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProcurementItemUpdateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.UpdateProcurementItemAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProcurementItemSaveDto)">
             <summary>
             Updates a Procurement Line Item
             </summary>
@@ -671,21 +671,23 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.GetProjectProcurementsAsync(System.Guid,Coengineer.Portal.Models.ProcurementsCriteriaDto)">
             <summary>
-            Gets the list of approval paths
+            Gets the list of procurements based on the Project
             </summary>
-            <param name="criteria">Search Criteria</param>
+            <param name="id">Id of the Project.</param>
+            <param name="criteria">Search Criteria of Procurement</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.GetProcurementAsync(System.Guid,System.Guid)">
             <summary>
             Gets the Procurement information by id
             </summary>
-            <param name="id">Id of the entity to obtain.</param>
+            <param name="id">Id of the Project.</param>
             <param name="procurementId">Id of the target entity to be updated.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.CreateProjectProcurementAsync(System.Guid,Coengineer.Portal.Models.ProcurementCreateDto)">
             <summary>
             Creates the Procurement
             </summary>
+            <param name="id">Id of the Project.</param>
             <param name="payload">Entity payload to create.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.UpdateProjectProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProcurementUpdateDto)">

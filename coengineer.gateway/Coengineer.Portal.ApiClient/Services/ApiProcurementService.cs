@@ -231,7 +231,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<Response<ProcurementItemDto>> CreateProcurementItemAsync(
             Guid procurementId,
-            ProcurementItemCreateDto payload)
+            ProcurementItemSaveDto payload)
         {
             try
             {
@@ -253,7 +253,7 @@ namespace Coengineer.Portal.ApiClient
         public async Task<Response<ProcurementItemDto>> UpdateProcurementItemAsync(
             Guid procurementId,
             Guid itemId,
-            ProcurementItemUpdateDto payload)
+            ProcurementItemSaveDto payload)
         {
             try
             {

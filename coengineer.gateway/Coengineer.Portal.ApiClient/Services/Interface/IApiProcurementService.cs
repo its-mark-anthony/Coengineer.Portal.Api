@@ -28,12 +28,12 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<ProcurementItemDto>> CreateProcurementItemAsync(
             Guid procurementId,
-            ProcurementItemCreateDto payload);
+            ProcurementItemSaveDto payload);
 
         Task<Response<ProcurementItemDto>> UpdateProcurementItemAsync(
             Guid procurementId,
             Guid itemId,
-            ProcurementItemUpdateDto payload);
+            ProcurementItemSaveDto payload);
 
         Task<Response<ProcurementItemDto>> DeleteProcurementItemAsync(
             Guid procurementId,

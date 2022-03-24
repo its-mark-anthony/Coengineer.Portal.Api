@@ -3,7 +3,7 @@ using System;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProcurementItemUpdateDto
+    public class ProcurementItemSaveDto
     {
         [PropertyRequired]
         public Guid BudgetId { get; set; }
