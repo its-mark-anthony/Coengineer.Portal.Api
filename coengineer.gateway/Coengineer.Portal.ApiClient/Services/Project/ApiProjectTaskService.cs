@@ -43,7 +43,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<EntitySummaryResponseDto>> SearchTaskIdsAsync(ProjectTaskIdRequestDto request)
+        public async Task<Response<IdsResponseDto>> SearchTaskIdsAsync(ProjectTaskIdRequestDto request)
         {
             try
             {
@@ -52,12 +52,12 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
 
-                return await MapApiEntityResponseAsync<EntitySummaryResponseDto>(apiResponse.Content);
+                return await MapApiEntityResponseAsync<IdsResponseDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<EntitySummaryResponseDto>(exception.Message);
+                return MapApiErrorEntityResponse<IdsResponseDto>(exception.Message);
             }
         }
     }

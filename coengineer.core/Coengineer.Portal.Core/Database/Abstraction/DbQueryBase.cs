@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Core
 {
+    [Obsolete("Use DbQueryBase2 and DbQueryBaseFilter instead.")]
     public abstract class DbQueryBase<TEntity> : DbQueryBase<TEntity, CustomCriteria>
         where TEntity : class, new()
     {
@@ -19,6 +20,7 @@ namespace Coengineer.Portal.Core
         }
     }
 
+    [Obsolete("Use DbQueryBase2 and DbQueryBaseFilter instead.")]
     public abstract class DbQueryBase<TEntity, TCriteria>
             where TEntity : class, new()
             where TCriteria : class, ISearchCriteria

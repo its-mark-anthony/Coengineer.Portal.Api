@@ -46,9 +46,10 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of approval paths
+        /// Gets the list of procurements based on the Project
         /// </summary>
-        /// <param name="criteria">Search Criteria</param>
+        /// <param name="id">Id of the Project.</param>
+        /// <param name="criteria">Search Criteria of Procurement</param>
         [HttpGet]
         [Route("{id}/procurements")]
         [ProducesResponseType(typeof(Response<List<ProcurementSummaryDto>>), (int)HttpStatusCode.OK)]
@@ -69,7 +70,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Gets the Procurement information by id
         /// </summary>
-        /// <param name="id">Id of the entity to obtain.</param>
+        /// <param name="id">Id of the Project.</param>
         /// <param name="procurementId">Id of the target entity to be updated.</param>
         [HttpGet]
         [Route("{id}/procurements/{procurementId}")]
@@ -87,13 +88,16 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Creates the Procurement
         /// </summary>
+        /// <param name="id">Id of the Project.</param>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
         [Route("{id}/procurements")]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> CreateProjectProcurementAsync(Guid id, [FromBody] ProcurementCreateDto payload)
+        public async Task<IActionResult> CreateProjectProcurementAsync(
+            Guid id,
+            [FromBody] ProcurementCreateDto payload)
         {
             payload.EntityId = id;
             payload.EntityType = EntityType.Project;

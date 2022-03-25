@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<List<ProjectTaskDto>>> GetTasksAsync(
             Request<ProjectTasksCriteria> request);
 
-        Task<Response<EntitySummaryResponseDto>> GetTaskIdsByProjects(
+        Task<Response<IdsResponseDto>> GetTaskIdsByProjects(
             ProjectTaskIdRequestDto request);
 
         Task<Response<ProjectTaskDto>> UpdateTaskAsync(

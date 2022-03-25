@@ -3,203 +3,163 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
+using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class BudgetService
         : EntityServiceBase<AdministrationDbContext>, IBudgetService
     {
-        private readonly ITaskService _taskService;
+        private readonly IProjectBudgetListQuery _listQuery;
+        private readonly IProjectBudgetSummaryQuery _summaryQuery;
+
+        private readonly IProjectBudgetCreateCommand _createCommand;
+        private readonly IProjectBudgetUpdateCommand _updateCommand;
+        private readonly IProjectBudgetDeleteCommand _deleteCommand;
 
         public BudgetService(
             AdministrationDbContext context,
             IMapper mapper,
+            ILogger<BudgetService> logger,
 
-            ITaskService taskService)
-            : base(context, context.UserContext, mapper)
+            IProjectBudgetListQuery listQuery,
+            IProjectBudgetSummaryQuery summaryQuery,
+
+            IProjectBudgetCreateCommand createCommand,
+            IProjectBudgetUpdateCommand updateCommand,
+            IProjectBudgetDeleteCommand deleteCommand)
+            : base(context, context.UserContext, mapper, logger)
         {
-            _taskService = taskService;
+            _listQuery = listQuery;
+            _summaryQuery = summaryQuery;
+
+            _createCommand = createCommand;
+            _updateCommand = updateCommand;
+            _deleteCommand = deleteCommand;
         }
 
         public async Task<Response<List<ProjectBudgetDto>>> GetBudgetsAsync(
-            Request<ProjectBudgetCriteria> request)
+            ProjectBudgetCriteriaDto criteria)
         {
-            var queryRequest = new GetBudgetsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<List<ProjectBudgetDto>>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
+            try
+            {
+                var listCriteria = Mapper.Map<ProjectBudgetListCriteria>(criteria);
+                var budgets = await _listQuery
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
 
-            // Create the tree structure of the budgets obtained
-            var treeBuilder = new TreeBuilderCreator<ProjectBudget, ProjectBudgetDto>(
-                budget => Mapper.Map<ProjectBudgetDto>(budget),
-                budget => !budget.ParentBudgetId.HasValue,
-                (parent, target) => parent.Id == target.ParentBudgetId,
-                (parent, child) => parent.Budgets.Add(child),
-                (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
+                // Create the tree structure of the budgets obtained
+                var treeBuilder = new TreeBuilderCreator<ProjectBudget, ProjectBudgetDto>(
+                    budget => Mapper.Map<ProjectBudgetDto>(budget),
+                    budget => !budget.ParentBudgetId.HasValue,
+                    (parent, target) => parent.Id == target.ParentBudgetId,
+                    (parent, child) => parent.Budgets.Add(child),
+                    (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
 
-            var budgetsTree = new TreeStructureDirector<ProjectBudget, ProjectBudgetDto>(treeBuilder)
-                .TransformTreeNodes(queryResult.Data.ToList())
-                .ToList();
+                var budgetsTree = new TreeStructureDirector<ProjectBudget, ProjectBudgetDto>(treeBuilder)
+                    .TransformTreeNodes(budgets)
+                    .ToList();
 
-            return Response<List<ProjectBudgetDto>>.Success(budgetsTree, queryResult.TotalCount);
+                var totalCount = _listQuery.GetTotalCount();
+                return Response<List<ProjectBudgetDto>>.Success(budgetsTree, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProjectBudgetDto>>.BadRequestError(
+                    $"Error while retrieving project budgets.");
+            }
+
         }
 
-        public async Task<Response<ProjectBudgetDto>> CreateBudgetAsync(
+        public async Task<Response<IdResponseDto>> CreateBudgetAsync(
             Guid projectId,
             ProjectBudgetCreateDto create)
         {
-            // Validate properties
-            var validationErrors = ValidateProperties(create);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<ProjectBudgetDto>.UnprocessableEntityError(
-                        Resource.GetString(CoreResource.UnprocessableEntityError));
-
-            // Get Project Details
-            var projectCriteria = new ProjectsCriteria()
+            try
             {
-                Id = projectId,
-                IncludeBudgets = true
-            };
-            var projectQuery = new GetProjectsQuery(DbContext, new Request<ProjectsCriteria>(projectCriteria));
-            var projectResult = await projectQuery.ExecuteQueryAsync();
-            if (projectResult.Failed)
-                return Response<ProjectBudgetDto>.BadRequestError(projectResult.ErrorMessage);
-            var projectDetails = projectResult.Data.FirstOrDefault();
+                var validationErrors = ValidateProperties(create);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                            Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            // Populate the entity and assign the associated parent task to it
-            var toCreateBudget = Mapper.Map<ProjectBudget>(create);
-            toCreateBudget.ProjectId = projectId;
-            toCreateBudget.Code = GenerateBudgetCode(projectDetails);
-            toCreateBudget.Task = Mapper.Map<ProjectTask>(toCreateBudget);
+                var commandModel = Mapper.Map<ProjectBudgetCreateCommandModel>(create);
+                commandModel.ProjectId = projectId;
+                await _createCommand.ExecuteAsync(commandModel);
 
-            if (toCreateBudget.ParentBudgetId.HasValue)
-            {
-                var budgetCriteria = new ProjectBudgetCriteria() { Id = toCreateBudget.ParentBudgetId.Value };
-                var budgetQuery = new GetBudgetsQuery(DbContext, new Request<ProjectBudgetCriteria>(budgetCriteria));
-                var budgetResult = await budgetQuery.ExecuteQueryAsync();
-                if (budgetResult.Failed)
-                    return Response<ProjectBudgetDto>.BadRequestError(budgetResult.ErrorMessage);
-
-                var parentBudget = budgetResult.Data.FirstOrDefault();
-                toCreateBudget.Task.ParentTaskId = parentBudget.Task.Id;
+                return Response<IdResponseDto>.Success(_createCommand.GetResult());
             }
-
-            // Create the entity
-            var budgetArray = new List<ProjectBudget>() { toCreateBudget }.ToArray();
-            var createCommand = new CreateEntitiesCommand<ProjectBudget>(DbContext, budgetArray);
-            var createResult = await createCommand.ExecuteAsync();
-            if (createResult.Failed)
-                return Response<ProjectBudgetDto>.BadRequestError(createResult.ErrorMessage);
-
-            var mappedRecord = Mapper.Map<ProjectBudgetDto>(createResult.Data.FirstOrDefault());
-            return Response<ProjectBudgetDto>.Success(mappedRecord);
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating project budget.");
+            }
         }
 
-        public async Task<Response<ProjectBudgetDto>> UpdateBudgetAsync(
+        public async Task<Response<IdResponseDto>> UpdateBudgetAsync(
             Guid id,
             ProjectBudgetUpdateDto update)
         {
-            // Validate properties
-            var validationErrors = ValidateUpdatePayload(id, update);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<ProjectBudgetDto>.UnprocessableEntityError(
-                        Resource.GetString(CoreResource.UnprocessableEntityError));
-
-            // Update the parent task of the existing budget task
-            // based on the parent budget information
-            var budgetCriteria = new ProjectBudgetCriteria() { Id = id };
-            var budgetQuery = new GetBudgetsQuery(DbContext, new Request<ProjectBudgetCriteria>(budgetCriteria));
-            var budgetResult = await budgetQuery.ExecuteQueryAsync();
-            if (budgetResult.Failed)
-                return Response<ProjectBudgetDto>.BadRequestError(budgetResult.ErrorMessage);
-
-            var existingBudget = budgetResult.Data.FirstOrDefault();
-            ProjectBudget parentBudget = default;
-            if (update.ParentBudgetId.HasValue)
+            try
             {
-                var parentBudgetCriteria = new ProjectBudgetCriteria() { Id = update.ParentBudgetId.Value };
-                var parentBudgetQuery = new GetBudgetsQuery(DbContext, new Request<ProjectBudgetCriteria>(parentBudgetCriteria));
-                var parentBudgetResult = await parentBudgetQuery.ExecuteQueryAsync();
-                if (parentBudgetResult.Succeeded && !parentBudgetResult.Data.IsNullOrEmpty())
-                {
-                    parentBudget = parentBudgetResult.Data.FirstOrDefault();
-                }
+                var validationErrors = ValidateUpdatePayload(id, update);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                            Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<ProjectBudgetUpdateCommandModel>(update);
+                commandModel.BudgetId = id;
+                await _updateCommand.ExecuteAsync(commandModel);
+
+                return Response<IdResponseDto>.Success(_updateCommand.GetResult());
             }
-
-            var updateTaskPayload = new ProjectTaskUpdateDto()
+            catch (Exception ex)
             {
-                Name = existingBudget.Name,
-                Code = existingBudget.Code,
-                ParentTaskId = parentBudget?.Task.Id,
-                AllowTimeEntry = existingBudget.AllowTimeEntry
-            };
-            await _taskService.UpdateTaskAsync(
-                existingBudget.Task.Id,
-                updateTaskPayload);
-
-            // Update the existing budget
-            return await UpdateEntityAsync<ProjectBudget,
-                ProjectBudgetUpdateDto,
-                ProjectBudgetCriteria,
-                ProjectBudgetDto>(id, update);
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating project budget with id {id}.");
+            }
         }
 
-        public async Task<Response<ProjectBudgetDto>> DeleteBudgetAsync(Guid id)
+        public async Task<Response<bool>> DeleteBudgetAsync(Guid id)
         {
-            // Get the associated budgets
-            var criteria = new ProjectBudgetCriteria() { Id = id };
-            var queryRequest = new GetBudgetsQuery(DbContext,
-                new Request<ProjectBudgetCriteria>(criteria));
+            try
+            {
+                var commandModel = new ProjectBudgetDeleteCommandModel() { BudgetId = id };
+                await _deleteCommand.ExecuteAsync(commandModel);
 
-            var queryResponse = await queryRequest.ExecuteQueryAsync();
-            if (queryResponse.Failed)
-                return Response<ProjectBudgetDto>
-                    .DatabaseRequestError(queryResponse.ErrorMessage);
-
-            var deleteRequest = new DeleteEntitiesCommand<ProjectBudget>(DbContext, queryResponse.Data.FirstOrDefault());
-            var deleteResult = await deleteRequest.ExecuteAsync();
-            if (deleteResult.Failed)
-                return Response<ProjectBudgetDto>
-                    .DatabaseRequestError(deleteResult.ErrorMessage);
-
-            var mappedEntity = Mapper.Map<ProjectBudgetDto>(deleteResult.Data.FirstOrDefault());
-            return Response<ProjectBudgetDto>.Success(mappedEntity);
+                return Response<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while delete project budget with id {id}.");
+            }
         }
 
         public async Task<Response<ProjectBudgetSummaryDto>> GetBudgetSummaryAsync(Guid id)
         {
-            var queryRequest = new GetBudgetSummaryQuery(DbContext, id);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<ProjectBudgetSummaryDto>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
+            try
+            {
+                var commandModel = new BaseCriteria() { Id = id };
+                var summary = await Task.Run(() => _summaryQuery.GetQuery(commandModel).FirstOrDefault());
 
-            return Response<ProjectBudgetSummaryDto>.Success(queryResult.Data.FirstOrDefault());
-        }
-
-        private string GenerateBudgetCode(Project project)
-        {
-            var maximumCodeGenerated = (!project.Tasks.IsNullOrEmpty()) ? project.Tasks
-                .Select(task =>
-                {
-                    var splittedCode = task.Code?.Split("-");
-                    return splittedCode?.Length > 1 ?
-                        int.Parse(splittedCode[1]) :
-                        project.Tasks.Count;
-                }).Max() : 0;
-            var nextTargetNo = maximumCodeGenerated + 1;
-            var sequenceCode = nextTargetNo.ToString("D3");
-
-            var projectCode = !string.IsNullOrWhiteSpace(project.Code) ?
-                    project.Code :
-                    project.Name?.Split("-")[0].Trim();
-            return $"{projectCode}-{sequenceCode}";
+                return Response<ProjectBudgetSummaryDto>.Success(summary);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ProjectBudgetSummaryDto>.BadRequestError(
+                    $"Error while retrieving the summary with id {id}.");
+            }
         }
 
         private IList<string> ValidateUpdatePayload(Guid targetId, ProjectBudgetUpdateDto update)

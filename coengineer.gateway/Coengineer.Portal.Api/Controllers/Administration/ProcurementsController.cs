@@ -164,7 +164,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> CreateProcurementItemAsync(
             Guid id,
-            [FromBody] ProcurementItemCreateDto payload)
+            [FromBody] ProcurementItemSaveDto payload)
         {
             var response = await _apiProcurementService.CreateProcurementItemAsync(id, payload);
             return ApiResponse(response);
@@ -184,7 +184,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> UpdateProcurementItemAsync(
             Guid id,
             Guid itemId,
-            [FromBody] ProcurementItemUpdateDto payload)
+            [FromBody] ProcurementItemSaveDto payload)
         {
             var response = await _apiProcurementService.UpdateProcurementItemAsync(id, itemId, payload);
             return ApiResponse(response);

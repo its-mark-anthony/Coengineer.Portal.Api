@@ -45,12 +45,12 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<List<ProjectTaskDto>>.Success(tasksTree, queryResult.TotalCount);
         }
 
-        public async Task<Response<EntitySummaryResponseDto>> GetTaskIdsByProjects(
+        public async Task<Response<IdsResponseDto>> GetTaskIdsByProjects(
             ProjectTaskIdRequestDto request)
         {
             // Validate input parameter
             if (request.ProjectIds.IsNullOrEmpty())
-                return Response<EntitySummaryResponseDto>.Success(null);
+                return Response<IdsResponseDto>.Success(null);
 
             // Get all task ids based on provided for project ids
             // TODO(apascual): Double check if all tasks has projectId related to it,
@@ -58,9 +58,9 @@ namespace Coengineer.Portal.Administration.Domain
             var query = new GetTaskIdsQuery(DbContext, request.ProjectIds.ToList());
             var response = await query.ExecuteQueryAsync();
             if (response.Failed)
-                return Response<EntitySummaryResponseDto>.DatabaseRequestError(response.ErrorMessage);
+                return Response<IdsResponseDto>.DatabaseRequestError(response.ErrorMessage);
 
-            return Response<EntitySummaryResponseDto>.Success(response.Data?.FirstOrDefault());
+            return Response<IdsResponseDto>.Success(response.Data?.FirstOrDefault());
         }
 
         public async Task<Response<ProjectTaskDto>> UpdateTaskAsync(

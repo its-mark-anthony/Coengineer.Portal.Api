@@ -31,16 +31,16 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<ProcurementItemDto>> CreateProcurementItemAsync(
             Guid procurementId,
-            ProcurementItemCreateDto payload);
+            ProcurementItemSaveDto payload);
 
         Task<Response<List<ProcurementItemDto>>> CreateProcurementItemAsync(
             Guid procurementId,
-            List<ProcurementItemCreateDto> payload);
+            List<ProcurementItemSaveDto> payload);
 
         Task<Response<ProcurementItemDto>> UpdateProcurementItemAsync(
             Guid procurementId,
             Guid itemId,
-            ProcurementItemUpdateDto payload);
+            ProcurementItemSaveDto payload);
 
         Task<Response<ProcurementItemDto>> DeleteProcurementItemAsync(Guid id);
     }

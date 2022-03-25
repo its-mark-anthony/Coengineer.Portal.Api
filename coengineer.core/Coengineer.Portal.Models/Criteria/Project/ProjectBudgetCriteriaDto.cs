@@ -1,4 +1,6 @@
-﻿using Coengineer.Portal.Shared;
+﻿using System;
+using System.Text.Json.Serialization;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -9,5 +11,11 @@ namespace Coengineer.Portal.Models
         public string Code { get; set; }
 
         public BudgetType? Type { get; set; }
+
+        [JsonIgnore]
+        public Guid? ProjectId { get; set; }
+
+        [JsonIgnore]
+        public Guid? BudgetId { get; set; }
     }
 }

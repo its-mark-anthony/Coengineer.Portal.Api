@@ -10,18 +10,18 @@ namespace Coengineer.Portal.Administration.Domain
     public interface IBudgetService : IEntityServiceBase
     {
         Task<Response<List<ProjectBudgetDto>>> GetBudgetsAsync(
-            Request<ProjectBudgetCriteria> request);
+            ProjectBudgetCriteriaDto criteria);
 
-        Task<Response<ProjectBudgetDto>> CreateBudgetAsync(
+        Task<Response<IdResponseDto>> CreateBudgetAsync(
             Guid projectId, 
             ProjectBudgetCreateDto create);
 
-        Task<Response<ProjectBudgetDto>> UpdateBudgetAsync(
-            Guid id,
+        Task<Response<IdResponseDto>> UpdateBudgetAsync(
+            Guid budgetId,
             ProjectBudgetUpdateDto update);
 
-        Task<Response<ProjectBudgetDto>> DeleteBudgetAsync(Guid id);
+        Task<Response<bool>> DeleteBudgetAsync(Guid budgetId);
 
-        Task<Response<ProjectBudgetSummaryDto>> GetBudgetSummaryAsync(Guid id);
+        Task<Response<ProjectBudgetSummaryDto>> GetBudgetSummaryAsync(Guid budgetId);
     }
 }

@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Coengineer.Portal.Shared;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Core
 {
@@ -8,7 +9,7 @@ namespace Coengineer.Portal.Core
             this IServiceCollection services, 
             string assemblyName)
         {
-            services.RegisterScopedServices<TService>(assemblyName);
+            services.RegisterAssemblies<TService>(assemblyName, DependencyLifetime.Scoped);
             return services;
         }
     }

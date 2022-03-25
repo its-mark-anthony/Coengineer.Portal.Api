@@ -25,7 +25,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<Response<List<ProjectBudgetDto>>> GetProjectBudgetsAsync(
             Guid projectId,
-            ProjectBudgetCriteria criteria)
+            ProjectBudgetCriteriaDto criteria)
         {
             try
             {
@@ -43,7 +43,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ProjectBudgetDto>> CreateProjectBudgetsAsync(
+        public async Task<Response<IdResponseDto>> CreateProjectBudgetsAsync(
             Guid projectId,
             ProjectBudgetCreateDto payload)
         {
@@ -55,16 +55,16 @@ namespace Coengineer.Portal.ApiClient
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
 
-                return await MapApiEntityResponseAsync<ProjectBudgetDto>(response.Content);
+                return await MapApiEntityResponseAsync<IdResponseDto>(response.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
 
-        public async Task<Response<ProjectBudgetDto>> UpdateProjectBudgetsAsync(
+        public async Task<Response<IdResponseDto>> UpdateProjectBudgetsAsync(
             Guid id,
             ProjectBudgetUpdateDto payload)
         {
@@ -76,16 +76,16 @@ namespace Coengineer.Portal.ApiClient
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, route));
 
-                return await MapApiEntityResponseAsync<ProjectBudgetDto>(response.Content);
+                return await MapApiEntityResponseAsync<IdResponseDto>(response.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
 
-        public async Task<Response<ProjectBudgetDto>> DeleteProjectBudgetAsync(Guid id)
+        public async Task<Response<bool>> DeleteProjectBudgetAsync(Guid id)
         {
             try
             {
@@ -94,12 +94,12 @@ namespace Coengineer.Portal.ApiClient
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, route));
 
-                return await MapApiEntityResponseAsync<ProjectBudgetDto>(response.Content);
+                return await MapApiEntityResponseAsync<bool>(response.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectBudgetDto>(exception.Message);
+                return MapApiErrorEntityResponse<bool>(exception.Message);
             }
         }
 

@@ -1,6 +1,7 @@
 ﻿using Coengineer.Portal.Shared;
 using NodaTime;
 using System;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -24,6 +25,8 @@ namespace Coengineer.Portal.Models
         public Instant DeliveryDate { get; set; }
 
         public string Description { get; set; }
+
+        public IEnumerable<ProcurementItemSaveDto> ProcurementItems { get; set; }
 
         public DeliveryDto Delivery { get; set; }
 

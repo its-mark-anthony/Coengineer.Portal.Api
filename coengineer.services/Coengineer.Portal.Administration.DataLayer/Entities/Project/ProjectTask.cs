@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using Coengineer.Portal.Core;
-using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -17,18 +16,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public int DisplayOrder { get; set; }
 
-        public Instant? StartDate { get; set; }
-
-        public Instant? EndDate { get; set; }
-
-        public decimal? EstimatedHours { get; set; }
-
-        public decimal? ActualHours { get; set; }       // TODO: Possibly removed when get all duration is OK
-
-        public decimal? Cost { get; set; }
-
-        public int? Level { get; set; }
-
         public Guid? ParentTaskId { get; set; }
 
         public virtual ProjectTask ParentTask { get; set; }
@@ -37,9 +24,9 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual Project Project { get; set; }
 
-        public virtual ICollection<ProjectTask> Tasks { get; set; }
-
         public Guid BudgetId { get; set; }
+
+        public virtual ICollection<ProjectTask> Tasks { get; set; } // TODO: remove this when we update the func of cloning
 
         public virtual ICollection<TimesheetEntry> TimesheetEntries { get; set; }
     }
