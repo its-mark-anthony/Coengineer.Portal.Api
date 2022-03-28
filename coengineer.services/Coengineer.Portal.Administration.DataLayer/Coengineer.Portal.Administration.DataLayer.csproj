@@ -61,6 +61,7 @@
     <EmbeddedResource Include="Scripts\Migration\Timesheet\202108121545_Create-timeoff-range-for-timeoffs-without-range.sql" />
     <EmbeddedResource Include="Scripts\Project\202203141711_Rename-Project-tables.sql" />
     <EmbeddedResource Include="Scripts\Project\202203241758_Update-budget-columns.sql" />
+    <EmbeddedResource Include="Scripts\DataCleansing\202203281559_Remove-unmatched-approval-histories.sql" />
   </ItemGroup>
 
   <ItemGroup>

@@ -120,6 +120,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WherePropertyExists(entityIds,
                     (source => source.EntityId, targetId => targetId));
 
+            // Obtain only valid approval histories
+            pendingHistories = pendingHistories
+                .ConditionalWhere(() => Criteria.EntityType.Equals(EntityType.Timesheet),
+                    source => _context.Timesheets.Any(timesheet => timesheet.Id.Equals(source.EntityId)))
+                .ConditionalWhere(() => Criteria.EntityType.Equals(EntityType.Timeoff),
+                    source => _context.TimeoffRanges.Any(timeoff => timeoff.Id.Equals(source.EntityId)));
+
             // TODO(apascual): Compare this query result against the pendingApprovalsQuery on unit test
             //var testGroup = _context.ApprovalHistories
             //    .Where(entity => entity.ModuleCode == Criteria.EntityType &&
