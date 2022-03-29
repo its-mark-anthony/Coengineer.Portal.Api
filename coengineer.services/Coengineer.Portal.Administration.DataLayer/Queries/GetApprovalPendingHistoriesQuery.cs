@@ -92,14 +92,26 @@ namespace Coengineer.Portal.Administration.DataLayer
             var entityIds = new List<Guid>();
             if (Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue)
             {
-                entityIds = await orderedHistories
-                    .Where(history => history.EntityStatus == ApprovalStatus.Drafted)
-                    .ConditionalWhere(() => Criteria.DateFrom.HasValue,
-                        source => source.CreatedOn >= Criteria.DateFrom.Value)
-                    .ConditionalWhere(() => Criteria.DateTo.HasValue,
-                        source => source.CreatedOn <= Criteria.DateTo.Value)
-                    .Select(history => history.EntityId)
-                    .ToListAsync();
+                if (Criteria.EntityType.Equals(EntityType.Timesheet))
+                {
+                    entityIds = await orderedHistories
+                        .Where(source => _context.Timesheets.Any(timesheet => timesheet.Id.Equals(source.EntityId) &&
+                                timesheet.DateFrom >= Criteria.DateFrom.Value &&
+                                timesheet.DateTo <= Criteria.DateTo.Value))
+                        .Select(history => history.EntityId)
+                        .Distinct()
+                        .ToListAsync();
+                }
+                else if (Criteria.EntityType.Equals(EntityType.Timeoff))
+                {
+                    entityIds = await orderedHistories
+                        .Where(source => _context.TimeoffRanges.Any(range => range.Id.Equals(source.EntityId) &&
+                            range.StartDate >= Criteria.DateFrom.Value &&
+                            range.EndDate <= Criteria.DateTo.Value))
+                        .Select(history => history.EntityId)
+                        .Distinct()
+                        .ToListAsync();
+                }
             }
 
             // Finds all pending histories with the latest batch number and creation
