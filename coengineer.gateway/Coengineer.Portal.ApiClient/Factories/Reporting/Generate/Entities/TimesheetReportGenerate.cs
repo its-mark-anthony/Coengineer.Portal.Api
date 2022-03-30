@@ -153,26 +153,27 @@ namespace Coengineer.Portal.ApiClient
                     {
                         // Find the associated project on the task entry
                         ProjectDto project = null;
-                        ProjectTaskDto task = null;
+                        string taskName = string.Empty;
 
                         if (!projects.IsNullOrEmpty())
                         {
                             foreach (var projectRecord in projects)
                             {
-                                var taskFound = TreeUtility.DeepItemSearch(
-                                    projectRecord.Tasks.ToList(),
-                                    task => task.Tasks,
-                                    task => task.Id == entry.TaskId);
-
-                                if (taskFound != null)
+                                var propertyList = TreeUtility.FindAllAscendants(
+                                                new List<string>(),
+                                                source => source.Name,
+                                                projectRecord.Tasks.ToList(),
+                                                source => source.Tasks,
+                                                source => source.Id == entry.TaskId);
+                                if (!propertyList.IsNullOrEmpty())
                                 {
                                     project = projectRecord;
-                                    task = taskFound;
+                                    taskName = string.Join(" - ", propertyList);
                                     break;
                                 }
                             }
                         }
-                        if (task == null) { return; }
+                        if (project ==null) { return; }
 
                         // Assign the item records
                         var associatedUser = users?.Find(user => user.Id == entry.CreatorId);
@@ -188,7 +189,7 @@ namespace Coengineer.Portal.ApiClient
                             TimesheetDateEntry = daily.DateEntry,
                             TimesheetTimeIn = entry.TimeIn,
                             TimesheetTimeOut = entry.TimeOut,
-                            TimesheetTaskName = task?.Name,
+                            TimesheetTaskName = taskName,
                             TimesheetComment = entry.Comment,
                             TimesheetBillableHours = entry.BillingType == BillingType.Billable ? entry.Hours : 0,
                             TimesheetNonBillableHours = entry.BillingType == BillingType.NonBillable ? entry.Hours : 0,

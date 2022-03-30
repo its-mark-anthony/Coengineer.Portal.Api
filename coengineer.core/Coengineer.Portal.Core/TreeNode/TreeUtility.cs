@@ -46,6 +46,39 @@ namespace Coengineer.Portal.Core
         }
 
         /// <summary>
+        /// Find all ascendants of a tree data for a certain property/record outputted as a list
+        /// </summary>
+        /// <param name="resultList">Result of the Property</param>
+        /// <param name="propertyExpression">Property expression on how the items be get</param>
+        /// <param name="entities">Records of the entity to search with</param>
+        /// <param name="childExpression">Children items expression</param>
+        /// <param name="predicate">Predicate on how to search the record</param>
+        /// <returns></returns>
+        public static IList<TResult> FindAllAscendants<TEntity, TResult>(
+            IList<TResult> resultList,
+            Expression<Func<TEntity, TResult>> propertyExpression,
+            IList<TEntity> entities,
+            Expression<Func<TEntity, ICollection<TEntity>>> childExpression,
+            Predicate<TEntity> predicate)
+        {
+            if (entities.IsNullOrEmpty()) return null;
+
+            foreach (var entity in entities)
+            {
+                var childrenRecords = childExpression.Compile().Invoke(entity)?.ToList();
+
+                var deepResult = FindAllAscendants(resultList, propertyExpression, childrenRecords, childExpression, predicate);
+                if (!deepResult.IsNullOrEmpty() || predicate(entity))
+                {
+                    resultList.Add(propertyExpression.Compile().Invoke(entity));
+                    break;
+                }
+            }
+
+            return resultList.Reverse().ToList();
+        }
+
+        /// <summary>
         /// Input a List of Data and re-create the data by organized level data
         /// </summary>
         /// <typeparam name="TEntity">Tasks|</typeparam>
