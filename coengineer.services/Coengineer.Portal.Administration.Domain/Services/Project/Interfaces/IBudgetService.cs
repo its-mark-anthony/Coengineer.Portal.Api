@@ -23,5 +23,9 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<bool>> DeleteBudgetAsync(Guid budgetId);
 
         Task<Response<ProjectBudgetSummaryDto>> GetBudgetSummaryAsync(Guid budgetId);
+
+        Task<Response<IdsResponseDto>> CloneBudgetsByProjectIdAsync(
+            Guid cloneProjectId,
+            Guid newProjectId);
     }
 }

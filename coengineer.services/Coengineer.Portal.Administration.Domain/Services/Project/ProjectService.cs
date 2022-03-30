@@ -8,17 +8,25 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class ProjectService
         : EntityServiceBase<AdministrationDbContext>, IProjectService
     {
+        private IBudgetService _budgetService;
+
         public ProjectService(
             AdministrationDbContext context,
-            IMapper mapper)
-            : base(context, context.UserContext, mapper)
+            IMapper mapper,
+            ILogger<ProjectService> logger,
+
+            IBudgetService budgetService
+            )
+            : base(context, context.UserContext, mapper, logger)
         {
+            _budgetService = budgetService;
         }
 
         public async Task<Response<List<ProjectDto>>> GetProjectsAsync(
@@ -127,22 +135,19 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             var queryProject = getResponse.Data.FirstOrDefault();
-            queryProject.Tasks = null;
-            var deleteRequest = new DeleteEntitiesCommand<DataLayer.Project>(DbContext, queryProject);
+            var deleteRequest = new DeleteEntitiesCommand<Project>(DbContext, queryProject);
             var deleteResult = await deleteRequest.ExecuteAsync();
             if (deleteResult.Failed)
             {
                 return Response<ProjectDetailsDto>.DatabaseRequestError(deleteResult.ErrorMessage);
             }
 
-            var mappedEntity = Mapper.Map<DataLayer.Project, ProjectDetailsDto>(deleteResult.Data.FirstOrDefault());
+            var mappedEntity = Mapper.Map<Project, ProjectDetailsDto>(deleteResult.Data.FirstOrDefault());
             return Response<ProjectDetailsDto>.Success(mappedEntity);
         }
 
         public async Task<Response<ProjectDto>> CloneEntityAsync(Guid id, ProjectCloneDto payload)
         {
-            // TODO(apascual): Need to update the clone functionality of the project since
-            // we already move task into budget.
             var request = new Request<ProjectsCriteria>(new ProjectsCriteria() { Id = id });
             var query = new GetProjectsQuery(DbContext, request);
             var response = await query.ExecuteQueryAsync();
@@ -157,19 +162,12 @@ namespace Coengineer.Portal.Administration.Domain
                     Resource.GetString(CoreResource.EntityNotFound, id));
             }
 
-            var sourceProject = response.Data.FirstOrDefault();
-            var clonedTask = TreeUtility.ConvertDataByLevel(sourceProject.Tasks,
-                (task => task.Tasks),
-                (task => task.ParentTaskId),
-                 task => task.DisplayOrder);
-
-            var clonedProject = Mapper.Map(payload, sourceProject);
-
             // At first Create Clone Project without Task
+            var clonedProject = Mapper.Map(payload, response.Data.FirstOrDefault());
             clonedProject.Id = Guid.Empty;
             clonedProject.Tasks = null;
 
-            var command = new CreateEntitiesCommand<DataLayer.Project>(
+            var command = new CreateEntitiesCommand<Project>(
                 DbContext, new[] { clonedProject });
             var createResponse = await command.ExecuteAsync();
             if (createResponse.Failed || createResponse.Data.IsNullOrEmpty())
@@ -177,42 +175,12 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<ProjectDto>.DatabaseRequestError(createResponse.Failed ?
                         createResponse.ErrorMessage : Resource.GetString(CoreResource.DatabaseIssue));
             }
-
-            // Then create the related Tasks
-            if (!clonedTask.IsNullOrEmpty())
-            {
-                var newProject = createResponse.Data.FirstOrDefault();
-                clonedTask = ResetEntityIds(clonedTask, newProject.Id);
-
-                var taskSaveList = new ProjectTaskSaveListDto
-                {
-                    Tasks = Mapper.Map<List<ProjectTaskSaveDto>>(clonedTask)
-                };
-
-                //var saveResponse = await _taskService.SaveTaskAsync(newProject.Id, taskSaveList);
-                //if (saveResponse.Failed)
-                //{
-                //    return Response<ProjectDto>.DatabaseRequestError(Resource.GetString(CoreResource.DatabaseIssue));
-                //}
-            }
-
             var mappedEntity = Mapper.Map<ProjectDto>(createResponse.Data.FirstOrDefault());
+
+            // Then create the related Budgets/Task
+            await _budgetService.CloneBudgetsByProjectIdAsync(id, mappedEntity.Id);
+
             return Response<ProjectDto>.Success(mappedEntity);
-        }
-
-        private ICollection<ProjectTask> ResetEntityIds(ICollection<ProjectTask> tasks, Guid projectId)
-        {
-            if (tasks.IsNullOrEmpty())
-                return tasks;
-
-            foreach (var task in tasks)
-            {
-                task.Id = Guid.Empty;
-                task.ProjectId = projectId;
-                task.ParentTaskId = task.ParentTaskId.HasValue ? (Guid?)Guid.Empty : null;
-                task.Tasks = ResetEntityIds(task.Tasks, projectId);
-            }
-            return tasks;
         }
     }
 }

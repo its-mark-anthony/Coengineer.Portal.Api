@@ -37,6 +37,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ProjectBudget ParentBudget { get; set; }
 
+        public virtual ICollection<ProjectBudget> Budgets { get; set; }
+
         public virtual ICollection<ProcurementItem> ProcurementItems { get; set; }
 
         [NotMapped]

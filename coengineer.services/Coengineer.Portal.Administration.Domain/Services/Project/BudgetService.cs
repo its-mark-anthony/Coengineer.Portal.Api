@@ -22,6 +22,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProjectBudgetCreateCommand _createCommand;
         private readonly IProjectBudgetUpdateCommand _updateCommand;
         private readonly IProjectBudgetDeleteCommand _deleteCommand;
+        private readonly IProjectBudgetCloneCommand _cloneCommand;
 
         public BudgetService(
             AdministrationDbContext context,
@@ -33,7 +34,8 @@ namespace Coengineer.Portal.Administration.Domain
 
             IProjectBudgetCreateCommand createCommand,
             IProjectBudgetUpdateCommand updateCommand,
-            IProjectBudgetDeleteCommand deleteCommand)
+            IProjectBudgetDeleteCommand deleteCommand,
+            IProjectBudgetCloneCommand cloneCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _listQuery = listQuery;
@@ -42,6 +44,7 @@ namespace Coengineer.Portal.Administration.Domain
             _createCommand = createCommand;
             _updateCommand = updateCommand;
             _deleteCommand = deleteCommand;
+            _cloneCommand = cloneCommand;
         }
 
         public async Task<Response<List<ProjectBudgetDto>>> GetBudgetsAsync(
@@ -160,6 +163,57 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<ProjectBudgetSummaryDto>.BadRequestError(
                     $"Error while retrieving the summary with id {id}.");
             }
+        }
+
+        public async Task<Response<IdsResponseDto>> CloneBudgetsByProjectIdAsync(
+            Guid cloneProjectId,
+            Guid newProjectId)
+        {
+            try
+            {
+                var idsResult = new IdsResponseDto();
+                var budgetResponse = await GetBudgetsAsync(
+                    new ProjectBudgetCriteriaDto() { ProjectId = cloneProjectId });
+                if (budgetResponse.Failed || budgetResponse.Data.IsNullOrEmpty())
+                    return Response<IdsResponseDto>.Success(idsResult);
+
+                var commandModel = new ProjectBudgetCloneSummaryCommandModel()
+                {
+                    ProjectId = newProjectId,
+                    Budgets = Mapper.Map<List<ProjectBudgetCloneCommandModel>>(budgetResponse.Data)
+                };
+                await _cloneCommand.ExecuteAsync(commandModel);
+
+                return Response<IdsResponseDto>.Success(_cloneCommand.GetResult());
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdsResponseDto>.BadRequestError(
+                    $"Error while creating project budgets.");
+            }
+        }
+
+        private async Task<List<IdResponseDto>> DescendentBudgetCreateAsnyc(
+            ICollection<ProjectBudgetDto> budgets,
+            Guid projectId,
+            Guid parentBudgetId)
+        {
+            var idsResult = new List<IdResponseDto>();
+            foreach (var budget in budgets)
+            {
+                var commandModel = Mapper.Map<ProjectBudgetCreateCommandModel>(budget);
+                commandModel.ProjectId = projectId;
+                commandModel.ParentBudgetId = parentBudgetId;
+
+                await _createCommand.ExecuteAsync(commandModel);
+                var idResponse = _createCommand.GetResult();
+
+                idsResult.Add(new IdResponseDto { Id = idResponse.Id });
+                idsResult.AddRange(await DescendentBudgetCreateAsnyc(budget.Budgets, projectId, idResponse.Id));
+            }
+
+            return idsResult;
         }
 
         private IList<string> ValidateUpdatePayload(Guid targetId, ProjectBudgetUpdateDto update)
