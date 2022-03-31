@@ -62,6 +62,7 @@
     <EmbeddedResource Include="Scripts\Project\202203141711_Rename-Project-tables.sql" />
     <EmbeddedResource Include="Scripts\Project\202203241758_Update-budget-columns.sql" />
     <EmbeddedResource Include="Scripts\DataCleansing\202203281559_Remove-unmatched-approval-histories.sql" />
+    <EmbeddedResource Include="Scripts\Project\202203301519_Update-budget-constraint-on-project.sql" />
   </ItemGroup>
 
   <ItemGroup>
