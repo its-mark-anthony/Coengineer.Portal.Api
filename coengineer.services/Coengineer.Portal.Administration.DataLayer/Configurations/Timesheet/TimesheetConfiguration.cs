@@ -12,6 +12,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne()
                 .HasForeignKey(timesheetDaily => timesheetDaily.TimesheetId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder
+                .HasMany(timesheet => timesheet.ApprovalHistories)
+                .WithOne()
+                .HasForeignKey(history => history.EntityId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

@@ -73,6 +73,14 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<TimesheetDto, TimesheetReportResponseDto>(MemberList.Destination).ReverseMap();
             CreateMap<TimesheetEntryDto, TimesheetReportResponseDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<TimesheetSummaryCriteriaDto, TimesheetSummaryCriteria>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.StartDate,
+                    opt => opt.MapFrom(source => NodatimeUtility.ConvertStringToInstant(source.StartDate)))
+                .ForMember(
+                    destination => destination.EndDate,
+                    opt => opt.MapFrom(source => NodatimeUtility.ConvertStringToInstant(source.EndDate)));
         }
     }
 }
