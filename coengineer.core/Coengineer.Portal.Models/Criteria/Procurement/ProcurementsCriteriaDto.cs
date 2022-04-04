@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProcurementsCriteriaDto : EntityBaseCriteria
+    public class ProcurementsCriteriaDto : BaseFilterCriteria
     {
         public string OrderNo { get; set; }
 
@@ -16,5 +16,8 @@ namespace Coengineer.Portal.Models
 
         public EntityType? EntityType { get; set; }
 
+        public IEnumerable<Guid> EntityIds { get; set; }
+
+        public bool IncludeDetails { get; set; }
     }
 }

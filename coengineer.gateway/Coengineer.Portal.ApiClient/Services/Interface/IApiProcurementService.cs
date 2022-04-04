@@ -8,17 +8,17 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiProcurementService : IApiClientBase
     {
-        Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(ProcurementsCriteria criteria);
+        Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(ProcurementsCriteriaDto criteria);
 
         Task<Response<ProcurementDto>> GetProcurementAsync(Guid id);
 
-        Task<Response<ProcurementDto>> CreateProcurementAsync(ProcurementCreateDto payload);
+        Task<Response<IdResponseDto>> CreateProcurementAsync(ProcurementCreateDto payload);
 
-        Task<Response<ProcurementDto>> UpdateProcurementAsync(
+        Task<Response<IdResponseDto>> UpdateProcurementAsync(
             Guid id,
             ProcurementUpdateDto payload);
 
-        Task<Response<ProcurementDto>> CloneProcurementAsync(Guid id);
+        Task<Response<IdResponseDto>> CloneProcurementAsync(Guid id);
 
         Task<Response<List<ProcurementItemDto>>> GetProcurementItemsAsync(Guid procurementId);
 
@@ -26,16 +26,16 @@ namespace Coengineer.Portal.ApiClient
             Guid procurementId,
             Guid itemId);
 
-        Task<Response<ProcurementItemDto>> CreateProcurementItemAsync(
+        Task<Response<IdResponseDto>> CreateProcurementItemAsync(
             Guid procurementId,
             ProcurementItemSaveDto payload);
 
-        Task<Response<ProcurementItemDto>> UpdateProcurementItemAsync(
+        Task<Response<IdResponseDto>> UpdateProcurementItemAsync(
             Guid procurementId,
             Guid itemId,
             ProcurementItemSaveDto payload);
 
-        Task<Response<ProcurementItemDto>> DeleteProcurementItemAsync(
+        Task<Response<bool>> DeleteProcurementItemAsync(
             Guid procurementId,
             Guid itemId);
     }

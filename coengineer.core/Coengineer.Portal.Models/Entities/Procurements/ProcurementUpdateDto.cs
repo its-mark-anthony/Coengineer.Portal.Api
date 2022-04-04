@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using Coengineer.Portal.Shared;
+using System.ComponentModel.DataAnnotations;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
@@ -8,10 +8,10 @@ namespace Coengineer.Portal.Models
     {
         public bool IsApplyGst { get; set; }
 
-        [PropertyRequired]
+        [Required(ErrorMessage = "Cannot be blank.")]
         public Instant OrderDate { get; set; }
 
-        [PropertyRequired]
+        [Required(ErrorMessage = "Cannot be blank.")]
         public Instant DeliveryDate { get; set; }
 
         public string Description { get; set; }

@@ -1,0 +1,57 @@
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.Administration.DataLayer
+{
+    public interface IProcurementItemUpdateCommand : 
+        IDbCommand2<ProcurementItemUpdateCommandModel, IdResponseDto> { }
+
+    public class ProcurementItemUpdateCommand : 
+        DbCommandBase2<ProcurementItemUpdateCommandModel, IdResponseDto>,
+        IProcurementItemUpdateCommand
+    {
+        private ProcurementItem _procurementItem;
+
+        public ProcurementItemUpdateCommand(AdministrationDbContext dbContext)
+            : base(dbContext, dbContext.UserContext)
+        { }
+
+        protected override async Task BuildCommandAsync()
+        {
+            _procurementItem.BudgetId = _cmd.BudgetId;
+            _procurementItem.Description = _cmd.Description;
+            _procurementItem.AccountAllocation = _cmd.AccountAllocation;
+            _procurementItem.Quantity = _cmd.Quantity;
+            _procurementItem.UnitPrice = _cmd.UnitPrice;
+            _procurementItem.Status = _cmd.Status;
+
+            await Task.Run(() => DbContext.UpdateRange(_procurementItem));
+            _result.Id = _procurementItem.Id;
+        }
+
+        protected override bool ValidateModel()
+        {
+            var context = (DbContext as AdministrationDbContext);
+            _procurementItem = context.ProcurementItems
+                .SingleOrDefault(p => p.Id == _cmd.ProcurementItemId);
+
+            return !Equals(_procurementItem, null) &&
+                !Equals(_cmd.ProcurementItemId, Guid.Empty);
+        }
+    }
+
+    public class ProcurementItemUpdateCommandModel
+    { 
+        public Guid ProcurementItemId { get; set; }
+        public Guid BudgetId { get; set; }
+        public string Description { get; set; }
+        public AllocationType AccountAllocation { get; set; }
+        public int Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
+        public DeliveryStatus Status { get; set; }
+    }
+}

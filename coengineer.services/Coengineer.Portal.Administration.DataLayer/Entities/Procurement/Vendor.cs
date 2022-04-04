@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 
@@ -23,5 +25,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid EntityId { get; set; }
 
         public EntityType EntityType { get; set; }
+
+        [NotMapped]
+        public virtual ICollection<Attachment> Attachments { get; set; }
     }
 }
