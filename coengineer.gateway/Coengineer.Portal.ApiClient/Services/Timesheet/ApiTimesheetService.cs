@@ -381,6 +381,25 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<List<TimesheetSummaryDto>>> GetTimesheetSummaryAsync(
+            TimesheetSummaryCriteriaDto criteria)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/summary{ criteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<List<TimesheetSummaryDto>>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<TimesheetSummaryDto>>(exception.Message);
+            }
+        }
+
         private async Task AttachApprovalProcessorToResponseAsync(Response<TimesheetDto> response)
         {
             if (response?.Data == null) { return; }

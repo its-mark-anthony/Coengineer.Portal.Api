@@ -78,7 +78,6 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<List<ProjectBudgetDto>>.BadRequestError(
                     $"Error while retrieving project budgets.");
             }
-
         }
 
         public async Task<Response<IdResponseDto>> CreateBudgetAsync(

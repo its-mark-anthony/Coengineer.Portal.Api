@@ -9,6 +9,7 @@ using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.DataLayer;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -17,17 +18,24 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IEventBus _eventBus;
         private readonly ITimeoffService _timeoffService;
 
+        private readonly ITimesheetSummaryQuery _summaryQuery;
+
         public TimesheetService(
             AdministrationDbContext context,
             IUserContext userContext,
             IMapper mapper,
-
             IEventBus eventBus,
-            ITimeoffService timeoffService) 
-            : base(context, userContext, mapper)
+            ILogger<TimesheetService> logger,
+
+            ITimeoffService timeoffService,
+
+            ITimesheetSummaryQuery summaryQuery)
+            : base(context, userContext, mapper, logger)
         {
             _eventBus = eventBus;
             _timeoffService = timeoffService;
+
+            _summaryQuery = summaryQuery;
         }
 
         public async Task<Response<List<TimesheetDto>>> GetTimesheetsAsync(
@@ -371,6 +379,24 @@ namespace Coengineer.Portal.Administration.Domain
             payload = new TimesheetSaveDto() { TimesheetDailies = clonedDailies };
             var createResponse = await SaveTimesheetAsync(payload);
             return createResponse;
+        }
+
+        public async Task<Response<List<TimesheetSummaryDto>>> GetTimesheetSummaryAsync(
+            TimesheetSummaryCriteriaDto criteria)
+        {
+            try
+            {
+                var summaryCriteria = Mapper.Map<TimesheetSummaryCriteria>(criteria);
+                var summary = await Task.Run(() => _summaryQuery.GetQuery(summaryCriteria).ToList());
+
+                return Response<List<TimesheetSummaryDto>>.Success(summary);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<TimesheetSummaryDto>>.BadRequestError(
+                    $"Error while retrieving timesheet summary.");
+            }
         }
 
         private DataLayer.Timesheet MapTimesheet(TimesheetSaveDto source, DataLayer.Timesheet destination)
