@@ -23,10 +23,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetProcurementsAsync([FromQuery] ProcurementsCriteria criteria)
+        public async Task<IActionResult> GetProcurementsAsync([FromQuery] ProcurementsCriteriaDto criteria)
         {
-            var request = new Request<ProcurementsCriteria>(criteria);
-            var response = await _procurementService.GetProcurementsAsync(request);
+            var response = await _procurementService.GetProcurementsAsync(criteria);
             return Ok(response);
         }
 
@@ -39,7 +38,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateProcurementAsync([FromBody] ProcurementCreate payload)
+        public async Task<IActionResult> CreateProcurementAsync([FromBody] ProcurementCreateDto payload)
         {
             var response = await _procurementService.CreateProcurementAsync(payload);
             return Ok(response);
@@ -55,13 +54,12 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(response);
         }
 
-        [HttpPost]
+        [HttpGet]
         [Route("{id}/clone")]
         public async Task<IActionResult> CloneProcurementAsync(
-            Guid id,
-            [FromBody] ProcurementCloneDto payload)
+            Guid id)
         {
-            var response = await _procurementService.CloneProcurementAsync(id, payload);
+            var response = await _procurementService.CloneProcurementAsync(id);
             return Ok(response);
         }
 

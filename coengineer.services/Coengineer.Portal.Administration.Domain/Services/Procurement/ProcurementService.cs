@@ -9,6 +9,8 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.EventBus;
+using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -20,393 +22,326 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly ICompanyService _companyService;
         private readonly IAttachmentService _attachmentService;
 
+        private readonly IProcurementListingQuery _listingQuery;
+        private readonly IProcurementQuery _procurementQuery;
+        private readonly IProcurementItemQuery _lineItemQuery;
+
+        private readonly IProcurementCreateCommand _createCommand;
+        private readonly IProcurementUpdateCommand _updateCommand;
+        private readonly IProcurementCloneCommand _cloneCommand;
+
+        private readonly IProcurementItemCreateCommand _lineItemCreateCommand;
+        private readonly IProcurementItemUpdateCommand _lineItemUpdateCommand;
+        private readonly IProcurementItemDeleteCommand _lineItemDeleteCommand;
+
         public ProcurementService(
             AdministrationDbContext context,
             IMapper mapper,
+            ILogger<ProcurementService> logger,
+
             IEventBus eventBus,
             IApprovalService approvalService,
             ICompanyService companyService,
-            IAttachmentService attachmentService)
-            : base(context, context.UserContext, mapper)
+            IAttachmentService attachmentService,
+
+            IProcurementListingQuery listingQuery,
+            IProcurementQuery procurementQuery,
+            IProcurementItemQuery lineItemQuery,
+
+            IProcurementCreateCommand createCommand,
+            IProcurementUpdateCommand updateCommand,
+            IProcurementCloneCommand cloneCommand,
+            IProcurementItemCreateCommand lineItemCreateCommand,
+            IProcurementItemUpdateCommand lineItemUpdateCommand,
+            IProcurementItemDeleteCommand lineItemDeleteCommand)
+            : base(context, context.UserContext, mapper, logger)
         {
             _approvalService = approvalService;
             _companyService = companyService;
             _attachmentService = attachmentService;
             _eventBus = eventBus;
+
+            _listingQuery = listingQuery;
+            _procurementQuery = procurementQuery;
+            _lineItemQuery = lineItemQuery;
+
+            _createCommand = createCommand;
+            _updateCommand = updateCommand;
+            _cloneCommand = cloneCommand;
+
+            _lineItemCreateCommand = lineItemCreateCommand;
+            _lineItemUpdateCommand = lineItemUpdateCommand;
+            _lineItemDeleteCommand = lineItemDeleteCommand;
         }
 
-        public async Task<Response<List<ProcurementDto>>> GetProcurementsAsync(Request<ProcurementsCriteria> request)
+        public async Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(ProcurementsCriteriaDto criteria)
         {
-            var queryRequest = new GetProcurementsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<List<ProcurementDto>>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
+            try
+            {
+                var listCriteria = Mapper.Map<ProcurementListingCriteria>(criteria);
+                var procurements = await Task.Run(() => _listingQuery
+                    .GetQuery(listCriteria).ToList());
 
-            var mappedEntity = Mapper.Map<List<ProcurementDto>>(queryResult.Data);
-            await GetProcurementStatusesAsync(mappedEntity);
-
-            if (!request.Criteria.Statuses.IsNullOrEmpty())
-                mappedEntity = mappedEntity
-                    .Where(entity => request.Criteria.Statuses.Contains(entity.Status))
-                    .ToList();
-
-            return Response<List<ProcurementDto>>.Success(mappedEntity);
+                return Response<List<ProcurementSummaryDto>>.Success(procurements);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProcurementSummaryDto>>.BadRequestError(
+                    $"Error while retrieving procurements.");
+            }
         }
 
         public async Task<Response<ProcurementDto>> GetProcurementAsync(Guid id)
         {
-            var criteria = new ProcurementsCriteria()
+            try
             {
-                Id = id,
-                IncludeDetails = true,
-            };
-            var queryRequest = new GetProcurementsQuery(DbContext, new Request<ProcurementsCriteria>(criteria));
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-                return Response<ProcurementDto>.DatabaseRequestError(queryResult.ErrorMessage);
+                var procurement = await _procurementQuery
+                    .GetQuery(new BaseCriteria() { Id = id })
+                    .ToListAsync();
 
-            var mappedEntity = Mapper.Map<ProcurementDto>(queryResult.Data.FirstOrDefault());
-            
-            await UpdateTaxPercentAsync(mappedEntity);
-            await GetProcurementStatusAsync(mappedEntity);
-            await GetRelatedAttachmentsAsync(mappedEntity);
+                var mappedEntity = procurement.FirstOrDefault();
+                await GetProcurementStatusAsync(mappedEntity);
+                await GetRelatedAttachmentsAsync(mappedEntity);
 
-            return Response<ProcurementDto>.Success(mappedEntity, queryResult.TotalCount);
+                return Response<ProcurementDto>.Success(mappedEntity);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ProcurementDto>.BadRequestError(
+                    $"Error while retrieving procurement with id {id}.");
+            }
         }
 
-        public async Task<Response<ProcurementDto>> CreateProcurementAsync(ProcurementCreate createPayload)
+        public async Task<Response<IdResponseDto>> CreateProcurementAsync(
+            ProcurementCreateDto createPayload)
         {
-            var validationErrors = ValidateProperties(createPayload);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<ProcurementDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
-
-            var entity = Mapper.Map<Procurement>(createPayload);
-
-            var request = new CreateEntitiesCommand<Procurement>(DbContext, entity);
-            var response = await request.ExecuteAsync();
-            if (response.Failed)
-                return Response<ProcurementDto>
-                    .DatabaseRequestError(response.ErrorMessage);
-
-            var record = response.Data.FirstOrDefault();
-            if (createPayload.Delivery != null)
+            try
             {
-                var deliveryEntity = Mapper.Map<Delivery>(record.Delivery);
-                deliveryEntity.EntityId = response.Data.FirstOrDefault().Id;
-                deliveryEntity.EntityType = EntityType.Procurement;
+                var validationErrors = ValidateProperties(createPayload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-                var deliveryRequest = new UpdateEntitiesCommand<Delivery>(DbContext, deliveryEntity);
-                var deliveryResponse = await deliveryRequest.ExecuteAsync();
-                if (deliveryResponse.Failed)
-                    return Response<ProcurementDto>.DatabaseRequestError(deliveryResponse.ErrorMessage);
+                var commandModel = Mapper.Map<ProcurementCreateCommandModel>(createPayload);
+                await _createCommand.ExecuteAsync(commandModel);
 
-                record.Delivery = deliveryResponse.Data.FirstOrDefault();
-            }
+                var entityResult = _createCommand.GetResult();
 
-            if (createPayload.Vendor != null)
-            {
-                var vendorEntity = Mapper.Map<Vendor>(record.Vendor);
-                vendorEntity.EntityId = response.Data.FirstOrDefault().Id;
-                vendorEntity.EntityType = EntityType.Procurement;
-
-                var vendorRequest = new UpdateEntitiesCommand<Vendor>(DbContext, vendorEntity);
-                var vendorResponse = await vendorRequest.ExecuteAsync();
-                if (vendorResponse.Failed)
-                    return Response<ProcurementDto>
-                        .DatabaseRequestError(vendorResponse.ErrorMessage);
-
-                record.Vendor = vendorResponse.Data.FirstOrDefault();
-            }
-
-            // Dispatch the creation of approval history
-            var eventPayload = new ExecuteApprovalActionEvent()
-            {
-                ExecutorUserId = UserContext.UserId,
-                Requests = new List<ApprovalActionRequestDto>()
+                // Dispatch the creation of approval history
+                var eventPayload = new ExecuteApprovalActionEvent()
+                {
+                    ExecutorUserId = UserContext.UserId,
+                    Requests = new List<ApprovalActionRequestDto>()
                 {
                     ApprovalActionRequestDto.CreateDraftRequest(
                         UserContext.UserId,
-                        record.Id,
-                        record.EntityId,
+                        entityResult.Id,
+                        entityResult.EntityId,
                         EntityType.Procurement)
                 }
-            };
-            _eventBus.Publish(eventPayload);
+                };
+                _eventBus.Publish(eventPayload);
 
-            var mappedEntity = Mapper.Map<ProcurementDto>(record);
-            mappedEntity.Status = ApprovalStatus.Drafted;
+                // Upload Attachments
+                await UploadRelatedAttachmentsAsync(entityResult, createPayload.Vendor);
 
-            await UploadRelatedAttachmentsAsync(mappedEntity, createPayload.Vendor);
-
-            return Response<ProcurementDto>.Success(mappedEntity);
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
+            }
+            catch(Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating project budget.");
+            }
         }
 
-        public async Task<Response<ProcurementDto>> UpdateProcurementAsync(
+        public async Task<Response<IdResponseDto>> UpdateProcurementAsync(
             Guid id,
             ProcurementUpdateDto updatePayload)
         {
-            var validationErrors = ValidateProperties(updatePayload);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<ProcurementDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
-
-            var request = new Request<ProcurementsCriteria>(
-                new ProcurementsCriteria() { Id = id, IncludeDetails = true });
-
-            var queryRequest = new GetProcurementsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<ProcurementDto>.DatabaseRequestError(queryResult.ErrorMessage);
-
-            if (queryResult.Data.IsNullOrEmpty())
-                return Response<ProcurementDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
-
-            var procurement = queryResult.Data.FirstOrDefault();
-            Mapper.Map(updatePayload, procurement);
-
-            if (procurement.Delivery != null)
+            try
             {
-                procurement.Delivery.EntityId = procurement.Id;
-                procurement.Delivery.EntityType = EntityType.Procurement;
-            }
+                var validationErrors = ValidateProperties(updatePayload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            if (procurement.Vendor != null)
-            {
-                procurement.Vendor.EntityId = procurement.Id;
-                procurement.Vendor.EntityType = EntityType.Procurement;
-            }
+                var commandModel = Mapper.Map<ProcurementUpdateCommandModel>(updatePayload);
+                commandModel.ProcurementId = id;
+                await _updateCommand.ExecuteAsync(commandModel);
 
-            var updateRequest = new UpdateEntitiesCommand<Procurement>(DbContext, procurement);
-            var response = await updateRequest.ExecuteAsync();
-            if (response.Failed)
-                return Response<ProcurementDto>
-                    .DatabaseRequestError(response.ErrorMessage);
+                var entityResult = _updateCommand.GetResult();
 
-            // Dispatch the creation of approval history
-            var record = response.Data.FirstOrDefault();
-            var eventPayload = new ExecuteApprovalActionEvent()
-            {
-                ExecutorUserId = UserContext.UserId,
-                Requests = new List<ApprovalActionRequestDto>()
+                // Dispatch the creation of approval history
+                var eventPayload = new ExecuteApprovalActionEvent()
+                {
+                    ExecutorUserId = UserContext.UserId,
+                    Requests = new List<ApprovalActionRequestDto>()
                 {
                     ApprovalActionRequestDto.CreateDraftRequest(
                         UserContext.UserId,
-                        record.Id,
-                        record.EntityId,
+                        entityResult.Id,
+                        entityResult.EntityId,
                         EntityType.Procurement)
                 }
-            };
-            _eventBus.Publish(eventPayload);
+                };
+                _eventBus.Publish(eventPayload);
 
-            var mappedEntity = Mapper.Map<ProcurementDto>(response.Data.FirstOrDefault());
-            mappedEntity.Status = ApprovalStatus.Drafted;
+                // Upload Attachments
+                await SaveRelatedAttachmentsAsync(entityResult, updatePayload.Vendor);
 
-            await SaveRelatedAttachmentsAsync(mappedEntity, updatePayload.Vendor);
-
-            return Response<ProcurementDto>.Success(mappedEntity);
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating procurement with id: {id}.");
+            }
         }
 
-        public async Task<Response<ProcurementDto>> CloneProcurementAsync(
-            Guid id,
-            ProcurementCloneDto payload)
+        public async Task<Response<IdResponseDto>> CloneProcurementAsync(Guid id)
         {
-            var criteria = new ProcurementsCriteria()
+            try
             {
-                Id = id,
-                IncludeDetails = true,
-            };
-            var queryRequest = new GetProcurementsQuery(DbContext, new Request<ProcurementsCriteria>(criteria));
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-                return Response<ProcurementDto>.DatabaseRequestError(queryResult.ErrorMessage);
+                var commandModel = new ProcurementCloneCommandModel() { Id = id };
+                await _cloneCommand.ExecuteAsync(commandModel);
 
-            var copyData = queryResult.Data.FirstOrDefault();
-            var createPayload = Mapper.Map<ProcurementCreate>(copyData);
-            createPayload.OrderNo = payload.OrderNo;
+                var entityResult = _cloneCommand.GetResult();
 
-            var createResponse = await CreateProcurementAsync(createPayload);
-            if (createResponse.Succeeded && !copyData.ProcurementItems.IsNullOrEmpty())
-            {
-                var itemCreatePayload = Mapper.Map<List<ProcurementItemSaveDto>>(copyData.ProcurementItems);
-                var itemCreateResponse = await CreateProcurementItemAsync(createResponse.Data.Id, itemCreatePayload);
-                if (!itemCreateResponse.Failed && !itemCreateResponse.Data.IsNullOrEmpty())
-                    createResponse.Data.ProcurementItems = itemCreateResponse.Data;
+                // Dispatch the creation of approval history
+                var eventPayload = new ExecuteApprovalActionEvent()
+                {
+                    ExecutorUserId = UserContext.UserId,
+                    Requests = new List<ApprovalActionRequestDto>()
+                {
+                    ApprovalActionRequestDto.CreateDraftRequest(
+                        UserContext.UserId,
+                        entityResult.Id,
+                        entityResult.EntityId,
+                        EntityType.Procurement)
+                }
+                };
+                _eventBus.Publish(eventPayload);
+
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
             }
-
-            return createResponse;
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while cloning procurement with id: {id}.");
+            }
         }
 
         public async Task<Response<List<ProcurementItemDto>>> GetProcurementItemsAsync(Guid procurementId)
         {
-            var criteria = new ProcurementItemsCriteria()
+            try
             {
-                ProcurementId = procurementId,
-            };
+                var criteria = new ProcurementItemListCriteria { ProcurementId = procurementId };
+                var procurements = await Task.Run(() => _lineItemQuery
+                    .GetQuery(criteria).ToList());
 
-            var queryRequest = new GetProcurementItemsQuery(DbContext,
-                new Request<ProcurementItemsCriteria>(criteria));
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<List<ProcurementItemDto>>.DatabaseRequestError(queryResult.ErrorMessage);
-
-            var mappedEntities = Mapper.Map<List<ProcurementItemDto>>(queryResult.Data);
-            return Response<List<ProcurementItemDto>>.Success(mappedEntities, queryResult.TotalCount);
+                return Response<List<ProcurementItemDto>>.Success(procurements);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProcurementItemDto>>.BadRequestError(
+                    $"Error while retrieving procurement line items.");
+            }
         }
 
         public async Task<Response<ProcurementItemDto>> GetProcurementItemAsync(Guid procurementId, Guid itemId)
         {
-            var criteria = new ProcurementItemsCriteria()
+            try
             {
-                ProcurementId = procurementId,
-                Id = itemId,
-            };
+                var criteria = new ProcurementItemListCriteria { Id = itemId, ProcurementId = procurementId };
+                var procurement = await Task.Run(() => _lineItemQuery
+                    .GetQuery(criteria).FirstOrDefault());
 
-            var queryRequest = new GetProcurementItemsQuery(DbContext,
-                new Request<ProcurementItemsCriteria>(criteria));
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-                return Response<ProcurementItemDto>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
-
-            var mappedEntities = Mapper.Map<ProcurementItemDto>(queryResult.Data.FirstOrDefault());
-            return Response<ProcurementItemDto>.Success(mappedEntities, queryResult.TotalCount);
+                return Response<ProcurementItemDto>.Success(procurement);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ProcurementItemDto>.BadRequestError(
+                    $"Error while updating procurement line item with id: {itemId}.");
+            }
         }
 
-        public async Task<Response<ProcurementItemDto>> CreateProcurementItemAsync(
+        public async Task<Response<IdResponseDto>> CreateProcurementItemAsync(
             Guid procurementId,
             ProcurementItemSaveDto payload)
         {
-            var validationErrors = ValidateProperties(payload);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<ProcurementItemDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
+            try
+            {
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var entity = Mapper.Map<ProcurementItem>(payload);
-            entity.ProcurementId = procurementId;
+                var commandModel = Mapper.Map<ProcurementItemCreateCommandModel>(payload);
+                commandModel.ProcurementId = procurementId;
 
-            var request = new CreateEntitiesCommand<ProcurementItem>(DbContext, entity);
-            var response = await request.ExecuteAsync();
-            if (response.Failed)
-                return Response<ProcurementItemDto>
-                    .DatabaseRequestError(response.ErrorMessage);
+                await _lineItemCreateCommand.ExecuteAsync(commandModel);
 
-            var mappedEntity = Mapper.Map<ProcurementItemDto>(response.Data.FirstOrDefault());
-            return Response<ProcurementItemDto>.Success(mappedEntity);
+                var entityResult = _lineItemCreateCommand.GetResult();
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating procurement line item.");
+            }
         }
 
-        public async Task<Response<List<ProcurementItemDto>>> CreateProcurementItemAsync(
-            Guid procurementId,
-            List<ProcurementItemSaveDto> payload)
-        {
-            var validationErrors = ValidateProperties(payload);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<List<ProcurementItemDto>>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
-
-            var entities = Mapper.Map<List<ProcurementItem>>(payload);
-
-            foreach (var entity in entities)
-                entity.ProcurementId = procurementId;
-
-            var request = new CreateEntitiesCommand<ProcurementItem>(DbContext, entities.ToArray());
-            var response = await request.ExecuteAsync();
-            if (response.Failed)
-                return Response<List<ProcurementItemDto>>
-                    .DatabaseRequestError(response.ErrorMessage);
-
-            var mappedEntity = Mapper.Map<List<ProcurementItemDto>>(response.Data);
-            return Response<List<ProcurementItemDto>>.Success(mappedEntity);
-        }
-
-        public async Task<Response<ProcurementItemDto>> UpdateProcurementItemAsync(
+        public async Task<Response<IdResponseDto>> UpdateProcurementItemAsync(
             Guid procurementId,
             Guid itemId,
             ProcurementItemSaveDto payload)
         {
-            var validationErrors = ValidateProperties(payload);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<ProcurementItemDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
+            try
+            {
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var request = new Request<ProcurementItemsCriteria>(
-                new ProcurementItemsCriteria() { ProcurementId = procurementId, Id = itemId });
+                var commandModel = Mapper.Map<ProcurementItemUpdateCommandModel>(payload);
+                commandModel.ProcurementItemId = itemId;
 
-            var queryRequest = new GetProcurementItemsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<ProcurementItemDto>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
+                await _lineItemUpdateCommand.ExecuteAsync(commandModel);
 
-            if (queryResult.Data.IsNullOrEmpty())
-                return Response<ProcurementItemDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, itemId));
-
-            var procurementDetails = queryResult.Data.FirstOrDefault();
-            Mapper.Map(payload, procurementDetails);
-
-            var updateRequest = new UpdateEntitiesCommand<ProcurementItem>(DbContext, procurementDetails);
-            var response = await updateRequest.ExecuteAsync();
-            if (response.Failed)
-                return Response<ProcurementItemDto>
-                    .DatabaseRequestError(response.ErrorMessage);
-
-            var mappedEntity = Mapper.Map<ProcurementItemDto>(response.Data.FirstOrDefault());
-            return Response<ProcurementItemDto>.Success(mappedEntity);
+                var entityResult = _lineItemUpdateCommand.GetResult();
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating procurement line item with id: {itemId}");
+            }
         }
 
-        public async Task<Response<ProcurementItemDto>> DeleteProcurementItemAsync(Guid id)
+        public async Task<Response<bool>> DeleteProcurementItemAsync(Guid id)
         {
-            var request = new Request<ProcurementItemsCriteria>(
-                new ProcurementItemsCriteria() { Id = id });
+            try
+            {
+                var commandModel = new ProcurementItemDeleteCommandModel() { ProcurementItemId = id };
+                await _lineItemDeleteCommand.ExecuteAsync(commandModel);
 
-            var queryRequest = new GetProcurementItemsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<ProcurementItemDto>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
-
-            if (queryResult.Data.IsNullOrEmpty())
-                return Response<ProcurementItemDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
-
-            var procurementDetails = queryResult.Data.FirstOrDefault();
-            var updateRequest = new DeleteEntitiesCommand<ProcurementItem>(DbContext, procurementDetails);
-            var response = await updateRequest.ExecuteAsync();
-            if (response.Failed)
-                return Response<ProcurementItemDto>
-                    .DatabaseRequestError(response.ErrorMessage);
-
-            var mappedEntity = Mapper.Map<ProcurementItemDto>(response.Data.FirstOrDefault());
-            return Response<ProcurementItemDto>.Success(mappedEntity);
-        }
-
-        private async Task GetProcurementStatusesAsync(List<ProcurementDto> procurements)
-        {
-            if (procurements.IsNullOrEmpty())
-                return;
-
-            var approvalStatusRequests = procurements
-                .Select(entity => new ApprovalStatusRequestDto()
-                    {
-                        EntityId = entity.Id,
-                        EntityType = EntityType.Procurement,
-                        EntityParentId = entity.EntityId
-                    });
-
-            var approvalStatusResponse = await _approvalService.GetApprovalStatusesAsync(
-                new ApprovalStatusesRequestDto() { Data = approvalStatusRequests.ToList() });
-            if (approvalStatusResponse.Succeeded && !approvalStatusResponse.Data.IsNullOrEmpty())
-                procurements.ForEach(entity =>
-                    {
-                        var approvalStatus = approvalStatusResponse.Data
-                            .Where(status => status.EntityId.Equals(entity.Id))
-                            .FirstOrDefault();
-                        entity.Status = approvalStatus?.Status ?? ApprovalStatus.None;
-                        entity.ApprovalProcessor = approvalStatus?.ApprovalProcessor;
-                    });
+                return Response<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while deleting procurement line item with id: {id}.");
+            }
         }
 
         private async Task GetProcurementStatusAsync(ProcurementDto procurement)
@@ -421,18 +356,6 @@ namespace Coengineer.Portal.Administration.Domain
 
             procurement.Status = approvalStatusResponse.Data?.Status ?? ApprovalStatus.None;
             procurement.ApprovalProcessor = approvalStatusResponse.Data?.ApprovalProcessor;
-        }
-
-        private async Task UpdateTaxPercentAsync(ProcurementDto procurement)
-        {
-            var companySettingResponse = await _companyService.GetCompanySettingsAsync();
-            var taxSetting = companySettingResponse.Data?
-                .SelectMany(category => category.Settings)
-                .FirstOrDefault(setting => setting.Code.Equals(SettingConstants.CompanyProcurementDefaultTaxPercentage))
-                ?.Value;
-            if (!Equals(taxSetting, null) &&
-                int.TryParse(taxSetting, out var percentage))
-                procurement.TaxPercent = percentage;
         }
 
         private async Task GetRelatedAttachmentsAsync(ProcurementDto procurement)
@@ -453,11 +376,11 @@ namespace Coengineer.Portal.Administration.Domain
         }
 
         private async Task UploadRelatedAttachmentsAsync(
-            ProcurementDto procurement,
+            Procurement procurement,
             VendorSaveDto vendor)
         {
             if (Equals(vendor, null) ||
-                vendor.Attachments.IsNullOrEmpty()) 
+                vendor.Attachments.IsNullOrEmpty())
                 return;
 
             var saveAttachments = vendor.Attachments
@@ -477,18 +400,15 @@ namespace Coengineer.Portal.Administration.Domain
                 {
                     Attachments = saveAttachments
                 });
-            procurement.Vendor.Attachments = attachmentResponse.Data;
         }
 
         private async Task SaveRelatedAttachmentsAsync(
-            ProcurementDto procurement,
+            Procurement procurement,
             VendorSaveDto vendor)
         {
-            await GetRelatedAttachmentsAsync(procurement);
-
             // Determine removed attachments
             var attachmentList = vendor?.Attachments;
-            var allAttachments = procurement.Vendor.Attachments;
+            var allAttachments = procurement.Vendor?.Attachments;
             var removeAttachments = allAttachments?.Where(source => !Equals(attachmentList, null)?
                 !attachmentList.Any(attachment => attachment.Id.HasValue ?
                         attachment.Id.Value.Equals(source.Id) : false) : true)

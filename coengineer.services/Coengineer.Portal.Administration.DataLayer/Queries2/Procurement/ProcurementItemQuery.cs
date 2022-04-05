@@ -1,0 +1,71 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
+
+namespace Coengineer.Portal.Administration.DataLayer
+{
+    public interface IProcurementItemQuery :
+        IDbQuery2<ProcurementItemDto, ProcurementItemListCriteria>
+    { }
+
+    public class ProcurementItemQuery :
+        DbQueryBase2<ProcurementItemDto, ProcurementItemListCriteria>,
+        IProcurementItemQuery
+    {
+        private List<ProjectBudget> _budgets;
+        public ProcurementItemQuery(AdministrationDbContext dbContext)
+            : base(dbContext)
+        { }
+
+        protected override IQueryable<ProcurementItemDto> BuildQuery()
+        {
+            var context = (DbContext as AdministrationDbContext);
+
+            _budgets = context.ProjectBudgets
+                .ToList();
+
+            var query = context.ProcurementItems
+                .Include(lineItem => lineItem.Procurement)
+                    .ThenInclude(lineItem => lineItem.ApprovalHistories)
+                .ConditionalWhere(() => _criteria.Id.HasValue,
+                    lineItem => lineItem.Id.Equals(_criteria.Id.Value))
+                .ConditionalWhere(() => _criteria.ProcurementId.HasValue,
+                    lineItem => lineItem.ProcurementId.Equals(_criteria.ProcurementId.Value))
+                .WherePropertyExists(_criteria.Ids,
+                    (source => source.Id, targetId => targetId));
+
+            var summary = query
+                .AsEnumerable()
+                .Select(entity => new ProcurementItemDto
+                {
+                    Id = entity.Id,
+                    ProcurementId = entity.ProcurementId,
+                    BudgetId = entity.BudgetId,
+                    Code = GetBudgetCode(entity),
+                    Description = entity.Description,
+                    AccountAllocation = entity.AccountAllocation,
+                    Quantity = entity.Quantity,
+                    UnitPrice = entity.UnitPrice,
+                    Status = entity.Status,
+                });
+
+            return summary.AsQueryable();
+        }
+
+        private string GetBudgetCode(ProcurementItem lineItem)
+        {
+            var budgets = _budgets?.Where(budget => budget.Id == lineItem.BudgetId);
+            return !budgets.IsNullOrEmpty() ?
+                $"{budgets.FirstOrDefault().Code} - {budgets.FirstOrDefault().Name}" : string.Empty;
+        }
+    }
+
+    public class ProcurementItemListCriteria : BaseFilterCriteria
+    {
+        public Guid? ProcurementId { get; set; }
+    }
+}

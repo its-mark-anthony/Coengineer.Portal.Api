@@ -43,6 +43,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
+
             _deleteCommand = deleteCommand;
             _cloneCommand = cloneCommand;
         }
@@ -191,28 +192,6 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<IdsResponseDto>.BadRequestError(
                     $"Error while creating project budgets.");
             }
-        }
-
-        private async Task<List<IdResponseDto>> DescendentBudgetCreateAsnyc(
-            ICollection<ProjectBudgetDto> budgets,
-            Guid projectId,
-            Guid parentBudgetId)
-        {
-            var idsResult = new List<IdResponseDto>();
-            foreach (var budget in budgets)
-            {
-                var commandModel = Mapper.Map<ProjectBudgetCreateCommandModel>(budget);
-                commandModel.ProjectId = projectId;
-                commandModel.ParentBudgetId = parentBudgetId;
-
-                await _createCommand.ExecuteAsync(commandModel);
-                var idResponse = _createCommand.GetResult();
-
-                idsResult.Add(new IdResponseDto { Id = idResponse.Id });
-                idsResult.AddRange(await DescendentBudgetCreateAsnyc(budget.Budgets, projectId, idResponse.Id));
-            }
-
-            return idsResult;
         }
 
         private IList<string> ValidateUpdatePayload(Guid targetId, ProjectBudgetUpdateDto update)

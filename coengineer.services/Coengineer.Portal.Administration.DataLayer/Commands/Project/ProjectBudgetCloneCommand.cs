@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -18,7 +17,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         private int _sequenceNo { get; set; }
         private Project _project;
-        private List<ProjectBudget> _createEntityRefs;
+        private readonly List<ProjectBudget> _createEntityRefs;
 
         public ProjectBudgetCloneCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
@@ -27,7 +26,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override async Task BuildCommandAsync()
         {
             var displayOrder = 0;
-            var context = (DbContext as AdministrationDbContext);
             foreach (var model in _cmd.Budgets)
             {
                 displayOrder++;
@@ -58,7 +56,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
                 _createEntityRefs.Add(entity);
             }
-            await context.AddRangeAsync(_createEntityRefs);
+            await DbContext.AddRangeAsync(_createEntityRefs);
 
             _result.Ids = _createEntityRefs.Select(entity => entity.Id).ToList();
         }
@@ -66,9 +64,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override bool ValidateModel()
         {
             var context = (DbContext as AdministrationDbContext);
-
             _project = context.Projects
-                .Include(p => p.Tasks)
                 .SingleOrDefault(p => p.Id == _cmd.ProjectId);
 
             return _project != null;
@@ -116,10 +112,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     },
                     Budgets = DescendentsBudgetCreate(model.Budgets)
                 };
-
                 entityReferences.Add(entity);
             }
-
             return entityReferences;
         }
     }
@@ -127,7 +121,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class ProjectBudgetCloneSummaryCommandModel
     {
         public Guid ProjectId { get; set; }
-
         public ICollection<ProjectBudgetCloneCommandModel> Budgets { get; set; }
     }
 
@@ -146,5 +139,4 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid? ParentBudgetId { get; set; }
         public IEnumerable<ProjectBudgetCloneCommandModel> Budgets { get; set; }
     }
-
 }

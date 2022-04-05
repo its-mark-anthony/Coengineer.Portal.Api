@@ -432,7 +432,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 ApprovalHistory = latestHistory,
                 TargetForCreation = true,
-                EntityParentId = request.EntityParentId ?? Guid.Empty,
+                EntityParentId = request.EntityParentId ?? latestHistory.EntityParentId ?? Guid.Empty,
             };
             var approvalProcessorQuery = new GetApprovalProcessorQuery(
                 DbContext, approvalProcessorRequest);

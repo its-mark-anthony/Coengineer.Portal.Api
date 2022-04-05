@@ -3,7 +3,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class DeliveryDto
+    public class DeliveryDto : EntityBaseDto
     {
         public string ContactUserName { get; set; }
 

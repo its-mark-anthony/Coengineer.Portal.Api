@@ -57,11 +57,11 @@ namespace Coengineer.Portal.Api
             CreateMap<ProjectClientPurchaseOrderCriteriaDto, ProjectClientPurchaseOrderCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<ProjectClientContractCriteriaDto, ProjectClientContractCriteria>(MemberList.Destination).ReverseMap();
 
-            CreateMap<ProcurementsCriteriaDto, ProcurementsCriteria>(MemberList.Destination)
-                .ForMember(
-                    destination => destination.EntityIds,
-                    opt => opt.MapFrom(source => source.EntityId.HasValue ? new List<Guid>() { source.EntityId.Value } : null))
-                .ReverseMap();
+            //CreateMap<ProcurementsCriteriaDto, ProcurementsCriteria>(MemberList.Destination)
+            //    .ForMember(
+            //        destination => destination.EntityIds,
+            //        opt => opt.MapFrom(source => source.EntityId.HasValue ? new List<Guid>() { source.EntityId.Value } : null))
+            //    .ReverseMap();
             CreateMap<EntityModuleApprovalPathsCriteriaDto, EntityModuleApprovalPathsCriteria>(MemberList.Destination).ReverseMap();
         }
     }

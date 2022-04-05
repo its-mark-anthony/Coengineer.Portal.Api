@@ -87,8 +87,6 @@ namespace Coengineer.Portal.Api
 
             CreateMap<ProjectDto, ProjectSummaryDto>(MemberList.Destination).ReverseMap();
 
-            CreateMap<ProcurementCreate, ProcurementCreateDto>(MemberList.Destination).ReverseMap();
-
             CreateMap<ProjectApprovalPathSaveDto, EntityModuleApprovalPathCreateDto>(MemberList.Destination).ReverseMap();
         }
     }
