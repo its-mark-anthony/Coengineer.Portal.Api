@@ -386,6 +386,10 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
+                if (criteria.ShowAllUsers && !UserContext.HasPermission(PermissionCode.TimesheetViewOtherUsers))
+                    return Response<List<TimesheetSummaryDto>>.ForbiddenRequestError(
+                        Resource.GetString(CoreResource.RequestUnauthorized));
+
                 var summaryCriteria = Mapper.Map<TimesheetSummaryCriteria>(criteria);
                 var summary = await Task.Run(() => _summaryQuery.GetQuery(summaryCriteria).ToList());
 
