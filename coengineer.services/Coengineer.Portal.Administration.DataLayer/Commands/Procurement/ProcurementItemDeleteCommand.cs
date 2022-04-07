@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -28,6 +30,15 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
             _procurementItem = context.ProcurementItems
                 .SingleOrDefault(p => p.Id == _cmd.ProcurementItemId);
+
+            if (_procurementItem.Status != DeliveryStatus.Draft)
+            {
+                _errorMessages = new List<string>()
+                { 
+                    $"Cannot delete procurement item with id: {_cmd.ProcurementItemId} due to its status.",
+                };
+                return false;
+            }
 
             return !Equals(_procurementItem, null) &&
                 !Equals(_cmd.ProcurementItemId, Guid.Empty);

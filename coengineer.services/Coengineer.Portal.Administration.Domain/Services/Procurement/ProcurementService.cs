@@ -336,6 +336,11 @@ namespace Coengineer.Portal.Administration.Domain
 
                 return Response<bool>.Success(true);
             }
+            catch(DatabaseAccessException dbError)
+            {
+                Logger.LogError(dbError.Message);
+                return Response<bool>.UnprocessableEntityError(dbError.ErrorMessage);
+            }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
