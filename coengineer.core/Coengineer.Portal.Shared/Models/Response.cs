@@ -116,6 +116,20 @@ namespace Coengineer.Portal.Shared
             return Error(HttpStatusCode.Forbidden, errors);
         }
 
+        public static Response<TData> ForbiddenRequestError(params string[] messages)
+        {
+            var errors = new List<Error>();
+            Array.ForEach(messages, message =>
+            {
+                errors.Add(new Error()
+                {
+                    Code = ErrorCode.Forbidden,
+                    Message = message
+                });
+            });
+            return Error(HttpStatusCode.Forbidden, errors.ToArray());
+        }
+
         public static Response<TData> Error(HttpStatusCode code, params Error[] errors)
         {
             return new Response<TData>()

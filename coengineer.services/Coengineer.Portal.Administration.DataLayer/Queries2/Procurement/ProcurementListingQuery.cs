@@ -44,6 +44,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var summary = query
                 .AsEnumerable()
+                .OrderByDescending(entity => entity.CreatedOn)
                 .Select(entity => new ProcurementSummaryDto
                 {
                     Id = entity.Id,
