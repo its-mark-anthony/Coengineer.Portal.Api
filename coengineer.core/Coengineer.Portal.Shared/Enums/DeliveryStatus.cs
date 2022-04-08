@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Shared
     {
         None = 0,
         Draft = 1,
-        Pending = 2,
+        Partial = 2,
         Received = 3,
     }
 }
