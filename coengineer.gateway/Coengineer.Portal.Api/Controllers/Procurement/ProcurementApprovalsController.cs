@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -13,16 +12,16 @@ using Microsoft.Extensions.Logging;
 namespace Coengineer.Portal.Api.Controllers
 {
     /// <summary>
-    /// Project Procurement Approvals controller class
+    /// Procurement Approvals controller class
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteProjects)]
+    [Route(ApiConstants.ApiRouteProcurements)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
-    public class ProjectProcurementApprovalsController : ApiControllerBase
+    public class ProcurementApprovalsController : ApiControllerBase
     {
         private readonly IApiApprovalService _apiApprovalService;
 
@@ -32,7 +31,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
         /// <param name="apiApprovalService">API Approval Service</param>
-        public ProjectProcurementApprovalsController(
+        public ProcurementApprovalsController(
             IMapper mapper,
             ILogger<ProcurementsController> logger,
             IApiApprovalService apiApprovalService)
@@ -42,19 +41,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the approval queues for project procurements
+        /// Gets the approval queues for procurements
         /// </summary>
-        /// <param name="id">Id of the Project.</param>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("{id}/procurements/approvals/queues")]
+        [Route("approvals/queues")]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<List<ApprovalQueueDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetProcurementApprovalQueuesAsync(Guid id,
+        public async Task<IActionResult> GetProcurementApprovalQueuesAsync(
             [FromQuery] ApprovalQueueCriteriaDto criteria)
         {
             var apiCriteria = mapper.Map<ApprovalQueueCriteria>(criteria);
-            apiCriteria.EntityParentId = id;
             apiCriteria.EntityType = EntityType.Procurement;
 
             var response = await _apiApprovalService.GetAllApprovalQueuesAsync(apiCriteria);
@@ -64,49 +61,42 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Dispatches an approval action based on the request payload provided for project procurements
         /// </summary>
-        /// <param name="id">Id of the Project.</param>
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("{id}/procurements/approvals/action")]
+        [Route("approvals/action")]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> DispatchProcurementApprovalActionAsync(Guid id,
+        public async Task<IActionResult> DispatchProcurementApprovalActionAsync(
             [FromBody] ApprovalActionRequestDto request)
         {
-            request.EntityParentId = id;
             var response = await _apiApprovalService.DispatchApprovalActionAsync(request);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Dispatches an approval action based on the request payload provided provided for project procurements
+        /// Dispatches an approval action based on the request payload provided provided for procurements
         /// </summary>
-        /// <param name="id">Id of the Project.</param>
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("{id}/procurements/approvals/actions")]
+        [Route("approvals/actions")]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> DispatchProcurementApprovalActionsAsync(Guid id,
+        public async Task<IActionResult> DispatchProcurementApprovalActionsAsync(
             [FromBody] ApprovalActionRequestsDto request)
         {
-            foreach (var record in request.Data)
-                record.EntityParentId = id;
-
             var response = await _apiApprovalService.DispatchApprovalActionsAsync(request);
             return ApiResponse(response);
         }
 
         /// <summary>
-        /// Gets the approval statistics of the currently logged in approver under the project procurements
+        /// Gets the approval statistics of the currently logged in approver under the procurements
         /// </summary>
-        /// <param name="id">Id of the Project.</param>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("{id}/procurements/approvals/statistics")]
+        [Route("approvals/statistics")]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<ApprovalStatisticsDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetProcurementApprovalStatisticsAsync(Guid id,
+        public async Task<IActionResult> GetProcurementApprovalStatisticsAsync(
             [FromBody] ApprovalStatisticsRequestDto criteria)
         {
             criteria.EntityType = EntityType.Procurement;

@@ -8,7 +8,6 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
-using Coengineer.Portal.EventBus;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,9 +16,7 @@ namespace Coengineer.Portal.Administration.Domain
     public class ProcurementService
         : EntityServiceBase<AdministrationDbContext>, IProcurementService
     {
-        private readonly IEventBus _eventBus;
         private readonly IApprovalService _approvalService;
-        private readonly ICompanyService _companyService;
         private readonly IAttachmentService _attachmentService;
 
         private readonly IProcurementListingQuery _listingQuery;
@@ -39,9 +36,7 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper,
             ILogger<ProcurementService> logger,
 
-            IEventBus eventBus,
             IApprovalService approvalService,
-            ICompanyService companyService,
             IAttachmentService attachmentService,
 
             IProcurementListingQuery listingQuery,
@@ -57,9 +52,7 @@ namespace Coengineer.Portal.Administration.Domain
             : base(context, context.UserContext, mapper, logger)
         {
             _approvalService = approvalService;
-            _companyService = companyService;
             _attachmentService = attachmentService;
-            _eventBus = eventBus;
 
             _listingQuery = listingQuery;
             _procurementQuery = procurementQuery;
@@ -129,20 +122,13 @@ namespace Coengineer.Portal.Administration.Domain
 
                 var entityResult = _createCommand.GetResult();
 
-                // Dispatch the creation of approval history
-                var eventPayload = new ExecuteApprovalActionEvent()
-                {
-                    ExecutorUserId = UserContext.UserId,
-                    Requests = new List<ApprovalActionRequestDto>()
-                {
+                // Dispatch Draft Approval History
+                await _approvalService.DispatchApprovalActionAsync(
                     ApprovalActionRequestDto.CreateDraftRequest(
                         UserContext.UserId,
                         entityResult.Id,
                         entityResult.EntityId,
-                        EntityType.Procurement)
-                }
-                };
-                _eventBus.Publish(eventPayload);
+                        EntityType.Procurement));
 
                 // Upload Attachments
                 await UploadRelatedAttachmentsAsync(entityResult, createPayload.Vendor);
@@ -174,20 +160,13 @@ namespace Coengineer.Portal.Administration.Domain
 
                 var entityResult = _updateCommand.GetResult();
 
-                // Dispatch the creation of approval history
-                var eventPayload = new ExecuteApprovalActionEvent()
-                {
-                    ExecutorUserId = UserContext.UserId,
-                    Requests = new List<ApprovalActionRequestDto>()
-                {
+                // Dispatch Draft Approval History
+                await _approvalService.DispatchApprovalActionAsync(
                     ApprovalActionRequestDto.CreateDraftRequest(
                         UserContext.UserId,
                         entityResult.Id,
                         entityResult.EntityId,
-                        EntityType.Procurement)
-                }
-                };
-                _eventBus.Publish(eventPayload);
+                        EntityType.Procurement));
 
                 // Upload Attachments
                 await SaveRelatedAttachmentsAsync(entityResult, updatePayload.Vendor);
@@ -211,20 +190,13 @@ namespace Coengineer.Portal.Administration.Domain
 
                 var entityResult = _cloneCommand.GetResult();
 
-                // Dispatch the creation of approval history
-                var eventPayload = new ExecuteApprovalActionEvent()
-                {
-                    ExecutorUserId = UserContext.UserId,
-                    Requests = new List<ApprovalActionRequestDto>()
-                {
+                // Dispatch Draft Approval History
+                await _approvalService.DispatchApprovalActionAsync(
                     ApprovalActionRequestDto.CreateDraftRequest(
                         UserContext.UserId,
                         entityResult.Id,
                         entityResult.EntityId,
-                        EntityType.Procurement)
-                }
-                };
-                _eventBus.Publish(eventPayload);
+                        EntityType.Procurement));
 
                 return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
             }
