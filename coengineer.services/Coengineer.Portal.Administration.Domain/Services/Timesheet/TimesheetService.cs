@@ -187,7 +187,7 @@ namespace Coengineer.Portal.Administration.Domain
             _eventBus.Publish(eventPayload);
 
             // Attach the job to action response
-            entityResponse.Data.Status = ApprovalStatus.Drafted;
+            entityResponse.Data.ApprovalStatus = ApprovalStatus.Drafted;
             return entityResponse;
         }
         public async Task<Response<List<TimesheetDto>>> GetOverdueTimesheetAsync(

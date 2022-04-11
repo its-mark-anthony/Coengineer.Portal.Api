@@ -1,16 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
-using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetDto : EntityBaseDto, IAuditableCreate
+    public class TimesheetDto : EntityApprovalBaseDto, IAuditableCreate
     {
         public Guid UserId { get; set; }
-
-        public ApprovalStatus Status { get; set; }
 
         public Instant DateFrom { get; set; }
 
@@ -32,8 +29,6 @@ namespace Coengineer.Portal.Models
         public List<TimeoffDto> Timeoffs {get;set;}
 
         public ICollection<TimesheetDailyDto> TimesheetDailies { get; set; }
-
-        public ApprovalProcessorDto ApprovalProcessor { get; set; }
 
         public decimal WorkHours => BillableHours + NonBillableHours;
 
