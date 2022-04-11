@@ -359,7 +359,7 @@ namespace Coengineer.Portal.Administration.Domain
                     EntityParentId = procurement.EntityId,
                 });
 
-            procurement.Status = approvalStatusResponse.Data?.Status ?? ApprovalStatus.None;
+            procurement.ApprovalStatus = approvalStatusResponse.Data?.Status ?? ApprovalStatus.None;
             procurement.ApprovalProcessor = approvalStatusResponse.Data?.ApprovalProcessor;
         }
 

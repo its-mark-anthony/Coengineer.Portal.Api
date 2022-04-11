@@ -3,7 +3,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class ApprovalQueueDto
+    public class ApprovalQueueDto : EntityApprovalBaseDto
     {
         public string UserFullName { get; set; }
 
@@ -12,9 +12,5 @@ namespace Coengineer.Portal.Models
         public EntityType EntityType { get; set; }
 
         public dynamic EntityObject { get; set; }
-
-        public ApprovalStatus ApprovalStatus { get; set; }
-
-        public ApprovalProcessorDto ApprovalProcessor { get; set; }
     }
 }

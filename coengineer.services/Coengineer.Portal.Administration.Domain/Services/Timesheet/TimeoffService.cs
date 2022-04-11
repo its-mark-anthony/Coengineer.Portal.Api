@@ -169,7 +169,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             // Assign the updated timeoff job summary
             updatedTimeoffRange.JobSummary = eventPayload.JobDataSummary;
-            updatedTimeoffRange.Status = ApprovalStatus.WaitingForApproval;
+            updatedTimeoffRange.ApprovalStatus = ApprovalStatus.WaitingForApproval;
 
             return Response<TimeoffRangeDto>.Success(updatedTimeoffRange);
         }
@@ -221,7 +221,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             // Construct response payload based on the job summary information
             createdEntity.JobSummary = eventPayload.JobDataSummary;
-            createdEntity.Status = ApprovalStatus.WaitingForApproval;
+            createdEntity.ApprovalStatus = ApprovalStatus.WaitingForApproval;
 
             return Response<TimeoffRangeDto>.Success(createdEntity);
         }

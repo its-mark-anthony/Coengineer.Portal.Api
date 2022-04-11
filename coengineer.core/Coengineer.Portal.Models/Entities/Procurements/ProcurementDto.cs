@@ -6,7 +6,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProcurementDto : EntityBaseDto
+    public class ProcurementDto : EntityApprovalBaseDto
     {
         public string OrderNo { get; set; }
 
@@ -35,9 +35,5 @@ namespace Coengineer.Portal.Models
             ((TaxPercent/100)*TotalAmount) : TotalAmount;
 
         public ICollection<ProcurementItemDto> ProcurementItems { get; set; }
-
-        public ApprovalStatus Status { get; set; }
-
-        public ApprovalProcessorDto ApprovalProcessor { get; set; }
     }
 }

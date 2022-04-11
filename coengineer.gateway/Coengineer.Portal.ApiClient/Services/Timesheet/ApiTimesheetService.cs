@@ -100,7 +100,7 @@ namespace Coengineer.Portal.ApiClient
                 {
                     var foundHistory = approvalHistories.Find(history => history.EntityId == record.Id);
                     if (foundHistory == null) { return; }
-                    record.Status = foundHistory.EntityStatus;
+                    record.ApprovalStatus = foundHistory.EntityStatus;
                 });
                 return timesheetResponse;
             }
@@ -254,12 +254,12 @@ namespace Coengineer.Portal.ApiClient
                 {
                     var foundHistory = approvalHistories.Find(history => history.EntityId == record.Id);
                     if (foundHistory == null) { return; }
-                    record.Status = foundHistory.EntityStatus;
+                    record.ApprovalStatus = foundHistory.EntityStatus;
                 });
 
                 // Get Pending Approval Paths
                 timesheetResponse.Data = timesheetResponse.Data
-                    .Where(timesheet => CommonUtility.GetUnsubmittedStatuses().Contains(timesheet.Status)).ToList();
+                    .Where(timesheet => CommonUtility.GetUnsubmittedStatuses().Contains(timesheet.ApprovalStatus)).ToList();
 
                 // Search overdue timeoffs
                 timesheetResponse.Data = await SearchOverdueTimeoffWeek(apiCriteria.UserId.Value, timesheetResponse.Data);
@@ -409,7 +409,7 @@ namespace Coengineer.Portal.ApiClient
                 EntityType = EntityType.Timesheet
             };
             var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
-            response.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
+            response.Data.ApprovalStatus = approvalStatus.Data?.Status ?? ApprovalStatus.None;
             response.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
         }
 
@@ -442,7 +442,7 @@ namespace Coengineer.Portal.ApiClient
                     if (!timeoffRangeResponse.Data.IsNullOrEmpty() &&
                         timeoffRangeResponse.Data
                         .Where(timeoff =>
-                            CommonUtility.GetUnsubmittedStatuses(EntityType.Timeoff).Contains(timeoff.Status))
+                            CommonUtility.GetUnsubmittedStatuses(EntityType.Timeoff).Contains(timeoff.ApprovalStatus))
                         .Any())
                         timesheetFilteredData.Add(record);
                 }
