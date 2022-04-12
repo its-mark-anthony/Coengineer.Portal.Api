@@ -55,13 +55,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Description = entity.Description,
                     EntityId = entity.EntityId,
                     EntityType = entity.EntityType,
-                    Status = entity.Status,
+                    ApprovalStatus = entity.Status,
                 });
 
             if (!_criteria.Statuses.IsNullOrEmpty())
             {
                 summary = summary
-                    .Where(entity => _criteria.Statuses.Contains(entity.Status));
+                    .Where(entity => _criteria.Statuses.Contains(entity.ApprovalStatus));
             }
 
             return summary.AsQueryable();

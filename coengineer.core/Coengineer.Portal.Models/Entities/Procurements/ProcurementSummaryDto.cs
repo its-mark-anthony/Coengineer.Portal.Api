@@ -4,7 +4,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProcurementSummaryDto : EntityBaseDto
+    public class ProcurementSummaryDto : EntityApprovalBaseDto
     {
         public string OrderNo { get; set; }
 
@@ -19,7 +19,5 @@ namespace Coengineer.Portal.Models
         public Guid EntityId { get; set; }
 
         public EntityType EntityType { get; set; }
-
-        public ApprovalStatus Status { get; set; }
     }
 }
