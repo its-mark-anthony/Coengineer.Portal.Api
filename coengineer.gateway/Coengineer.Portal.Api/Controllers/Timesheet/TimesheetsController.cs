@@ -4,7 +4,6 @@ using System.Net;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -172,6 +171,21 @@ namespace Coengineer.Portal.Api.Controllers
         {
             var timesheet = await _apiTimesheetService.CloneTimesheetAsync(id, dateString);
             return ApiResponse(timesheet);
+        }
+
+        /// <summary>
+        /// Gets timesheet summary of users
+        /// </summary>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("summary")]
+        [AuthorizePermission(PermissionCode.TimesheetViewOthers)]
+        [ProducesResponseType(typeof(Response<List<TimesheetSummaryDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetTimesheetSummaryAsync(
+            [FromQuery] TimesheetSummaryCriteriaDto criteria)
+        {
+            var response = await _apiTimesheetService.GetTimesheetSummaryAsync(criteria);
+            return ApiResponse(response);
         }
     }
 }

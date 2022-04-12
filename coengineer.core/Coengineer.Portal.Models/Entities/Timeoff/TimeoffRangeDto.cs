@@ -1,11 +1,10 @@
-﻿using Coengineer.Portal.Shared;
-using NodaTime;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffRangeDto : EntityBaseDto, IJobSummaryEntity
+    public class TimeoffRangeDto : EntityApprovalBaseDto, IJobSummaryEntity
     {
         public Guid UserId { get; set; }
 
@@ -14,10 +13,6 @@ namespace Coengineer.Portal.Models
         public Instant EndDate { get; set; }
 
         public decimal DurationInHours { get; set; }
-
-        public ApprovalStatus Status { get; set; }
-
-        public ApprovalProcessorDto ApprovalProcessor { get; set; }
 
         public IEnumerable<TimeoffDto> Timeoffs { get; set; }
 

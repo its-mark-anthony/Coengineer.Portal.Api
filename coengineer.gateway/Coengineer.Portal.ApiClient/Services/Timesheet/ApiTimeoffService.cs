@@ -74,7 +74,7 @@ namespace Coengineer.Portal.ApiClient
                         EntityType = EntityType.Timeoff
                     };
                     var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
-                    timeoffRangeResponse.Data.Status = approvalStatus.Data?.Status ?? ApprovalStatus.None;
+                    timeoffRangeResponse.Data.ApprovalStatus = approvalStatus.Data?.Status ?? ApprovalStatus.None;
                     timeoffRangeResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
                 }
                 return timeoffRangeResponse;
@@ -146,7 +146,7 @@ namespace Coengineer.Portal.ApiClient
                 {
                     var foundHistory = approvalHistories.Find(history => history.EntityId == record.Id);
                     if (foundHistory == null) { return; }
-                    record.Status = foundHistory.EntityStatus;
+                    record.ApprovalStatus = foundHistory.EntityStatus;
                 });
 
                 return timeoffRangeResponse;
@@ -168,11 +168,11 @@ namespace Coengineer.Portal.ApiClient
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
                 }
 
-                if (timeoffResponse.Data.Status != ApprovalStatus.WaitingForApproval &&
-                    timeoffResponse.Data.Status != ApprovalStatus.Rejected)
+                if (timeoffResponse.Data.ApprovalStatus != ApprovalStatus.WaitingForApproval &&
+                    timeoffResponse.Data.ApprovalStatus != ApprovalStatus.Rejected)
                 {
                     return MapApiUnprocessableEntityResponse<TimeoffRangeDto>(
-                        Resource.GetString(TimeoffResource.TimeoffApprovalError, timeoffResponse.Data.Status));
+                        Resource.GetString(TimeoffResource.TimeoffApprovalError, timeoffResponse.Data.ApprovalStatus));
                 }
 
                 var updateResponse = await ApiHttpClient(ApiRequester.Admin).PutAsync(

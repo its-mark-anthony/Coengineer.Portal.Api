@@ -24,6 +24,8 @@ namespace Coengineer.Portal.Shared
         TimesheetView,
         TimesheetEdit,
         TimesheetManage,
+        TimesheetViewOthers,
+        TimesheetViewOtherUsers,
 
         ProjectView,
         ProjectEdit,

@@ -44,85 +44,6 @@
             </summary>
             <param name="response">Response to be converted</param>
         </member>
-        <member name="T:Coengineer.Portal.Api.Controllers.ProcurementsController">
-            <summary>
-            Procurement controller class
-            </summary>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProcurementsController},Coengineer.Portal.ApiClient.IApiProcurementService)">
-            <summary>
-            Constructor
-            </summary>
-            <param name="mapper">Data mapper</param>
-            <param name="logger">Data logger</param>
-            <param name="apiProcurementService">API Procurement Service</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementsAsync(Coengineer.Portal.Models.ProcurementsCriteriaDto)">
-            <summary>
-            Gets the list of approval paths
-            </summary>
-            <param name="criteria">Search Criteria</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementAsync(System.Guid)">
-            <summary>
-            Gets the Procurement information by id
-            </summary>
-            <param name="id">Id of the entity to obtain.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CreateProcurementAsync(Coengineer.Portal.Models.ProcurementCreateDto)">
-            <summary>
-            Creates the Procurement
-            </summary>
-            <param name="payload">Entity payload to create.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.UpdateProcurementAsync(System.Guid,Coengineer.Portal.Models.ProcurementUpdateDto)">
-            <summary>
-            Updates the Procurement by id
-            </summary>
-            <param name="id">Id of the target entity to be updated.</param>
-            <param name="payload">Payload to update the entity.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CloneProcurementAsync(System.Guid)">
-            <summary>
-            Clones the selected Procurement
-            </summary>
-            <param name="id">Id of the target entity to be updated.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetLineItemsAsync(System.Guid)">
-            <summary>
-            Gets the Procurement Detail List
-            </summary>
-            <param name="id">Id of the entity to obtain.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementItemAsync(System.Guid,System.Guid)">
-            <summary>
-            Gets specific Procurement Detail Item
-            </summary>
-            <param name="id">Id of the entity to obtain.</param>
-            <param name="itemId">Id of the specific item to obtain.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CreateProcurementItemAsync(System.Guid,Coengineer.Portal.Models.ProcurementItemSaveDto)">
-            <summary>
-            Creates a Procurement Line Item
-            </summary>
-            <param name="id">Id of the Procurement</param>
-            <param name="payload">Entity payload to create.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.UpdateProcurementItemAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProcurementItemSaveDto)">
-            <summary>
-            Updates a Procurement Line Item
-            </summary>
-            <param name="id">Id of the Procurement</param>
-            <param name="itemId">Line Item Id of the Procurement Item</param>
-            <param name="payload">Entity payload to create.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.DeleteProcurementItemAsync(System.Guid,System.Guid)">
-            <summary>
-            Deletes a Procurement Line Item
-            </summary>
-            <param name="id">Id of the Procurement</param>
-            <param name="itemId">Line Item Id of the Procurement Item</param>
-        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ApprovalPathsController">
             <summary>
             Approval Path controller class
@@ -483,6 +404,122 @@
             </summary>
             <param name="criteria">Search Criteria</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController">
+            <summary>
+            Procurement Approvals controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProcurementsController},Coengineer.Portal.ApiClient.IApiApprovalService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiApprovalService">API Approval Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController.GetProcurementApprovalQueuesAsync(Coengineer.Portal.Models.ApprovalQueueCriteriaDto)">
+            <summary>
+            Gets the approval queues for procurements
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController.DispatchProcurementApprovalActionAsync(Coengineer.Portal.Models.ApprovalActionRequestDto)">
+            <summary>
+            Dispatches an approval action based on the request payload provided for project procurements
+            </summary>
+            <param name="request">Approval action request payload</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController.DispatchProcurementApprovalActionsAsync(Coengineer.Portal.Models.ApprovalActionRequestsDto)">
+            <summary>
+            Dispatches an approval action based on the request payload provided provided for procurements
+            </summary>
+            <param name="request">Approval action request payload</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementApprovalsController.GetProcurementApprovalStatisticsAsync(Coengineer.Portal.Models.ApprovalStatisticsRequestDto)">
+            <summary>
+            Gets the approval statistics of the currently logged in approver under the procurements
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ProcurementsController">
+            <summary>
+            Procurement controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProcurementsController},Coengineer.Portal.ApiClient.IApiProcurementService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiProcurementService">API Procurement Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementsAsync(Coengineer.Portal.Models.ProcurementsCriteriaDto)">
+            <summary>
+            Gets the list of approval paths
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementAsync(System.Guid)">
+            <summary>
+            Gets the Procurement information by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CreateProcurementAsync(Coengineer.Portal.Models.ProcurementCreateDto)">
+            <summary>
+            Creates the Procurement
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.UpdateProcurementAsync(System.Guid,Coengineer.Portal.Models.ProcurementUpdateDto)">
+            <summary>
+            Updates the Procurement by id
+            </summary>
+            <param name="id">Id of the target entity to be updated.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CloneProcurementAsync(System.Guid)">
+            <summary>
+            Clones the selected Procurement
+            </summary>
+            <param name="id">Id of the target entity to be updated.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetLineItemsAsync(System.Guid)">
+            <summary>
+            Gets the Procurement Detail List
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementItemAsync(System.Guid,System.Guid)">
+            <summary>
+            Gets specific Procurement Detail Item
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+            <param name="itemId">Id of the specific item to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CreateProcurementItemAsync(System.Guid,Coengineer.Portal.Models.ProcurementItemSaveDto)">
+            <summary>
+            Creates a Procurement Line Item
+            </summary>
+            <param name="id">Id of the Procurement</param>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.UpdateProcurementItemAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProcurementItemSaveDto)">
+            <summary>
+            Updates a Procurement Line Item
+            </summary>
+            <param name="id">Id of the Procurement</param>
+            <param name="itemId">Line Item Id of the Procurement Item</param>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.DeleteProcurementItemAsync(System.Guid,System.Guid)">
+            <summary>
+            Deletes a Procurement Line Item
+            </summary>
+            <param name="id">Id of the Procurement</param>
+            <param name="itemId">Line Item Id of the Procurement Item</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectBudgetsController">
             <summary>
             Project budgets controller class
@@ -613,47 +650,6 @@
             </summary>
             <param name="id">Project Id</param>
             <param name="contractId">Contract Id</param>
-        </member>
-        <member name="T:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController">
-            <summary>
-            Project Procurement Approvals controller class
-            </summary>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProcurementsController},Coengineer.Portal.ApiClient.IApiApprovalService)">
-            <summary>
-            Constructor
-            </summary>
-            <param name="mapper">Data mapper</param>
-            <param name="logger">Data logger</param>
-            <param name="apiApprovalService">API Approval Service</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController.GetProcurementApprovalQueuesAsync(System.Guid,Coengineer.Portal.Models.ApprovalQueueCriteriaDto)">
-            <summary>
-            Gets the approval queues for project procurements
-            </summary>
-            <param name="id">Id of the Project.</param>
-            <param name="criteria">Search Criteria</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController.DispatchProcurementApprovalActionAsync(System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
-            <summary>
-            Dispatches an approval action based on the request payload provided for project procurements
-            </summary>
-            <param name="id">Id of the Project.</param>
-            <param name="request">Approval action request payload</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController.DispatchProcurementApprovalActionsAsync(System.Guid,Coengineer.Portal.Models.ApprovalActionRequestsDto)">
-            <summary>
-            Dispatches an approval action based on the request payload provided provided for project procurements
-            </summary>
-            <param name="id">Id of the Project.</param>
-            <param name="request">Approval action request payload</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementApprovalsController.GetProcurementApprovalStatisticsAsync(System.Guid,Coengineer.Portal.Models.ApprovalStatisticsRequestDto)">
-            <summary>
-            Gets the approval statistics of the currently logged in approver under the project procurements
-            </summary>
-            <param name="id">Id of the Project.</param>
-            <param name="criteria">Search Criteria</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectProcurementsController">
             <summary>
@@ -1025,6 +1021,12 @@
             </summary>
             <param name="id">Timesheet id to clone</param>
             <param name="dateString">Date to apply the cloned timesheet</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetTimesheetSummaryAsync(Coengineer.Portal.Models.TimesheetSummaryCriteriaDto)">
+            <summary>
+            Gets timesheet summary of users
+            </summary>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.UsersController">
             <summary>

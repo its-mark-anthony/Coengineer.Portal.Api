@@ -26,11 +26,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<ProcurementItem> ProcurementItems { get; set; }
 
-        public Guid? DeliveryId { get; set; }
-
         public virtual Delivery Delivery { get; set; }
-
-        public Guid? VendorId { get; set; }
 
         public virtual Vendor Vendor { get; set; }
 
@@ -45,5 +41,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         [NotMapped]
         public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
 
+        [NotMapped]
+        public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
     }
 }

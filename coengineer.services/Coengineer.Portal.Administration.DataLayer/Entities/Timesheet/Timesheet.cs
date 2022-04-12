@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -14,5 +17,16 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Instant DateTo { get; set; }
 
         public virtual ICollection<TimesheetDaily> TimesheetDailies { get; set; }
+
+        [NotMapped]
+        public ApprovalStatus Status => ApprovalHistories?
+            .GroupBy(history => history.EntityId)
+            .Select(group => group.Where(items => group.Max(groupMax => groupMax.BatchNumber) == items.BatchNumber)
+                                          .OrderByDescending(item => item.CreatedOn)?
+                                          .FirstOrDefault()?.EntityStatus ?? ApprovalStatus.None)
+            .FirstOrDefault() ?? ApprovalStatus.None;
+
+        [NotMapped]
+        public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
     }
 }

@@ -60,7 +60,7 @@ namespace Coengineer.Portal.Core
                 if (_errorMessages.Any())
                     throw new DatabaseAccessException(
                         CommandStatus.ValidationFailed,
-                        _errorMessages.ToString());
+                        _errorMessages.FirstOrDefault());
 
                 var genericError = _cmd != null ?
                     @$"Error while mapping and validating model { _cmd.GetType() }" :

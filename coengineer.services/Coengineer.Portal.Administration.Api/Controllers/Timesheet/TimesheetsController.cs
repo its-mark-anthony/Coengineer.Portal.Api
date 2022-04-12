@@ -103,5 +103,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var timesheet = await _timesheetService.CloneTimesheetAsync(id, dateString);
             return Ok(timesheet);
         }
+
+        [HttpGet]
+        [Route("summary")]
+        public async Task<IActionResult> GetTimesheetSummaryAsync(
+            [FromQuery] TimesheetSummaryCriteriaDto criteria)
+        {
+            var timesheet = await _timesheetService.GetTimesheetSummaryAsync(criteria);
+            return Ok(timesheet);
+        }
     }
 }

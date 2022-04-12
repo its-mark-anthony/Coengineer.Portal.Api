@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 {
     public class CoreSettingCategory : DbEntityBase
     {
-        public ModuleCode EntityType { get; set; }
+        public EntityType EntityType { get; set; }
 
         public string Name { get; set; }
 
