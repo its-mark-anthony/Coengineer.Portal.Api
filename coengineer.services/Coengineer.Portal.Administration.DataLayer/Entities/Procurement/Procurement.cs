@@ -41,5 +41,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         [NotMapped]
         public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
 
+        [NotMapped]
+        public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
     }
 }

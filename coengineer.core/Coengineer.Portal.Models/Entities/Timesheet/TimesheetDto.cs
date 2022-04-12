@@ -33,7 +33,5 @@ namespace Coengineer.Portal.Models
         public decimal WorkHours => BillableHours + NonBillableHours;
 
         public decimal TotalHours => WorkHours + TimeoffHours;
-
-        public bool HasApprovalPath { get; set; }
     }
 }

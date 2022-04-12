@@ -30,6 +30,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne()
                 .HasForeignKey(history => history.EntityId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            builder
+                .HasMany(procurement => procurement.EntityModuleApprovalPaths)
+                .WithOne()
+                .HasForeignKey(path => path.EntityId)
+                .HasPrincipalKey(procurement => procurement.EntityId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

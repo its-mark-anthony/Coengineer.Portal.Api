@@ -31,11 +31,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(procurement => procurement.Vendor)
                     .ThenInclude(vendor => vendor.Attachments)
                 .Include(procurement => procurement.ProcurementItems)
+                .Include(procurement => procurement.EntityModuleApprovalPaths)
+                    .ThenInclude(path => path.Module)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     procurement => procurement.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
                     procurement => _criteria.Ids.Contains(procurement.Id));
 
+            var taxPercent = GetTaxPercentage();
             return query.Select(entity => new ProcurementDto
             {
                 Id = entity.Id,
@@ -48,8 +51,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 EntityType = entity.EntityType,
                 Delivery = _mapper.Map<DeliveryDto>(entity.Delivery),
                 Vendor = _mapper.Map<VendorDto>(entity.Vendor),
-                TaxPercent = GetTaxPercentage(),
+                TaxPercent = taxPercent,
                 ProcurementItems = _mapper.Map<List<ProcurementItemDto>>(entity.ProcurementItems),
+                HasApprovalPath = entity.EntityModuleApprovalPaths.Any(
+                    path => path.Module.Code == EntityType.Procurement),
 
                 //TODO When Approval Processor is upgraded to new query apply it here
                 //Status = entity.Status,
