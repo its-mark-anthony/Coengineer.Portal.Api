@@ -3,6 +3,8 @@ using AutoMapper;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.DataLayer;
+using NodaTime;
+using System;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -76,11 +78,8 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<TimesheetSummaryCriteriaDto, TimesheetSummaryCriteria>(MemberList.Destination)
                 .ForMember(
-                    destination => destination.StartDate,
-                    opt => opt.MapFrom(source => NodatimeUtility.ConvertStringToInstant(source.StartDate)))
-                .ForMember(
-                    destination => destination.EndDate,
-                    opt => opt.MapFrom(source => NodatimeUtility.ConvertStringToInstant(source.EndDate)));
+                    destination => destination.Date,
+                    opt => opt.MapFrom(source => source.Date ?? Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)));
         }
     }
 }
