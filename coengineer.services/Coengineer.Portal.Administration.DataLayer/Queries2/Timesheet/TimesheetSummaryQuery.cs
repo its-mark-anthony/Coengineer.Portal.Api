@@ -26,10 +26,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var query = context.Timesheets
                 .Include(budget => budget.ApprovalHistories)
-                .ConditionalWhere(() => _criteria.StartDate.HasValue,
-                    timesheet => _criteria.StartDate.Value <= timesheet.DateFrom)
-                .ConditionalWhere(() => _criteria.EndDate.HasValue,
-                    timesheet => _criteria.EndDate.Value >= timesheet.DateTo);
+                .Where(timesheet => _criteria.Date.GetCurrentStartDate() <= timesheet.DateFrom &&
+                                    _criteria.Date.GetOffsetStartDate(0,1) >= timesheet.DateTo);
 
             var userApprovalPaths = context.ApprovalPaths
                 .Include(entity => entity.ApprovalPathItems)
@@ -69,10 +67,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
     public class TimesheetSummaryCriteria : BaseCriteria
     {
-        public Instant? StartDate { get; set; }
-
-        public Instant? EndDate { get; set; }
-
+        public Instant Date { get; set; }
         public bool ShowAllUsers { get; set; }
     }
 }
