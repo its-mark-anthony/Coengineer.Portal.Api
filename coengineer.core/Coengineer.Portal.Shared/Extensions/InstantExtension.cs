@@ -37,5 +37,14 @@ namespace Coengineer.Portal.Shared
                     1,
                     0, 0, 0, new TimeSpan(0, 0, 0)));
         }
+
+        /// <summary>
+        /// Returns the Month-Year of the Date
+        /// </summary>s
+        /// <param name="date">Target Date Month</param>
+        public static string GetMonthYearFormat(this Instant date)
+        {
+            return String.Format("{0:MMM}-{0:yy}", date);
+        }
     }
 }

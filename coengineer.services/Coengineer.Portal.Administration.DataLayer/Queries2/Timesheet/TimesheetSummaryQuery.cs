@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -27,7 +28,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = context.Timesheets
                 .Include(budget => budget.ApprovalHistories)
                 .Where(timesheet => _criteria.Date.GetCurrentStartDate() <= timesheet.DateFrom &&
-                                    _criteria.Date.GetOffsetStartDate(0,1) >= timesheet.DateTo);
+                                    _criteria.Date.GetOffsetStartDate(0,1) >= timesheet.DateTo)
+                .AsEnumerable();
 
             var userApprovalPaths = context.ApprovalPaths
                 .Include(entity => entity.ApprovalPathItems)
@@ -45,14 +47,24 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(entity => entity.User)
                 .ToList();
 
+            // Filter by Name
+            if (!string.IsNullOrWhiteSpace(_criteria.UserName))
+                usersAssigned = usersAssigned
+                    .Where(user => user.GenerateDisplayName().Contains(_criteria.UserName))
+                    .ToList();
+
+            // Filter by Status
+            if (!_criteria.Statuses.IsNullOrEmpty())
+                query = query.Where(timesheet => _criteria.Statuses.Contains(timesheet.Status));
+
             var summary = query
-                .AsEnumerable()
                 .GroupBy(entity => entity.UserId)
                 .Where(group => usersAssigned.Any(user => user.Id.Equals(group.Key)))
                 .Select(group => new TimesheetSummaryDto()
                 {
                     UserId = group.Key,
                     UserName = usersAssigned.Find(user => user.Id.Equals(group.Key))?.GenerateDisplayName(),
+                    MonthYear = _criteria.Date.GetMonthYearFormat(),
                     TimesheetWeekly = group.Select(source => new TimesheetWeekSummaryDto()
                     {
                         DateFrom = source.DateFrom,
@@ -61,13 +73,17 @@ namespace Coengineer.Portal.Administration.DataLayer
                     }).OrderBy(timesheet => timesheet.DateFrom).ToArray()
                 });
 
-            return summary.AsQueryable();
+            return summary
+                .OrderBy(entity => entity.UserName)
+                .AsQueryable();
         }
     }
 
-    public class TimesheetSummaryCriteria : BaseCriteria
+    public class TimesheetSummaryCriteria : BaseFilterCriteria
     {
         public Instant Date { get; set; }
+        public string UserName { get; set; }
+        public IEnumerable<ApprovalStatus> Statuses { get; set; }
         public bool ShowAllUsers { get; set; }
     }
 }

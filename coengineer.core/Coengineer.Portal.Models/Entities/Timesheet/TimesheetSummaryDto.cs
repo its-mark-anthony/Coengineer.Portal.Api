@@ -11,6 +11,8 @@ namespace Coengineer.Portal.Models
 
         public string UserName { get; set; }
 
+        public string MonthYear { get; set; }
+
         public ICollection<TimesheetWeekSummaryDto> TimesheetWeekly { get; set; }
     }
 
