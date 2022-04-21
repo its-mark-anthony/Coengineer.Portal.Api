@@ -381,7 +381,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<TimesheetSummaryDto>>> GetTimesheetSummaryAsync(
+        public async Task<Response<List<TimesheetStatusDto>>> GetTimesheetSummaryAsync(
             TimesheetSummaryCriteriaDto criteria)
         {
             try
@@ -391,12 +391,12 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
 
-                return await MapApiEntityResponseAsync<List<TimesheetSummaryDto>>(apiResponse.Content);
+                return await MapApiEntityResponseAsync<List<TimesheetStatusDto>>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<List<TimesheetSummaryDto>>(exception.Message);
+                return MapApiErrorEntityResponse<List<TimesheetStatusDto>>(exception.Message);
             }
         }
 

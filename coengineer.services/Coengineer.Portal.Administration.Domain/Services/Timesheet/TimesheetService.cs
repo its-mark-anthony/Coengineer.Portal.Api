@@ -381,24 +381,24 @@ namespace Coengineer.Portal.Administration.Domain
             return createResponse;
         }
 
-        public async Task<Response<List<TimesheetSummaryDto>>> GetTimesheetSummaryAsync(
+        public async Task<Response<List<TimesheetStatusDto>>> GetTimesheetSummaryAsync(
             TimesheetSummaryCriteriaDto criteria)
         {
             try
             {
                 if (criteria.ShowAllUsers && !UserContext.HasPermission(PermissionCode.TimesheetViewOtherUsers))
-                    return Response<List<TimesheetSummaryDto>>.ForbiddenRequestError(
+                    return Response<List<TimesheetStatusDto>>.ForbiddenRequestError(
                         Resource.GetString(CoreResource.RequestUnauthorized));
 
                 var summaryCriteria = Mapper.Map<TimesheetSummaryCriteria>(criteria);
                 var summary = await Task.Run(() => _summaryQuery.GetQuery(summaryCriteria).ToList());
 
-                return Response<List<TimesheetSummaryDto>>.Success(summary);
+                return Response<List<TimesheetStatusDto>>.Success(summary);
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
-                return Response<List<TimesheetSummaryDto>>.BadRequestError(
+                return Response<List<TimesheetStatusDto>>.BadRequestError(
                     $"Error while retrieving timesheet summary.");
             }
         }

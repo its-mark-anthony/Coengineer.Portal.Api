@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<List<TimesheetDto>>> GetOverdueTimesheetAsync(
             Request<TimesheetOverduesCriteria> request);
 
-        Task<Response<List<TimesheetSummaryDto>>> GetTimesheetSummaryAsync(
+        Task<Response<List<TimesheetStatusDto>>> GetTimesheetSummaryAsync(
             TimesheetSummaryCriteriaDto criteria);
     }
 }
