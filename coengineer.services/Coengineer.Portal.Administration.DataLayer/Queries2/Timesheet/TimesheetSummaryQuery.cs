@@ -57,6 +57,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             if (!_criteria.Statuses.IsNullOrEmpty())
                 query = query.Where(timesheet => _criteria.Statuses.Contains(timesheet.Status));
 
+            var weekRangeList = NodatimeUtility.GetWeeksInMonthByDate(_criteria.Date);
             var summary = query
                 .GroupBy(entity => entity.UserId)
                 .Where(group => usersAssigned.Any(user => user.Id.Equals(group.Key)))
@@ -70,6 +71,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         DateFrom = source.DateFrom,
                         DateTo = source.DateTo,
                         Status = source.Status,
+                        WeekNo = weekRangeList.FindIndex(week => week.StartDate == source.DateFrom && week.EndDate == source.DateTo) + 1,
                     }).OrderBy(timesheet => timesheet.DateFrom).ToArray()
                 });
 
