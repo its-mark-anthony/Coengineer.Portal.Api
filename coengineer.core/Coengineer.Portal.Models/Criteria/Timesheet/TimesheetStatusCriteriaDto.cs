@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetSummaryCriteriaDto : BaseFilterCriteria
+    public class TimesheetStatusCriteriaDto : BaseFilterCriteria
     {
         public Instant? Date { get; set; }
 

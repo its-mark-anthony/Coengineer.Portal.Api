@@ -105,11 +105,11 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("summary")]
-        public async Task<IActionResult> GetTimesheetSummaryAsync(
-            [FromQuery] TimesheetSummaryCriteriaDto criteria)
+        [Route("status/month")]
+        public async Task<IActionResult> GetTimesheetStatusMonthAsync(
+            [FromQuery] TimesheetStatusCriteriaDto criteria)
         {
-            var timesheet = await _timesheetService.GetTimesheetSummaryAsync(criteria);
+            var timesheet = await _timesheetService.GetTimesheetStatusMonthAsync(criteria);
             return Ok(timesheet);
         }
     }
