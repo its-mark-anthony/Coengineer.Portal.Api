@@ -42,8 +42,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 _budget.Task.DisplayOrder = _cmd.DisplayOrder;
             }
 
+            _budget.Name = _cmd.Name;
             _budget.Value = _cmd.Value;
             _budget.Forecast = _cmd.Forecast;
+            _budget.DisplayOrder = _cmd.DisplayOrder;
+            _budget.AllowTimeEntry = _cmd.AllowTimeEntry;
+            _budget.ParentBudgetId = _cmd.ParentBudgetId;
+
             budgetsToUpdate.Add(_budget);
 
             // Obtain associated children from the budget
