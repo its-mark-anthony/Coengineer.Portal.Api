@@ -18,6 +18,8 @@ namespace Coengineer.Portal.Models
 
     public class TimesheetWeeklyStatusDto
     {
+        public int WeekNo { get; set; }
+
         public string Week => NodatimeUtility.ConvertToDateString(DateFrom);
 
         public Instant DateFrom { get; set; }
