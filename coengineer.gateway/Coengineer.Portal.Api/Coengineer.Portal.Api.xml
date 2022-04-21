@@ -1022,9 +1022,9 @@
             <param name="id">Timesheet id to clone</param>
             <param name="dateString">Date to apply the cloned timesheet</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetTimesheetSummaryAsync(Coengineer.Portal.Models.TimesheetSummaryCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.TimesheetsController.GetTimesheetStatusMonthAsync(Coengineer.Portal.Models.TimesheetStatusCriteriaDto)">
             <summary>
-            Gets timesheet summary of users
+            Gets timesheet summary of users for the month
             </summary>
             <param name="criteria">Search Criteria</param>
         </member>

@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IEventBus _eventBus;
         private readonly ITimeoffService _timeoffService;
 
-        private readonly ITimesheetSummaryQuery _summaryQuery;
+        private readonly ITimesheetStatusMonthQuery _statusMonthQuery;
 
         public TimesheetService(
             AdministrationDbContext context,
@@ -29,13 +29,13 @@ namespace Coengineer.Portal.Administration.Domain
 
             ITimeoffService timeoffService,
 
-            ITimesheetSummaryQuery summaryQuery)
+            ITimesheetStatusMonthQuery statusMonthQuery)
             : base(context, userContext, mapper, logger)
         {
             _eventBus = eventBus;
             _timeoffService = timeoffService;
 
-            _summaryQuery = summaryQuery;
+            _statusMonthQuery = statusMonthQuery;
         }
 
         public async Task<Response<List<TimesheetDto>>> GetTimesheetsAsync(
@@ -381,8 +381,8 @@ namespace Coengineer.Portal.Administration.Domain
             return createResponse;
         }
 
-        public async Task<Response<List<TimesheetStatusDto>>> GetTimesheetSummaryAsync(
-            TimesheetSummaryCriteriaDto criteria)
+        public async Task<Response<List<TimesheetStatusDto>>> GetTimesheetStatusMonthAsync(
+            TimesheetStatusCriteriaDto criteria)
         {
             try
             {
@@ -390,8 +390,8 @@ namespace Coengineer.Portal.Administration.Domain
                     return Response<List<TimesheetStatusDto>>.ForbiddenRequestError(
                         Resource.GetString(CoreResource.RequestUnauthorized));
 
-                var summaryCriteria = Mapper.Map<TimesheetSummaryCriteria>(criteria);
-                var summary = await Task.Run(() => _summaryQuery.GetQuery(summaryCriteria).ToList());
+                var summaryCriteria = Mapper.Map<TimesheetStatusMonthCriteria>(criteria);
+                var summary = await Task.Run(() => _statusMonthQuery.GetQuery(summaryCriteria).ToList());
 
                 return Response<List<TimesheetStatusDto>>.Success(summary);
             }
