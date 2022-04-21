@@ -12,6 +12,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne()
                 .HasForeignKey<ProjectClientEngagementPurchaseOrder>(contract => contract.ClientEngagementId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder
+                .HasMany(purchaseOrder => purchaseOrder.Attachments)
+                .WithOne()
+                .HasForeignKey(attachments => attachments.EntityId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

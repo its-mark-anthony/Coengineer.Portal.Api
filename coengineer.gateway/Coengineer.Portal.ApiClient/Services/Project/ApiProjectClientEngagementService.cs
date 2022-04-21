@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -40,22 +39,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
 
-                var purchaseOrderResponse =
-                    await MapApiEntityResponseAsync<List<ProjectClientPurchaseOrderDto>>(apiResponse.Content);
-
-                // Get Related Attachments
-                foreach (var order in purchaseOrderResponse.Data)
-                {
-                    var attachmentCriteria = new AttachmentsCriteriaDto()
-                    {
-                        EntityId = order.Id,
-                        EntityType = EntityType.Project
-                    };
-                    var attachmentResponse = await _apiAttachmentService.GetAttachmentsAsync(attachmentCriteria);
-                    order.Attachments = attachmentResponse.Data;
-                }
-
-                return purchaseOrderResponse;
+                return await MapApiEntityResponseAsync<List<ProjectClientPurchaseOrderDto>>(apiResponse.Content);
             }
             catch (Exception exception)
             {
@@ -85,7 +69,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ProjectClientPurchaseOrderDto>> CreateClientPurchaseOrderAsync(
+        public async Task<Response<IdResponseDto>> CreateClientPurchaseOrderAsync(
             Guid id,
             ProjectClientPurchaseOrderCreateDto createPayload)
         {
@@ -97,23 +81,16 @@ namespace Coengineer.Portal.ApiClient
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
 
-                var content = await MapApiEntityResponseAsync<ProjectClientPurchaseOrderDto>(response.Content);
-
-                // Upload the Attachments
-                await _apiAttachmentService.CreateAttachmentRequestAsync(content.Data.Id,
-                    EntityType.Project,
-                    createPayload.Attachments);
-
-                return content;
+                return await MapApiEntityResponseAsync<IdResponseDto>(response.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectClientPurchaseOrderDto>(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
 
-        public async Task<Response<ProjectClientPurchaseOrderDto>> UpdateClientPurchaseOrderAsync(
+        public async Task<Response<IdResponseDto>> UpdateClientPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId,
             ProjectClientPurchaseOrderUpdateDto updatePayload)
@@ -125,24 +102,17 @@ namespace Coengineer.Portal.ApiClient
                     .PutAsync(route, SerializeRequestPayload(updatePayload));
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, route));
-                var content = await MapApiEntityResponseAsync<ProjectClientPurchaseOrderDto>(response.Content);
 
-                // Upload new attachments and remove attachments
-                await _apiAttachmentService.SaveAttachmentRequestAsync(
-                    content.Data.Id, 
-                    EntityType.Project,
-                    updatePayload.Attachments);
-
-                return content;
+                return await MapApiEntityResponseAsync<IdResponseDto>(response.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectClientPurchaseOrderDto>(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
 
-        public async Task<Response<ProjectClientPurchaseOrderDto>> DeleteClientPurchaseOrderAsync(Guid id, Guid purchaseOrderId)
+        public async Task<Response<bool>> DeleteClientPurchaseOrderAsync(Guid id, Guid purchaseOrderId)
         {
             try
             {
@@ -152,15 +122,12 @@ namespace Coengineer.Portal.ApiClient
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, route));
 
-                // Delete related Attachments
-                var deleteResponse = await DeleteAttachmentsAsync(purchaseOrderId, EntityType.Project);
-
-                return await MapApiEntityResponseAsync<ProjectClientPurchaseOrderDto>(response.Content);
+                return await MapApiEntityResponseAsync<bool>(response.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectClientPurchaseOrderDto>(exception.Message);
+                return MapApiErrorEntityResponse<bool>(exception.Message);
             }
         }
 
@@ -175,21 +142,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
 
-                var contractResponse = await MapApiEntityResponseAsync<List<ProjectClientContractDto>>(apiResponse.Content);
-
-                // Get Related Attachments
-                foreach (var contract in contractResponse.Data)
-                {
-                    var attachmentCriteria = new AttachmentsCriteriaDto()
-                    {
-                        EntityId = contract.Id,
-                        EntityType = EntityType.Project
-                    };
-                    var attachmentResponse = await _apiAttachmentService.GetAttachmentsAsync(attachmentCriteria);
-                    contract.Attachments = attachmentResponse.Data;
-                }
-
-                return contractResponse;
+                return await MapApiEntityResponseAsync<List<ProjectClientContractDto>>(apiResponse.Content);
             }
             catch (Exception exception)
             {
@@ -218,7 +171,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ProjectClientContractDto>> CreateClientContractAsync(
+        public async Task<Response<IdResponseDto>> CreateClientContractAsync(
             Guid id,
             ProjectClientContractCreateDto createPayload)
         {
@@ -229,23 +182,17 @@ namespace Coengineer.Portal.ApiClient
                     .PostAsync(route, SerializeRequestPayload(createPayload));
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.CreateEntityError, route));
-                var content = await MapApiEntityResponseAsync<ProjectClientContractDto>(response.Content);
 
-                // Upload the Attachments
-                await _apiAttachmentService.CreateAttachmentRequestAsync(content.Data.Id,
-                    EntityType.Project,
-                    createPayload.Attachments);
-
-                return content;
+                return await MapApiEntityResponseAsync<IdResponseDto>(response.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectClientContractDto>(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
 
-        public async Task<Response<ProjectClientContractDto>> UpdateClientContractAsync(
+        public async Task<Response<IdResponseDto>> UpdateClientContractAsync(
             Guid id,
             Guid contractId,
             ProjectClientContractUpdateDto updatePayload)
@@ -257,24 +204,19 @@ namespace Coengineer.Portal.ApiClient
                     .PutAsync(route, SerializeRequestPayload(updatePayload));
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, route));
-                var content = await MapApiEntityResponseAsync<ProjectClientContractDto>(response.Content);
 
-                // Upload new attachments and remove attachments
-                await _apiAttachmentService.SaveAttachmentRequestAsync(
-                    content.Data.Id, 
-                    EntityType.Project,
-                    updatePayload.Attachments);
-
-                return content;
+                return await MapApiEntityResponseAsync<IdResponseDto>(response.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectClientContractDto>(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
 
-        public async Task<Response<ProjectClientContractDto>> DeleteClientContractAsync(Guid id, Guid contractId)
+        public async Task<Response<bool>> DeleteClientContractAsync(
+            Guid id,
+            Guid contractId)
         {
             try
             {
@@ -284,20 +226,17 @@ namespace Coengineer.Portal.ApiClient
                 if (!response.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, route));
 
-                // Delete related Attachments
-                var deleteResponse = await DeleteAttachmentsAsync(contractId, EntityType.Project);
-
-                return await MapApiEntityResponseAsync<ProjectClientContractDto>(response.Content);
+                return await MapApiEntityResponseAsync<bool>(response.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ProjectClientContractDto>(exception.Message);
+                return MapApiErrorEntityResponse<bool>(exception.Message);
             }
         }
 
         public async Task<Response<List<AttachmentDto>>> DeleteAttachmentsAsync(
-            Guid entityId, 
+            Guid entityId,
             EntityType entityType)
         {
             return await _apiAttachmentService.DeleteAttachmentRequestAsync(entityId, entityType);

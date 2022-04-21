@@ -8,290 +8,381 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class ClientEngagementService
         : EntityServiceBase<AdministrationDbContext>, IClientEngagementService
     {
+        private readonly IAttachmentService _attachmentService;
+
+        private readonly IProjectClientContractListQuery _contractListQuery;
+        private readonly IProjectClientPurchaseOrderListQuery _purchaseOrderListQuery;
+
+        private readonly IProjectClientContractCreateCommand _createContractCommand;
+        private readonly IProjectClientContractUpdateCommand _updateContractCommand;
+        private readonly IProjectClientContractDeleteCommand _deleteContractCommand;
+
+        private readonly IProjectClientPurchaseOrderCreateCommand _createPurchaseOrderCommand;
+        private readonly IProjectClientPurchaseOrderUpdateCommand _updatePurchaseOrderCommand;
+        private readonly IProjectClientPurchaseOrderDeleteCommand _deletePurchaseOrderCommand;
 
         public ClientEngagementService(
             AdministrationDbContext context,
-            IMapper mapper)
-            : base(context, context.UserContext, mapper)
+            IMapper mapper,
+            ILogger<ClientEngagementService> logger,
+            IAttachmentService attachmentService,
+
+            IProjectClientContractListQuery contractListQuery,
+            IProjectClientPurchaseOrderListQuery purchaseOrderListQuery,
+
+            IProjectClientContractCreateCommand createContractCommand,
+            IProjectClientContractUpdateCommand updateContractCommand,
+            IProjectClientContractDeleteCommand deleteContractCommand,
+
+            IProjectClientPurchaseOrderCreateCommand createPurchaseOrderCommand,
+            IProjectClientPurchaseOrderUpdateCommand updatePurchaseOrderCommand,
+            IProjectClientPurchaseOrderDeleteCommand deletePurchaseOrderCommand)
+            : base(context, context.UserContext, mapper, logger)
         {
+            _attachmentService = attachmentService;
+
+            _contractListQuery = contractListQuery;
+            _purchaseOrderListQuery = purchaseOrderListQuery;
+
+            _createContractCommand = createContractCommand;
+            _updateContractCommand = updateContractCommand;
+            _deleteContractCommand = deleteContractCommand;
+
+            _createPurchaseOrderCommand = createPurchaseOrderCommand;
+            _updatePurchaseOrderCommand = updatePurchaseOrderCommand;
+            _deletePurchaseOrderCommand = deletePurchaseOrderCommand;
         }
 
         public async Task<Response<List<ProjectClientPurchaseOrderDto>>> GetClientPurchaseOrderAsync(
-            Guid id,
-            Request<ProjectClientPurchaseOrderCriteria> request)
+            ProjectClientPurchaseOrderCriteriaDto criteria)
         {
-            request.Criteria.ProjectId = id;
+            try
+            {
+                var listCriteria = Mapper.Map<ProjectClientPurchaseOrderListCriteria>(criteria);
+                var purchaseOrders = await Task.Run(() => _purchaseOrderListQuery
+                    .GetQuery(listCriteria).ToList());
 
-            var queryRequest = new GetClientPurchaseOrdersQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<List<ProjectClientPurchaseOrderDto>>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
+                foreach (var record in purchaseOrders)
+                    record.Attachments = await GetRelatedAttachmentsAsync(record.Id);
 
-            var mappedEntity = Mapper.Map<List<ProjectClientPurchaseOrderDto>>(queryResult.Data);
-            return Response<List<ProjectClientPurchaseOrderDto>>.Success(mappedEntity);
+                return Response<List<ProjectClientPurchaseOrderDto>>.Success(purchaseOrders);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProjectClientPurchaseOrderDto>>.BadRequestError(
+                    $"Error while retrieving project client engagement purchase orders.");
+            }
         }
 
         public async Task<Response<ProjectClientPurchaseOrderDto>> GetClientPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId)
         {
-            var request = new Request<ProjectClientPurchaseOrderCriteria>(
-                new ProjectClientPurchaseOrderCriteria() { Id = purchaseOrderId });
+            try
+            {
+                var purchaseOrders = await Task.Run(() => _purchaseOrderListQuery
+                    .GetQuery(new ProjectClientPurchaseOrderListCriteria() { ProjectId = id, Id = purchaseOrderId })
+                    .ToList());
 
-            var queryRequest = new GetClientPurchaseOrdersQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-                return Response<ProjectClientPurchaseOrderDto>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
+                var mappedEntity = purchaseOrders.FirstOrDefault();
+                mappedEntity.Attachments = await GetRelatedAttachmentsAsync(mappedEntity.Id);
 
-            var mappedEntity = Mapper.Map<ProjectClientPurchaseOrderDto>(queryResult.Data.FirstOrDefault());
-            return Response<ProjectClientPurchaseOrderDto>.Success(mappedEntity);
+                return Response<ProjectClientPurchaseOrderDto>.Success(mappedEntity);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ProjectClientPurchaseOrderDto>.BadRequestError(
+                    $"Error while retrieving project client purchase order with id: {purchaseOrderId}.");
+            }
         }
 
-        public async Task<Response<ProjectClientPurchaseOrderDto>> CreateClientPurchaseOrderAsync(
+        public async Task<Response<IdResponseDto>> CreateClientPurchaseOrderAsync(
             Guid id,
             ProjectClientPurchaseOrderCreateDto createPayload)
         {
-            var validationErrors = ValidateProperties(createPayload);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<ProjectClientPurchaseOrderDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
-
-            var entity = Mapper.Map<ProjectClientEngagementPurchaseOrder>(createPayload);
-            entity.ClientEngagement = new ProjectClientEngagement()
+            try
             {
-                ProjectId = id,
-                Type = ClientEngagementType.PurchaseOrder
-            };
+                var validationErrors = ValidateProperties(createPayload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var request = new CreateEntitiesCommand<ProjectClientEngagementPurchaseOrder>(DbContext, entity);
-            var response = await request.ExecuteAsync();
-            if (response.Failed)
-                return Response<ProjectClientPurchaseOrderDto>
-                    .DatabaseRequestError(response.ErrorMessage);
+                var commandModel = Mapper.Map<ProjectClientPurchaseOrderCreateCommandModel>(createPayload);
+                commandModel.ProjectId = id;
+                await _createPurchaseOrderCommand.ExecuteAsync(commandModel);
 
-            var mappedEntity = Mapper.Map<ProjectClientPurchaseOrderDto>(response.Data.FirstOrDefault());
-            return Response<ProjectClientPurchaseOrderDto>.Success(mappedEntity);
+                var entityResult = _createPurchaseOrderCommand.GetResult();
+
+                // Upload Attachments
+                await UploadRelatedAttachmentsAsync(entityResult.Id, createPayload.Attachments);
+
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating project client purchase order.");
+            }
         }
 
-        public async Task<Response<ProjectClientPurchaseOrderDto>> UpdateClientPurchaseOrderAsync(
+        public async Task<Response<IdResponseDto>> UpdateClientPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId,
             ProjectClientPurchaseOrderUpdateDto updatePayload)
         {
-            var validationErrors = ValidateProperties(updatePayload);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<ProjectClientPurchaseOrderDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
+            try
+            {
+                var validationErrors = ValidateProperties(updatePayload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var request = new Request<ProjectClientPurchaseOrderCriteria>(
-                new ProjectClientPurchaseOrderCriteria() { Id = purchaseOrderId });
+                var commandModel = Mapper.Map<ProjectClientPurchaseOrderUpdateCommandModel>(updatePayload);
+                commandModel.PurchaseOrderId = purchaseOrderId;
+                await _updatePurchaseOrderCommand.ExecuteAsync(commandModel);
 
-            var queryRequest = new GetClientPurchaseOrdersQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<ProjectClientPurchaseOrderDto>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
+                var entityResult = _updatePurchaseOrderCommand.GetResult();
 
-            if (queryResult.Data.IsNullOrEmpty())
-                return Response<ProjectClientPurchaseOrderDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, purchaseOrderId));
+                // Upload Attachments
+                await SaveRelatedAttachmentsAsync(entityResult.Id, entityResult.Attachments, updatePayload.Attachments);
 
-            var purchaseOrder = queryResult.Data.FirstOrDefault();
-            Mapper.Map(updatePayload, purchaseOrder);
-
-            var updateRequest = new UpdateEntitiesCommand<ProjectClientEngagementPurchaseOrder>(DbContext, purchaseOrder);
-            var response = await updateRequest.ExecuteAsync();
-            if (response.Failed)
-                return Response<ProjectClientPurchaseOrderDto>
-                    .DatabaseRequestError(response.ErrorMessage);
-
-            var mappedEntity = Mapper.Map<ProjectClientPurchaseOrderDto>(response.Data.FirstOrDefault());
-            return Response<ProjectClientPurchaseOrderDto>.Success(mappedEntity);
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating project client purchase order with id: {purchaseOrderId}.");
+            }
         }
 
-        public async Task<Response<ProjectClientPurchaseOrderDto>> DeleteClientPurchaseOrderAsync(
+        public async Task<Response<bool>> DeleteClientPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId)
         {
-            var request = new Request<ProjectClientPurchaseOrderCriteria>(
-                new ProjectClientPurchaseOrderCriteria()
-                {
-                    Id = purchaseOrderId,
-                    ProjectId = id
-                });
 
-            var queryRequest = new GetClientPurchaseOrdersQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<ProjectClientPurchaseOrderDto>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
+            try
+            {
+                var commandModel = new ProjectClientPurchaseOrderDeleteCommandModel() {
+                    PurchaseOrderId = purchaseOrderId };
+                await _deletePurchaseOrderCommand.ExecuteAsync(commandModel);
+                var entityResult = _deletePurchaseOrderCommand.GetResult();
 
-            if (queryResult.Data.IsNullOrEmpty())
-                return Response<ProjectClientPurchaseOrderDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
+                foreach(var attachment in entityResult.Attachments)
+                    await _attachmentService.DeleteAttachmentAsync(attachment.Id);
 
-            var deleteRequest = new DeleteEntitiesCommand<ProjectClientEngagementPurchaseOrder>(DbContext,
-                queryResult.Data.FirstOrDefault());
-            var deleteResult = await deleteRequest.ExecuteAsync();
-            if (deleteResult.Failed)
-                return Response<ProjectClientPurchaseOrderDto>
-                    .DatabaseRequestError(deleteResult.ErrorMessage);
-
-            var deleteParentRequest = new DeleteEntitiesCommand<ProjectClientEngagement>(DbContext,
-                deleteResult.Data.FirstOrDefault().ClientEngagement);
-            var deleteParentResult = await deleteParentRequest.ExecuteAsync();
-            if (deleteResult.Failed)
-                return Response<ProjectClientPurchaseOrderDto>
-                    .DatabaseRequestError(deleteParentResult.ErrorMessage);
-
-            var mappedEntity = Mapper.Map<ProjectClientPurchaseOrderDto>(deleteResult.Data.FirstOrDefault());
-            return Response<ProjectClientPurchaseOrderDto>.Success(mappedEntity);
+                return Response<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while deleting project client engagement purchase order with id: {id}.");
+            }
         }
 
         public async Task<Response<List<ProjectClientContractDto>>> GetClientContractAsync(
-            Guid id,
-            Request<ProjectClientContractCriteria> request)
+            ProjectClientContractCriteriaDto criteria)
         {
-            request.Criteria.ProjectId = id;
+            try
+            {
+                var listCriteria = Mapper.Map<ProjectClientContractListCriteria>(criteria);
+                var contracts = await Task.Run(() => _contractListQuery
+                    .GetQuery(listCriteria).ToList());
 
-            var queryRequest = new GetClientContractsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<List<ProjectClientContractDto>>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
+                foreach (var record in contracts)
+                    record.Attachments = await GetRelatedAttachmentsAsync(record.Id);
 
-            var mappedEntity = Mapper.Map<List<ProjectClientContractDto>>(queryResult.Data);
-            return Response<List<ProjectClientContractDto>>.Success(mappedEntity);
+                return Response<List<ProjectClientContractDto>>.Success(contracts);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProjectClientContractDto>>.BadRequestError(
+                    $"Error while retrieving project client engagement contracts.");
+            }
         }
 
         public async Task<Response<ProjectClientContractDto>> GetClientContractAsync(
             Guid id,
             Guid contractId)
         {
-            var request = new Request<ProjectClientContractCriteria>(
-                new ProjectClientContractCriteria() { Id = contractId });
+            try
+            {
+                var contracts = await Task.Run(() => _contractListQuery
+                    .GetQuery(new ProjectClientContractListCriteria() { ProjectId = id, Id = contractId })
+                    .ToList());
 
-            var queryRequest = new GetClientContractsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-                return Response<ProjectClientContractDto>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
+                var mappedEntity = contracts.FirstOrDefault();
+                mappedEntity.Attachments = await GetRelatedAttachmentsAsync(mappedEntity.Id);
 
-            var mappedEntity = Mapper.Map<ProjectClientContractDto>(queryResult.Data.FirstOrDefault());
-            return Response<ProjectClientContractDto>.Success(mappedEntity);
+                return Response<ProjectClientContractDto>.Success(mappedEntity);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ProjectClientContractDto>.BadRequestError(
+                    $"Error while retrieving project client contract with id: {contractId}.");
+            }
         }
 
-        public async Task<Response<ProjectClientContractDto>> CreateClientContractAsync(
+        public async Task<Response<IdResponseDto>> CreateClientContractAsync(
             Guid id,
             ProjectClientContractCreateDto createPayload)
         {
-            var validationErrors = ValidateProperties(createPayload);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<ProjectClientContractDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var entity = Mapper.Map<ProjectClientEngagementContract>(createPayload);
-            entity.ClientEngagement = new ProjectClientEngagement()
+            try
             {
-                ProjectId = id,
-                Type = ClientEngagementType.Contract
-            };
+                var validationErrors = ValidateProperties(createPayload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var request = new CreateEntitiesCommand<ProjectClientEngagementContract>(DbContext, entity);
-            var response = await request.ExecuteAsync();
-            if (response.Failed)
-                return Response<ProjectClientContractDto>
-                    .DatabaseRequestError(response.ErrorMessage);
+                var commandModel = Mapper.Map<ProjectClientContractCreateCommandModel>(createPayload);
+                commandModel.ProjectId = id;
+                await _createContractCommand.ExecuteAsync(commandModel);
 
-            var record = response.Data.FirstOrDefault();
+                var entityResult = _createContractCommand.GetResult();
 
-            var mappedEntity = Mapper.Map<ProjectClientContractDto>(record);
-            return Response<ProjectClientContractDto>.Success(mappedEntity);
+                // Upload Attachments
+                await UploadRelatedAttachmentsAsync(entityResult.Id, createPayload.Attachments);
+
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating project client purchase order.");
+            }
         }
 
-        public async Task<Response<ProjectClientContractDto>> UpdateClientContractAsync(
+        public async Task<Response<IdResponseDto>> UpdateClientContractAsync(
             Guid id,
             Guid contractId,
             ProjectClientContractUpdateDto updatePayload)
         {
-            var validationErrors = ValidateProperties(updatePayload);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<ProjectClientContractDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var request = new Request<ProjectClientContractCriteria>(
-                new ProjectClientContractCriteria() { Id = contractId });
-
-            var queryRequest = new GetClientContractsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<ProjectClientContractDto>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
-
-            if (queryResult.Data.IsNullOrEmpty())
+            try
             {
-                return Response<ProjectClientContractDto>
-                    .UnprocessableEntityError(Resource.GetString(CoreResource.EntityNotFound, contractId));
+                var validationErrors = ValidateProperties(updatePayload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<ProjectClientContractUpdateCommandModel>(updatePayload);
+                commandModel.ContractId = contractId;
+                await _updateContractCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _updateContractCommand.GetResult();
+
+                // Upload Attachments
+                await SaveRelatedAttachmentsAsync(entityResult.Id, entityResult.Attachments, updatePayload.Attachments);
+
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
             }
-
-            var contract = queryResult.Data.FirstOrDefault();
-            Mapper.Map(updatePayload, contract);
-
-            var updateRequest = new UpdateEntitiesCommand<ProjectClientEngagementContract>(DbContext, contract);
-            var response = await updateRequest.ExecuteAsync();
-            if (response.Failed)
-                return Response<ProjectClientContractDto>
-                    .DatabaseRequestError(response.ErrorMessage);
-
-            var mappedEntity = Mapper.Map<ProjectClientContractDto>(response.Data.FirstOrDefault());
-            return Response<ProjectClientContractDto>.Success(mappedEntity);
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating project client contract with id: {contractId}.");
+            }
         }
 
-        public async Task<Response<ProjectClientContractDto>> DeleteClientContractAsync(
+        public async Task<Response<bool>> DeleteClientContractAsync(
             Guid id,
             Guid contractId)
         {
-            var request = new Request<ProjectClientContractCriteria>(
-                new ProjectClientContractCriteria()
+
+            try
+            {
+                var commandModel = new ProjectClientContractDeleteCommandModel()
                 {
-                    Id = contractId,
-                    ProjectId = id
+                    ContractId = contractId
+                };
+                await _deleteContractCommand.ExecuteAsync(commandModel);
+                var entityResult = _deleteContractCommand.GetResult();
+
+                foreach(var attachments in entityResult.Attachments)
+                    await _attachmentService.DeleteAttachmentAsync(attachments.Id);
+
+                return Response<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while deleting project client engagement contract with id: {id}.");
+            }
+        }
+
+        private async Task<ICollection<AttachmentDto>> GetRelatedAttachmentsAsync(Guid id)
+        {
+            var attachmentResponse = await _attachmentService.GetAttachmentsAsync(
+                new Request<AttachmentsCriteria>(
+                    new AttachmentsCriteria()
+                    {
+                        EntityId = id,
+                        EntityType = EntityType.Project,
+                    })
+                );
+
+            return attachmentResponse.Data;
+        }
+
+        private async Task UploadRelatedAttachmentsAsync(
+            Guid id,
+            IEnumerable<AttachmentRequestDto> attachments)
+        {
+            if (attachments.IsNullOrEmpty())
+                return;
+
+            var saveAttachments = attachments
+                .Where(entity => !entity.IsExisting)
+                .Select(file => new AttachmentUploadDto()
+                {
+                    EntityId = id,
+                    EntityType = EntityType.Project,
+                    FileName = file.FileName,
+                    SavedFileName = CommonUtility.AddTimeStamp(file.FileName),
+                    Content = file.HasContent ?
+                        Convert.FromBase64String(file.Base64Contents) : null
                 });
 
-            var queryRequest = new GetClientContractsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<ProjectClientContractDto>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
+            var attachmentResponse = await _attachmentService.UploadAttachmentsAsync(
+                new AttachmentUploadRequestsDto()
+                {
+                    Attachments = saveAttachments
+                });
+        }
 
-            if (queryResult.Data.IsNullOrEmpty())
-                return Response<ProjectClientContractDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
+        private async Task SaveRelatedAttachmentsAsync(
+            Guid id,
+            ICollection<Attachment> existingAttachments,
+            IEnumerable<AttachmentRequestDto> attachments)
+        {
+            // Determine removed attachments
+            var removeAttachments = existingAttachments?.Where(source => !Equals(attachments.IsNullOrEmpty()) ?
+                !attachments.Any(attachment => attachment.Id.HasValue ?
+                        attachment.Id.Value.Equals(source.Id) : false) : true)
+                .ToList();
 
-            var deleteRequest = new DeleteEntitiesCommand<ProjectClientEngagementContract>(DbContext,
-                queryResult.Data.FirstOrDefault());
-            var deleteResult = await deleteRequest.ExecuteAsync();
-            if (deleteResult.Failed)
-                return Response<ProjectClientContractDto>
-                    .DatabaseRequestError(deleteResult.ErrorMessage);
+            // Remove the attachments
+            if (!removeAttachments.IsNullOrEmpty())
+                foreach (var record in removeAttachments)
+                    await _attachmentService.DeleteAttachmentAsync(record.Id);
 
-            var deleteParentRequest = new DeleteEntitiesCommand<ProjectClientEngagement>(DbContext,
-                deleteResult.Data.FirstOrDefault().ClientEngagement);
-            var deleteParentResult = await deleteParentRequest.ExecuteAsync();
-            if (deleteResult.Failed)
-                return Response<ProjectClientContractDto>
-                    .DatabaseRequestError(deleteParentResult.ErrorMessage);
-
-            var mappedEntity = Mapper.Map<ProjectClientContractDto>(deleteResult.Data.FirstOrDefault());
-            return Response<ProjectClientContractDto>.Success(mappedEntity);
+            await UploadRelatedAttachmentsAsync(id, attachments);
         }
     }
 }

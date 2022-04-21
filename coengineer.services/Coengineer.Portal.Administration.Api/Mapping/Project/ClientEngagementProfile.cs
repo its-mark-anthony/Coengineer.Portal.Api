@@ -8,13 +8,13 @@ namespace Coengineer.Portal.Administration.Api
     {
         public ClientEngagementProfile()
         {
-            CreateMap<ProjectClientEngagementPurchaseOrder, ProjectClientPurchaseOrderDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ProjectClientEngagementPurchaseOrder, ProjectClientPurchaseOrderCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ProjectClientEngagementPurchaseOrder, ProjectClientPurchaseOrderUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectClientPurchaseOrderCriteriaDto, ProjectClientPurchaseOrderListCriteria>(MemberList.Destination);
+            CreateMap<ProjectClientPurchaseOrderCreateDto, ProjectClientPurchaseOrderCreateCommandModel>(MemberList.Destination);
+            CreateMap<ProjectClientPurchaseOrderUpdateDto, ProjectClientPurchaseOrderUpdateCommandModel>(MemberList.Destination);
 
-            CreateMap<ProjectClientEngagementContract, ProjectClientContractDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ProjectClientEngagementContract, ProjectClientContractCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ProjectClientEngagementContract, ProjectClientContractUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectClientContractCriteriaDto, ProjectClientContractListCriteria>(MemberList.Destination);
+            CreateMap<ProjectClientContractCreateDto, ProjectClientContractCreateCommandModel>(MemberList.Destination);
+            CreateMap<ProjectClientContractUpdateDto, ProjectClientContractUpdateCommandModel>(MemberList.Destination);
         }
     }
 }
