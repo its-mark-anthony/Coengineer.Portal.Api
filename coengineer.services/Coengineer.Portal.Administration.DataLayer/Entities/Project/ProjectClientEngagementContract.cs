@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using NodaTime;
@@ -24,5 +26,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public ConfirmationStatus LiquidatedDamages { get; set; }
 
         public virtual ProjectClientEngagement ClientEngagement { get; set; }
+
+        [NotMapped]
+        public virtual ICollection<Attachment> Attachments { get; set; }
     }
 }
