@@ -10,18 +10,18 @@ using NodaTime;
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public interface ITimesheetSummaryQuery :
-        IDbQuery2<TimesheetSummaryDto, TimesheetSummaryCriteria>
+        IDbQuery2<TimesheetStatusDto, TimesheetSummaryCriteria>
     { }
 
     public class TimesheetSummaryQuery :
-        DbQueryBase2<TimesheetSummaryDto, TimesheetSummaryCriteria>,
+        DbQueryBase2<TimesheetStatusDto, TimesheetSummaryCriteria>,
         ITimesheetSummaryQuery
     {
         public TimesheetSummaryQuery(AdministrationDbContext dbContext)
             : base(dbContext)
         { }
 
-        protected override IQueryable<TimesheetSummaryDto> BuildQuery()
+        protected override IQueryable<TimesheetStatusDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
 
@@ -60,12 +60,12 @@ namespace Coengineer.Portal.Administration.DataLayer
             var summary = query
                 .GroupBy(entity => entity.UserId)
                 .Where(group => usersAssigned.Any(user => user.Id.Equals(group.Key)))
-                .Select(group => new TimesheetSummaryDto()
+                .Select(group => new TimesheetStatusDto()
                 {
                     UserId = group.Key,
                     UserName = usersAssigned.Find(user => user.Id.Equals(group.Key))?.GenerateDisplayName(),
                     MonthYear = _criteria.Date.GetMonthYearFormat(),
-                    TimesheetWeekly = group.Select(source => new TimesheetWeekSummaryDto()
+                    TimesheetWeeklyStatus = group.Select(source => new TimesheetWeeklyStatusDto()
                     {
                         DateFrom = source.DateFrom,
                         DateTo = source.DateTo,

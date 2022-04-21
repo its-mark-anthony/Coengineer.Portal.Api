@@ -44,7 +44,7 @@ namespace Coengineer.Portal.ApiClient
         Task<IEnumerable<Guid>> GetUserValidTimeoffIds(
             IEnumerable<Guid> userIds);
 
-        Task<Response<List<TimesheetSummaryDto>>> GetTimesheetSummaryAsync(
+        Task<Response<List<TimesheetStatusDto>>> GetTimesheetSummaryAsync(
             TimesheetSummaryCriteriaDto criteria);
     }
 }

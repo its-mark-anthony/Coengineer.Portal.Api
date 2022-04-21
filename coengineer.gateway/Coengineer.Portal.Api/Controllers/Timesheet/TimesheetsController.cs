@@ -180,7 +180,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("summary")]
         [AuthorizePermission(PermissionCode.TimesheetViewOthers)]
-        [ProducesResponseType(typeof(Response<List<TimesheetSummaryDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimesheetStatusDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimesheetSummaryAsync(
             [FromQuery] TimesheetSummaryCriteriaDto criteria)
         {
