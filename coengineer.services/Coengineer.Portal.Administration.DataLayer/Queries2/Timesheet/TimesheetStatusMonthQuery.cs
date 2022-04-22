@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -8,28 +9,27 @@ using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public interface ITimesheetSummaryQuery :
-        IDbQuery2<TimesheetSummaryDto, TimesheetSummaryCriteria>
+    public interface ITimesheetStatusMonthQuery :
+        IDbQuery2<TimesheetStatusDto, TimesheetStatusMonthCriteria>
     { }
 
-    public class TimesheetSummaryQuery :
-        DbQueryBase2<TimesheetSummaryDto, TimesheetSummaryCriteria>,
-        ITimesheetSummaryQuery
+    public class TimesheetStatusMonthQuery :
+        DbQueryBase2<TimesheetStatusDto, TimesheetStatusMonthCriteria>,
+        ITimesheetStatusMonthQuery
     {
-        public TimesheetSummaryQuery(AdministrationDbContext dbContext)
+        public TimesheetStatusMonthQuery(AdministrationDbContext dbContext)
             : base(dbContext)
         { }
 
-        protected override IQueryable<TimesheetSummaryDto> BuildQuery()
+        protected override IQueryable<TimesheetStatusDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
 
             var query = context.Timesheets
                 .Include(budget => budget.ApprovalHistories)
-                .ConditionalWhere(() => _criteria.StartDate.HasValue,
-                    timesheet => _criteria.StartDate.Value <= timesheet.DateFrom)
-                .ConditionalWhere(() => _criteria.EndDate.HasValue,
-                    timesheet => _criteria.EndDate.Value >= timesheet.DateTo);
+                .Where(timesheet => _criteria.Date.GetCurrentStartDate() <= timesheet.DateFrom &&
+                                    _criteria.Date.GetOffsetStartDate(0,1) >= timesheet.DateTo)
+                .AsEnumerable();
 
             var userApprovalPaths = context.ApprovalPaths
                 .Include(entity => entity.ApprovalPathItems)
@@ -47,32 +47,45 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(entity => entity.User)
                 .ToList();
 
+            // Filter by Name
+            if (!string.IsNullOrWhiteSpace(_criteria.UserName))
+                usersAssigned = usersAssigned
+                    .Where(user => user.GenerateDisplayName().Contains(_criteria.UserName))
+                    .ToList();
+
+            // Filter by Status
+            if (!_criteria.Statuses.IsNullOrEmpty())
+                query = query.Where(timesheet => _criteria.Statuses.Contains(timesheet.Status));
+
+            var weekRangeList = NodatimeUtility.GetWeeksInMonthByDate(_criteria.Date);
             var summary = query
-                .AsEnumerable()
                 .GroupBy(entity => entity.UserId)
                 .Where(group => usersAssigned.Any(user => user.Id.Equals(group.Key)))
-                .Select(group => new TimesheetSummaryDto()
+                .Select(group => new TimesheetStatusDto()
                 {
                     UserId = group.Key,
                     UserName = usersAssigned.Find(user => user.Id.Equals(group.Key))?.GenerateDisplayName(),
-                    TimesheetWeekly = group.Select(source => new TimesheetWeekSummaryDto()
+                    MonthYear = _criteria.Date.GetMonthYearFormat(),
+                    TimesheetWeeklyStatus = group.Select(source => new TimesheetWeeklyStatusDto()
                     {
                         DateFrom = source.DateFrom,
                         DateTo = source.DateTo,
                         Status = source.Status,
+                        WeekNo = weekRangeList.FindIndex(week => week.StartDate == source.DateFrom && week.EndDate == source.DateTo) + 1,
                     }).OrderBy(timesheet => timesheet.DateFrom).ToArray()
                 });
 
-            return summary.AsQueryable();
+            return summary
+                .OrderBy(entity => entity.UserName)
+                .AsQueryable();
         }
     }
 
-    public class TimesheetSummaryCriteria : BaseCriteria
+    public class TimesheetStatusMonthCriteria : BaseFilterCriteria
     {
-        public Instant? StartDate { get; set; }
-
-        public Instant? EndDate { get; set; }
-
+        public Instant Date { get; set; }
+        public string UserName { get; set; }
+        public IEnumerable<ApprovalStatus> Statuses { get; set; }
         public bool ShowAllUsers { get; set; }
     }
 }

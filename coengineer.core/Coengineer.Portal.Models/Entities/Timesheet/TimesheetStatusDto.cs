@@ -5,17 +5,21 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetSummaryDto
+    public class TimesheetStatusDto
     {
         public Guid UserId { get; set; }
 
         public string UserName { get; set; }
 
-        public ICollection<TimesheetWeekSummaryDto> TimesheetWeekly { get; set; }
+        public string MonthYear { get; set; }
+
+        public ICollection<TimesheetWeeklyStatusDto> TimesheetWeeklyStatus { get; set; }
     }
 
-    public class TimesheetWeekSummaryDto
+    public class TimesheetWeeklyStatusDto
     {
+        public int WeekNo { get; set; }
+
         public string Week => NodatimeUtility.ConvertToDateString(DateFrom);
 
         public Instant DateFrom { get; set; }

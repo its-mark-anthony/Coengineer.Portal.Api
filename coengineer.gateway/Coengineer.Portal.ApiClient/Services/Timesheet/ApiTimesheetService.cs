@@ -381,22 +381,22 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<TimesheetSummaryDto>>> GetTimesheetSummaryAsync(
-            TimesheetSummaryCriteriaDto criteria)
+        public async Task<Response<List<TimesheetStatusDto>>> GetTimesheetStatusMonthAsync(
+            TimesheetStatusCriteriaDto criteria)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/summary{ criteria.ToQueryParameter() }";
+                var apiEndpoint = $"/{ApiRoute}/status/month{ criteria.ToQueryParameter() }";
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
 
-                return await MapApiEntityResponseAsync<List<TimesheetSummaryDto>>(apiResponse.Content);
+                return await MapApiEntityResponseAsync<List<TimesheetStatusDto>>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<List<TimesheetSummaryDto>>(exception.Message);
+                return MapApiErrorEntityResponse<List<TimesheetStatusDto>>(exception.Message);
             }
         }
 

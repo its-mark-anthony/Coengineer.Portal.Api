@@ -23,6 +23,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProjectBudgetUpdateCommand _updateCommand;
         private readonly IProjectBudgetDeleteCommand _deleteCommand;
         private readonly IProjectBudgetCloneCommand _cloneCommand;
+        private readonly IProjectBudgetSortCommand _sortCommand;
 
         public BudgetService(
             AdministrationDbContext context,
@@ -35,7 +36,8 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectBudgetCreateCommand createCommand,
             IProjectBudgetUpdateCommand updateCommand,
             IProjectBudgetDeleteCommand deleteCommand,
-            IProjectBudgetCloneCommand cloneCommand)
+            IProjectBudgetCloneCommand cloneCommand,
+            IProjectBudgetSortCommand sortCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _listQuery = listQuery;
@@ -43,9 +45,9 @@ namespace Coengineer.Portal.Administration.Domain
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
-
             _deleteCommand = deleteCommand;
             _cloneCommand = cloneCommand;
+            _sortCommand = sortCommand;
         }
 
         public async Task<Response<List<ProjectBudgetDto>>> GetBudgetsAsync(
@@ -95,8 +97,12 @@ namespace Coengineer.Portal.Administration.Domain
                 var commandModel = Mapper.Map<ProjectBudgetCreateCommandModel>(create);
                 commandModel.ProjectId = projectId;
                 await _createCommand.ExecuteAsync(commandModel);
+                var result = _createCommand.GetResult();
 
-                return Response<IdResponseDto>.Success(_createCommand.GetResult());
+                var sortModel = new ProjectBudgetSortCommandModel() { BudgetId = result.Id };
+                await _sortCommand.ExecuteAsync(sortModel);
+
+                return Response<IdResponseDto>.Success(result);
             }
             catch (Exception ex)
             {
@@ -120,6 +126,9 @@ namespace Coengineer.Portal.Administration.Domain
                 var commandModel = Mapper.Map<ProjectBudgetUpdateCommandModel>(update);
                 commandModel.BudgetId = id;
                 await _updateCommand.ExecuteAsync(commandModel);
+
+                var sortModel = new ProjectBudgetSortCommandModel() { BudgetId = id };
+                await _sortCommand.ExecuteAsync(sortModel);
 
                 return Response<IdResponseDto>.Success(_updateCommand.GetResult());
             }

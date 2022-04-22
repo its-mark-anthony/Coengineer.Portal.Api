@@ -174,17 +174,17 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets timesheet summary of users
+        /// Gets timesheet summary of users for the month
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("summary")]
+        [Route("status/month")]
         [AuthorizePermission(PermissionCode.TimesheetViewOthers)]
-        [ProducesResponseType(typeof(Response<List<TimesheetSummaryDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetTimesheetSummaryAsync(
-            [FromQuery] TimesheetSummaryCriteriaDto criteria)
+        [ProducesResponseType(typeof(Response<List<TimesheetStatusDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetTimesheetStatusMonthAsync(
+            [FromQuery] TimesheetStatusCriteriaDto criteria)
         {
-            var response = await _apiTimesheetService.GetTimesheetSummaryAsync(criteria);
+            var response = await _apiTimesheetService.GetTimesheetStatusMonthAsync(criteria);
             return ApiResponse(response);
         }
     }

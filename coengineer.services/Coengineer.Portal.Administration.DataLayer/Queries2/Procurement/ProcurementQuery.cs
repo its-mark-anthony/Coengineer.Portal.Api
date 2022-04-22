@@ -18,7 +18,8 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         private readonly IMapper _mapper;
 
-        public ProcurementQuery(AdministrationDbContext dbContext,
+        public ProcurementQuery(
+            AdministrationDbContext dbContext,
             IMapper mapper)
             : base(dbContext)
         { _mapper = mapper; }
