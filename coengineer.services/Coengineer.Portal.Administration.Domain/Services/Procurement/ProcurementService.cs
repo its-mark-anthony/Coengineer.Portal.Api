@@ -74,8 +74,9 @@ namespace Coengineer.Portal.Administration.Domain
                 var listCriteria = Mapper.Map<ProcurementListingCriteria>(criteria);
                 var procurements = await Task.Run(() => _listingQuery
                     .GetQuery(listCriteria).ToList());
+                var totalCount = _listingQuery.GetTotalCount();
 
-                return Response<List<ProcurementSummaryDto>>.Success(procurements);
+                return Response<List<ProcurementSummaryDto>>.Success(procurements, totalCount);
             }
             catch (Exception ex)
             {

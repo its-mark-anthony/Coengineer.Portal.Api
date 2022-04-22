@@ -72,7 +72,8 @@ namespace Coengineer.Portal.Administration.Domain
                 foreach (var record in purchaseOrders)
                     record.Attachments = await GetRelatedAttachmentsAsync(record.Id);
 
-                return Response<List<ProjectClientPurchaseOrderDto>>.Success(purchaseOrders);
+                var totalCount = _purchaseOrderListQuery.GetTotalCount();
+                return Response<List<ProjectClientPurchaseOrderDto>>.Success(purchaseOrders, totalCount);
             }
             catch (Exception ex)
             {
@@ -203,7 +204,8 @@ namespace Coengineer.Portal.Administration.Domain
                 foreach (var record in contracts)
                     record.Attachments = await GetRelatedAttachmentsAsync(record.Id);
 
-                return Response<List<ProjectClientContractDto>>.Success(contracts);
+                var totalCount = _contractListQuery.GetTotalCount();
+                return Response<List<ProjectClientContractDto>>.Success(contracts, totalCount);
             }
             catch (Exception ex)
             {

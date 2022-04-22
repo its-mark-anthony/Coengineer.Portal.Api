@@ -392,8 +392,9 @@ namespace Coengineer.Portal.Administration.Domain
 
                 var summaryCriteria = Mapper.Map<TimesheetStatusMonthCriteria>(criteria);
                 var summary = await Task.Run(() => _statusMonthQuery.GetQuery(summaryCriteria).ToList());
+                var totalCount = _statusMonthQuery.GetTotalCount();
 
-                return Response<List<TimesheetStatusDto>>.Success(summary);
+                return Response<List<TimesheetStatusDto>>.Success(summary, totalCount);
             }
             catch (Exception ex)
             {
