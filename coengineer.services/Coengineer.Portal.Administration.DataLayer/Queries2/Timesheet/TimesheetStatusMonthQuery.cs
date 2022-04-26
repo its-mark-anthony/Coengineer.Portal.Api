@@ -26,7 +26,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             var query = context.Timesheets
-                .Include(budget => budget.ApprovalHistories)
+                .Include(timesheet => timesheet.ApprovalHistories)
+                    .ThenInclude(history => history.Approver)
+                        .ThenInclude(approver => approver.User)
                 .Where(timesheet => _criteria.Date.GetCurrentStartDate() <= timesheet.DateFrom &&
                                     _criteria.Date.GetOffsetStartDate(0,1) >= timesheet.DateTo)
                 .AsEnumerable();
@@ -41,11 +43,30 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var usersAssigned = context.UserModuleApprovalPaths
                 .Include(entity => entity.User)
+                .Include(entity => entity.Module)
                 .Where(entity => entity.Module.Code == EntityType.Timesheet &&
                     userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId) &&
                     entity.User.IsActive)
                 .Select(entity => entity.User)
                 .ToList();
+
+            var currentUserApprovalPath = userApprovalPaths.Where(
+                paths => paths.ApprovalPathItems.Any(items => items.Approver.UserId == UserContext.UserId))
+                .FirstOrDefault();
+
+            var currentUserApprover = currentUserApprovalPath?
+                .ApprovalPathItems.Where(item => item.Approver.UserId == UserContext.UserId)
+                .FirstOrDefault()?.Approver;
+
+            var usersUnderOwnApprovalPath = currentUserApprovalPath != null ? context.UserModuleApprovalPaths
+                .Include(entity => entity.User)
+                .Include(entity => entity.Module)
+                 .Include(entity => entity.ApprovalPath)
+                .Where(entity => entity.Module.Code == EntityType.Timesheet &&
+                    currentUserApprovalPath.Id == entity.ApprovalPathId &&
+                    entity.User.IsActive)
+                .Select(entity => entity.User)
+                .ToList() : new List<User>();
 
             // Filter by Name
             if (!string.IsNullOrWhiteSpace(_criteria.UserName))
@@ -68,11 +89,25 @@ namespace Coengineer.Portal.Administration.DataLayer
                     MonthYear = _criteria.Date.GetMonthYearFormat(),
                     TimesheetWeeklyStatus = group.Select(source => new TimesheetWeeklyStatusDto()
                     {
-                        DateFrom = source.DateFrom,
-                        DateTo = source.DateTo,
-                        Status = source.Status,
                         WeekNo = weekRangeList.FindIndex(week => week.StartDate == source.DateFrom && week.EndDate == source.DateTo) + 1,
-                    }).OrderBy(timesheet => timesheet.DateFrom).ToArray()
+                        DateFrom = source.DateTo,
+                        DateTo = source.DateFrom,
+                        ApprovalStatus = source.Status,
+                        ApprovalProcessor = new ApprovalProcessorDto()
+                        {
+                            PreviousApprover = source.LatestHistory?.Approver?.GenerateDisplayName(),
+                            PreviousApproverId = source.LatestHistory?.Approver?.Id,
+                            NextApprover = source.LatestHistory?.NextApprover,
+                            NextApproverId = source.LatestHistory?.NextApproverId,
+                            IsPendingOnOthers = source.LatestHistory?.NextApproverId != null ?
+                                currentUserApprover != null && currentUserApprover.Id != source.LatestHistory?.NextApproverId :
+                                source.Status == ApprovalStatus.WaitingForApproval && currentUserApprover != null &&
+                                currentUserApprover.Id != source.LatestHistory?.Approver?.Id,
+                            IsUnderMyApproval = usersUnderOwnApprovalPath.Exists(path => path.Id.Equals(group.Key))
+                        },
+                        Id = source.Id
+                    })
+                    .OrderBy(timesheet => timesheet.DateFrom).ToArray()
                 });
 
             return summary
