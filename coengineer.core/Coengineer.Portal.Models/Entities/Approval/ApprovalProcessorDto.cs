@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public string NextApprover { get; set; }
 
-        public bool isPendingOnOthers { get; set; }
+        public bool IsPendingOnOthers { get; set; }
 
         public bool IsUnderMyApproval { get; set; }
     }
