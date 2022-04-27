@@ -16,16 +16,15 @@ namespace Coengineer.Portal.Models
         public ICollection<TimesheetWeeklyStatusDto> TimesheetWeeklyStatus { get; set; }
     }
 
-    public class TimesheetWeeklyStatusDto
+    public class TimesheetWeeklyStatusDto : EntityApprovalBaseDto
     {
         public int WeekNo { get; set; }
 
-        public string Week => NodatimeUtility.ConvertToDateString(DateFrom);
+        public string Week =>
+            $"{DateFrom.GetDateStringByFormat("{0:MMM dd yyyy}")} - {DateTo.GetDateStringByFormat("{0:MMM dd yyyy}")}";
 
         public Instant DateFrom { get; set; }
 
         public Instant DateTo { get; set; }
-
-        public ApprovalStatus Status { get; set; }
     }
 }
