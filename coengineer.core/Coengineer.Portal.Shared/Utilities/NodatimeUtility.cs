@@ -21,9 +21,7 @@ namespace Coengineer.Portal.Shared
             var pattern = InstantPattern.CreateWithInvariantCulture(ApiConstants.DefaultDateTimeFormat);
             var parsedResult = pattern.Parse(dateTimeString);
             if (!parsedResult.Success)
-            {
                 throw new ArgumentException($"Invalid OffsetDateTimeString format '{dateTimeString}'.");
-            }
 
             return parsedResult.GetValueOrThrow();
         }
@@ -50,9 +48,8 @@ namespace Coengineer.Portal.Shared
             var pattern = LocalTimePattern.CreateWithInvariantCulture(ApiConstants.DefaultTimeFormat);
             var parsedResult = pattern.Parse(timeString);
             if (!parsedResult.Success)
-            {
                 throw new ArgumentException($"Invalid Localtime format '{timeString}'.");
-            }
+
             return parsedResult.GetValueOrThrow();
         }
 
@@ -326,6 +323,9 @@ namespace Coengineer.Portal.Shared
                     weekRange = new InstantRange();
                     monthlyWeekRange.Add(dateKey, weekRanges);
                     weekRanges = new List<InstantRange>();
+
+                    // End the week range
+                    if (date >= endDate) { break; }
                 }
                 else if (date.InUtc().DayOfWeek == IsoDayOfWeek.Sunday)
                 {
