@@ -90,8 +90,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     TimesheetWeeklyStatus = group.Select(source => new TimesheetWeeklyStatusDto()
                     {
                         WeekNo = weekRangeList.FindIndex(week => week.StartDate == source.DateFrom && week.EndDate == source.DateTo) + 1,
-                        DateFrom = source.DateTo,
-                        DateTo = source.DateFrom,
+                        DateFrom = source.DateFrom,
+                        DateTo = source.DateTo,
                         ApprovalStatus = source.Status,
                         ApprovalProcessor = new ApprovalProcessorDto()
                         {
