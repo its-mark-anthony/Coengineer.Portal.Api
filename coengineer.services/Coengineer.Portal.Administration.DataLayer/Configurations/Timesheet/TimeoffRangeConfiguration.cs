@@ -12,6 +12,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne()
                 .HasForeignKey(timeoff => timeoff.TimeoffRangeId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder
+                .HasMany(timeoffRange => timeoffRange.ApprovalHistories)
+                .WithOne()
+                .HasForeignKey(history => history.EntityId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }
