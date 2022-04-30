@@ -85,7 +85,7 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<TimesheetStatusCriteriaDto, TimesheetStatusMonthCriteria>(MemberList.Destination)
                 .ForMember(
                     destination => destination.Date,
-                    opt => opt.MapFrom(source => source.Date ?? Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)));
+                    opt => opt.MapFrom(source => source.Date ?? Instant.FromDateTimeOffset(DateTimeOffset.Now)));
         }
     }
 }
