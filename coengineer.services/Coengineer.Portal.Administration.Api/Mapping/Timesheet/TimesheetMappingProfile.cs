@@ -27,6 +27,12 @@ namespace Coengineer.Portal.Administration.Api
                                 entry.BillingType == BillingType.NonBillable).Sum(entry => entry.Hours))))
                 .ReverseMap();
 
+            // Command Model and Queries Mappings
+            CreateMap<TimesheetSaveDto, TimesheetSaveCommandModel>(MemberList.Destination);
+            CreateMap<TimesheetSaveDailyDto, TimesheetSaveDailyModel>(MemberList.Destination);
+            CreateMap<TimesheetSaveEntryDto, TimesheetSaveEntryModel>(MemberList.Destination);
+            CreateMap<TimesheetsCriteria, TimesheetListCriteria>(MemberList.Destination);
+
             // TODO(apascual): Check all of these mapping for report generate. Do we need all of these? optimize if possible
             CreateMap<Timesheet, TimesheetSaveDto>(MemberList.Destination).ReverseMap();
             CreateMap<Timesheet, TimesheetReportDto>(MemberList.Destination).ReverseMap();
