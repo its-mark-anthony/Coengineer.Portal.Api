@@ -158,34 +158,23 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffRangeUpdateDto payload)
+        public async Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(
+            Guid id,
+            TimeoffRangeUpdateDto payload)
         {
             try
             {
-                var timeoffResponse = await GetTimeoffRangeAsync(id);
-                if (!timeoffResponse.Succeeded || timeoffResponse.Data == null)
-                {
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timeoffs", id));
-                }
-
-                if (timeoffResponse.Data.ApprovalStatus != ApprovalStatus.WaitingForApproval &&
-                    timeoffResponse.Data.ApprovalStatus != ApprovalStatus.Rejected)
-                {
-                    return MapApiUnprocessableEntityResponse<TimeoffRangeDto>(
-                        Resource.GetString(TimeoffResource.TimeoffApprovalError, timeoffResponse.Data.ApprovalStatus));
-                }
-
                 var updateResponse = await ApiHttpClient(ApiRequester.Admin).PutAsync(
                     $"/{ApiRoute}/range/{id}", SerializeRequestPayload(payload));
 
                 return updateResponse.IsSuccessStatusCode ?
-                    await MapApiEntityResponseAsync<TimeoffRangeDto>(updateResponse.Content) :
-                    MapApiErrorEntityResponse<TimeoffRangeDto>(updateResponse.ReasonPhrase);
+                    await MapApiEntityResponseAsync<IdResponseDto>(updateResponse.Content) :
+                    MapApiErrorEntityResponse<IdResponseDto>(updateResponse.ReasonPhrase);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<TimeoffRangeDto>(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
 

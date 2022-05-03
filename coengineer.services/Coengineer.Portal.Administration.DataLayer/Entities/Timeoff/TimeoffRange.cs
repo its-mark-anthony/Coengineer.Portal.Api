@@ -1,4 +1,5 @@
 ﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using NodaTime;
 using System;
 using System.Collections.Generic;
@@ -25,5 +26,18 @@ namespace Coengineer.Portal.Administration.DataLayer
         }
 
         public virtual ICollection<Timeoff> Timeoffs { get; set; }
+
+        [NotMapped]
+        public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
+
+        [NotMapped]
+        public ApprovalHistory LatestHistory => ApprovalHistories?
+            .GroupBy(history => history.EntityId)
+            .Select(group => group.Where(items => group.Max(groupMax => groupMax.BatchNumber) == items.BatchNumber)
+                .OrderByDescending(item => item.CreatedOn)?.FirstOrDefault())
+            .FirstOrDefault();
+
+        [NotMapped]
+        public ApprovalStatus ApprovalStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
     }
 }

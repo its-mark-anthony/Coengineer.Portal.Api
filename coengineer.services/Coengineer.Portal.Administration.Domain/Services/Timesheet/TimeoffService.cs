@@ -10,21 +10,30 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.DataLayer;
 using NodaTime;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class TimeoffService : EntityServiceBase<AdministrationDbContext>, ITimeoffService
     {
+        private readonly IApprovalService _approvalService;
+        private readonly ITimeoffUpdateCommand _updateCommand;
         private readonly IEventBus _eventBus;
 
         public TimeoffService(
             AdministrationDbContext context,
             IUserContext userContext,
             IMapper mapper,
+            ILogger<TimeoffService> logger,
+
+            IApprovalService approvalService,
+            ITimeoffUpdateCommand updateCommand,
 
             IEventBus eventBus)
-            : base(context, userContext, mapper)
+            : base(context, userContext, mapper, logger)
         {
+            _approvalService = approvalService;
+            _updateCommand = updateCommand;
             _eventBus = eventBus;
         }
 
@@ -112,66 +121,43 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<List<TimeoffRangeDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
 
-        public async Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffRangeUpdateDto payload)
+        public async Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(
+            Guid id,
+            TimeoffRangeUpdateDto payload)
         {
-            var request = new Request<TimeoffRangesCriteria>(new TimeoffRangesCriteria() { Id = id });
-            var queryRequest = new GetTimeoffRangesQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<TimeoffRangeDto>.BadRequestError(error);
-            }
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var targetTimeoffs = new List<Timeoff>();
-            var entity = queryResult.Data.FirstOrDefault();
-            entity.Timeoffs.ToList().ForEach(timeoff => Mapper.Map(payload, timeoff));
+                var commandModel = Mapper.Map<TimeoffUpdateCommandModel>(payload);
+                commandModel.TimeoffRangeId = id;
 
-            var timeoffRange = Mapper.Map<TimeoffRange>(entity);
-            var updateCommand = new UpdateEntitiesCommand<TimeoffRange>(
-                DbContext, timeoffRange);
-            var updateResponse = await updateCommand.ExecuteAsync();
-            if (updateResponse.Failed || updateResponse.Data == null)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = updateResponse.ErrorMessage
-                };
-                return Response<TimeoffRangeDto>.BadRequestError(error);
-            }
+                await _updateCommand.ExecuteAsync(commandModel);
 
-            var updatedTimeoffRange = Mapper.Map<TimeoffRangeDto>(updateResponse.Data.FirstOrDefault());
-
-            // Dispatch the creation of approval history
-            var eventPayload = new ExecuteApprovalActionEvent()
-            {
-                ExecutorUserId = UserContext.UserId,
-                Requests = new List<ApprovalActionRequestDto>()
-                {
+                // Dispatch Draft Approval History
+                await _approvalService.DispatchApprovalActionAsync(
                     ApprovalActionRequestDto.CreateSubmitRequest(
-                        updatedTimeoffRange.UserId,
-                        updatedTimeoffRange.Id,
-                        EntityType.Timeoff)
-                },
-                JobDataSummary = new JobSummaryDto()
-                {
-                    JobId = Guid.NewGuid(),
-                    JobType = JobType.Approval,
-                    ReferenceObject = payload.ReferenceObject
-                }
-            };
-            _eventBus.Publish(eventPayload);
+                        UserContext.UserId,
+                        _updateCommand.GetResult().Id,
+                        EntityType.Timeoff));
 
-            // Assign the updated timeoff job summary
-            updatedTimeoffRange.JobSummary = eventPayload.JobDataSummary;
-            updatedTimeoffRange.ApprovalStatus = ApprovalStatus.WaitingForApproval;
-
-            return Response<TimeoffRangeDto>.Success(updatedTimeoffRange);
+                var entityResult = _updateCommand.GetResult();
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch(DatabaseAccessException ex)
+            {
+                Logger.LogError(ex.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(ex.ErrorMessage);
+            }
+            catch(Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating timeoff with id: {id}.");
+            }
         }
 
         public async Task<Response<TimeoffRangeDto>> CreateTimeoffRangeAsync(TimeoffRangeCreateDto payload)

@@ -22,6 +22,6 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<TimeoffRangeDto>> CreateTimeoffRangeAsync(TimeoffRangeCreateDto payload);
 
-        Task<Response<TimeoffRangeDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffRangeUpdateDto payload);
+        Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffRangeUpdateDto payload);
     }
 }
