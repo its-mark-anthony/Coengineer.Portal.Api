@@ -17,7 +17,10 @@ namespace Coengineer.Portal.Administration.Domain
     {
         private readonly IEventBus _eventBus;
         private readonly ITimeoffService _timeoffService;
+        private readonly IApprovalService _approvalService;
 
+        private readonly ITimesheetDetailsQuery _detailsQuery;
+        private readonly ITimesheetEntrySaveCommand _saveCommand;
         private readonly ITimesheetStatusMonthQuery _statusMonthQuery;
 
         public TimesheetService(
@@ -27,14 +30,20 @@ namespace Coengineer.Portal.Administration.Domain
             IEventBus eventBus,
             ILogger<TimesheetService> logger,
 
+            IApprovalService approvalService,
             ITimeoffService timeoffService,
 
+            ITimesheetDetailsQuery detailsQuery,
+            ITimesheetEntrySaveCommand saveCommand,
             ITimesheetStatusMonthQuery statusMonthQuery)
             : base(context, userContext, mapper, logger)
         {
             _eventBus = eventBus;
             _timeoffService = timeoffService;
+            _approvalService = approvalService;
 
+            _detailsQuery = detailsQuery;
+            _saveCommand = saveCommand;
             _statusMonthQuery = statusMonthQuery;
         }
 
@@ -58,137 +67,57 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<TimesheetDto>> GetTimesheetAsync(Guid id)
         {
-            var criteria = new TimesheetsCriteria() { Id = id, IncludeEntry = true, SortEntries = true };
-            var request = new Request<TimesheetsCriteria>(criteria);
-            var query = new GetTimesheetsQuery(DbContext, request);
-            var result = await query.ExecuteQueryAsync();
-            if (result.Failed)
+            try
             {
-                return Response<TimesheetDto>.DatabaseRequestError(result.ErrorMessage);
-            }
+                var timesheet = await Task.Run(() => _detailsQuery.GetQuery(
+                    new TimesheetListCriteria()
+                    {
+                        Id = id,
+                    }).FirstOrDefault());
 
-            var mappedEntity = Mapper.Map<TimesheetDto>(result.Data.FirstOrDefault());
-            return Response<TimesheetDto>.Success(mappedEntity);
+                return Response<TimesheetDto>.Success(timesheet);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<TimesheetDto>.BadRequestError(
+                    $"Error while retrieving timesheet for date entry: {id}.");
+            }
         }
 
         public async Task<Response<TimesheetDto>> SaveTimesheetAsync(TimesheetSaveDto payload)
         {
-            var validationErrors = ValidateProperties(payload);
-            if (!validationErrors.IsNullOrEmpty())
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
-                };
-                return Response<TimesheetDto>.BadRequestError(error);
-            }
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<TimesheetDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            // TODO: Improve this, put all the functionalities in Command Level in DataLayer
-            // to scope the saving of timesheet
-            var responseId = Guid.Empty;
-            var timesheet = new DataLayer.Timesheet();
+                ValidateTimesheetEntities(payload);
 
-            if (payload.Id.HasValue && !Equals(payload.Id, Guid.Empty))
-            {
-                var criteria = new TimesheetsCriteria() { Id = payload.Id.Value, IncludeEntry = true };
-                var request = new Request<TimesheetsCriteria>(criteria);
-                var query = new GetTimesheetsQuery(DbContext, request);
-                var result = await query.ExecuteQueryAsync();
-                if (result.Failed)
-                    return null;
+                var commandModel = Mapper.Map<TimesheetSaveCommandModel>(payload);
+                await _saveCommand.ExecuteAsync(commandModel);
+                var entityResult = _saveCommand.GetResult();
 
-                timesheet = result.Data.FirstOrDefault();
-                timesheet.TimesheetDailies = timesheet.TimesheetDailies.Select(daily =>
-                {
-                    daily.TimesheetEntries = daily.TimesheetEntries.ToList();
-                    return daily;
-                }).ToList();
-            }
-
-            var payloadEntries = payload.TimesheetDailies
-                .Select(daily => daily.TimesheetEntries)
-                .SelectMany(entry => entry)
-                .ToList();
-            var dailyForDeletion = timesheet.TimesheetDailies?
-                .Where(daily => !payload.TimesheetDailies.Any(payloadDaily => payloadDaily.Id == daily.Id))
-                .ToList();
-            var entryForDeletion = timesheet.TimesheetDailies?
-                .Select(daily => daily.TimesheetEntries)
-                .SelectMany(entry => entry)
-                .Where(entry => !payloadEntries.Any(payloadEntry => payloadEntry.Id == entry.Id))
-                .ToList();
-
-            timesheet = MapTimesheet(payload, timesheet);
-            timesheet.DateFrom = timesheet.TimesheetDailies
-                .OrderBy(daily => daily.DateEntry)
-                .Select(daily => daily.DateEntry)
-                .FirstOrDefault();
-            timesheet.DateTo = timesheet.TimesheetDailies
-                .OrderByDescending(daily => daily.DateEntry)
-                .Select(daily => daily.DateEntry)
-                .FirstOrDefault();
-
-            if (timesheet.Id != Guid.Empty)
-            {
-                var updateRequest = new UpdateEntitiesCommand<DataLayer.Timesheet>(DbContext, timesheet);
-                var updateResult = await updateRequest.ExecuteAsync();
-                if (updateResult.Failed)
-                {
-                    return Response<TimesheetDto>.DatabaseRequestError(updateResult.ErrorMessage);
-                }
-                responseId = updateResult.Data.FirstOrDefault().Id;
-            }
-            else
-            {
-                var createRequest = new CreateEntitiesCommand<DataLayer.Timesheet>(
-                    DbContext, timesheet);
-                var createResult = await createRequest.ExecuteAsync();
-                if (createResult.Failed)
-                {
-                    return Response<TimesheetDto>.DatabaseRequestError(createResult.ErrorMessage);
-                }
-                responseId = createResult.Data.FirstOrDefault().Id;
-            }
-
-            if (!entryForDeletion.IsNullOrEmpty())
-            {
-                var command = new DeleteEntitiesCommand<TimesheetEntry>(DbContext, entryForDeletion.ToArray());
-                var deleteResponse = await command.ExecuteAsync();
-                if (deleteResponse.Failed)
-                {
-                    return Response<TimesheetDto>.DatabaseRequestError(deleteResponse.ErrorMessage);
-                }
-            }
-
-            if (!dailyForDeletion.IsNullOrEmpty())
-            {
-                var command = new DeleteEntitiesCommand<TimesheetDaily>(DbContext, dailyForDeletion.ToArray());
-                var deleteResponse = await command.ExecuteAsync();
-                if (deleteResponse.Failed)
-                {
-                    return Response<TimesheetDto>.DatabaseRequestError(deleteResponse.ErrorMessage);
-                }
-            }
-            var entityResponse = await GetTimesheetAsync(responseId);
-
-            // Dispatch the creation of approval history
-            var eventPayload = new ExecuteApprovalActionEvent()
-            {
-                ExecutorUserId = UserContext.UserId,
-                Requests = new List<ApprovalActionRequestDto>()
-                {
+                // Dispatch the creation of approval history
+                await _approvalService.DispatchApprovalActionAsync(
                     ApprovalActionRequestDto.CreateDraftRequest(
-                        entityResponse.Data.UserId,
-                        entityResponse.Data.Id,
-                        EntityType.Timesheet)
-                }
-            };
-            _eventBus.Publish(eventPayload);
+                        UserContext.UserId,
+                        entityResult.Id,
+                        EntityType.Timesheet));
 
-            // Attach the job to action response
-            entityResponse.Data.ApprovalStatus = ApprovalStatus.Drafted;
-            return entityResponse;
+                var timesheet = await Task.Run(() => _detailsQuery.GetQuery(
+                    new TimesheetListCriteria() { Id = entityResult.Id }).ToArray());
+
+                return Response<TimesheetDto>.Success(timesheet.FirstOrDefault());
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<TimesheetDto>.BadRequestError(
+                    $"Error while saving timesheet.");
+            }
         }
         public async Task<Response<List<TimesheetDto>>> GetOverdueTimesheetAsync(
             Request<TimesheetOverduesCriteria> request)
@@ -291,22 +220,31 @@ namespace Coengineer.Portal.Administration.Domain
             string dateString,
             Guid? userId = null)
         {
-            var request = new Request<TimesheetsCriteria>(new TimesheetsCriteria()
+            try
             {
-                WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
-                UserId = userId ?? UserContext.UserId,
-                IncludeEntry = true,
-                SortEntries = true
-            });
-            var query = new GetTimesheetsQuery(DbContext, request);
-            var result = await query.ExecuteQueryAsync();
-            if (result.Failed)
-            {
-                return Response<TimesheetDto>.DatabaseRequestError(result.ErrorMessage);
-            }
+                var timesheet = await Task.Run(() => _detailsQuery.GetQuery(
+                    new TimesheetListCriteria() 
+                    {
+                        WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
+                        UserId = userId ?? UserContext.UserId,
+                    }).FirstOrDefault());
 
-            var mappedEntity = Mapper.Map<TimesheetDto>(result.Data.FirstOrDefault());
-            return Response<TimesheetDto>.Success(mappedEntity);
+                if (timesheet != null && timesheet.TimesheetDailies.IsNullOrEmpty())
+                    timesheet.TimesheetDailies = NodatimeUtility.GetDatesInBetween(timesheet.DateFrom, timesheet.DateTo, true)
+                        .Select(date => new TimesheetDailyDto()
+                        {
+                            DateEntry = date,
+                            TimesheetEntries = new List<TimesheetEntryDto>()
+                        }).ToArray();
+
+                return Response<TimesheetDto>.Success(timesheet);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<TimesheetDto>.BadRequestError(
+                    $"Error while retrieving timesheet for date entry {dateString}.");
+            }
         }
 
         public async Task<Response<TimesheetDto>> CloneTimesheetAsync(
@@ -320,13 +258,10 @@ namespace Coengineer.Portal.Administration.Domain
             var query = new GetTimesheetsQuery(DbContext, request);
             var getResponse = await query.ExecuteQueryAsync();
             if (getResponse.Failed)
-            {
                 return Response<TimesheetDto>.DatabaseRequestError(getResponse.ErrorMessage);
-            }
             if (getResponse.Data.IsNullOrEmpty())
-            {
-                return Response<TimesheetDto>.UnprocessableEntityError(Resource.GetString(CoreResource.EntityNotFound, id));
-            }
+                return Response<TimesheetDto>.UnprocessableEntityError(
+                    Resource.GetString(CoreResource.EntityNotFound, id));
 
             // Get the date range based from the provided date
             var targetTimesheet = getResponse.Data.FirstOrDefault();
@@ -372,7 +307,8 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var deleteResponse = await DeleteEntityAsync<DataLayer.Timesheet, TimesheetDto>(weekTimesheet.Data.Id);
                 if (deleteResponse.Failed)
-                    return deleteResponse;
+                    return Response<TimesheetDto>.UnprocessableEntityError(
+                        deleteResponse.Errors.ToArray());
             }
 
             // Re-create timesheet based from target timesheet data
@@ -487,6 +423,21 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             return entityList;
+        }
+
+        private static void ValidateTimesheetEntities(TimesheetSaveDto payload)
+        {
+            if (payload.TimesheetDailies.IsNullOrEmpty()) { return; }
+
+            foreach (var timesheetDaily in payload.TimesheetDailies)
+            {
+                if (timesheetDaily.TimesheetEntries.IsNullOrEmpty())
+                    timesheetDaily.TimesheetEntries = new List<TimesheetSaveEntryDto>();
+
+                foreach (var timesheetEntry in timesheetDaily.TimesheetEntries)
+                    if (timesheetEntry.TimeIn == timesheetEntry.TimeOut)
+                        throw new Exception(Resource.GetString(TimesheetResource.TimesheetEntryZeroDuration));
+            }
         }
     }
 }

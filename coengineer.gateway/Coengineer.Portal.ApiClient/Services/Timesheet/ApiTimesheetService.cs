@@ -120,15 +120,9 @@ namespace Coengineer.Portal.ApiClient
                 // Obtain the entity information, including those with manage permission to get other people timesheet
                 var apiTimesheetResponse = await ApiHttpClient(requester).GetAsync($"/timesheets/{id}");
                 if (!apiTimesheetResponse.IsSuccessStatusCode)
-                {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, "timesheets", id));
-                }
 
-                // Obtain and assign the associated approval status of the timesheet
-                var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDto>(apiTimesheetResponse.Content);
-                await AttachApprovalProcessorToResponseAsync(timesheetResponse);
-                await CheckApprovalPathAsync(timesheetResponse);
-                return timesheetResponse;
+                return await MapApiEntityResponseAsync<TimesheetDto>(apiTimesheetResponse.Content);
             }
             catch (Exception exception)
             {
@@ -146,25 +140,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, date));
 
-                // Obtain and assign the associated approval status of the timesheet
-                var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDto>(apiResponse.Content);
-
-                // TODO: Remove this temporarily
-                //if (timesheetResponse.Data == null)
-                //{
-                //    // Send timesheet with determined week-range dates when not found
-                //    var dateRange = NodatimeUtility.GetWeekRangeByDate(NodatimeUtility.ConvertStringToInstant(date));
-                //    timesheetResponse.Data = new TimesheetDetailsDto()
-                //    {
-                //        DateFrom = dateRange.MinDate.Value,
-                //        DateTo = dateRange.MaxDate.Value,
-                //        UserId = UserContext.GetInstance().UserId
-                //    };
-                //}
-
-                await AttachApprovalProcessorToResponseAsync(timesheetResponse);
-                await CheckApprovalPathAsync(timesheetResponse);
-                return timesheetResponse;
+                return await MapApiEntityResponseAsync<TimesheetDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
@@ -179,18 +155,13 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                ValidateTimesheetEntities(payload);
-
                 var apiResponse = await ApiHttpClient(requester).PostAsync(
                     $"/timesheets/save",
                     SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.SaveEntityError));
 
-                var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDto>(apiResponse.Content);
-                await CheckApprovalPathAsync(timesheetResponse);
-
-                return timesheetResponse;
+                return await MapApiEntityResponseAsync<TimesheetDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
@@ -327,8 +298,6 @@ namespace Coengineer.Portal.ApiClient
 
                 // Attach the corresponding approval status of the entity
                 var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDto>(apiResponse.Content);
-                await AttachApprovalProcessorToResponseAsync(timesheetResponse);
-                await CheckApprovalPathAsync(timesheetResponse);
                 return timesheetResponse;
             }
             catch (Exception exception)
