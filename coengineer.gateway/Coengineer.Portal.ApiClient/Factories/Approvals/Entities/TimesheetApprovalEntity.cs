@@ -17,8 +17,7 @@ namespace Coengineer.Portal.ApiClient
         public async Task<IEnumerable<TEntity>> GetEntitiesAsync<TEntity>(IList<Guid> entityIds)
             where TEntity : EntityBaseDto
         {
-            var entityRequest = new TimesheetsCriteria();
-            entityRequest.Ids = entityIds;
+            var entityRequest = new TimesheetsCriteriaDto { Ids = new List<Guid>(entityIds) };
 
             var searchResults = await _timesheetService.GetAllTimesheetsAsync(entityRequest, ApiRequester.Admin);
             return searchResults?.Data as IEnumerable<TEntity>;

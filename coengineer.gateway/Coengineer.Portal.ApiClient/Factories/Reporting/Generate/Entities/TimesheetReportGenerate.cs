@@ -51,10 +51,8 @@ namespace Coengineer.Portal.ApiClient
             }
 
             // Get timesheets based on provided criteria
-            var timesheetCriteria = new TimesheetsCriteria()
+            var timesheetCriteria = new TimesheetsCriteriaDto()
             {
-                IncludeEntry = true,
-                SortEntries = true,
                 DateFrom = ReportRequest.DateRange?.StartDate,
                 DateTo = ReportRequest.DateRange?.EndDate,
                 UserIds = ReportRequest.UserIds,

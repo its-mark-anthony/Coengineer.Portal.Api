@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
-using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.DataLayer;
@@ -15,11 +14,10 @@ namespace Coengineer.Portal.Administration.Domain
 {
     public class TimesheetService : EntityServiceBase<AdministrationDbContext>, ITimesheetService
     {
-        private readonly IEventBus _eventBus;
         private readonly ITimeoffService _timeoffService;
         private readonly IApprovalService _approvalService;
 
-        private readonly ITimesheetDetailsQuery _detailsQuery;
+        private readonly ITimesheetListQuery _listQuery;
         private readonly ITimesheetEntrySaveCommand _saveCommand;
         private readonly ITimesheetStatusMonthQuery _statusMonthQuery;
 
@@ -27,53 +25,49 @@ namespace Coengineer.Portal.Administration.Domain
             AdministrationDbContext context,
             IUserContext userContext,
             IMapper mapper,
-            IEventBus eventBus,
             ILogger<TimesheetService> logger,
 
             IApprovalService approvalService,
             ITimeoffService timeoffService,
 
-            ITimesheetDetailsQuery detailsQuery,
+            ITimesheetListQuery listQuery,
             ITimesheetEntrySaveCommand saveCommand,
             ITimesheetStatusMonthQuery statusMonthQuery)
             : base(context, userContext, mapper, logger)
         {
-            _eventBus = eventBus;
             _timeoffService = timeoffService;
             _approvalService = approvalService;
 
-            _detailsQuery = detailsQuery;
+            _listQuery = listQuery;
             _saveCommand = saveCommand;
             _statusMonthQuery = statusMonthQuery;
         }
 
         public async Task<Response<List<TimesheetDto>>> GetTimesheetsAsync(
-            Request<TimesheetsCriteria> request)
+            TimesheetsCriteriaDto criteria)
         {
-            var queryRequest = new GetTimesheetsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-
-            if (queryResult.Failed)
+            try
             {
-                return Response<List<TimesheetDto>>.DatabaseRequestError(queryResult.ErrorMessage);
+                var listCriteria = Mapper.Map<TimesheetListCriteria>(criteria);
+                var timesheet = await Task.Run(() => _listQuery.GetQuery(listCriteria).ToList());
+                var totalCount = _listQuery.GetTotalCount();
+
+                return Response<List<TimesheetDto>>.Success(timesheet, totalCount);
             }
-
-            var mappedEntities = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
-                queryResult.Data,
-                request.Criteria.TimeoffIds);
-
-            return Response<List<TimesheetDto>>.Success(mappedEntities.ToList(), queryResult.TotalCount);
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<TimesheetDto>>.BadRequestError(
+                    $"Error while retrieving timesheets.");
+            }
         }
 
         public async Task<Response<TimesheetDto>> GetTimesheetAsync(Guid id)
         {
             try
             {
-                var timesheet = await Task.Run(() => _detailsQuery.GetQuery(
-                    new TimesheetListCriteria()
-                    {
-                        Id = id,
-                    }).FirstOrDefault());
+                var timesheet = await Task.Run(() => _listQuery.GetQuery(
+                    new TimesheetListCriteria() { Id = id }).FirstOrDefault());
 
                 return Response<TimesheetDto>.Success(timesheet);
             }
@@ -107,10 +101,11 @@ namespace Coengineer.Portal.Administration.Domain
                         entityResult.Id,
                         EntityType.Timesheet));
 
-                var timesheet = await Task.Run(() => _detailsQuery.GetQuery(
-                    new TimesheetListCriteria() { Id = entityResult.Id }).ToArray());
+                var timesheet = await Task.Run(() => _listQuery.GetQuery(
+                    new TimesheetListCriteria() { Id = entityResult.Id })
+                .FirstOrDefault());
 
-                return Response<TimesheetDto>.Success(timesheet.FirstOrDefault());
+                return Response<TimesheetDto>.Success(timesheet);
             }
             catch (Exception ex)
             {
@@ -161,68 +156,13 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<List<TimesheetDto>>.Success(mappedEntities.ToList(), queryResult.TotalCount);
         }
 
-        public async Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
-            Request<TimesheetsCriteria> criteria)
-        {
-            var queryRequest = new GetTimesheetReportsQuery(DbContext, criteria);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-            {
-                return Response<List<TimesheetReportResponseDto>>.DatabaseRequestError(queryResult.ErrorMessage);
-            }
-
-            var timesheets = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
-                queryResult.Data,
-                criteria.Criteria.TimeoffIds);
-
-            var timesheetReports = new List<TimesheetReportResponseDto>();
-            foreach (var timesheet in timesheets)
-            {
-                foreach (var daily in timesheet.TimesheetDailies)
-                {
-                    var timeoffs = timesheet.Timeoffs?.Where(timeoff => timeoff.DateEntry == daily.DateEntry);
-                    if (daily.TimesheetEntries.IsNullOrEmpty() && !timeoffs.IsNullOrEmpty())
-                        daily.TimesheetEntries = new List<TimesheetEntryDto>() { new TimesheetEntryDto() };
-
-                    foreach (var entry in daily.TimesheetEntries)
-                    {
-                        var timesheetReport = Mapper.Map<TimesheetReportResponseDto>(timesheet);
-                        Mapper.Map(entry, timesheetReport);
-                        timesheetReport.DateEntry = daily.DateEntry;
-                        timesheetReport.BillableHours = entry.BillingType == BillingType.Billable ? entry.Hours : 0;
-                        timesheetReport.NonBillableHours = entry.BillingType == BillingType.NonBillable ? entry.Hours : 0;
-                        timesheetReport.TimeoffHours = timeoffs?.Sum(timeoff => timeoff.DurationInHours) ?? 0;
-                        timesheetReport.TotalHours = timesheetReport.BillableHours
-                            + timesheetReport.NonBillableHours + timesheetReport.TimeoffHours;
-
-                        if (timesheetReport.TimeoffHours > 0 && string.IsNullOrWhiteSpace(timesheetReport.Comment))
-                        {
-                            var timeoffComments = "Time Off";
-                            if (!timeoffs.IsNullOrEmpty())
-                            {
-                                var timeoffInfo = string.Join("; ", 
-                                    timeoffs?.Select(timeoff => $"{timeoff.Type.ToFormattedString()}: {timeoff.Comment}"));
-                                timeoffComments = timeoffInfo;
-                            }
-                            timesheetReport.Comment = timeoffComments;
-                            timesheetReport.TimeIn = null;
-                            timesheetReport.TimeOut = null;
-                        }
-                        timesheetReports.Add(timesheetReport);
-                    }
-                }
-            }
-
-            return Response<List<TimesheetReportResponseDto>>.Success(timesheetReports, timesheetReports.Count);
-        }
-
         public async Task<Response<TimesheetDto>> GetUserTimesheetByDateAsync(
             string dateString,
             Guid? userId = null)
         {
             try
             {
-                var timesheet = await Task.Run(() => _detailsQuery.GetQuery(
+                var timesheet = await Task.Run(() => _listQuery.GetQuery(
                     new TimesheetListCriteria() 
                     {
                         WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
@@ -251,70 +191,71 @@ namespace Coengineer.Portal.Administration.Domain
             Guid id,
             string dateString)
         {
-            var criteria = new TimesheetsCriteria() { Id = id, IncludeEntry = true };
-            var request = new Request<TimesheetsCriteria>(criteria);
-
-            // Get target timesheet
-            var query = new GetTimesheetsQuery(DbContext, request);
-            var getResponse = await query.ExecuteQueryAsync();
-            if (getResponse.Failed)
-                return Response<TimesheetDto>.DatabaseRequestError(getResponse.ErrorMessage);
-            if (getResponse.Data.IsNullOrEmpty())
-                return Response<TimesheetDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
-
-            // Get the date range based from the provided date
-            var targetTimesheet = getResponse.Data.FirstOrDefault();
-            var weekRange = NodatimeUtility.GetWeekRangeByDate(NodatimeUtility.ConvertStringToInstant(dateString));
-            var startDate = NodatimeUtility.ConvertToDateString(weekRange.StartDate.Value);
-
-            // Clone timeshet, daily and entries
-            var userDailyIds = new List<Guid>();
-            var clonedDailies = new List<TimesheetSaveDailyDto>();
-            var dailyDates = NodatimeUtility.GetDatesInBetween(weekRange.StartDate.Value, weekRange.EndDate.Value, true);
-            foreach (var dailyDate in dailyDates)
+            try
             {
-                var clonedDaily = new TimesheetSaveDailyDto()
-                {
-                    DateEntry = dailyDate,
-                    TimesheetEntries = new List<TimesheetSaveEntryDto>()
-                };
-
-                // Copy based from available days
-                var previousDaily = targetTimesheet.TimesheetDailies
-                    .LastOrDefault(daily => daily.DateEntry.InUtc().DayOfWeek == dailyDate.InUtc().DayOfWeek
-                        && !userDailyIds.Any(dailyId => dailyId == daily.Id));
-                if (previousDaily != null)
-                {
-                    userDailyIds.Add(previousDaily.Id);
-                    clonedDaily.TimesheetEntries = previousDaily.TimesheetEntries.Select(entry =>
-                        new TimesheetSaveEntryDto()
-                        {
-                            TimeIn = entry.TimeIn,
-                            TimeOut = entry.TimeOut,
-                            TaskId = entry.TaskId,
-                            Comment = entry.Comment,
-                            BillingType = entry.BillingType
-                        });
-                }
-                clonedDailies.Add(clonedDaily);
-            }
-
-            // Delete existing timesheet if exist
-            var weekTimesheet = await GetUserTimesheetByDateAsync(startDate);
-            var payload = new TimesheetSaveDto();
-            if (weekTimesheet.Data != null)
-            {
-                var deleteResponse = await DeleteEntityAsync<DataLayer.Timesheet, TimesheetDto>(weekTimesheet.Data.Id);
-                if (deleteResponse.Failed)
+                var timesheet = await Task.Run(() => _listQuery.GetQuery(
+                    new TimesheetListCriteria() { Id = id }).FirstOrDefault());
+                if (timesheet != null)
                     return Response<TimesheetDto>.UnprocessableEntityError(
-                        deleteResponse.Errors.ToArray());
-            }
+                        Resource.GetString(CoreResource.EntityNotFound, id));
 
-            // Re-create timesheet based from target timesheet data
-            payload = new TimesheetSaveDto() { TimesheetDailies = clonedDailies };
-            var createResponse = await SaveTimesheetAsync(payload);
-            return createResponse;
+                var weekRange = NodatimeUtility.GetWeekRangeByDate(NodatimeUtility.ConvertStringToInstant(dateString));
+                var startDate = NodatimeUtility.ConvertToDateString(weekRange.StartDate.Value);
+
+                // Clone timeshet, daily and entries
+                var userDailyIds = new List<Guid>();
+                var clonedDailies = new List<TimesheetSaveDailyDto>();
+                var dailyDates = NodatimeUtility.GetDatesInBetween(weekRange.StartDate.Value, weekRange.EndDate.Value, true);
+                foreach (var dailyDate in dailyDates)
+                {
+                    var clonedDaily = new TimesheetSaveDailyDto()
+                    {
+                        DateEntry = dailyDate,
+                        TimesheetEntries = new List<TimesheetSaveEntryDto>()
+                    };
+
+                    // Copy based from available days
+                    var previousDaily = timesheet.TimesheetDailies
+                        .LastOrDefault(daily => daily.DateEntry.InUtc().DayOfWeek == dailyDate.InUtc().DayOfWeek
+                            && !userDailyIds.Any(dailyId => dailyId == daily.Id));
+                    if (previousDaily != null)
+                    {
+                        userDailyIds.Add(previousDaily.Id);
+                        clonedDaily.TimesheetEntries = previousDaily.TimesheetEntries.Select(entry =>
+                            new TimesheetSaveEntryDto()
+                            {
+                                TimeIn = entry.TimeIn,
+                                TimeOut = entry.TimeOut,
+                                TaskId = entry.TaskId,
+                                Comment = entry.Comment,
+                                BillingType = entry.BillingType
+                            });
+                    }
+                    clonedDailies.Add(clonedDaily);
+                }
+
+                // Delete existing timesheet if exist
+                var weekTimesheet = await GetUserTimesheetByDateAsync(startDate);
+                var payload = new TimesheetSaveDto();
+                if (weekTimesheet.Data != null)
+                {
+                    var deleteResponse = await DeleteEntityAsync<Timesheet, TimesheetDto>(weekTimesheet.Data.Id);
+                    if (deleteResponse.Failed)
+                        return Response<TimesheetDto>.UnprocessableEntityError(
+                            deleteResponse.Errors.ToArray());
+                }
+
+                // Re-create timesheet based from target timesheet data
+                payload = new TimesheetSaveDto() { TimesheetDailies = clonedDailies };
+                var createResponse = await SaveTimesheetAsync(payload);
+                return createResponse;
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<TimesheetDto>.BadRequestError(
+                    $"Error while creating clone timesheet: {id}.");
+            }
         }
 
         public async Task<Response<List<TimesheetStatusDto>>> GetTimesheetStatusMonthAsync(
@@ -338,48 +279,6 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<List<TimesheetStatusDto>>.BadRequestError(
                     $"Error while retrieving timesheet summary.");
             }
-        }
-
-        private DataLayer.Timesheet MapTimesheet(TimesheetSaveDto source, DataLayer.Timesheet destination)
-        {
-            if (!source.Id.HasValue || source.Id == Guid.Empty)
-                return Mapper.Map(source, destination);
-
-            // Map existing Timesheet Dailies
-            var dailies = source.TimesheetDailies
-                .Where(daily => daily.Id.HasValue && daily.Id != Guid.Empty)
-                .Select(dailyDto =>
-            {
-                // Map existing Timesheet Entities
-                var daily = destination.TimesheetDailies.FirstOrDefault(loopDaily => loopDaily.Id == dailyDto.Id);
-                var entries = dailyDto.TimesheetEntries
-                    .Where(entry => entry.Id.HasValue && entry.Id != Guid.Empty)
-                    .Select(entryDto =>
-                    {
-                        var entry = daily.TimesheetEntries.FirstOrDefault(loopEntry => loopEntry.Id == entryDto.Id);
-                        Mapper.Map(entryDto, entry);
-                        return entry;
-                    }).ToList();
-
-                // Map Timesheet Daily - Add Mapped non-existing Timesheet Entities 
-                Mapper.Map(dailyDto, daily);
-                entries.AddRange(Mapper.Map<List<TimesheetEntry>>(
-                    dailyDto.TimesheetEntries.Where(entry => !entry.Id.HasValue || entry.Id == Guid.Empty)));
-
-                // Re-assign Timesheet Entities
-                daily.TimesheetEntries = entries;
-                return daily;
-            }).ToList();
-
-            // Map Timesheet - Add Mapped non-existing Timesheet Dailies
-            Mapper.Map(source, destination);
-            dailies.AddRange(Mapper.Map<List<TimesheetDaily>>(
-                source.TimesheetDailies.Where(daily => !daily.Id.HasValue || daily.Id == Guid.Empty)));
-
-            // Re-assign Timesheet Dailies
-            destination.TimesheetDailies = dailies;
-
-            return destination;
         }
 
         private async Task<IEnumerable<TEntity>> UpdateTimesheetTimeoffInfoAsync<TEntity>(

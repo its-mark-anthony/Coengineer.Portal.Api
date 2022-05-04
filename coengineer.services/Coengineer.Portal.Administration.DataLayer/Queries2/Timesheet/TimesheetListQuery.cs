@@ -9,15 +9,15 @@ using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public interface ITimesheetDetailsQuery :
+    public interface ITimesheetListQuery :
         IDbQuery2<TimesheetDto, TimesheetListCriteria>
     { }
 
-    public class TimesheetDetailsQuery :
+    public class TimesheetListQuery :
         DbQueryBase2<TimesheetDto, TimesheetListCriteria>,
-        ITimesheetDetailsQuery
+        ITimesheetListQuery
     {
-        public TimesheetDetailsQuery(AdministrationDbContext dbContext)
+        public TimesheetListQuery(AdministrationDbContext dbContext)
             : base(dbContext)
         { }
 
@@ -120,7 +120,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         .OrderBy(entry => entry.TimeIn)
                         .ToArray(),
                     })
-                    .OrderBy(daily => daily.DateEntry)
+                    .OrderByDescending(daily => daily.DateEntry)
                     .ToArray(),
                     ApprovalProcessor = new ApprovalProcessorDto()
                     {
@@ -138,14 +138,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                     HasApprovalPath = approvalPaths.Any(path => path.UserId.Equals(timesheet.UserId)),
                     Timeoffs = GetTimeoffs(timeOffRanges, timesheet),
                     TimeoffHours = GetTimeoffHours(timeOffRanges, timesheet),
-                }).ToList();
+                });
+
+            // Filter by Statuses
+            if (!_criteria.Statuses.IsNullOrEmpty())
+                timesheets = timesheets.Where(entity => _criteria.Statuses.Contains(entity.ApprovalStatus));
 
             return timesheets
-                .OrderBy(entity => entity.DateTo)
+                .OrderByDescending(entity => entity.DateTo)
                 .AsQueryable();
         }
 
-        private List<TimeoffDto> GetTimeoffs(List<TimeoffRange> timeOffRanges, Timesheet timesheet)
+        private static List<TimeoffDto> GetTimeoffs(List<TimeoffRange> timeOffRanges, Timesheet timesheet)
         {
             var timeOffRange = timeOffRanges
                         .Where(range => range.StartDate >= timesheet.DateFrom &&
@@ -175,7 +179,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ToList() ?? new List<TimeoffDto>();
         }
 
-        private decimal GetTimeoffHours(List<TimeoffRange> timeOffRanges, Timesheet timesheet)
+        private static decimal GetTimeoffHours(List<TimeoffRange> timeOffRanges, Timesheet timesheet)
         {
             var timeOffRange = timeOffRanges
                         .Where(range => range.StartDate >= timesheet.DateFrom &&
@@ -188,17 +192,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Timeoffs = range.Timeoffs.Select(timeoff => new TimeoffDto()
                     {
                         Id = timeoff.Id,
-                        Type = timeoff.Type,
-                        Range = timeoff.Range,
-                        DateEntry = timeoff.DateEntry,
-                        Comment = timeoff.Comment,
                         DurationInHours = timeoff.DurationInHours,
-                        CreatedOn = timeoff.CreatedOn,
-                        CreatorId = timeoff.CreatorId,
-                        CreatedBy = timeoff.CreatedBy,
-                        UpdatedOn = timeoff.UpdatedOn,
-                        UpdaterId = timeoff.UpdaterId,
-                        UpdatedBy = timeoff.UpdatedBy,
                     }).ToArray()
                 })
                 .SelectMany(range => range.Timeoffs)
@@ -211,6 +205,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Instant? DateFrom { get; set; }
 
         public Instant? DateTo { get; set; }
+
+        public IEnumerable<ApprovalStatus> Statuses { get; set; }
 
         public Guid? UserId { get; set; }
 

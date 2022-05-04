@@ -36,73 +36,19 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<TimesheetDto>>> GetAllTimesheetsAsync(
-            TimesheetsCriteria criteria,
+            TimesheetsCriteriaDto criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
-                // Gets the corresponding entity ids from approval histories
-                var approvalHistories = new List<ApprovalHistoryDto>();
-                var userId = requester == ApiRequester.Secured ?
-                        UserContext.UserId :
-                        criteria.UserId;
+                criteria.UserId = requester == ApiRequester.Secured ? UserContext.UserId : criteria.UserId;
 
-                var historyCriteria = new ApprovalHistoriesCriteria()
-                {
-                    UserIds = userId.HasValue ? new List<Guid>() { userId.Value } : null,
-                    ModuleCode = EntityType.Timesheet,
-                    EntityStatuses = criteria.Statuses,
-                    LatestHistoryOnly = true
-                };
-                if (!criteria.Statuses.IsNullOrEmpty())
-                {
-                    var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
-                    if (!historyResponse.Succeeded)
-                    {
-                        throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
-                    }
-                    approvalHistories.AddRange(historyResponse.Data);
-
-                    if (approvalHistories.IsNullOrEmpty())
-                    {
-                        return Response<List<TimesheetDto>>.Success(new List<TimesheetDto>());
-                    }
-                }
-
-                // Get all the timesheets based from the obtained approval histories
-                var entityIdList = new List<Guid>();
-                if (!criteria.Ids.IsNullOrEmpty()) entityIdList.AddRange(criteria.Ids);
-                entityIdList.AddRange(approvalHistories.Select(entity => entity.EntityId));
-                criteria.Ids = entityIdList.AsEnumerable();
-                criteria.TimeoffIds = await GetUserValidTimeoffIds(historyCriteria.UserIds);
-
-                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/search", SerializeRequestPayload(criteria));
+                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/search",
+                    SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
-                {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
-                }
-                var timesheetResponse = await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
 
-                // Gets the status of each record once the status to get history is not provided
-                if (approvalHistories.IsNullOrEmpty() && criteria.Statuses.IsNullOrEmpty())
-                {
-                    historyCriteria.EntityIds = timesheetResponse.Data?.Select(entity => entity.Id);
-                    var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
-                    if (!historyResponse.Succeeded)
-                    {
-                        throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
-                    }
-                    approvalHistories.AddRange(historyResponse.Data);
-                }
-
-                // Assign the corresponding status of each records
-                timesheetResponse.Data?.ForEach(record =>
-                {
-                    var foundHistory = approvalHistories.Find(history => history.EntityId == record.Id);
-                    if (foundHistory == null) { return; }
-                    record.ApprovalStatus = foundHistory.EntityStatus;
-                });
-                return timesheetResponse;
+                return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
@@ -262,29 +208,6 @@ namespace Coengineer.Portal.ApiClient
             return offHistoryResponse.Data.Select(history => history.EntityId).Distinct();
         }
 
-        public async Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(TimesheetsCriteria criteria)
-        {
-            try
-            {
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin).PostAsync(
-                    $"/{ApiRoute}/search-reports",
-                    SerializeRequestPayload(criteria));
-                if (!apiResponse.IsSuccessStatusCode)
-                {
-                    throw new Exception(Resource.GetString(
-                        CoreResource.RetrieveAllError,
-                        $"{ ApiRoute }/search-reports"));
-                }
-
-                return await MapApiCollectionResponseAsync<TimesheetReportResponseDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<TimesheetReportResponseDto>(exception.Message);
-            }
-        }
-
         public async Task<Response<TimesheetDto>> GetUserTimesheetWeekRangeAsync(
             Guid userId,
             string date)
@@ -328,28 +251,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        private static void ValidateTimesheetEntities(TimesheetSaveDto payload)
-        {
-            if (payload.TimesheetDailies.IsNullOrEmpty()) { return; }
-
-            // TODO: For improvement. Do not initialize here, or might be better the initialization of
-            // entries should be done in microservice level.
-            foreach (var timesheetDaily in payload.TimesheetDailies)
-            {
-                if (timesheetDaily.TimesheetEntries.IsNullOrEmpty())
-                {
-                    timesheetDaily.TimesheetEntries = new List<TimesheetSaveEntryDto>();
-                    continue;
-                }
-
-                foreach (var timesheetEntry in timesheetDaily.TimesheetEntries)
-                {
-                    if (timesheetEntry.TimeIn == timesheetEntry.TimeOut)
-                        throw new Exception(Resource.GetString(TimesheetResource.TimesheetEntryZeroDuration));
-                }
-            }
-        }
-
         public async Task<Response<List<TimesheetStatusDto>>> GetTimesheetStatusMonthAsync(
             TimesheetStatusCriteriaDto criteria)
         {
@@ -367,19 +268,6 @@ namespace Coengineer.Portal.ApiClient
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<List<TimesheetStatusDto>>(exception.Message);
             }
-        }
-
-        private async Task AttachApprovalProcessorToResponseAsync(Response<TimesheetDto> response)
-        {
-            if (response?.Data == null) { return; }
-            var approvalRequest = new ApprovalStatusRequestDto()
-            {
-                EntityId = response.Data.Id,
-                EntityType = EntityType.Timesheet
-            };
-            var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
-            response.Data.ApprovalStatus = approvalStatus.Data?.Status ?? ApprovalStatus.None;
-            response.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
         }
 
         private async Task<List<TimesheetDto>> SearchOverdueTimeoffWeek(Guid userId, List<TimesheetDto> timesheetData)
@@ -421,22 +309,6 @@ namespace Coengineer.Portal.ApiClient
             timesheetData = timesheetFilteredData;
 
             return timesheetData;
-        }
-
-        // For Improvement, Try to validate Approval Path of User's Timesheet on Microservice level.
-        private async Task CheckApprovalPathAsync(Response<TimesheetDto> response)
-        {
-            try
-            {
-                if (response.Data != null)
-                {
-                    await _apiApprovalService.ValidateUserApprovalPath(response.Data.UserId, EntityType.Timesheet);
-                    response.Data.HasApprovalPath = true;
-                }
-            }
-            catch (Exception exception)
-            {
-            }
         }
     }
 }

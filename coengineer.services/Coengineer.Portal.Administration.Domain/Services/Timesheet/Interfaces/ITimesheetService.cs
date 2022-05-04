@@ -12,14 +12,11 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<TimesheetDto>> GetTimesheetAsync(Guid id);
 
         Task<Response<List<TimesheetDto>>> GetTimesheetsAsync(
-            Request<TimesheetsCriteria> request);
+            TimesheetsCriteriaDto criteria);
 
         Task<Response<TimesheetDto>> GetUserTimesheetByDateAsync(
             string date,
             Guid? userId = null);
-
-        Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
-            Request<TimesheetsCriteria> request);
 
         Task<Response<TimesheetDto>> CloneTimesheetAsync(
             Guid id,
