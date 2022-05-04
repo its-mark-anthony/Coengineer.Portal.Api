@@ -27,10 +27,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchTimesheetsAsync(
-            [FromBody] TimesheetsCriteria criteria)
+            [FromBody] TimesheetsCriteriaDto criteria)
         {
-            var dbRequest = new Request<TimesheetsCriteria>(criteria);
-            var timesheets = await _timesheetService.GetTimesheetsAsync(dbRequest);
+            var timesheets = await _timesheetService.GetTimesheetsAsync(criteria);
             return Ok(timesheets);
         }
 
@@ -65,16 +64,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         {
             var request = new Request<TimesheetOverduesCriteria>(criteria);
             var response = await _timesheetService.GetOverdueTimesheetAsync(request);
-            return Ok(response);
-        }
-
-        [HttpPost]
-        [Route("search-reports")]
-        public async Task<IActionResult> SearchTimesheetReportsAsync(
-            [FromBody] TimesheetsCriteria criteria)
-        {
-            var dbRequest = new Request<TimesheetsCriteria>(criteria);
-            var response = await _timesheetService.GetTimesheetReportsAsync(dbRequest);
             return Ok(response);
         }
 

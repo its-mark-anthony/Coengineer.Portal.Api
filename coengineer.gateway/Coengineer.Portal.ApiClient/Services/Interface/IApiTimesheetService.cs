@@ -9,7 +9,7 @@ namespace Coengineer.Portal.ApiClient
     public interface IApiTimesheetService : IApiClientBase
     {
         Task<Response<List<TimesheetDto>>> GetAllTimesheetsAsync(
-            TimesheetsCriteria request,
+            TimesheetsCriteriaDto request,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<Response<TimesheetDto>> GetTimesheetAsync(
@@ -33,9 +33,6 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<TimesheetDto>>> GetAllTimesheetOverdueAsync(
             TimesheetOverduesCriteriaDto request,
             ApiRequester requester = ApiRequester.Secured);
-
-        Task<Response<List<TimesheetReportResponseDto>>> GetTimesheetReportsAsync(
-            TimesheetsCriteria request);
 
         Task<Response<TimesheetDto>> CloneTimesheetAsync(
             Guid id,
