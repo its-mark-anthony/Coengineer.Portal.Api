@@ -25,7 +25,9 @@ namespace Coengineer.Portal.Core
                 PermissionCode.TimeOffEdit,
                 PermissionCode.TimeOffManage,
                 PermissionCode.UserEdit,
-                PermissionCode.UserView
+                PermissionCode.UserView,
+                PermissionCode.TimesheetViewOthers,
+                PermissionCode.TimesheetViewOtherUsers,
             };
         }
     }
