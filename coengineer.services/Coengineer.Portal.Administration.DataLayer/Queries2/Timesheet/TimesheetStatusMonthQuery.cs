@@ -44,30 +44,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             var usersAssigned = context.UserModuleApprovalPaths
                 .Include(entity => entity.User)
                 .Include(entity => entity.Module)
-                .Where(entity => entity.Module.Code == EntityType.Timesheet &&
-                    userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId) &&
-                    entity.User.IsActive)
+                .Where(entity => entity.Module.Code == EntityType.Timesheet && entity.User.IsActive &&
+                    (userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId) ||
+                     entity.UserId == UserContext.UserId))
                 .Select(entity => entity.User)
                 .ToList();
-
-            var currentUserApprovalPaths = userApprovalPaths
-                .ToList()
-                .Where(paths => paths.ApprovalPathItems.Any(items => items.Approver.UserId == UserContext.UserId))
-                .AsEnumerable();
-
-            var currentUserApprover = currentUserApprovalPaths.FirstOrDefault()?
-                .ApprovalPathItems.Where(item => item.Approver.UserId == UserContext.UserId)
-                .FirstOrDefault()?.Approver;
-
-            var usersUnderOwnApprovalPath = currentUserApprovalPaths != null ? context.UserModuleApprovalPaths
-                .Include(entity => entity.User)
-                .Include(entity => entity.Module)
-                .Include(entity => entity.ApprovalPath)
-                .Where(entity => entity.Module.Code == EntityType.Timesheet &&
-                    entity.User.IsActive)
-                .ToList()
-                .Where(entity => currentUserApprovalPaths.Any(paths => paths.Id == entity.ApprovalPathId))
-                .Select(entity => entity.User).ToList() : new List<User>();
 
             // Filter by Name
             if (!string.IsNullOrWhiteSpace(_criteria.UserName))
@@ -102,11 +83,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                             PreviousApproverId = source.LatestHistory?.Approver?.Id,
                             NextApprover = source.LatestHistory?.NextApprover,
                             NextApproverId = source.LatestHistory?.NextApproverId,
-                            IsPendingOnOthers = source.LatestHistory?.NextApproverId != null ?
-                                currentUserApprover != null && currentUserApprover.Id != source.LatestHistory?.NextApproverId :
-                                source.Status == ApprovalStatus.WaitingForApproval && currentUserApprover != null &&
-                                currentUserApprover.Id != source.LatestHistory?.Approver?.Id,
-                            IsUnderMyApproval = usersUnderOwnApprovalPath.Exists(path => path.Id.Equals(user.Id))
                         },
                         Id = source.Id
                     })
