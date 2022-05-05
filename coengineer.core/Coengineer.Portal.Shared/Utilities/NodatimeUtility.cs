@@ -261,10 +261,21 @@ namespace Coengineer.Portal.Shared
                     startDate.InUtc().Month,
                     1,
                     0, 0, 0, new TimeSpan(0, 0, 0)));
+
+            // Adjust when date is past december.
+            var yearOffset = startDate.InUtc().Year;
+            var monthOffset = startDate.InUtc().Month + 1;
+            if (monthOffset > 12)
+            {
+                var remainder = monthOffset % 12;
+                monthOffset -= (12 * remainder);
+                yearOffset += remainder;
+            }
+
             var monthEndDate = Instant.FromDateTimeOffset(
                 new DateTimeOffset(
-                    startDate.InUtc().Year,
-                    startDate.InUtc().Month + 1,
+                    yearOffset,
+                    monthOffset,
                     1,
                     0, 0, 0, new TimeSpan(0, 0, 0)))
                 .Minus(Duration.FromDays(1));
