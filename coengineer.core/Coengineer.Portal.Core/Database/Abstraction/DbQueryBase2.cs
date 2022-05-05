@@ -21,6 +21,9 @@ namespace Coengineer.Portal.Core
             Expression<Func<TEntity, TSingleProperty>> selector);
 
         IDbQuery2<TEntity, TCriteria> SkipPagination();
+
+        IDbQuery2<TEntity, TCriteria> SkipCount();
+
         int GetTotalCount();
     }
 
@@ -36,6 +39,7 @@ namespace Coengineer.Portal.Core
 
         private int _total;
         private bool _skipPagination;
+        private bool _skipCount;
 
         public DbQueryBase2(DbContextBase dbContext)
         {
@@ -44,6 +48,12 @@ namespace Coengineer.Portal.Core
         }
 
         protected abstract IQueryable<TEntity> BuildQuery();
+
+        protected IDbQuery2<TEntity, TCriteria> SetTotalCount(int count)
+        {
+            _total = count;
+            return this;
+        }
 
         public virtual DbQueryBase2<TEntity, TCriteria> OrderBy(
             Expression<Func<TEntity, object>> orderBy)
@@ -72,7 +82,9 @@ namespace Coengineer.Portal.Core
                 return query.ApplyPaging((criteria as BaseFilterCriteria).Paging);
             }
 
-            _total = query.Count();
+            if (!_skipCount)
+                _total = query.Count();
+
             return query;
         }
 
@@ -95,6 +107,12 @@ namespace Coengineer.Portal.Core
         public IDbQuery2<TEntity, TCriteria> SkipPagination()
         {
             _skipPagination = true;
+            return this;
+        }
+
+        public IDbQuery2<TEntity, TCriteria> SkipCount()
+        {
+            _skipCount = true;
             return this;
         }
 

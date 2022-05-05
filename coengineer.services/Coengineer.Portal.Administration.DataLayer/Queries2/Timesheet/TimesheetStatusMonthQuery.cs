@@ -19,19 +19,15 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public TimesheetStatusMonthQuery(AdministrationDbContext dbContext)
             : base(dbContext)
-        { }
+        {
+            this
+                .SkipPagination()
+                .SkipCount();
+        }
 
         protected override IQueryable<TimesheetStatusDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
-
-            var query = context.Timesheets
-                .Include(timesheet => timesheet.ApprovalHistories)
-                    .ThenInclude(history => history.Approver)
-                        .ThenInclude(approver => approver.User)
-                .Where(timesheet => _criteria.Date.GetCurrentStartDate() <= timesheet.DateFrom &&
-                                    _criteria.Date.GetOffsetStartDate(0,1) >= timesheet.DateTo)
-                .AsEnumerable();
 
             var userApprovalPaths = context.ApprovalPaths
                 .Include(entity => entity.ApprovalPathItems)
@@ -48,6 +44,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     (userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId) ||
                      entity.UserId == UserContext.UserId))
                 .Select(entity => entity.User)
+                .AsEnumerable()
+                .OrderBy(entity => entity.GenerateDisplayName())
                 .ToList();
 
             // Filter by Name
@@ -56,12 +54,31 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Where(user => user.GenerateDisplayName().Contains(_criteria.UserName))
                     .ToList();
 
+            // Apply manual Pagination to lessen data
+            SetTotalCount(usersAssigned.Count());
+
+            usersAssigned = usersAssigned
+                .AsQueryable()
+                .ApplyPaging(_criteria.Paging)
+                .ToList();
+
+            var userIds = usersAssigned.Select(user => user.Id);
+
+            // get only necessary timesheet of user's
+            var query = context.Timesheets
+                .Include(timesheet => timesheet.ApprovalHistories)
+                    .ThenInclude(history => history.Approver)
+                        .ThenInclude(approver => approver.User)
+                .Where(timesheet => _criteria.Date.GetCurrentStartDate() <= timesheet.DateFrom &&
+                                    _criteria.Date.GetOffsetStartDate(0, 1) >= timesheet.DateTo &&
+                                    userIds.Contains(timesheet.UserId))
+                .AsEnumerable();
+
             // Filter by Status
             if (!_criteria.Statuses.IsNullOrEmpty())
                 query = query.Where(timesheet => _criteria.Statuses.Contains(timesheet.Status));
 
             var weekRangeList = NodatimeUtility.GetWeeksInMonthByDate(_criteria.Date);
-
             var summary = usersAssigned.Select(user =>
             {
                 var timesheet = query.Where(entity => entity.UserId == user.Id);
