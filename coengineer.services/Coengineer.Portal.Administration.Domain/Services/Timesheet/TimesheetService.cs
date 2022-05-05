@@ -18,6 +18,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IApprovalService _approvalService;
 
         private readonly ITimesheetListQuery _listQuery;
+        private readonly ITimesheetOverdueQuery _overdueQuery;
         private readonly ITimesheetEntrySaveCommand _saveCommand;
         private readonly ITimesheetStatusMonthQuery _statusMonthQuery;
 
@@ -31,6 +32,7 @@ namespace Coengineer.Portal.Administration.Domain
             ITimeoffService timeoffService,
 
             ITimesheetListQuery listQuery,
+            ITimesheetOverdueQuery overdueQuery,
             ITimesheetEntrySaveCommand saveCommand,
             ITimesheetStatusMonthQuery statusMonthQuery)
             : base(context, userContext, mapper, logger)
@@ -39,6 +41,7 @@ namespace Coengineer.Portal.Administration.Domain
             _approvalService = approvalService;
 
             _listQuery = listQuery;
+            _overdueQuery = overdueQuery;
             _saveCommand = saveCommand;
             _statusMonthQuery = statusMonthQuery;
         }
@@ -114,46 +117,22 @@ namespace Coengineer.Portal.Administration.Domain
                     $"Error while saving timesheet.");
             }
         }
+
         public async Task<Response<List<TimesheetDto>>> GetOverdueTimesheetAsync(
-            Request<TimesheetOverduesCriteria> request)
+            TimesheetOverduesCriteriaDto criteria)
         {
-            var query = new GetOverdueTimesheetsQuery(DbContext, request);
-            var queryResult = await query.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            try
             {
-                return Response<List<TimesheetDto>>.DatabaseRequestError(queryResult.ErrorMessage);
+                var listing = Mapper.Map<TimesheetOverduesCriteria>(criteria);
+                var timesheet = await Task.Run(() => _overdueQuery.GetQuery(listing).ToList());
+                return Response<List<TimesheetDto>>.Success(timesheet, timesheet.Count);
             }
-
-            // Get Unregistered Timesheet week
-            var timesheetList = queryResult.Data.ToList();
-            if (!timesheetList.IsNullOrEmpty())
+            catch (Exception ex)
             {
-                var data = timesheetList.OrderBy(range => range.DateFrom).Take(1);
-                var dateToday = NodatimeUtility.ConvertDateTimeToInstant(
-                    DateTimeOffset.UtcNow.AddDays(request.Criteria.OverdueOffset * -1).DateTime);
-                var weekRange = NodatimeUtility.GetWeeksByDateRange(data.FirstOrDefault().DateFrom, dateToday);
-                var unregisteredWeek = weekRange.Where(range =>
-                    !timesheetList.Exists(timesheet => timesheet.DateFrom == range.StartDate)
-                    );
-
-                timesheetList.AddRange(
-                    unregisteredWeek.Select(week =>
-                    {
-                        return new DataLayer.Timesheet() {
-                            UserId = request.Criteria.UserId.Value,
-                            DateFrom = week.StartDate.Value,
-                            DateTo = week.EndDate.Value };
-                    }).ToList()
-                );
-
-                queryResult.Data = timesheetList.AsEnumerable();
+                Logger.LogError(ex.Message);
+                return Response<List<TimesheetDto>>.BadRequestError(
+                    $"Error while retrieving timesheet overdue.");
             }
-
-            var mappedEntities = await UpdateTimesheetTimeoffInfoAsync<TimesheetDto>(
-                queryResult.Data,
-                request.Criteria.TimeoffIds);
-
-            return Response<List<TimesheetDto>>.Success(mappedEntities.ToList(), queryResult.TotalCount);
         }
 
         public async Task<Response<TimesheetDto>> GetUserTimesheetByDateAsync(
@@ -195,7 +174,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var timesheet = await Task.Run(() => _listQuery.GetQuery(
                     new TimesheetListCriteria() { Id = id }).FirstOrDefault());
-                if (timesheet != null)
+                if (timesheet == null)
                     return Response<TimesheetDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.EntityNotFound, id));
 
@@ -279,49 +258,6 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<List<TimesheetStatusDto>>.BadRequestError(
                     $"Error while retrieving timesheet summary.");
             }
-        }
-
-        private async Task<IEnumerable<TEntity>> UpdateTimesheetTimeoffInfoAsync<TEntity>(
-            IEnumerable<DataLayer.Timesheet> timesheets,
-            IEnumerable<Guid> timeoffIds)
-                where TEntity : TimesheetDto, new()
-        {
-            var entityList = new List<TEntity>();
-            if (timesheets.IsNullOrEmpty())
-                return entityList;
-
-            var minMaxDates = NodatimeUtility.GetMinMaxFromEntities(timesheets.ToList(),
-                nameof(TimesheetDto.DateFrom),
-                nameof(TimesheetDto.DateTo));
-
-            var timeoffCriteria = new TimeoffRangesCriteria()
-            {
-                StartDate = minMaxDates.StartDate,
-                EndDate = minMaxDates.EndDate,
-                UserIds = timesheets.Select(timesheet => timesheet.UserId)
-            };
-            var timeoffRequest = new Request<TimeoffRangesCriteria>(timeoffCriteria);
-            var timeoffs = await _timeoffService.SearchTimeoffRangesAsync(timeoffRequest);
-            foreach (var timesheet in timesheets)
-            {
-                var timesheetEntity = Mapper.Map<TEntity>(timesheet);
-                var timeoffData = timeoffs.Data
-                    .Where(timeoff => timeoff.UserId == timesheet.UserId
-                        && (timeoff.StartDate >= timesheet.DateFrom && timeoff.EndDate <= timesheet.DateTo)
-                        && (!timeoffIds.IsNullOrEmpty() && timeoffIds.Contains(timeoff.Id)));
-                var timesheetOffs = timeoffData.SelectMany(range => range.Timeoffs);
-                timesheetEntity.TimeoffHours = timesheetOffs.Sum(timeoff => timeoff.DurationInHours);
-
-                if (!timesheetOffs.IsNullOrEmpty())
-                {
-                    timesheetEntity.Timeoffs = timesheetEntity.Timeoffs ?? new List<TimeoffDto>();
-                    timesheetEntity.Timeoffs.AddRange(timesheetOffs);
-                }
-
-                entityList.Add(timesheetEntity);
-            }
-
-            return entityList;
         }
 
         private static void ValidateTimesheetEntities(TimesheetSaveDto payload)

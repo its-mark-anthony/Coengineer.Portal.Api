@@ -170,7 +170,7 @@ namespace Coengineer.Portal.Administration.Domain
                 DbContext,
                 new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
                 {
-                    EntityType = ModuleCode.Company,
+                    EntityType = EntityType.Company,
                     SettingIds = companySettingCategories.Select(entity => entity.CoreSettingId).ToList()
                 }));
             var coreSettingsResponse = await coreSettingsQuery.ExecuteQueryAsync();
@@ -253,7 +253,7 @@ namespace Coengineer.Portal.Administration.Domain
                 DbContext,
                 new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
                 {
-                    EntityType = ModuleCode.Company
+                    EntityType = EntityType.Company
                 }));
             var queryResponse = await query.ExecuteQueryAsync();
             if (queryResponse.Failed)

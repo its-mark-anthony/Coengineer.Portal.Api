@@ -17,6 +17,7 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<TimesheetSaveDailyDto, TimesheetSaveDailyModel>(MemberList.Destination);
             CreateMap<TimesheetSaveEntryDto, TimesheetSaveEntryModel>(MemberList.Destination);
             CreateMap<TimesheetsCriteriaDto, TimesheetListCriteria>(MemberList.Destination);
+            CreateMap<TimesheetOverduesCriteriaDto, TimesheetOverduesCriteria>(MemberList.Destination);
 
             CreateMap<TaskActualHours, TaskActualHoursDto>(MemberList.Destination).ReverseMap();
 

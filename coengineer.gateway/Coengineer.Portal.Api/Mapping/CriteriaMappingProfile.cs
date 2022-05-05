@@ -48,8 +48,6 @@ namespace Coengineer.Portal.Api
             CreateMap<JobsCriteriaDto, JobsCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<ModulesCriteriaDto, ModulesCriteria>(MemberList.Destination).ReverseMap();
 
-            //CreateMap<TimesheetsCriteriaDto, TimesheetsCriteria>(MemberList.Destination).ReverseMap();
-            CreateMap<TimesheetOverduesCriteriaDto, TimesheetOverduesCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<TimeoffsCriteriaDto, TimeoffsCriteria>(MemberList.Destination).ReverseMap();
 
             CreateMap<TimeoffRangesCriteriaDto, TimeoffRangesCriteria>(MemberList.Destination).ReverseMap();
