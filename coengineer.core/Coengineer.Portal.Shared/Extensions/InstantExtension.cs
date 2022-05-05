@@ -30,10 +30,21 @@ namespace Coengineer.Portal.Shared
         public static Instant GetOffsetStartDate(
             this Instant date, int offsetYear = 0, int offsetMonth = 0)
         {
+            var year = date.InUtc().Year + offsetYear;
+            var month = date.InUtc().Month + offsetMonth;
+
+            // Adjust when date is past december.
+            if (month > 12)
+            {
+                var remainder = month % 12;
+                month -= (12 * remainder);
+                year += remainder;
+            }
+
             return Instant.FromDateTimeOffset(
                 new DateTimeOffset(
-                    date.InUtc().Year + offsetYear,
-                    date.InUtc().Month + offsetMonth,
+                    year,
+                    month,
                     1,
                     0, 0, 0, new TimeSpan(0, 0, 0)));
         }
