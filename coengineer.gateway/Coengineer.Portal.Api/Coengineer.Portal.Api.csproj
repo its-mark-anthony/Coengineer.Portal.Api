@@ -28,10 +28,4 @@
      <!--1591 - Missing XML comment for publicly visible type or member-->
     <NoWarn>1701;1702;1705;1591</NoWarn>
   </PropertyGroup>
-  
-  <ItemGroup>
-    <Content Include="Coengineer.Portal.Api.xml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
 </Project>
