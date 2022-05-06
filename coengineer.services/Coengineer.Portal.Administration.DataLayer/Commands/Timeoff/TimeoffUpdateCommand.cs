@@ -29,24 +29,19 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
-            // If Date is changed
-            if (_timeoffRange.StartDate != _cmd.StartDate ||
-                _timeoffRange.EndDate != _cmd.EndDate)
-            {
-                // Remove existing Timeoffs
-                DbContext.RemoveRange(_timeoffRange.Timeoffs);
+            // Remove existing Timeoffs
+            DbContext.RemoveRange(_timeoffRange.Timeoffs);
 
-                // Add new timeoffs
-                var betweenDates = NodatimeUtility.GetDatesInBetween(_cmd.StartDate, _cmd.EndDate);
-                _timeoffRange.Timeoffs = betweenDates.Select(date => new Timeoff()
-                {
-                    TimeoffRangeId = _timeoffRange.Id,
-                    Type = _cmd.Type,
-                    Range = _cmd.Range,
-                    DateEntry = date,
-                    Comment = _cmd.Comment,
-                }).ToList();
-            }
+            // Add new timeoffs
+            var betweenDates = NodatimeUtility.GetDatesInBetween(_cmd.StartDate, _cmd.EndDate);
+            _timeoffRange.Timeoffs = betweenDates.Select(date => new Timeoff()
+            {
+                TimeoffRangeId = _timeoffRange.Id,
+                Type = _cmd.Type,
+                Range = _cmd.Range,
+                DateEntry = date,
+                Comment = _cmd.Comment,
+            }).ToList();
 
             _timeoffRange.StartDate = _cmd.StartDate;
             _timeoffRange.EndDate = _cmd.EndDate;
@@ -68,11 +63,10 @@ namespace Coengineer.Portal.Administration.DataLayer
             if (_timeoffRange != null)
             {
                 // Validate Status
-                if (_timeoffRange.ApprovalStatus != ApprovalStatus.WaitingForApproval &&
-                    _timeoffRange.ApprovalStatus != ApprovalStatus.Rejected)
+                if (!_timeoffRange.CanUpdate)
                 {
                     _errorMessages.Add(Resource.GetString(
-                            TimeoffResource.TimeoffApprovalError,
+                            CoreResource.TimeoffUpdateError,
                             _timeoffRange.ApprovalStatus));
                     return false;
                 }
@@ -81,14 +75,16 @@ namespace Coengineer.Portal.Administration.DataLayer
                 var betweenDates = NodatimeUtility.GetDatesInBetween(_cmd.StartDate, _cmd.EndDate);
                 var overlappedTimeoffs = context.TimeoffRanges
                     .Include(entity => entity.Timeoffs)
-                    .Where(range => range.UserId == _timeoffRange.UserId &&
-                           range.Id != _timeoffRange.Id)
+                    .Include(entity => entity.ApprovalHistories)
+                    .Where(range =>
+                        range.UserId == _timeoffRange.UserId &&
+                        range.Id != _timeoffRange.Id)
                     .Where(range => range.Timeoffs.Any(timeoff => betweenDates.Contains(timeoff.DateEntry)))
                     .AsEnumerable();
 
-                if (overlappedTimeoffs.Any())
+                if (overlappedTimeoffs.Any(timeoff => timeoff.ApprovalStatus != ApprovalStatus.Cancelled))
                 {
-                    _errorMessages.Add(Resource.GetString(TimeoffResource.TimeoffOverlap));
+                    _errorMessages.Add(Resource.GetString(CoreResource.TimeoffRangeOverlapped));
                     return false;
                 }
             }

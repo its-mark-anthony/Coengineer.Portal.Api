@@ -16,6 +16,10 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Instant EndDate { get; set; }
 
+        public virtual ICollection<Timeoff> Timeoffs { get; set; }
+
+        public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
+
         [NotMapped]
         public decimal DurationInHours
         {
@@ -24,11 +28,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 return Timeoffs?.Sum(timeoff => timeoff.DurationInHours) ?? 0M;
             }
         }
-
-        public virtual ICollection<Timeoff> Timeoffs { get; set; }
-
-        [NotMapped]
-        public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
 
         [NotMapped]
         public ApprovalHistory LatestHistory => ApprovalHistories?
@@ -39,5 +38,11 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         [NotMapped]
         public ApprovalStatus ApprovalStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
+
+        [NotMapped]
+        public bool CanUpdate =>
+            ApprovalStatus == ApprovalStatus.None ||
+            ApprovalStatus == ApprovalStatus.Drafted ||
+            ApprovalStatus == ApprovalStatus.Reopened;
     }
 }

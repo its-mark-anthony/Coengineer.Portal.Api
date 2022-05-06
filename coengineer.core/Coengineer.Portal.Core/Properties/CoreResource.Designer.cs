@@ -19,7 +19,7 @@ namespace Coengineer.Portal.Core.Properties {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "16.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     public class CoreResource {
@@ -462,6 +462,24 @@ namespace Coengineer.Portal.Core.Properties {
         public static string SuccessfullySaved {
             get {
                 return ResourceManager.GetString("SuccessfullySaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Timeoff range overlapped. Please select another date..
+        /// </summary>
+        public static string TimeoffRangeOverlapped {
+            get {
+                return ResourceManager.GetString("TimeoffRangeOverlapped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cannot update timeoff with {0} status..
+        /// </summary>
+        public static string TimeoffUpdateError {
+            get {
+                return ResourceManager.GetString("TimeoffUpdateError", resourceCulture);
             }
         }
         

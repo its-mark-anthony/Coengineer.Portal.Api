@@ -258,4 +258,10 @@
   <data name="ParentIdAssignError" xml:space="preserve">
     <value>Unable to assign the entity id as a parent id.</value>
   </data>
+  <data name="TimeoffUpdateError" xml:space="preserve">
+    <value>Cannot update timeoff with {0} status.</value>
+  </data>
+  <data name="TimeoffRangeOverlapped" xml:space="preserve">
+    <value>Timeoff range overlapped. Please select another date.</value>
+  </data>
 </root>
