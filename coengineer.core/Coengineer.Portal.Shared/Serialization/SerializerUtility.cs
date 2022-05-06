@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using System.Text.Json.Serialization;
 using NodaTime;
 using NodaTime.Serialization.SystemTextJson;
 
@@ -16,7 +17,8 @@ namespace Coengineer.Portal.Shared
                 new JsonSerializerOptions() : existingOptions;
 
             options.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-            options.IgnoreNullValues = true;
+            //options.IgnoreNullValues = true;
+            options.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
 
             // Configure Nodatime
             options.ConfigureForNodaTime(DateTimeZoneProviders.Tzdb);
