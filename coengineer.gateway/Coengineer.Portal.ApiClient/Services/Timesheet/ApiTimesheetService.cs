@@ -13,26 +13,20 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiTimesheetService : ApiClientBase, IApiTimesheetService
     {
-        private readonly IApiCompanyService _apiCompanyService;
         private readonly IApiApprovalService _apiApprovalService;
-        private readonly IApiTimeoffService _apiTimeoffService;
 
         public ApiTimesheetService(
             HttpClient httpClient,
             IServiceProvider serviceProvider,
             IApiClientConfig apiConfig,
 
-            IApiCompanyService apiCompanyService,
-            IApiApprovalService apiApprovalService,
-            IApiTimeoffService apiTimeoffService)
+            IApiApprovalService apiApprovalService)
             : base(apiConfig.AdministrationUrl,
                 ApiConstants.ApiRouteTimesheets,
                 httpClient,
                 serviceProvider)
         {
-            _apiCompanyService = apiCompanyService;
             _apiApprovalService = apiApprovalService;
-            _apiTimeoffService = apiTimeoffService;
         }
 
         public async Task<Response<List<TimesheetDto>>> GetAllTimesheetsAsync(
@@ -124,65 +118,16 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiCriteria = Mapper.Map<TimesheetOverduesCriteria>(criteria);
-
-                apiCriteria.UserId = (requester == ApiRequester.Secured) ?
+                criteria.UserId = (requester == ApiRequester.Secured) ?
                         UserContext.UserId :
                         criteria.UserId;
 
-                apiCriteria.TimeoffIds = await GetUserValidTimeoffIds(new List<Guid>() { apiCriteria.UserId.Value });
-
-                var companySettings = await _apiCompanyService.GetSettingsAsync();
-                if (companySettings.Succeeded)
-                {
-                    var overdueDurationStr = companySettings.Data
-                        .SelectMany(category => category.Settings)
-                        .FirstOrDefault(setting => setting.Code == SettingConstants.CompanyTimesheetOverdueDuration)
-                        ?.Value;
-                    if (overdueDurationStr != null && int.TryParse(overdueDurationStr, out var ovedueDuration))
-                        apiCriteria.OverdueOffset = ovedueDuration;
-                }
-
-                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/overdue", SerializeRequestPayload(apiCriteria));
+                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/overdue", SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
                 }
-                var timesheetResponse = await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
-
-                var historyCriteria = new ApprovalHistoriesCriteria()
-                {
-                    UserIds = new List<Guid>() { apiCriteria.UserId.Value },
-                    ModuleCode = EntityType.Timesheet,
-                    LatestHistoryOnly = true
-                };
-                historyCriteria.EntityIds = timesheetResponse.Data?.Select(entity => entity.Id);
-
-                var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
-                if (!historyResponse.Succeeded)
-                {
-                    throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
-                }
-                var approvalHistories = new List<ApprovalHistoryDto>();
-                approvalHistories.AddRange(historyResponse.Data);
-
-                // Assign the corresponding status of each records
-                timesheetResponse.Data.ForEach(record =>
-                {
-                    var foundHistory = approvalHistories.Find(history => history.EntityId == record.Id);
-                    if (foundHistory == null) { return; }
-                    record.ApprovalStatus = foundHistory.EntityStatus;
-                });
-
-                // Get Pending Approval Paths
-                timesheetResponse.Data = timesheetResponse.Data
-                    .Where(timesheet => CommonUtility.GetUnsubmittedStatuses().Contains(timesheet.ApprovalStatus)).ToList();
-
-                // Search overdue timeoffs
-                timesheetResponse.Data = await SearchOverdueTimeoffWeek(apiCriteria.UserId.Value, timesheetResponse.Data);
-                timesheetResponse.TotalCount = timesheetResponse.Data.Count;
-
-                return timesheetResponse;
+                return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
@@ -219,9 +164,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByRangeError, date));
 
-                // Attach the corresponding approval status of the entity
-                var timesheetResponse = await MapApiEntityResponseAsync<TimesheetDto>(apiResponse.Content);
-                return timesheetResponse;
+                return await MapApiEntityResponseAsync<TimesheetDto>(apiResponse.Content); ;
             }
             catch (Exception exception)
             {
@@ -268,47 +211,6 @@ namespace Coengineer.Portal.ApiClient
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<List<TimesheetStatusDto>>(exception.Message);
             }
-        }
-
-        private async Task<List<TimesheetDto>> SearchOverdueTimeoffWeek(Guid userId, List<TimesheetDto> timesheetData)
-        {
-            // check timeoff week (without daily entries)
-            var haveTimeoffWeekOnly = timesheetData
-                    .Where(record =>
-                        record.TimesheetDailies.IsNullOrEmpty() &&
-                        !record.Timeoffs.IsNullOrEmpty())
-                    .Any();
-            if (!haveTimeoffWeekOnly)
-                return timesheetData;
-
-            //Check Timeoff Week
-            var timesheetFilteredData = new List<TimesheetDto>();
-            foreach (var record in timesheetData)
-            {
-                if (record.TimesheetDailies.IsNullOrEmpty() && !record.Timeoffs.IsNullOrEmpty())
-                {
-                    var timeOffCriteria = new TimeoffRangesCriteria()
-                    {
-                        UserId = userId,
-                        StartDate = record.DateFrom,
-                        EndDate = record.DateTo
-                    };
-
-                    // Consider overdue timeoffs without approval
-                    var timeoffRangeResponse = await _apiTimeoffService.SearchTimeoffRangesAsync(timeOffCriteria);
-                    if (!timeoffRangeResponse.Data.IsNullOrEmpty() &&
-                        timeoffRangeResponse.Data
-                        .Where(timeoff =>
-                            CommonUtility.GetUnsubmittedStatuses(EntityType.Timeoff).Contains(timeoff.ApprovalStatus))
-                        .Any())
-                        timesheetFilteredData.Add(record);
-                }
-                else
-                    timesheetFilteredData.Add(record);
-            }
-            timesheetData = timesheetFilteredData;
-
-            return timesheetData;
         }
     }
 }

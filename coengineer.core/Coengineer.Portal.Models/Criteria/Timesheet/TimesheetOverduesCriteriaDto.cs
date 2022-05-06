@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetOverduesCriteriaDto : EntityBaseCriteria
+    public class TimesheetOverduesCriteriaDto : BaseFilterCriteria
     {
         public Guid? UserId { get; set; }
 
@@ -13,5 +13,6 @@ namespace Coengineer.Portal.Models
         public Instant? DateTo { get; set; }
 
         public Instant? WeekStartEntry { get; set; }
+
     }
 }

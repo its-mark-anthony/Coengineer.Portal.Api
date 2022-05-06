@@ -70,21 +70,27 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
             var coreSettingsCategories = context.CoreSettingCategories
                 .Include(categories => categories.CoreSettings)
-                .SingleOrDefault(categories => categories.EntityType == EntityType.Procurement);
+                .Where(categories => categories.EntityType == EntityType.Company)
+                .AsEnumerable();
             if (coreSettingsCategories == null) { return taxValue; }
 
-            var coreSettings = coreSettingsCategories.CoreSettings
-                .SingleOrDefault(coreSettings => coreSettings.Code.Equals(SettingConstants.CompanyProcurementDefaultTaxPercentage));
-            if (coreSettings == null) { return taxValue; }
+            CoreSetting coreSetting = null;
+            foreach (var category in coreSettingsCategories)
+            {
+                coreSetting = category.CoreSettings.SingleOrDefault(coreSetting =>
+                    coreSetting.Code.Equals(SettingConstants.CompanyProcurementDefaultTaxPercentage));
+                if (coreSetting != null)
+                    break;
+            }
 
             taxPercentage = context.UserSettings
                     .SingleOrDefault(settings => settings.UserId == UserContext.UserId &&
-                        settings.CoreSettingId.Equals(coreSettings.Id))?.Value;
+                        settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
 
             if (string.IsNullOrWhiteSpace(taxPercentage))
                 taxPercentage = context.CompanySettings
                         .SingleOrDefault(settings => settings.CompanyId == UserContext.CompanyId &&
-                            settings.CoreSettingId.Equals(coreSettings.Id))?.Value;
+                            settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
 
             decimal.TryParse(taxPercentage, out taxValue);
             return taxValue;
