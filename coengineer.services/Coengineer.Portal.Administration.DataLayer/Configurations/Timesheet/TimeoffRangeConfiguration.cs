@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             builder
                 .HasMany(timeoffRange => timeoffRange.Timeoffs)
-                .WithOne()
+                .WithOne(timeoff => timeoff.TimeoffRange)
                 .HasForeignKey(timeoff => timeoff.TimeoffRangeId)
                 .OnDelete(DeleteBehavior.Cascade);
 

@@ -9,13 +9,9 @@ namespace Coengineer.Portal.Administration.Api
     {
         public TimeoffMappingProfile()
         {
-            CreateMap<Timeoff, TimeoffDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Timeoff, TimeoffReportDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Timeoff, TimeoffReportResponseDto>(MemberList.Destination).ReverseMap();
-            CreateMap<TimeoffRange, TimeoffRangeDto>(MemberList.Destination).ReverseMap();
-            CreateMap<TimeoffRange, TimeoffRangeCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Timeoff, TimeoffRangeCreateDto>(MemberList.Destination).ReverseMap();
-
+            CreateMap<TimeoffRangesCriteriaDto, TimeoffRangeListCriteria>(MemberList.Destination);
+            CreateMap<TimeoffsCriteriaDto, TimeoffListCriteria>(MemberList.Destination);
+            CreateMap<TimeoffRangeCreateDto, TimeoffCreateCommandModel>(MemberList.Destination);
             CreateMap<TimeoffRangeUpdateDto, TimeoffUpdateCommandModel>(MemberList.Destination);
         }
     }

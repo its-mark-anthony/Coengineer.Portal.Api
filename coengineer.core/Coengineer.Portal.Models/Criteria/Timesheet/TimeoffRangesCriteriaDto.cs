@@ -1,10 +1,11 @@
 ﻿using Coengineer.Portal.Shared;
 using NodaTime;
+using System;
 using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffRangesCriteriaDto : EntityBaseCriteria
+    public class TimeoffRangesCriteriaDto : BaseFilterCriteria
     {
         public Instant? StartDate { get; set; }
 
@@ -15,5 +16,7 @@ namespace Coengineer.Portal.Models
         public IEnumerable<ApprovalStatus> Statuses { get; set; }
 
         public IEnumerable<TimeoffType> Types { get; set; }
+
+        public Guid? UserId { get; set; }
     }
 }

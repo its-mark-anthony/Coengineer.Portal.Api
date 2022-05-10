@@ -31,7 +31,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(
-            TimeoffsCriteria criteria,
+            TimeoffsCriteriaDto criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
@@ -56,28 +56,13 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-
                 // Obtain the entity information
                 var response = await ApiHttpClient(requester).GetAsync($"/{ApiRoute}/range/{id}");
                 if (!response.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, $"{ApiRoute}/range", id));
                 }
-                var timeoffRangeResponse = await MapApiEntityResponseAsync<TimeoffRangeDto>(response.Content);
-
-                // Obtain and assign the associated approval status of the timeoff
-                if (timeoffRangeResponse.Data != null)
-                {
-                    var approvalRequest = new ApprovalStatusRequestDto()
-                    {
-                        EntityId = timeoffRangeResponse.Data.Id,
-                        EntityType = EntityType.Timeoff
-                    };
-                    var approvalStatus = await _apiApprovalService.GetAllApprovalStatusAsync(approvalRequest);
-                    timeoffRangeResponse.Data.ApprovalStatus = approvalStatus.Data?.Status ?? ApprovalStatus.None;
-                    timeoffRangeResponse.Data.ApprovalProcessor = approvalStatus.Data?.ApprovalProcessor;
-                }
-                return timeoffRangeResponse;
+                return await MapApiEntityResponseAsync<TimeoffRangeDto>(response.Content);
             }
             catch (Exception exception)
             {
@@ -87,41 +72,14 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(
-            TimeoffRangesCriteria criteria,
+            TimeoffRangesCriteriaDto criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
-                var userId = requester == ApiRequester.Secured ?
+                criteria.UserId = requester == ApiRequester.Secured ?
                                         UserContext.UserId :
                                         criteria.UserId;
-                var historyCriteria = new ApprovalHistoriesCriteria()
-                {
-                    UserIds = userId.HasValue ? new List<Guid>() { userId.Value } : null,
-                    ModuleCode = EntityType.Timeoff,
-                    EntityStatuses = criteria.Statuses,
-                    LatestHistoryOnly = true
-                };
-                var approvalHistories = new List<ApprovalHistoryDto>();
-                if (!criteria.Statuses.IsNullOrEmpty())
-                {
-                    var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
-                    if (!historyResponse.Succeeded)
-                    {
-                        throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
-                    }
-                    approvalHistories.AddRange(historyResponse.Data);
-
-                    if (approvalHistories.IsNullOrEmpty())
-                    {
-                        return Response<List<TimeoffRangeDto>>.Success(new List<TimeoffRangeDto>());
-                    }
-                }
-
-                var entityIdList = new List<Guid>();
-                if (!criteria.Ids.IsNullOrEmpty()) entityIdList.AddRange(criteria.Ids);
-                entityIdList.AddRange(approvalHistories.Select(entity => entity.EntityId));
-                criteria.Ids = entityIdList.AsEnumerable();
 
                 // Search for reports informations in timeoffs microservice
                 var apiResponse = await ApiHttpClient(requester)
@@ -129,27 +87,7 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, $"{ ApiRoute }/range/search"));
 
-                var timeoffRangeResponse = await MapApiCollectionResponseAsync<TimeoffRangeDto>(apiResponse.Content);
-                if (approvalHistories.IsNullOrEmpty() && criteria.Statuses.IsNullOrEmpty())
-                {
-                    historyCriteria.EntityIds = timeoffRangeResponse.Data?.Select(entity => entity.Id);
-                    var historyResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(historyCriteria);
-                    if (!historyResponse.Succeeded)
-                    {
-                        throw new Exception(string.Join(", ", historyResponse.Errors.Select(error => error.Message)));
-                    }
-                    approvalHistories.AddRange(historyResponse.Data);
-                }
-
-                // Assign the corresponding status of each records
-                timeoffRangeResponse.Data.ForEach(record =>
-                {
-                    var foundHistory = approvalHistories.Find(history => history.EntityId == record.Id);
-                    if (foundHistory == null) { return; }
-                    record.ApprovalStatus = foundHistory.EntityStatus;
-                });
-
-                return timeoffRangeResponse;
+                return await MapApiCollectionResponseAsync<TimeoffRangeDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {

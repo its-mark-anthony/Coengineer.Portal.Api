@@ -5,11 +5,9 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
-using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.DataLayer;
-using NodaTime;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
@@ -17,108 +15,87 @@ namespace Coengineer.Portal.Administration.Domain
     public class TimeoffService : EntityServiceBase<AdministrationDbContext>, ITimeoffService
     {
         private readonly IApprovalService _approvalService;
+
+        private readonly ITimeoffListQuery _timeoffQuery;
+        private readonly ITimeoffRangeListQuery _rangeListQuery;
+        private readonly ITimeoffCreateCommand _createCommand;
         private readonly ITimeoffUpdateCommand _updateCommand;
-        private readonly IEventBus _eventBus;
 
         public TimeoffService(
             AdministrationDbContext context,
             IUserContext userContext,
             IMapper mapper,
             ILogger<TimeoffService> logger,
-
             IApprovalService approvalService,
-            ITimeoffUpdateCommand updateCommand,
 
-            IEventBus eventBus)
+            ITimeoffListQuery timeoffQuery,
+            ITimeoffRangeListQuery rangeListQuery,
+            ITimeoffCreateCommand createCommand,
+            ITimeoffUpdateCommand updateCommand)
             : base(context, userContext, mapper, logger)
         {
             _approvalService = approvalService;
+
+            _timeoffQuery = timeoffQuery;
+            _rangeListQuery = rangeListQuery;
+            _createCommand = createCommand;
             _updateCommand = updateCommand;
-            _eventBus = eventBus;
         }
 
-        public async Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(
-            Request<TimeoffsCriteria> request)
+        public async Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(TimeoffsCriteriaDto criteria)
         {
-            var queryRequest = new GetTimeoffsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-
-            if (queryResult.Failed)
+            try
             {
-                var error = new Error() {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<List<TimeoffDto>>.BadRequestError(error);
+                var listCriteria = Mapper.Map<TimeoffListCriteria>(criteria);
+                var timeoffs = await Task.Run(() => _timeoffQuery.GetQuery(listCriteria).ToList());
+                var totalCount = _timeoffQuery.GetTotalCount();
+
+                return Response<List<TimeoffDto>>.Success(timeoffs, totalCount);
             }
-
-            var mappedEntities = Mapper.Map<List<TimeoffDto>>(queryResult.Data);
-            return Response<List<TimeoffDto>>.Success(mappedEntities, queryResult.TotalCount);
-        }
-
-        public async Task<Response<List<TimeoffReportResponseDto>>> SearchTimeoffReportsAsync(
-            Request<TimeoffReportCriteria> request)
-        {
-            var queryRequest = new GetTimeoffReportsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-
-            if (queryResult.Failed)
+            catch (Exception ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<List<TimeoffReportResponseDto>>.BadRequestError(error);
+                Logger.LogError(ex.Message);
+                return Response<List<TimeoffDto>>.BadRequestError(
+                    $"Error while retrieving timeoffs.");
             }
-
-            var timeoffReports = new List<TimeoffReportResponseDto>();
-            foreach (var timeoffRange in queryResult.Data)
-            {
-                var timeoffs = Mapper.Map<List<TimeoffReportResponseDto>>(timeoffRange.Timeoffs);
-                timeoffs.ForEach(timeoff => timeoff.UserId = timeoffRange.UserId);
-                timeoffReports.AddRange(timeoffs);
-            }
-
-            return Response<List<TimeoffReportResponseDto>>.Success(timeoffReports, timeoffReports.Count);
         }
 
         public async Task<Response<TimeoffRangeDto>> GetTimeoffRangeAsync(Guid id)
         {
-            var request = new Request<TimeoffRangesCriteria>(new TimeoffRangesCriteria() { Id = id });
-            var queryRequest = new GetTimeoffRangesQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<TimeoffRangeDto>.BadRequestError(error);
-            }
+                var timeoffRange = await Task.Run(() => _rangeListQuery
+                .GetQuery(new TimeoffRangeListCriteria { Id = id } )
+                .FirstOrDefault());
 
-            var mappedEntity = Mapper.Map<TimeoffRangeDto>(queryResult.Data.FirstOrDefault());
-            return Response<TimeoffRangeDto>.Success(mappedEntity);
+                return Response<TimeoffRangeDto>.Success(timeoffRange);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<TimeoffRangeDto>.BadRequestError(
+                    $"Error while retrieving timeoff ranges with id {id}.");
+            }
         }
 
-        public async Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(Request<TimeoffRangesCriteria> request)
+        public async Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(TimeoffRangesCriteriaDto criteria)
         {
-            var queryRequest = new GetTimeoffRangesQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-
-            if (queryResult.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<List<TimeoffRangeDto>>.BadRequestError(error);
-            }
+                var listCriteria = Mapper.Map<TimeoffRangeListCriteria>(criteria);
+                var timeoffRanges = await Task.Run(() => _rangeListQuery
+                .GetQuery(listCriteria)
+                .ToList());
+                var totalCount = _rangeListQuery.GetTotalCount();
 
-            var mappedEntities = Mapper.Map<List<TimeoffRangeDto>>(queryResult.Data);
-            return Response<List<TimeoffRangeDto>>.Success(mappedEntities, queryResult.TotalCount);
+                return Response<List<TimeoffRangeDto>>.Success(timeoffRanges, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<TimeoffRangeDto>>.BadRequestError(
+                    $"Error while retrieving timeoff ranges.");
+            }
         }
 
         public async Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(
@@ -160,74 +137,46 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<TimeoffRangeDto>> CreateTimeoffRangeAsync(TimeoffRangeCreateDto payload)
+        public async Task<Response<IdResponseDto>> CreateTimeoffRangeAsync(TimeoffRangeCreateDto payload)
         {
-            var entity = Mapper.Map<TimeoffRange>(payload);
-            var timeoffs = new List<Timeoff>();
-
-            var betweenDates = NodatimeUtility.GetDatesInBetween(entity.StartDate, entity.EndDate);
-            foreach (var date in betweenDates)
+            try
             {
-                var timeoff = Mapper.Map<Timeoff>(payload);
-                timeoff.DateEntry = date;
-                timeoffs.Add(timeoff);
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<TimeoffCreateCommandModel>(payload);
+                commandModel.UserId = UserContext.UserId;
+                await _createCommand.ExecuteAsync(commandModel);
+                var entityResult = _createCommand.GetResult();
+
+                // Draft
+                await _approvalService.DispatchApprovalActionAsync(
+                    ApprovalActionRequestDto.CreateDraftRequest(
+                        UserContext.UserId,
+                        entityResult.Id,
+                        EntityType.Timeoff));
+                // Submit
+                await _approvalService.DispatchApprovalActionAsync(
+                    ApprovalActionRequestDto.CreateSubmitRequest(
+                       UserContext.UserId,
+                       entityResult.Id,
+                       EntityType.Timeoff));
+
+                return Response<IdResponseDto>.Success(entityResult);
             }
-
-            entity.Timeoffs = timeoffs;
-            var createCommand = new CreateEntitiesCommand<TimeoffRange>(DbContext, entity);
-            var createResponse = await createCommand.ExecuteAsync();
-            if (createResponse.Failed)
+            catch (DatabaseAccessException ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = createResponse.ErrorMessage
-                };
-                return Response<TimeoffRangeDto>.BadRequestError(error);
+                Logger.LogError(ex.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(ex.ErrorMessage);
             }
-
-            var createdEntity = Mapper.Map<TimeoffRangeDto>(createResponse.Data.FirstOrDefault());
-
-            // Dispatch the creation of approval history
-            var eventPayload = new ExecuteApprovalActionEvent()
+            catch (Exception ex)
             {
-                ExecutorUserId = UserContext.UserId,
-                Requests = ApprovalActionRequestDto.CreateDraftAndSubmitRequest(
-                        createdEntity.UserId,
-                        createdEntity.Id,
-                        EntityType.Timeoff),
-                JobDataSummary = new JobSummaryDto()
-                {
-                    JobId = Guid.NewGuid(),
-                    JobType = JobType.Approval,
-                    ReferenceObject = payload.ReferenceObject
-                }
-            };
-            _eventBus.Publish(eventPayload);
-
-            // Construct response payload based on the job summary information
-            createdEntity.JobSummary = eventPayload.JobDataSummary;
-            createdEntity.ApprovalStatus = ApprovalStatus.WaitingForApproval;
-
-            return Response<TimeoffRangeDto>.Success(createdEntity);
-        }
-
-        private async Task<bool> ValidateOverlappingDates(Instant dateFrom, Instant dateTo, IEnumerable<Guid> IdsToAvoid)
-        {
-            var request = new Request<TimeoffRangesCriteria>(new TimeoffRangesCriteria()
-            {
-                UserId = UserContext.UserId,
-                StartDate = dateFrom,
-                EndDate = dateTo,
-                Ids = IdsToAvoid
-            });
-            var queryRequest = new GetTimeoffRangesQuery(DbContext, request);
-            var queryResponse = await queryRequest.ExecuteQueryAsync();
-            if (queryResponse.Failed)
-                throw new Exception(CoreResource.DatabaseIssue);
-
-            var isOverlap = !queryResponse.Failed && !queryResponse.Data.IsNullOrEmpty();
-            return isOverlap;
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating timeoff.");
+            }
         }
     }
 }

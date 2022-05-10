@@ -1,0 +1,135 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
+using NodaTime;
+
+namespace Coengineer.Portal.Administration.DataLayer
+{
+    public interface ITimeoffRangeListQuery :
+        IDbQuery2<TimeoffRangeDto, TimeoffRangeListCriteria>
+    { }
+
+    public class TimeoffRangeListQuery :
+        DbQueryBase2<TimeoffRangeDto, TimeoffRangeListCriteria>,
+        ITimeoffRangeListQuery
+    {
+        public TimeoffRangeListQuery(AdministrationDbContext dbContext)
+            : base(dbContext)
+        { }
+
+        protected override IQueryable<TimeoffRangeDto> BuildQuery()
+        {
+            var context = (DbContext as AdministrationDbContext);
+            var query = context.TimeoffRanges
+                .Include(range => range.Timeoffs)
+                .Include(range => range.ApprovalHistories)
+                    .ThenInclude(history => history.Approver)
+                        .ThenInclude(approver => approver.User)
+                .ConditionalWhere(() => _criteria.Id.HasValue,
+                    range => range.Id.Equals(_criteria.Id.Value))
+                .ConditionalWhere(() => _criteria.UserId.HasValue,
+                    range => range.UserId.Equals(_criteria.UserId.Value))
+                .ConditionalWhere(() => _criteria.StartDate.HasValue && _criteria.EndDate.HasValue,
+                    range => (range.StartDate >= _criteria.StartDate.Value && range.EndDate <= _criteria.EndDate.Value))
+                .ConditionalWhere(() => !_criteria.Ranges.IsNullOrEmpty(),
+                    range => range.Timeoffs.Any(timeoff => _criteria.Ranges.Contains(timeoff.Range)))
+                .ConditionalWhere(() => !_criteria.Types.IsNullOrEmpty(),
+                    range => range.Timeoffs.Any(timeoff => _criteria.Types.Contains(timeoff.Type)))
+                .WherePropertyExists(_criteria.Ids,
+                    (source => source.Id, targetId => targetId))
+                .WherePropertyExists(_criteria.UserIds,
+                    (source => source.UserId, targetId => targetId))
+                .AsEnumerable();
+
+            var currentUserApprover = context.Approvers
+                .FirstOrDefault(entity => entity.UserId.Equals(UserContext.UserId));
+
+            var currentUserApprovalPath = context.ApprovalPaths
+                .Include(entity => entity.ApprovalPathItems)
+                    .ThenInclude(approvalItem => approvalItem.Approver)
+                .Where(entity => entity.ApprovalPathItems
+                    .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
+                .AsEnumerable()
+                .FirstOrDefault();
+
+            var usersUnderOwnApprovalPath = currentUserApprovalPath != null ?
+                context.UserModuleApprovalPaths
+                    .Include(entity => entity.User)
+                    .Include(entity => entity.Module)
+                    .Include(entity => entity.ApprovalPath)
+                    .Where(entity => entity.Module.Code == EntityType.Timesheet &&
+                        currentUserApprovalPath.Id == entity.ApprovalPathId &&
+                        entity.User.IsActive)
+                    .Select(entity => entity.User)
+                    .ToList() : new List<User>();
+
+            var approvalPaths = context.UserModuleApprovalPaths
+                .Include(entity => entity.Module)
+                .Where(entity => entity.Module.Code == EntityType.Timesheet)
+                .ToList();
+
+            var timeoffRanges = query
+                .Select(range => new TimeoffRangeDto()
+                {
+                    Id = range.Id,
+                    UserId = range.UserId,
+                    StartDate = range.StartDate,
+                    EndDate = range.EndDate,
+                    DurationInHours = range.DurationInHours,
+                    Timeoffs = range.Timeoffs.Select(timeoff => new TimeoffDto
+                    {
+                        Id = timeoff.Id,
+                        UserId = range.UserId,
+                        Type = timeoff.Type,
+                        Range = timeoff.Range,
+                        DateEntry = timeoff.DateEntry,
+                        Comment = timeoff.Comment,
+                        DurationInHours = timeoff.DurationInHours,
+                    }),
+                    ApprovalProcessor = new ApprovalProcessorDto()
+                    {
+                        PreviousApprover = range.LatestHistory?.Approver?.GenerateDisplayName(),
+                        PreviousApproverId = range.LatestHistory?.Approver?.Id,
+                        NextApprover = range.LatestHistory?.NextApprover,
+                        NextApproverId = range.LatestHistory?.NextApproverId,
+                        IsPendingOnOthers = range.LatestHistory?.NextApproverId != null ?
+                                currentUserApprover != null && currentUserApprover.Id != range.LatestHistory?.NextApproverId :
+                                range.ApprovalStatus == ApprovalStatus.WaitingForApproval && currentUserApprover != null &&
+                                currentUserApprover.Id != range.LatestHistory?.Approver?.Id,
+                        IsUnderMyApproval = usersUnderOwnApprovalPath.Exists(path => path.Id.Equals(range.UserId))
+                    },
+                    ApprovalStatus = range.ApprovalStatus,
+                    HasApprovalPath = approvalPaths.Any(path => path.UserId.Equals(range.UserId)),
+                });
+
+            // Filter by Statuses
+            if (!_criteria.Statuses.IsNullOrEmpty())
+                timeoffRanges = timeoffRanges.Where(entity => _criteria.Statuses.Contains(entity.ApprovalStatus));
+
+            return timeoffRanges
+                .OrderByDescending(entity => entity.StartDate)
+                .AsQueryable();
+        }
+    }
+
+    public class TimeoffRangeListCriteria : BaseFilterCriteria
+    {
+        public Instant? StartDate { get; set; }
+
+        public Instant? EndDate { get; set; }
+
+        public IEnumerable<DayType> Ranges { get; set; }
+
+        public IEnumerable<ApprovalStatus> Statuses { get; set; }
+
+        public IEnumerable<TimeoffType> Types { get; set; }
+
+        public Guid? UserId { get; set; }
+
+        public IEnumerable<Guid> UserIds { get; set; }
+    }
+}

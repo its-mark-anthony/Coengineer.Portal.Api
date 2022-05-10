@@ -167,12 +167,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                         DateEntry = timeoff.DateEntry,
                         Comment = timeoff.Comment,
                         DurationInHours = timeoff.DurationInHours,
-                        CreatedOn = timeoff.CreatedOn,
-                        CreatorId = timeoff.CreatorId,
-                        CreatedBy = timeoff.CreatedBy,
-                        UpdatedOn = timeoff.UpdatedOn,
-                        UpdaterId = timeoff.UpdaterId,
-                        UpdatedBy = timeoff.UpdatedBy,
                     }).ToArray()
                 })
                 .SelectMany(range => range.Timeoffs)

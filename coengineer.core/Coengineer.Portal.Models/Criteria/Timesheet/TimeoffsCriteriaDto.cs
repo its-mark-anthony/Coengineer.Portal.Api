@@ -5,7 +5,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffsCriteriaDto : EntityBaseCriteria
+    public class TimeoffsCriteriaDto : BaseFilterCriteria
     {
         public Instant? DateFrom { get; set; }
 
