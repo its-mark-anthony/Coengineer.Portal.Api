@@ -65,6 +65,7 @@
     <EmbeddedResource Include="Scripts\Project\202203301519_Update-budget-constraint-on-project.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202204011203_Remove-unnecessay-column-of-procurement.sql" />
     <EmbeddedResource Include="Scripts\Timeoff\202205091543_Remove-auditable-of-timeoff-entries.sql" />
+    <EmbeddedResource Include="Scripts\Timeoff\202205102256_Add-reference-for-booking-number.sql" />
   </ItemGroup>
 
   <ItemGroup>

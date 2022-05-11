@@ -14,7 +14,6 @@ namespace Coengineer.Portal.Administration.Domain
 {
     public class TimesheetService : EntityServiceBase<AdministrationDbContext>, ITimesheetService
     {
-        private readonly ITimeoffService _timeoffService;
         private readonly IApprovalService _approvalService;
 
         private readonly ITimesheetListQuery _listQuery;
@@ -29,7 +28,6 @@ namespace Coengineer.Portal.Administration.Domain
             ILogger<TimesheetService> logger,
 
             IApprovalService approvalService,
-            ITimeoffService timeoffService,
 
             ITimesheetListQuery listQuery,
             ITimesheetOverdueQuery overdueQuery,
@@ -37,7 +35,6 @@ namespace Coengineer.Portal.Administration.Domain
             ITimesheetStatusMonthQuery statusMonthQuery)
             : base(context, userContext, mapper, logger)
         {
-            _timeoffService = timeoffService;
             _approvalService = approvalService;
 
             _listQuery = listQuery;

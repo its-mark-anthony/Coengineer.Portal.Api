@@ -16,6 +16,8 @@ namespace Coengineer.Portal.Models
 
         public decimal DurationInHours { get; set; }
 
+        public string Reference { get; set; }
+
         public IEnumerable<TimeoffDto> Timeoffs { get; set; }
 
         public JobSummaryDto JobSummary { get; set; }

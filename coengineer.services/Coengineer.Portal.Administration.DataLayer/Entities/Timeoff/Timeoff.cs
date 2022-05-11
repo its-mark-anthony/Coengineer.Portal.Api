@@ -27,6 +27,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
         }
 
+        public string Reference { get; set; }
+
         public virtual TimeoffRange TimeoffRange { get; set; }
     }
 }

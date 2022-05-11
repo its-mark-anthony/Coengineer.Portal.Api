@@ -179,6 +179,15 @@ namespace Coengineer.Portal.Shared
         }
 
         /// <summary>
+        /// Returns the timestamp of the current time
+        /// </summary>
+        /// <returns></returns>
+        public static string GetTimestampNow()
+        {
+            return GetTimestamp(Instant.FromDateTimeOffset(DateTimeOffset.Now));
+        }
+
+        /// <summary>
         /// Get last week from latest date
         /// </summary>
         /// <returns></returns>

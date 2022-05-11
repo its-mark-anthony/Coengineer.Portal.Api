@@ -13,5 +13,9 @@
         public const string DefaultProjectCode = "CE-PROJ";
 
         public const int DisplayOrderDefaultStart = 1;
+
+        public const string TimeOffRangeReferencePrefix = "TIMEOFFBOOKING";
+
+        public const string TimeOffReferencePrefix = "TIMEOFF";
     }
 }

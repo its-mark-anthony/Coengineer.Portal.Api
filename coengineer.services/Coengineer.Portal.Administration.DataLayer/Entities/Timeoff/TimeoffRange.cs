@@ -16,6 +16,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Instant EndDate { get; set; }
 
+        public string Reference { get; set; }
+
         public virtual ICollection<Timeoff> Timeoffs { get; set; }
 
         public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
