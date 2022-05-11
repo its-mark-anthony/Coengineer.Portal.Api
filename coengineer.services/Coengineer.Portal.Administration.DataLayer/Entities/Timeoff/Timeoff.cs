@@ -6,7 +6,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class Timeoff : DbEntityBase
+    public class Timeoff : DbEntityIdBase
     {
        public TimeoffType Type { get; set; }
 
@@ -26,5 +26,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 return Range == DayType.HalfDay ? ApiConstants.HalfDayHours : ApiConstants.FullDayHours;
             }
         }
+
+        public virtual TimeoffRange TimeoffRange { get; set; }
     }
 }

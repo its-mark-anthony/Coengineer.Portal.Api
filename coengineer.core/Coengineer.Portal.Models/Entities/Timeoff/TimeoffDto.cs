@@ -4,8 +4,10 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffDto : EntityBaseDto, IAuditableCreate, IAutditableUpdate
+    public class TimeoffDto : EntityBaseDto
     {
+        public Guid UserId { get; set; }
+
         public TimeoffType Type { get; set; }
 
         public DayType Range { get; set; }
@@ -15,20 +17,5 @@ namespace Coengineer.Portal.Models
         public string Comment { get; set; }
 
         public decimal DurationInHours { get; set; }
-
-        public JobSummaryDto JobSummary { get; set; }
-
-        // Audit
-        public Instant CreatedOn { get; set; }
-
-        public Guid? CreatorId { get; set; }
-
-        public string CreatedBy { get; set; }
-
-        public Instant? UpdatedOn { get; set; }
-
-        public Guid? UpdaterId { get; set; }
-
-        public string UpdatedBy { get; set; }
     }
 }

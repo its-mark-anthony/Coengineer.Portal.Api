@@ -76,8 +76,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetAllTimeoffRangesAsync(
             [FromQuery] TimeoffRangesCriteriaDto criteria)
         {
-            var apiCriteria = mapper.Map<TimeoffRangesCriteria>(criteria);
-            var response = await _apiTimeoffService.SearchTimeoffRangesAsync(apiCriteria);
+            var response = await _apiTimeoffService.SearchTimeoffRangesAsync(criteria);
             return ApiResponse(response);
         }
 
@@ -94,10 +93,8 @@ namespace Coengineer.Portal.Api.Controllers
             Guid userId,
             [FromQuery] TimeoffRangesCriteriaDto criteria)
         {
-            var apiCriteria = mapper.Map<TimeoffRangesCriteria>(criteria);
-            apiCriteria.UserId = userId;
-
-            var timeoffs = await _apiTimeoffService.SearchTimeoffRangesAsync(apiCriteria, ApiRequester.Admin);
+            criteria.UserId = userId;
+            var timeoffs = await _apiTimeoffService.SearchTimeoffRangesAsync(criteria, ApiRequester.Admin);
             return ApiResponse(timeoffs);
         }
 

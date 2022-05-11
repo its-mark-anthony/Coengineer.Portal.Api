@@ -22,19 +22,17 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpPost]
         [Route("search")]
-        public async Task<IActionResult> SearchTimeoffsAsync([FromBody] TimeoffsCriteria criteria)
+        public async Task<IActionResult> SearchTimeoffsAsync([FromBody] TimeoffsCriteriaDto criteria)
         {
-            var dbRequest = new Request<TimeoffsCriteria>(criteria);
-            var response = await _timeoffService.SearchTimeoffsAsync(dbRequest);
+            var response = await _timeoffService.SearchTimeoffsAsync(criteria);
             return Ok(response);
         }
 
         [HttpPost]
         [Route("range/search")]
-        public async Task<IActionResult> SearchTimeoffRangeAsync([FromBody] TimeoffRangesCriteria criteria)
+        public async Task<IActionResult> SearchTimeoffRangeAsync([FromBody] TimeoffRangesCriteriaDto criteria)
         {
-            var dbRequest = new Request<TimeoffRangesCriteria>(criteria);
-            var response = await _timeoffService.SearchTimeoffRangesAsync(dbRequest);
+            var response = await _timeoffService.SearchTimeoffRangesAsync(criteria);
             return Ok(response);
         }
 

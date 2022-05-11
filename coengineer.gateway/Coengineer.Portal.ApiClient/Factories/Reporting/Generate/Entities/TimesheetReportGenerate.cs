@@ -88,7 +88,7 @@ namespace Coengineer.Portal.ApiClient
                         timesheet.TimesheetDailies?.SelectMany(daily =>
                             daily.TimesheetEntries?.Select(entry => entry.CreatorId.Value)))?.ToList();
             }
-            var timeoffCriteria = new TimeoffsCriteria()
+            var timeoffCriteria = new TimeoffsCriteriaDto()
             {
                 DateFrom = ReportRequest.DateRange?.StartDate,
                 DateTo = ReportRequest.DateRange?.EndDate,
@@ -144,7 +144,7 @@ namespace Coengineer.Portal.ApiClient
 
                     var associatedTimeoffs = timeoffs?.FindAll(timeoff => 
                         timeoff.DateEntry.Equals(daily.DateEntry) &&
-                        timeoff.CreatorId.Equals(timesheet.UserId));
+                        timeoff.UserId.Equals(timesheet.UserId));
                     var standardWorkHoursPerDay = CalculateStandardWorkHoursPerDay(associatedTimeoffs);
 
                     daily.TimesheetEntries?.ToList().ForEach(entry =>

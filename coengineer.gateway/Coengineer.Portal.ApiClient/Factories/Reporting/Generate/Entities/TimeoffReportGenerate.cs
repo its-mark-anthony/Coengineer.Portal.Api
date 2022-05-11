@@ -35,7 +35,7 @@ namespace Coengineer.Portal.ApiClient
         public async Task BuildContentAsync()
         {
             // Get timeoffs based on provided criteria
-            var timeoffCriteria = new TimeoffsCriteria()
+            var timeoffCriteria = new TimeoffsCriteriaDto()
             {
                 UserIds = ReportRequest.UserIds,
                 DateFrom = ReportRequest.DateRange?.StartDate,
@@ -52,7 +52,7 @@ namespace Coengineer.Portal.ApiClient
             if (ReportRequest.UserIds.IsNullOrEmpty())
             {
                 entryUserIds = timeoffResults
-                    ?.Select(timeoff => timeoff.CreatorId.Value)?.ToList();
+                    ?.Select(timeoff => timeoff.UserId)?.ToList();
             }
             var userCriteria = new UsersCriteria() { Ids = entryUserIds };
             var userQuery = await _apiUsersService.SearchUsersAsync(userCriteria, ApiRequester.Admin);
@@ -93,7 +93,7 @@ namespace Coengineer.Portal.ApiClient
             timeoffs.ForEach(timeoff =>
             {
                 // Find the associated user from timeoff
-                var associatedUser = users?.Find(user => user.Id == timeoff.CreatorId);
+                var associatedUser = users?.Find(user => user.Id == timeoff.UserId);
                 if (associatedUser == null) { return; }
 
                 // Create timeoff reports
