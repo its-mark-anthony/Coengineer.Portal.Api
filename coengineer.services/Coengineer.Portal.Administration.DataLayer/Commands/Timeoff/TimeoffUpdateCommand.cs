@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -18,14 +17,12 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbCommandBase2<TimeoffUpdateCommandModel, IdResponseDto>,
         ITimeoffUpdateCommand
     {
-        private readonly IMapper _mapper;
         private TimeoffRange _timeoffRange;
 
         public TimeoffUpdateCommand(
-            AdministrationDbContext dbContext,
-            IMapper mapper)
+            AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
-        { _mapper = mapper; }
+        { }
 
         protected override async Task BuildCommandAsync()
         {
@@ -41,6 +38,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Range = _cmd.Range,
                 DateEntry = date,
                 Comment = _cmd.Comment,
+                Reference = $"{GlobalConstants.TimeOffReferencePrefix}-{NodatimeUtility.GetTimestampNow()}",
             }).ToList();
 
             _timeoffRange.StartDate = _cmd.StartDate;

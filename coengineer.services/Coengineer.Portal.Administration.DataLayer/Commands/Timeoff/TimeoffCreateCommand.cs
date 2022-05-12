@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -18,19 +17,18 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbCommandBase2<TimeoffCreateCommandModel, IdResponseDto>,
         ITimeoffCreateCommand
     {
-        private readonly IMapper _mapper;
         private TimeoffRange _timeoffRange;
 
         public TimeoffCreateCommand(
-            AdministrationDbContext dbContext,
-            IMapper mapper)
+            AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
-        { _mapper = mapper; }
+        { }
 
         protected override async Task BuildCommandAsync()
         {
             // Add new timeoffs
             _timeoffRange = new TimeoffRange();
+
             var betweenDates = NodatimeUtility.GetDatesInBetween(_cmd.StartDate, _cmd.EndDate);
             _timeoffRange.Timeoffs = betweenDates.Select(date => new Timeoff()
             {
@@ -39,10 +37,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Range = _cmd.Range,
                 DateEntry = date,
                 Comment = _cmd.Comment,
+                Reference = $"{GlobalConstants.TimeOffReferencePrefix}-{NodatimeUtility.GetTimestampNow()}",
             }).ToList();
 
             _timeoffRange.StartDate = _cmd.StartDate;
             _timeoffRange.EndDate = _cmd.EndDate;
+            _timeoffRange.Reference = $"{GlobalConstants.TimeOffRangeReferencePrefix}-{NodatimeUtility.GetTimestampNow()}";
 
             await Task.Run(() => { DbContext.AddAsync(_timeoffRange); });
             _result.Id = _timeoffRange.Id;

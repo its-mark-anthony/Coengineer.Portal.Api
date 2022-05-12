@@ -17,5 +17,7 @@ namespace Coengineer.Portal.Models
         public string Comment { get; set; }
 
         public decimal DurationInHours { get; set; }
+
+        public string Reference { get; set; }
     }
 }

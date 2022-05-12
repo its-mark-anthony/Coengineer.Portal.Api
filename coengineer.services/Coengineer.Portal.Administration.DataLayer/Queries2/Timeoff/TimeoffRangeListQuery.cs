@@ -82,6 +82,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     StartDate = range.StartDate,
                     EndDate = range.EndDate,
                     DurationInHours = range.DurationInHours,
+                    Reference = range.Reference,
                     Timeoffs = range.Timeoffs.Select(timeoff => new TimeoffDto
                     {
                         Id = timeoff.Id,
@@ -91,6 +92,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         DateEntry = timeoff.DateEntry,
                         Comment = timeoff.Comment,
                         DurationInHours = timeoff.DurationInHours,
+                        Reference = timeoff.Reference,
                     }),
                     ApprovalProcessor = new ApprovalProcessorDto()
                     {
