@@ -8,6 +8,8 @@ namespace Coengineer.Portal.Models
     {
         public Guid UserId { get; set; }
 
+        public string UserDisplayName { get; set; }
+
         public Instant StartDate { get; set; }
 
         public Instant EndDate { get; set; }

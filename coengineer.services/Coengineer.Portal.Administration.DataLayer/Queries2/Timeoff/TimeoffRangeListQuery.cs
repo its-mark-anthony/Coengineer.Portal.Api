@@ -25,6 +25,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             var query = context.TimeoffRanges
+                .Include(range => range.User)
                 .Include(range => range.Timeoffs)
                 .Include(range => range.ApprovalHistories)
                     .ThenInclude(history => history.Approver)
@@ -77,6 +78,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     Id = range.Id,
                     UserId = range.UserId,
+                    UserDisplayName = range.User?.GenerateDisplayName(),
                     StartDate = range.StartDate,
                     EndDate = range.EndDate,
                     DurationInHours = range.DurationInHours,
