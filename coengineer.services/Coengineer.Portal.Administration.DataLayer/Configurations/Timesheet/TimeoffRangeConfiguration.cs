@@ -18,6 +18,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne()
                 .HasForeignKey(history => history.EntityId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            builder
+                .HasOne(timeoffRange => timeoffRange.User)
+                .WithMany()
+                .HasForeignKey(user => user.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

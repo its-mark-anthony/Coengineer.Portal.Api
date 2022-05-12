@@ -20,6 +20,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
 
+        public virtual User User { get; set; }
+
         [NotMapped]
         public decimal DurationInHours
         {
