@@ -46,10 +46,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                     timesheet => timesheet.DateTo >= _criteria.DateTo.Value)
                 .AsEnumerable();
 
-            var timeOffRanges = context.TimeoffRanges
+            var timeOffs = context.Timeoffs
                 .AsNoTracking()
-                .Include(range => range.Timeoffs)
-                .Where(range => query.Any(timesheet => timesheet.UserId == range.UserId))
+                .Include(timeoff => timeoff.TimeoffRange)
+                .Where(timeoff => query.Any(timesheet => timesheet.UserId == timeoff.TimeoffRange.UserId))
                 .ToList();
 
             var timesheets = query
@@ -88,7 +88,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .OrderByDescending(daily => daily.DateEntry)
                     .ToArray(),
                     ApprovalStatus = timesheet.Status,
-                    TimeoffHours = GetTimeoffHours(timeOffRanges, timesheet),
+                    TimeoffHours = GetTimeoffHours(timeOffs, timesheet),
                 })
             .ToList();
 
@@ -116,7 +116,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                             UserId = _criteria.UserId.Value,
                             DateFrom = week.StartDate.Value,
                             DateTo = week.EndDate.Value,
-                            TimeoffHours = GetTimeoffHours(timeOffRanges, timesheet),
+                            TimeoffHours = GetTimeoffHours(timeOffs, timesheet),
                         };
                     }).ToList()
                 );
@@ -128,23 +128,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .AsQueryable();
         }
 
-        private static decimal GetTimeoffHours(List<TimeoffRange> timeOffRanges, Timesheet timesheet)
+        private static decimal GetTimeoffHours(List<Timeoff> timeOffs, Timesheet timesheet)
         {
-            var timeOffRange = timeOffRanges
-                        .Where(range => range.StartDate >= timesheet.DateFrom &&
-                               range.EndDate <= timesheet.DateTo &&
-                               range.UserId == timesheet.UserId);
-            return timeOffRange?
-                .Select(range => new TimeoffRangeDto()
-                {
-                    Id = range.Id,
-                    Timeoffs = range.Timeoffs.Select(timeoff => new TimeoffDto()
-                    {
+            var timeoffList = timeOffs
+                        .Where(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
+                               timeoff.DateEntry <= timesheet.DateTo &&
+                               timeoff.TimeoffRange.UserId == timesheet.UserId);
+            return timeoffList?
+                .Select(timeoff => new TimeoffDto()
+                { 
                         Id = timeoff.Id,
                         DurationInHours = timeoff.DurationInHours,
-                    }).ToArray()
                 })
-                .SelectMany(range => range.Timeoffs)
                 .Sum(timeoff => timeoff.DurationInHours) ?? 0M;
         }
 
