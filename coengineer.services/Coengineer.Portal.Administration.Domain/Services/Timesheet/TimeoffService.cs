@@ -18,8 +18,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         private readonly ITimeoffListQuery _timeoffQuery;
         private readonly ITimeoffRangeListQuery _rangeListQuery;
-        private readonly ITimeoffCreateCommand _createCommand;
-        private readonly ITimeoffUpdateCommand _updateCommand;
+        private readonly ITimeoffSaveCommand _saveCommand;
 
         public TimeoffService(
             AdministrationDbContext context,
@@ -30,16 +29,14 @@ namespace Coengineer.Portal.Administration.Domain
 
             ITimeoffListQuery timeoffQuery,
             ITimeoffRangeListQuery rangeListQuery,
-            ITimeoffCreateCommand createCommand,
-            ITimeoffUpdateCommand updateCommand)
+            ITimeoffSaveCommand saveCommand)
             : base(context, userContext, mapper, logger)
         {
             _approvalService = approvalService;
 
             _timeoffQuery = timeoffQuery;
             _rangeListQuery = rangeListQuery;
-            _createCommand = createCommand;
-            _updateCommand = updateCommand;
+            _saveCommand = saveCommand;
         }
 
         public async Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(TimeoffsCriteriaDto criteria)
@@ -100,7 +97,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(
             Guid id,
-            TimeoffRangeUpdateDto payload)
+            TimeoffRangeSaveDto payload)
         {
             try
             {
@@ -109,19 +106,19 @@ namespace Coengineer.Portal.Administration.Domain
                     return Response<IdResponseDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.UnprocessableEntityError));
 
-                var commandModel = Mapper.Map<TimeoffUpdateCommandModel>(payload);
+                var commandModel = Mapper.Map<TimeoffSaveCommandModel>(payload);
                 commandModel.TimeoffRangeId = id;
 
-                await _updateCommand.ExecuteAsync(commandModel);
+                await _saveCommand.ExecuteAsync(commandModel);
 
                 // Dispatch Draft Approval History
                 await _approvalService.DispatchApprovalActionAsync(
                     ApprovalActionRequestDto.CreateSubmitRequest(
                         UserContext.UserId,
-                        _updateCommand.GetResult().Id,
+                        _saveCommand.GetResult().Id,
                         EntityType.Timeoff));
 
-                var entityResult = _updateCommand.GetResult();
+                var entityResult = _saveCommand.GetResult();
                 return Response<IdResponseDto>.Success(entityResult);
             }
             catch(DatabaseAccessException ex)
@@ -137,7 +134,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<IdResponseDto>> CreateTimeoffRangeAsync(TimeoffRangeCreateDto payload)
+        public async Task<Response<IdResponseDto>> CreateTimeoffRangeAsync(TimeoffRangeSaveDto payload)
         {
             try
             {
@@ -146,10 +143,11 @@ namespace Coengineer.Portal.Administration.Domain
                     return Response<IdResponseDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.UnprocessableEntityError));
 
-                var commandModel = Mapper.Map<TimeoffCreateCommandModel>(payload);
+                var commandModel = Mapper.Map<TimeoffSaveCommandModel>(payload);
                 commandModel.UserId = UserContext.UserId;
-                await _createCommand.ExecuteAsync(commandModel);
-                var entityResult = _createCommand.GetResult();
+
+                await _saveCommand.ExecuteAsync(commandModel);
+                var entityResult = _saveCommand.GetResult();
 
                 // Draft
                 await _approvalService.DispatchApprovalActionAsync(

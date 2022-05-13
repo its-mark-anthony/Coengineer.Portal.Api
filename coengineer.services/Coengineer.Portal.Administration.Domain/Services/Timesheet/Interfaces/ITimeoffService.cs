@@ -17,8 +17,8 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(
             Guid id,
-            TimeoffRangeUpdateDto payload);
+            TimeoffRangeSaveDto payload);
 
-        Task<Response<IdResponseDto>> CreateTimeoffRangeAsync(TimeoffRangeCreateDto payload);
+        Task<Response<IdResponseDto>> CreateTimeoffRangeAsync(TimeoffRangeSaveDto payload);
     }
 }
