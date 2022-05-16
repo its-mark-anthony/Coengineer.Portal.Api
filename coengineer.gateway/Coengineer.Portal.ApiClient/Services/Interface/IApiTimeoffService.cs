@@ -20,8 +20,10 @@ namespace Coengineer.Portal.ApiClient
             Guid id,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<TimeoffRangeDto>> CreateTimeoffRangeAsync(TimeoffRangeCreateDto payload);
+        Task<Response<TimeoffRangeDto>> CreateTimeoffRangeAsync(TimeoffRangeSaveDto payload);
 
-        Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(Guid id, TimeoffRangeUpdateDto payload);
+        Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(
+            Guid id,
+            TimeoffRangeSaveDto payload);
     }
 }

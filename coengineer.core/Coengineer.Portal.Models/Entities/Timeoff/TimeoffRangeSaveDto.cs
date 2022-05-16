@@ -3,7 +3,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffRangeUpdateDto
+    public class TimeoffRangeSaveDto
     {
         public Instant StartDate { get; set; }
 

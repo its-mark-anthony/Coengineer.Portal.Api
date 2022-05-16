@@ -98,7 +98,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(
             Guid id,
-            TimeoffRangeUpdateDto payload)
+            TimeoffRangeSaveDto payload)
         {
             try
             {
@@ -116,7 +116,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<TimeoffRangeDto>> CreateTimeoffRangeAsync(TimeoffRangeCreateDto payload)
+        public async Task<Response<TimeoffRangeDto>> CreateTimeoffRangeAsync(TimeoffRangeSaveDto payload)
         {
             try
             {

@@ -46,7 +46,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpPost]
         [Route("range")]
-        public async Task<IActionResult> CreateTimeoffRangeAsync([FromBody] TimeoffRangeCreateDto payload)
+        public async Task<IActionResult> CreateTimeoffRangeAsync([FromBody] TimeoffRangeSaveDto payload)
         {
             var response = await _timeoffService.CreateTimeoffRangeAsync(payload);
             return Ok(response);
@@ -54,7 +54,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpPut]
         [Route("range/{id}")]
-        public async Task<IActionResult> UpdateTimeoffRangeAsync(Guid id, [FromBody] TimeoffRangeUpdateDto payload)
+        public async Task<IActionResult> UpdateTimeoffRangeAsync(Guid id, [FromBody] TimeoffRangeSaveDto payload)
         {
             var response = await _timeoffService.UpdateTimeoffRangeAsync(id, payload);
             return Ok(response);
