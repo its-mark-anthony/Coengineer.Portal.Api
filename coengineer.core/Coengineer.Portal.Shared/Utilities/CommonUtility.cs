@@ -135,5 +135,14 @@ namespace Coengineer.Portal.Shared
 
             return $"{name}-{NodatimeUtility.GetTimestamp()}{extension}";
         }
+
+        /// <summary>
+        /// Get TimeStamp Now encoded
+        /// </summary>
+        /// <returns></returns>
+        public static string GetTimeStampHashCode()
+        {
+            return HashIdUtility.EncodeHash(Convert.ToInt64(NodatimeUtility.GetTimestampNow()));
+        }
     }
 }

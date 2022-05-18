@@ -57,5 +57,7 @@
         public const string StorageEndpointSuffix = "STORAGE_ENDPOINT_SUFFIX";
 
         public const string StorageCdnHost = "STORAGE_CDN_HOST";
+
+        public const string HashIdSalt = "HASH_ID_SALT";
     }
 }
