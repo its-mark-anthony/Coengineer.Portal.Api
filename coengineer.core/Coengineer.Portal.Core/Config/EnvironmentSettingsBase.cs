@@ -59,6 +59,8 @@ namespace Coengineer.Portal.Core
 
         public string StorageCdnHost => GetEnvVariable(EnvironmentConstants.StorageCdnHost);
 
+        public string HashIdSalt => GetEnvVariable(EnvironmentConstants.HashIdSalt);
+
         protected static string GetEnvVariable(string environmentKey)
         {
             try

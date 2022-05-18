@@ -63,5 +63,9 @@
 
         string StorageCdnHost { get; }
         #endregion
+
+        #region Hashing
+        string HashIdSalt { get; }
+        #endregion
     }
 }

@@ -142,7 +142,7 @@ namespace Coengineer.Portal.Shared
         /// <returns></returns>
         public static string GetTimeStampHashCode()
         {
-            return HashIdUtility.EncodeHash(Convert.ToInt64(NodatimeUtility.GetTimestampNow()));
+            return HashIdUtility.GenerateRandomHash(Convert.ToInt64(NodatimeUtility.GetTimestampNow()));
         }
     }
 }
