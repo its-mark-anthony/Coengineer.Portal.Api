@@ -42,18 +42,17 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Range = _cmd.Range,
                 DateEntry = date,
                 Comment = _cmd.Comment,
-                Reference = $"{GlobalConstants.TimeOffReferencePrefix}-{NodatimeUtility.GetTimestampNow()}",
+                Reference = $"{GlobalConstants.TimeOffReferencePrefix}-{CommonUtility.GetTimeStampHashCode()}",
             }).ToList();
 
             _timeoffRange.StartDate = _cmd.StartDate;
             _timeoffRange.EndDate = _cmd.EndDate;
 
-
             if (_timeoffRange.Id != Guid.Empty)
                 await Task.Run(() => { DbContext.Update(_timeoffRange); });
             else
             {
-                _timeoffRange.Reference = $"{GlobalConstants.TimeOffRangeReferencePrefix}-{NodatimeUtility.GetTimestampNow()}";
+                _timeoffRange.Reference = $"{GlobalConstants.TimeOffRangeReferencePrefix}-{CommonUtility.GetTimeStampHashCode()}";
                 await Task.Run(() => { DbContext.AddAsync(_timeoffRange); });
             }
 
