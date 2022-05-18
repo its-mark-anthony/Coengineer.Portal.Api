@@ -231,7 +231,7 @@ namespace Coengineer.Portal.Shared
         public static IEnumerable<Instant> GetDatesInBetween(
             Instant dateFrom,
             Instant dateTo,
-            bool includeWeekends = false)
+            bool includeWeekends = true)
         {
             var duration = dateTo.Minus(dateFrom).Days;
             var weekends = new[] { IsoDayOfWeek.Saturday, IsoDayOfWeek.Sunday };
