@@ -22,6 +22,7 @@ def rabbitmq_webstomp_salt_id = env.RABBITMQ_WEBSTOMP_SALT_ID;
 def rabbitmq_webstomp_host = env.RABBITMQ_WEBSTOMP_HOST;
 def rabbitmq_webstomp_topic = env.RABBITMQ_WEBSTOMP_TOPIC;
 def rabbitmq_webstomp_route_prefix = env.RABBITMQ_WEBSTOMP_ROUTE_PREFIX;
+def hash_id_salt_id = env.HASH_ID_SALT_ID;
 
 // Parameters
 def target_branch = params.TARGET_BRANCH;
@@ -199,6 +200,10 @@ podTemplate(
                     string(
                         credentialsId: rabbitmq_webstomp_salt_id,
                         variable: 'RABBITMQ_WEBSTOMP_SALT'
+                    ),
+                    string(
+                        credentialsId: hash_id_salt_id,
+                        variable: 'HASH_ID_SALT'
                     )
                 ]) {
 
@@ -223,7 +228,8 @@ podTemplate(
                             --set secret.dbUser='$DB_USERNAME' \
                             --set secret.dbPassword='$DB_PASSWORD' \
                             --set secret.jwtPublicKey='$PUBLIC_TOKEN' \
-                            --set secret.jwtPrivateKey='$PRIVATE_TOKEN'")
+                            --set secret.jwtPrivateKey='$PRIVATE_TOKEN' \
+                            --set secret.hashIdSalt='$HASH_ID_SALT'")
                     }
                 }
             }
