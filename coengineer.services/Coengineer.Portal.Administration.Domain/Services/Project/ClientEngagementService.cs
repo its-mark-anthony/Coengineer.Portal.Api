@@ -374,7 +374,7 @@ namespace Coengineer.Portal.Administration.Domain
             IEnumerable<AttachmentRequestDto> attachments)
         {
             // Determine removed attachments
-            var removeAttachments = existingAttachments?.Where(source => !Equals(attachments.IsNullOrEmpty()) ?
+            var removeAttachments = existingAttachments?.Where(source => !attachments.IsNullOrEmpty() ?
                 !attachments.Any(attachment => attachment.Id.HasValue ?
                         attachment.Id.Value.Equals(source.Id) : false) : true)
                 .ToList();

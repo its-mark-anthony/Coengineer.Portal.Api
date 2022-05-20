@@ -387,7 +387,7 @@ namespace Coengineer.Portal.Administration.Domain
             // Determine removed attachments
             var attachmentList = vendor?.Attachments;
             var allAttachments = procurement.Vendor?.Attachments;
-            var removeAttachments = allAttachments?.Where(source => !Equals(attachmentList, null)?
+            var removeAttachments = allAttachments?.Where(source => !attachmentList.IsNullOrEmpty() ?
                 !attachmentList.Any(attachment => attachment.Id.HasValue ?
                         attachment.Id.Value.Equals(source.Id) : false) : true)
                 .ToList();
