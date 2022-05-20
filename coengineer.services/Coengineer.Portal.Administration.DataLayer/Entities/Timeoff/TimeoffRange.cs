@@ -48,5 +48,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             ApprovalStatus == ApprovalStatus.None ||
             ApprovalStatus == ApprovalStatus.Drafted ||
             ApprovalStatus == ApprovalStatus.Reopened;
+
+        [NotMapped]
+        public virtual ICollection<Attachment> Attachments { get; set; }
     }
 }

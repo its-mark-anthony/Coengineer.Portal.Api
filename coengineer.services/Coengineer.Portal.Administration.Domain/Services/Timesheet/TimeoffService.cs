@@ -15,6 +15,7 @@ namespace Coengineer.Portal.Administration.Domain
     public class TimeoffService : EntityServiceBase<AdministrationDbContext>, ITimeoffService
     {
         private readonly IApprovalService _approvalService;
+        private readonly IAttachmentService _attachmentService;
 
         private readonly ITimeoffListQuery _timeoffQuery;
         private readonly ITimeoffRangeListQuery _rangeListQuery;
@@ -25,7 +26,9 @@ namespace Coengineer.Portal.Administration.Domain
             IUserContext userContext,
             IMapper mapper,
             ILogger<TimeoffService> logger,
+
             IApprovalService approvalService,
+            IAttachmentService attachmentService,
 
             ITimeoffListQuery timeoffQuery,
             ITimeoffRangeListQuery rangeListQuery,
@@ -33,6 +36,7 @@ namespace Coengineer.Portal.Administration.Domain
             : base(context, userContext, mapper, logger)
         {
             _approvalService = approvalService;
+            _attachmentService = attachmentService;
 
             _timeoffQuery = timeoffQuery;
             _rangeListQuery = rangeListQuery;
@@ -64,6 +68,9 @@ namespace Coengineer.Portal.Administration.Domain
                 var timeoffRange = await Task.Run(() => _rangeListQuery
                 .GetQuery(new TimeoffRangeListCriteria { Id = id } )
                 .FirstOrDefault());
+
+                // Get Attachments
+                await GetRelatedAttachmentsAsync(timeoffRange);
 
                 return Response<TimeoffRangeDto>.Success(timeoffRange);
             }
@@ -119,9 +126,13 @@ namespace Coengineer.Portal.Administration.Domain
                         EntityType.Timeoff));
 
                 var entityResult = _saveCommand.GetResult();
-                return Response<IdResponseDto>.Success(entityResult);
+
+                // Upload Attachments
+                await SaveRelatedAttachmentsAsync(entityResult, payload.Attachments);
+
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
             }
-            catch(DatabaseAccessException ex)
+            catch (DatabaseAccessException ex)
             {
                 Logger.LogError(ex.ErrorMessage);
                 return Response<IdResponseDto>.UnprocessableEntityError(ex.ErrorMessage);
@@ -162,7 +173,10 @@ namespace Coengineer.Portal.Administration.Domain
                        entityResult.Id,
                        EntityType.Timeoff));
 
-                return Response<IdResponseDto>.Success(entityResult);
+                // Upload Attachments
+                await UploadRelatedAttachmentsAsync(entityResult.Id, payload.Attachments);
+
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
             }
             catch (DatabaseAccessException ex)
             {
@@ -175,6 +189,69 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while creating timeoff.");
             }
+        }
+
+        private async Task GetRelatedAttachmentsAsync(TimeoffRangeDto timeoffRange)
+        {
+            if (Equals(timeoffRange, null))
+                return;
+
+            var attachmentResponse = await _attachmentService.GetAttachmentsAsync(
+                new Request<AttachmentsCriteria>(
+                    new AttachmentsCriteria()
+                    {
+                        EntityId = timeoffRange.Id,
+                        EntityType = EntityType.Timeoff,
+                    })
+                );
+
+            timeoffRange.Attachments = attachmentResponse.Data;
+        }
+
+        private async Task UploadRelatedAttachmentsAsync(
+            Guid? timeoffRangeId,
+            IEnumerable<AttachmentRequestDto> attachments)
+        {
+            if (Equals(timeoffRangeId, null) ||
+                attachments.IsNullOrEmpty())
+                return;
+
+            var saveAttachments = attachments
+                .Where(entity => !entity.IsExisting)
+                .Select(file => new AttachmentUploadDto()
+                {
+                    EntityId = timeoffRangeId.Value,
+                    EntityType = EntityType.Timeoff,
+                    FileName = file.FileName,
+                    SavedFileName = CommonUtility.AddTimeStamp(file.FileName),
+                    Content = file.HasContent ?
+                        Convert.FromBase64String(file.Base64Contents) : null
+                });
+
+            var attachmentResponse = await _attachmentService.UploadAttachmentsAsync(
+                new AttachmentUploadRequestsDto()
+                {
+                    Attachments = saveAttachments
+                });
+        }
+
+        private async Task SaveRelatedAttachmentsAsync(
+            TimeoffRange timeoffRange,
+            IEnumerable<AttachmentRequestDto> attachments)
+        {
+            // Determine removed attachments
+            var allAttachments = timeoffRange?.Attachments;
+            var removeAttachments = allAttachments?.Where(source => !attachments.IsNullOrEmpty() ?
+                !attachments.Any(attachment => attachment.Id.HasValue ?
+                        attachment.Id.Value.Equals(source.Id) : false) : true)
+                .ToList();
+
+            // Remove the attachments
+            if (!removeAttachments.IsNullOrEmpty())
+                foreach (var record in removeAttachments)
+                    await _attachmentService.DeleteAttachmentAsync(record.Id);
+
+            await UploadRelatedAttachmentsAsync(timeoffRange.Id, attachments);
         }
     }
 }

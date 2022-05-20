@@ -4,7 +4,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimeoffRangeDto : EntityApprovalBaseDto, IJobSummaryEntity
+    public class TimeoffRangeDto : EntityApprovalBaseDto, IJobSummaryEntity, IAttachmentEntity
     {
         public Guid UserId { get; set; }
 
@@ -21,5 +21,7 @@ namespace Coengineer.Portal.Models
         public IEnumerable<TimeoffDto> Timeoffs { get; set; }
 
         public JobSummaryDto JobSummary { get; set; }
+
+        public ICollection<AttachmentDto> Attachments { get; set; }
     }
 }

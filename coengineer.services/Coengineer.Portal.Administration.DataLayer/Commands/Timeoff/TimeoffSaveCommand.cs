@@ -11,10 +11,10 @@ using NodaTime;
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public interface ITimeoffSaveCommand : 
-        IDbCommand2<TimeoffSaveCommandModel, IdResponseDto> { }
+        IDbCommand2<TimeoffSaveCommandModel, TimeoffRange> { }
 
     public class TimeoffSaveCommand : 
-        DbCommandBase2<TimeoffSaveCommandModel, IdResponseDto>,
+        DbCommandBase2<TimeoffSaveCommandModel, TimeoffRange>,
         ITimeoffSaveCommand
     {
         private TimeoffRange _timeoffRange;
@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 await Task.Run(() => { DbContext.AddAsync(_timeoffRange); });
             }
 
-            _result.Id = _timeoffRange.Id;
+            _result = _timeoffRange;
         }
 
         protected override bool ValidateModel()
@@ -67,6 +67,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 _timeoffRange = context.TimeoffRanges
                     .Include(range => range.Timeoffs)
                     .Include(range => range.ApprovalHistories)
+                    .Include(range => range.Attachments)
                     .Where(range => range.Id == _cmd.TimeoffRangeId)
                     .FirstOrDefault();
 
