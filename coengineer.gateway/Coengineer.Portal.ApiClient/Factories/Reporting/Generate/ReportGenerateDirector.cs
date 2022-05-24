@@ -64,12 +64,13 @@ namespace Coengineer.Portal.ApiClient
             await _reportGenerate.BuildContentAsync();
             await _reportGenerate.BuildFooterAsync();
 
-            var generatedReport = _reportGenerate.GetReportGenerateModel();
+            var generatedReport = _reportGenerate.GetReportDataTable();
             if (generatedReport == null) { return null; }
 
+            var reportBytes = ExportUtility.ExportPdf(generatedReport);
             return new FileData()
             {
-                Content = null,
+                Content = reportBytes,
                 FileName = $"{GenerateFileName()}.pdf"
             };
         }

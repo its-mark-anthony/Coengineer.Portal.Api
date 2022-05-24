@@ -2,6 +2,9 @@
 using System.Data;
 using System.IO;
 using Coengineer.Portal.Shared;
+using iText.Kernel.Pdf;
+using iText.Layout;
+using iText.Layout.Element;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 
@@ -95,6 +98,50 @@ namespace Coengineer.Portal.Core
                 {
                     fileBytes = stream.ToArray();
                 }
+            }
+            return fileBytes;
+        }
+
+        /// <summary>
+        /// Exports file to pdf equivalent
+        /// </summary>
+        /// <param name="table">Datatable to be exported</param>
+        public static byte[] ExportPdf(DataTable table)
+        {
+            byte[] fileBytes = null;
+
+            using (var memoryStream = new MemoryStream())
+            {
+                memoryStream.Position = 0;
+
+                using (var pdfWriter = new PdfWriter(memoryStream))
+                {
+                    using var pdfDocument = new PdfDocument(pdfWriter);
+                    pdfDocument.SetCloseWriter(true);
+                    pdfDocument.SetCloseReader(true);
+                    pdfDocument.SetFlushUnusedObjects(true);
+
+                    Document document = new(pdfDocument);
+                    Table tempTable = new Table(table.Columns.Count).SetAutoLayout();
+
+                    for (int columnIndex = 0; columnIndex < table.Columns.Count; columnIndex++)
+                    {
+                        tempTable.AddHeaderCell(new Cell().Add(new Paragraph(table.Columns[columnIndex].ColumnName)));
+                    }
+
+                    foreach (DataRow row in table.Rows)
+                    {
+                        for (int columnIndex = 0; columnIndex < table.Columns.Count; columnIndex++)
+                        {
+                            tempTable.AddCell(
+                                new Cell()
+                                .Add(new Paragraph(row[columnIndex].ToString())));
+                        }
+                    }
+                    document.Add(tempTable);
+                    document.Close();
+                }
+                fileBytes = memoryStream.ToArray();
             }
             return fileBytes;
         }
