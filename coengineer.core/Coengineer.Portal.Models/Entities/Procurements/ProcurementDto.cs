@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -26,13 +27,17 @@ namespace Coengineer.Portal.Models
 
         public VendorDto Vendor { get; set; }
 
-        public decimal TotalAmount => 
-            ProcurementItems?.Sum(details => details.Amount) ?? 0M;
+        public decimal TotalAmount => TotalItemAmount +
+            (IsApplyGst ? TotalGST : 0M);
 
         public decimal TaxPercent { get; set; }
 
         public decimal TotalGST => IsApplyGst ?
-            ((TaxPercent/100)*TotalAmount) : TotalAmount;
+            ((TaxPercent/100) * TotalItemAmount) : TotalItemAmount;
+
+        [JsonIgnore]
+        public decimal TotalItemAmount =>
+        ProcurementItems?.Sum(details => details.Amount) ?? 0M;
 
         public ICollection<ProcurementItemDto> ProcurementItems { get; set; }
     }
