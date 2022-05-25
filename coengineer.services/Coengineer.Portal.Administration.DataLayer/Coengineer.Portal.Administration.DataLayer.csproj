@@ -67,6 +67,10 @@
     <EmbeddedResource Include="Scripts\Timeoff\202205091543_Remove-auditable-of-timeoff-entries.sql" />
     <EmbeddedResource Include="Scripts\Timeoff\202205102256_Add-reference-for-booking-number.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202205241410_Update-settings-for-procurement-tax.sql" />
+    <EmbeddedResource Include="Scripts\CoreSetting\202205241922_Add-CoreSetting-default-values.sql" />
+    <EmbeddedResource Include="Scripts\CoreSetting\202205251339_Remove-CoreSetting-auditable-columns.sql" />
+    <EmbeddedResource Include="Scripts\CoreSetting\Seed\202205251332_CoreSettingsSeedScript.sql" />
+    <EmbeddedResource Include="Scripts\Company\202205260907_Add-Constraint-Core-Setting.sql" />
   </ItemGroup>
 
   <ItemGroup>

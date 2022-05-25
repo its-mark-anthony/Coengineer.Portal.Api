@@ -4,6 +4,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Logging;
 using Nager.Date;
 using NodaTime.TimeZones;
 using System;
@@ -16,84 +17,92 @@ namespace Coengineer.Portal.Administration.Domain
     public class CompanyService
         : EntityServiceBase<AdministrationDbContext>, ICompanyService
     {
+        private readonly ICompanyQuery _listingQuery;
+        private readonly ICompanySettingQuery _companySettingQuery;
+
+        private readonly ICompanyCreateCommand _createCommand;
+        private readonly ICompanySettingUpdateCommand _updateSettingCommand;
+
         public CompanyService(
             AdministrationDbContext context,
-            IMapper mapper)
-            : base(context, context.UserContext, mapper) { }
+            IMapper mapper,
+            ILogger<CompanyService> logger,
+
+            ICompanyQuery listingQuery,
+            ICompanySettingQuery companySettingQuery,
+
+            ICompanyCreateCommand createCommand,
+            ICompanySettingUpdateCommand updateSettingCommand)
+            : base(context, context.UserContext, mapper, logger)
+        {
+            _listingQuery = listingQuery;
+            _companySettingQuery = companySettingQuery;
+
+            _createCommand = createCommand;
+            _updateSettingCommand = updateSettingCommand;
+        }
 
         public async Task<Response<CompanyDetailsDto>> GetCompanyAsync(Guid id)
         {
-            var request = new Request<CompaniesCriteria>(new CompaniesCriteria()
+            try
             {
-                Id = id
-            });
-            var query = new GetCompaniesQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.RetrieveByIdError, id)
-                };
-                return Response<CompanyDetailsDto>.BadRequestError(error);
-            }
+                var company = await Task.Run(() => _listingQuery
+                    .GetQuery(new CompaniesListCriteria() { Id = id }).FirstOrDefault());
 
-            var mappedEntity = Mapper.Map<CompanyDetailsDto>(response.Data.FirstOrDefault());
-            return Response<CompanyDetailsDto>.Success(mappedEntity);
+                return Response<CompanyDetailsDto>.Success(company);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<CompanyDetailsDto>.BadRequestError(
+                    $"Error while retrieving company with id {id}.");
+            }
         }
 
         public async Task<Response<List<CompanyDto>>> GetCompaniesAsync(
-            Request<CompaniesCriteria> request)
+            CompaniesCriteriaDto criteria)
         {
-            var query = new GetCompaniesQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<CompanyDto>>.BadRequestError(error);
-            }
+                var listCriteria = Mapper.Map<CompaniesListCriteria>(criteria);
+                var companies = await Task.Run(() => _listingQuery
+                    .GetQuery(listCriteria).ToList());
+                var totalCount = _listingQuery.GetTotalCount();
+                var companyList = companies.Cast<CompanyDto>().ToList();
 
-            var mappedEntities = Mapper.Map<List<CompanyDto>>(response.Data);
-            return Response<List<CompanyDto>>.Success(mappedEntities, response.TotalCount);
+                return Response<List<CompanyDto>>.Success(companyList, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<CompanyDto>>.BadRequestError(
+                    $"Error while retrieving companies.");
+            }
         }
 
-        public async Task<Response<CompanyDetailsDto>> CreateEntityAsync(
+        public async Task<Response<IdResponseDto>> CreateEntityAsync(
             CompanyCreateDto createEntity)
         {
-            var validationErrors = ValidateProperties(createEntity);
-            if (!validationErrors.IsNullOrEmpty())
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
-                };
-                return Response<CompanyDetailsDto>.UnprocessableEntityError(error);
-            }
+                var validationErrors = ValidateProperties(createEntity);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var createPayload = Mapper.Map<Company>(createEntity);
-            var createRequest = new CreateEntitiesCommand<Company>(
-                DbContext, createPayload);
-            var createResult = await createRequest.ExecuteAsync();
-            if (createResult.Failed)
+                var commandModel = Mapper.Map<CompanyCreateCommandModel>(createEntity);
+                await _createCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _createCommand.GetResult();
+
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (Exception ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.CreateEntityError)
-                };
-                return Response<CompanyDetailsDto>.BadRequestError(error);
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating a new company.");
             }
-
-            var mappedEntity = Mapper.Map<CompanyDetailsDto>(createResult.Data.FirstOrDefault());
-            await CreateCompanySettingsAsync(mappedEntity.Id);
-
-            return Response<CompanyDetailsDto>.Success(mappedEntity);
         }
 
         // TODO (JES): Added ID in parameter for future reference
@@ -145,134 +154,56 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<SettingCategoryDto>>> GetCompanySettingsAsync()
         {
-            var companyId = UserContext.CompanyId;
-            if (companyId == Guid.Empty)
-                return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
-
-            var companySettingsQuery = new GetCompanySettingsQuery(
-                DbContext,
-                new Request<CompanySettingsCriteria>(new CompanySettingsCriteria()
-                {
-                    CompanyId = UserContext.CompanyId
-                }));
-            var companySettingsResponse = await companySettingsQuery.ExecuteQueryAsync();
-            if (companySettingsResponse.Failed)
+            try
             {
-                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = companySettingsResponse.ErrorMessage
-                });
-            }
+                var companyId = UserContext.CompanyId;
+                if (companyId == Guid.Empty)
+                    return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
 
-            var companySettingCategories = companySettingsResponse.Data;
-            var coreSettingsQuery = new GetCoreSettingCategoriesQuery(
-                DbContext,
-                new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
-                {
-                    EntityType = EntityType.Company,
-                    SettingIds = companySettingCategories.Select(entity => entity.CoreSettingId).ToList()
-                }));
-            var coreSettingsResponse = await coreSettingsQuery.ExecuteQueryAsync();
-            if (coreSettingsResponse.Failed)
+                var companyCoreSettings = await Task.Run(() => _companySettingQuery
+                    .GetQuery(new CompanyCoreSettingListCriteria() { CompanyId = UserContext.CompanyId} ).ToList());
+                var totalCount = _companySettingQuery.GetTotalCount();
+                return Response<List<SettingCategoryDto>>.Success(companyCoreSettings, totalCount);
+            }
+            catch (Exception ex)
             {
-                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = coreSettingsResponse.ErrorMessage
-                });
+                Logger.LogError(ex.Message);
+                return Response<List<SettingCategoryDto>>.BadRequestError(
+                    $"Error while retrieving company setting category list");
             }
-
-            var settingCategories = Mapper.Map<List<SettingCategoryDto>>(coreSettingsResponse.Data);
-            foreach (var settingCategory in settingCategories)
-            {
-                foreach(var setting in settingCategory.Settings)
-                {
-                    setting.Value = companySettingCategories
-                        .FirstOrDefault(entity => entity.CoreSettingId.Equals(setting.Id))?.Value;
-                }
-            }
-
-            return Response<List<SettingCategoryDto>>.Success(settingCategories, settingCategories.Count);
         }
 
         public async Task<Response<List<SettingCategoryDto>>> UpdateCompanySettingsAsync(
             Guid settingId,
             SettingUpdateDto payload)
         {
-            var companyId = UserContext.CompanyId;
-            if (companyId == Guid.Empty)
-                return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
-
-            var query = new GetCompanySettingsQuery(
-                DbContext,
-                new Request<CompanySettingsCriteria>(new CompanySettingsCriteria()
-                {
-                    CompanyId = companyId,
-                    CoreSettingId = settingId
-                }));
-            var queryResponse = await query.ExecuteQueryAsync();
-            if (queryResponse.Failed)
+            try
             {
-                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<List<SettingCategoryDto>>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var companyId = UserContext.CompanyId;
+                if (companyId == Guid.Empty)
+                    return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
+
+                await _updateSettingCommand.ExecuteAsync(new CompanySettingUpdateCommandModel()
                 {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResponse.ErrorMessage
+                    SettingId = settingId,
+                    CompanyId = UserContext.CompanyId,
+                    Value = payload.Value
                 });
+                var entityResult = _updateSettingCommand.GetResult();
+
+                return await GetCompanySettingsAsync();
             }
-            if (queryResponse.Data.IsNullOrEmpty())
+            catch (Exception ex)
             {
-                return Response<List<SettingCategoryDto>>.UnprocessableEntityError(new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString("No settings with core setting id {0} exist in company {1}", settingId, companyId)
-                });
+                Logger.LogError(ex.Message);
+                return Response<List<SettingCategoryDto>>.BadRequestError(
+                    $"Error while updating company Setting with id: {settingId}.");
             }
-
-            var updateEntity = queryResponse.Data.FirstOrDefault();
-            updateEntity.Value = payload.Value;
-
-            var command = new UpdateEntitiesCommand<CompanySetting>(
-                DbContext, updateEntity);
-            var commandResponse = await command.ExecuteAsync();
-            if (commandResponse.Failed)
-            {
-                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = commandResponse.ErrorMessage
-                });
-            }
-
-            return await GetCompanySettingsAsync();
-        }
-
-        private async Task CreateCompanySettingsAsync(Guid companyId)
-        {
-            var query = new GetCoreSettingCategoriesQuery(
-                DbContext,
-                new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
-                {
-                    EntityType = EntityType.Company
-                }));
-            var queryResponse = await query.ExecuteQueryAsync();
-            if (queryResponse.Failed)
-                return;
-
-            var createEntities = new List<CompanySetting>();
-            foreach(var setting in queryResponse.Data.SelectMany(a => a.CoreSettings))
-            {
-                createEntities.Add(new CompanySetting()
-                {
-                    CompanyId = companyId,
-                    CoreSettingId = setting.Id,
-                    Value = SettingValueUtility.Instance().GetDefaultValue(setting.Type)
-                });
-            }
-
-            var command = new CreateEntitiesCommand<CompanySetting>(
-                DbContext, createEntities.ToArray());
-            await command.ExecuteAsync();
         }
     }
 }

@@ -11,8 +11,7 @@ namespace Coengineer.Portal.Administration.Domain
     {
         Task<Response<CompanyDetailsDto>> GetCompanyAsync(Guid id);
 
-        Task<Response<List<CompanyDto>>> GetCompaniesAsync(
-            Request<CompaniesCriteria> request);
+        Task<Response<List<CompanyDto>>> GetCompaniesAsync(CompaniesCriteriaDto request);
 
         Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id);
 

@@ -10,5 +10,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid CoreSettingId { get; set; }
 
         public string Value { get; set; }
+
+        public virtual CoreSetting CoreSetting { get; set; }
     }
 }

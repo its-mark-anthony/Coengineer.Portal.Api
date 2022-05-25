@@ -51,8 +51,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetAllAsync(
             [FromQuery] CompaniesCriteriaDto criteria)
         {
-            var apiCriteria = mapper.Map<CompaniesCriteria>(criteria);
-            var response = await _apiCompanyService.SearchCompaniesAsync(apiCriteria, ApiRequester.Admin);
+            var response = await _apiCompanyService.SearchCompaniesAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
 

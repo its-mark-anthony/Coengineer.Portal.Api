@@ -28,16 +28,16 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.EntityType.HasValue,
                     entity => entity.EntityType.Equals(Criteria.EntityType.Value));
 
-            entities = entities
-                .IncludeOrderByCollection(
-                    new OrderByCollection<CoreSettingCategory>(
-                        SortOrder.Ascending,
-                        property => property.DisplayOrder))
-                .IncludeOrderByCollection(
-                    new OrderByCollection<CoreSettingCategory, CoreSetting>(
-                        SortOrder.Ascending,
-                        entity => entity.CoreSettings,
-                        property => property.DisplayOrder));
+            //entities = entities
+            //    .IncludeOrderByCollection(
+            //        new OrderByCollection<CoreSettingCategory>(
+            //            SortOrder.Ascending,
+            //            property => property.DisplayOrder))
+            //    .IncludeOrderByCollection(
+            //        new OrderByCollection<CoreSettingCategory, CoreSetting>(
+            //            SortOrder.Ascending,
+            //            entity => entity.CoreSettings,
+            //            property => property.DisplayOrder));
 
             return await Task.Run(() => entities);
         }
