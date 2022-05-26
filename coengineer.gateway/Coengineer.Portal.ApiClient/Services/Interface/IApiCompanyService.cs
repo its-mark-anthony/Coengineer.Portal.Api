@@ -13,7 +13,7 @@ namespace Coengineer.Portal.ApiClient
             ApiRequester requester);
 
         Task<Response<List<CompanyDto>>> SearchCompaniesAsync(
-            CompaniesCriteria criteria,
+            CompaniesCriteriaDto criteria,
             ApiRequester requester);
 
         Task<Response<List<HolidayDto>>> GetHolidaysAsync(

@@ -44,7 +44,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<CompanyDto>>> SearchCompaniesAsync(
-            CompaniesCriteria criteria,
+            CompaniesCriteriaDto criteria,
             ApiRequester requester)
         {
             try

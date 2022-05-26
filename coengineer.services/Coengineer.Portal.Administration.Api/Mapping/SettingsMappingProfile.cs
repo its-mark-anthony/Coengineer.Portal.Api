@@ -13,7 +13,12 @@ namespace Coengineer.Portal.Administration.Api
                     destination => destination.Settings,
                     opt => opt.MapFrom(source => source.CoreSettings))
                 .ReverseMap();
-            CreateMap<CoreSetting, SettingDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<CoreSetting, SettingDto>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.Value,
+                    opt => opt.MapFrom(source => source.DefaultValue))
+                .ReverseMap();
         }
     }
 }

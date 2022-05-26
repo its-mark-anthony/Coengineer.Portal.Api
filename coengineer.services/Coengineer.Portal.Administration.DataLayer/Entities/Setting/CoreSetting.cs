@@ -4,11 +4,9 @@ using System;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class CoreSetting : DbEntityBase
+    public class CoreSetting : DbEntityIdBase
     {
         public Guid CoreSettingCategoryId { get; set; }
-
-        public int DisplayOrder { get; set; }
 
         public string Code { get; set; }
 
@@ -17,5 +15,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string Description { get; set; }
 
         public DataType Type { get; set; }
+
+        public string DefaultValue { get; set; }
+
+        public virtual CoreSettingCategory CoreSettingCategory { get; set; }
     }
 }

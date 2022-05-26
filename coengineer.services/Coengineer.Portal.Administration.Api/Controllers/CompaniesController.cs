@@ -21,10 +21,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] CompaniesCriteria criteria)
+            [FromBody] CompaniesCriteriaDto criteria)
         {
-            var request = new Request<CompaniesCriteria>(criteria);
-            var entities = await _companyService.GetCompaniesAsync(request);
+            var entities = await _companyService.GetCompaniesAsync(criteria);
             return Ok(entities);
         }
 

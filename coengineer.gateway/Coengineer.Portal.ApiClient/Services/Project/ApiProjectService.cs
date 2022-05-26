@@ -50,7 +50,7 @@ namespace Coengineer.Portal.ApiClient
                 var companyList = new List<CompanyDto>();
                 if (!string.IsNullOrEmpty(criteria.CompanyName))
                 {
-                    var companyCriteria = new CompaniesCriteria()
+                    var companyCriteria = new CompaniesCriteriaDto()
                     {
                         Name = criteria.CompanyName
                     };
@@ -74,12 +74,13 @@ namespace Coengineer.Portal.ApiClient
 
                 if (companyList.IsNullOrEmpty())
                 {
-                    var companyCriteria = new CompaniesCriteria()
+                    var companyCriteria = new CompaniesCriteriaDto()
                     {
                         Ids = baseResponse.Data
                         .Where(project => project.CompanyId.HasValue)
                         .Select(project => project.CompanyId.Value)
                         .Distinct()
+                        .ToList()
                     };
                     var companies = await _apiCompanyService.SearchCompaniesAsync(
                         companyCriteria,
