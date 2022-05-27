@@ -71,6 +71,7 @@
     <EmbeddedResource Include="Scripts\CoreSetting\202205251339_Remove-CoreSetting-auditable-columns.sql" />
     <EmbeddedResource Include="Scripts\CoreSetting\Seed\202205251332_CoreSettingsSeedScript.sql" />
     <EmbeddedResource Include="Scripts\Company\202205260907_Add-Constraint-Core-Setting.sql" />
+    <EmbeddedResource Include="Scripts\Timeoff\202205271353_Update-timeoof-booking-reference-data-of-users.sql" />
   </ItemGroup>
 
   <ItemGroup>

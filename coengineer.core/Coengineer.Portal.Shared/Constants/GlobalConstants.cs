@@ -14,8 +14,6 @@
 
         public const int DisplayOrderDefaultStart = 1;
 
-        public const string TimeOffRangeReferencePrefix = "TIMEOFFBOOKING";
-
-        public const string TimeOffReferencePrefix = "TIMEOFF";
+        public const string TimeOffRangeReferencePrefix = "TOFFBKNG";
     }
 }

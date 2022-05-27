@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
-using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using NodaTime;
@@ -42,7 +41,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Range = _cmd.Range,
                 DateEntry = date,
                 Comment = _cmd.Comment,
-                Reference = $"{GlobalConstants.TimeOffReferencePrefix}-{CommonUtility.GetTimeStampHashCode()}",
             }).ToList();
 
             _timeoffRange.StartDate = _cmd.StartDate;
@@ -52,7 +50,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                 await Task.Run(() => { DbContext.Update(_timeoffRange); });
             else
             {
-                _timeoffRange.Reference = $"{GlobalConstants.TimeOffRangeReferencePrefix}-{CommonUtility.GetTimeStampHashCode()}";
+                var context = (DbContext as AdministrationDbContext);
+                var timeOffCount = context.TimeoffRanges
+                    .Where(range => range.UserId == UserContext.UserId)
+                    .AsNoTracking()
+                    .Count();
+
+                var nextSequence = (++timeOffCount).ToString();
+
+                _timeoffRange.Reference = $"{GlobalConstants.TimeOffRangeReferencePrefix}-{nextSequence}";
                 await Task.Run(() => { DbContext.AddAsync(_timeoffRange); });
             }
 
