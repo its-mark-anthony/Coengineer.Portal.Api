@@ -57,7 +57,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     DateEntry = timeoff.DateEntry,
                     Comment = timeoff.Comment,
                     DurationInHours = timeoff.DurationInHours,
-                    Reference = timeoff.Reference,
                 });
 
             return timeoffs
