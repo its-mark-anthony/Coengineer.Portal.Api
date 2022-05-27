@@ -144,5 +144,16 @@ namespace Coengineer.Portal.Shared
         {
             return HashIdUtility.GenerateRandomHash(Convert.ToInt64(NodatimeUtility.GetTimestampNow()));
         }
+
+        /// <summary>
+        /// Apply Format of Order No.
+        /// </summary>
+        /// <param name="prefix">Prefix</param>
+        /// <param name="sequenceCode">Sequence Code</param>
+        /// <returns></returns>
+        public static string FormatOrderNo(string prefix, string sequenceCode)
+        {
+            return $"{prefix}-{sequenceCode}";
+        }
     }
 }

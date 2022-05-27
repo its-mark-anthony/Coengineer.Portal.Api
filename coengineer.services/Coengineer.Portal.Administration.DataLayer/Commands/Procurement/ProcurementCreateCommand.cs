@@ -107,10 +107,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var nextTargetNo = maximumCodeGenerated + 1;
             var sequenceCode = nextTargetNo.ToString("D3");
 
-            var projectCode = !string.IsNullOrWhiteSpace(_project.Code) ?
-                    _project.Code :
-                    GlobalConstants.DefaultProjectCode;
-            return $"{projectCode}-PO-{sequenceCode}";
+            return CommonUtility.FormatOrderNo(GlobalConstants.ProcurementPO, sequenceCode);
         }
     }
 
