@@ -10,7 +10,7 @@
 
         public const decimal StandardWorkHours = 7.6M;
 
-        public const string DefaultProjectCode = "CE-PROJ";
+        public const string ProcurementPO = "PO";
 
         public const int DisplayOrderDefaultStart = 1;
 
