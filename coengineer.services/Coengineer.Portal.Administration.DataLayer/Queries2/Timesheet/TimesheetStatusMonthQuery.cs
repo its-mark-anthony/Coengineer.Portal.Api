@@ -66,6 +66,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             // get only necessary timesheet of user's
             var query = context.Timesheets
+                .Include(timesheet => timesheet.TimesheetDailies)
+                    .ThenInclude(daily => daily.TimesheetEntries)
                 .Include(timesheet => timesheet.ApprovalHistories)
                     .ThenInclude(history => history.Approver)
                         .ThenInclude(approver => approver.User)
@@ -93,6 +95,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                         WeekNo = weekRangeList.FindIndex(week => week.StartDate == source.DateFrom && week.EndDate == source.DateTo) + 1,
                         DateFrom = source.DateFrom,
                         DateTo = source.DateTo,
+                        BillableHours = source.TimesheetDailies.Sum(daily =>
+                                            daily.TimesheetEntries.Where(entry =>
+                                                entry.BillingType == BillingType.Billable).Sum(entry => entry.Hours)),
+                        NonBillableHours = source.TimesheetDailies.Sum(daily =>
+                                            daily.TimesheetEntries.Where(entry =>
+                                                entry.BillingType == BillingType.NonBillable).Sum(entry => entry.Hours)),
                         ApprovalStatus = source.Status,
                         ApprovalProcessor = new ApprovalProcessorDto()
                         {

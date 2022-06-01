@@ -26,5 +26,9 @@ namespace Coengineer.Portal.Models
         public Instant DateFrom { get; set; }
 
         public Instant DateTo { get; set; }
+
+        public decimal BillableHours { get; set; }
+
+        public decimal NonBillableHours { get; set; }
     }
 }
