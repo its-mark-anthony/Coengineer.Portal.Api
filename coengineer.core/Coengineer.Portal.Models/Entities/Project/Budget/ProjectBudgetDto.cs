@@ -42,6 +42,8 @@ namespace Coengineer.Portal.Models
             Type == BudgetType.Material ? SellRate : 
             0M;
 
+        public decimal Variants => Value - TotalValue;
+
         public decimal ActualValue { get; set; }
     }
 }
