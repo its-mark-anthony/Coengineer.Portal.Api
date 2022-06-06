@@ -97,10 +97,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                         DateTo = source.DateTo,
                         BillableHours = source.TimesheetDailies.Sum(daily =>
                                             daily.TimesheetEntries.Where(entry =>
-                                                entry.BillingType == BillingType.Billable).Sum(entry => entry.Hours)),
+                                                entry.BillingType == BillingType.Billable).Sum(entry => entry.Hours)).RoundOff(2),
                         NonBillableHours = source.TimesheetDailies.Sum(daily =>
                                             daily.TimesheetEntries.Where(entry =>
-                                                entry.BillingType == BillingType.NonBillable).Sum(entry => entry.Hours)),
+                                                entry.BillingType == BillingType.NonBillable).Sum(entry => entry.Hours)).RoundOff(2),
                         ApprovalStatus = source.Status,
                         ApprovalProcessor = new ApprovalProcessorDto()
                         {
