@@ -44,6 +44,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<UserProject> UserProjects { get; set; }
 
-        public virtual ICollection<UsertSetting> UserSettings { get; set; }
+        public virtual ICollection<UserSetting> UserSettings { get; set; }
     }
 }

@@ -1,7 +1,5 @@
 ﻿using Coengineer.Portal.Administration.Domain;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
@@ -22,10 +20,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpPost]
         [Route("search")]
         public async Task<IActionResult> SearchAsync(
-            [FromBody] UsersCriteria criteria)
+            [FromBody] UsersCriteriaDto criteria)
         {
-            var dbRequest = new Request<UsersCriteria>(criteria);
-            var projects = await _userService.GetUsersAsync(dbRequest);
+            var projects = await _userService.GetUsersAsync(criteria);
             return Ok(projects);
         }
 
@@ -64,10 +61,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}/roles")]
         public async Task<IActionResult> GetAllUserRolesAsync(
             Guid id,
-            [FromQuery] UserRolesCriteria criteria)
+            [FromQuery] UserRolesCriteriaDto criteria)
         {
-            var dbRequest = new Request<UserRolesCriteria>(criteria);
-            var projects = await _userService.GetUserRolesAsync(id, dbRequest);
+            var projects = await _userService.GetUserRolesAsync(id, criteria);
             return Ok(projects);
         }
 
@@ -91,10 +87,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}/projects")]
         public async Task<IActionResult> GetAllUserProjectsAsync(
             Guid id,
-            [FromQuery] UserProjectsCriteria criteria)
+            [FromQuery] UserProjectsCriteriaDto criteria)
         {
-            var dbRequest = new Request<UserProjectsCriteria>(criteria);
-            var projects = await _userService.GetAllUserProjectsAsync(id, dbRequest);
+            var projects = await _userService.GetAllUserProjectsAsync(id, criteria);
             return Ok(projects);
         }
 
@@ -118,10 +113,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}/approval-paths")]
         public async Task<IActionResult> GetAllUserApprovalPathsAsync(
             Guid id,
-            [FromQuery] UserModuleApprovalPathsCriteria criteria)
+            [FromQuery] UserModuleApprovalPathsCriteriaDto criteria)
         {
-            var dbRequest = new Request<UserModuleApprovalPathsCriteria>(criteria);
-            var userApprovalPaths = await _userService.GetUserModuleApprovalPathsAsync(id, dbRequest);
+            var userApprovalPaths = await _userService.GetUserModuleApprovalPathsAsync(id, criteria);
             return Ok(userApprovalPaths);
         }
 

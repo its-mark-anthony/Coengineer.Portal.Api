@@ -1,4 +1,5 @@
 ﻿using NodaTime;
+using System;
 
 namespace Coengineer.Portal.Models
 {
@@ -16,16 +17,18 @@ namespace Coengineer.Portal.Models
 
         public string MobilePhone { get; set; }
 
-        public string FullName => $"{ FirstName } { LastName }";
-
         public string TimeZone { get; set; }
+
+        public bool IsActive { get; set; }
 
         public string CompanyName { get; set; }
 
         public string PositionName { get; set; }
 
-        public bool IsActive { get; set; }
-
         public Instant? LastLoginOn { get; set; }
+
+        public Guid? CompanyId { get; set; }
+
+        public string FullName => $"{ FirstName } { LastName }";
     }
 }

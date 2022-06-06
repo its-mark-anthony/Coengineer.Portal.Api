@@ -27,8 +27,12 @@ namespace Coengineer.Portal.Administration.Api
                     opt => opt.MapFrom(source => source.Position.Name))
                 .ReverseMap();
 
-            CreateMap<User, UserCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<User, UserUpdateDto>(MemberList.Destination).ReverseMap();
+            CreateMap<UsersCriteriaDto, UserCriteria>(MemberList.Destination);
+            CreateMap<UserCreateDto, UserCreateCommandModel>(MemberList.Destination);
+            CreateMap<UserUpdateDto, UserUpdateCommandModel>(MemberList.Destination);
+            CreateMap<UserRolesCriteriaDto, UserRoleCriteria>(MemberList.Destination);
+            CreateMap<UserProjectsCriteriaDto, UserProjectCriteria>(MemberList.Destination);
+            CreateMap<UserModuleApprovalPathsCriteriaDto, UserModuleApprovalPathCriteria>(MemberList.Destination);
 
             CreateMap<User, IUserContext>(MemberList.Destination)
                .ForMember(

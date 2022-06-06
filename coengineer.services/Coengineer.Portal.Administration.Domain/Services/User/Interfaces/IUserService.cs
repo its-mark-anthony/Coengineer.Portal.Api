@@ -10,18 +10,18 @@ namespace Coengineer.Portal.Administration.Domain
     public interface IUserService : IEntityServiceBase
     {
         Task<Response<List<UserDto>>> GetUsersAsync(
-            Request<UsersCriteria> request);
+            UsersCriteriaDto request);
 
         Task<Response<UserDetailsDto>> GetUserAsync(Guid id);
 
         Task<Response<UserDetailsDto>> CreateUserAsync(
             UserCreateDto createEntity);
 
-        Task<Response<UserDetailsDto>> UpdateUserAsync(
+        Task<Response<IdResponseDto>> UpdateUserAsync(
             Guid id,
             UserUpdateDto updatePayload);
 
-        Task<Response<UserDetailsDto>> DeleteEntityAsync(Guid id);
+        Task<Response<bool>> DeleteEntityAsync(Guid id);
 
         Task<Response<UserIdentityDto>> GetUserIdentityAsync();
 
@@ -29,30 +29,30 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<List<UserRoleDto>>> GetUserRolesAsync(
             Guid userId,
-            Request<UserRolesCriteria> request);
+            UserRolesCriteriaDto request);
 
-        Task<Response<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
+        Task<Response<IdResponseDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
 
-        Task<Response<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId);
+        Task<Response<bool>> DeleteUserRoleAsync(Guid userId, Guid roleId);
 
         Task<Response<List<UserProjectDto>>> GetAllUserProjectsAsync(
             Guid userId,
-            Request<UserProjectsCriteria> request);
+            UserProjectsCriteriaDto criteria);
 
-        Task<Response<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
+        Task<Response<IdResponseDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
 
-        Task<Response<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
+        Task<Response<bool>> DeleteUserProjectAsync(Guid userId, Guid projectId);
 
         Task<Response<List<UserModuleApprovalPathDto>>> GetUserModuleApprovalPathsAsync(
             Guid userId,
-            Request<UserModuleApprovalPathsCriteria> request);
+            UserModuleApprovalPathsCriteriaDto criteria);
 
-        Task<Response<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
+        Task<Response<IdResponseDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
             Guid moduleId);
 
-        Task<Response<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
+        Task<Response<bool>> DeleteUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
             Guid moduleId);
@@ -67,10 +67,10 @@ namespace Coengineer.Portal.Administration.Domain
             Guid settingId,
             SettingUpdateDto payload);
 
-        Task<Response<UserDetailsDto>> ActivateUserAsync(
+        Task<Response<IdResponseDto>> ActivateUserAsync(
             Guid id);
 
-        Task<Response<UserDetailsDto>> DeactivateUserAsync(
+        Task<Response<IdResponseDto>> DeactivateUserAsync(
             Guid id);
     }
 }

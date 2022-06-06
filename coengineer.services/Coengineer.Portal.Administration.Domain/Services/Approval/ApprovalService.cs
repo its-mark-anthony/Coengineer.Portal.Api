@@ -18,13 +18,21 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IEventBus _eventBus;
         private readonly IDictionary<ApprovalAction, ApprovalStatus> _approvalActionStateMap;
 
+        private readonly IUserQuery _userQuery;
+        private readonly IUserModuleApprovalPathQuery _userModuleApprovalPathQuery;
+
         public ApprovalService(
             AdministrationDbContext context,
             IMapper mapper,
-            IEventBus eventBus)
+            IEventBus eventBus,
+            IUserQuery userQuery,
+            IUserModuleApprovalPathQuery userModuleApprovalPathQuery)
             : base(context, context.UserContext, mapper)
         {
             _eventBus = eventBus;
+
+            _userQuery = userQuery;
+            _userModuleApprovalPathQuery = userModuleApprovalPathQuery;
 
             _approvalActionStateMap = new Dictionary<ApprovalAction, ApprovalStatus>()
             {
@@ -151,7 +159,7 @@ namespace Coengineer.Portal.Administration.Domain
             requestModel.CreatorId = request.EntityUserId.HasValue ? request.EntityUserId : executorUserId;
             requestModel.CreatedOn = creationDate;
             var creatorInfo = await GetUserAsync(requestModel.CreatorId);
-            requestModel.CreatedBy = creatorInfo?.GenerateDisplayName();
+            requestModel.CreatedBy = creatorInfo?.FullName;
 
             // Assign approver information in case the user is approver
             if (requestModel.ActionStatus != ApprovalAction.Draft)
@@ -460,17 +468,7 @@ namespace Coengineer.Portal.Administration.Domain
                 approvalPath = approvalPaths.Data?.FirstOrDefault()?.ApprovalPath;
             }
             else
-            {
-                var approvalPathCriteria = new UserModuleApprovalPathsCriteria();
-                approvalPathCriteria.UserId = requesterUserId;
-                approvalPathCriteria.EntityType = request.EntityType;
-
-                var approvalPathQuery = new GetUserModuleApprovalPathsQuery(
-                    DbContext,
-                    new Request<UserModuleApprovalPathsCriteria>(approvalPathCriteria));
-                var approvalPaths = await approvalPathQuery.ExecuteQueryAsync();
-                approvalPath = approvalPaths.Data?.FirstOrDefault()?.ApprovalPath;
-            }
+                approvalPath = await GetUserModuleApprovalPathAsync(requesterUserId, request.EntityType);
 
             if (approvalPath == null)
             {
@@ -502,15 +500,36 @@ namespace Coengineer.Portal.Administration.Domain
             return approvalState;
         }
         
-        private async Task<User> GetUserAsync(Guid? userId)
+        private async Task<UserDto> GetUserAsync(Guid? userId)
         {
-            if (!userId.HasValue) { return null; }
+            try
+            {
+                if (!userId.HasValue) { return null; }
+                var userResult = await Task.Run(() => _userQuery
+                    .GetQuery(new UserCriteria() { Id = userId }).FirstOrDefault());
 
-            var userCriteria = new UsersCriteria() { Id = userId };
-            var userQuery = new GetUsersQuery(DbContext,
-                new Request<UsersCriteria>(userCriteria));
-            var userResult = await userQuery.ExecuteQueryAsync();
-            return userResult.Data?.FirstOrDefault();
+                return userResult;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        private async Task<ApprovalPath> GetUserModuleApprovalPathAsync(Guid userId, EntityType type)
+        {
+            try
+            {
+                var userModuleApprovalPath = await Task.Run(() => _userModuleApprovalPathQuery
+                    .GetQuery(new UserModuleApprovalPathCriteria() { UserId = userId , EntityType = type })
+                    .FirstOrDefault());
+
+                return Mapper.Map<ApprovalPath>(userModuleApprovalPath.ApprovalPath);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         private (bool, string) ValidateRequestAction(

@@ -39,5 +39,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public int? DisplayOrder { get; set; }
 
         public virtual ICollection<ProjectTask> Tasks { get; set; }
+
+        public virtual ICollection<UserProject> UserProjects { get; set; }
     }
 }

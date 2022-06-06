@@ -11,7 +11,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual User User { get; set; }
 
-        // The navigation property for the project is missing
-        // because the will be obtained from microservice of the project
+        public virtual Project Project { get; set; }
     }
 }

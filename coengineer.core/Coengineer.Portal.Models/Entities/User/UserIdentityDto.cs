@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Models
 
         public Guid CompanyId { get; set; }
 
-        public string DepartmentId { get; set; }
+        public Guid DepartmentId { get; set; }
 
         public string FirstName { get; set; }
 

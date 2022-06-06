@@ -14,34 +14,31 @@ namespace Coengineer.Portal.Administration.Domain
         IntegrationEventHandlerBase,
         IIntegrationEventHandler<SaveAttachmentEvent>
     {
-        private readonly AdministrationDbContext _context;
         private readonly IEventBus _eventBus;
         private readonly IAttachmentService _attachmentService;
+
+        private readonly IUserQuery _userQuery;
 
         public SaveAttachmentEventHandler(
             IServiceProvider serviceProvider,
 
-            AdministrationDbContext context,
             IEventBus eventBus,
-            IAttachmentService attachmentService)
+            IAttachmentService attachmentService,
+            IUserQuery userQuery)
             : base(serviceProvider)
         {
-            _context = context;
             _eventBus = eventBus;
             _attachmentService = attachmentService;
+
+            _userQuery = userQuery;
         }
 
         public async Task Handle(SaveAttachmentEvent @event)
         {
             // Get Executor user information
-            var userCriteria = new UsersCriteria() { Id = @event.ExecutorUserId };
-            var userQuery = new GetUsersQuery(_context, new Request<UsersCriteria>(userCriteria));
-            var userResult = await userQuery.ExecuteQueryAsync();
-            if (userResult.Failed || userResult.Data.IsNullOrEmpty())
-            {
+            var userExecutor = await GetUserAsync(@event.ExecutorUserId);
+            if (Equals(userExecutor, null))
                 return;
-            }
-            var userExecutor = userResult.Data.FirstOrDefault();
 
             // Execute Corresponding Job
             var jobProcess = JobFactoryManager
@@ -49,7 +46,7 @@ namespace Coengineer.Portal.Administration.Domain
                 .GetJobFactory(@event.JobDataSummary)
                 .UpdateJobSummary(@event.JobDataSummary)
                 .UpdateReferenceObject(@event.JobDataSummary.ReferenceObject)
-                .UpdateUserInfo(userExecutor.Id, userExecutor.GenerateDisplayName())
+                .UpdateUserInfo(userExecutor.Id, userExecutor.FullName)
                 .UpdateCompanyId(userExecutor.CompanyId.Value);
 
             jobProcess
@@ -87,6 +84,27 @@ namespace Coengineer.Portal.Administration.Domain
             jobProcess
                 .UpdateInformation(Resource.GetString(CoreResource.JobAttachmentEnd, @event.Requests?.Count()))
                 .NotifyJobEnd();
+        }
+
+        public async Task<UserDto> GetUserAsync(Guid? userId)
+        {
+            try
+            {
+                if (!userId.HasValue)
+                    return null;
+
+                var userQueryCommand = await Task.Run(() => _userQuery
+                    .GetQuery(new UserCriteria() { Id = userId }).FirstOrDefault());
+
+                if (Equals(userQueryCommand, null))
+                    return null;
+
+                return userQueryCommand;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         public async Task<bool> Validate(SaveAttachmentEvent @event)

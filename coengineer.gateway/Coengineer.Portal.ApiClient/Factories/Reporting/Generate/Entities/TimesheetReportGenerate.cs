@@ -99,7 +99,7 @@ namespace Coengineer.Portal.ApiClient
             var timeoffResults = timeoffQuery.Data;
 
             // Get user details for the timesheet entries
-            var userCriteria = new UsersCriteria() { Ids = entryUserIds };
+            var userCriteria = new UsersCriteriaDto() { Ids = entryUserIds.ToList() };
             var userQuery = await _apiUsersService.SearchUsersAsync(userCriteria, ApiRequester.Admin);
             var userResults = userQuery.Data;
 

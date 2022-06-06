@@ -5,7 +5,7 @@ namespace Coengineer.Portal.Models
 {
     public class UserModuleApprovalPathDto : EntityBaseDto, IAuditableCreate
     {
-        public ApprovalPathDto ApprovalPath { get; set; }
+        public ApprovalPathDetailsDto ApprovalPath { get; set; }
 
         public ModuleDto Module { get; set; }
 

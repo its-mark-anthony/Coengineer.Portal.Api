@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<UserProjectManager> UserProjectManagers { get; set; }
 
         public DbSet<CompanySetting> CompanySettings { get; set; }
-        public DbSet<UsertSetting> UserSettings { get; set; }
+        public DbSet<UserSetting> UserSettings { get; set; }
         public DbSet<ApprovalHistory> ApprovalHistories { get; set; }
         public DbSet<CoreSettingCategory> CoreSettingCategories { get; set; }
         public DbSet<CoreSetting> CoreSettings { get; set; }
@@ -245,32 +245,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithMany(permission => permission.RolePermissions)
                 .HasForeignKey(rolePermission => rolePermission.PermissionId)
                 .OnDelete(DeleteBehavior.Restrict);
-
-            // User <-> Role Relationship
-            modelBuilder.Entity<UserRole>()
-                .HasKey(userRole => new { userRole.UserId, userRole.RoleId });
-
-            modelBuilder.Entity<UserRole>()
-                .HasOne(userRole => userRole.User)
-                .WithMany(user => user.UserRoles)
-                .HasForeignKey(userRole => userRole.UserId)
-                .OnDelete(DeleteBehavior.NoAction);
-
-            modelBuilder.Entity<UserRole>()
-                .HasOne(userRole => userRole.Role)
-                .WithMany(role => role.UserRoles)
-                .HasForeignKey(userRole => userRole.RoleId)
-                .OnDelete(DeleteBehavior.NoAction);
-
-            // User <-> Project Relationship
-            modelBuilder.Entity<UserProject>()
-                .HasKey(userProject => new { userProject.UserId, userProject.ProjectId });
-
-            modelBuilder.Entity<UserProject>()
-                .HasOne(userProject => userProject.User)
-                .WithMany(user => user.UserProjects)
-                .HasForeignKey(userProject => userProject.UserId)
-                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<User>()
                 .HasOne(user => user.Position)

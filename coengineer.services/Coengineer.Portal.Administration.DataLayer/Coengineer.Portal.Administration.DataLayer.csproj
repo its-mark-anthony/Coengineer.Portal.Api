@@ -72,6 +72,7 @@
     <EmbeddedResource Include="Scripts\CoreSetting\Seed\202205251332_CoreSettingsSeedScript.sql" />
     <EmbeddedResource Include="Scripts\Company\202205260907_Add-Constraint-Core-Setting.sql" />
     <EmbeddedResource Include="Scripts\Timeoff\202205271353_Update-timeoof-booking-reference-data-of-users.sql" />
+    <EmbeddedResource Include="Scripts\User\202206021545_Add-Constraint-Core-Setting-for-User.sql" />
   </ItemGroup>
 
   <ItemGroup>

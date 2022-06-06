@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class UsersCriteriaDto : EntityBaseCriteria
+    public class UsersCriteriaDto : BaseFilterCriteria
     {
         public string UserName { get; set; }
 

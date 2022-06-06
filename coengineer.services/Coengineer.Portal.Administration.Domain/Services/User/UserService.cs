@@ -5,6 +5,7 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,173 +17,209 @@ namespace Coengineer.Portal.Administration.Domain
     {
         private readonly IEventBus _eventBus;
         private readonly IRoleService _roleService;
-        private readonly IApprovalPathService _approvalPathService;
-        private readonly IApprovalService _approvalService;
+
+        private readonly IUserQuery _userQuery;
+        private readonly IUserDetailsQuery _userDetailsQuery;
+        private readonly IUserIdentityQuery _userIdentityQuery;
+        private readonly IUserRoleQuery _userRoleQuery;
+        private readonly IUserProjectQuery _userProjectQuery;
+        private readonly IUserModuleApprovalPathQuery _userModuleApprovalPathQuery;
+        private readonly IUserApprovalPathDetailsQuery _userApprovalPathDetailsQuery;
+        private readonly IUserSettingQuery _userSettingQuery;
+
+        private readonly IUserCreateCommand _userCreateCommand;
+        private readonly IUserUpdateCommand _userUpdateCommand;
+        private readonly IUserDeleteCommand _userDeleteCommand;
+        private readonly IUserActivateCommand _userActiveUpdateCommand;
+        private readonly IUserDeactivateCommand _userDeactivateCommand;
+        private readonly IUserRoleAssignCommand _userRoleAssignCommand;
+        private readonly IUserRoleDeleteCommand _userRoleDeleteCommand;
+        private readonly IUserProjectAssignCommand _userProjectAssignCommand;
+        private readonly IUserProjectDeleteCommand _userProjectDeleteCommand;
+        private readonly IUserModuleApprovalPathAssignCommand _userModuleApprovalPathAssignCommand;
+        private readonly IUserModuleApprovalPathDeleteCommand _userModuleApprovalPathDeleteCommand;
+        private readonly IUserSettingUpdateCommand _userSettingUpdateCommand;
 
         public UserService(
             AdministrationDbContext context,
             IMapper mapper,
+            ILogger<UserService> logger,
+
+            IUserQuery userQuery,
+            IUserDetailsQuery userDetailsQuery,
+            IUserIdentityQuery userIdentityQuery,
+            IUserRoleQuery userRoleQuery,
+            IUserProjectQuery userProjectQuery,
+            IUserModuleApprovalPathQuery userModuleApprovalPathQuery,
+            IUserApprovalPathDetailsQuery userApprovalPathDetailsQuery,
+            IUserSettingQuery userSettingQuery,
+
+            IUserCreateCommand userCreateCommand,
+            IUserUpdateCommand userUpdateCommand,
+            IUserDeleteCommand userDeleteCommand,
+            IUserActivateCommand userActiveUpdateCommand,
+            IUserDeactivateCommand userDeactivateCommand,
+            IUserRoleAssignCommand userRoleAssignCommand,
+            IUserRoleDeleteCommand userRoleDeleteCommand,
+            IUserProjectAssignCommand userProjectAssignCommand,
+            IUserProjectDeleteCommand userProjectDeleteCommand,
+            IUserModuleApprovalPathAssignCommand userModuleApprovalPathAssignCommand,
+            IUserModuleApprovalPathDeleteCommand userModuleApprovalPathDeleteCommand,
+            IUserSettingUpdateCommand userSettingUpdateCommand,
 
             IEventBus eventBus,
-            IRoleService roleService,
-            IApprovalPathService approvalPathService,
-            IApprovalService approvalService)
-            : base(context, context.UserContext, mapper)
+            IRoleService roleService)
+            : base(context, context.UserContext, mapper, logger)
         {
+            _userQuery = userQuery;
+            _userDetailsQuery = userDetailsQuery;
+            _userIdentityQuery = userIdentityQuery;
+            _userRoleQuery = userRoleQuery; 
+            _userProjectQuery = userProjectQuery;
+            _userModuleApprovalPathQuery = userModuleApprovalPathQuery;
+            _userApprovalPathDetailsQuery = userApprovalPathDetailsQuery;
+            _userSettingQuery = userSettingQuery;
+
+            _userCreateCommand = userCreateCommand;
+            _userUpdateCommand = userUpdateCommand;
+            _userDeleteCommand = userDeleteCommand;
+            _userActiveUpdateCommand = userActiveUpdateCommand;
+            _userDeactivateCommand = userDeactivateCommand;
+            _userRoleAssignCommand = userRoleAssignCommand;
+            _userRoleDeleteCommand = userRoleDeleteCommand;
+            _userProjectAssignCommand = userProjectAssignCommand;
+            _userProjectDeleteCommand = userProjectDeleteCommand;
+            _userModuleApprovalPathAssignCommand = userModuleApprovalPathAssignCommand;
+            _userModuleApprovalPathDeleteCommand = userModuleApprovalPathDeleteCommand;
+            _userSettingUpdateCommand = userSettingUpdateCommand;
+
             _eventBus = eventBus;
             _roleService = roleService;
-            _approvalPathService = approvalPathService;
-            _approvalService = approvalService;
         }
 
         public async Task<Response<List<UserDto>>> GetUsersAsync(
-            Request<UsersCriteria> request)
+            UsersCriteriaDto criteria)
         {
-            request.Criteria.IncludeCompany = true;
-            request.Criteria.IncludeDepartment = true;
-            request.Criteria.IncludePosition = true;
-            request.Criteria.IncludeRoles = true;
-            request.Criteria.IncludePermissions = true;
-
-            var queryRequest = new GetUsersQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.RetrieveAllError)
-                };
-                return Response<List<UserDto>>.BadRequestError(error);
-            }
+                var listCriteria = Mapper.Map<UserCriteria>(criteria);
+                var userList = await Task.Run(() => _userQuery
+                    .GetQuery(listCriteria)
+                    .ToList());
+                var totalCount = _userQuery.GetTotalCount();
 
-            var mappedEntities = Mapper.Map<List<UserDto>>(queryResult.Data);
-            return Response<List<UserDto>>.Success(mappedEntities, queryResult.TotalCount);
+                return Response<List<UserDto>>.Success(userList, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<UserDto>>.BadRequestError(
+                    $"Error while retrieving users.");
+            }
         }
 
         public async Task<Response<UserDetailsDto>> GetUserAsync(Guid id)
         {
-            var request = new Request<UsersCriteria>(new UsersCriteria()
+            try
             {
-                Id = id,
-                IncludeCompany = true,
-                IncludeDepartment = true,
-                IncludePosition = true,
-                IncludeRoles = true,
-                IncludePermissions = true
-            });
-            var queryRequest = new GetUsersQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<UserDetailsDto>.BadRequestError(error);
+                var userDetail = await Task.Run(() => _userDetailsQuery
+                    .GetQuery(new UserDetailsCriteria() { Id = id })
+                    .FirstOrDefault());
+
+                return Response<UserDetailsDto>.Success(userDetail);
             }
-
-            var userDetail = queryResult.Data.FirstOrDefault();
-            userDetail.UserRoles = userDetail.UserRoles
-                .Take(ApiConstants.MaximumDescendantsCount)
-                .ToHashSet();
-
-            return Response<UserDetailsDto>.Success(Mapper.Map<UserDetailsDto>(userDetail));
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<UserDetailsDto>.BadRequestError(
+                    $"Error while retrieving user with id {id}.");
+            }
         }
 
         public async Task<Response<UserDetailsDto>> CreateUserAsync(
             UserCreateDto createEntity)
         {
-            var validationErrors = ValidateProperties(createEntity);
-            if (!validationErrors.IsNullOrEmpty())
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
-                };
-                return Response<UserDetailsDto>.UnprocessableEntityError(error);
+                var validationErrors = ValidateProperties(createEntity);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<UserDetailsDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<UserCreateCommandModel>(createEntity);
+                await _userCreateCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _userCreateCommand.GetResult();
+
+                return await GetUserAsync(entityResult.Id);
             }
-
-            // Execute creation
-            var createPayload = Mapper.Map<User>(createEntity);
-            createPayload.IsActive = false;
-
-            var createRequest = new CreateEntitiesCommand<User>(
-                DbContext, createPayload);
-            var createResult = await createRequest.ExecuteAsync();
-            if (createResult.Failed)
+            catch (Exception ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = createResult.ErrorMessage
-                };
-                return Response<UserDetailsDto>.BadRequestError(error);
+                Logger.LogError(ex.Message);
+                return Response<UserDetailsDto>.BadRequestError(
+                    $"Error while creating a new user.");
             }
-
-            var mappedEntity = Mapper.Map<UserDetailsDto>(createResult.Data.FirstOrDefault());
-            await CreateUserSettingsAsync(mappedEntity.Id);
-
-            return Response<UserDetailsDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<UserDetailsDto>> UpdateUserAsync(
+        public async Task<Response<IdResponseDto>> UpdateUserAsync(
             Guid id,
             UserUpdateDto updatePayload)
         {
-            var validationErrors = ValidateProperties(updatePayload);
-            if (!validationErrors.IsNullOrEmpty())
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
-                };
-                return Response<UserDetailsDto>.UnprocessableEntityError(error);
-            }
+                var validationErrors = ValidateProperties(updatePayload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            return await UpdateEntityAsync<
-                User,
-                UserUpdateDto,
-                UsersCriteria,
-                UserDetailsDto>(id, updatePayload);
+                var commandModel = Mapper.Map<UserUpdateCommandModel>(updatePayload);
+                commandModel.UserId = id;
+                await _userUpdateCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _userUpdateCommand.GetResult();
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating user with id {id}.");
+            }
         }
 
-        public async Task<Response<UserDetailsDto>> DeleteEntityAsync(Guid id)
+        public async Task<Response<bool>> DeleteEntityAsync(Guid id)
         {
-            return await DeleteEntityAsync<
-                User,
-                UserDetailsDto>(id);
+            try
+            {
+                var commandModel = new UserDeleteCommandModel() { UserId = id };
+                await _userDeleteCommand.ExecuteAsync(commandModel);
+
+                return Response<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while deleting user with id: {id}.");
+            }
         }
 
         public async Task<Response<UserIdentityDto>> GetUserIdentityByIdAsync(Guid id)
         {
-            var request = new Request<UsersCriteria>(new UsersCriteria()
+            try
             {
-                Id = id,
-                IncludeCompany = true,
-                IncludeDepartment = true,
-                IncludePosition = true,
-                IncludeRoles = true,
-                IncludePermissions = true
-            });
-            var query = new GetUsersQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<UserIdentityDto>.BadRequestError(error);
+                var userDetail = await Task.Run(() => _userIdentityQuery
+                    .GetQuery(new BaseCriteria() { Id = id })
+                    .FirstOrDefault());
+
+                return Response<UserIdentityDto>.Success(userDetail);
             }
-
-            var user = Mapper.Map<UserIdentityDto>(response.Data.FirstOrDefault());
-
-            return Response<UserIdentityDto>.Success(user);
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<UserIdentityDto>.BadRequestError(
+                    $"Error while retrieving user identity with id {id}.");
+            }
         }
 
         public async Task<Response<UserIdentityDto>> GetUserIdentityAsync()
@@ -263,602 +300,316 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<UserRoleDto>>> GetUserRolesAsync(
             Guid userId,
-            Request<UserRolesCriteria> request)
+            UserRolesCriteriaDto criteria)
         {
-            request.Criteria.UserId = userId;
-            request.Criteria.IncludeRole = true;
-            request.Criteria.IncludeUser = true;
-
-            var queryRequest = new GetUserRolesQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<List<UserRoleDto>>.BadRequestError(error);
-            }
+                criteria.UserId = userId;
+                var listCriteria = Mapper.Map<UserRoleCriteria>(criteria);
+                var userRoles = await Task.Run(() => _userRoleQuery
+                    .GetQuery(listCriteria)
+                    .ToList());
+                var totalCount = _userRoleQuery.GetTotalCount(); 
 
-            var mappedEntities = Mapper.Map<List<UserRoleDto>>(queryResult.Data);
-            return Response<List<UserRoleDto>>.Success(
-                mappedEntities, queryResult.TotalCount);
+                return Response<List<UserRoleDto>>.Success(userRoles, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<UserRoleDto>>.BadRequestError(
+                    $"Error while retrieving user roles with user id {userId}.");
+            }
         }
 
-        public async Task<Response<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId)
+        public async Task<Response<IdResponseDto>> AssignUserRoleAsync(Guid userId, Guid roleId)
         {
-            var userRolePayload = new UserRole()
+            try
             {
-                UserId = userId,
-                RoleId = roleId
-            };
-            var userRoleRequest = new CreateEntitiesCommand<UserRole>(
-                DbContext, userRolePayload);
-            var userRoleResult = await userRoleRequest.ExecuteAsync();
-            if (userRoleResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.CreateEntityError)
-                };
-                return Response<UserRoleDto>.BadRequestError(error);
+                await _userRoleAssignCommand.ExecuteAsync(
+                    new UserRoleAssignCommandModel() { UserId = userId, RoleId = roleId });
+
+                var entityResult = _userRoleAssignCommand.GetResult();
+
+                _eventBus.Publish(new UpdateApproverEvent() { UserId = userId });
+
+                return Response<IdResponseDto>.Success(entityResult);
             }
-
-            // Need to obtain the whole user role in order for the 
-            // roles to be updated on the response
-            var request = new Request<UserRolesCriteria>(new UserRolesCriteria() {
-                UserId = userId,
-                RoleId = roleId
-            });
-            var queryRequest = new GetUserRolesQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
+            catch (Exception ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<UserRoleDto>.BadRequestError(error);
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while assigning role for user with id: {userId}.");
             }
-
-            var userMappedEntity = Mapper.Map<UserRole, UserRoleDto>(queryResult.Data.FirstOrDefault());
-            _eventBus.Publish(new UpdateApproverEvent() { UserId = userId });
-
-            return Response<UserRoleDto>.Success(userMappedEntity);
         }
 
-        public async Task<Response<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId)
+        public async Task<Response<bool>> DeleteUserRoleAsync(Guid userId, Guid roleId)
         {
-            var request = new Request<UserRolesCriteria>(new UserRolesCriteria()
+            try
             {
-                UserId = userId,
-                RoleId = roleId
-            });
-            var userRoleRequest = new GetUserRolesQuery(DbContext, request);
-            var userRoleResult = await userRoleRequest.ExecuteQueryAsync();
-            if (userRoleResult.Failed || userRoleResult.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<UserRoleDto>.BadRequestError(error);
+                await _userRoleDeleteCommand.ExecuteAsync(
+                    new UserRoleDeleteCommandModel() { UserId = userId, RoleId = roleId });
+
+                _eventBus.Publish(new UpdateApproverEvent() { UserId = userId });
+
+                return Response<bool>.Success(true);
             }
-
-            // Execute entity deletion
-            var requestEntity = userRoleResult.Data.FirstOrDefault();
-            var deleteRequest = new DeleteEntitiesCommand<UserRole>(DbContext, requestEntity);
-            var deleteResult = await deleteRequest.ExecuteAsync();
-            if (deleteResult.Failed)
+            catch (Exception ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DeleteEntityError, userId)
-                };
-                return Response<UserRoleDto>.BadRequestError(error);
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while removing a role for user with id: {userId}.");
             }
-
-            var mappedEntity = Mapper.Map<UserRole, UserRoleDto>(deleteResult.Data.FirstOrDefault());
-            _eventBus.Publish(new UpdateApproverEvent() { UserId = userId });
-
-            return Response<UserRoleDto>.Success(mappedEntity);
         }
 
         public async Task<Response<List<UserProjectDto>>> GetAllUserProjectsAsync(
             Guid userId,
-            Request<UserProjectsCriteria> request)
+            UserProjectsCriteriaDto criteria)
         {
-            request.Criteria.UserId = userId;
-            request.Criteria.IncludeUser = true;
-
-            var queryRequest = new GetUserProjectsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<List<UserProjectDto>>.BadRequestError(error);
-            }
+                criteria.UserId = userId;
+                var listCriteria = Mapper.Map<UserProjectCriteria>(criteria);
+                var userProjects = await Task.Run(() => _userProjectQuery
+                    .GetQuery(listCriteria)
+                    .ToList());
+                var totalCount = _userProjectQuery.GetTotalCount();
 
-            var mappedEntities = Mapper.Map<List<UserProjectDto>>(queryResult.Data);
-            return Response<List<UserProjectDto>>.Success(
-                mappedEntities, queryResult.TotalCount);
+                return Response<List<UserProjectDto>>.Success(userProjects, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<UserProjectDto>>.BadRequestError(
+                    $"Error while retrieving user projects with user id {userId}.");
+            }
         }
 
-        public async Task<Response<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId)
+        public async Task<Response<IdResponseDto>> AssignUserProjectAsync(
+            Guid userId,
+            Guid projectId)
         {
-            // Create the user project item
-            var userProject = new UserProject()
+            try
             {
-                UserId = userId,
-                ProjectId = projectId
-            };
-            var userProjectRequest = new CreateEntitiesCommand<UserProject>(
-                DbContext, userProject);
-            var userProjectResult = await userProjectRequest.ExecuteAsync();
-            if (userProjectResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.CreateEntityError)
-                };
-                return Response<UserProjectDto>.BadRequestError(error);
-            }
+                await _userProjectAssignCommand.ExecuteAsync(
+                    new UserProjectAssignCommandModel() { UserId = userId, ProjectId = projectId });
 
-            // Need to obtain the whole user project in order for the 
-            // roles to be updated on the response
-            var request = new Request<UserProjectsCriteria>(new UserProjectsCriteria()
-            {
-                UserId = userId,
-                ProjectId = projectId,
-                IncludeUser = true
-            });
-            var queryRequest = new GetUserProjectsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<UserProjectDto>.BadRequestError(error);
-            }
+                var entityResult = _userProjectAssignCommand.GetResult();
 
-            var queryUserProject = queryResult.Data.FirstOrDefault();
-            var userMappedEntity = Mapper.Map<UserProject, UserProjectDto>(queryUserProject);
-            return Response<UserProjectDto>.Success(userMappedEntity);
+                _eventBus.Publish(new UpdateApproverEvent() { UserId = userId });
+
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while assigning role for user with id: {userId}.");
+            }
         }
 
-        public async Task<Response<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId)
+        public async Task<Response<bool>> DeleteUserProjectAsync(
+            Guid userId,
+            Guid projectId)
         {
-            var request = new Request<UserProjectsCriteria>(new UserProjectsCriteria() {
-                UserId = userId,
-                ProjectId = projectId
-            });
-            var userProjectRequest = new GetUserProjectsQuery(DbContext, request);
-            var userProjectResult = await userProjectRequest.ExecuteQueryAsync();
-            if (userProjectResult.Failed || userProjectResult.Data.IsNullOrEmpty())
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<UserProjectDto>.BadRequestError(error);
-            }
+                await _userProjectDeleteCommand.ExecuteAsync(
+                    new UserProjectDeleteCommandModel() { UserId = userId, ProjectId = projectId });
 
-            // Execute entity deletion
-            var userProject = userProjectResult.Data.FirstOrDefault();
-            var deleteRequest = new DeleteEntitiesCommand<UserProject>(DbContext, userProject);
-            var deleteResult = await deleteRequest.ExecuteAsync();
-            if (deleteResult.Failed)
+                var entityResult = _userProjectDeleteCommand.GetResult();
+
+                return Response<bool>.Success(true);
+            }
+            catch (Exception ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DeleteEntityError, userId)
-                };
-                return Response<UserProjectDto>.BadRequestError(error);
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while removing a project for user with id: {userId}.");
             }
-
-            var userMappedEntity = Mapper.Map<UserProject, UserProjectDto>(deleteResult.Data.FirstOrDefault());
-            return Response<UserProjectDto>.Success(userMappedEntity);
         }
 
         public async Task<Response<List<UserModuleApprovalPathDto>>> GetUserModuleApprovalPathsAsync(
             Guid userId,
-            Request<UserModuleApprovalPathsCriteria> request)
+            UserModuleApprovalPathsCriteriaDto criteria)
         {
-            request.Criteria.UserId = userId;
-
-            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<List<UserModuleApprovalPathDto>>.BadRequestError(error);
-            }
+                criteria.UserId = userId;
+                var listCriteria = Mapper.Map<UserModuleApprovalPathCriteria>(criteria);
+                var userModuleApprovalPaths = await Task.Run(() => _userModuleApprovalPathQuery
+                    .GetQuery(listCriteria)
+                    .ToList());
+                var totalCount = _userModuleApprovalPathQuery.GetTotalCount();
 
-            var mappedEntities = Mapper.Map<List<UserModuleApprovalPathDto>>(queryResult.Data);
-            return Response<List<UserModuleApprovalPathDto>>.Success(mappedEntities, queryResult.TotalCount);
+                return Response<List<UserModuleApprovalPathDto>>.Success(userModuleApprovalPaths, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<UserModuleApprovalPathDto>>.BadRequestError(
+                    $"Error while retrieving user module approval paths with user id {userId}.");
+            }
         }
 
-        public async Task<Response<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
+        public async Task<Response<IdResponseDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
             Guid moduleId)
         {
-            // Create the user module approval item
-            var commandEntity = new UserModuleApprovalPath()
+            try
             {
-                UserId = userId,
-                ModuleId = moduleId,
-                ApprovalPathId = approvalPathId
-            };
-            var commandRequest = new CreateEntitiesCommand<UserModuleApprovalPath>(
-                DbContext, commandEntity);
-            var commandResult = await commandRequest.ExecuteAsync();
-            if (commandResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.CreateEntityError)
-                };
-                return Response<UserModuleApprovalPathDto>.BadRequestError(error);
-            }
+                await _userModuleApprovalPathAssignCommand.ExecuteAsync(
+                    new UserModuleApprovalPathAssignCommandModel() {
+                        UserId = userId,
+                        ModuleId = moduleId,
+                        ApprovalPathId = approvalPathId,
+                    });
 
-            // Need to obtain the whole entity details in order for the 
-            // roles to be updated on the response
-            var request = new Request<UserModuleApprovalPathsCriteria>(new UserModuleApprovalPathsCriteria()
-            {
-                UserId = userId
-            });
-            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<UserModuleApprovalPathDto>.BadRequestError(error);
+                var entityResult = _userModuleApprovalPathAssignCommand.GetResult();
+                return Response<IdResponseDto>.Success(entityResult);
             }
-
-            var userMappedEntity = Mapper.Map<UserModuleApprovalPath, UserModuleApprovalPathDto>(
-                queryResult.Data.FirstOrDefault());
-            return Response<UserModuleApprovalPathDto>.Success(userMappedEntity);
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while assigning module approval path for user with id: {userId}.");
+            }
         }
 
-        public async Task<Response<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
+        public async Task<Response<bool>> DeleteUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
             Guid moduleId)
         {
-            var request = new Request<UserModuleApprovalPathsCriteria>(new UserModuleApprovalPathsCriteria()
+            try
             {
-                UserId = userId,
-                ModuleId = moduleId,
-                ApprovalPathIds = new List<Guid>() { approvalPathId }
-            });
-            var queryRequest = new GetUserModuleApprovalPathsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-            {
-                return Response<UserModuleApprovalPathDto>.DatabaseRequestError(
-                    Resource.GetString(CoreResource.DatabaseIssue));
+                await _userModuleApprovalPathDeleteCommand.ExecuteAsync(
+                    new UserModuleApprovalPathDeleteCommandModel() { 
+                        UserId = userId,
+                        ModuleId = moduleId,
+                        ApprovalPathId = approvalPathId
+                    });
+
+                var entityResult = _userModuleApprovalPathDeleteCommand.GetResult();
+
+                return Response<bool>.Success(true);
             }
-
-            var moduleCode = queryResult.Data?.FirstOrDefault().Module.Code;
-
-            // Execute entity deletion
-            var deleteRequest = new DeleteEntitiesCommand<UserModuleApprovalPath>(DbContext,
-                queryResult.Data?.FirstOrDefault());
-            var deleteResult = await deleteRequest.ExecuteAsync();
-            if (deleteResult.Failed)
+            catch (Exception ex)
             {
-                return Response<UserModuleApprovalPathDto>.DatabaseRequestError(
-                    Resource.GetString(CoreResource.DeleteEntityError, userId));
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while removing a module approval path for user with id: {userId}.");
             }
-
-           // Close Pending Approval(Waiting for Approval) records based on the module removed.
-           var queryClosePending = await _approvalService.ClosePendingApprovalHistories(userId,
-                moduleCode.Value);
-            if (queryClosePending.Failed)
-            {
-                return Response<UserModuleApprovalPathDto>.DatabaseRequestError(
-                    Resource.GetString(queryClosePending.Errors?.FirstOrDefault().Message));
-            }
-
-            var userMappedEntity = Mapper.Map<UserModuleApprovalPath, UserModuleApprovalPathDto>(
-                queryResult.Data?.FirstOrDefault());
-            return Response<UserModuleApprovalPathDto>.Success(userMappedEntity);
         }
 
-        public async Task<Response<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(Guid id, Guid moduleId)
+        public async Task<Response<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(Guid userId, Guid moduleId)
         {
-            var request = new Request<UserModuleApprovalPathsCriteria>(new UserModuleApprovalPathsCriteria() {
-                UserId = id,
-                ModuleId = moduleId
-            });
-            var userModuleApprovalPathQuery = new GetUserModuleApprovalPathsQuery(DbContext, request);
-            var userModuleApprovalPathResponse = await userModuleApprovalPathQuery.ExecuteQueryAsync();
-            if (userModuleApprovalPathResponse.Failed || userModuleApprovalPathResponse.Data.IsNullOrEmpty())
+            try
             {
-                return Response<ApprovalPathDetailsDto>.Success(null);
-            }
+                var approvalPathDetails = await Task.Run(() => _userApprovalPathDetailsQuery
+                    .GetQuery(new UserApprovalPathDetailsCriteria { UserId = userId, ModuleId = moduleId })
+                    .FirstOrDefault());
 
-            var approvalPathId = userModuleApprovalPathResponse.Data.FirstOrDefault().ApprovalPathId;
-            var pathRequest = new Request<ApprovalPathsCriteria>(new ApprovalPathsCriteria() {
-                Id = approvalPathId,
-                IncludeApprovalPathItems = true
-            });
-            var approverQuery = new GetApprovalPathsQuery(DbContext, pathRequest);
-            var approverResult = await approverQuery.ExecuteQueryAsync();
-            if (approverResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<ApprovalPathDetailsDto>.BadRequestError(error);
-            }
-            if (approverResult.Data == null)
-            {
-                return Response<ApprovalPathDetailsDto>.Success(null);
-            }
+                if (approvalPathDetails == null)
+                    return Response<ApprovalPathDetailsDto>.Success(null);
 
-            var approvalPath = approverResult.Data.FirstOrDefault();
-            return Response<ApprovalPathDetailsDto>.Success(Mapper.Map<ApprovalPathDetailsDto>(approvalPath));
+                return Response<ApprovalPathDetailsDto>.Success(approvalPathDetails);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ApprovalPathDetailsDto>.BadRequestError(
+                    $"Error while retrieving approval path details with user id {userId} and module id {moduleId}.");
+            }
         }
 
         public async Task<Response<List<SettingCategoryDto>>> GetUserSettingsAsync()
         {
-            var userId = UserContext.UserId;
-            var userSettingQuery = new GetUserSettingsQuery(
-                DbContext,
-                new Request<UserSettingsCriteria>(new UserSettingsCriteria()
-                {
-                    UserId = userId
-                }));
-            var userSettingResponse = await userSettingQuery.ExecuteQueryAsync();
-            if (userSettingResponse.Failed)
+            try
             {
-                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = userSettingResponse.ErrorMessage
-                });
+                var userCoreSettings = await Task.Run(() => _userSettingQuery
+                    .GetQuery(new UserCoreSettingCriteria() { UserId = UserContext.UserId }).ToList());
+                var totalCount = _userSettingQuery.GetTotalCount();
+                return Response<List<SettingCategoryDto>>.Success(userCoreSettings, totalCount);
             }
-
-            var userSettingCategories = userSettingResponse.Data;
-            var coreSettingsQuery = new GetCoreSettingCategoriesQuery(
-                DbContext,
-                new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
-                {
-                    EntityType = EntityType.User,
-                    SettingIds = userSettingCategories.Select(entity => entity.CoreSettingId).ToList()
-                }));
-            var coreSettingsResponse = await coreSettingsQuery.ExecuteQueryAsync();
-            if (coreSettingsResponse.Failed)
+            catch (Exception ex)
             {
-                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = coreSettingsResponse.ErrorMessage
-                });
+                Logger.LogError(ex.Message);
+                return Response<List<SettingCategoryDto>>.BadRequestError(
+                    $"Error while retrieving user setting category list");
             }
-
-            var settingCategories = Mapper.Map<List<SettingCategoryDto>>(coreSettingsResponse.Data);
-            foreach (var settingCategory in settingCategories)
-            {
-                foreach (var setting in settingCategory.Settings)
-                {
-                    setting.Value = userSettingCategories
-                        .FirstOrDefault(entity => entity.CoreSettingId.Equals(setting.Id))?.Value;
-                }
-            }
-
-            return Response<List<SettingCategoryDto>>.Success(settingCategories, settingCategories.Count);
         }
 
         public async Task<Response<List<SettingCategoryDto>>> UpdateUserSettingsAsync(
             Guid settingId,
             SettingUpdateDto payload)
         {
-            var userId = UserContext.UserId;
-            var query = new GetUserSettingsQuery(
-                DbContext,
-                new Request<UserSettingsCriteria>(new UserSettingsCriteria()
-                {
-                    UserId = userId,
-                    CoreSettingId = settingId
-                }));
-            var queryResponse = await query.ExecuteQueryAsync();
-            if (queryResponse.Failed)
+            try
             {
-                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<List<SettingCategoryDto>>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                await _userSettingUpdateCommand.ExecuteAsync(new UserSettingUpdateCommandModel()
                 {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResponse.ErrorMessage
+                    SettingId = settingId,
+                    UserId = UserContext.UserId,
+                    Value = payload.Value
                 });
+                var entityResult = _userSettingUpdateCommand.GetResult();
+
+                return await GetUserSettingsAsync();
             }
-            if (queryResponse.Data.IsNullOrEmpty())
+            catch (DatabaseAccessException dbError)
             {
-                return Response<List<SettingCategoryDto>>.UnprocessableEntityError(new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString("No settings with core setting id {0} exist in user {1}", settingId, userId)
-                });
+                Logger.LogError(dbError.Message);
+                return Response<List<SettingCategoryDto>>.UnprocessableEntityError(dbError.ErrorMessage);
             }
-
-            var updateEntity = queryResponse.Data.FirstOrDefault();
-            updateEntity.Value = payload.Value;
-
-            var command = new UpdateEntitiesCommand<UsertSetting>(
-                DbContext, updateEntity);
-            var commandResponse = await command.ExecuteAsync();
-            if (commandResponse.Failed)
+            catch (Exception ex)
             {
-                return Response<List<SettingCategoryDto>>.BadRequestError(new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = commandResponse.ErrorMessage
-                });
+                Logger.LogError(ex.Message);
+                return Response<List<SettingCategoryDto>>.BadRequestError(
+                    $"Error while updating user Setting with id: {settingId}.");
             }
-
-            return await GetUserSettingsAsync();
         }
 
-        public async Task<Response<UserDetailsDto>> ActivateUserAsync(
+        public async Task<Response<IdResponseDto>> ActivateUserAsync(
             Guid id)
         {
-            var request = new Request<UsersCriteria>(new UsersCriteria() { Id = id });
-            var query = new GetUsersQuery(DbContext, request);
-            var queryResponse = await query.ExecuteQueryAsync();
-            if (queryResponse.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResponse.ErrorMessage
-                };
-                return Response<UserDetailsDto>.BadRequestError(error);
+                await _userActiveUpdateCommand.ExecuteAsync(new BaseCriteria() { Id = id });
+
+                var entityResult = _userActiveUpdateCommand.GetResult();
+
+                return Response<IdResponseDto>.Success(entityResult);
             }
-            if (queryResponse.Data.IsNullOrEmpty())
+            catch (Exception ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
-                };
-                return Response<UserDetailsDto>.UnprocessableEntityError(error);
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating active status of user with id: {id}.");
             }
-
-            var entity = queryResponse.Data.FirstOrDefault();
-            entity.IsActive = true;
-
-            var command = new UpdateEntitiesCommand<User>(
-                DbContext, entity);
-            var commandResponse = await command.ExecuteAsync();
-            if (commandResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResponse.ErrorMessage
-                };
-                return Response<UserDetailsDto>.BadRequestError(error);
-            }
-
-            var updatedEntity = Mapper.Map<UserDetailsDto>(commandResponse.Data.FirstOrDefault());
-            return Response<UserDetailsDto>.Success(updatedEntity);
         }
 
-        public async Task<Response<UserDetailsDto>> DeactivateUserAsync(
+        public async Task<Response<IdResponseDto>> DeactivateUserAsync(
             Guid id)
         {
-            var request = new Request<UsersCriteria>(new UsersCriteria() { Id = id });
-            var query = new GetUsersQuery(DbContext, request);
-            var queryResponse = await query.ExecuteQueryAsync();
-            if (queryResponse.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResponse.ErrorMessage
-                };
-                return Response<UserDetailsDto>.BadRequestError(error);
+                await _userDeactivateCommand.ExecuteAsync(new BaseCriteria() { Id = id });
+
+                var entityResult = _userDeactivateCommand.GetResult();
+
+                return Response<IdResponseDto>.Success(entityResult);
             }
-            if (queryResponse.Data.IsNullOrEmpty())
+            catch (Exception ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = Resource.GetString(CoreResource.UnprocessableEntityError)
-                };
-                return Response<UserDetailsDto>.UnprocessableEntityError(error);
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating active status of user with id: {id}.");
             }
-
-            var approverRequest = new Request<ApproversCriteria>(new ApproversCriteria()
-            {
-                UserId = id
-            });
-            var approverQuery = new GetApproversQuery(DbContext, approverRequest);
-            var approverResponse = await approverQuery.ExecuteQueryAsync();
-            if (!approverResponse.Failed && !approverResponse.Data.IsNullOrEmpty())
-            {
-                var approverId = approverResponse.Data.FirstOrDefault().Id;
-                var approvalPaths = await _approvalPathService.GetEntitiesByApproverAsync(approverId);
-                foreach (var approvalPath in approvalPaths.Data)
-                {
-                    var approvalPathItem = approvalPath.ApprovalPathItems
-                        .FirstOrDefault(item => item.ApproverId == approverId);
-                    await _approvalPathService.DeactivateApprovalPathItemAsync(approvalPath.Id, approvalPathItem.Id);
-                }
-            }
-
-            var entity = queryResponse.Data.FirstOrDefault();
-            entity.IsActive = false;
-
-            var command = new UpdateEntitiesCommand<User>(DbContext, entity);
-            var commandResponse = await command.ExecuteAsync();
-            if (commandResponse.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResponse.ErrorMessage
-                };
-                return Response<UserDetailsDto>.BadRequestError(error);
-            }
-
-            var updatedEntity = Mapper.Map<UserDetailsDto>(commandResponse.Data.FirstOrDefault());
-            return Response<UserDetailsDto>.Success(updatedEntity);
-        }
-
-        private async Task CreateUserSettingsAsync(Guid userId)
-        {
-            var query = new GetCoreSettingCategoriesQuery(
-                DbContext,
-                new Request<CoreSettingsCriteria>(new CoreSettingsCriteria()
-                {
-                    EntityType = EntityType.User
-                }));
-            var queryResponse = await query.ExecuteQueryAsync();
-            if (queryResponse.Failed)
-                return;
-
-            var createEntities = new List<UsertSetting>();
-            foreach (var setting in queryResponse.Data.SelectMany(a => a.CoreSettings))
-            {
-                createEntities.Add(new UsertSetting()
-                {
-                    UserId = userId,
-                    CoreSettingId = setting.Id,
-                    Value = SettingValueUtility.Instance().GetDefaultValue(setting.Type)
-                });
-            }
-
-            var command = new CreateEntitiesCommand<UsertSetting>(
-                DbContext, createEntities.ToArray());
-            await command.ExecuteAsync();
         }
     }
 }

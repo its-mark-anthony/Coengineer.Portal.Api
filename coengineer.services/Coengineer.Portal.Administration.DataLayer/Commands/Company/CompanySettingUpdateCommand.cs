@@ -22,8 +22,16 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
+            _companySetting ??= new CompanySetting();
+
             _companySetting.Value = _cmd.Value;
-            await Task.Run(() => DbContext.UpdateRange(_companySetting));
+            _companySetting.CompanyId = _cmd.CompanyId;
+            _companySetting.CoreSettingId = _cmd.SettingId;
+            if (_companySetting.Id.Equals(Guid.Empty))
+                await DbContext.AddAsync(_companySetting);
+            else
+                await Task.Run(() => DbContext.UpdateRange(_companySetting));
+
             _result.Id = _companySetting.Id;
         }
 
@@ -34,8 +42,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .SingleOrDefault(setting => setting.CoreSettingId == _cmd.SettingId &&
                 setting.CompanyId == _cmd.CompanyId);
 
-            return !Equals(_companySetting, null) &&
-                !Equals(_cmd.SettingId, Guid.Empty);
+            var coreSettings = context.CoreSettings
+                    .SingleOrDefault(setting => setting.Id == _cmd.SettingId);
+
+            if (Equals(coreSettings, null))
+                _errorMessages.Add($"No settings with core setting id {_cmd.SettingId} exist.");
+
+            return !Equals(_cmd.SettingId, Guid.Empty);
         }
     }
 

@@ -67,7 +67,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var company = context.Companies
                 .SingleOrDefault(p => p.Name == _cmd.Name);
 
-            return company != null || string.IsNullOrWhiteSpace(_cmd.Name);
+            return !(company != null || string.IsNullOrWhiteSpace(_cmd.Name));
         }
     }
 

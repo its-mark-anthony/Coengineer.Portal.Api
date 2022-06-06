@@ -37,7 +37,7 @@ namespace Coengineer.Portal.ApiClient
 
         private async Task<List<OptionItemDto>> GetUserOptionsAsync()
         {
-            var users = await _apiUserService.SearchUsersAsync(new UsersCriteria(), ApiRequester.Admin);
+            var users = await _apiUserService.SearchUsersAsync(new UsersCriteriaDto(), ApiRequester.Admin);
 
             return users?.Data?.Select(user => new OptionItemDto()
             {

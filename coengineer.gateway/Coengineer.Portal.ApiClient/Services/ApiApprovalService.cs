@@ -204,7 +204,7 @@ namespace Coengineer.Portal.ApiClient
         public async Task ValidateUserApprovalPath(Guid? entityId, EntityType entityType)
         {
             var id = entityId ?? UserContext.UserId;
-            var apiCriteria = new UserModuleApprovalPathsCriteria() { EntityType = entityType };
+            var apiCriteria = new UserModuleApprovalPathsCriteriaDto() { EntityType = entityType };
             var response = await _apiUserService.GetAllUserModuleApprovalPathsAsync(id, apiCriteria);
             if (response.Failed || response.Data.IsNullOrEmpty())
                 throw new Exception(Resource.GetString(CoreResource.InvalidRequestOnNoApprovalPath));

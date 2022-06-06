@@ -1,5 +1,4 @@
 ﻿using System;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class GetUserSettingsQuery : DbQueryBase<UsertSetting, UserSettingsCriteria>
+    public class GetUserSettingsQuery : DbQueryBase<UserSetting, UserSettingsCriteria>
     {
         private readonly AdministrationDbContext _context;
 
@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             _context = context;
         }
 
-        protected override async Task<IQueryable<UsertSetting>> PerformQueryAsync()
+        protected override async Task<IQueryable<UserSetting>> PerformQueryAsync()
         {
             var entities = _context.UserSettings
                 .ConditionalWhere(() => Criteria.Id.HasValue,

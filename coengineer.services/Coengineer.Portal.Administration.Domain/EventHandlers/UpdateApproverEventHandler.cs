@@ -62,8 +62,8 @@ namespace Coengineer.Portal.Administration.Domain
             var approver = approverResponse.Data;
             var userIdentity = userIdentityResponse.Data;
             var approverPermissionCodes = ApprovalUtility.ApproverPermissionCodes;
-            var hasApproverPermission = userIdentity.Permissions
-                .Any(permissionCode => approverPermissionCodes.Contains(permissionCode));
+            var hasApproverPermission = userIdentity.Permissions?
+                .Any(permissionCode => approverPermissionCodes.Contains(permissionCode)) ?? false;
 
             if (hasApproverPermission)
             {

@@ -15,37 +15,46 @@ namespace Coengineer.Portal.Administration.Domain
         IntegrationEventHandlerBase, 
         IIntegrationEventHandler<ExecuteApprovalActionEvent>
     {
-        private readonly AdministrationDbContext _context;
+        //private readonly AdministrationDbContext _context;
         private readonly IEventBus _eventBus;
         private readonly IApprovalService _approvalService;
         private readonly IUserContext _userContext;
 
+        private readonly IUserQuery _userQuery;
+
         public ExecuteApprovalActionEventHandler(
             IServiceProvider serviceProvider,
 
-            AdministrationDbContext context,
+            //AdministrationDbContext context,
             IEventBus eventBus,
             IApprovalService approvalService,
-            IUserContext userContext)
+            IUserContext userContext,
+            IUserQuery userQuery)
             : base(serviceProvider)
         {
-            _context = context;
+            //_context = context;
             _eventBus = eventBus;
             _approvalService = approvalService;
             _userContext = userContext;
+
+            _userQuery = userQuery;
         }
 
         public async Task Handle(ExecuteApprovalActionEvent @event)
         {
             // Get Executor user information
-            var userCriteria = new UsersCriteria() { Id = @event.ExecutorUserId };
-            var userQuery = new GetUsersQuery(_context, new Request<UsersCriteria>(userCriteria));
-            var userResult = await userQuery.ExecuteQueryAsync();
-            if (userResult.Failed || userResult.Data.IsNullOrEmpty())
-            {
+            var userExecutor = await GetUserAsync(@event.ExecutorUserId);
+            if (Equals(userExecutor, null))
                 return;
-            }
-            var userExecutor = userResult.Data.FirstOrDefault();
+
+            //var userCriteria = new UsersCriteria() { Id = @event.ExecutorUserId };
+            //var userQuery = new GetUsersQuery(_context, new Request<UsersCriteria>(userCriteria));
+            //var userResult = await userQuery.ExecuteQueryAsync();
+            //if (userResult.Failed || userResult.Data.IsNullOrEmpty())
+            //{
+            //    return;
+            //}
+            //var userExecutor = userResult.Data.FirstOrDefault();
             var requestList = @event.Requests.ToList();
 
             // Execute Corresponding Job
@@ -54,7 +63,7 @@ namespace Coengineer.Portal.Administration.Domain
                 .GetJobFactory(@event.JobDataSummary)
                 .UpdateJobSummary(@event.JobDataSummary)
                 .UpdateReferenceObject(@event.JobDataSummary?.ReferenceObject)
-                .UpdateUserInfo(userExecutor.Id, userExecutor.GenerateDisplayName())
+                .UpdateUserInfo(userExecutor.Id, userExecutor.FullName)
                 .UpdateCompanyId(userExecutor.CompanyId.Value);
             jobProcess.NotifyJobStart();
 
@@ -91,6 +100,27 @@ namespace Coengineer.Portal.Administration.Domain
                 }
             }
             jobProcess.NotifyJobEnd();
+        }
+
+        public async Task<UserDto> GetUserAsync(Guid? userId)
+        {
+            try
+            {
+                if (!userId.HasValue)
+                    return null;
+
+                var userQueryCommand = await Task.Run(() => _userQuery
+                    .GetQuery(new UserCriteria() { Id = userId }).FirstOrDefault());
+
+                if (Equals(userQueryCommand, null))
+                    return null;
+
+                return userQueryCommand;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         public async Task<bool> Validate(ExecuteApprovalActionEvent @event)

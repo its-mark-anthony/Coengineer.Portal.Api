@@ -1,0 +1,50 @@
+﻿using System.Linq;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
+
+namespace Coengineer.Portal.Administration.DataLayer
+{
+    public interface IUserIdentityQuery :
+        IDbQuery2<UserIdentityDto, BaseCriteria>
+    { }
+
+    public class UserIdentityQuery :
+        DbQueryBase2<UserIdentityDto, BaseCriteria>,
+        IUserIdentityQuery
+    {
+
+        public UserIdentityQuery(
+            AdministrationDbContext dbContext)
+            : base(dbContext)
+        { }
+
+        protected override IQueryable<UserIdentityDto> BuildQuery()
+        {
+            var context = (DbContext as AdministrationDbContext);
+            var query = context.Users
+                .Include(user => user.UserRoles)
+                    .ThenInclude(userRole => userRole.Role)
+                        .ThenInclude(role => role.RolePermissions)
+                            .ThenInclude(rolePermission => rolePermission.Permission)
+                .ConditionalWhere(() => _criteria.Id.HasValue,
+                    user => user.Id.Equals(_criteria.Id))
+                .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
+                    user => _criteria.Ids.Contains(user.Id))
+                .AsNoTracking();
+
+            return query.Select(user => new UserIdentityDto
+            {
+                UserId = user.Id,
+                CompanyId = user.CompanyId.HasValue ? user.CompanyId.Value : System.Guid.Empty,
+                DepartmentId = user.DepartmentId.HasValue ? user.DepartmentId.Value : System.Guid.Empty,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                MobilePhone = user.MobilePhone,
+                TimeZone = user.TimeZone,
+            });
+        }
+    }
+}

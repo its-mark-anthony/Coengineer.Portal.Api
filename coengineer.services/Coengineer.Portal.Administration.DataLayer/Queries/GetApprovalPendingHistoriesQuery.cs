@@ -13,6 +13,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         private readonly AdministrationDbContext _context;
 
+
         public GetApprovalPendingHistoriesQuery(
             AdministrationDbContext context,
             Request<ApprovalQueueCriteria> request)
@@ -77,16 +78,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             // User id will then be used to filter approval history
             var userIds = new List<Guid>();
             if (!string.IsNullOrWhiteSpace(Criteria.UserName))
-            {
-                var userQuery = new GetUsersQuery(_context,
-                    new Request<UsersCriteria>(new UsersCriteria()
-                    {
-                        UserName = Criteria.UserName
-                    }));
-                var userResponse = await userQuery.ExecuteQueryAsync();
-                if (userResponse.Succeeded)
-                    userIds = userResponse.Data.Select(user => user.Id).ToList();
-            }
+                userIds = await GetUserIdAsync();
 
             // Need to filter based on createdon where status is draft
             var entityIds = new List<Guid>();
@@ -153,6 +145,25 @@ namespace Coengineer.Portal.Administration.DataLayer
             //    .ToList();
 
             return await Task.Run(() => pendingHistories);
+        }
+
+        private async Task<List<Guid>> GetUserIdAsync()
+        {
+            try
+            {
+                return await Task.Run(() =>
+                    _context.Users
+                        .ConditionalWhereContains(
+                            (() => !string.IsNullOrWhiteSpace(Criteria.UserName),
+                                Criteria.UserName, user => user.FirstName),
+                            (() => !string.IsNullOrWhiteSpace(Criteria.UserName),
+                                Criteria.UserName, user => user.LastName))
+                        .Select(user => user.Id).ToList());
+            }
+            catch (Exception)
+            {
+                return new List<Guid>();
+            }
         }
     }
 }

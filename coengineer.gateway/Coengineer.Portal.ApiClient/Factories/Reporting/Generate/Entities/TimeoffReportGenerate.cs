@@ -54,7 +54,7 @@ namespace Coengineer.Portal.ApiClient
                 entryUserIds = timeoffResults
                     ?.Select(timeoff => timeoff.UserId)?.ToList();
             }
-            var userCriteria = new UsersCriteria() { Ids = entryUserIds };
+            var userCriteria = new UsersCriteriaDto() { Ids = entryUserIds.ToList() };
             var userQuery = await _apiUsersService.SearchUsersAsync(userCriteria, ApiRequester.Admin);
             var userResults = userQuery.Data;
 

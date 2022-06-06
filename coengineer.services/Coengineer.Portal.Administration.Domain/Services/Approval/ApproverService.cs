@@ -8,17 +8,25 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.DataLayer;
 using System.Linq;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class ApproverService
         : EntityServiceBase<AdministrationDbContext>, IApproverService
     {
+        private readonly IUserQuery _userQuery;
+
         public ApproverService(
             AdministrationDbContext context,
-            IMapper mapper)
-            : base(context, context.UserContext, mapper) { }
+            ILogger<ApproverService> logger,
 
+            IUserQuery userQuery,
+            IMapper mapper)
+            : base(context, context.UserContext, mapper, logger)
+        {
+            _userQuery = userQuery;
+        }
 
         public async Task<Response<List<ApproverDto>>> GetApproversAsync(
             Request<ApproversCriteria> request)
@@ -119,25 +127,21 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<List<UserDto>>> GetAvailableUsersAsync()
         {
-            var queryCriteria = new UsersCriteria()
+            try
             {
-                AvailableForApprover = true
-            };
-            var queryRequest = new Request<UsersCriteria>(queryCriteria);
-            var query = new GetUsersQuery(DbContext, queryRequest);
-            var queryResult = await query.ExecuteQueryAsync();
-            if (queryResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<List<UserDto>>.BadRequestError(error);
-            }
+                var userList = await Task.Run(() => _userQuery
+                    .GetQuery(new UserCriteria() { AvailableForApprover = true })
+                    .ToList());
+                var totalCount = _userQuery.GetTotalCount();
 
-            var mappedResult = Mapper.Map<IEnumerable<UserDto>>(queryResult.Data);
-            return Response<List<UserDto>>.Success(mappedResult.ToList(), queryResult.TotalCount);
+                return Response<List<UserDto>>.Success(userList, totalCount);
+            }
+            catch(Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<UserDto>>.BadRequestError(
+                    $"Error while retrieving available users.");
+            }
         }
     }
 }

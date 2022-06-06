@@ -12,28 +12,28 @@ namespace Coengineer.Portal.ApiClient
             Guid userId,
             UserRolesCriteriaDto criteria);
 
-        Task<Response<UserRoleDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
+        Task<Response<IdResponseDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
 
-        Task<Response<UserRoleDto>> DeleteUserRoleAsync(Guid userId, Guid roleId);
+        Task<Response<bool>> DeleteUserRoleAsync(Guid userId, Guid roleId);
 
         Task<Response<List<UserProjectDto>>> GetAllUserProjectsAsync(
             Guid userId,
             UserProjectsCriteriaDto criteria);
 
-        Task<Response<UserProjectDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
+        Task<Response<IdResponseDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
 
-        Task<Response<UserProjectDto>> DeleteUserProjectAsync(Guid userId, Guid projectId);
+        Task<Response<bool>> DeleteUserProjectAsync(Guid userId, Guid projectId);
 
         Task<Response<List<UserModuleApprovalPathDto>>> GetAllUserModuleApprovalPathsAsync(
             Guid userId,
-            UserModuleApprovalPathsCriteria criteria);
+            UserModuleApprovalPathsCriteriaDto criteria);
 
-        Task<Response<UserModuleApprovalPathDto>> AssignUserModuleApprovalPathAsync(
+        Task<Response<IdResponseDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
             Guid moduleId);
 
-        Task<Response<UserModuleApprovalPathDto>> DeleteUserModuleApprovalPathAsync(
+        Task<Response<bool>> DeleteUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
             Guid moduleId);
@@ -49,24 +49,24 @@ namespace Coengineer.Portal.ApiClient
             Guid settingId,
             SettingUpdateDto payload);
 
-        Task<Response<UserDetailsDto>> ActivateUserAsync(
+        Task<Response<IdResponseDto>> ActivateUserAsync(
             Guid id);
 
-        Task<Response<UserDetailsDto>> DeactivateUserAsync(
+        Task<Response<IdResponseDto>> DeactivateUserAsync(
             Guid id);
 
         Task<Response<List<UserDto>>> SearchUsersAsync(
-            UsersCriteria criteria,
+            UsersCriteriaDto criteria,
             ApiRequester requester);
 
         Task<Response<UserDetailsDto>> GetUserAsync(
             Guid id);
 
-        Task<Response<UserDetailsDto>> UpdateUserAsync(
+        Task<Response<IdResponseDto>> UpdateUserAsync(
             Guid id,
             UserUpdateDto payload);
 
-        Task<Response<UserDetailsDto>> DeleteUserAsync(
+        Task<Response<bool>> DeleteUserAsync(
             Guid id);
     }
 }
