@@ -17,7 +17,5 @@ namespace Coengineer.Portal.Models
         public EntityType? EntityType { get; set; }
 
         public IEnumerable<Guid> EntityIds { get; set; }
-
-        public bool IncludeDetails { get; set; }
     }
 }

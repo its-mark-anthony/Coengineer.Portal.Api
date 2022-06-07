@@ -8,7 +8,10 @@ namespace Coengineer.Portal.Models
     public class ProcurementItemSaveDto
     {
         [Required(ErrorMessage = "Cannot be blank.")]
-        public Guid BudgetId { get; set; }
+        public Guid ItemId { get; set; }
+
+        [DefaultValue(ProcurementItemType.None)]
+        public ProcurementItemType ItemType { get; set; }
 
         public string Description { get; set; }
 

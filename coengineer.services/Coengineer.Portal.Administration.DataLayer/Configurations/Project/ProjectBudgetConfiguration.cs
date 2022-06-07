@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             builder.HasMany(budget => budget.ProcurementItems)
                 .WithOne()
-                .HasForeignKey(lineItem => lineItem.BudgetId)
+                .HasForeignKey(lineItem => lineItem.ItemId)
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }

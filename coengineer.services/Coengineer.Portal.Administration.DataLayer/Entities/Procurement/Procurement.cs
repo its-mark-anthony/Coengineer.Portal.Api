@@ -31,12 +31,15 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual Vendor Vendor { get; set; }
 
         [NotMapped]
-        public ApprovalStatus Status => ApprovalHistories?
+        public ApprovalHistory LatestHistory => ApprovalHistories?
             .GroupBy(history => history.EntityId)
             .Select(group => group.Where(items => group.Max(groupMax => groupMax.BatchNumber) == items.BatchNumber)
                                           .OrderByDescending(item => item.CreatedOn)?
-                                          .FirstOrDefault()?.EntityStatus ?? ApprovalStatus.None)
-            .FirstOrDefault() ?? ApprovalStatus.None ;
+                                          .FirstOrDefault())
+            .FirstOrDefault();
+
+        [NotMapped]
+        public ApprovalStatus Status => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
 
         [NotMapped]
         public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }

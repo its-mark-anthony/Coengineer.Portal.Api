@@ -22,7 +22,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
-            _procurementItem.BudgetId = _cmd.BudgetId;
+            _procurementItem.ItemId = _cmd.ItemId;
+            _procurementItem.ItemType = _cmd.ItemType;
             _procurementItem.Description = _cmd.Description;
             _procurementItem.AccountAllocation = _cmd.AccountAllocation;
             _procurementItem.Quantity = _cmd.Quantity;
@@ -47,7 +48,8 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class ProcurementItemUpdateCommandModel
     { 
         public Guid ProcurementItemId { get; set; }
-        public Guid BudgetId { get; set; }
+        public Guid ItemId { get; set; }
+        public ProcurementItemType ItemType { get; set; }
         public string Description { get; set; }
         public AllocationType AccountAllocation { get; set; }
         public int Quantity { get; set; }

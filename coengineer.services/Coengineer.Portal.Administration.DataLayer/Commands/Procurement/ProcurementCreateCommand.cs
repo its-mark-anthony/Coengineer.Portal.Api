@@ -6,6 +6,7 @@ using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -20,7 +21,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         private readonly IMapper _mapper;
 
-        private Project _project;
         private ICollection<Procurement> _procurements;
         private Procurement _createEntityRef;
 
@@ -65,15 +65,34 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override bool ValidateModel()
         {
             var context = (DbContext as AdministrationDbContext);
-            _project = context.Projects
-                .SingleOrDefault(p => p.Id == _cmd.EntityId);
 
             _procurements = context.Procurements
                 .Where(p => p.EntityId == _cmd.EntityId)
                 .ToList();
 
-            return _project != null &&
-                !_cmd.EntityId.Equals(Guid.Empty);
+            if (_cmd.EntityType == EntityType.Project)
+            {
+                // Check Approval Path of Project
+                var _project = context.Projects
+                        .Include(project => project.EntityModuleApprovalPaths)
+                            .ThenInclude(path => path.Module)
+                        .SingleOrDefault(project => project.Id == _cmd.EntityId);
+
+                if (_project == null)
+                {
+                    _errorMessages.Add($"Error assigned entity {_cmd.EntityId} is not found.");
+                    return false;
+                }
+
+                if (!_project.EntityModuleApprovalPaths.Any(path => path.Module.Code == EntityType.Procurement))
+                {
+                    var name = EntityType.GetName(_cmd.EntityType);
+                    _errorMessages.Add($"Error no approval path assigned on {name}");
+                    return false;
+                }
+            }
+
+            return !_cmd.EntityId.Equals(Guid.Empty);
         }
 
         private ICollection<ProcurementItem> CreateLineItems()
@@ -84,7 +103,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(item => new ProcurementItem()
                 {
                     ProcurementId = Guid.Empty,
-                    BudgetId = item.BudgetId,
+                    ItemId = item.ItemId,
+                    ItemType = item.ItemType,
                     Description = item.Description,
                     AccountAllocation = item.AccountAllocation,
                     Quantity = item.Quantity,

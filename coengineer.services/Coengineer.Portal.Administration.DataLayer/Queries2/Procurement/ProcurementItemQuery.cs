@@ -44,8 +44,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     Id = entity.Id,
                     ProcurementId = entity.ProcurementId,
-                    BudgetId = entity.BudgetId,
-                    Code = GetBudgetCode(entity),
+                    ItemId = entity.ItemId,
+                    ItemType = entity.ItemType,
+                    Code = GetCode(entity),
                     Description = entity.Description,
                     AccountAllocation = entity.AccountAllocation,
                     Quantity = entity.Quantity,
@@ -56,11 +57,18 @@ namespace Coengineer.Portal.Administration.DataLayer
             return summary.AsQueryable();
         }
 
-        private string GetBudgetCode(ProcurementItem lineItem)
+        private string GetCode(ProcurementItem lineItem)
         {
-            var budgets = _budgets?.Where(budget => budget.Id == lineItem.BudgetId);
-            return !budgets.IsNullOrEmpty() ?
-                $"{budgets.FirstOrDefault().Code} - {budgets.FirstOrDefault().Name}" : string.Empty;
+            var code = string.Empty;
+
+            if (lineItem.ItemType == ProcurementItemType.ProjectBudget)
+            {
+                var budgets = _budgets?.Where(budget => budget.Id == lineItem.ItemId);
+                if (!budgets.IsNullOrEmpty())
+                    code = $"{budgets.FirstOrDefault().Code} - {budgets.FirstOrDefault().Name}";
+            }
+
+            return code;
         }
     }
 

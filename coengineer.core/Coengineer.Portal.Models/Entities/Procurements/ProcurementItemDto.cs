@@ -7,7 +7,9 @@ namespace Coengineer.Portal.Models
     {
         public Guid ProcurementId { get; set; }
 
-        public Guid BudgetId { get; set; }
+        public Guid ItemId { get; set; }
+
+        public ProcurementItemType ItemType { get; set; }
 
         public string Code { get; set; }
 

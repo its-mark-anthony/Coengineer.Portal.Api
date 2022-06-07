@@ -136,7 +136,12 @@ namespace Coengineer.Portal.Administration.Domain
 
                 return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
             }
-            catch(Exception ex)
+            catch (DatabaseAccessException dbError)
+            {
+                Logger.LogError(dbError.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(dbError.ErrorMessage);
+            }
+            catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(

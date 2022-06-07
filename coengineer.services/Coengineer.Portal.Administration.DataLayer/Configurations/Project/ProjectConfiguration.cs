@@ -12,6 +12,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne(task => task.Project)
                 .HasForeignKey(task => task.ProjectId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder
+                .HasMany(project => project.EntityModuleApprovalPaths)
+                .WithOne()
+                .HasForeignKey(task => task.EntityId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

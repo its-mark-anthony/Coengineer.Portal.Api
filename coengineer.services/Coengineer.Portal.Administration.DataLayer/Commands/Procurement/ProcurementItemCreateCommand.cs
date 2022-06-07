@@ -27,7 +27,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             _createEntityRef = new ProcurementItem()
             {
                 ProcurementId = _cmd.ProcurementId,
-                BudgetId = _cmd.BudgetId,
+                ItemId = _cmd.ItemId,
+                ItemType = _cmd.ItemType,
                 Description = _cmd.Description,
                 AccountAllocation = _cmd.AccountAllocation,
                 Quantity = _cmd.Quantity,
@@ -53,7 +54,8 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class ProcurementItemCreateCommandModel
     {
         public Guid ProcurementId { get; set; }
-        public Guid BudgetId { get; set; }
+        public Guid ItemId { get; set; }
+        public ProcurementItemType ItemType { get; set; }
         public string Description { get; set; }
         public AllocationType AccountAllocation { get; set; }
         public int Quantity { get; set; }

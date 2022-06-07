@@ -9,7 +9,9 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid ProcurementId { get; set; }
 
-        public Guid BudgetId { get; set; }
+        public Guid ItemId { get; set; }
+
+        public ProcurementItemType ItemType { get; set; }
 
         public string Description { get; set; }
 

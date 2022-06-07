@@ -34,6 +34,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(procurement => procurement.ProcurementItems)
                 .Include(procurement => procurement.EntityModuleApprovalPaths)
                     .ThenInclude(path => path.Module)
+                .Include(timesheet => timesheet.ApprovalHistories)
+                    .ThenInclude(history => history.Approver)
+                        .ThenInclude(approver => approver.User)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     procurement => procurement.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
