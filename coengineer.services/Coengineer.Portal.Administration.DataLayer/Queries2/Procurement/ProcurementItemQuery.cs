@@ -9,11 +9,11 @@ using Microsoft.EntityFrameworkCore;
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public interface IProcurementItemQuery :
-        IDbQuery2<ProcurementItemDto, ProcurementItemListCriteria>
+        IDbQuery2<ProcurementLineItemDto, ProcurementItemListCriteria>
     { }
 
     public class ProcurementItemQuery :
-        DbQueryBase2<ProcurementItemDto, ProcurementItemListCriteria>,
+        DbQueryBase2<ProcurementLineItemDto, ProcurementItemListCriteria>,
         IProcurementItemQuery
     {
         private List<ProjectBudget> _budgets;
@@ -21,14 +21,14 @@ namespace Coengineer.Portal.Administration.DataLayer
             : base(dbContext)
         { }
 
-        protected override IQueryable<ProcurementItemDto> BuildQuery()
+        protected override IQueryable<ProcurementLineItemDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
 
             _budgets = context.ProjectBudgets
                 .ToList();
 
-            var query = context.ProcurementItems
+            var query = context.ProcurementLineItems
                 .Include(lineItem => lineItem.Procurement)
                     .ThenInclude(lineItem => lineItem.ApprovalHistories)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
@@ -40,7 +40,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var summary = query
                 .AsEnumerable()
-                .Select(entity => new ProcurementItemDto
+                .Select(entity => new ProcurementLineItemDto
                 {
                     Id = entity.Id,
                     ProcurementId = entity.ProcurementId,
@@ -57,7 +57,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             return summary.AsQueryable();
         }
 
-        private string GetCode(ProcurementItem lineItem)
+        private string GetCode(ProcurementLineItem lineItem)
         {
             var code = string.Empty;
 

@@ -7,24 +7,24 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public interface IProcurementItemCreateCommand :
-        IDbCommand2<ProcurementItemCreateCommandModel, IdResponseDto>
+    public interface IProcurementLineItemCreateCommand :
+        IDbCommand2<ProcurementLineItemCreateCommandModel, IdResponseDto>
     { }
 
-    public class ProcurementItemCreateCommand :
-        DbCommandBase2<ProcurementItemCreateCommandModel, IdResponseDto>,
-        IProcurementItemCreateCommand
+    public class ProcurementLineItemCreateCommand :
+        DbCommandBase2<ProcurementLineItemCreateCommandModel, IdResponseDto>,
+        IProcurementLineItemCreateCommand
     {
         private Procurement _procurement;
-        private ProcurementItem _createEntityRef;
+        private ProcurementLineItem _createEntityRef;
 
-        public ProcurementItemCreateCommand(AdministrationDbContext dbContext)
+        public ProcurementLineItemCreateCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
         { }
 
         protected override async Task BuildCommandAsync()
         {
-            _createEntityRef = new ProcurementItem()
+            _createEntityRef = new ProcurementLineItem()
             {
                 ProcurementId = _cmd.ProcurementId,
                 ItemId = _cmd.ItemId,
@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         }
     }
 
-    public class ProcurementItemCreateCommandModel
+    public class ProcurementLineItemCreateCommandModel
     {
         public Guid ProcurementId { get; set; }
         public Guid ItemId { get; set; }

@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(procurement => procurement.Delivery)
                 .Include(procurement => procurement.Vendor)
                     .ThenInclude(vendor => vendor.Attachments)
-                .Include(procurement => procurement.ProcurementItems)
+                .Include(procurement => procurement.ProcurementLineItems)
                 .Include(procurement => procurement.EntityModuleApprovalPaths)
                     .ThenInclude(path => path.Module)
                 .Include(timesheet => timesheet.ApprovalHistories)
@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Delivery = _mapper.Map<DeliveryDto>(entity.Delivery),
                 Vendor = _mapper.Map<VendorDto>(entity.Vendor),
                 TaxPercent = taxPercent,
-                ProcurementItems = _mapper.Map<List<ProcurementItemDto>>(entity.ProcurementItems),
+                ProcurementLineItems = _mapper.Map<List<ProcurementLineItemDto>>(entity.ProcurementLineItems),
                 HasApprovalPath = entity.EntityModuleApprovalPaths.Any(
                     path => path.Module.Code == EntityType.Procurement),
 

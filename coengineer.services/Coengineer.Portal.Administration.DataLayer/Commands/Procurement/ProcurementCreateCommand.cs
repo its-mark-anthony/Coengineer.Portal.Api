@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 EntityType = _cmd.EntityType,
                 Delivery = _mapper.Map<Delivery>(_cmd.Delivery),
                 Vendor = _mapper.Map<Vendor>(_cmd.Vendor),
-                ProcurementItems = CreateLineItems()
+                ProcurementLineItems = CreateLineItems()
             };
 
             // Update user name for User Id
@@ -95,12 +95,12 @@ namespace Coengineer.Portal.Administration.DataLayer
             return !_cmd.EntityId.Equals(Guid.Empty);
         }
 
-        private ICollection<ProcurementItem> CreateLineItems()
+        private ICollection<ProcurementLineItem> CreateLineItems()
         {
-            if (_cmd.ProcurementItems.IsNullOrEmpty()) { return null; }
+            if (_cmd.ProcurementLineItems.IsNullOrEmpty()) { return null; }
 
-            return _cmd.ProcurementItems
-                .Select(item => new ProcurementItem()
+            return _cmd.ProcurementLineItems
+                .Select(item => new ProcurementLineItem()
                 {
                     ProcurementId = Guid.Empty,
                     ItemId = item.ItemId,
@@ -141,6 +141,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         public EntityType EntityType { get; set; }
         public DeliveryDto Delivery { get; set; }
         public VendorSaveDto Vendor { get; set; }
-        public IEnumerable<ProcurementItemCreateCommandModel> ProcurementItems { get; set; }
+        public IEnumerable<ProcurementLineItemCreateCommandModel> ProcurementLineItems { get; set; }
     }
 }

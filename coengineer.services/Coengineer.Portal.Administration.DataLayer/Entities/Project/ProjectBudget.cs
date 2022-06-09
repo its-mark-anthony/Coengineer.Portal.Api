@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<ProjectBudget> Budgets { get; set; }
 
-        public virtual ICollection<ProcurementItem> ProcurementItems { get; set; }
+        public virtual ICollection<ProcurementLineItem> ProcurementItems { get; set; }
 
         [NotMapped]
         public decimal ActualValue =>

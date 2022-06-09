@@ -7,16 +7,16 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public interface IProcurementItemUpdateCommand : 
-        IDbCommand2<ProcurementItemUpdateCommandModel, IdResponseDto> { }
+    public interface IProcurementLineItemUpdateCommand : 
+        IDbCommand2<ProcurementLineItemUpdateCommandModel, IdResponseDto> { }
 
-    public class ProcurementItemUpdateCommand : 
-        DbCommandBase2<ProcurementItemUpdateCommandModel, IdResponseDto>,
-        IProcurementItemUpdateCommand
+    public class ProcurementLineItemUpdateCommand : 
+        DbCommandBase2<ProcurementLineItemUpdateCommandModel, IdResponseDto>,
+        IProcurementLineItemUpdateCommand
     {
-        private ProcurementItem _procurementItem;
+        private ProcurementLineItem _procurementItem;
 
-        public ProcurementItemUpdateCommand(AdministrationDbContext dbContext)
+        public ProcurementLineItemUpdateCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
         { }
 
@@ -37,17 +37,17 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override bool ValidateModel()
         {
             var context = (DbContext as AdministrationDbContext);
-            _procurementItem = context.ProcurementItems
-                .SingleOrDefault(p => p.Id == _cmd.ProcurementItemId);
+            _procurementItem = context.ProcurementLineItems
+                .SingleOrDefault(p => p.Id == _cmd.ProcurementLineItemId);
 
             return !Equals(_procurementItem, null) &&
-                !Equals(_cmd.ProcurementItemId, Guid.Empty);
+                !Equals(_cmd.ProcurementLineItemId, Guid.Empty);
         }
     }
 
-    public class ProcurementItemUpdateCommandModel
+    public class ProcurementLineItemUpdateCommandModel
     { 
-        public Guid ProcurementItemId { get; set; }
+        public Guid ProcurementLineItemId { get; set; }
         public Guid ItemId { get; set; }
         public ProcurementItemType ItemType { get; set; }
         public string Description { get; set; }

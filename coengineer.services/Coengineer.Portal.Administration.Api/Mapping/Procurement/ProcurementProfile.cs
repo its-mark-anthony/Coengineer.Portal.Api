@@ -10,16 +10,16 @@ namespace Coengineer.Portal.Administration.Api
         {
             CreateMap<Procurement, ProcurementDto>(MemberList.Destination).ReverseMap();
 
-            CreateMap<ProcurementItem, ProcurementItemDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ProcurementItem, ProcurementItemSaveDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ProcurementLineItem, ProcurementLineItemDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ProcurementLineItem, ProcurementLineItemSaveDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<ProcurementCreateDto, ProcurementCreateCommandModel>(MemberList.Destination);
             CreateMap<ProcurementUpdateDto, ProcurementUpdateCommandModel>(MemberList.Destination);
 
             CreateMap<ProcurementsCriteriaDto, ProcurementListingCriteria>(MemberList.Destination);
 
-            CreateMap<ProcurementItemSaveDto, ProcurementItemCreateCommandModel>(MemberList.Destination);
-            CreateMap<ProcurementItemSaveDto, ProcurementItemUpdateCommandModel>(MemberList.Destination);
+            CreateMap<ProcurementLineItemSaveDto, ProcurementLineItemCreateCommandModel>(MemberList.Destination);
+            CreateMap<ProcurementLineItemSaveDto, ProcurementLineItemUpdateCommandModel>(MemberList.Destination);
         }
     }
 }

@@ -20,23 +20,23 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<IdResponseDto>> CloneProcurementAsync(Guid id);
 
-        Task<Response<List<ProcurementItemDto>>> GetProcurementItemsAsync(Guid procurementId);
+        Task<Response<List<ProcurementLineItemDto>>> GetProcurementLineItemsAsync(Guid procurementId);
 
-        Task<Response<ProcurementItemDto>> GetProcurementItemAsync(
+        Task<Response<ProcurementLineItemDto>> GetProcurementLineItemAsync(
             Guid procurementId,
-            Guid itemId);
+            Guid lineItemId);
 
-        Task<Response<IdResponseDto>> CreateProcurementItemAsync(
+        Task<Response<IdResponseDto>> CreateProcurementLineItemAsync(
             Guid procurementId,
-            ProcurementItemSaveDto payload);
+            ProcurementLineItemSaveDto payload);
 
-        Task<Response<IdResponseDto>> UpdateProcurementItemAsync(
+        Task<Response<IdResponseDto>> UpdateProcurementLineItemAsync(
             Guid procurementId,
-            Guid itemId,
-            ProcurementItemSaveDto payload);
+            Guid lineItemId,
+            ProcurementLineItemSaveDto payload);
 
-        Task<Response<bool>> DeleteProcurementItemAsync(
+        Task<Response<bool>> DeleteProcurementLineItemAsync(
             Guid procurementId,
-            Guid itemId);
+            Guid lineItemId);
     }
 }

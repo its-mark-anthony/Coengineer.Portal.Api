@@ -7,16 +7,16 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public interface IProcurementItemDeleteCommand : 
-        IDbCommand2<ProcurementItemDeleteCommandModel> { }
+    public interface IProcurementLineItemDeleteCommand : 
+        IDbCommand2<ProcurementLineItemDeleteCommandModel> { }
 
-    public class ProcurementItemDeleteCommand : 
-        DbCommandBase2<ProcurementItemDeleteCommandModel>,
-        IProcurementItemDeleteCommand
+    public class ProcurementLineItemDeleteCommand : 
+        DbCommandBase2<ProcurementLineItemDeleteCommandModel>,
+        IProcurementLineItemDeleteCommand
     {
-        private ProcurementItem _procurementItem;
+        private ProcurementLineItem _procurementItem;
 
-        public ProcurementItemDeleteCommand(AdministrationDbContext dbContext)
+        public ProcurementLineItemDeleteCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
         { }
 
@@ -28,25 +28,25 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override bool ValidateModel()
         {
             var context = (DbContext as AdministrationDbContext);
-            _procurementItem = context.ProcurementItems
-                .SingleOrDefault(p => p.Id == _cmd.ProcurementItemId);
+            _procurementItem = context.ProcurementLineItems
+                .SingleOrDefault(p => p.Id == _cmd.ProcurementLineItemId);
 
             if (_procurementItem.Status != DeliveryStatus.Draft)
             {
                 _errorMessages = new List<string>()
                 { 
-                    $"Cannot delete procurement item with id: {_cmd.ProcurementItemId} due to its status.",
+                    $"Cannot delete procurement line item with id: {_cmd.ProcurementLineItemId} due to its status.",
                 };
                 return false;
             }
 
             return !Equals(_procurementItem, null) &&
-                !Equals(_cmd.ProcurementItemId, Guid.Empty);
+                !Equals(_cmd.ProcurementLineItemId, Guid.Empty);
         }
     }
 
-    public class ProcurementItemDeleteCommandModel
+    public class ProcurementLineItemDeleteCommandModel
     { 
-        public Guid ProcurementItemId { get; set; }
+        public Guid ProcurementLineItemId { get; set; }
     }
 }

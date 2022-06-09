@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class ProcurementItemsCriteriaDto : BaseFilterCriteria
+    public class ProcurementLineItemsCriteriaDto : BaseFilterCriteria
     {
         public Guid? ProcurementId { get; set; }
     }

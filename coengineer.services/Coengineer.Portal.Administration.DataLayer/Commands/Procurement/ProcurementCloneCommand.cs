@@ -37,7 +37,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             _cloneEntityRef.Vendor.Id = Guid.Empty;
             _cloneEntityRef.Vendor.EntityId = Guid.Empty;
 
-            foreach (var lineItem in _cloneEntityRef.ProcurementItems)
+            foreach (var lineItem in _cloneEntityRef.ProcurementLineItems)
             {
                 lineItem.Id = Guid.Empty;
                 lineItem.ProcurementId = Guid.Empty;
@@ -54,7 +54,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             _copyEntity = context.Procurements
                 .Include(entity => entity.Delivery)
                 .Include(entity => entity.Vendor)
-                .Include(entity => entity.ProcurementItems)
+                .Include(entity => entity.ProcurementLineItems)
                 .SingleOrDefault(p => p.Id == _cmd.Id);
 
             return _copyEntity != null &&

@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.Domain;
-using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,7 +9,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 {
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteProcurements)]
     public class ProcurementsController : ControllerBase
     {
         private readonly IProcurementService _procurementService;
@@ -23,6 +21,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
+        [Route("/procurements")]
         public async Task<IActionResult> GetProcurementsAsync([FromQuery] ProcurementsCriteriaDto criteria)
         {
             var response = await _procurementService.GetProcurementsAsync(criteria);
@@ -30,7 +29,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{id}")]
+        [Route("/procurements/{id}")]
         public async Task<IActionResult> GetProcurementAsync(Guid id)
         {
             var response = await _procurementService.GetProcurementAsync(id);
@@ -38,6 +37,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
+        [Route("/procurements")]
         public async Task<IActionResult> CreateProcurementAsync([FromBody] ProcurementCreateDto payload)
         {
             var response = await _procurementService.CreateProcurementAsync(payload);
@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPut]
-        [Route("{id}")]
+        [Route("/procurements/{id}")]
         public async Task<IActionResult> UpdateProcurementAsync(
             Guid id,
             [FromBody] ProcurementUpdateDto payload)
@@ -55,7 +55,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{id}/clone")]
+        [Route("/procurements/{id}/clone")]
         public async Task<IActionResult> CloneProcurementAsync(
             Guid id)
         {
@@ -64,51 +64,51 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{id}/items")]
-        public async Task<IActionResult> GetProcurementItemsAsync(Guid id)
+        [Route("/procurements/{id}/lineItems")]
+        public async Task<IActionResult> GetProcurementLineItemsAsync(Guid id)
         {
-            var response = await _procurementService.GetProcurementItemsAsync(id);
+            var response = await _procurementService.GetProcurementLineItemsAsync(id);
             return Ok(response);
         }
 
         [HttpGet]
-        [Route("{id}/items/{itemId}")]
-        public async Task<IActionResult> GetProcurementItemAsync(
+        [Route("/procurements/{id}/lineItems/{lineItemId}")]
+        public async Task<IActionResult> GetProcurementLineItemAsync(
             Guid id,
-            Guid itemId)
+            Guid lineItemId)
         {
-            var response = await _procurementService.GetProcurementItemAsync(id, itemId);
+            var response = await _procurementService.GetProcurementLineItemAsync(id, lineItemId);
             return Ok(response);
         }
 
         [HttpPost]
-        [Route("{id}/items")]
-        public async Task<IActionResult> CreateProcurementItemAsync(
+        [Route("/procurements/{id}/lineItems")]
+        public async Task<IActionResult> CreateProcurementLineItemAsync(
             Guid id,
-            [FromBody] ProcurementItemSaveDto payload)
+            [FromBody] ProcurementLineItemSaveDto payload)
         {
-            var response = await _procurementService.CreateProcurementItemAsync(id, payload);
+            var response = await _procurementService.CreateProcurementLineItemAsync(id, payload);
             return Ok(response);
         }
 
         [HttpPut]
-        [Route("{id}/items/{itemId}")]
-        public async Task<IActionResult> UpdateProcurementItemAsync(
+        [Route("/procurements/{id}/lineItems/{lineItemId}")]
+        public async Task<IActionResult> UpdateProcurementLineItemAsync(
             Guid id,
-            Guid itemId,
-            [FromBody] ProcurementItemSaveDto payload)
+            Guid lineItemId,
+            [FromBody] ProcurementLineItemSaveDto payload)
         {
-            var response = await _procurementService.UpdateProcurementItemAsync(id, itemId, payload);
+            var response = await _procurementService.UpdateProcurementLineItemAsync(id, lineItemId, payload);
             return Ok(response);
         }
 
         [HttpDelete]
-        [Route("{id}/items/{itemId}")]
-        public async Task<IActionResult> DeleteProcurementItemAsync(
+        [Route("/procurements/{id}/lineItems/{lineItemId}")]
+        public async Task<IActionResult> DeleteProcurementLineItemAsync(
             Guid id,
-            Guid itemId)
+            Guid lineItemId)
         {
-            var response = await _procurementService.DeleteProcurementItemAsync(itemId);
+            var response = await _procurementService.DeleteProcurementLineItemAsync(lineItemId);
             return Ok(response);
         }
     }

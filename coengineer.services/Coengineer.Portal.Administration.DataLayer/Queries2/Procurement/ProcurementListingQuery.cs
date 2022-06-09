@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             var query = context.Procurements
-                .Include(procurement => procurement.ProcurementItems)
+                .Include(procurement => procurement.ProcurementLineItems)
                 .Include(procurement => procurement.ApprovalHistories)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     procurement => procurement.Id.Equals(_criteria.Id.Value))
@@ -69,7 +69,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         private decimal GetTotalAmount(Procurement procurement)
         {
-            return procurement.ProcurementItems?
+            return procurement.ProcurementLineItems?
                 .Sum(details => details.UnitPrice * details.Quantity) ?? 0M;
         }
     }

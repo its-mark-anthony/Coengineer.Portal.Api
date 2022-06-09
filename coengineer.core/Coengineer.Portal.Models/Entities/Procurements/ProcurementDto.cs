@@ -37,8 +37,8 @@ namespace Coengineer.Portal.Models
 
         [JsonIgnore]
         public decimal TotalItemAmount =>
-        ProcurementItems?.Sum(details => details.Amount) ?? 0M;
+        ProcurementLineItems?.Sum(details => details.Amount) ?? 0M;
 
-        public ICollection<ProcurementItemDto> ProcurementItems { get; set; }
+        public ICollection<ProcurementLineItemDto> ProcurementLineItems { get; set; }
     }
 }

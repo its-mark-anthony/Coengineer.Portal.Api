@@ -487,38 +487,38 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetLineItemsAsync(System.Guid)">
             <summary>
-            Gets the Procurement Detail List
+            Gets the Procurement Line Items List
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementItemAsync(System.Guid,System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementLineItemAsync(System.Guid,System.Guid)">
             <summary>
-            Gets specific Procurement Detail Item
+            Gets specific Procurement Line Item
             </summary>
             <param name="id">Id of the entity to obtain.</param>
             <param name="itemId">Id of the specific item to obtain.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CreateProcurementItemAsync(System.Guid,Coengineer.Portal.Models.ProcurementItemSaveDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CreateProcurementLineItemAsync(System.Guid,Coengineer.Portal.Models.ProcurementLineItemSaveDto)">
             <summary>
             Creates a Procurement Line Item
             </summary>
             <param name="id">Id of the Procurement</param>
             <param name="payload">Entity payload to create.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.UpdateProcurementItemAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProcurementItemSaveDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.UpdateProcurementLineItemAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProcurementLineItemSaveDto)">
             <summary>
             Updates a Procurement Line Item
             </summary>
             <param name="id">Id of the Procurement</param>
-            <param name="itemId">Line Item Id of the Procurement Item</param>
+            <param name="lineItemId">Line Item Id of the Procurement Line Item</param>
             <param name="payload">Entity payload to create.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.DeleteProcurementItemAsync(System.Guid,System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.DeleteProcurementLineItemAsync(System.Guid,System.Guid)">
             <summary>
             Deletes a Procurement Line Item
             </summary>
             <param name="id">Id of the Procurement</param>
-            <param name="itemId">Line Item Id of the Procurement Item</param>
+            <param name="lineItemId">Line Item Id of the Procurement Line Item</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectBudgetsController">
             <summary>

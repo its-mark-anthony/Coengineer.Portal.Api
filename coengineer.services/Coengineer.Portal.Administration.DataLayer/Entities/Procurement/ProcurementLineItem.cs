@@ -5,7 +5,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class ProcurementItem : DbEntityBase
+    public class ProcurementLineItem : DbEntityBase
     {
         public Guid ProcurementId { get; set; }
 

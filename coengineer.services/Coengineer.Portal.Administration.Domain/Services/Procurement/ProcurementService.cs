@@ -27,9 +27,9 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProcurementUpdateCommand _updateCommand;
         private readonly IProcurementCloneCommand _cloneCommand;
 
-        private readonly IProcurementItemCreateCommand _lineItemCreateCommand;
-        private readonly IProcurementItemUpdateCommand _lineItemUpdateCommand;
-        private readonly IProcurementItemDeleteCommand _lineItemDeleteCommand;
+        private readonly IProcurementLineItemCreateCommand _lineItemCreateCommand;
+        private readonly IProcurementLineItemUpdateCommand _lineItemUpdateCommand;
+        private readonly IProcurementLineItemDeleteCommand _lineItemDeleteCommand;
 
         public ProcurementService(
             AdministrationDbContext context,
@@ -46,9 +46,9 @@ namespace Coengineer.Portal.Administration.Domain
             IProcurementCreateCommand createCommand,
             IProcurementUpdateCommand updateCommand,
             IProcurementCloneCommand cloneCommand,
-            IProcurementItemCreateCommand lineItemCreateCommand,
-            IProcurementItemUpdateCommand lineItemUpdateCommand,
-            IProcurementItemDeleteCommand lineItemDeleteCommand)
+            IProcurementLineItemCreateCommand lineItemCreateCommand,
+            IProcurementLineItemUpdateCommand lineItemUpdateCommand,
+            IProcurementLineItemDeleteCommand lineItemDeleteCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _approvalService = approvalService;
@@ -214,7 +214,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<List<ProcurementItemDto>>> GetProcurementItemsAsync(Guid procurementId)
+        public async Task<Response<List<ProcurementLineItemDto>>> GetProcurementLineItemsAsync(Guid procurementId)
         {
             try
             {
@@ -222,37 +222,39 @@ namespace Coengineer.Portal.Administration.Domain
                 var procurements = await Task.Run(() => _lineItemQuery
                     .GetQuery(criteria).ToList());
 
-                return Response<List<ProcurementItemDto>>.Success(procurements);
+                return Response<List<ProcurementLineItemDto>>.Success(procurements);
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
-                return Response<List<ProcurementItemDto>>.BadRequestError(
+                return Response<List<ProcurementLineItemDto>>.BadRequestError(
                     $"Error while retrieving procurement line items.");
             }
         }
 
-        public async Task<Response<ProcurementItemDto>> GetProcurementItemAsync(Guid procurementId, Guid itemId)
+        public async Task<Response<ProcurementLineItemDto>> GetProcurementLineItemAsync(
+            Guid procurementId,
+            Guid lineItemId)
         {
             try
             {
-                var criteria = new ProcurementItemListCriteria { Id = itemId, ProcurementId = procurementId };
+                var criteria = new ProcurementItemListCriteria { Id = lineItemId, ProcurementId = procurementId };
                 var procurement = await Task.Run(() => _lineItemQuery
                     .GetQuery(criteria).FirstOrDefault());
 
-                return Response<ProcurementItemDto>.Success(procurement);
+                return Response<ProcurementLineItemDto>.Success(procurement);
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
-                return Response<ProcurementItemDto>.BadRequestError(
-                    $"Error while updating procurement line item with id: {itemId}.");
+                return Response<ProcurementLineItemDto>.BadRequestError(
+                    $"Error while updating procurement line item with id: {lineItemId}.");
             }
         }
 
-        public async Task<Response<IdResponseDto>> CreateProcurementItemAsync(
+        public async Task<Response<IdResponseDto>> CreateProcurementLineItemAsync(
             Guid procurementId,
-            ProcurementItemSaveDto payload)
+            ProcurementLineItemSaveDto payload)
         {
             try
             {
@@ -261,7 +263,7 @@ namespace Coengineer.Portal.Administration.Domain
                     return Response<IdResponseDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.UnprocessableEntityError));
 
-                var commandModel = Mapper.Map<ProcurementItemCreateCommandModel>(payload);
+                var commandModel = Mapper.Map<ProcurementLineItemCreateCommandModel>(payload);
                 commandModel.ProcurementId = procurementId;
 
                 await _lineItemCreateCommand.ExecuteAsync(commandModel);
@@ -277,10 +279,10 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<IdResponseDto>> UpdateProcurementItemAsync(
+        public async Task<Response<IdResponseDto>> UpdateProcurementLineItemAsync(
             Guid procurementId,
-            Guid itemId,
-            ProcurementItemSaveDto payload)
+            Guid lineItemId,
+            ProcurementLineItemSaveDto payload)
         {
             try
             {
@@ -289,8 +291,8 @@ namespace Coengineer.Portal.Administration.Domain
                     return Response<IdResponseDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.UnprocessableEntityError));
 
-                var commandModel = Mapper.Map<ProcurementItemUpdateCommandModel>(payload);
-                commandModel.ProcurementItemId = itemId;
+                var commandModel = Mapper.Map<ProcurementLineItemUpdateCommandModel>(payload);
+                commandModel.ProcurementLineItemId = lineItemId;
 
                 await _lineItemUpdateCommand.ExecuteAsync(commandModel);
 
@@ -301,15 +303,15 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
-                    $"Error while updating procurement line item with id: {itemId}");
+                    $"Error while updating procurement line item with id: {lineItemId}");
             }
         }
 
-        public async Task<Response<bool>> DeleteProcurementItemAsync(Guid id)
+        public async Task<Response<bool>> DeleteProcurementLineItemAsync(Guid id)
         {
             try
             {
-                var commandModel = new ProcurementItemDeleteCommandModel() { ProcurementItemId = id };
+                var commandModel = new ProcurementLineItemDeleteCommandModel() { ProcurementLineItemId = id };
                 await _lineItemDeleteCommand.ExecuteAsync(commandModel);
 
                 return Response<bool>.Success(true);
