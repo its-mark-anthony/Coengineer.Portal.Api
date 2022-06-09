@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public void Configure(EntityTypeBuilder<Procurement> builder)
         {
             builder
-                .HasMany(procurement => procurement.ProcurementLineItems)
+                .HasMany(procurement => procurement.LineItems)
                 .WithOne(procurementDetail => procurementDetail.Procurement)
                 .HasForeignKey(procurementDetail => procurementDetail.ProcurementId)
                 .OnDelete(DeleteBehavior.Cascade);

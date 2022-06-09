@@ -20,6 +20,6 @@ namespace Coengineer.Portal.Models
 
         public VendorSaveDto Vendor { get; set; }
 
-        public IEnumerable<ProcurementLineItemSaveDto> ProcurementLineItems { get; set; }
+        public IEnumerable<ProcurementLineItemSaveDto> LineItems { get; set; }
     }
 }

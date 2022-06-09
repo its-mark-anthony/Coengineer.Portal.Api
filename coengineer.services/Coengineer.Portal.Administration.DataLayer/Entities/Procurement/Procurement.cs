@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public EntityType EntityType { get; set; }
 
-        public virtual ICollection<ProcurementLineItem> ProcurementLineItems { get; set; }
+        public virtual ICollection<ProcurementLineItem> LineItems { get; set; }
 
         public Guid DeliveryId { get; set; }
 

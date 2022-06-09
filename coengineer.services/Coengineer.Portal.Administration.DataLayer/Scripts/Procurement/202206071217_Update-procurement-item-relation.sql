@@ -9,8 +9,8 @@ begin
 
     -- Set existing data to Project Budget Type
     update public.procurement_items
-    set item_type = 1
+    set item_type = 1;
 
   end if;
-end
+end;
 $$
