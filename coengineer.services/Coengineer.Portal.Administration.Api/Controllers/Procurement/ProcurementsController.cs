@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("/procurements")]
+        [Route("procurements")]
         public async Task<IActionResult> GetProcurementsAsync([FromQuery] ProcurementsCriteriaDto criteria)
         {
             var response = await _procurementService.GetProcurementsAsync(criteria);
@@ -29,7 +29,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("/procurements/{id}")]
+        [Route("procurements/{id}")]
         public async Task<IActionResult> GetProcurementAsync(Guid id)
         {
             var response = await _procurementService.GetProcurementAsync(id);
@@ -37,7 +37,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        [Route("/procurements")]
+        [Route("procurements")]
         public async Task<IActionResult> CreateProcurementAsync([FromBody] ProcurementCreateDto payload)
         {
             var response = await _procurementService.CreateProcurementAsync(payload);
@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPut]
-        [Route("/procurements/{id}")]
+        [Route("procurements/{id}")]
         public async Task<IActionResult> UpdateProcurementAsync(
             Guid id,
             [FromBody] ProcurementUpdateDto payload)
@@ -55,7 +55,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("/procurements/{id}/clone")]
+        [Route("procurements/{id}/clone")]
         public async Task<IActionResult> CloneProcurementAsync(
             Guid id)
         {
@@ -64,7 +64,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("/procurements/{id}/lineItems")]
+        [Route("procurements/{id}/lineItems")]
         public async Task<IActionResult> GetProcurementLineItemsAsync(Guid id)
         {
             var response = await _procurementService.GetProcurementLineItemsAsync(id);
@@ -72,7 +72,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("/procurements/{id}/lineItems/{lineItemId}")]
+        [Route("procurements/{id}/lineItems/{lineItemId}")]
         public async Task<IActionResult> GetProcurementLineItemAsync(
             Guid id,
             Guid lineItemId)
@@ -82,7 +82,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        [Route("/procurements/{id}/lineItems")]
+        [Route("procurements/{id}/lineItems")]
         public async Task<IActionResult> CreateProcurementLineItemAsync(
             Guid id,
             [FromBody] ProcurementLineItemSaveDto payload)

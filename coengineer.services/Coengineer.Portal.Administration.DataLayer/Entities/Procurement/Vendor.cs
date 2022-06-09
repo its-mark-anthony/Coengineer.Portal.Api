@@ -22,10 +22,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string AddressCountry { get; set; }
 
-        public Guid EntityId { get; set; }
-
-        public EntityType EntityType { get; set; }
-
         [NotMapped]
         public virtual ICollection<Attachment> Attachments { get; set; }
     }

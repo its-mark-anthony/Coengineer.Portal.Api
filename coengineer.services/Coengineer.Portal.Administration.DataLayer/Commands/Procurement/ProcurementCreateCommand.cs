@@ -139,7 +139,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string Description { get; set; }
         public Guid EntityId { get; set; }
         public EntityType EntityType { get; set; }
-        public DeliveryDto Delivery { get; set; }
+        public DeliverySaveDto Delivery { get; set; }
         public VendorSaveDto Vendor { get; set; }
         public IEnumerable<ProcurementLineItemCreateCommandModel> ProcurementLineItems { get; set; }
     }

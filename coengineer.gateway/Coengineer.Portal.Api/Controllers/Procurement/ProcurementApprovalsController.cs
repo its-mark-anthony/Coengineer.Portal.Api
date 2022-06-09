@@ -16,7 +16,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteProcurements)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
@@ -45,7 +44,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("approvals/queues")]
+        [Route("procurements/approvals/queues")]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<List<ApprovalQueueDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetProcurementApprovalQueuesAsync(
@@ -63,7 +62,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("approvals/action")]
+        [Route("procurements/approvals/action")]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DispatchProcurementApprovalActionAsync(
@@ -78,7 +77,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("approvals/actions")]
+        [Route("procurements/approvals/actions")]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DispatchProcurementApprovalActionsAsync(
@@ -93,7 +92,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("approvals/statistics")]
+        [Route("procurements/approvals/statistics")]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<ApprovalStatisticsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetProcurementApprovalStatisticsAsync(

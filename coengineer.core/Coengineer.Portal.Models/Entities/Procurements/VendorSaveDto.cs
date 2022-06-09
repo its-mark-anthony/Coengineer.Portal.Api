@@ -12,10 +12,6 @@ namespace Coengineer.Portal.Models
 
         public Address Address { get; set; }
 
-        public Guid EntityId { get; set; }
-
-        public EntityType EntityType { get; set; }
-
         public IEnumerable<AttachmentRequestDto> Attachments { get; set; }
     }
 }

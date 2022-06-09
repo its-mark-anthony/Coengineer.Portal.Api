@@ -16,13 +16,15 @@ namespace Coengineer.Portal.Administration.DataLayer
             builder
                 .HasOne(procurement => procurement.Vendor)
                 .WithOne()
-                .HasForeignKey<Vendor>(vendorDetail => vendorDetail.EntityId)
+                .HasPrincipalKey<Vendor>(vendorDetail => vendorDetail.Id)
+                .HasForeignKey<Procurement>(procurement => procurement.VendorId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder
                 .HasOne(procurement => procurement.Delivery)
                 .WithOne()
-                .HasForeignKey<Delivery>(deliveryDetail => deliveryDetail.EntityId)
+                .HasPrincipalKey<Delivery>(deliveryDetail => deliveryDetail.Id)
+                .HasForeignKey<Procurement>(procurement => procurement.DeliveryId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder

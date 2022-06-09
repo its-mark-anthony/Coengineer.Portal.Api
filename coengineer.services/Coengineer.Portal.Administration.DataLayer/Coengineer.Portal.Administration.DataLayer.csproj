@@ -75,6 +75,7 @@
     <EmbeddedResource Include="Scripts\User\202206021545_Add-Constraint-Core-Setting-for-User.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202206071217_Update-procurement-item-relation.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202206091056_Update-procurement-item-name.sql" />
+    <EmbeddedResource Include="Scripts\Procurement\202206091600_Change-delivery-and-vendor-relation.sql" />
   </ItemGroup>
 
   <ItemGroup>

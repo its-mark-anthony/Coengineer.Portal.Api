@@ -30,8 +30,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             _procurement.Description = _cmd.Description;
 
             _procurement.Delivery ??= new Delivery();
-            _procurement.Delivery.EntityId = _procurement.Id;
-            _procurement.Delivery.EntityType = EntityType.Procurement;
             _procurement.Delivery.ContactUserName = _cmd.Delivery?.ContactUserName;
             _procurement.Delivery.ContactUserId = _cmd.Delivery?.ContactUserId;
             _procurement.Delivery.ContactPhone = _cmd.Delivery?.ContactPhone;
@@ -43,8 +41,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             _procurement.Delivery.Instructions = _cmd.Delivery?.Instructions;
 
             _procurement.Vendor ??= new Vendor();
-            _procurement.Vendor.EntityId = _procurement.Id;
-            _procurement.Vendor.EntityType = EntityType.Procurement;
             _procurement.Vendor.Name = _cmd.Vendor?.Name;
             _procurement.Vendor.SupplierReference = _cmd.Vendor?.SupplierReference;
             _procurement.Vendor.AddressStreet = _cmd.Vendor?.Address?.Street;
@@ -90,7 +86,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Instant OrderDate { get; set; }
         public Instant DeliveryDate { get; set; }
         public string Description { get; set; }
-        public DeliveryDto Delivery { get; set; }
+        public DeliverySaveDto Delivery { get; set; }
         public VendorSaveDto Vendor { get; set; }
     }
 }

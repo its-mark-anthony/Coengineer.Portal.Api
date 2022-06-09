@@ -17,7 +17,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteProcurements)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
@@ -46,6 +45,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
+        [Route("procurements")]
         [ProducesResponseType(typeof(Response<List<ProcurementSummaryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProcurementsAsync(
@@ -60,7 +60,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
-        [Route("{id}")]
+        [Route("procurements/{id}")]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProjectManage)]
@@ -75,6 +75,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
+        [Route("procurements")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
@@ -90,7 +91,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be updated.</param>
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
-        [Route("{id}")]
+        [Route("procurements/{id}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
@@ -107,7 +108,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the target entity to be updated.</param>
         [HttpPost]
-        [Route("{id}/clone")]
+        [Route("procurements/{id}/clone")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
@@ -122,7 +123,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
-        [Route("{id}/lineItems")]
+        [Route("procurements/{id}/lineItems")]
         [ProducesResponseType(typeof(Response<List<ProcurementLineItemDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetLineItemsAsync(Guid id)
@@ -137,7 +138,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         /// <param name="itemId">Id of the specific item to obtain.</param>
         [HttpGet]
-        [Route("{id}/lineItems/{itemId}")]
+        [Route("procurements/{id}/lineItems/{itemId}")]
         [ProducesResponseType(typeof(Response<ProcurementLineItemDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProcurementLineItemDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProjectManage)]
@@ -155,7 +156,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the Procurement</param>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
-        [Route("{id}/lineItems")]
+        [Route("procurements/{id}/lineItems")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
@@ -174,7 +175,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="lineItemId">Line Item Id of the Procurement Line Item</param>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPut]
-        [Route("{id}/lineItems/{lineItemId}")]
+        [Route("procurements/{id}/lineItems/{lineItemId}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
@@ -193,7 +194,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the Procurement</param>
         /// <param name="lineItemId">Line Item Id of the Procurement Line Item</param>
         [HttpDelete]
-        [Route("{id}/lineItems/{lineItemId}")]
+        [Route("procurements/{id}/lineItems/{lineItemId}")]
         [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]

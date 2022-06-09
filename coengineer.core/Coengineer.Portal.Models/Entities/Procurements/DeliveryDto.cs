@@ -14,9 +14,5 @@ namespace Coengineer.Portal.Models
         public string Instructions { get; set; }
 
         public Address Address { get; set; }
-
-        public Guid EntityId { get; set; }
-
-        public EntityType EntityType { get; set; }
     }
 }

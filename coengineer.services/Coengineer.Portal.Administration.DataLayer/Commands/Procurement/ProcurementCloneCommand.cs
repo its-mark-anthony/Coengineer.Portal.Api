@@ -32,10 +32,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             _cloneEntityRef.Id = Guid.Empty;
             _cloneEntityRef.OrderNo = GenerateOrderNo();
-            _cloneEntityRef.Delivery.Id = Guid.Empty;
-            _cloneEntityRef.Delivery.EntityId = Guid.Empty;
-            _cloneEntityRef.Vendor.Id = Guid.Empty;
-            _cloneEntityRef.Vendor.EntityId = Guid.Empty;
+            _cloneEntityRef.DeliveryId = Guid.Empty;
+            _cloneEntityRef.VendorId = Guid.Empty;
 
             foreach (var lineItem in _cloneEntityRef.ProcurementLineItems)
             {

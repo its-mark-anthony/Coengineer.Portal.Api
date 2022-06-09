@@ -17,7 +17,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteProjects)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
@@ -51,7 +50,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the Project.</param>
         /// <param name="criteria">Search Criteria of Procurement</param>
         [HttpGet]
-        [Route("{id}/procurements")]
+        [Route("projects/{id}/procurements")]
         [ProducesResponseType(typeof(Response<List<ProcurementSummaryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectProcurementsAsync(
@@ -71,7 +70,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the Project.</param>
         /// <param name="procurementId">Id of the target entity to be updated.</param>
         [HttpGet]
-        [Route("{id}/procurements/{procurementId}")]
+        [Route("projects/{id}/procurements/{procurementId}")]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProjectManage)]
@@ -89,7 +88,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the Project.</param>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
-        [Route("{id}/procurements")]
+        [Route("projects/{id}/procurements")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
@@ -110,7 +109,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="procurementId">Id of the target entity to be updated.</param>
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
-        [Route("{id}/procurements/{procurementId}")]
+        [Route("projects/{id}/procurements/{procurementId}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
@@ -129,7 +128,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the Project.</param>
         /// <param name="procurementId">Id of the target entity to be updated.</param>
         [HttpPost]
-        [Route("{id}/procurements/{procurementId}/clone")]
+        [Route("projects/{id}/procurements/{procurementId}/clone")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
@@ -146,7 +145,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="procurementId">Id of the Procurement.</param>
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("{id}/procurements/{procurementId}/submit")]
+        [Route("projects/{id}/procurements/{procurementId}/submit")]
         [ProducesResponseType(typeof(Response<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> SubmitProcurementAsync(
@@ -167,7 +166,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="procurementId">Id of the Procurement.</param>
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("{id}/procurements/{procurementId}/approve")]
+        [Route("projects/{id}/procurements/{procurementId}/approve")]
         [ProducesResponseType(typeof(Response<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> ApproveProcurementAsync(
@@ -188,7 +187,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="procurementId">Id of the Procurement.</param>
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("{id}/procurements/{procurementId}/reject")]
+        [Route("projects/{id}/procurements/{procurementId}/reject")]
         [ProducesResponseType(typeof(Response<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> RejectProcurementAsync(
@@ -209,7 +208,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="procurementId">Id of the Procurement.</param>
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("{id}/procurements/{procurementId}/reopen")]
+        [Route("projects/{id}/procurements/{procurementId}/reopen")]
         [ProducesResponseType(typeof(Response<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> ReopenProcurementAsync(
