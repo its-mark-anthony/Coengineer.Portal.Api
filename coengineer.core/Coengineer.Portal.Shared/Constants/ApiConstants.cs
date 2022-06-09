@@ -65,6 +65,8 @@
 
         public const string ApiRouteProcurements = "procurements";
 
+        public const string ApiRouteInvoices = "invoices";
+
         #endregion
 
         #region Caching

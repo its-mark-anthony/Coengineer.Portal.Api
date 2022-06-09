@@ -1,0 +1,18 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.Administration.Domain
+{
+    public interface IInvoiceService : IEntityServiceBase
+    {
+        Task<Response<List<InvoiceSummaryDto>>> GetInvoicesAsync(
+            InvoicesCriteriaDto criteria);
+
+        Task<Response<InvoiceDto>> GetInvoiceAsync(Guid id);
+
+    }
+}

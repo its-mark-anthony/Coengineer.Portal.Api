@@ -355,6 +355,31 @@
             Gets the identity of the current logged in user
             </summary>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.InvoicesController">
+            <summary>
+            Invoice controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.InvoicesController},Coengineer.Portal.ApiClient.IApiInvoiceService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiInvoiceService">API Invoices Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.GetAllAsync(Coengineer.Portal.Models.InvoicesCriteriaDto)">
+            <summary>
+            Get the list of invoices
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.GetByIdAsync(System.Guid)">
+            <summary>
+            Gets the invoice details by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.JobsController">
             <summary>
             Jobs controller class

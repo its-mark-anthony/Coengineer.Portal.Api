@@ -1,0 +1,34 @@
+﻿using Coengineer.Portal.Administration.Domain;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Threading.Tasks;
+
+namespace Coengineer.Portal.Administration.Api.Controllers
+{
+    [ApiController]
+    public class InvoicesController : ControllerBase
+    { 
+        private readonly IInvoiceService _invoiceService;
+
+        public InvoicesController(IInvoiceService invoiceService)
+        { _invoiceService = invoiceService; }
+
+        [HttpGet]
+        [Route("invoices")]
+        public async Task<IActionResult> GetAllAsync([FromQuery] InvoicesCriteriaDto criteria)
+        {
+            var entities = await _invoiceService.GetInvoicesAsync(criteria);
+            return Ok(entities);
+        }
+
+        [HttpGet]
+        [Route("invoices/{id}")]
+        public async Task<IActionResult> GetAsync(Guid id)
+        {
+            var entity = await _invoiceService.GetInvoiceAsync(id);
+            return Ok(entity);
+        }
+    }
+}

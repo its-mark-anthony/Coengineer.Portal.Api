@@ -1,0 +1,17 @@
+﻿using AutoMapper;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Administration.DataLayer;
+
+namespace Coengineer.Portal.Administration.Api
+{
+    public class InvoiceProfile : Profile
+    {
+        public InvoiceProfile()
+        {
+            CreateMap<Invoice, InvoiceDto>(MemberList.Destination).ReverseMap();
+            CreateMap<InvoiceLineItem, InvoiceLineItemDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<InvoicesCriteriaDto, InvoiceSummaryCriteria>(MemberList.Destination);
+        }
+    }
+}

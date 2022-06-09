@@ -64,6 +64,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<Timeoff> Timeoffs { get; set; }
         public DbSet<TimeoffRange> TimeoffRanges { get; set; }
 
+        public DbSet<Invoice> Invoices { get; set; }
+        public DbSet<InvoiceLineItem> InvoiceItems { get; set; }
+
         public AdministrationDbContext(
             DbContextOptions<DbContextBase> options)
             : base(options)

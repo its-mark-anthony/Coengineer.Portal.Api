@@ -56,6 +56,9 @@ namespace Coengineer.Portal.Shared
         JobView,
 
         AttachmentView,
-        AttachmentManage
+        AttachmentManage,
+
+        InvoiceView,
+        InvoiceManage
     }
 }
