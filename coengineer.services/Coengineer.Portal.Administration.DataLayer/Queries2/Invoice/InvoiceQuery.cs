@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             var query = context.Invoices
-                .Include(invoice => invoice.InvoiceLineItems)
+                .Include(invoice => invoice.LineItems)
                 .Include(invoice => invoice.Company)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     invoice => invoice.Id.Equals(_criteria.Id))
@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     InvoiceDate = entity.InvoiceDate,
                     EntityId = entity.EntityId,
                     EntityType = entity.EntityType,
-                    InvoiceLineItems = _mapper.Map<List<InvoiceLineItemDto>>(entity.InvoiceLineItems)
+                    LineItems = _mapper.Map<List<InvoiceLineItemDto>>(entity.LineItems)
                 })
                 .AsQueryable();
         }

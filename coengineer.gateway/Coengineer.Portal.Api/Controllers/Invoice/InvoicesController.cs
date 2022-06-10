@@ -67,5 +67,23 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiInvoiceService.GetInvoiceAsync(id);
             return ApiResponse(response);
         }
+
+
+        /// <summary>
+        /// Updates the Invoice by id
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        /// <param name="payload">Payload to update the entity.</param>
+        [HttpPut]
+        [Route("invoices/{id}")]
+        [AuthorizePermission(PermissionCode.InvoiceManage)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> UpdateInvoiceAsync(Guid id,
+            [FromBody] InvoiceUpdateDto payload)
+        {
+            var response = await _apiInvoiceService.UpdateInvoiceAsync(id, payload);
+            return ApiResponse(response);
+        }
     }
 }

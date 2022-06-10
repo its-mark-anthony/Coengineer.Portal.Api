@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public void Configure(EntityTypeBuilder<Invoice> builder)
         {
             builder
-                .HasMany(invoice => invoice.InvoiceLineItems)
+                .HasMany(invoice => invoice.LineItems)
                 .WithOne(invoiceItem => invoiceItem.Invoice)
                 .HasForeignKey(invoiceItem => invoiceItem.InvoiceId)
                 .OnDelete(DeleteBehavior.Cascade);

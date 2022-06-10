@@ -380,6 +380,13 @@
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.UpdateInvoiceAsync(System.Guid,Coengineer.Portal.Models.InvoiceUpdateDto)">
+            <summary>
+            Updates the Invoice by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.JobsController">
             <summary>
             Jobs controller class

@@ -59,5 +59,21 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<InvoiceDto>(exception.Message);
             }
         }
+
+        public async Task<Response<IdResponseDto>> UpdateInvoiceAsync(
+            Guid id,
+            InvoiceUpdateDto payload)
+        {
+            try
+            {
+                return await UpdateEntityAsync<IdResponseDto, InvoiceUpdateDto>(
+                    id, payload, ApiRequester.Admin);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
     }
 }

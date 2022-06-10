@@ -9,9 +9,9 @@ namespace Coengineer.Portal.Models
         public Instant? InvoiceDate { get; set; }
 
         public decimal TotalAmount =>
-            InvoiceLineItems?.Sum(details => details.Amount) ?? 0M;
+            LineItems?.Sum(details => details.Amount) ?? 0M;
 
-        public ICollection<InvoiceLineItemDto> InvoiceLineItems { get; set; }
+        public ICollection<InvoiceLineItemDto> LineItems { get; set; }
 
         public CompanyDto Company { get; set; }
     }

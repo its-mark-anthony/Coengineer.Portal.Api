@@ -30,5 +30,16 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var entity = await _invoiceService.GetInvoiceAsync(id);
             return Ok(entity);
         }
+
+        [HttpPut]
+        [Route("invoices/{id}")]
+        public async Task<IActionResult> UpdateAsync(
+            Guid id,
+            [FromBody] InvoiceUpdateDto updatePayload)
+        {
+            var entity = await _invoiceService.UpdateInvoiceAsync(id, updatePayload);
+            return Ok(entity);
+        }
+        
     }
 }

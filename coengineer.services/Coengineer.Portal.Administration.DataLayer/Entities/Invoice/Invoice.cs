@@ -28,6 +28,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual Company Company { get; set; }
 
-        public virtual ICollection<InvoiceLineItem> InvoiceLineItems { get; set; }
+        public virtual ICollection<InvoiceLineItem> LineItems { get; set; }
     }
 }
