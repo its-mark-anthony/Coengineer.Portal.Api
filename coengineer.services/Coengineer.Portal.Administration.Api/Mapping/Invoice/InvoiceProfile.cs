@@ -13,7 +13,9 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<InvoicesCriteriaDto, InvoiceSummaryCriteria>(MemberList.Destination);
 
+            CreateMap<InvoiceCreateDto, InvoiceCreateCommandModel>(MemberList.Destination);
             CreateMap<InvoiceUpdateDto, InvoiceUpdateCommandModel>(MemberList.Destination);
+            CreateMap<InvoiceLineItemSaveDto, InvoiceLineItemCreateCommandModel>(MemberList.Destination);
         }
     }
 }

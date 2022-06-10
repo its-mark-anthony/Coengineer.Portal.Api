@@ -12,6 +12,8 @@ namespace Coengineer.Portal.ApiClient
             InvoicesCriteriaDto criteria);
 
         Task<Response<InvoiceDto>> GetInvoiceAsync(Guid id);
+        
+        Task<Response<IdResponseDto>> CreateInvoiceAsync(InvoiceCreateDto payload);
 
         Task<Response<IdResponseDto>> UpdateInvoiceAsync(
             Guid id,

@@ -17,6 +17,8 @@ namespace Coengineer.Portal.Administration.Domain
     {
         private readonly IInvoiceQuery _invoiceQuery;
         private readonly IInvoiceSummaryQuery _summaryQuery;
+
+        private readonly IInvoiceCreateCommand _createCommand;
         private readonly IInvoiceUpdateCommand _updateCommand;
 
         public InvoiceService(
@@ -27,12 +29,14 @@ namespace Coengineer.Portal.Administration.Domain
             IInvoiceQuery invoiceQuery,
             IInvoiceSummaryQuery summaryQuery,
 
+            IInvoiceCreateCommand createCommand,
             IInvoiceUpdateCommand updateCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _invoiceQuery = invoiceQuery;
             _summaryQuery = summaryQuery;
 
+            _createCommand = createCommand;
             _updateCommand = updateCommand;
         }
 
@@ -73,6 +77,30 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        public async Task<Response<IdResponseDto>> CreateInvoiceAsync(InvoiceCreateDto createPayload)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(createPayload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<InvoiceCreateCommandModel>(createPayload);
+                await _createCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _createCommand.GetResult();
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating invoice.");
+            }
+        }
+
+        
         public async Task<Response<IdResponseDto>> UpdateInvoiceAsync(Guid id,
             InvoiceUpdateDto updatePayload)
         {

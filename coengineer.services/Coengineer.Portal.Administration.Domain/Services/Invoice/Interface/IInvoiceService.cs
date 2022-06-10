@@ -14,6 +14,8 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<InvoiceDto>> GetInvoiceAsync(Guid id);
 
+        Task<Response<IdResponseDto>> CreateInvoiceAsync(InvoiceCreateDto createPayload);
+
         Task<Response<IdResponseDto>> UpdateInvoiceAsync(
             Guid id,
             InvoiceUpdateDto updatePayload);

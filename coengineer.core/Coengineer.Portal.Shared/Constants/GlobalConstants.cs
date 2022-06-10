@@ -12,6 +12,8 @@
 
         public const string ProcurementPO = "PO";
 
+        public const string InvoicePrefix = "INV";
+
         public const int DisplayOrderDefaultStart = 1;
 
         public const string TimeOffRangeReferencePrefix = "TOFFBKNG";

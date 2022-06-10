@@ -68,6 +68,20 @@ namespace Coengineer.Portal.Api.Controllers
             return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Creates the Invoice
+        /// </summary>
+        /// <param name="payload">Payload to create the entity.</param>
+        [HttpPost]
+        [Route("invoices")]
+        [AuthorizePermission(PermissionCode.InvoiceManage)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> CreateInvoiceAsync([FromBody] InvoiceCreateDto payload)
+        {
+            var response = await _apiInvoiceService.CreateInvoiceAsync(payload);
+            return ApiResponse(response);
+        }
 
         /// <summary>
         /// Updates the Invoice by id

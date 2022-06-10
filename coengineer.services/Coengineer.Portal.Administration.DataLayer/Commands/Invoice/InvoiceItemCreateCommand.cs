@@ -1,0 +1,65 @@
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.Administration.DataLayer
+{
+    public interface IInvoiceItemCreateCommand :
+        IDbCommand2<InvoiceLineItemCreateCommandModel, IdResponseDto>
+    { }
+
+    public class InvoiceItemCreateCommand :
+        DbCommandBase2<InvoiceLineItemCreateCommandModel, IdResponseDto>,
+        IInvoiceItemCreateCommand
+    {
+        private Invoice _invoice;
+        private InvoiceLineItem _createEntityRef;
+
+        public InvoiceItemCreateCommand(AdministrationDbContext dbContext)
+            : base(dbContext, dbContext.UserContext)
+        { }
+
+        protected override async Task BuildCommandAsync()
+        {
+            _createEntityRef = new InvoiceLineItem()
+            {
+                InvoiceId = _cmd.InvoiceId,
+                ItemId = _cmd.ItemId,
+                ItemType = _cmd.ItemType,
+                Item = _cmd.Item,
+                Description = _cmd.Description,
+                Quantity = _cmd.Quantity,
+                UnitPrice = _cmd.UnitPrice,
+                AccountAllocation = _cmd.AccountAllocation,
+            };
+
+            await DbContext.AddAsync(_createEntityRef);
+            _result.Id = _createEntityRef.Id;
+        }
+
+        protected override bool ValidateModel()
+        {
+            var context = (DbContext as AdministrationDbContext);
+            _invoice = context.Invoices
+                .SingleOrDefault(invoice => invoice.Id == _cmd.InvoiceId);
+
+            return !Equals(_invoice, null) &&
+                !Equals(_cmd.InvoiceId, Guid.Empty);
+        }
+    }
+
+    public class InvoiceLineItemCreateCommandModel
+    {
+        public Guid InvoiceId { get; set; }
+        public Guid ItemId { get; set; }
+        public InvoiceItemType ItemType { get; set; }
+        public string Item { get; set; }
+        public string Description { get; set; }
+        public int Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
+        public AllocationType AccountAllocation { get; set; }
+    }
+}

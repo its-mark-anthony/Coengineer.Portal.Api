@@ -1,6 +1,5 @@
 ﻿using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
@@ -31,6 +30,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entity);
         }
 
+        [HttpPost]
+        [Route("invoices")]
+        public async Task<IActionResult> CreateAsync([FromBody] InvoiceCreateDto createPayload)
+        {
+            var entity = await _invoiceService.CreateInvoiceAsync(createPayload);
+            return Ok(entity);
+        }
+
         [HttpPut]
         [Route("invoices/{id}")]
         public async Task<IActionResult> UpdateAsync(
@@ -40,6 +47,5 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var entity = await _invoiceService.UpdateInvoiceAsync(id, updatePayload);
             return Ok(entity);
         }
-        
     }
 }
