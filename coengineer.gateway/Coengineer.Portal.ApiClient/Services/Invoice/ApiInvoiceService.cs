@@ -90,5 +90,43 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
+
+        public async Task<Response<List<InvoiceLineItemDto>>> GetInvoiceLineItemsAsync(Guid invoiceId)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{invoiceId}/lineItems";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<List<InvoiceLineItemDto>>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<InvoiceLineItemDto>>(exception.Message);
+            }
+        }
+
+        public async Task<Response<InvoiceLineItemDto>> GetInvoiceLineItemAsync(
+            Guid invoiceId,
+            Guid lineItemId)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{invoiceId}/lineItems/{lineItemId}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<InvoiceLineItemDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<InvoiceLineItemDto>(exception.Message);
+            }
+        }
     }
 }

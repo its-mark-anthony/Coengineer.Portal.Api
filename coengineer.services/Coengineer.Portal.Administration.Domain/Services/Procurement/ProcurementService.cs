@@ -221,8 +221,9 @@ namespace Coengineer.Portal.Administration.Domain
                 var criteria = new ProcurementItemListCriteria { ProcurementId = procurementId };
                 var procurements = await Task.Run(() => _lineItemQuery
                     .GetQuery(criteria).ToList());
+                var totalCount = _lineItemQuery.GetTotalCount();
 
-                return Response<List<ProcurementLineItemDto>>.Success(procurements);
+                return Response<List<ProcurementLineItemDto>>.Success(procurements, totalCount);
             }
             catch (Exception ex)
             {

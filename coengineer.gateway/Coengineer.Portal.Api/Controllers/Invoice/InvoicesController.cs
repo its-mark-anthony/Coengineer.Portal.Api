@@ -62,7 +62,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("invoices/{id}")]
         [AuthorizePermission(PermissionCode.InvoiceView)]
         [ProducesResponseType(typeof(Response<InvoiceDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetByIdAsync(Guid id)
+        public async Task<IActionResult> GetAsync(Guid id)
         {
             var response = await _apiInvoiceService.GetInvoiceAsync(id);
             return ApiResponse(response);
@@ -99,5 +99,38 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiInvoiceService.UpdateInvoiceAsync(id, payload);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Gets the Invoice Line Items List
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        [HttpGet]
+        [Route("invoices/{id}/lineItems")]
+        [ProducesResponseType(typeof(Response<List<InvoiceLineItemDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.InvoiceView)]
+        public async Task<IActionResult> GetLineItemsAsync(Guid id)
+        {
+            var response = await _apiInvoiceService.GetInvoiceLineItemsAsync(id);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets specific Invoice Line Item
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        /// <param name="lineItemId">Id of the specific line item to obtain.</param>
+        [HttpGet]
+        [Route("invoices/{id}/lineItems/{lineItemId}")]
+        [ProducesResponseType(typeof(Response<InvoiceLineItemDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<InvoiceLineItemDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.InvoiceView)]
+        public async Task<IActionResult> GetLineItemAsync(
+            Guid id,
+            Guid lineItemId)
+        {
+            var response = await _apiInvoiceService.GetInvoiceLineItemAsync(id, lineItemId);
+            return ApiResponse(response);
+        }
+
     }
 }

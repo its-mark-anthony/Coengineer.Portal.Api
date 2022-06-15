@@ -138,15 +138,15 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         /// <param name="itemId">Id of the specific item to obtain.</param>
         [HttpGet]
-        [Route("procurements/{id}/lineItems/{itemId}")]
+        [Route("procurements/{id}/lineItems/{lineItemId}")]
         [ProducesResponseType(typeof(Response<ProcurementLineItemDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProcurementLineItemDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetProcurementLineItemAsync(
             Guid id,
-            Guid itemId)
+            Guid lineItemId)
         {
-            var response = await _apiProcurementService.GetProcurementLineItemAsync(id, itemId);
+            var response = await _apiProcurementService.GetProcurementLineItemAsync(id, lineItemId);
             return ApiResponse(response);
         }
 

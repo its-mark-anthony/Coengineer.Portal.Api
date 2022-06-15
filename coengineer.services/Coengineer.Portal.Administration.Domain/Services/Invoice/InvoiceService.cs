@@ -4,6 +4,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,7 @@ namespace Coengineer.Portal.Administration.Domain
     {
         private readonly IInvoiceQuery _invoiceQuery;
         private readonly IInvoiceSummaryQuery _summaryQuery;
+        private readonly IInvoiceLineItemQuery _lineItemQuery;
 
         private readonly IInvoiceCreateCommand _createCommand;
         private readonly IInvoiceUpdateCommand _updateCommand;
@@ -28,6 +30,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             IInvoiceQuery invoiceQuery,
             IInvoiceSummaryQuery summaryQuery,
+            IInvoiceLineItemQuery lineItemQuery,
 
             IInvoiceCreateCommand createCommand,
             IInvoiceUpdateCommand updateCommand)
@@ -35,6 +38,7 @@ namespace Coengineer.Portal.Administration.Domain
         {
             _invoiceQuery = invoiceQuery;
             _summaryQuery = summaryQuery;
+            _lineItemQuery = lineItemQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -46,8 +50,9 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listingCriteria = Mapper.Map<InvoiceSummaryCriteria>(criteria);
-                var summary = await Task.Run(() => _summaryQuery
-                    .GetQuery(listingCriteria).ToList());
+                var summary = await _summaryQuery
+                    .GetQuery(listingCriteria)
+                    .ToListAsync();
                 var totalCount = _summaryQuery.GetTotalCount();
 
                 return Response<List<InvoiceSummaryDto>>.Success(summary, totalCount);
@@ -123,6 +128,45 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while updating invoice with id {id}.");
+            }
+        }
+
+        public async Task<Response<List<InvoiceLineItemDto>>> GetInvoiceLineItemsAsync(Guid invoiceId)
+        {
+            try
+            {
+                var invoiceLineItems = await _lineItemQuery
+                    .GetQuery(new InvoiceItemListCriteria() { InvoiceId = invoiceId })
+                    .ToListAsync();
+                var totalCount = _lineItemQuery.GetTotalCount();
+
+                return Response<List<InvoiceLineItemDto>>.Success(invoiceLineItems, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<InvoiceLineItemDto>>.BadRequestError(
+                    $"Error while retrieving invoice line items.");
+            }
+        }
+
+        public async Task<Response<InvoiceLineItemDto>> GetInvoiceLineItemAsync(
+            Guid invoiceId,
+            Guid lineItemId)
+        {
+            try
+            {
+                var criteria = new InvoiceItemListCriteria { Id = lineItemId, InvoiceId = invoiceId };
+                var invoiceLineItem = await Task.Run(() => _lineItemQuery
+                    .GetQuery(criteria).FirstOrDefault());
+
+                return Response<InvoiceLineItemDto>.Success(invoiceLineItem);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<InvoiceLineItemDto>.BadRequestError(
+                    $"Error while updating invoice line item with id: {lineItemId}.");
             }
         }
     }
