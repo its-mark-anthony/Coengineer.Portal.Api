@@ -406,6 +406,13 @@
             <param name="id">Id of the entity to obtain.</param>
             <param name="lineItemId">Id of the specific line item to obtain.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.CreateLineItemAsync(System.Guid,Coengineer.Portal.Models.InvoiceLineItemSaveDto)">
+            <summary>
+            Creates a Invoice Line Item
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+            <param name="payload">Entity payload to create.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.JobsController">
             <summary>
             Jobs controller class
@@ -547,7 +554,7 @@
             Gets specific Procurement Line Item
             </summary>
             <param name="id">Id of the entity to obtain.</param>
-            <param name="itemId">Id of the specific item to obtain.</param>
+            <param name="lineItemId">Id of the specific item to obtain.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CreateProcurementLineItemAsync(System.Guid,Coengineer.Portal.Models.ProcurementLineItemSaveDto)">
             <summary>

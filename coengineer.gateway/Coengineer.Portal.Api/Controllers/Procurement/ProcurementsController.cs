@@ -136,7 +136,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// Gets specific Procurement Line Item
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
-        /// <param name="itemId">Id of the specific item to obtain.</param>
+        /// <param name="lineItemId">Id of the specific item to obtain.</param>
         [HttpGet]
         [Route("procurements/{id}/lineItems/{lineItemId}")]
         [ProducesResponseType(typeof(Response<ProcurementLineItemDto>), (int)HttpStatusCode.OK)]

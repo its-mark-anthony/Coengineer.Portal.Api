@@ -65,5 +65,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await _invoiceService.GetInvoiceLineItemAsync(id, lineItemId);
             return Ok(response);
         }
+
+        [HttpPost]
+        [Route("invoices/{id}/lineItems")]
+        public async Task<IActionResult> CreateLineItemAsync(
+            Guid id,
+            [FromBody] InvoiceLineItemSaveDto payload)
+        {
+            var response = await _invoiceService.CreateInvoiceLineItemAsync(id, payload);
+            return Ok(response);
+        }
     }
 }

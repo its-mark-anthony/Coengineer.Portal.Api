@@ -132,5 +132,22 @@ namespace Coengineer.Portal.Api.Controllers
             return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Creates a Invoice Line Item
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("invoices/{id}/lineItems")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.InvoiceManage)]
+        public async Task<IActionResult> CreateLineItemAsync(
+            Guid id,
+            [FromBody] InvoiceLineItemSaveDto payload)
+        {
+            var response = await _apiInvoiceService.CreateInvoiceLineItemAsync(id, payload);
+            return ApiResponse(response);
+        }
     }
 }

@@ -24,5 +24,9 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<InvoiceLineItemDto>> GetInvoiceLineItemAsync(
             Guid invoiceId,
             Guid lineItemId);
+
+        Task<Response<IdResponseDto>> CreateInvoiceLineItemAsync(
+            Guid invoiceId,
+            InvoiceLineItemSaveDto payload);
     }
 }

@@ -128,5 +128,26 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<InvoiceLineItemDto>(exception.Message);
             }
         }
+
+        public async Task<Response<IdResponseDto>> CreateInvoiceLineItemAsync(
+            Guid invoiceId,
+            InvoiceLineItemSaveDto payload)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{invoiceId}/lineItems";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(apiEndPoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
     }
 }

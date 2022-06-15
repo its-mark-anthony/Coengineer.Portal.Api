@@ -7,18 +7,18 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public interface IInvoiceItemCreateCommand :
+    public interface IInvoiceLineItemCreateCommand :
         IDbCommand2<InvoiceLineItemCreateCommandModel, IdResponseDto>
     { }
 
-    public class InvoiceItemCreateCommand :
+    public class InvoiceLineItemCreateCommand :
         DbCommandBase2<InvoiceLineItemCreateCommandModel, IdResponseDto>,
-        IInvoiceItemCreateCommand
+        IInvoiceLineItemCreateCommand
     {
         private Invoice _invoice;
         private InvoiceLineItem _createEntityRef;
 
-        public InvoiceItemCreateCommand(AdministrationDbContext dbContext)
+        public InvoiceLineItemCreateCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
         { }
 
