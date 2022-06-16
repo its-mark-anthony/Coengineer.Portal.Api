@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbCommandBase2<ProcurementLineItemUpdateCommandModel, IdResponseDto>,
         IProcurementLineItemUpdateCommand
     {
-        private ProcurementLineItem _procurementItem;
+        private ProcurementLineItem _procuremenLinetItem;
 
         public ProcurementLineItemUpdateCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
@@ -22,25 +22,25 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
-            _procurementItem.ItemId = _cmd.ItemId;
-            _procurementItem.ItemType = _cmd.ItemType;
-            _procurementItem.Description = _cmd.Description;
-            _procurementItem.AccountAllocation = _cmd.AccountAllocation;
-            _procurementItem.Quantity = _cmd.Quantity;
-            _procurementItem.UnitPrice = _cmd.UnitPrice;
-            _procurementItem.Status = _cmd.Status;
+            _procuremenLinetItem.ItemId = _cmd.ItemId;
+            _procuremenLinetItem.ItemType = _cmd.ItemType;
+            _procuremenLinetItem.Description = _cmd.Description;
+            _procuremenLinetItem.AccountAllocation = _cmd.AccountAllocation;
+            _procuremenLinetItem.Quantity = _cmd.Quantity;
+            _procuremenLinetItem.UnitPrice = _cmd.UnitPrice;
+            _procuremenLinetItem.Status = _cmd.Status;
 
-            await Task.Run(() => DbContext.UpdateRange(_procurementItem));
-            _result.Id = _procurementItem.Id;
+            await Task.Run(() => DbContext.UpdateRange(_procuremenLinetItem));
+            _result.Id = _procuremenLinetItem.Id;
         }
 
         protected override bool ValidateModel()
         {
             var context = (DbContext as AdministrationDbContext);
-            _procurementItem = context.ProcurementLineItems
+            _procuremenLinetItem = context.ProcurementLineItems
                 .SingleOrDefault(p => p.Id == _cmd.ProcurementLineItemId);
 
-            return !Equals(_procurementItem, null) &&
+            return !Equals(_procuremenLinetItem, null) &&
                 !Equals(_cmd.ProcurementLineItemId, Guid.Empty);
         }
     }

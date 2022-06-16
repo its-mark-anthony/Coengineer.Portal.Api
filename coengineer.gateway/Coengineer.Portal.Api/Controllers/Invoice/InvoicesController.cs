@@ -149,5 +149,25 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiInvoiceService.CreateInvoiceLineItemAsync(id, payload);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Updates a Invoice Line Item
+        /// </summary>
+        /// <param name="id">Id of the parent entity of the item.</param>
+        /// <param name="lineItemId">Id of the entity line item to update.</param>
+        /// <param name="payload">Entity payload to update.</param>
+        [HttpPut]
+        [Route("invoices/{id}/lineItems/{lineItemId}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.InvoiceManage)]
+        public async Task<IActionResult> UpdateLineItemAsync(
+            Guid id,
+            Guid lineItemId,
+            [FromBody] InvoiceLineItemSaveDto payload)
+        {
+            var response = await _apiInvoiceService.UpdateInvoiceLineItemAsync(id, lineItemId, payload);
+            return ApiResponse(response);
+        }
     }
 }

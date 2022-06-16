@@ -29,5 +29,10 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<IdResponseDto>> CreateInvoiceLineItemAsync(
             Guid invoiceId,
             InvoiceLineItemSaveDto payload);
+
+        Task<Response<IdResponseDto>> UpdateInvoiceLineItemAsync(
+            Guid invoiceId,
+            Guid lineItemId,
+            InvoiceLineItemSaveDto payload);
     }
 }

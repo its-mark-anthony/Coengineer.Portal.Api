@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IInvoiceCreateCommand _createCommand;
         private readonly IInvoiceUpdateCommand _updateCommand;
         private readonly IInvoiceLineItemCreateCommand _lineItemCreateCommand;
-
+        private readonly IInvoiceLineItemUpdateCommand _lineItemUpdateCommand;
 
         public InvoiceService(
             AdministrationDbContext context,
@@ -36,7 +36,8 @@ namespace Coengineer.Portal.Administration.Domain
 
             IInvoiceCreateCommand createCommand,
             IInvoiceUpdateCommand updateCommand,
-            IInvoiceLineItemCreateCommand lineItemCreateCommand)
+            IInvoiceLineItemCreateCommand lineItemCreateCommand,
+            IInvoiceLineItemUpdateCommand lineItemUpdateCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _invoiceQuery = invoiceQuery;
@@ -46,6 +47,7 @@ namespace Coengineer.Portal.Administration.Domain
             _createCommand = createCommand;
             _updateCommand = updateCommand;
             _lineItemCreateCommand = lineItemCreateCommand;
+            _lineItemUpdateCommand = lineItemUpdateCommand;
         }
 
         public async Task<Response<List<InvoiceSummaryDto>>> GetInvoicesAsync(
@@ -198,6 +200,35 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while creating invoice line item.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> UpdateInvoiceLineItemAsync(
+            Guid invoiceId,
+            Guid lineItemId,
+            InvoiceLineItemSaveDto payload)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<InvoiceLineItemUpdateCommandModel>(payload);
+                commandModel.InvoiceId = invoiceId;
+                commandModel.InvoiceLineItemId = lineItemId;
+
+                await _lineItemUpdateCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _lineItemUpdateCommand.GetResult();
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating invoice line item with id {lineItemId}.");
             }
         }
     }

@@ -413,6 +413,14 @@
             <param name="id">Id of the entity to obtain.</param>
             <param name="payload">Entity payload to create.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.UpdateLineItemAsync(System.Guid,System.Guid,Coengineer.Portal.Models.InvoiceLineItemSaveDto)">
+            <summary>
+            Updates a Invoice Line Item
+            </summary>
+            <param name="id">Id of the parent entity of the item.</param>
+            <param name="lineItemId">Id of the entity line item to update.</param>
+            <param name="payload">Entity payload to update.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.JobsController">
             <summary>
             Jobs controller class
