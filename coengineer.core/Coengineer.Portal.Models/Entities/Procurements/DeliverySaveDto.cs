@@ -5,6 +5,8 @@ namespace Coengineer.Portal.Models
 {
     public class DeliverySaveDto
     {
+        public Guid? Id { get; set; }
+
         public string ContactUserName { get; set; }
 
         public Guid? ContactUserId { get; set; }

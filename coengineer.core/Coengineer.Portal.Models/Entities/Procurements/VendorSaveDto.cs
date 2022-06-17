@@ -6,6 +6,8 @@ namespace Coengineer.Portal.Models
 {
     public class VendorSaveDto
     {
+        public Guid? Id { get; set; }
+
         public string Name { get; set; }
 
         public string SupplierReference { get; set; }

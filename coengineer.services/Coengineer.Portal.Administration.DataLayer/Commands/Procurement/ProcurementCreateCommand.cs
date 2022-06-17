@@ -32,6 +32,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
+            var context = (DbContext as AdministrationDbContext);
+
             _createEntityRef = new Procurement()
             {
                 OrderNo = GenerateOrderNo(),
@@ -46,10 +48,37 @@ namespace Coengineer.Portal.Administration.DataLayer
                 LineItems = CreateLineItems()
             };
 
+            // Update existing Delivery
+            if (!Equals(_cmd.Delivery?.Id, null) && _cmd.Delivery.Id != Guid.Empty)
+            {
+                var delivery = context.Deliveries
+                    .SingleOrDefault(delivery => delivery.Id == _cmd.Delivery.Id);
+                if (delivery != null)
+                {
+                    delivery = _mapper.Map<Delivery>(_cmd.Delivery);
+                    await Task.Run(() => DbContext.UpdateRange(delivery));
+                }
+                _createEntityRef.DeliveryId = _cmd.Delivery.Id.Value;
+                _createEntityRef.Delivery = null;
+            }
+
+            // Update existing Vendor
+            if (!Equals(_cmd.Vendor?.Id, null) && _cmd.Vendor.Id != Guid.Empty)
+            {
+                var vendor = context.Vendors
+                    .SingleOrDefault(vendor => vendor.Id == _cmd.Vendor.Id);
+                if (vendor != null)
+                {
+                    vendor = _mapper.Map<Vendor>(_cmd.Vendor);
+                    await Task.Run(() => DbContext.UpdateRange(vendor));
+                }
+                _createEntityRef.VendorId = _cmd.Vendor.Id.Value;
+                _createEntityRef.Vendor = null;
+            }
+
             // Update user name for User Id
             if (!Equals(_cmd.Delivery?.ContactUserId, null))
             {
-                var context = (DbContext as AdministrationDbContext);
                 var userInfo = context.Users
                     .Where(user => user.Id == _cmd.Delivery.ContactUserId)
                     .ToList();
