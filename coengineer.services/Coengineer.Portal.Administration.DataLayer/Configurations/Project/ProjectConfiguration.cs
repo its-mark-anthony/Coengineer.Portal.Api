@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             builder
                 .HasMany(project => project.EntityModuleApprovalPaths)
                 .WithOne()
-                .HasForeignKey(task => task.EntityId)
+                .HasForeignKey(path => path.EntityId)
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }

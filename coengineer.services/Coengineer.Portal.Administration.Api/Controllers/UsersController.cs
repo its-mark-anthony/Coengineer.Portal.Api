@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
     [ApiController]
-    [Route("users")]
     public class UsersController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -18,7 +17,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        [Route("search")]
+        [Route("users/search")]
         public async Task<IActionResult> SearchAsync(
             [FromBody] UsersCriteriaDto criteria)
         {
@@ -27,7 +26,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{id}")]
+        [Route("users/{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
             var user = await _userService.GetUserAsync(id);
@@ -35,6 +34,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
+        [Route("users")]
         public async Task<IActionResult> CreateAsync([FromBody] UserCreateDto createEntity)
         {
             var createdEntity = await _userService.CreateUserAsync(createEntity);
@@ -42,7 +42,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPut]
-        [Route("{id}")]
+        [Route("users/{id}")]
         public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] UserUpdateDto updateEntity)
         {
             var updatedEntity = await _userService.UpdateUserAsync(id, updateEntity);
@@ -50,7 +50,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpDelete]
-        [Route("{id}")]
+        [Route("users/{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             var deletedEntity = await _userService.DeleteEntityAsync(id);
@@ -58,7 +58,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{id}/roles")]
+        [Route("users/{id}/roles")]
         public async Task<IActionResult> GetAllUserRolesAsync(
             Guid id,
             [FromQuery] UserRolesCriteriaDto criteria)
@@ -68,7 +68,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        [Route("{id}/roles/{roleId}")]
+        [Route("users/{id}/roles/{roleId}")]
         public async Task<IActionResult> AssingUserRoleAsync(Guid id, Guid roleId)
         {
             var assignedEntity = await _userService.AssignUserRoleAsync(id, roleId);
@@ -76,7 +76,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpDelete]
-        [Route("{id}/roles/{roleId}")]
+        [Route("users/{id}/roles/{roleId}")]
         public async Task<IActionResult> DeleteUserRoleAsync(Guid id, Guid roleId)
         {
             var deletedEntity = await _userService.DeleteUserRoleAsync(id, roleId);
@@ -84,7 +84,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{id}/projects")]
+        [Route("users/{id}/projects")]
         public async Task<IActionResult> GetAllUserProjectsAsync(
             Guid id,
             [FromQuery] UserProjectsCriteriaDto criteria)
@@ -94,7 +94,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        [Route("{id}/projects/{projectId}")]
+        [Route("users/{id}/projects/{projectId}")]
         public async Task<IActionResult> AssignUserProjectAsync(Guid id, Guid projectId)
         {
             var assignedEntity = await _userService.AssignUserProjectAsync(id, projectId);
@@ -102,7 +102,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpDelete]
-        [Route("{id}/projects/{projectId}")]
+        [Route("users/{id}/projects/{projectId}")]
         public async Task<IActionResult> DeleteUserProjectAsync(Guid id, Guid projectId)
         {
             var deletedEntity = await _userService.DeleteUserProjectAsync(id, projectId);
@@ -110,7 +110,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{id}/approval-paths")]
+        [Route("users/{id}/approval-paths")]
         public async Task<IActionResult> GetAllUserApprovalPathsAsync(
             Guid id,
             [FromQuery] UserModuleApprovalPathsCriteriaDto criteria)
@@ -120,7 +120,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        [Route("{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
+        [Route("users/{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
         public async Task<IActionResult> AssignUserApprovalPathAsync(Guid id, Guid approvalPathId, Guid moduleId)
         {
             var assignedEntity = await _userService.AssignUserModuleApprovalPathAsync(id, approvalPathId, moduleId);
@@ -128,7 +128,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpDelete]
-        [Route("{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
+        [Route("users/{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
         public async Task<IActionResult> DeleteUserApprovalPathAsync(Guid id, Guid approvalPathId, Guid moduleId)
         {
             var deletedEntity = await _userService.DeleteUserModuleApprovalPathAsync(id, approvalPathId, moduleId);
@@ -136,7 +136,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{id}/modules/{moduleId}")]
+        [Route("users/{id}/modules/{moduleId}")]
         public async Task<IActionResult> GetUserModuleApprovalPathAsync(Guid id, Guid moduleId)
         {
             var entities = await _userService.GetUserModuleApprovalPathAsync(id, moduleId);
@@ -144,7 +144,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("settings")]
+        [Route("users/settings")]
         public async Task<IActionResult> GetUserSettingsAsync()
         {
             var entities = await _userService.GetUserSettingsAsync();
@@ -152,7 +152,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPut]
-        [Route("settings/{settingId}")]
+        [Route("users/settings/{settingId}")]
         public async Task<IActionResult> UpdateUserSettingsAsync(
             Guid settingId,
             [FromBody] SettingUpdateDto payload)
@@ -162,7 +162,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPut]
-        [Route("{id}/activate")]
+        [Route("users/{id}/activate")]
         public async Task<IActionResult> ActivateUserAsync(
             Guid id)
         {
@@ -171,7 +171,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPut]
-        [Route("{id}/deactivate")]
+        [Route("users/{id}/deactivate")]
         public async Task<IActionResult> DeactivateUserAsync(
             Guid id)
         {

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.Domain
@@ -12,19 +11,18 @@ namespace Coengineer.Portal.Administration.Domain
     {
         Task<Response<ProjectDetailsDto>> GetProjectAsync(Guid id);
 
-        Task<Response<List<ProjectDto>>> GetProjectsAsync(
-            Request<ProjectsCriteria> request);
+        Task<Response<List<ProjectDto>>> GetProjectsAsync(ProjectsCriteriaDto criteria);
 
-        Task<Response<ProjectDetailsDto>> CreateProjectAsync(
+        Task<Response<IdResponseDto>> CreateProjectAsync(
             ProjectCreateDto createPayload);
 
-        Task<Response<ProjectDetailsDto>> UpdateProjectAsync(
+        Task<Response<IdResponseDto>> UpdateProjectAsync(
             Guid id,
             ProjectUpdateDto updatePayload);
 
-        Task<Response<ProjectDetailsDto>> DeleteProjectAsync(Guid id);
+        Task<Response<bool>> DeleteProjectAsync(Guid id);
 
-        Task<Response<ProjectDto>> CloneEntityAsync(
+        Task<Response<IdResponseDto>> CloneEntityAsync(
             Guid id,
             ProjectCloneDto payload);
     }

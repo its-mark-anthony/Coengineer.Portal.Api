@@ -15,172 +15,182 @@ namespace Coengineer.Portal.Administration.Domain
     public class ProjectService
         : EntityServiceBase<AdministrationDbContext>, IProjectService
     {
-        private IBudgetService _budgetService;
+        private readonly IBudgetService _budgetService;
+        private readonly IAttachmentService _attachmentService;
+
+        private readonly IProjectListQuery _listQuery;
+        private readonly IProjectDetailsQuery _detailQuery;
+
+        private readonly IProjectCreateCommand _createCommand;
+        private readonly IProjectUpdateCommand _updateCommand;
+        private readonly IProjectDeleteCommand _deleteCommand;
+
+        private readonly IProjectCloneCommand _cloneCommand;
 
         public ProjectService(
             AdministrationDbContext context,
             IMapper mapper,
             ILogger<ProjectService> logger,
 
-            IBudgetService budgetService
+            IProjectListQuery listQuery,
+            IProjectDetailsQuery detailQuery,
+
+            IProjectCreateCommand createCommand,
+            IProjectUpdateCommand updateCommand,
+            IProjectDeleteCommand deleteCommand,
+            IProjectCloneCommand cloneCommand,
+
+            IBudgetService budgetService,
+            IAttachmentService attachmentService
             )
             : base(context, context.UserContext, mapper, logger)
         {
             _budgetService = budgetService;
+            _attachmentService = attachmentService;
+
+            _listQuery = listQuery;
+            _detailQuery = detailQuery;
+
+            _createCommand = createCommand;
+            _updateCommand = updateCommand;
+            _deleteCommand = deleteCommand;
+            _cloneCommand = cloneCommand;
         }
 
         public async Task<Response<List<ProjectDto>>> GetProjectsAsync(
-            Request<ProjectsCriteria> request)
+            ProjectsCriteriaDto criteria)
         {
-            var queryRequest = new GetProjectsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-
-            if (queryResult.Failed)
-                return Response<List<ProjectDto>>.DatabaseRequestError(queryResult.ErrorMessage);
-
-            // Create the tree structure of the tasks obtained
-            var treeBuilder = new TreeBuilderCreator<ProjectTask, ProjectTaskDto>(
-                task => Mapper.Map<ProjectTaskDto>(task),
-                task => !task.ParentTaskId.HasValue,
-                (parent, target) => parent.Id == target.ParentTaskId,
-                (parent, child) => parent.Tasks.Add(child),
-                (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
-
-            var projectDtoList = new List<ProjectDto>();
-            queryResult.Data.ToList().ForEach(project =>
+            try
             {
-                var projectDto = Mapper.Map<ProjectDto>(project);
-                projectDto.Tasks = new TreeStructureDirector<ProjectTask, ProjectTaskDto>(treeBuilder)
-                    .TransformTreeNodes(project.Tasks.ToList())
-                    .ToList();
-                projectDtoList.Add(projectDto);
-            });
-            return Response<List<ProjectDto>>.Success(projectDtoList, queryResult.TotalCount);
+                var listCriteria = Mapper.Map<ProjectListCriteria>(criteria);
+                var projects = await Task.Run(() => _listQuery
+                    .GetQuery(listCriteria).ToList());
+
+                var totalCount = _listQuery.GetTotalCount();
+                return Response<List<ProjectDto>>.Success(projects, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProjectDto>>.BadRequestError(
+                    $"Error while retrieving projects.");
+            }
         }
 
         public async Task<Response<ProjectDetailsDto>> GetProjectAsync(Guid id)
         {
-            var criteria = new ProjectsCriteria()
+            try
             {
-                Id = id,
-                IncludeBudgets = true,
-                IncludeDurationMonths = true
-            };
-            var queryRequest = new GetProjectsQuery(
-                DbContext,
-                new Request<ProjectsCriteria>(criteria));
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-                return Response<ProjectDetailsDto>.DatabaseRequestError(queryResult.ErrorMessage);
+                var projectDetails = await Task.Run(() => _detailQuery
+                    .GetQuery(new ProjectDetailCriteria() { ProjectId = id })
+                    .FirstOrDefault());
 
-            var mappedEntity = Mapper.Map<ProjectDetailsDto>(queryResult.Data.FirstOrDefault());
-            return Response<ProjectDetailsDto>.Success(mappedEntity);
+                return Response<ProjectDetailsDto>.Success(projectDetails);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ProjectDetailsDto>.BadRequestError(
+                    $"Error while retrieving project with id: {id}.");
+            }
         }
 
-        public async Task<Response<ProjectDetailsDto>> CreateProjectAsync(
+        public async Task<Response<IdResponseDto>> CreateProjectAsync(
             ProjectCreateDto createPayload)
         {
-            var validationErrors = ValidateProperties(createPayload);
-            if (!validationErrors.IsNullOrEmpty())
+            try
             {
-                return Response<ProjectDetailsDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
+                var validationErrors = ValidateProperties(createPayload);
+                if (!validationErrors.IsNullOrEmpty())
+                {
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+                }
+
+                var commandModel = Mapper.Map<ProjectCreateCommandModel>(createPayload);
+                await _createCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _createCommand.GetResult();
+                return Response<IdResponseDto>.Success(entityResult);
             }
-
-            var response = await CreateEntityAsync<
-                DataLayer.Project,
-                ProjectCreateDto,
-                ProjectDetailsDto>(createPayload);
-
-            return response;
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating project.");
+            }
         }
 
-        public async Task<Response<ProjectDetailsDto>> UpdateProjectAsync(
+        public async Task<Response<IdResponseDto>> UpdateProjectAsync(
             Guid id,
             ProjectUpdateDto updatePayload)
         {
-            var validationErrors = ValidateProperties(updatePayload);
-            if (!validationErrors.IsNullOrEmpty())
+            try
             {
-                return Response<ProjectDetailsDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.UnprocessableEntityError));
+                var validationErrors = ValidateProperties(updatePayload);
+                if (!validationErrors.IsNullOrEmpty())
+                {
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+                }
+
+                // Execute update entity
+                var commandModel = Mapper.Map<ProjectUpdateCommandModel>(updatePayload);
+                commandModel.ProjectId = id;
+                await _updateCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _updateCommand.GetResult();
+                return Response<IdResponseDto>.Success(entityResult);
             }
-
-            // Execute update entity
-            var response = await UpdateEntityAsync<
-                DataLayer.Project,
-                ProjectUpdateDto,
-                ProjectsCriteria,
-                ProjectDetailsDto>(id, updatePayload);
-
-            return response;
+            catch(Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating project.");
+            }
         }
 
-        public async Task<Response<ProjectDetailsDto>> DeleteProjectAsync(Guid id)
+        public async Task<Response<bool>> DeleteProjectAsync(Guid id)
         {
-            var criteria = new ProjectsCriteria() { Id = id };
-            var getQuery = new GetProjectsQuery(
-                DbContext,
-                new Request<ProjectsCriteria>(criteria));
-            var getResponse = await getQuery.ExecuteQueryAsync();
-            if (getResponse.Failed)
+            try
             {
-                return Response<ProjectDetailsDto>.DatabaseRequestError(getResponse.ErrorMessage);
-            }
+                await _deleteCommand.ExecuteAsync(new ProjectDeleteCommandModel() { ProjectId = id });
+                var entityResult = _deleteCommand.GetResult();
 
-            if (getResponse.Data.IsNullOrEmpty())
+                foreach (var attachment in entityResult.Attachments)
+                    await _attachmentService.DeleteAttachmentAsync(attachment.Id);
+
+                return Response<bool>.Success(true);
+            }
+            catch(Exception ex)
             {
-                return Response<ProjectDetailsDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while deleting project with id: {id}.");
             }
-
-            var queryProject = getResponse.Data.FirstOrDefault();
-            var deleteRequest = new DeleteEntitiesCommand<Project>(DbContext, queryProject);
-            var deleteResult = await deleteRequest.ExecuteAsync();
-            if (deleteResult.Failed)
-            {
-                return Response<ProjectDetailsDto>.DatabaseRequestError(deleteResult.ErrorMessage);
-            }
-
-            var mappedEntity = Mapper.Map<Project, ProjectDetailsDto>(deleteResult.Data.FirstOrDefault());
-            return Response<ProjectDetailsDto>.Success(mappedEntity);
         }
 
-        public async Task<Response<ProjectDto>> CloneEntityAsync(Guid id, ProjectCloneDto payload)
+        public async Task<Response<IdResponseDto>> CloneEntityAsync(Guid id, ProjectCloneDto payload)
         {
-            var request = new Request<ProjectsCriteria>(new ProjectsCriteria() { Id = id });
-            var query = new GetProjectsQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
+            try
             {
-                return Response<ProjectDto>.DatabaseRequestError(response.ErrorMessage);
-            }
+                var commandModel = Mapper.Map<ProjectCloneCommandModel>(payload);
+                commandModel.ProjectId = id;
+                await _cloneCommand.ExecuteAsync(commandModel);
 
-            if (response.Data.IsNullOrEmpty())
+                var entityResult = _cloneCommand.GetResult();
+
+                // create the related Budgets/Task
+                await _budgetService.CloneBudgetsByProjectIdAsync(id, entityResult.Id);
+
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (Exception ex)
             {
-                return Response<ProjectDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while cloning project with id: {id}.");
             }
-
-            // At first Create Clone Project without Task
-            var clonedProject = Mapper.Map(payload, response.Data.FirstOrDefault());
-            clonedProject.Id = Guid.Empty;
-            clonedProject.Tasks = null;
-
-            var command = new CreateEntitiesCommand<Project>(
-                DbContext, new[] { clonedProject });
-            var createResponse = await command.ExecuteAsync();
-            if (createResponse.Failed || createResponse.Data.IsNullOrEmpty())
-            {
-                return Response<ProjectDto>.DatabaseRequestError(createResponse.Failed ?
-                        createResponse.ErrorMessage : Resource.GetString(CoreResource.DatabaseIssue));
-            }
-            var mappedEntity = Mapper.Map<ProjectDto>(createResponse.Data.FirstOrDefault());
-
-            // Then create the related Budgets/Task
-            await _budgetService.CloneBudgetsByProjectIdAsync(id, mappedEntity.Id);
-
-            return Response<ProjectDto>.Success(mappedEntity);
         }
     }
 }

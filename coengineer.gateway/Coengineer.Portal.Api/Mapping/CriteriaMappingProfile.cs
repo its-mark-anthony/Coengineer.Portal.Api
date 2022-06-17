@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Api
 
             CreateMap<AttachmentsCriteriaDto, AttachmentsCriteria>(MemberList.Destination).ReverseMap();
 
-            CreateMap<ProjectsCriteriaDto, ProjectsCriteria>(MemberList.Destination).ReverseMap();
+            //CreateMap<ProjectsCriteriaDto, ProjectsCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<ProjectTasksCriteriaDto, ProjectTasksCriteria>(MemberList.Destination).ReverseMap();
 
             CreateMap<ReportColumnGroupsCriteriaDto, ReportColumnGroupsCriteria>(MemberList.Destination).ReverseMap();

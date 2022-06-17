@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using NodaTime;
@@ -42,6 +43,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<UserProject> UserProjects { get; set; }
 
-        public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
+        public virtual IEnumerable<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
     }
 }

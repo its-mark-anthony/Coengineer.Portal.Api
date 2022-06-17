@@ -49,9 +49,5 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<bool>> DeleteClientContractAsync(
             Guid id,
             Guid contractId);
-
-        Task<Response<List<AttachmentDto>>> DeleteAttachmentsAsync(
-            Guid entityId,
-            EntityType entityType);
     }
 }

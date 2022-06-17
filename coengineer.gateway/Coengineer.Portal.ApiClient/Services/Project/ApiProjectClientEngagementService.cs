@@ -12,21 +12,15 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiProjectClientEngagementService : ApiClientBase, IApiProjectClientEngagementService
     {
-        private readonly IApiAttachmentService _apiAttachmentService;
-
         public ApiProjectClientEngagementService(
             HttpClient httpClient,
             IServiceProvider serviceProvider,
-            IApiClientConfig apiConfig,
-
-            IApiAttachmentService apiAttachmentService)
+            IApiClientConfig apiConfig)
             : base(apiConfig.AdministrationUrl,
                 ApiConstants.ApiRouteProjects,
                 httpClient,
                 serviceProvider)
-        {
-            _apiAttachmentService = apiAttachmentService;
-        }
+        { }
 
         public async Task<Response<List<ProjectClientPurchaseOrderDto>>> GetClientPurchaseOrderAsync(
             Guid id,
@@ -233,13 +227,6 @@ namespace Coengineer.Portal.ApiClient
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<bool>(exception.Message);
             }
-        }
-
-        public async Task<Response<List<AttachmentDto>>> DeleteAttachmentsAsync(
-            Guid entityId,
-            EntityType entityType)
-        {
-            return await _apiAttachmentService.DeleteAttachmentRequestAsync(entityId, entityType);
         }
     }
 }

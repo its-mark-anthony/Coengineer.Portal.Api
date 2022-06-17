@@ -8,27 +8,27 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiProjectService : IApiClientBase
     {
-        Task<Response<ProjectDto>> CloneProjectAsync(
+        Task<Response<IdResponseDto>> CloneProjectAsync(
             Guid id,
             ProjectCloneDto payload,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<Response<List<ProjectDto>>> SearchProjectsAsync(
-            ProjectsCriteria criteria,
+            ProjectsCriteriaDto criteria,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<Response<ProjectDetailsDto>> GetProjectAsync(
             Guid id,
             ApiRequester requester = ApiRequester.Secured);
 
-        Task<Response<ProjectDetailsDto>> CreateProjectAsync(
+        Task<Response<IdResponseDto>> CreateProjectAsync(
             ProjectCreateDto payload);
 
-        Task<Response<ProjectDetailsDto>> UpdateProjectAsync(
+        Task<Response<IdResponseDto>> UpdateProjectAsync(
             Guid id,
             ProjectUpdateDto payload);
 
-        Task<Response<ProjectDetailsDto>> DeleteProjectAsync(
+        Task<Response<bool>> DeleteProjectAsync(
             Guid id);
     }
 }

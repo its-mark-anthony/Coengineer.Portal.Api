@@ -9,10 +9,11 @@ namespace Coengineer.Portal.Administration.Api
         public ProjectMappingProfile()
         {
             CreateMap<Project, ProjectDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Project, ProjectCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Project, ProjectUpdateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Project, ProjectDetailsDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Project, ProjectCloneDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ProjectsCriteriaDto, ProjectListCriteria>(MemberList.Destination);
+
+            CreateMap<ProjectCreateDto, ProjectCreateCommandModel>(MemberList.Destination);
+            CreateMap<ProjectUpdateDto, ProjectUpdateCommandModel>(MemberList.Destination);
+            CreateMap<ProjectCloneDto, ProjectCloneCommandModel>(MemberList.Destination);
         }
     }
 }

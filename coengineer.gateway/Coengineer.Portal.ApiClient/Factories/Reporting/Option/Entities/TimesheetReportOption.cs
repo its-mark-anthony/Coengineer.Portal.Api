@@ -48,7 +48,7 @@ namespace Coengineer.Portal.ApiClient
 
         private async Task<List<OptionItemDto>> GetProjectOptionsAsync()
         {
-            var projects = await _apiProjectService.SearchProjectsAsync(new ProjectsCriteria(), ApiRequester.Admin);
+            var projects = await _apiProjectService.SearchProjectsAsync(new ProjectsCriteriaDto(), ApiRequester.Admin);
 
             return projects?.Data?.Select(project => new OptionItemDto()
             {
