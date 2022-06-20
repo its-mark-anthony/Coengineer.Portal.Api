@@ -86,5 +86,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await _invoiceService.UpdateInvoiceLineItemAsync(id, lineItemId, payload);
             return Ok(response);
         }
+
+        [HttpDelete]
+        [Route("invoices/{id}/lineItems/{lineItemId}")]
+        public async Task<IActionResult> DeleteLineItemAsync(
+            Guid id,
+            Guid lineItemId)
+        {
+            var response = await _invoiceService.DeleteInvoiceLineItemAsync(lineItemId);
+            return Ok(response);
+        }
     }
 }

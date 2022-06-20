@@ -171,5 +171,25 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
+
+        public async Task<Response<bool>> DeleteInvoiceLineItemAsync(
+            Guid invoiceId,
+            Guid lineItemId)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{invoiceId}/lineItems/{lineItemId}";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).DeleteAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<bool>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<bool>(exception.Message);
+            }
+        }
     }
 }

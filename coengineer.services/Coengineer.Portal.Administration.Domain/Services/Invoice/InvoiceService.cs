@@ -24,6 +24,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IInvoiceUpdateCommand _updateCommand;
         private readonly IInvoiceLineItemCreateCommand _lineItemCreateCommand;
         private readonly IInvoiceLineItemUpdateCommand _lineItemUpdateCommand;
+        private readonly IInvoiceLineItemDeleteCommand _lineItemDeleteCommand;
 
         public InvoiceService(
             AdministrationDbContext context,
@@ -37,7 +38,8 @@ namespace Coengineer.Portal.Administration.Domain
             IInvoiceCreateCommand createCommand,
             IInvoiceUpdateCommand updateCommand,
             IInvoiceLineItemCreateCommand lineItemCreateCommand,
-            IInvoiceLineItemUpdateCommand lineItemUpdateCommand)
+            IInvoiceLineItemUpdateCommand lineItemUpdateCommand,
+            IInvoiceLineItemDeleteCommand lineItemDeleteCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _invoiceQuery = invoiceQuery;
@@ -48,6 +50,7 @@ namespace Coengineer.Portal.Administration.Domain
             _updateCommand = updateCommand;
             _lineItemCreateCommand = lineItemCreateCommand;
             _lineItemUpdateCommand = lineItemUpdateCommand;
+            _lineItemDeleteCommand = lineItemDeleteCommand;
         }
 
         public async Task<Response<List<InvoiceSummaryDto>>> GetInvoicesAsync(
@@ -229,6 +232,28 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while updating invoice line item with id {lineItemId}.");
+            }
+        }
+
+        public async Task<Response<bool>> DeleteInvoiceLineItemAsync(Guid id)
+        {
+            try
+            {
+                var commandModel = new InvoiceLineItemDeleteCommandModel() { InvoiceLineItemId = id };
+                await _lineItemDeleteCommand.ExecuteAsync(commandModel);
+
+                return Response<bool>.Success(true);
+            }
+            catch (DatabaseAccessException dbError)
+            {
+                Logger.LogError(dbError.Message);
+                return Response<bool>.UnprocessableEntityError(dbError.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while deleting invoice line item with id: {id}.");
             }
         }
     }

@@ -34,5 +34,7 @@ namespace Coengineer.Portal.Administration.Domain
             Guid invoiceId,
             Guid lineItemId,
             InvoiceLineItemSaveDto payload);
+
+        Task<Response<bool>> DeleteInvoiceLineItemAsync(Guid id);
     }
 }

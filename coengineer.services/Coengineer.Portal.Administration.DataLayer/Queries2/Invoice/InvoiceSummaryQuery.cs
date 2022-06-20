@@ -36,6 +36,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     !string.IsNullOrWhiteSpace(_criteria.InvoiceNo),
                     (_criteria.OrderReference, invoice => invoice.OrderReference),
                     (_criteria.InvoiceNo, invoice => invoice.InvoiceNo))
+                .ConditionalWhere(() => _criteria.EntityId.HasValue,
+                    invoice => invoice.EntityId.Equals(_criteria.EntityId.Value))
                 .ConditionalWhere(() => _criteria.EntityType.HasValue,
                     invoice => invoice.EntityType.Equals(_criteria.EntityType.Value))
                 .WherePropertyExists(_criteria.EntityIds,
@@ -67,6 +69,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string OrderReference { get; set; }
 
         public string InvoiceNo { get; set; }
+
+        public Guid? EntityId { get; set; }
 
         public EntityType? EntityType { get; set; }
 

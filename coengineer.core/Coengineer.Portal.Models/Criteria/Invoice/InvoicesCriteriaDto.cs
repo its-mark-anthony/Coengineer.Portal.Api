@@ -10,6 +10,8 @@ namespace Coengineer.Portal.Models
 
         public string InvoiceNo { get; set; }
 
+        public Guid? EntityId { get; set; }
+
         public EntityType? EntityType { get; set; }
 
         public IEnumerable<Guid> EntityIds { get; set; }
