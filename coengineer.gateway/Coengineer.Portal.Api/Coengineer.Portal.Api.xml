@@ -529,7 +529,7 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementsAsync(Coengineer.Portal.Models.ProcurementsCriteriaDto)">
             <summary>
-            Gets the list of approval paths
+            Gets the list of Procurements
             </summary>
             <param name="criteria">Search Criteria</param>
         </member>

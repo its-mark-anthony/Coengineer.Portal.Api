@@ -22,7 +22,7 @@ namespace Coengineer.Portal.ApiClient
               serviceProvider)
         { }
 
-        public async Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(
+        public async Task<Response<List<ProcurementDto>>> GetProcurementsAsync(
             ProcurementsCriteriaDto criteria)
         {
             try
@@ -32,14 +32,14 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
 
-                var procurementResponse = await MapApiEntityResponseAsync<List<ProcurementSummaryDto>>(
+                var procurementResponse = await MapApiEntityResponseAsync<List<ProcurementDto>>(
                     apiResponse.Content);
                 return procurementResponse;
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<List<ProcurementSummaryDto>>(exception.Message);
+                return MapApiErrorEntityResponse<List<ProcurementDto>>(exception.Message);
             }
         }
 

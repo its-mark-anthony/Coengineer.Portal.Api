@@ -19,8 +19,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IApprovalService _approvalService;
         private readonly IAttachmentService _attachmentService;
 
-        private readonly IProcurementListingQuery _listingQuery;
-        private readonly IProcurementQuery _procurementQuery;
+        private readonly IProcurementListQuery _listQuery;
         private readonly IProcurementItemQuery _lineItemQuery;
 
         private readonly IProcurementCreateCommand _createCommand;
@@ -39,8 +38,7 @@ namespace Coengineer.Portal.Administration.Domain
             IApprovalService approvalService,
             IAttachmentService attachmentService,
 
-            IProcurementListingQuery listingQuery,
-            IProcurementQuery procurementQuery,
+            IProcurementListQuery listQuery,
             IProcurementItemQuery lineItemQuery,
 
             IProcurementCreateCommand createCommand,
@@ -54,8 +52,7 @@ namespace Coengineer.Portal.Administration.Domain
             _approvalService = approvalService;
             _attachmentService = attachmentService;
 
-            _listingQuery = listingQuery;
-            _procurementQuery = procurementQuery;
+            _listQuery = listQuery;
             _lineItemQuery = lineItemQuery;
 
             _createCommand = createCommand;
@@ -67,21 +64,22 @@ namespace Coengineer.Portal.Administration.Domain
             _lineItemDeleteCommand = lineItemDeleteCommand;
         }
 
-        public async Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(ProcurementsCriteriaDto criteria)
+        public async Task<Response<List<ProcurementDto>>> GetProcurementsAsync(ProcurementsCriteriaDto criteria)
         {
             try
             {
-                var listCriteria = Mapper.Map<ProcurementListingCriteria>(criteria);
-                var procurements = await Task.Run(() => _listingQuery
-                    .GetQuery(listCriteria).ToList());
-                var totalCount = _listingQuery.GetTotalCount();
+                var listCriteria = Mapper.Map<ProcurementListCriteria>(criteria);
+                var procurements = await _listQuery
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
+                var totalCount = _listQuery.GetTotalCount();
 
-                return Response<List<ProcurementSummaryDto>>.Success(procurements, totalCount);
+                return Response<List<ProcurementDto>>.Success(procurements, totalCount);
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
-                return Response<List<ProcurementSummaryDto>>.BadRequestError(
+                return Response<List<ProcurementDto>>.BadRequestError(
                     $"Error while retrieving procurements.");
             }
         }
@@ -90,8 +88,8 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var procurement = await _procurementQuery
-                    .GetQuery(new BaseCriteria() { Id = id })
+                var procurement = await _listQuery
+                    .GetQuery(new ProcurementListCriteria() { Id = id , IncludeDetails = true })
                     .ToListAsync();
 
                 var mappedEntity = procurement.FirstOrDefault();
@@ -145,7 +143,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
-                    $"Error while creating project budget.");
+                    $"Error while creating procurement.");
             }
         }
 

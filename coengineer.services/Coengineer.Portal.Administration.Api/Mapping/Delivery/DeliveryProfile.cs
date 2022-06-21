@@ -8,41 +8,22 @@ namespace Coengineer.Portal.Administration.Api
     {
         public DeliveryProfile()
         {
-            CreateMap<Delivery, DeliveryDto>(MemberList.Destination)
+            CreateMap<DeliverySaveDto, Delivery>(MemberList.Destination)
                 .ForPath(
-                    destination => destination.Address.Street,
-                    opt => opt.MapFrom(source => source.AddressStreet))
+                    destination => destination.AddressStreet,
+                    opt => opt.MapFrom(source => source.Address.Street))
                 .ForPath(
-                    destination => destination.Address.City,
-                    opt => opt.MapFrom(source => source.AddressCity))
+                    destination => destination.AddressCity,
+                    opt => opt.MapFrom(source => source.Address.City))
                 .ForPath(
-                    destination => destination.Address.State,
-                    opt => opt.MapFrom(source => source.AddressState))
+                    destination => destination.AddressState,
+                    opt => opt.MapFrom(source => source.Address.State))
                 .ForPath(
-                    destination => destination.Address.Country,
-                    opt => opt.MapFrom(source => source.AddressCountry))
+                    destination => destination.AddressCountry,
+                    opt => opt.MapFrom(source => source.Address.Country))
                 .ForPath(
-                    destination => destination.Address.PostalCode,
-                    opt => opt.MapFrom(source => source.AddressPostalCode))
-                .ReverseMap();
-
-            CreateMap<Delivery, DeliverySaveDto>(MemberList.Destination)
-                .ForPath(
-                    destination => destination.Address.Street,
-                    opt => opt.MapFrom(source => source.AddressStreet))
-                .ForPath(
-                    destination => destination.Address.City,
-                    opt => opt.MapFrom(source => source.AddressCity))
-                .ForPath(
-                    destination => destination.Address.State,
-                    opt => opt.MapFrom(source => source.AddressState))
-                .ForPath(
-                    destination => destination.Address.Country,
-                    opt => opt.MapFrom(source => source.AddressCountry))
-                .ForPath(
-                    destination => destination.Address.PostalCode,
-                    opt => opt.MapFrom(source => source.AddressPostalCode))
-                .ReverseMap();
+                    destination => destination.AddressPostalCode,
+                    opt => opt.MapFrom(source => source.Address.PostalCode));
         }
     }
 }

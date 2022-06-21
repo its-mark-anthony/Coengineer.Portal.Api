@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="criteria">Search Criteria of Procurement</param>
         [HttpGet]
         [Route("projects/{id}/procurements")]
-        [ProducesResponseType(typeof(Response<List<ProcurementSummaryDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<ProcurementDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectProcurementsAsync(
             Guid id,

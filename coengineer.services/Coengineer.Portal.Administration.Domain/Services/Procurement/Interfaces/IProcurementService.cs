@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Administration.Domain
 {
     public interface IProcurementService : IEntityServiceBase
     {
-        Task<Response<List<ProcurementSummaryDto>>> GetProcurementsAsync(ProcurementsCriteriaDto criteria);
+        Task<Response<List<ProcurementDto>>> GetProcurementsAsync(ProcurementsCriteriaDto criteria);
 
         Task<Response<ProcurementDto>> GetProcurementAsync(Guid id);
 

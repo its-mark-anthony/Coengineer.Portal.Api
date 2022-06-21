@@ -1,0 +1,191 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
+
+namespace Coengineer.Portal.Administration.DataLayer
+{
+    public interface IProcurementListQuery :
+        IDbQuery2<ProcurementDto, ProcurementListCriteria>
+    { }
+
+    public class ProcurementListQuery :
+        DbQueryBase2<ProcurementDto, ProcurementListCriteria>,
+        IProcurementListQuery
+    {
+        public ProcurementListQuery(AdministrationDbContext dbContext)
+            : base(dbContext)
+        {  }
+
+        protected override IQueryable<ProcurementDto> BuildQuery()
+        {
+            var context = (DbContext as AdministrationDbContext);
+            var query = context.Procurements
+                .Include(procurement => procurement.LineItems)
+                .Include(procurement => procurement.ApprovalHistories)
+                .ConditionalInclude(() => _criteria.IncludeDetails,
+                    procurement => procurement.Delivery)
+                .ConditionalInclude(() => _criteria.IncludeDetails,
+                    procurement => procurement.Vendor, vendor => vendor.Attachments)
+                .ConditionalInclude(() => _criteria.IncludeDetails,
+                    procurement => procurement.EntityModuleApprovalPaths, path => path.Module)
+                .ConditionalWhere(() => _criteria.Id.HasValue,
+                    procurement => procurement.Id.Equals(_criteria.Id.Value))
+                .ConditionalWhereContains(() =>
+                    !string.IsNullOrWhiteSpace(_criteria.OrderNo) ||
+                    !string.IsNullOrWhiteSpace(_criteria.Description),
+                    (_criteria.OrderNo, procurement => procurement.OrderNo),
+                    (_criteria.Description, procurement => procurement.Description))
+                .ConditionalWhere(() => _criteria.EntityId.HasValue,
+                    procurement => procurement.EntityId.Equals(_criteria.EntityId.Value))
+                .ConditionalWhere(() => _criteria.EntityType.HasValue,
+                    procurement => procurement.EntityType.Equals(_criteria.EntityType.Value))
+                .WherePropertyExists(_criteria.Ids,
+                    (source => source.Id, targetId => targetId))
+                .AsNoTracking();
+
+            var taxPercentage = GetTaxPercentage();
+
+            var summary = query
+                .OrderByDescending(entity => entity.CreatedOn)
+                .Select(entity => MapToProcurementDto(entity, taxPercentage));
+            
+            if (!_criteria.Statuses.IsNullOrEmpty())
+            {
+                summary = summary
+                    .Where(entity => _criteria.Statuses.Contains(entity.ApprovalStatus));
+            }
+
+            return summary;
+        }
+
+        private static ProcurementDto MapToProcurementDto(Procurement entity, decimal taxPercentage)
+        {
+            return new ProcurementDto()
+            {
+                Id = entity.Id,
+                OrderNo = entity.OrderNo,
+                IsApplyGst = entity.IsApplyGst,
+                OrderDate = entity.OrderDate,
+                DeliveryDate = entity.DeliveryDate,
+                Description = entity.Description,
+                EntityId = entity.EntityId,
+                EntityType = entity.EntityType,
+                ApprovalStatus = entity.Status,
+                TaxPercent = taxPercentage,
+                LineItems = entity.LineItems?
+                    .Select(lineItem => MapToProcurementLineItemDto(lineItem))
+                    .ToArray(),
+                Delivery = MapToDeliveryDto(entity.Delivery),
+                Vendor = MapToVendorDto(entity.Vendor),
+                HasApprovalPath = entity.EntityModuleApprovalPaths?
+                    .Any(path => path.Module.Code == EntityType.Procurement) ?? false
+            };
+        }
+
+        private static ProcurementLineItemDto MapToProcurementLineItemDto(ProcurementLineItem lineItem)
+        {
+            return new ProcurementLineItemDto()
+            {
+                Id = lineItem.Id,
+                ProcurementId = lineItem.ProcurementId,
+                ItemId = lineItem.ItemId,
+                ItemType = lineItem.ItemType,
+                Description = lineItem.Description,
+                AccountAllocation = lineItem.AccountAllocation,
+                Quantity = lineItem.Quantity,
+                UnitPrice = lineItem.UnitPrice,
+                Status = lineItem.Status
+            };
+        }
+
+        private static DeliveryDto MapToDeliveryDto(Delivery delivery)
+        {
+            return (delivery == null) ? null : new DeliveryDto
+            {
+                Id = delivery.Id,
+                ContactUserName = delivery.ContactUserName,
+                ContactUserId = delivery.ContactUserId,
+                ContactPhone = delivery.ContactPhone,
+                Instructions = delivery.Instructions,
+                Address = new Address
+                {
+                    Street = delivery.AddressStreet,
+                    City = delivery.AddressCity,
+                    State = delivery.AddressState,
+                    PostalCode = delivery.AddressPostalCode,
+                    Country = delivery.AddressCountry,
+                }
+            };
+        }
+
+        private static VendorDto MapToVendorDto(Vendor vendor)
+        {
+            return (vendor == null) ? null : new VendorDto
+            {
+                Id = vendor.Id,
+                Name = vendor.Name,
+                SupplierReference = vendor.SupplierReference,
+                Address = new Address
+                {
+                    Street = vendor.AddressStreet,
+                    City = vendor.AddressCity,
+                    State = vendor.AddressState,
+                    PostalCode = vendor.AddressPostalCode,
+                    Country = vendor.AddressCountry,
+                }
+            };
+        }
+
+        private decimal GetTaxPercentage()
+        {
+            var taxPercent = 0M;
+            string taxPercentage = string.Empty;
+            var context = (DbContext as AdministrationDbContext);
+            var coreSettingsCategories = context.CoreSettingCategories
+                .Include(categories => categories.CoreSettings)
+                .Where(categories => categories.EntityType == EntityType.Company)
+                .AsEnumerable();
+            if (coreSettingsCategories == null) { return taxPercent; }
+
+            CoreSetting coreSetting = null;
+            foreach (var category in coreSettingsCategories)
+            {
+                coreSetting = category.CoreSettings.SingleOrDefault(coreSetting =>
+                    coreSetting.Code.Equals(SettingConstants.CompanyProcurementDefaultTaxPercentage));
+                if (coreSetting != null)
+                    break;
+            }
+
+            taxPercentage = context.UserSettings
+                    .SingleOrDefault(settings => settings.UserId == UserContext.UserId &&
+                        settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
+
+            if (string.IsNullOrWhiteSpace(taxPercentage))
+                taxPercentage = context.CompanySettings
+                        .SingleOrDefault(settings => settings.CompanyId == UserContext.CompanyId &&
+                            settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
+
+            decimal.TryParse(taxPercentage, out taxPercent);
+            return taxPercent;
+        }
+    }
+
+    public class ProcurementListCriteria : BaseFilterCriteria
+    {
+        public string OrderNo { get; set; }
+
+        public string Description { get; set; }
+
+        public IEnumerable<ApprovalStatus> Statuses { get; set; }
+
+        public Guid? EntityId { get; set; }
+
+        public EntityType? EntityType { get; set; }
+
+        public bool IncludeDetails { get; set; }
+    }
+}
