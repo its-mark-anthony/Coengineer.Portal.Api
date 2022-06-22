@@ -16,8 +16,7 @@ namespace Coengineer.Portal.Administration.Domain
     public class InvoiceService
         : EntityServiceBase<AdministrationDbContext>, IInvoiceService
     {
-        private readonly IInvoiceQuery _invoiceQuery;
-        private readonly IInvoiceSummaryQuery _summaryQuery;
+        private readonly IInvoiceListQuery _invoicelistQuery;
         private readonly IInvoiceLineItemQuery _lineItemQuery;
 
         private readonly IInvoiceCreateCommand _createCommand;
@@ -31,8 +30,7 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper,
             ILogger<InvoiceService> logger,
 
-            IInvoiceQuery invoiceQuery,
-            IInvoiceSummaryQuery summaryQuery,
+            IInvoiceListQuery invoicelistQuery,
             IInvoiceLineItemQuery lineItemQuery,
 
             IInvoiceCreateCommand createCommand,
@@ -42,8 +40,7 @@ namespace Coengineer.Portal.Administration.Domain
             IInvoiceLineItemDeleteCommand lineItemDeleteCommand)
             : base(context, context.UserContext, mapper, logger)
         {
-            _invoiceQuery = invoiceQuery;
-            _summaryQuery = summaryQuery;
+            _invoicelistQuery = invoicelistQuery;
             _lineItemQuery = lineItemQuery;
 
             _createCommand = createCommand;
@@ -53,23 +50,23 @@ namespace Coengineer.Portal.Administration.Domain
             _lineItemDeleteCommand = lineItemDeleteCommand;
         }
 
-        public async Task<Response<List<InvoiceSummaryDto>>> GetInvoicesAsync(
+        public async Task<Response<List<InvoiceDto>>> GetInvoicesAsync(
             InvoicesCriteriaDto criteria)
         {
             try
             {
-                var listingCriteria = Mapper.Map<InvoiceSummaryCriteria>(criteria);
-                var summary = await _summaryQuery
+                var listingCriteria = Mapper.Map<InvoiceListCriteria>(criteria);
+                var invoices = await _invoicelistQuery
                     .GetQuery(listingCriteria)
                     .ToListAsync();
-                var totalCount = _summaryQuery.GetTotalCount();
+                var totalCount = _invoicelistQuery.GetTotalCount();
 
-                return Response<List<InvoiceSummaryDto>>.Success(summary, totalCount);
+                return Response<List<InvoiceDto>>.Success(invoices, totalCount);
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
-                return Response<List<InvoiceSummaryDto>>.BadRequestError(
+                return Response<List<InvoiceDto>>.BadRequestError(
                     $"Error while retrieving invoices.");
             }
         }
@@ -78,10 +75,11 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var invoice = await Task.Run(() => _invoiceQuery
-                    .GetQuery(new BaseCriteria() { Id = id }).FirstOrDefault());
+                var invoice = await _invoicelistQuery
+                    .GetQuery(new InvoiceListCriteria() { Id = id })
+                    .ToListAsync();
 
-                return Response<InvoiceDto>.Success(invoice);
+                return Response<InvoiceDto>.Success(invoice.FirstOrDefault());
             }
             catch (Exception ex)
             {

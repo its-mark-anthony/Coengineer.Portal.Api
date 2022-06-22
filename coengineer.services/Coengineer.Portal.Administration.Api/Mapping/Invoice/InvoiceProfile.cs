@@ -8,10 +8,7 @@ namespace Coengineer.Portal.Administration.Api
     {
         public InvoiceProfile()
         {
-            CreateMap<Invoice, InvoiceDto>(MemberList.Destination).ReverseMap();
-            CreateMap<InvoiceLineItem, InvoiceLineItemDto>(MemberList.Destination).ReverseMap();
-
-            CreateMap<InvoicesCriteriaDto, InvoiceSummaryCriteria>(MemberList.Destination);
+            CreateMap<InvoicesCriteriaDto, InvoiceListCriteria>(MemberList.Destination);
 
             CreateMap<InvoiceCreateDto, InvoiceCreateCommandModel>(MemberList.Destination);
             CreateMap<InvoiceUpdateDto, InvoiceUpdateCommandModel>(MemberList.Destination);

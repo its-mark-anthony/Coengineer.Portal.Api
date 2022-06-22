@@ -46,7 +46,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("invoices")]
         [AuthorizePermission(PermissionCode.InvoiceView)]
-        [ProducesResponseType(typeof(Response<List<InvoiceSummaryDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<InvoiceDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAsync(
             [FromQuery] InvoicesCriteriaDto criteria)
         {

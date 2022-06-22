@@ -8,7 +8,7 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiInvoiceService : IApiClientBase
     {
-        Task<Response<List<InvoiceSummaryDto>>> GetInvoicesAsync(
+        Task<Response<List<InvoiceDto>>> GetInvoicesAsync(
             InvoicesCriteriaDto criteria);
 
         Task<Response<InvoiceDto>> GetInvoiceAsync(Guid id);

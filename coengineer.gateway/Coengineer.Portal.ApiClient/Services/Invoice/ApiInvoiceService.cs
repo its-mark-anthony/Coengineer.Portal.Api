@@ -23,7 +23,7 @@ namespace Coengineer.Portal.ApiClient
         {
         }
 
-        public async Task<Response<List<InvoiceSummaryDto>>> GetInvoicesAsync(
+        public async Task<Response<List<InvoiceDto>>> GetInvoicesAsync(
             InvoicesCriteriaDto criteria)
         {
             try
@@ -32,13 +32,13 @@ namespace Coengineer.Portal.ApiClient
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
-                    await MapApiCollectionResponseAsync<InvoiceSummaryDto>(apiResponse.Content) :
-                    MapApiErrorCollectionResponse<InvoiceSummaryDto>(apiResponse.ReasonPhrase);
+                    await MapApiCollectionResponseAsync<InvoiceDto>(apiResponse.Content) :
+                    MapApiErrorCollectionResponse<InvoiceDto>(apiResponse.ReasonPhrase);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<InvoiceSummaryDto>(exception.Message);
+                return MapApiErrorCollectionResponse<InvoiceDto>(exception.Message);
             }
         }
 

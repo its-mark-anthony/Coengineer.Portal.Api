@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Administration.Domain
 {
     public interface IInvoiceService : IEntityServiceBase
     {
-        Task<Response<List<InvoiceSummaryDto>>> GetInvoicesAsync(
+        Task<Response<List<InvoiceDto>>> GetInvoicesAsync(
             InvoicesCriteriaDto criteria);
 
         Task<Response<InvoiceDto>> GetInvoiceAsync(Guid id);

@@ -1,11 +1,31 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class InvoiceDto : InvoiceSummaryDto
+    public class InvoiceDto : EntityBaseDto
     {
+        public string OrderReference { get; set; }
+
+        public string InvoiceNo { get; set; }
+
+        public Instant? PaymentDate { get; set; }
+
+        public string InvoiceTo { get; set; }
+
+        public Guid? InvoiceToId { get; set; }
+
+        public string Title { get; set; }
+
+        public InvoiceStatus Status { get; set; }
+
+        public Guid EntityId { get; set; }
+
+        public EntityType EntityType { get; set; }
+
         public Instant? InvoiceDate { get; set; }
 
         public decimal TotalAmount =>
