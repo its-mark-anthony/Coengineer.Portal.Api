@@ -59,6 +59,9 @@ namespace Coengineer.Portal.Shared
         AttachmentManage,
 
         InvoiceView,
-        InvoiceManage
+        InvoiceManage,
+
+        IcmdAssetView,
+        IcmdAssetManage
     }
 }

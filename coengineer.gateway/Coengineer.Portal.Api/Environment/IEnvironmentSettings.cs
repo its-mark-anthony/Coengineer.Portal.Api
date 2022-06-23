@@ -7,6 +7,7 @@ namespace Coengineer.Portal.Api
         #region Microservices Urls
 
         string AdministrationUrl { get; }
+        string IcmdUrl { get; }
 
         #endregion
     }

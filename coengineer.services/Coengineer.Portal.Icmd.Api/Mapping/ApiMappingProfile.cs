@@ -8,7 +8,8 @@ namespace Coengineer.Portal.Icmd.Api
     {
         public ApiMappingProfile()
         {
-
+            CreateMap<Device, DeviceDto>(MemberList.Destination);
+            CreateMap<AssetCriteriaDto, AssetCriteria>(MemberList.Destination);
         }
     }
 }

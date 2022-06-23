@@ -337,6 +337,31 @@
             Coengineer portal home
             </summary>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.AssetsController">
+            <summary>
+            Icmd (Asset) Controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.AssetsController},Coengineer.Portal.ApiClient.IApiAssetService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiAssetService">API Procurement Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.GetAssetsAsync(Coengineer.Portal.Models.AssetCriteriaDto)">
+            <summary>
+            Gets the list of assets
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.GetAssetAsync(System.Guid)">
+            <summary>
+            Gets the Asset information by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.IdentityController">
             <summary>
             Identity controller class

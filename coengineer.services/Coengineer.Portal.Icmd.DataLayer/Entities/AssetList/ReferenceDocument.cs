@@ -1,0 +1,14 @@
+﻿using System;
+using Coengineer.Portal.Core;
+
+namespace Coengineer.Portal.Icmd.DataLayer
+{
+    public class ReferenceDocument : DbEntityBase
+    {
+        public Guid ReferenceDocumentTypeId { get; set; }
+
+        public string Document { get; set; }
+
+        public virtual ReferenceDocumentType ReferenceDocumentType { get; set; }
+    }
+}

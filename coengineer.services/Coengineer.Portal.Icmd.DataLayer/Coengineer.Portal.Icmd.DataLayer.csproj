@@ -5,6 +5,22 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Queries\AssetListingQuery.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Commands\" />
+    <Folder Include="Common\" />
+    <Folder Include="Configurations\" />
+    <Folder Include="Extensions\" />
+    <Folder Include="Scripts\Seed\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Scripts\202206091421_Create-Asset.sql" />
+  </ItemGroup>
+    
+  <ItemGroup>
     <ProjectReference Include="..\..\coengineer.core\Coengineer.Portal.Core\Coengineer.Portal.Core.csproj" />
   </ItemGroup>
 
@@ -13,16 +29,6 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Commands\" />
-    <Folder Include="Common\" />
-    <Folder Include="Configurations\" />
-    <Folder Include="Entities\" />
-    <Folder Include="Extensions\" />
-    <Folder Include="Queries\" />
-    <Folder Include="Script\Seed\" />
   </ItemGroup>
 
 </Project>

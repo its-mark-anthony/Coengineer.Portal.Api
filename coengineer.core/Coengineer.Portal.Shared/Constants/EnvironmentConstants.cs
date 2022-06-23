@@ -59,5 +59,7 @@
         public const string StorageCdnHost = "STORAGE_CDN_HOST";
 
         public const string HashIdSalt = "HASH_ID_SALT";
+
+        public const string ServiceIcmdUrl = "SERVICE_ICMD_URL";
     }
 }
