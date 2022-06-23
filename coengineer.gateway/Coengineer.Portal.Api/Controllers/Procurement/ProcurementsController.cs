@@ -47,7 +47,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("procurements")]
         [ProducesResponseType(typeof(Response<List<ProcurementDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementsAsync(
             [FromQuery] ProcurementsCriteriaDto criteria)
         {
@@ -63,7 +63,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("procurements/{id}")]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.ProjectManage)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementAsync(Guid id)
         {
             var response = await _apiProcurementService.GetProcurementAsync(id);
@@ -78,7 +78,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("procurements")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> CreateProcurementAsync([FromBody] ProcurementCreateDto payload)
         {
             var response = await _apiProcurementService.CreateProcurementAsync(payload);
@@ -94,7 +94,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("procurements/{id}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> UpdateProcurementAsync(
             Guid id,
             [FromBody] ProcurementUpdateDto payload)
@@ -111,7 +111,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("procurements/{id}/clone")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> CloneProcurementAsync(Guid id)
         {
             var response = await _apiProcurementService.CloneProcurementAsync(id);
@@ -125,7 +125,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("procurements/{id}/lineItems")]
         [ProducesResponseType(typeof(Response<List<ProcurementLineItemDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectManage)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetLineItemsAsync(Guid id)
         {
             var response = await _apiProcurementService.GetProcurementLineItemsAsync(id);
@@ -141,7 +141,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("procurements/{id}/lineItems/{lineItemId}")]
         [ProducesResponseType(typeof(Response<ProcurementLineItemDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProcurementLineItemDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.ProjectManage)]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementLineItemAsync(
             Guid id,
             Guid lineItemId)
@@ -159,7 +159,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("procurements/{id}/lineItems")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> CreateProcurementLineItemAsync(
             Guid id,
             [FromBody] ProcurementLineItemSaveDto payload)
@@ -178,7 +178,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("procurements/{id}/lineItems/{lineItemId}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> UpdateProcurementLineItemAsync(
             Guid id,
             Guid lineItemId,
@@ -197,7 +197,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("procurements/{id}/lineItems/{lineItemId}")]
         [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
         public async Task<IActionResult> DeleteProcurementLineItemAsync(
             Guid id,
             Guid lineItemId)
