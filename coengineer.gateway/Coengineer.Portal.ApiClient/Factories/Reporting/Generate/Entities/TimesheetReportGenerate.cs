@@ -129,6 +129,13 @@ namespace Coengineer.Portal.ApiClient
             return GenerateDataTable(_timesheetReportModel.DataRecords as IEnumerable<ReportTimesheetResponseDto>);
         }
 
+        public IEnumerable<DataTable> GetReportDataTables()
+        {
+            var timesheetReport = new List<DataTable>();
+            timesheetReport.Add(GenerateDataTable(_timesheetReportModel.DataRecords as IEnumerable<ReportTimesheetResponseDto>));
+            return timesheetReport;
+        }
+
         private List<ReportTimesheetResponseDto> GenerateReportResponse(
             List<UserDto> users, List<ProjectDto> projects,
             List<TimeoffDto> timeoffs, List<TimesheetDto> timesheets)

@@ -17,7 +17,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteProjects)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
@@ -47,7 +46,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="projectId">The unique id of the project</param>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("{projectId}/budgets")]
+        [Route("projects/{projectId}/budgets")]
         [AuthorizePermission(PermissionCode.ProjectView)]
         [ProducesResponseType(typeof(Response<List<ProjectBudgetDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetBudgetsAsync(
@@ -65,7 +64,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="projectId">The unique id of the project</param>
         /// <param name="payload">Entity payload to save.</param>
         [HttpPost]
-        [Route("{projectId}/budgets")]
+        [Route("projects/{projectId}/budgets")]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.UnprocessableEntity)]
@@ -83,7 +82,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">The unique id of the budget</param>
         /// <param name="payload">Entity payload to update.</param>
         [HttpPut]
-        [Route("budgets/{id}")]
+        [Route("projects/budgets/{id}")]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProjectBudgetDto>), (int)HttpStatusCode.UnprocessableEntity)]
@@ -100,7 +99,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="budgetId">The unique id of the budget</param>
         [HttpDelete]
-        [Route("budgets/{budgetId}")]
+        [Route("projects/budgets/{budgetId}")]
         [ProducesResponseType(typeof(Response<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> DeleteBudgetAsync(Guid budgetId)
@@ -114,12 +113,29 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="projectId">The project's id.</param>
         [HttpGet]
-        [Route("{projectId}/budgets/summary")]
+        [Route("projects/{projectId}/budgets/summary")]
         [AuthorizePermission(PermissionCode.ProjectView)]
         [ProducesResponseType(typeof(Response<ProjectBudgetSummaryDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetBudgetSummariesAsync(Guid projectId)
         {
             var response = await _apiProjectBudgetService.GetProjectBudgetSummaryAsync(projectId);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Generate and export project budget
+        /// </summary>
+        /// <param name="projectId">The unique id of the project</param>
+        /// <param name="payload">Export payload for filtering and exporting information</param>
+        [HttpPost]
+        [Route("projects/{projectId}/budgets/export")]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> ExportBudgetsAsync(
+            Guid projectId,
+            [FromBody] ReportExportRequestDto payload)
+        {
+            var response = await _apiProjectBudgetService.ExportAsync(projectId, payload);
             return ApiResponse(response);
         }
     }

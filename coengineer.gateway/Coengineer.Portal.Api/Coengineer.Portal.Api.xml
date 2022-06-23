@@ -639,6 +639,13 @@
             </summary>
             <param name="projectId">The project's id.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectBudgetsController.ExportBudgetsAsync(System.Guid,Coengineer.Portal.Models.ReportExportRequestDto)">
+            <summary>
+            Generate and export project budget
+            </summary>
+            <param name="projectId">The unique id of the project</param>
+            <param name="payload">Export payload for filtering and exporting information</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController">
             <summary>
             Project Client Engagements controller class

@@ -48,12 +48,13 @@ namespace Coengineer.Portal.ApiClient
             await _reportGenerate.BuildContentAsync();
             await _reportGenerate.BuildFooterAsync();
 
-            var generatedReport = _reportGenerate.GetReportGenerateModel();
+            var generatedReport = _reportGenerate.GetReportDataTable();
+            var reportBytes = ExportUtility.ExportExcel(generatedReport);
             if (generatedReport == null) { return null; }
 
             return new FileData()
             {
-                Content = null,
+                Content = reportBytes,
                 FileName = $"{GenerateFileName()}.xlsx"
             };
         }

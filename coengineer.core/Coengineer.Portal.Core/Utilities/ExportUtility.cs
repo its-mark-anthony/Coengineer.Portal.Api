@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.IO;
 using Coengineer.Portal.Shared;
@@ -62,6 +63,7 @@ namespace Coengineer.Portal.Core
         {
             byte[] fileBytes = null;
 
+            ExcelPackage.LicenseContext = LicenseContext.Commercial;
             using (var package = new ExcelPackage())
             {
                 var worksheet = package.Workbook.Worksheets.Add(table.TableName);
@@ -93,6 +95,7 @@ namespace Coengineer.Portal.Core
                         range.Style.Border.Right.Style = ExcelBorderStyle.Thin;
                     }
                 }
+                worksheet.Cells.AutoFitColumns();
 
                 using (var stream = new MemoryStream(package.GetAsByteArray()))
                 {
@@ -101,6 +104,59 @@ namespace Coengineer.Portal.Core
             }
             return fileBytes;
         }
+
+        /// <summary>
+        /// Export the datatables to excel equivalent
+        /// </summary>
+        /// <param name="tables">Datatables to be exported</param>
+        public static byte[] ExportExcel(IEnumerable<DataTable> tables)
+        {
+            byte[] fileBytes = null;
+
+            ExcelPackage.LicenseContext = LicenseContext.Commercial;
+            using (var package = new ExcelPackage())
+            {
+                foreach(var table in tables)
+                {
+                    var worksheet = package.Workbook.Worksheets.Add(table.TableName);
+                    worksheet.Cells[ApiConstants.InitialRowAddress].LoadFromDataTable(table, true);
+                    using (var range = worksheet.Cells[1, 1, 1, table.Columns.Count])
+                    {
+                        range.Style.Font.Bold = true;
+                        range.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                        range.Style.Fill.BackgroundColor.SetColor(1, 217, 217, 217);
+
+                        range.Style.Border.Top.Style = ExcelBorderStyle.Thin;
+                        range.Style.Border.Bottom.Style = ExcelBorderStyle.Double;
+                        range.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                        range.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+                    }
+
+                    for (var row = 2; row <= table.Rows.Count + 1; row++)
+                    {
+                        using (var range = worksheet.Cells[row, 1, row, table.Columns.Count])
+                        {
+                            range.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                            if (row % 2 == 0)
+                                range.Style.Fill.BackgroundColor.SetColor(1, 255, 255, 255);
+                            else
+                                range.Style.Fill.BackgroundColor.SetColor(1, 242, 242, 242);
+
+                            range.Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+                            range.Style.Border.Left.Style = ExcelBorderStyle.Thin;
+                            range.Style.Border.Right.Style = ExcelBorderStyle.Thin;
+                        }
+                    }
+                    worksheet.Cells.AutoFitColumns();
+                }
+                using (var stream = new MemoryStream(package.GetAsByteArray()))
+                {
+                    fileBytes = stream.ToArray();
+                }
+            }
+            return fileBytes;
+        }
+
 
         /// <summary>
         /// Exports file to pdf equivalent

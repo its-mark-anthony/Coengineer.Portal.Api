@@ -23,5 +23,9 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<bool>> DeleteProjectBudgetAsync(Guid id);
 
         Task<Response<ProjectBudgetSummaryDto>> GetProjectBudgetSummaryAsync(Guid projectId);
+
+        Task<Response<JobSummaryDto>> ExportAsync(
+            Guid projectId,
+            ReportExportRequestDto payload);
     }
 }

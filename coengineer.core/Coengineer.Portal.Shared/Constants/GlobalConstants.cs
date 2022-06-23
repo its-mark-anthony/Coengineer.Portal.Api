@@ -17,5 +17,7 @@
         public const int DisplayOrderDefaultStart = 1;
 
         public const string TimeOffRangeReferencePrefix = "TOFFBKNG";
+
+        public const string ReportNameProjectBudget = "ProjectBudget";
     }
 }

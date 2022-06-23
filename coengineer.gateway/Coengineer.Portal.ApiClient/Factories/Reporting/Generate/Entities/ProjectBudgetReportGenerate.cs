@@ -1,0 +1,180 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Threading.Tasks;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.ApiClient
+{
+    public class ProjectBudgetReportGenerate : ReportGenerateBase<ReportProjectBudgetRequestDto, ReportProjectBudgetMaterialResponseDto>, IReportGenerate
+    {
+        private readonly IApiProjectBudgetService _apiProjectBudgetService;
+        private readonly Dictionary<BudgetType, ReportGenerateModel> _projectBudgetReportModels;
+
+        public ProjectBudgetReportGenerate(
+            IServiceProvider serviceProvider,
+            ReportDetailsDto reportDetails,
+            ReportGenerateRequestDto reportRequest)
+            : base(serviceProvider, reportDetails, reportRequest)
+        {
+            _projectBudgetReportModels = new Dictionary<BudgetType, ReportGenerateModel>();
+
+            _apiProjectBudgetService = serviceProvider.GetService(typeof(IApiProjectBudgetService)) as IApiProjectBudgetService;
+        }
+
+        public async Task BuildHeaderAsync()
+        {
+
+        }
+
+        public async Task BuildContentAsync()
+        {
+            // Adjust template based on model
+            ReportDetails.Name = GlobalConstants.ReportNameProjectBudget;
+            ReportDetails.ReportRowGroups = new List<ReportRowGroupDto>();
+            ReportDetails.ReportFilters = new List<ReportFilterDto>();
+            ReportDetails.ReportColumns = new List<ReportColumnDto>();
+
+            // Get ProjectBudget data
+            var projectBudgets = await _apiProjectBudgetService.GetProjectBudgetsAsync(
+                ReportRequest.ProjectId,
+                new ProjectBudgetCriteriaDto());
+
+            if (ReportRequest.BudgetType == BudgetType.Labor)
+            {
+                // Build Labor Content
+                var reportModel = new ReportGenerateModel();
+                var budgetLaborReportRecords = GenerateBudgetLaborReportResponse(
+                    projectBudgets.Data.Where(budget => budget.Type == BudgetType.Labor).ToList());
+
+                reportModel.UpdateDataRecords(budgetLaborReportRecords, budgetLaborReportRecords.Count);
+                _projectBudgetReportModels.Add(BudgetType.Labor, reportModel);
+
+                GenerateReportColumns(typeof(ReportProjectBudgetLaborResponseDto));
+            }
+            else
+            {
+                // Build Material Content
+                var reportModel = new ReportGenerateModel();
+                var budgetMaterialReportRecords = GenerateBudgetMaterialReportResponse(
+                    projectBudgets.Data.Where(budget => budget.Type == BudgetType.Material).ToList());
+                reportModel.UpdateDataRecords(budgetMaterialReportRecords, budgetMaterialReportRecords.Count);
+                _projectBudgetReportModels.Add(BudgetType.Material, reportModel);
+
+                GenerateReportColumns(typeof(ReportProjectBudgetMaterialResponseDto));
+            }
+        }
+
+        public async Task BuildFooterAsync()
+        {
+        }
+
+        public ReportDetailsDto GetReportDetails()
+        {
+            return ReportDetails;
+        }
+
+        public ReportGenerateModel GetReportGenerateModel()
+        {
+            var reportGenerateModel = new ReportGenerateModel();
+            var combineModels = _projectBudgetReportModels.Select(model => model.Value.DataRecords);
+
+            reportGenerateModel.UpdateDataRecords(combineModels, combineModels.Count());
+            return reportGenerateModel;
+        }
+
+        public DataTable GetReportDataTable()
+        {
+            DataTable dataTable = new DataTable();
+            _projectBudgetReportModels.TryGetValue(ReportRequest.BudgetType, out var generateModel);
+
+            if (ReportRequest.BudgetType == BudgetType.Labor)
+                dataTable = GenerateDataTable(generateModel.DataRecords as IEnumerable<ReportProjectBudgetLaborResponseDto>);
+            else if (ReportRequest.BudgetType == BudgetType.Material)
+                dataTable = GenerateDataTable(generateModel.DataRecords as IEnumerable<ReportProjectBudgetMaterialResponseDto>);
+
+            dataTable.TableName = Enum.GetName(typeof(BudgetType), ReportRequest.BudgetType);
+            return dataTable;
+        }
+
+        public IEnumerable<DataTable> GetReportDataTables()
+        {
+            return _projectBudgetReportModels.Select(model =>
+            {
+                DataTable dataTable = new DataTable();
+                if (model.Value.DataRecords is ReportProjectBudgetLaborResponseDto)
+                    dataTable = GenerateDataTable(model.Value.DataRecords as IEnumerable<ReportProjectBudgetLaborResponseDto>);
+                else if (model.Value.DataRecords is ReportProjectBudgetMaterialResponseDto)
+                    dataTable = GenerateDataTable(model.Value.DataRecords as IEnumerable<ReportProjectBudgetMaterialResponseDto>);
+
+                dataTable.TableName = Enum.GetName(typeof(BudgetType), model.Key);
+                return dataTable;
+            });
+        }
+
+        private void GenerateReportColumns(Type modelType)
+        {
+            var reportColumns = ReportDetails.ReportColumns.ToList();
+            var modelColumns = modelType
+                .GetProperties()
+                .Select(entity => new ReportColumnDto() { FieldName = entity.Name });
+            reportColumns.AddRange(modelColumns);
+
+            ReportDetails.ReportColumns = reportColumns
+                .DistinctBy(column => column.FieldName)
+                .ToList();
+        }
+
+        private List<ReportProjectBudgetLaborResponseDto> GenerateBudgetLaborReportResponse(List<ProjectBudgetDto> projectBudget)
+        {
+            var projectBudgetReports = new List<ReportProjectBudgetLaborResponseDto>();
+            if (projectBudget.IsNullOrEmpty()) { return projectBudgetReports; }
+
+            foreach (var budget in projectBudget)
+            {
+                projectBudgetReports.Add(new ReportProjectBudgetLaborResponseDto()
+                {
+                    ProjectName = budget.Name,
+                    CostCode = budget.Code,
+                    BudgetHours = budget.Value,
+                    ForecastHours = budget.Forecast,
+                    ActualHours = budget.Actual,
+                    TotalHours = budget.TotalValue,
+                    Variant = budget.Variants,
+                });
+
+                if (!budget.Budgets.IsNullOrEmpty())
+                    projectBudgetReports.AddRange(GenerateBudgetLaborReportResponse(budget.Budgets.ToList()));
+            }
+
+            return projectBudgetReports;
+        }
+
+        private List<ReportProjectBudgetMaterialResponseDto> GenerateBudgetMaterialReportResponse(List<ProjectBudgetDto> projectBudget)
+        {
+            var projectBudgetReports = new List<ReportProjectBudgetMaterialResponseDto>();
+            if (projectBudget.IsNullOrEmpty()) { return projectBudgetReports; }
+
+            foreach (var budget in projectBudget)
+            {
+                projectBudgetReports.Add(new ReportProjectBudgetMaterialResponseDto()
+                {
+                    ProjectName = budget.Name,
+                    CostCode = budget.Code,
+                    BudgetCost = budget.Value,
+                    ForecastCost = budget.Forecast,
+                    ActualCost = budget.Actual,
+                    TotalCost = budget.TotalValue,
+                    Sell = budget.TotalSellRate,
+                });
+
+                if (!budget.Budgets.IsNullOrEmpty())
+                    projectBudgetReports.AddRange(GenerateBudgetMaterialReportResponse(budget.Budgets.ToList()));
+            }
+
+            return projectBudgetReports;
+        }
+    }
+}

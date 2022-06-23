@@ -1,4 +1,5 @@
-﻿using System.Data;
+﻿using System.Collections.Generic;
+using System.Data;
 using System.Threading.Tasks;
 using Coengineer.Portal.Models;
 
@@ -17,5 +18,8 @@ namespace Coengineer.Portal.ApiClient
         ReportGenerateModel GetReportGenerateModel();
 
         DataTable GetReportDataTable();
+
+        IEnumerable<DataTable> GetReportDataTables();
+
     }
 }

@@ -25,6 +25,10 @@ namespace Coengineer.Portal.ApiClient
                 {
                     EntityType.Timeoff,
                     new TimeoffReportGenerate(serviceProvider, reportDetails, requestPayload)
+                },
+                {
+                    EntityType.Task,
+                    new ProjectBudgetReportGenerate(serviceProvider, reportDetails, requestPayload)
                 }
             };
         }
