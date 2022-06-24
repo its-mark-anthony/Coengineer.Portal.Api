@@ -10,6 +10,10 @@ namespace Coengineer.Portal.Icmd.Api
         {
             CreateMap<Device, DeviceDto>(MemberList.Destination);
             CreateMap<AssetCriteriaDto, AssetCriteria>(MemberList.Destination);
+
+            CreateMap<AssetsCreateDto, AssetCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<AssetsUpdateDto, AssetUpdateCommandModel>(MemberList.Destination);
         }
     }
 }

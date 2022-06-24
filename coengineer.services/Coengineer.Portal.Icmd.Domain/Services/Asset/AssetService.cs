@@ -9,6 +9,7 @@ using Coengineer.Portal.Icmd.DataLayer;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
+using Coengineer.Portal.Core.Properties;
 
 namespace Coengineer.Portal.Icmd.Domain
 {
@@ -16,15 +17,21 @@ namespace Coengineer.Portal.Icmd.Domain
         : EntityServiceBase<IcmdDbContext>, IAssetsService
     {
         private readonly IAssetsQuery _assetsQuery;
+        private readonly IAssetCreateCommand _createCommand;
+        private readonly IAssetUpdateCommand _updateCommand;
 
         public AssetService(
             IcmdDbContext context,
             IMapper mapper,
             ILogger<AssetService> logger,
-            IAssetsQuery assetsQuery)
+            IAssetsQuery assetsQuery,
+            IAssetCreateCommand createCommand,
+            IAssetUpdateCommand updateCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _assetsQuery = assetsQuery;
+            _createCommand = createCommand;
+            _updateCommand = updateCommand;
         }
 
         public async Task<Response<List<DeviceDto>>> GetAssetsAsync(AssetCriteriaDto criteria)
@@ -61,6 +68,60 @@ namespace Coengineer.Portal.Icmd.Domain
                 Logger.LogError(ex.Message);
                 return Response<DeviceDto>.BadRequestError(
                     $"Error while retrieving device with id {id}.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> CreateAssetAsync(AssetsCreateDto payload)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<AssetCreateCommandModel>(payload);
+                await _createCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _createCommand.GetResult();
+
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
+            }
+            catch (DatabaseAccessException dbError)
+            {
+                Logger.LogError(dbError.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(dbError.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating asset.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> UpdateAssetAsync(Guid id, AssetsUpdateDto payload)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<AssetUpdateCommandModel>(payload);
+                commandModel.DeviceId = id;
+                await _updateCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _updateCommand.GetResult();
+
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating asset with id: {id}.");
             }
         }
     }

@@ -12,5 +12,11 @@ namespace Coengineer.Portal.Icmd.Domain
         Task<Response<List<DeviceDto>>> GetAssetsAsync(AssetCriteriaDto criteria);
 
         Task<Response<DeviceDto>> GetAssetAsync(Guid id);
+
+        Task<Response<IdResponseDto>> CreateAssetAsync(AssetsCreateDto payload);
+
+        Task<Response<IdResponseDto>> UpdateAssetAsync(
+            Guid id,
+            AssetsUpdateDto payload);
     }
 }

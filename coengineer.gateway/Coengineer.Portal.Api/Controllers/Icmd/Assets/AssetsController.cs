@@ -63,10 +63,43 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("assets/{id}")]
         [ProducesResponseType(typeof(Response<DeviceDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<DeviceDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.IcmdAssetManage)]
+        [AuthorizePermission(PermissionCode.IcmdAssetView)]
         public async Task<IActionResult> GetAssetAsync(Guid id)
         {
             var response = await _apiAssetService.GetAssetAsync(id);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates the Assets
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.IcmdAssetManage)]
+        public async Task<IActionResult> CreateAssetAsync([FromBody] AssetsCreateDto payload)
+        {
+            var response = await _apiAssetService.CreateAssetAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Updates the Asset by id
+        /// </summary>
+        /// <param name="id">Id of the target entity to be updated.</param>
+        /// <param name="payload">Payload to update the entity.</param>
+        [HttpPut]
+        [Route("assets/{id}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.IcmdAssetEdit)]
+        public async Task<IActionResult> UpdateAssetAsync(
+            Guid id,
+            [FromBody] AssetsUpdateDto payload)
+        {
+            var response = await _apiAssetService.UpdateAssetAsync(id, payload);
             return ApiResponse(response);
         }
     }

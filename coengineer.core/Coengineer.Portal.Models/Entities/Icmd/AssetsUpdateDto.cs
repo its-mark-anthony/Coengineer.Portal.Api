@@ -1,10 +1,18 @@
-﻿using System;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Coengineer.Portal.Models
 {
-    public class AssetsSummaryDto : EntityBaseDto
+    public class AssetsUpdateDto
     {
+        [Required(ErrorMessage = "IsInstrument Cannot be blank.")]
         public bool IsInstrument { get; set; }
+
+        [Required(ErrorMessage = "Type Cannot be blank.")]
+        public DeviceTypeDto Type { get; set; }
+
+        [Required(ErrorMessage = "AssetName Cannot be blank.")]
+        public string AssetName { get; set; }
 
         public bool? VendorSupplied { get; set; }
 
@@ -19,8 +27,6 @@ namespace Coengineer.Portal.Models
         public decimal? Revision { get; set; }
 
         public string RevisionChanges { get; set; }
-
-        public string AssetName { get; set; }
 
         public string ConnectionParent { get; set; }
 
@@ -48,7 +54,7 @@ namespace Coengineer.Portal.Models
 
         public string Elevation { get; set; }
 
-        public string OffsetDetail { get; set; }
+        public string Offset { get; set; }
 
         public string PowerSource { get; set; }
 
@@ -82,35 +88,34 @@ namespace Coengineer.Portal.Models
 
         public string Variable { get; set; }
 
-        public string Type { get; set; }
+        public DeviceTypeDto DeviceType { get; set; }
 
-        public string Manufacturer { get; set; }
+        public ManufacturerDto Manufacturer { get; set; }
 
-        public string Model { get; set; }
+        public DeviceModelDto Model { get; set; }
 
-        public string SkidNumber { get; set; }
+        public SkidNumberDto SkidNumber { get; set; }
 
-        public string StandNumber { get; set; }
+        public StandNumberDto StandNumber { get; set; }
 
-        public string JunctionBoxNumber { get; set; }
+        public JunctionBoxNumberDto JunctionBoxNumber { get; set; }
 
-        public string NatureOfSignal { get; set; }
+        public NatureOfSignalDto NatureOfSignal { get; set; }
 
-        public string FailState { get; set; }
+        public FailStateDto FailState { get; set; }
 
-        public string Zone { get; set; }
+        public ServiceZoneDto Zone { get; set; }
 
-        public string Bank { get; set; }
+        public ServiceBankDto Bank { get; set; }
 
-        public string Train { get; set; }
+        public ServiceTrainDto Train { get; set; }
 
-        public string SystemCode { get; set; }
+        public SystemCodeDto SystemCode { get; set; }
 
-        public string SubsystemCode { get; set; }
+        public SubsystemCodeDto SubsystemCode { get; set; }
 
-        public string DeviceAttribute { get; set; }
+        public DeviceAttributeDto DeviceAttribute { get; set; }
 
-        public Guid DeviceTypeId { get; set; }
-
+        public IEnumerable<DeviceReferenceDocumentDto> DeviceReferenceDocuments { get; set; }
     }
 }

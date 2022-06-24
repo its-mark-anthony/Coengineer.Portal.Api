@@ -22,7 +22,6 @@ namespace Coengineer.Portal.ApiClient
               serviceProvider)
         { }
 
-
         public async Task<Response<List<DeviceDto>>> GetAssetsAsync(AssetCriteriaDto criteria)
         {
             try
@@ -59,6 +58,34 @@ namespace Coengineer.Portal.ApiClient
             {
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<DeviceDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> CreateAssetAsync(AssetsCreateDto payload)
+        {
+            try
+            {
+                return await CreateEntityAsync<IdResponseDto, AssetsCreateDto>(
+                    payload, ApiRequester.Admin);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> UpdateAssetAsync(Guid id, AssetsUpdateDto payload)
+        {
+            try
+            {
+                return await UpdateEntityAsync<IdResponseDto, AssetsUpdateDto>(
+                    id, payload, ApiRequester.Admin);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
     }

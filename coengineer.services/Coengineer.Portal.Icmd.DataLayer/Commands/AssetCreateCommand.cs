@@ -2,8 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Icmd.DataLayer
 {
@@ -15,16 +16,12 @@ namespace Coengineer.Portal.Icmd.DataLayer
         DbCommandBase2<AssetCreateCommandModel, Device>,
         IAssetCreateCommand
     {
-        private readonly IMapper _mapper;
-
         private ICollection<Device> _devices;
         private Device _createEntityRef;
 
-        public AssetCreateCommand(IcmdDbContext dbContext,
-            IMapper mapper)
+        public AssetCreateCommand(IcmdDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
-        { _mapper = mapper; }
-
+        { }
 
         protected override async Task BuildCommandAsync()
         {
@@ -32,9 +29,9 @@ namespace Coengineer.Portal.Icmd.DataLayer
             {
                 IsInstrument = _cmd.IsInstrument,
                 AssetName = _cmd.AssetName,
-                Type = _mapper.Map<DeviceType>(_cmd.Type),
-                Manufacturer = _mapper.Map<Manufacturer>(_cmd.Manufacturer),
-                Model = _mapper.Map<DeviceModel>(_cmd.Model),
+                Type = AssetMapping.MapToDeviceType(_cmd.Type),
+                Manufacturer = AssetMapping.MapToManufacturer(_cmd.Manufacturer),
+                Model = AssetMapping.MapToDeviceModel(_cmd.Model),
                 ConnectionParent = _cmd.ConnectionParent,
                 InstrumentParent = _cmd.InstrumentParent,
                 Package = _cmd.Package,
@@ -67,23 +64,22 @@ namespace Coengineer.Portal.Icmd.DataLayer
                 Plant = _cmd.Plant,
                 Area = _cmd.Area,
                 VendorSupplied = _cmd.VendorSupplied,
-                SkidNumber = _mapper.Map<SkidNumber>(_cmd.SkidNumber),
-                StandNumber = _mapper.Map<StandNumber>(_cmd.StandNumber),
+                SkidNumber = AssetMapping.MapToSkidNumber(_cmd.SkidNumber),
+                StandNumber = AssetMapping.MapToStandNumber(_cmd.StandNumber),
                 RlPositionChainage = _cmd.RlPositionChainage,
-                JunctionBoxNumber = _mapper.Map<JunctionBoxNumber>(_cmd.JunctionBoxNumber),
-                NatureOfSignal = _mapper.Map<NatureOfSignal>(_cmd.NatureOfSignal),
-                FailState = _mapper.Map<FailState>(_cmd.FailState),
+                JunctionBoxNumber = AssetMapping.MapToJunctionBoxNumber(_cmd.JunctionBoxNumber),
+                NatureOfSignal = AssetMapping.MapToNatureOfSignal(_cmd.NatureOfSignal),
+                FailState = AssetMapping.MapToFailState(_cmd.FailState),
                 Revision = _cmd.Revision,
                 RevisionChanges = _cmd.RevisionChanges,
-                Zone = _mapper.Map<ServiceZone>(_cmd.Zone),
-                Bank = _mapper.Map<ServiceBank>(_cmd.Bank),
+                Zone = AssetMapping.MapToServiceZone(_cmd.Zone),
+                Bank = AssetMapping.MapToServiceBank(_cmd.Bank),
                 Service = _cmd.Service,
                 Variable = _cmd.Variable,
-                Train = _mapper.Map<ServiceTrain>(_cmd.Train),
-                SystemCode = _mapper.Map<SystemCode>(_cmd.SystemCode),
-                SubsystemCode = _mapper.Map<SubsystemCode>(_cmd.SubsystemCode),
-                DeviceReferenceDocuments = _mapper.Map<List<DeviceReferenceDocument>>
-                                            (_cmd.DeviceReferenceDocuments)
+                Train = AssetMapping.MapToServiceTrain(_cmd.Train),
+                SystemCode = AssetMapping.MapToSystemCode(_cmd.SystemCode),
+                SubsystemCode = AssetMapping.MapToSubsystemCode(_cmd.SubsystemCode),
+                DeviceReferenceDocuments = CreateDeviceReferenceDocumentItems()
             };
 
             await DbContext.AddAsync(_createEntityRef);
@@ -99,6 +95,19 @@ namespace Coengineer.Portal.Icmd.DataLayer
                 .ToList();
 
             return !_cmd.AssetName.Equals(Guid.Empty);
+        }
+
+        private ICollection<DeviceReferenceDocument> CreateDeviceReferenceDocumentItems()
+        {
+            if (_cmd.DeviceReferenceDocuments.IsNullOrEmpty())
+                return null;
+
+            return _cmd.DeviceReferenceDocuments
+                .Select(item => new DeviceReferenceDocument()
+                {
+                    ReferenceDocumentId = item.ReferenceDocumentId,
+                    DeviceId = item.DeviceId,
+                }).ToArray();
         }
     }
 
@@ -143,20 +152,20 @@ namespace Coengineer.Portal.Icmd.DataLayer
         public string RlPositionChainage { get; set; }
         public string Service { get; set; }
         public string Variable { get; set; }
-        public DeviceType Type { get; set; }
-        public Manufacturer Manufacturer { get; set; }
-        public DeviceModel Model { get; set; }
-        public SkidNumber SkidNumber { get; set; }
-        public StandNumber StandNumber { get; set; }
-        public JunctionBoxNumber JunctionBoxNumber { get; set; }
-        public NatureOfSignal NatureOfSignal { get; set; }
-        public FailState FailState { get; set; }
-        public ServiceZone Zone { get; set; }
-        public ServiceBank Bank { get; set; }
-        public ServiceTrain Train { get; set; }
-        public SystemCode SystemCode { get; set; }
-        public SubsystemCode SubsystemCode { get; set; }
-        public DeviceAttribute DeviceAttribute { get; set; }
-        public IEnumerable<DeviceReferenceDocument> DeviceReferenceDocuments { get; set; }
+        public DeviceTypeDto Type { get; set; }
+        public ManufacturerDto Manufacturer { get; set; }
+        public DeviceModelDto Model { get; set; }
+        public SkidNumberDto SkidNumber { get; set; }
+        public StandNumberDto StandNumber { get; set; }
+        public JunctionBoxNumberDto JunctionBoxNumber { get; set; }
+        public NatureOfSignalDto NatureOfSignal { get; set; }
+        public FailStateDto FailState { get; set; }
+        public ServiceZoneDto Zone { get; set; }
+        public ServiceBankDto Bank { get; set; }
+        public ServiceTrainDto Train { get; set; }
+        public SystemCodeDto SystemCode { get; set; }
+        public SubsystemCodeDto SubsystemCode { get; set; }
+        public DeviceAttributeDto DeviceAttribute { get; set; }
+        public IEnumerable<DeviceReferenceDocumentCreateCommandModel> DeviceReferenceDocuments { get; set; }
     }
 }

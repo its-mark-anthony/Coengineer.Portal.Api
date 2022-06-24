@@ -35,5 +35,23 @@ namespace Coengineer.Portal.Icmd.Api.Controllers
             var response = await _assetsService.GetAssetAsync(id);
             return Ok(response);
         }
+
+        [HttpPost]
+        [Route("assets")]
+        public async Task<IActionResult> CreateAssetAsync([FromBody] AssetsCreateDto payload)
+        {
+            var response = await _assetsService.CreateAssetAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpPut]
+        [Route("assets/{id}")]
+        public async Task<IActionResult> UpdateAssetAsync(
+            Guid id,
+            [FromBody] AssetsUpdateDto payload)
+        {
+            var response = await _assetsService.UpdateAssetAsync(id, payload);
+            return Ok(response);
+        }
     }
 }
