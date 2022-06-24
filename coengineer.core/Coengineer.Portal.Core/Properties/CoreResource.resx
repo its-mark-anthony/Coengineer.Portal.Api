@@ -174,6 +174,9 @@
   <data name="InvalidApprovalRequestActionPermission" xml:space="preserve">
     <value>Unable to process action when Entity Type don't have permission.</value>
   </data>
+  <data name="InvalidApprovalRequestInvalidEntry" xml:space="preserve">
+    <value>Unable to process approval action on an entity with insufficient entry.</value>
+  </data>
   <data name="InvalidRequestOnNoApprovalPath" xml:space="preserve">
     <value>Unable to process action when no approval path is assigned.</value>
   </data>

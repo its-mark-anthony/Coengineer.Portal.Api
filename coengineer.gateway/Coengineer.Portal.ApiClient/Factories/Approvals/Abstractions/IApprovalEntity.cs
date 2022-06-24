@@ -9,5 +9,7 @@ namespace Coengineer.Portal.ApiClient
     {
         Task<IEnumerable<TEntity>> GetEntitiesAsync<TEntity>(IList<Guid> entityIds)
             where TEntity : EntityBaseDto;
+
+        Task<bool> ValidateEntryAsync(Guid entityId);
     }
 }

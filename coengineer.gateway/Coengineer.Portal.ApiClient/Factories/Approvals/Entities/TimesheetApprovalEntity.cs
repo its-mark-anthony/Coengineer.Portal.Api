@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -21,6 +23,18 @@ namespace Coengineer.Portal.ApiClient
 
             var searchResults = await _timesheetService.GetAllTimesheetsAsync(entityRequest, ApiRequester.Admin);
             return searchResults?.Data as IEnumerable<TEntity>;
+        }
+
+        public async Task<bool> ValidateEntryAsync(Guid entityId)
+        {
+            var timesheet = await _timesheetService.GetTimesheetAsync(entityId, ApiRequester.Admin);
+
+            if (timesheet.Data != null && !timesheet.Data.Timeoffs.IsNullOrEmpty() &&
+                !(timesheet.Data.TimesheetDailies.IsNullOrEmpty() ||
+                 timesheet.Data.TimesheetDailies.Select(daily => daily.TimesheetEntries).IsNullOrEmpty()))
+                    return true;
+
+            return false;
         }
     }
 }

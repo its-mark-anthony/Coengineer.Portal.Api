@@ -232,6 +232,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to process approval action on an entity with insufficient entry..
+        /// </summary>
+        public static string InvalidApprovalRequestInvalidEntry {
+            get {
+                return ResourceManager.GetString("InvalidApprovalRequestInvalidEntry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unable to process action when no approval path is assigned..
         /// </summary>
         public static string InvalidRequestOnNoApprovalPath {

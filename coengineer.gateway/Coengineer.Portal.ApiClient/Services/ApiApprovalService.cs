@@ -41,6 +41,10 @@ namespace Coengineer.Portal.ApiClient
 
                 if (request.Action.Equals(ApprovalAction.Submit))
                 {
+                    // Validate Entity Data
+                    await ValidateEntityData(request.EntityId, request.EntityType);
+
+                    // Validate Approval Path
                     if (CommonUtility.GetEntityModuleApprovalPathTypes().Contains(request.EntityType))
                         await ValidateEntityApprovalPath(request.EntityParentId, request.EntityType);
                     else
@@ -234,6 +238,20 @@ namespace Coengineer.Portal.ApiClient
 
             if (!permissions.Contains(action))
                 throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestActionPermission));
+        }
+
+        private async Task ValidateEntityData(Guid? entityId, EntityType entityType)
+        {
+            if (!entityId.HasValue)
+                throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestActionOnSubmit));
+
+            var approvalFactory = ApprovalEntityCreator
+                .InitializeFactories(ServiceProvider)
+                .GetApprovalEntity(entityType);
+            var canBeSubmitted = await approvalFactory.ValidateEntryAsync(entityId.Value);
+
+            if (!canBeSubmitted)
+                throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestInvalidEntry));
         }
     }
 }

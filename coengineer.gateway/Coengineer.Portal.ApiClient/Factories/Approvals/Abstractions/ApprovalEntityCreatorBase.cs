@@ -1,4 +1,5 @@
 ﻿using Coengineer.Portal.Shared;
+using System;
 
 namespace Coengineer.Portal.ApiClient
 {
