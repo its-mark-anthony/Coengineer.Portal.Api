@@ -65,8 +65,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(approvalItem => approvalItem.Approver)
                 .Where(entity => entity.ApprovalPathItems
                     .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
-                .AsEnumerable()
-                .FirstOrDefault();
+                .AsEnumerable();
 
             var usersUnderOwnApprovalPath = currentUserApprovalPath != null ?
                 context.UserModuleApprovalPaths
@@ -74,7 +73,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Include(entity => entity.Module)
                     .Include(entity => entity.ApprovalPath)
                     .Where(entity => entity.Module.Code == EntityType.Timesheet &&
-                        currentUserApprovalPath.Id == entity.ApprovalPathId &&
+                        currentUserApprovalPath.Any(path => path.Id == entity.ApprovalPathId) &&
                         entity.User.IsActive)
                     .Select(entity => entity.User)
                     .ToList() : new List<User>();

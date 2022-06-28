@@ -8,14 +8,11 @@ namespace Coengineer.Portal.Models
     {
         public Guid? Id { get; set; }
 
-        [PropertyRequired]
-        public LocalTime TimeIn { get; set; }
+        public LocalTime? TimeIn { get; set; }
 
-        [PropertyRequired]
-        public LocalTime TimeOut { get; set; }
+        public LocalTime? TimeOut { get; set; }
 
-        [PropertyRequired]
-        public Guid TaskId { get; set; }
+        public Guid? TaskId { get; set; }
 
         public BillingType BillingType { get; set; }
 

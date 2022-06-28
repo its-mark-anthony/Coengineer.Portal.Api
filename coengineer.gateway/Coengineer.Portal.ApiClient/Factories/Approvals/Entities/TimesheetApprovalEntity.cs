@@ -28,12 +28,18 @@ namespace Coengineer.Portal.ApiClient
         public async Task<bool> ValidateEntryAsync(Guid entityId)
         {
             var timesheet = await _timesheetService.GetTimesheetAsync(entityId, ApiRequester.Admin);
+            if (timesheet.Data != null)
+            {
+                //Validate Project Ids of entries
+                var timesheetEntries = timesheet.Data.TimesheetDailies.SelectMany(daily => daily.TimesheetEntries);
+                if (timesheetEntries.Any(entry => Equals(entry.TaskId, Guid.Empty)))
+                    return false;
 
-            if (timesheet.Data != null && !timesheet.Data.Timeoffs.IsNullOrEmpty() &&
-                !(timesheet.Data.TimesheetDailies.IsNullOrEmpty() ||
-                 timesheet.Data.TimesheetDailies.Select(daily => daily.TimesheetEntries).IsNullOrEmpty()))
+                // Validate Entries and timeoffs
+                if (!timesheet.Data.TimesheetDailies.IsNullOrEmpty() ||
+                    !timesheet.Data.Timeoffs.IsNullOrEmpty())
                     return true;
-
+            }
             return false;
         }
     }
