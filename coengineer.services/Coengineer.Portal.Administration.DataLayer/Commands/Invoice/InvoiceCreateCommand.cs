@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -49,6 +50,30 @@ namespace Coengineer.Portal.Administration.DataLayer
             _invoices = context.Invoices
                 .Where(p => p.EntityId == _cmd.EntityId)
                 .ToList();
+
+            if (_cmd.EntityType == EntityType.Project)
+            {
+                // Check Approval Path of Project
+                var _project = context.Projects
+                        .Include(project => project.EntityModuleApprovalPaths)
+                            .ThenInclude(path => path.Module)
+                        .Where(project => project.Id == _cmd.EntityId)
+                        .AsEnumerable();
+
+                if (_project.IsNullOrEmpty())
+                {
+                    _errorMessages.Add($"Error assigned entity {_cmd.EntityId} is not found.");
+                    return false;
+                }
+
+                if (!_project.Any(project => project.EntityModuleApprovalPaths
+                  .Any(path => path.Module.Code == EntityType.Invoice)))
+                {
+                    var name = EntityType.GetName(_cmd.EntityType);
+                    _errorMessages.Add($"Error no invoice approval path assigned on {name}.");
+                    return false;
+                }
+            }
 
             return !_cmd.EntityId.Equals(Guid.Empty);
         }

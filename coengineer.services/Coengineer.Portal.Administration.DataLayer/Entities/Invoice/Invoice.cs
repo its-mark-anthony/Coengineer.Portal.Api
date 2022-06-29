@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using NodaTime;
@@ -29,5 +31,22 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual Company Company { get; set; }
 
         public virtual ICollection<InvoiceLineItem> LineItems { get; set; }
+
+        [NotMapped]
+        public ApprovalHistory LatestHistory => ApprovalHistories?
+            .GroupBy(history => history.EntityId)
+            .Select(group => group.Where(items => group.Max(groupMax => groupMax.BatchNumber) == items.BatchNumber)
+                                  .OrderByDescending(item => item.CreatedOn)?
+                                  .FirstOrDefault())
+            .FirstOrDefault();
+
+        [NotMapped]
+        public ApprovalStatus ApprovalStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
+
+        [NotMapped]
+        public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
+
+        [NotMapped]
+        public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
     }
 }

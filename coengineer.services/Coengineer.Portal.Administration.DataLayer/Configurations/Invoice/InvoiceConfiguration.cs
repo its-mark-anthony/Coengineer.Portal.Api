@@ -18,6 +18,19 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne()
                 .HasForeignKey<Invoice>(invoice => invoice.InvoiceToId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            builder
+                .HasMany(invoice => invoice.ApprovalHistories)
+                .WithOne()
+                .HasForeignKey(history => history.EntityId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder
+                .HasMany(invoice => invoice.EntityModuleApprovalPaths)
+                .WithOne()
+                .HasForeignKey(path => path.EntityId)
+                .HasPrincipalKey(invoice => invoice.EntityId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

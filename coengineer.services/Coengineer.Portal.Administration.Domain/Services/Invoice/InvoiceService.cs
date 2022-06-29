@@ -16,6 +16,8 @@ namespace Coengineer.Portal.Administration.Domain
     public class InvoiceService
         : EntityServiceBase<AdministrationDbContext>, IInvoiceService
     {
+        private readonly IApprovalService _approvalService;
+
         private readonly IInvoiceListQuery _invoicelistQuery;
         private readonly IInvoiceLineItemQuery _lineItemQuery;
 
@@ -30,6 +32,8 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper,
             ILogger<InvoiceService> logger,
 
+            IApprovalService approvalService,
+
             IInvoiceListQuery invoicelistQuery,
             IInvoiceLineItemQuery lineItemQuery,
 
@@ -40,6 +44,8 @@ namespace Coengineer.Portal.Administration.Domain
             IInvoiceLineItemDeleteCommand lineItemDeleteCommand)
             : base(context, context.UserContext, mapper, logger)
         {
+            _approvalService = approvalService; 
+
             _invoicelistQuery = invoicelistQuery;
             _lineItemQuery = lineItemQuery;
 
@@ -76,10 +82,13 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var invoice = await _invoicelistQuery
-                    .GetQuery(new InvoiceListCriteria() { Id = id })
+                    .GetQuery(new InvoiceListCriteria() { Id = id, IncludeDetails = true})
                     .ToListAsync();
+                var mappedEntity = invoice.FirstOrDefault();
 
-                return Response<InvoiceDto>.Success(invoice.FirstOrDefault());
+                await GetInvoiceStatusAsync(mappedEntity);
+
+                return Response<InvoiceDto>.Success(mappedEntity);
             }
             catch (Exception ex)
             {
@@ -102,7 +111,21 @@ namespace Coengineer.Portal.Administration.Domain
                 await _createCommand.ExecuteAsync(commandModel);
 
                 var entityResult = _createCommand.GetResult();
+
+                // Dispatch Draft Approval History
+                await _approvalService.DispatchApprovalActionAsync(
+                    ApprovalActionRequestDto.CreateDraftRequest(
+                        UserContext.UserId,
+                        entityResult.Id,
+                        commandModel.EntityId,
+                        EntityType.Invoice));
+
                 return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (DatabaseAccessException dbError)
+            {
+                Logger.LogError(dbError.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(dbError.ErrorMessage);
             }
             catch (Exception ex)
             {
@@ -253,6 +276,20 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<bool>.BadRequestError(
                     $"Error while deleting invoice line item with id: {id}.");
             }
+        }
+
+        private async Task GetInvoiceStatusAsync(InvoiceDto invoiceDto)
+        {
+            var approvalStatusResponse = await _approvalService.GetApprovalStatusAsync(
+                new ApprovalStatusRequestDto()
+                {
+                    EntityId = invoiceDto.Id,
+                    EntityType = EntityType.Invoice,
+                    EntityParentId = invoiceDto.EntityId,
+                });
+
+            invoiceDto.ApprovalStatus = approvalStatusResponse.Data?.Status ?? ApprovalStatus.None;
+            invoiceDto.ApprovalProcessor = approvalStatusResponse.Data?.ApprovalProcessor;
         }
     }
 }

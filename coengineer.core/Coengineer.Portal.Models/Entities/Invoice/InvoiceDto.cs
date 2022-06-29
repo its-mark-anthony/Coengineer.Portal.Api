@@ -6,7 +6,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class InvoiceDto : EntityBaseDto
+    public class InvoiceDto : EntityApprovalBaseDto
     {
         public string OrderReference { get; set; }
 

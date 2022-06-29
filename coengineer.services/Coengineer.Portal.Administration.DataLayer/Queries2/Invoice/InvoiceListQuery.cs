@@ -28,6 +28,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = context.Invoices
                 .Include(invoice => invoice.LineItems)
                 .Include(invoice => invoice.Company)
+                .Include(invoice => invoice.ApprovalHistories)
+                .ConditionalInclude(() => _criteria.IncludeDetails,
+                    invoice => invoice.EntityModuleApprovalPaths, path => path.Module)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     invoice => invoice.Id.Equals(_criteria.Id))
                 .ConditionalWhereContains(() =>
@@ -42,62 +45,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WherePropertyExists(_criteria.Statuses,
                     (source => source.Status, targetId => targetId))
                 .OrderBy(entity => entity.OrderReference)
-                .OrderBy(entity => entity.CreatedOn);
+                .OrderBy(entity => entity.CreatedOn)
+                .AsNoTracking();
 
             return query
-                .Select(entity => MapToInvoiceDto(entity));
-        }
-
-        private static InvoiceDto MapToInvoiceDto(Invoice entity)
-        {
-            return new InvoiceDto
-            {
-                Id = entity.Id,
-                OrderReference = entity.OrderReference,
-                InvoiceNo = entity.InvoiceNo,
-                PaymentDate = entity.PaymentDate,
-                InvoiceToId = entity.InvoiceToId,
-                InvoiceTo = entity.Company?.Name,
-                Company = MapToCompanyDto(entity.Company),
-                Title = entity.Title,
-                Status = entity.Status,
-                InvoiceDate = entity.InvoiceDate,
-                EntityId = entity.EntityId,
-                EntityType = entity.EntityType,
-                LineItems = entity.LineItems?
-                    .Select(lineItem => MapToInvoiceLineItemDto(lineItem))
-                    .ToArray(),
-            };
-        }
-
-        private static CompanyDto MapToCompanyDto (Company company)
-        {
-            return company == null ? null : new CompanyDto
-            {
-                Id = company.Id,
-                Name = company.Name,
-            };
-        }
-
-        private static InvoiceLineItemDto MapToInvoiceLineItemDto(InvoiceLineItem lineItem)
-        {
-            return new InvoiceLineItemDto
-            {
-                Id = lineItem.Id,
-                InvoiceId = lineItem.InvoiceId,
-                ItemId = lineItem.ItemId,
-                ItemType = lineItem.ItemType,
-                Item = lineItem.Item,
-                Description = lineItem.Description,
-                Quantity = lineItem.Quantity,
-                UnitPrice = lineItem.UnitPrice,
-                AccountAllocation = lineItem.AccountAllocation,
-            };
+                .Select(entity => InvoiceMapping.MapToInvoiceDto(entity));
         }
     }
 
     public class InvoiceListCriteria : BaseFilterCriteria
     {
+        public bool IncludeDetails { get; set; }
+
         public string OrderReference { get; set; }
 
         public string InvoiceNo { get; set; }

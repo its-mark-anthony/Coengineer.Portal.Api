@@ -105,18 +105,20 @@ namespace Coengineer.Portal.Administration.DataLayer
                 var _project = context.Projects
                         .Include(project => project.EntityModuleApprovalPaths)
                             .ThenInclude(path => path.Module)
-                        .SingleOrDefault(project => project.Id == _cmd.EntityId);
+                        .Where(project => project.Id == _cmd.EntityId)
+                        .AsEnumerable();
 
-                if (_project == null)
+                if (_project.IsNullOrEmpty())
                 {
                     _errorMessages.Add($"Error assigned entity {_cmd.EntityId} is not found.");
                     return false;
                 }
 
-                if (!_project.EntityModuleApprovalPaths.Any(path => path.Module.Code == EntityType.Procurement))
+                if (!_project.Any(project => project.EntityModuleApprovalPaths
+                  .Any(path => path.Module.Code == EntityType.Procurement)))
                 {
                     var name = EntityType.GetName(_cmd.EntityType);
-                    _errorMessages.Add($"Error no approval path assigned on {name}");
+                    _errorMessages.Add($"Error no procurement approval path assigned on {name}.");
                     return false;
                 }
             }
