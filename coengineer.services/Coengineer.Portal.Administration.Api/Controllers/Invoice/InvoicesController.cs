@@ -48,6 +48,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entity);
         }
 
+        [HttpDelete]
+        [Route("invoices/{id}")]
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            var response = await _invoiceService.DeleteInvoiceAsync(id);
+            return Ok(response);
+        }
+
         [HttpGet]
         [Route("invoices/{id}/lineItems")]
         public async Task<IActionResult> GetLineItemsAsync(Guid id)

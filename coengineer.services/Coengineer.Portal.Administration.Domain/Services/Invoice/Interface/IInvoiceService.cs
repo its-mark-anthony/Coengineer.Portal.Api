@@ -20,6 +20,8 @@ namespace Coengineer.Portal.Administration.Domain
             Guid id,
             InvoiceUpdateDto updatePayload);
 
+        Task<Response<bool>> DeleteInvoiceAsync(Guid id);
+
         Task<Response<List<InvoiceLineItemDto>>> GetInvoiceLineItemsAsync(Guid invoiceId);
 
         Task<Response<InvoiceLineItemDto>> GetInvoiceLineItemAsync(

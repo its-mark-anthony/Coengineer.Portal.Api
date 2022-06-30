@@ -45,8 +45,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
         [Route("invoices")]
-        [AuthorizePermission(PermissionCode.InvoiceView)]
         [ProducesResponseType(typeof(Response<List<InvoiceDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.InvoiceView)]
         public async Task<IActionResult> GetAllAsync(
             [FromQuery] InvoicesCriteriaDto criteria)
         {
@@ -60,8 +60,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("invoices/{id}")]
-        [AuthorizePermission(PermissionCode.InvoiceView)]
         [ProducesResponseType(typeof(Response<InvoiceDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.InvoiceView)]
         public async Task<IActionResult> GetAsync(Guid id)
         {
             var response = await _apiInvoiceService.GetInvoiceAsync(id);
@@ -74,10 +74,10 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="payload">Payload to create the entity.</param>
         [HttpPost]
         [Route("invoices")]
-        [AuthorizePermission(PermissionCode.InvoiceManage)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> CreateInvoiceAsync([FromBody] InvoiceCreateDto payload)
+        [AuthorizePermission(PermissionCode.InvoiceEdit)]
+        public async Task<IActionResult> CreateAsync([FromBody] InvoiceCreateDto payload)
         {
             var response = await _apiInvoiceService.CreateInvoiceAsync(payload);
             return ApiResponse(response);
@@ -90,13 +90,28 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
         [Route("invoices/{id}")]
-        [AuthorizePermission(PermissionCode.InvoiceManage)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> UpdateInvoiceAsync(Guid id,
+        [AuthorizePermission(PermissionCode.InvoiceEdit)]
+        public async Task<IActionResult> UpdateAsync(Guid id,
             [FromBody] InvoiceUpdateDto payload)
         {
             var response = await _apiInvoiceService.UpdateInvoiceAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Deletes the Invoice by Id
+        /// </summary>
+        /// <param name="id">Id of the Invoice</param>
+        [HttpDelete]
+        [Route("invoices/{id}")]
+        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.InvoiceEdit)]
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            var response = await _apiInvoiceService.DeleteInvoiceAsync(id);
             return ApiResponse(response);
         }
 
@@ -141,7 +156,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("invoices/{id}/lineItems")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.InvoiceManage)]
+        [AuthorizePermission(PermissionCode.InvoiceEdit)]
         public async Task<IActionResult> CreateLineItemAsync(
             Guid id,
             [FromBody] InvoiceLineItemSaveDto payload)
@@ -160,7 +175,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("invoices/{id}/lineItems/{lineItemId}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.InvoiceManage)]
+        [AuthorizePermission(PermissionCode.InvoiceEdit)]
         public async Task<IActionResult> UpdateLineItemAsync(
             Guid id,
             Guid lineItemId,
@@ -179,7 +194,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("invoices/{id}/lineItems/{lineItemId}")]
         [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [AuthorizePermission(PermissionCode.InvoiceEdit)]
         public async Task<IActionResult> DeleteLineItemAsync(
             Guid id,
             Guid lineItemId)

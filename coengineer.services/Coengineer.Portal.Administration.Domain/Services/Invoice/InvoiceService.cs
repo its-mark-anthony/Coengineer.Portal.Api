@@ -23,6 +23,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         private readonly IInvoiceCreateCommand _createCommand;
         private readonly IInvoiceUpdateCommand _updateCommand;
+        private readonly IInvoiceDeleteCommand _deleteCommand;
         private readonly IInvoiceLineItemCreateCommand _lineItemCreateCommand;
         private readonly IInvoiceLineItemUpdateCommand _lineItemUpdateCommand;
         private readonly IInvoiceLineItemDeleteCommand _lineItemDeleteCommand;
@@ -39,6 +40,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             IInvoiceCreateCommand createCommand,
             IInvoiceUpdateCommand updateCommand,
+            IInvoiceDeleteCommand deleteCommand,
             IInvoiceLineItemCreateCommand lineItemCreateCommand,
             IInvoiceLineItemUpdateCommand lineItemUpdateCommand,
             IInvoiceLineItemDeleteCommand lineItemDeleteCommand)
@@ -51,6 +53,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
+            _deleteCommand = deleteCommand;
             _lineItemCreateCommand = lineItemCreateCommand;
             _lineItemUpdateCommand = lineItemUpdateCommand;
             _lineItemDeleteCommand = lineItemDeleteCommand;
@@ -158,6 +161,28 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while updating invoice with id {id}.");
+            }
+        }
+
+        public async Task<Response<bool>> DeleteInvoiceAsync(Guid id)
+        {
+            try
+            {
+                var commandModel = new InvoiceDeleteCommandModel() { InvoiceId = id };
+                await _deleteCommand.ExecuteAsync(commandModel);
+
+                return Response<bool>.Success(true);
+            }
+            catch (DatabaseAccessException dbError)
+            {
+                Logger.LogError(dbError.Message);
+                return Response<bool>.UnprocessableEntityError(dbError.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while deleting invoice with id: {id}.");
             }
         }
 

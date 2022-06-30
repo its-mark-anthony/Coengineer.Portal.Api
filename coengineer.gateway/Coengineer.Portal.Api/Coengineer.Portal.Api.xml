@@ -418,18 +418,24 @@
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.CreateInvoiceAsync(Coengineer.Portal.Models.InvoiceCreateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.CreateAsync(Coengineer.Portal.Models.InvoiceCreateDto)">
             <summary>
             Creates the Invoice
             </summary>
             <param name="payload">Payload to create the entity.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.UpdateInvoiceAsync(System.Guid,Coengineer.Portal.Models.InvoiceUpdateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.UpdateAsync(System.Guid,Coengineer.Portal.Models.InvoiceUpdateDto)">
             <summary>
             Updates the Invoice by id
             </summary>
             <param name="id">Id of the entity to obtain.</param>
             <param name="payload">Payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.DeleteAsync(System.Guid)">
+            <summary>
+            Deletes the Invoice by Id
+            </summary>
+            <param name="id">Id of the Invoice</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.GetLineItemsAsync(System.Guid)">
             <summary>

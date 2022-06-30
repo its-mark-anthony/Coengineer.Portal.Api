@@ -91,6 +91,19 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<bool>> DeleteInvoiceAsync(Guid id)
+        {
+            try
+            {
+                return await DeleteEntityAsync<bool>(id, ApiRequester.Admin);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<bool>(exception.Message);
+            }
+        }
+
         public async Task<Response<List<InvoiceLineItemDto>>> GetInvoiceLineItemsAsync(Guid invoiceId)
         {
             try
