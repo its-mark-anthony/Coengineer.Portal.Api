@@ -1,4 +1,6 @@
 ﻿using Coengineer.Portal.Models;
+using System;
+using System.Linq;
 
 namespace Coengineer.Portal.Icmd.DataLayer
 {
@@ -215,6 +217,62 @@ namespace Coengineer.Portal.Icmd.DataLayer
 
             return newSubsystemCode;
         }
+
+        public static DeviceAttribute MapToDeviceAttribute(DeviceAttributeDto deviceAttribute)
+        {
+            DeviceAttribute newDeviceAttribute = null;
+
+            if (deviceAttribute == null)
+                return newDeviceAttribute;
+
+            newDeviceAttribute = new DeviceAttribute
+            {
+                Id = deviceAttribute.Id,
+                AfdHubNumber = deviceAttribute.AfdHubNumber,
+                CalibratedRangeMax = deviceAttribute.CalibratedRangeMax,
+                CalibratedRangeMin = deviceAttribute.CalibratedRangeMin,
+                ChannelNumber = deviceAttribute.ChannelNumber,
+                ControlPanelNumber = deviceAttribute.ControlPanelNumber,
+                CrUnits = deviceAttribute.CrUnits,
+                DpDaCoupler = deviceAttribute.DpDaCoupler,
+                DpDpCoupler = deviceAttribute.DpDpCoupler,
+                DpNodeAddress = deviceAttribute.DpNodeAddress,
+                FieldPanelNumber = deviceAttribute.FieldPanelNumber,
+                GsdType = deviceAttribute.GsdType,
+                PaNodeAddress = deviceAttribute.PaNodeAddress,
+                PlcNumber = deviceAttribute.PlcNumber,
+                PlcSlotNumber = deviceAttribute.PlcSlotNumber,
+                ProcessRangeMax = deviceAttribute.ProcessRangeMax,
+                ProcessRangeMin = deviceAttribute.ProcessRangeMin,
+                PrUnits = deviceAttribute.PrUnits,
+                RioRackNumber = deviceAttribute.RioRackNumber,
+            };
+
+            return newDeviceAttribute;
+        }
+
+        public static ReferenceDocument MapToReferenceDocument
+            (ReferenceDocumentDto referenceDocument)
+        {
+            return new ReferenceDocument
+            {
+                Id = referenceDocument.Id,
+                DocumentNumber = referenceDocument.DocumentNumber,
+                ReferenceDocumentTypeId = referenceDocument.ReferenceDocumentTypeId,
+                ReferenceDocumentType = referenceDocument.ReferenceDocumentType != null ?
+                    MapToReferenceDocumentType(referenceDocument.ReferenceDocumentType) : null
+            };
+        }
+
+        public static ReferenceDocumentType MapToReferenceDocumentType
+            (ReferenceDocumentTypeDto referenceDocumentType)
+        {
+            return new ReferenceDocumentType
+            {
+                Id = referenceDocumentType.Id,
+                Type = referenceDocumentType.Type,
+            };
+        }
         #endregion
 
         #region Map From Entity to Dto
@@ -344,8 +402,228 @@ namespace Coengineer.Portal.Icmd.DataLayer
             {
                 Id = deviceRefDoc.Id,
                 ReferenceDocumentId = deviceRefDoc.ReferenceDocumentId,
-                DeviceId = deviceRefDoc.DeviceId,
+                ReferenceDocument = deviceRefDoc.ReferenceDocument != null ?
+                    MapToReferenceDocumentDto(deviceRefDoc.ReferenceDocument) : null,
+                DeviceId = deviceRefDoc.DeviceId
             };
+        }
+
+        public static ReferenceDocumentDto MapToReferenceDocumentDto
+            (ReferenceDocument referenceDocument)
+        {
+            return new ReferenceDocumentDto
+            {
+                Id = referenceDocument.Id,
+                DocumentNumber = referenceDocument.DocumentNumber,
+                ReferenceDocumentTypeId = referenceDocument.ReferenceDocumentTypeId,
+                ReferenceDocumentType = referenceDocument.ReferenceDocumentType != null ? 
+                    MapToReferenceDocumentTypeDto(referenceDocument.ReferenceDocumentType) : null
+            };
+        }
+
+        public static DeviceDto MapToDeviceDto
+            (Device device)
+        {
+            return new DeviceDto
+            {
+                Id = device.Id,
+                IsInstrument = device.IsInstrument,
+                AssetName = device.AssetName,
+                Type = device.Type != null ? MapToDeviceTypeDto(device.Type) : null,
+                Manufacturer = device.Manufacturer != null ?
+                    MapToManufacturerDto(device.Manufacturer) : null,
+                Model = device.Model != null ? MapToDeviceModelDto(device.Model) : null,
+                ConnectionParent = device.ConnectionParent,
+                InstrumentParent = device.InstrumentParent,
+                Package = device.Package,
+                PackageName = device.PackageName,
+                DesignOwner = device.DesignOwner,
+                IsControlled = device.IsControlled,
+                AssetSubtype = device.AssetSubtype,
+                AssetDiscipline = device.AssetDiscipline,
+                AssetLocation = device.AssetLocation,
+                LocationDescription = device.DesignOwner,
+                LocationTwo = device.LocationTwo,
+                ControlCabinet = device.ControlCabinet,
+                Direction = device.Direction,
+                Elevation = device.Elevation,
+                OffsetDetail = device.OffsetDetail,
+                PowerSource = device.PowerSource,
+                PowerSourceLocation = device.PowerSourceLocation,
+                PowerSourceTwo = device.PowerSourceTwo,
+                PowerSourceTwoLocation = device.PowerSourceTwoLocation,
+                LoadKw = device.LoadKw,
+                Voltage = device.Voltage,
+                PowerFactor = device.PowerFactor,
+                LoadEfficiency = device.LoadEfficiency,
+                DeratingFactor = device.DeratingFactor,
+                FullLoadAmps = device.FullLoadAmps,
+                Dimension = device.Dimension,
+                SequenceNumber = device.SequenceNumber,
+                ServiceDescription = device.ServiceDescription,
+                LineVesselNumber = device.LineVesselNumber,
+                Plant = device.Plant,
+                Area = device.Area,
+                VendorSupplied = device.VendorSupplied,
+                SkidNumber = device.SkidNumber != null ? MapToSkidNumberDto(device.SkidNumber) : null,
+                StandNumber = device.StandNumber != null ?
+                    MapToStandNumberDto(device.StandNumber) : null,
+                RlPositionChainage = device.RlPositionChainage,
+                JunctionBoxNumber = device.JunctionBoxNumber != null ?
+                    MapToJunctionBoxNumberDto(device.JunctionBoxNumber) : null,
+                NatureOfSignal = device.NatureOfSignal != null ?
+                    MapToNatureOfSignalDto(device.NatureOfSignal) : null,
+                FailState = device.FailState != null ? MapToFailStateDto(device.FailState) : null,
+                Revision = device.Revision,
+                RevisionChanges = device.RevisionChanges,
+                Zone = device.Zone != null ? MapToServiceZoneDto(device.Zone) : null,
+                Bank = device.Bank != null ? MapToServiceBankDto(device.Bank) : null,
+                Service = device.Service,
+                Variable = device.Variable,
+                Train = device.Train != null ? MapToServiceTrainDto(device.Train) : null,
+                SystemCode = device.SystemCode != null ? MapToSystemCodeDto(device.SystemCode) : null,
+                SubsystemCode = device.SubsystemCode != null ?
+                    MapToSubsystemCodeDto(device.SubsystemCode) : null,
+                DeviceReferenceDocuments = device.DeviceReferenceDocuments
+                    .Select(item => MapToDeviceReferenceDocumentDto(item)).ToArray(),
+                DeviceAttribute = device.DeviceAttribute != null ?
+                    MapToDeviceAttributeDto(device.DeviceAttribute) : null,
+                DeviceTypeId = device.DeviceTypeId,
+                DeviceAttributeId = device.DeviceAttributeId
+            };
+        }
+
+        public static ReferenceDocumentTypeDto MapToReferenceDocumentTypeDto
+            (ReferenceDocumentType referenceDocumentType)
+        {
+            return new ReferenceDocumentTypeDto
+            {
+                Id = referenceDocumentType.Id,
+                Type = referenceDocumentType.Type,
+            };
+        }
+
+        public static DeviceAttributeDto MapToDeviceAttributeDto(DeviceAttribute deviceAttribute)
+        {
+            DeviceAttributeDto newDeviceAttribute = null;
+
+            if (deviceAttribute == null)
+                return newDeviceAttribute;
+
+            newDeviceAttribute = new DeviceAttributeDto
+            {
+                Id = deviceAttribute.Id,
+                AfdHubNumber = deviceAttribute.AfdHubNumber,
+                CalibratedRangeMax = deviceAttribute.CalibratedRangeMax,
+                CalibratedRangeMin = deviceAttribute.CalibratedRangeMin,
+                ChannelNumber = deviceAttribute.ChannelNumber,
+                ControlPanelNumber = deviceAttribute.ControlPanelNumber,
+                CrUnits = deviceAttribute.CrUnits,
+                DpDaCoupler = deviceAttribute.DpDaCoupler,
+                DpDpCoupler = deviceAttribute.DpDpCoupler,
+                DpNodeAddress = deviceAttribute.DpNodeAddress,
+                FieldPanelNumber = deviceAttribute.FieldPanelNumber,
+                GsdType = deviceAttribute.GsdType,
+                PaNodeAddress = deviceAttribute.PaNodeAddress,
+                PlcNumber = deviceAttribute.PlcNumber,
+                PlcSlotNumber = deviceAttribute.PlcSlotNumber,
+                ProcessRangeMax = deviceAttribute.ProcessRangeMax,
+                ProcessRangeMin = deviceAttribute.ProcessRangeMin,
+                PrUnits = deviceAttribute.PrUnits,
+                RioRackNumber = deviceAttribute.RioRackNumber,
+            };
+
+            return newDeviceAttribute;
+        }
+        #endregion
+
+        #region Map From Commad Model to Entity
+        public static void MapUpdateCommandModelToDevice(ref Device device, AssetUpdateCommandModel updateCommandModel)
+        {
+            if (updateCommandModel == null)
+                return;
+
+            device.IsInstrument = updateCommandModel.IsInstrument;
+            device.VendorSupplied = updateCommandModel.VendorSupplied;
+            device.IsControlled = updateCommandModel.IsControlled;
+            device.LoadKw = updateCommandModel.LoadKw;
+            device.Voltage = updateCommandModel.Voltage;
+            device.FullLoadAmps = updateCommandModel.FullLoadAmps;
+            device.Revision = updateCommandModel.Revision;
+            device.RevisionChanges = updateCommandModel.RevisionChanges;
+            device.AssetName = updateCommandModel.AssetName;
+            device.ConnectionParent = updateCommandModel.ConnectionParent;
+            device.InstrumentParent = updateCommandModel.InstrumentParent;
+            device.Package = updateCommandModel.Package;
+            device.PackageName = updateCommandModel.PackageName;
+            device.DesignOwner = updateCommandModel.DesignOwner;
+            device.AssetSubtype = updateCommandModel.AssetSubtype;
+            device.AssetDiscipline = updateCommandModel.AssetDiscipline;
+            device.AssetLocation = updateCommandModel.AssetLocation;
+            device.LocationDescription = updateCommandModel.LocationDescription;
+            device.LocationTwo = updateCommandModel.LocationTwo;
+            device.ControlCabinet = updateCommandModel.ControlCabinet;
+            device.Direction = updateCommandModel.Direction;
+            device.Elevation = updateCommandModel.Elevation;
+            device.OffsetDetail = updateCommandModel.OffsetDetail;
+            device.PowerSource = updateCommandModel.PowerSource;
+            device.PowerSourceLocation = updateCommandModel.PowerSourceLocation;
+            device.PowerSourceTwo = updateCommandModel.PowerSourceTwo;
+            device.PowerSourceTwoLocation = updateCommandModel.PowerSourceTwoLocation;
+            device.PowerFactor = updateCommandModel.PowerFactor;
+            device.LoadEfficiency = updateCommandModel.LoadEfficiency;
+            device.DeratingFactor = updateCommandModel.DeratingFactor;
+            device.Dimension = updateCommandModel.Dimension;
+            device.SequenceNumber = updateCommandModel.SequenceNumber;
+            device.ServiceDescription = updateCommandModel.ServiceDescription;
+            device.LineVesselNumber = updateCommandModel.LineVesselNumber;
+            device.Plant = updateCommandModel.Plant;
+            device.Area = updateCommandModel.Area;
+            device.RlPositionChainage = updateCommandModel.RlPositionChainage;
+            device.Service = updateCommandModel.Service;
+            device.Variable = updateCommandModel.Variable;
+
+            device.DeviceTypeId = updateCommandModel.Type?.Id ?? Guid.Empty;
+            device.Type ??= MapToDeviceType(updateCommandModel.Type);
+
+            device.ManufacturerId = updateCommandModel.Manufacturer?.Id ?? null;
+            device.Manufacturer ??= MapToManufacturer(updateCommandModel.Manufacturer);
+
+            device.DeviceModelId = updateCommandModel.Model?.Id ?? null;
+            device.Model ??= MapToDeviceModel(updateCommandModel.Model);
+
+            device.SkidNumberId = updateCommandModel.SkidNumber?.Id ?? null;
+            device.SkidNumber ??= MapToSkidNumber(updateCommandModel.SkidNumber);
+
+            device.StandNumberId = updateCommandModel.StandNumber?.Id ?? null;
+            device.StandNumber ??= MapToStandNumber(updateCommandModel.StandNumber);
+
+            device.JunctionBoxNumberId = updateCommandModel.JunctionBoxNumber?.Id ?? null;
+            device.JunctionBoxNumber ??= MapToJunctionBoxNumber(updateCommandModel.JunctionBoxNumber);
+
+            device.NatureOfSignalId = updateCommandModel.NatureOfSignal?.Id ?? null;
+            device.NatureOfSignal ??= MapToNatureOfSignal(updateCommandModel.NatureOfSignal);
+
+            device.FailStateId = updateCommandModel.FailState?.Id ?? null;
+            device.FailState ??= MapToFailState(updateCommandModel.FailState);
+
+            device.ZoneId = updateCommandModel.Zone?.Id ?? null;
+            device.Zone ??= MapToServiceZone(updateCommandModel.Zone);
+
+            device.BankId = updateCommandModel.Bank?.Id ?? null;
+            device.Bank ??= MapToServiceBank(updateCommandModel.Bank);
+
+            device.TrainId = updateCommandModel.Train?.Id ?? null;
+            device.Train ??= MapToServiceTrain(updateCommandModel.Train);
+
+            device.SystemCodeId = updateCommandModel.SystemCode?.Id ?? null;
+            device.SystemCode ??= MapToSystemCode(updateCommandModel.SystemCode);
+
+            device.SubsystemCodeId = updateCommandModel.SubsystemCode?.Id ?? null;
+            device.SubsystemCode ??= MapToSubsystemCode(updateCommandModel.SubsystemCode);
+
+            device.DeviceAttributeId = updateCommandModel.DeviceAttribute?.Id ?? null;
+            device.DeviceAttribute ??= MapToDeviceAttribute(updateCommandModel.DeviceAttribute);
         }
         #endregion
     }

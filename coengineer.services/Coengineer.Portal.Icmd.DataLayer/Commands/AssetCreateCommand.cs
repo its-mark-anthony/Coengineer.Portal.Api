@@ -25,6 +25,8 @@ namespace Coengineer.Portal.Icmd.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
+            var context = (DbContext as IcmdDbContext);
+
             _createEntityRef = new Device()
             {
                 IsInstrument = _cmd.IsInstrument,
@@ -79,8 +81,205 @@ namespace Coengineer.Portal.Icmd.DataLayer
                 Train = AssetMapping.MapToServiceTrain(_cmd.Train),
                 SystemCode = AssetMapping.MapToSystemCode(_cmd.SystemCode),
                 SubsystemCode = AssetMapping.MapToSubsystemCode(_cmd.SubsystemCode),
+                DeviceAttribute = AssetMapping.MapToDeviceAttribute(_cmd.DeviceAttribute),
                 DeviceReferenceDocuments = CreateDeviceReferenceDocumentItems()
             };
+
+            // Update existing Type
+            if (!Equals(_cmd.Type?.Id, null) && _cmd.Type.Id != Guid.Empty)
+            {
+                var deviceType = context.DeviceTypes
+                    .SingleOrDefault(type => type.Id == _cmd.Type.Id);
+                if (deviceType != null)
+                {
+                    deviceType = AssetMapping.MapToDeviceType(_cmd.Type);
+                    await Task.Run(() => DbContext.UpdateRange(deviceType));
+                }
+                _createEntityRef.DeviceTypeId = _cmd.Type.Id;
+                _createEntityRef.Type = null;
+            }
+
+            // Update existing Manufacturer
+            if (!Equals(_cmd.Manufacturer?.Id, null) && _cmd.Manufacturer.Id != Guid.Empty)
+            {
+                var manufacturer = context.Manufacturers
+                    .SingleOrDefault(manufacturer => manufacturer.Id == _cmd.Type.Id);
+                if (manufacturer != null)
+                {
+                    manufacturer = AssetMapping.MapToManufacturer(_cmd.Manufacturer);
+                    await Task.Run(() => DbContext.UpdateRange(manufacturer));
+                }
+                _createEntityRef.ManufacturerId = _cmd.Manufacturer.Id;
+                _createEntityRef.Manufacturer = null;
+            }
+
+            // Update existing Device Model
+            if (!Equals(_cmd.Model?.Id, null) && _cmd.Model.Id != Guid.Empty)
+            {
+                var model = context.DeviceModels
+                    .SingleOrDefault(model => model.Id == _cmd.Model.Id);
+                if (model != null)
+                {
+                    model = AssetMapping.MapToDeviceModel(_cmd.Model);
+                    await Task.Run(() => DbContext.UpdateRange(model));
+                }
+                _createEntityRef.DeviceModelId = _cmd.Manufacturer.Id;
+                _createEntityRef.Model = null;
+            }
+
+            // Update existing Skid Number
+            if (!Equals(_cmd.SkidNumber?.Id, null) && _cmd.SkidNumber.Id != Guid.Empty)
+            {
+                var skidNumber = context.SkidNumbers
+                    .SingleOrDefault(skidNumber => skidNumber.Id == _cmd.SkidNumber.Id);
+                if (skidNumber != null)
+                {
+                    skidNumber = AssetMapping.MapToSkidNumber(_cmd.SkidNumber);
+                    await Task.Run(() => DbContext.UpdateRange(skidNumber));
+                }
+                _createEntityRef.SkidNumberId = _cmd.SkidNumber.Id;
+                _createEntityRef.SkidNumber = null;
+            }
+
+            // Update existing Stand Number
+            if (!Equals(_cmd.StandNumber?.Id, null) && _cmd.StandNumber.Id != Guid.Empty)
+            {
+                var sandNumber = context.StandNumbers
+                    .SingleOrDefault(sandNumber => sandNumber.Id == _cmd.StandNumber.Id);
+                if (sandNumber != null)
+                {
+                    sandNumber = AssetMapping.MapToStandNumber(_cmd.StandNumber);
+                    await Task.Run(() => DbContext.UpdateRange(sandNumber));
+                }
+                _createEntityRef.StandNumberId = _cmd.StandNumber.Id;
+                _createEntityRef.StandNumber = null;
+            }
+
+            // Update existing Junction Box Number
+            if (!Equals(_cmd.JunctionBoxNumber?.Id, null) && _cmd.JunctionBoxNumber.Id != Guid.Empty)
+            {
+                var junctionBoxNumber = context.JunctionBoxNumbers
+                    .SingleOrDefault(junctionBoxNumber => junctionBoxNumber.Id == _cmd.JunctionBoxNumber.Id);
+                if (junctionBoxNumber != null)
+                {
+                    junctionBoxNumber = AssetMapping.MapToJunctionBoxNumber(_cmd.JunctionBoxNumber);
+                    await Task.Run(() => DbContext.UpdateRange(junctionBoxNumber));
+                }
+                _createEntityRef.JunctionBoxNumberId = _cmd.JunctionBoxNumber.Id;
+                _createEntityRef.JunctionBoxNumber = null;
+            }
+
+            // Update existing Nature Of Signal
+            if (!Equals(_cmd.NatureOfSignal?.Id, null) && _cmd.NatureOfSignal.Id != Guid.Empty)
+            {
+                var natureOfSignal = context.NatureOfSignals
+                    .SingleOrDefault(natureOfSignal => natureOfSignal.Id == _cmd.NatureOfSignal.Id);
+                if (natureOfSignal != null)
+                {
+                    natureOfSignal = AssetMapping.MapToNatureOfSignal(_cmd.NatureOfSignal);
+                    await Task.Run(() => DbContext.UpdateRange(natureOfSignal));
+                }
+                _createEntityRef.NatureOfSignalId = _cmd.NatureOfSignal.Id;
+                _createEntityRef.NatureOfSignal = null;
+            }
+
+            // Update existing Fail State
+            if (!Equals(_cmd.FailState?.Id, null) && _cmd.FailState.Id != Guid.Empty)
+            {
+                var failState = context.FailStates
+                    .SingleOrDefault(failState => failState.Id == _cmd.FailState.Id);
+                if (failState != null)
+                {
+                    failState = AssetMapping.MapToFailState(_cmd.FailState);
+                    await Task.Run(() => DbContext.UpdateRange(failState));
+                }
+                _createEntityRef.FailStateId = _cmd.FailState.Id;
+                _createEntityRef.FailState = null;
+            }
+
+            // Update existing Service Zone
+            if (!Equals(_cmd.Zone?.Id, null) && _cmd.Zone.Id != Guid.Empty)
+            {
+                var zone = context.ServiceZones
+                    .SingleOrDefault(zone => zone.Id == _cmd.Zone.Id);
+                if (zone != null)
+                {
+                    zone = AssetMapping.MapToServiceZone(_cmd.Zone);
+                    await Task.Run(() => DbContext.UpdateRange(zone));
+                }
+                _createEntityRef.ZoneId = _cmd.Zone.Id;
+                _createEntityRef.Zone = null;
+            }
+
+            // Update existing Service Bank
+            if (!Equals(_cmd.Bank?.Id, null) && _cmd.Bank.Id != Guid.Empty)
+            {
+                var bank = context.ServiceBanks
+                    .SingleOrDefault(bank => bank.Id == _cmd.Bank.Id);
+                if (bank != null)
+                {
+                    bank = AssetMapping.MapToServiceBank(_cmd.Bank);
+                    await Task.Run(() => DbContext.UpdateRange(bank));
+                }
+                _createEntityRef.BankId = _cmd.Bank.Id;
+                _createEntityRef.Bank = null;
+            }
+
+            // Update existing Service Train
+            if (!Equals(_cmd.Train?.Id, null) && _cmd.Train.Id != Guid.Empty)
+            {
+                var train = context.ServiceTrains
+                    .SingleOrDefault(bank => bank.Id == _cmd.Train.Id);
+                if (train != null)
+                {
+                    train = AssetMapping.MapToServiceTrain(_cmd.Train);
+                    await Task.Run(() => DbContext.UpdateRange(train));
+                }
+                _createEntityRef.TrainId = _cmd.Train.Id;
+                _createEntityRef.Train = null;
+            }
+
+            // Update existing System Code
+            if (!Equals(_cmd.SystemCode?.Id, null) && _cmd.SystemCode.Id != Guid.Empty)
+            {
+                var systemCode = context.SystemCodes
+                    .SingleOrDefault(systemCode => systemCode.Id == _cmd.SystemCode.Id);
+                if (systemCode != null)
+                {
+                    systemCode = AssetMapping.MapToSystemCode(_cmd.SystemCode);
+                    await Task.Run(() => DbContext.UpdateRange(systemCode));
+                }
+                _createEntityRef.SystemCodeId = _cmd.SystemCode.Id;
+                _createEntityRef.SystemCode = null;
+            }
+
+            // Update existing SubSystem Code
+            if (!Equals(_cmd.SubsystemCode?.Id, null) && _cmd.SubsystemCode.Id != Guid.Empty)
+            {
+                var subSystemCode = context.SubsystemCodes
+                    .SingleOrDefault(subSystemCode => subSystemCode.Id == _cmd.SubsystemCode.Id);
+                if (subSystemCode != null)
+                {
+                    subSystemCode = AssetMapping.MapToSubsystemCode(_cmd.SubsystemCode);
+                    await Task.Run(() => DbContext.UpdateRange(subSystemCode));
+                }
+                _createEntityRef.SubsystemCodeId = _cmd.SubsystemCode.Id;
+                _createEntityRef.SubsystemCode = null;
+            }
+
+            // Update existing Device Attribute
+            if (!Equals(_cmd.DeviceAttribute?.Id, null) && _cmd.DeviceAttribute.Id != Guid.Empty)
+            {
+                var deviceAttribute = context.DeviceAttributes
+                    .SingleOrDefault(deviceAttribute => deviceAttribute.Id == _cmd.DeviceAttribute.Id);
+                if (deviceAttribute != null)
+                {
+                    deviceAttribute = AssetMapping.MapToDeviceAttribute(_cmd.DeviceAttribute);
+                    await Task.Run(() => DbContext.UpdateRange(deviceAttribute));
+                }
+                _createEntityRef.DeviceAttributeId = _cmd.DeviceAttribute.Id;
+                _createEntityRef.DeviceAttribute = null;
+            }
 
             await DbContext.AddAsync(_createEntityRef);
             _result = _createEntityRef;
@@ -107,6 +306,7 @@ namespace Coengineer.Portal.Icmd.DataLayer
                 {
                     ReferenceDocumentId = item.ReferenceDocumentId,
                     DeviceId = item.DeviceId,
+                    ReferenceDocument = AssetMapping.MapToReferenceDocument(item.ReferenceDocument)
                 }).ToArray();
         }
     }

@@ -14,7 +14,7 @@ using Coengineer.Portal.Core.Properties;
 namespace Coengineer.Portal.Icmd.Domain
 {
     public class AssetService
-        : EntityServiceBase<IcmdDbContext>, IAssetsService
+        : EntityServiceBase<IcmdDbContext>, IAssetService
     {
         private readonly IAssetsQuery _assetsQuery;
         private readonly IAssetCreateCommand _createCommand;
@@ -71,7 +71,7 @@ namespace Coengineer.Portal.Icmd.Domain
             }
         }
 
-        public async Task<Response<IdResponseDto>> CreateAssetAsync(AssetsCreateDto payload)
+        public async Task<Response<IdResponseDto>> CreateAssetAsync(AssetCreateDto payload)
         {
             try
             {
@@ -100,7 +100,7 @@ namespace Coengineer.Portal.Icmd.Domain
             }
         }
 
-        public async Task<Response<IdResponseDto>> UpdateAssetAsync(Guid id, AssetsUpdateDto payload)
+        public async Task<Response<IdResponseDto>> UpdateAssetAsync(Guid id, AssetUpdateDto payload)
         {
             try
             {

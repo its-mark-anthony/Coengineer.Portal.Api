@@ -78,8 +78,8 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("assets")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.IcmdAssetManage)]
-        public async Task<IActionResult> CreateAssetAsync([FromBody] AssetsCreateDto payload)
+        [AuthorizePermission(PermissionCode.IcmdAssetEdit)]
+        public async Task<IActionResult> CreateAssetAsync([FromBody] AssetCreateDto payload)
         {
             var response = await _apiAssetService.CreateAssetAsync(payload);
             return ApiResponse(response);
@@ -97,7 +97,7 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.IcmdAssetEdit)]
         public async Task<IActionResult> UpdateAssetAsync(
             Guid id,
-            [FromBody] AssetsUpdateDto payload)
+            [FromBody] AssetUpdateDto payload)
         {
             var response = await _apiAssetService.UpdateAssetAsync(id, payload);
             return ApiResponse(response);

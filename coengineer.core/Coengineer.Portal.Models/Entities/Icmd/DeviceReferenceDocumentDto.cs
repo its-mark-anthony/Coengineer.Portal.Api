@@ -7,5 +7,10 @@ namespace Coengineer.Portal.Models
         public Guid ReferenceDocumentId { get; set; }
 
         public Guid DeviceId { get; set; }
+
+        public ReferenceDocumentDto ReferenceDocument { get; set; }
+
+        public DeviceDto Device { get; set; }
+
     }
 }

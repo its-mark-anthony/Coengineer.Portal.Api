@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
     {
         public Guid ReferenceDocumentTypeId { get; set; }
 
-        public string Document { get; set; }
+        public string DocumentNumber { get; set; }
 
         public ReferenceDocumentTypeDto ReferenceDocumentType { get; set; }
     }

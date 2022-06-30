@@ -7,16 +7,16 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Icmd.Domain
 {
-    public interface IAssetsService : IEntityServiceBase
+    public interface IAssetService : IEntityServiceBase
     {
         Task<Response<List<DeviceDto>>> GetAssetsAsync(AssetCriteriaDto criteria);
 
         Task<Response<DeviceDto>> GetAssetAsync(Guid id);
 
-        Task<Response<IdResponseDto>> CreateAssetAsync(AssetsCreateDto payload);
+        Task<Response<IdResponseDto>> CreateAssetAsync(AssetCreateDto payload);
 
         Task<Response<IdResponseDto>> UpdateAssetAsync(
             Guid id,
-            AssetsUpdateDto payload);
+            AssetUpdateDto payload);
     }
 }

@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Icmd.DataLayer
     {
         public Guid ReferenceDocumentTypeId { get; set; }
 
-        public string Document { get; set; }
+        public string DocumentNumber { get; set; }
 
         public virtual ReferenceDocumentType ReferenceDocumentType { get; set; }
     }

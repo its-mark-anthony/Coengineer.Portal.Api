@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Models
 
         public string Elevation { get; set; }
 
-        public string Offset { get; set; }
+        public string OffsetDetail { get; set; }
 
         public string PowerSource { get; set; }
 

@@ -3,15 +3,15 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Coengineer.Portal.Models
 {
-    public class AssetsUpdateDto
+    public class AssetUpdateDto
     {
-        [Required(ErrorMessage = "IsInstrument Cannot be blank.")]
+        [Required(ErrorMessage = "Cannot be blank.")]
         public bool IsInstrument { get; set; }
 
-        [Required(ErrorMessage = "Type Cannot be blank.")]
+        [Required(ErrorMessage = "Cannot be blank.")]
         public DeviceTypeDto Type { get; set; }
 
-        [Required(ErrorMessage = "AssetName Cannot be blank.")]
+        [Required(ErrorMessage = "Cannot be blank.")]
         public string AssetName { get; set; }
 
         public bool? VendorSupplied { get; set; }

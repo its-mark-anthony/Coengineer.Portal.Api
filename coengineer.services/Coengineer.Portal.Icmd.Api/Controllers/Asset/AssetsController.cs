@@ -11,10 +11,10 @@ namespace Coengineer.Portal.Icmd.Api.Controllers
     [ApiController]
     public class AssetsController : ControllerBase
     {
-        private readonly IAssetsService _assetsService;
+        private readonly IAssetService _assetsService;
 
         public AssetsController(
-            IAssetsService assetsService
+            IAssetService assetsService
             )
         {
             _assetsService = assetsService;
@@ -38,7 +38,7 @@ namespace Coengineer.Portal.Icmd.Api.Controllers
 
         [HttpPost]
         [Route("assets")]
-        public async Task<IActionResult> CreateAssetAsync([FromBody] AssetsCreateDto payload)
+        public async Task<IActionResult> CreateAssetAsync([FromBody] AssetCreateDto payload)
         {
             var response = await _assetsService.CreateAssetAsync(payload);
             return Ok(response);
@@ -48,7 +48,7 @@ namespace Coengineer.Portal.Icmd.Api.Controllers
         [Route("assets/{id}")]
         public async Task<IActionResult> UpdateAssetAsync(
             Guid id,
-            [FromBody] AssetsUpdateDto payload)
+            [FromBody] AssetUpdateDto payload)
         {
             var response = await _assetsService.UpdateAssetAsync(id, payload);
             return Ok(response);

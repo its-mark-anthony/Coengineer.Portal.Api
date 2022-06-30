@@ -13,10 +13,10 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<DeviceDto>> GetAssetAsync(Guid id);
 
-        Task<Response<IdResponseDto>> CreateAssetAsync(AssetsCreateDto payload);
+        Task<Response<IdResponseDto>> CreateAssetAsync(AssetCreateDto payload);
 
         Task<Response<IdResponseDto>> UpdateAssetAsync(
             Guid id,
-            AssetsUpdateDto payload);
+            AssetUpdateDto payload);
     }
 }

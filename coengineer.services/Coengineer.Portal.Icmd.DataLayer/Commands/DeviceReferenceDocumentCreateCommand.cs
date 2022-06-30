@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Icmd.DataLayer
 {
@@ -23,11 +24,27 @@ namespace Coengineer.Portal.Icmd.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
+            var context = (DbContext as IcmdDbContext);
+
             _createEntityRef = new DeviceReferenceDocument()
             {
                 ReferenceDocumentId = _cmd.ReferenceDocumentId,
                 DeviceId = _cmd.DeviceId
             };
+
+            // Update existing Reference Document
+            if (!Equals(_cmd.ReferenceDocument?.Id, null) && _cmd.ReferenceDocument.Id != Guid.Empty)
+            {
+                var referenceDocument = context.ReferenceDocuments
+                    .SingleOrDefault(document => document.Id == _cmd.ReferenceDocument.Id);
+                if (referenceDocument != null)
+                {
+                    referenceDocument = AssetMapping.MapToReferenceDocument(_cmd.ReferenceDocument);
+                    await Task.Run(() => DbContext.UpdateRange(referenceDocument));
+                }
+                _createEntityRef.ReferenceDocumentId = _cmd.ReferenceDocument.Id;
+                _createEntityRef.ReferenceDocument = null;
+            }
 
             await DbContext.AddAsync(_createEntityRef);
             _result = _createEntityRef;
@@ -51,5 +68,7 @@ namespace Coengineer.Portal.Icmd.DataLayer
         public Guid ReferenceDocumentId { get; set; }
 
         public Guid DeviceId { get; set; }
+
+        public ReferenceDocumentDto ReferenceDocument  { get; set; }
     }
 }

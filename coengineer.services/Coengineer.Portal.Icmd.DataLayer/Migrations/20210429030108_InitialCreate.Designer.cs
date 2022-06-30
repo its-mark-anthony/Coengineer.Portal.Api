@@ -53,6 +53,40 @@ namespace Coengineer.Portal.Icmd.DataLayer.Migrations
 
                     b.ToTable("devices");
                 });
+
+
+            modelBuilder.Entity("Coengineer.Portal.Icmd.DataLayer.DeviceAttribute", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("CreatedBy")
+                    .HasColumnType("text")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTimeOffset>("CreatedOn")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_on");
+
+                b.Property<Guid?>("CreatorId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("creator_id");
+
+                b.Property<string>("UpdatedBy")
+                    .HasColumnType("text")
+                    .HasColumnName("updated_by");
+
+                b.Property<DateTimeOffset?>("UpdatedOn")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_on");
+
+                b.HasKey("Id")
+                    .HasName("pk_device_attributes");
+
+                b.ToTable("device_attributes");
+            });
 #pragma warning restore 612, 618
         }
     }

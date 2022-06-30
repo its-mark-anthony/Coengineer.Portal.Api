@@ -11,9 +11,11 @@ namespace Coengineer.Portal.Icmd.Api
             CreateMap<Device, DeviceDto>(MemberList.Destination);
             CreateMap<AssetCriteriaDto, AssetCriteria>(MemberList.Destination);
 
-            CreateMap<AssetsCreateDto, AssetCreateCommandModel>(MemberList.Destination);
+            CreateMap<AssetCreateDto, AssetCreateCommandModel>(MemberList.Destination);
 
-            CreateMap<AssetsUpdateDto, AssetUpdateCommandModel>(MemberList.Destination);
+            CreateMap<AssetUpdateDto, AssetUpdateCommandModel>(MemberList.Destination);
+
+            CreateMap<DeviceReferenceDocumentDto, DeviceReferenceDocumentCreateCommandModel>(MemberList.Destination);
         }
     }
 }

@@ -362,13 +362,13 @@
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateAssetAsync(Coengineer.Portal.Models.AssetsCreateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateAssetAsync(Coengineer.Portal.Models.AssetCreateDto)">
             <summary>
             Creates the Assets
             </summary>
             <param name="payload">Entity payload to create.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.UpdateAssetAsync(System.Guid,Coengineer.Portal.Models.AssetsUpdateDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.UpdateAssetAsync(System.Guid,Coengineer.Portal.Models.AssetUpdateDto)">
             <summary>
             Updates the Asset by id
             </summary>

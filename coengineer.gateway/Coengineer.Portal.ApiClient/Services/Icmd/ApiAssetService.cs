@@ -61,11 +61,11 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<IdResponseDto>> CreateAssetAsync(AssetsCreateDto payload)
+        public async Task<Response<IdResponseDto>> CreateAssetAsync(AssetCreateDto payload)
         {
             try
             {
-                return await CreateEntityAsync<IdResponseDto, AssetsCreateDto>(
+                return await CreateEntityAsync<IdResponseDto, AssetCreateDto>(
                     payload, ApiRequester.Admin);
             }
             catch (Exception exception)
@@ -75,11 +75,11 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<IdResponseDto>> UpdateAssetAsync(Guid id, AssetsUpdateDto payload)
+        public async Task<Response<IdResponseDto>> UpdateAssetAsync(Guid id, AssetUpdateDto payload)
         {
             try
             {
-                return await UpdateEntityAsync<IdResponseDto, AssetsUpdateDto>(
+                return await UpdateEntityAsync<IdResponseDto, AssetUpdateDto>(
                     id, payload, ApiRequester.Admin);
             }
             catch (Exception exception)
