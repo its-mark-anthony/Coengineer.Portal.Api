@@ -10,13 +10,15 @@ namespace Coengineer.Portal.Models
         [Required(ErrorMessage = "Cannot be blank.")]
         public Guid ItemId { get; set; }
 
-        [DefaultValue(ProcurementItemType.None)]
-        public ProcurementItemType ItemType { get; set; }
+        [DefaultValue(null)]
+        [Required(ErrorMessage = "Line item type must be assigned.")]
+        public ProcurementItemType? ItemType { get; set; }
 
         public string Description { get; set; }
 
-        [DefaultValue(AllocationType.None)]
-        public AllocationType AccountAllocation { get; set; }
+        [DefaultValue(null)]
+        [Required(ErrorMessage = "Account allocation must be assigned.")]
+        public AllocationType? AccountAllocation { get; set; }
 
         [DefaultValue(0)]
         public int Quantity { get; set; }

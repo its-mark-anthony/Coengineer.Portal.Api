@@ -208,6 +208,28 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<IdResponseDto>> PatchProcurementLineItemAsync(
+            Guid procurementId,
+            Guid lineItemId,
+            ProcurementLineItemPatchDto payload)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{procurementId}/lineItems/{lineItemId}";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PatchAsync(apiEndPoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.PatchEntityError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
+
         public async Task<Response<bool>> DeleteProcurementLineItemAsync(
             Guid procurementId,
             Guid lineItemId)

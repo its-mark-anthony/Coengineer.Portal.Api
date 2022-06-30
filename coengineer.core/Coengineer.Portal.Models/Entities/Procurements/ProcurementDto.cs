@@ -27,18 +27,15 @@ namespace Coengineer.Portal.Models
 
         public VendorDto Vendor { get; set; }
 
-        public decimal TotalAmount => TotalItemAmount +
-            (IsApplyGst ? TotalGST : 0M);
-
         public decimal TaxPercent { get; set; }
 
-        public decimal TotalGST => IsApplyGst ?
-            ((TaxPercent/100) * TotalItemAmount) : TotalItemAmount;
+        public ICollection<ProcurementLineItemDto> LineItems { get; set; }
+
+        public decimal TotalAmount => TotalItemAmount + (IsApplyGst ? TotalGST : 0M);
+
+        public decimal TotalGST => IsApplyGst ? ((TaxPercent/100) * TotalItemAmount) : TotalItemAmount;
 
         [JsonIgnore]
-        public decimal TotalItemAmount =>
-        LineItems?.Sum(details => details.Amount) ?? 0M;
-
-        public ICollection<ProcurementLineItemDto> LineItems { get; set; }
+        public decimal TotalItemAmount => LineItems?.Sum(details => details.TotalAmount) ?? 0M;
     }
 }

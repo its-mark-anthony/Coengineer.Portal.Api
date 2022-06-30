@@ -637,6 +637,14 @@
             <param name="lineItemId">Line Item Id of the Procurement Line Item</param>
             <param name="payload">Entity payload to create.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.PatchProcurementLineItemAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProcurementLineItemPatchDto)">
+            <summary>
+            Patches a Procurement Line Item
+            </summary>
+            <param name="id">The id of the procurement.</param>
+            <param name="lineItemId">The line item id of the procurement.</param>
+            <param name="payload">The updated payload to be patched.</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.DeleteProcurementLineItemAsync(System.Guid,System.Guid)">
             <summary>
             Deletes a Procurement Line Item

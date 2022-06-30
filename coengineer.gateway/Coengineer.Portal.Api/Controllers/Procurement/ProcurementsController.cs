@@ -207,6 +207,26 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Patches a Procurement Line Item
+        /// </summary>
+        /// <param name="id">The id of the procurement.</param>
+        /// <param name="lineItemId">The line item id of the procurement.</param>
+        /// <param name="payload">The updated payload to be patched.</param>
+        [HttpPatch]
+        [Route("procurements/{id}/lineItems/{lineItemId}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
+        public async Task<IActionResult> PatchProcurementLineItemAsync(
+            Guid id,
+            Guid lineItemId,
+            [FromBody] ProcurementLineItemPatchDto payload)
+        {
+            var response = await _apiProcurementService.PatchProcurementLineItemAsync(id, lineItemId, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Deletes a Procurement Line Item
         /// </summary>
         /// <param name="id">Id of the Procurement</param>

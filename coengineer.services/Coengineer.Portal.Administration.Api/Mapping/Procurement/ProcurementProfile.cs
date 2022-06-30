@@ -18,6 +18,7 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<ProcurementLineItemSaveDto, ProcurementLineItemUpdateCommandModel>(MemberList.Destination);
 
             CreateMap<ProcurementPatchDto, Procurement>(MemberList.Destination).ForPatchableMembers();
+            CreateMap<ProcurementLineItemPatchDto, ProcurementLineItem>(MemberList.Destination).ForPatchableMembers();
         }
     }
 }

@@ -112,13 +112,24 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(response);
         }
 
+        [HttpPatch]
+        [Route("/procurements/{id}/lineItems/{lineItemId}")]
+        public async Task<IActionResult> PatchProcurementLineItemAsync(
+            Guid id,
+            Guid lineItemId,
+            [FromBody] ProcurementLineItemPatchDto payload)
+        {
+            var response = await _procurementService.PatchProcurementLineItemAsync(id, lineItemId, payload);
+            return Ok(response);
+        }
+
         [HttpDelete]
         [Route("/procurements/{id}/lineItems/{lineItemId}")]
         public async Task<IActionResult> DeleteProcurementLineItemAsync(
             Guid id,
             Guid lineItemId)
         {
-            var response = await _procurementService.DeleteProcurementLineItemAsync(lineItemId);
+            var response = await _procurementService.DeleteProcurementLineItemAsync(id, lineItemId);
             return Ok(response);
         }
     }

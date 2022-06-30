@@ -17,25 +17,20 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<IdResponseDto>> UpdateProcurementAsync(Guid id, ProcurementUpdateDto payload);
 
-        Task<Response<IdResponseDto>> PatchProcurementAsync(Guid id, ProcurementPatchDto mergeDocument);
+        Task<Response<IdResponseDto>> PatchProcurementAsync(Guid id, ProcurementPatchDto payload);
 
         Task<Response<IdResponseDto>> CloneProcurementAsync(Guid id);
 
         Task<Response<List<ProcurementLineItemDto>>> GetProcurementLineItemsAsync(Guid procurementId);
 
-        Task<Response<ProcurementLineItemDto>> GetProcurementLineItemAsync(
-            Guid procurementId,
-            Guid itemId);
+        Task<Response<ProcurementLineItemDto>> GetProcurementLineItemAsync(Guid procurementId, Guid lineItemId);
 
-        Task<Response<IdResponseDto>> CreateProcurementLineItemAsync(
-            Guid procurementId,
-            ProcurementLineItemSaveDto payload);
+        Task<Response<IdResponseDto>> CreateProcurementLineItemAsync(Guid procurementId, ProcurementLineItemSaveDto payload);
 
-        Task<Response<IdResponseDto>> UpdateProcurementLineItemAsync(
-            Guid procurementId,
-            Guid itemId,
-            ProcurementLineItemSaveDto payload);
+        Task<Response<IdResponseDto>> UpdateProcurementLineItemAsync(Guid procurementId, Guid lineItemId, ProcurementLineItemSaveDto payload);
 
-        Task<Response<bool>> DeleteProcurementLineItemAsync(Guid id);
+        Task<Response<IdResponseDto>> PatchProcurementLineItemAsync(Guid procurementId, Guid lineItemId, ProcurementLineItemPatchDto payload);
+
+        Task<Response<bool>> DeleteProcurementLineItemAsync(Guid procurementId, Guid id);
     }
 }

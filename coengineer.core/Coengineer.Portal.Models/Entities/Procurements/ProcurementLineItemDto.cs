@@ -21,8 +21,8 @@ namespace Coengineer.Portal.Models
 
         public decimal UnitPrice { get; set; }
 
-        public decimal Amount => UnitPrice * Quantity;
-
         public DeliveryStatus Status { get; set; }
+
+        public decimal TotalAmount => UnitPrice * Quantity;
     }
 }

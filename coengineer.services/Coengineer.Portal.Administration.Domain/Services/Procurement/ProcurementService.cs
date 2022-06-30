@@ -64,6 +64,8 @@ namespace Coengineer.Portal.Administration.Domain
             _lineItemDeleteCommand = lineItemDeleteCommand;
         }
 
+        #region CRUD Operations
+
         public async Task<Response<List<ProcurementDto>>> GetProcurementsAsync(ProcurementsCriteriaDto criteria)
         {
             try
@@ -231,6 +233,10 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        #endregion
+
+        #region Line Items
+
         public async Task<Response<List<ProcurementLineItemDto>>> GetProcurementLineItemsAsync(Guid procurementId)
         {
             try
@@ -325,7 +331,29 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<bool>> DeleteProcurementLineItemAsync(Guid id)
+        public async Task<Response<IdResponseDto>> PatchProcurementLineItemAsync(
+            Guid procurementId,
+            Guid lineItemId,
+            ProcurementLineItemPatchDto payload)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                return await ApplyPatchAsync<ProcurementLineItem>(lineItemId, payload);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating procurement line item with id: {lineItemId}");
+            }
+        }
+
+        public async Task<Response<bool>> DeleteProcurementLineItemAsync(Guid procurementId, Guid id)
         {
             try
             {
@@ -346,6 +374,10 @@ namespace Coengineer.Portal.Administration.Domain
                     $"Error while deleting procurement line item with id: {id}.");
             }
         }
+
+        #endregion
+
+        #region Helpers
 
         private async Task GetProcurementStatusAsync(ProcurementDto procurement)
         {
@@ -424,5 +456,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             await UploadRelatedAttachmentsAsync(procurement, vendor);
         }
+
+        #endregion
     }
 }
