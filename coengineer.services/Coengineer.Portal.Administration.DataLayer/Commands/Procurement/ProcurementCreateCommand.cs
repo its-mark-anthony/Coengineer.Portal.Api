@@ -146,19 +146,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         private string GenerateOrderNo()
         {
-            var context = (DbContext as AdministrationDbContext);
-            var maximumCodeGenerated = (!_procurements.IsNullOrEmpty()) ? _procurements
-                .Select(procurement =>
-                {
-                    var splittedCode = procurement.OrderNo?.Split("-");
-                    return splittedCode?.Length > 1 ?
-                        int.Parse(splittedCode.Last()) :
-                        _procurements.Count;
-                }).Max() : 0;
-            var nextTargetNo = maximumCodeGenerated + 1;
-            var sequenceCode = nextTargetNo.ToString("D3");
-
-            return CommonUtility.FormatOrderNo(GlobalConstants.ProcurementPO, sequenceCode);
+            return CommonUtility.FormatOrderNo(GlobalConstants.ProcurementPO, CommonUtility.GetTimeStampHashCode());
         }
     }
 

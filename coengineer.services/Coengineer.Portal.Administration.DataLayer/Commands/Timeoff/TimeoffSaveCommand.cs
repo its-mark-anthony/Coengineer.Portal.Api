@@ -50,15 +50,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 await Task.Run(() => { DbContext.Update(_timeoffRange); });
             else
             {
-                var context = (DbContext as AdministrationDbContext);
-                var timeOffCount = context.TimeoffRanges
-                    .Where(range => range.UserId == UserContext.UserId)
-                    .AsNoTracking()
-                    .Count();
-
-                var nextSequence = (++timeOffCount).ToString();
-
-                _timeoffRange.Reference = $"{GlobalConstants.TimeOffRangeReferencePrefix}-{nextSequence}";
+                _timeoffRange.Reference = $"{GlobalConstants.TimeOffRangeReferencePrefix}-{CommonUtility.GetTimeStampHashCode()}";
                 await Task.Run(() => { DbContext.AddAsync(_timeoffRange); });
             }
 
