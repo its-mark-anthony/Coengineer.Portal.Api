@@ -92,6 +92,22 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<IdResponseDto>> PatchProcurementAsync(
+            Guid id, 
+            ProcurementPatchDto payload)
+        {
+            try
+            {
+                return await PatchEntityAsync<IdResponseDto, ProcurementPatchDto>(
+                    id, payload, ApiRequester.Admin);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
+
         public async Task<Response<IdResponseDto>> CloneProcurementAsync(Guid id)
         {
             try

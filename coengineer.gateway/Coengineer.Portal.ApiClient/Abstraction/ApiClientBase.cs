@@ -220,7 +220,34 @@ namespace Coengineer.Portal.ApiClient
                     .PutAsync(apiEndpoint, SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                 {
-                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, ApiRoute, id));
+                    throw new Exception(Resource.GetString(CoreResource.UpdateEntityError, id));
+                }
+                return await MapApiEntityResponseAsync<TDetailsDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                return MapApiErrorEntityResponse<TDetailsDto>(exception.Message);
+            }
+        }
+
+        /// <summary>
+        /// Patches the entity based on payload
+        /// </summary>
+        /// <param name="id">Id of the entity to be patched.</param>
+        /// <param name="payload">Target patch payload to be set.</param>
+        protected async Task<Response<TDetailsDto>> PatchEntityAsync<TDetailsDto, TPatchDto>(
+            Guid id,
+            TPatchDto payload,
+            ApiRequester requester = ApiRequester.Secured)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}";
+                var apiResponse = await ApiHttpClient(requester)
+                    .PatchAsync(apiEndpoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                {
+                    throw new Exception(Resource.GetString(CoreResource.PatchEntityError, id));
                 }
                 return await MapApiEntityResponseAsync<TDetailsDto>(apiResponse.Content);
             }

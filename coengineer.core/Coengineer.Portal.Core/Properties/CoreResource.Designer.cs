@@ -340,6 +340,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Sorry, something went wrong. Unable to patch record with id {0}..
+        /// </summary>
+        public static string PatchEntityError {
+            get {
+                return ResourceManager.GetString("PatchEntityError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} field should be numeric..
         /// </summary>
         public static string PropertyNumericError {

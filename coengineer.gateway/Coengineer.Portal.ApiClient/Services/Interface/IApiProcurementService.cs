@@ -14,9 +14,9 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<IdResponseDto>> CreateProcurementAsync(ProcurementCreateDto payload);
 
-        Task<Response<IdResponseDto>> UpdateProcurementAsync(
-            Guid id,
-            ProcurementUpdateDto payload);
+        Task<Response<IdResponseDto>> UpdateProcurementAsync(Guid id, ProcurementUpdateDto payload);
+
+        Task<Response<IdResponseDto>> PatchProcurementAsync(Guid id, ProcurementPatchDto payload);
 
         Task<Response<IdResponseDto>> CloneProcurementAsync(Guid id);
 

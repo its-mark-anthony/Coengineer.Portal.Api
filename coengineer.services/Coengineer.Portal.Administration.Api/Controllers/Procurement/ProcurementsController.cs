@@ -54,6 +54,16 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(response);
         }
 
+        [HttpPatch]
+        [Route("procurements/{id}")]
+        public async Task<IActionResult> PatchProcurementAsync(
+            Guid id,
+            [FromBody] ProcurementPatchDto payload)
+        {
+            var response = await _procurementService.PatchProcurementAsync(id, payload);
+            return Ok(response);
+        }
+
         [HttpGet]
         [Route("procurements/{id}/clone")]
         public async Task<IActionResult> CloneProcurementAsync(

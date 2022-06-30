@@ -185,6 +185,25 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        public async Task<Response<IdResponseDto>> PatchProcurementAsync(Guid id, ProcurementPatchDto patch)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(patch);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                return await ApplyPatchAsync<Procurement>(id, patch);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while patching procurement with id: {id}.");
+            }
+        }
+
         public async Task<Response<IdResponseDto>> CloneProcurementAsync(Guid id)
         {
             try

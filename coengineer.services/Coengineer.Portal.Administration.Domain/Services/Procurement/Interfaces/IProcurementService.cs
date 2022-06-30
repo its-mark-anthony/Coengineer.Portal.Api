@@ -15,12 +15,11 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<IdResponseDto>> CreateProcurementAsync(ProcurementCreateDto payload);
 
-        Task<Response<IdResponseDto>> UpdateProcurementAsync(
-            Guid id,
-            ProcurementUpdateDto payload);
+        Task<Response<IdResponseDto>> UpdateProcurementAsync(Guid id, ProcurementUpdateDto payload);
 
-        Task<Response<IdResponseDto>> CloneProcurementAsync(
-            Guid id);
+        Task<Response<IdResponseDto>> PatchProcurementAsync(Guid id, ProcurementPatchDto mergeDocument);
+
+        Task<Response<IdResponseDto>> CloneProcurementAsync(Guid id);
 
         Task<Response<List<ProcurementLineItemDto>>> GetProcurementLineItemsAsync(Guid procurementId);
 

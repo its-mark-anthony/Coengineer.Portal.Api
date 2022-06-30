@@ -79,7 +79,7 @@ namespace Coengineer.Portal.Core
         /// Sets the property of the operator
         /// </summary>
         /// <param name="propertyName">Property name of the entity</param>
-        /// <param name="propertyValue">Property alue to be compare</param>
+        /// <param name="propertyValue">Property value to be compare</param>
         public ExpressionQueryBuilder SetProperty(string propertyName, object propertyValue)
         {
             if (Equals(_mainActiveOperator.Key, null))

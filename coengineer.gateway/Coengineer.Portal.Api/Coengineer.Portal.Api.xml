@@ -590,6 +590,13 @@
             <param name="id">Id of the target entity to be updated.</param>
             <param name="payload">Payload to update the entity.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.PatchProcurementAsync(System.Guid,Coengineer.Portal.Models.ProcurementPatchDto)">
+            <summary>
+            Patches the Procurement by id
+            </summary>
+            <param name="id">Id of the target entity to be updated.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.CloneProcurementAsync(System.Guid)">
             <summary>
             Clones the selected Procurement

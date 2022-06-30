@@ -31,6 +31,44 @@ namespace Coengineer.Portal.Core
             Logger = logger;
         }
 
+        protected async Task<Response<IdResponseDto>> ApplyPatchAsync<TEntity>(Guid id, IPatchable patch)
+            where TEntity : DbEntityIdBase
+        {
+            try
+            {
+                // Get the entity details first
+                var entityTable = DbContext.Set<TEntity>();
+                var existingRecord = entityTable.FirstOrDefault(entity => entity.Id == id);
+                if (existingRecord == null)
+                {
+                    var error = $"Cannot find record {id}.";
+                    return Response<IdResponseDto>.NotFoundError(error);
+                }
+
+                // Patch entity
+                var updatedRecord = Mapper.Map(patch, existingRecord);
+                entityTable.UpdateRange(updatedRecord);
+
+                var saveStatus = await DbContext.SaveChangesAsync();
+                if (saveStatus < 0)
+                {
+                    var error = $"Unable to patch the record with id {id}.";
+                    return Response<IdResponseDto>.BadRequestError(error);
+                }
+
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = id });
+            }
+            catch (Exception ex)
+            {
+                var error = new Error()
+                {
+                    Code = ErrorCode.GatewayTimeout,
+                    Message = ex.Message
+                };
+                return Response<IdResponseDto>.GatewayTimeoutError(error);
+            }
+        }
+
         protected async Task<Response<TDetailsDto>> CreateEntityAsync<TEntity, TCreateDto, TDetailsDto>(
             TCreateDto createEntity)
             where TEntity : DbEntityIdBase, new()

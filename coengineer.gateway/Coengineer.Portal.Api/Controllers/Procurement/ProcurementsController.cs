@@ -104,6 +104,24 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Patches the Procurement by id
+        /// </summary>
+        /// <param name="id">Id of the target entity to be updated.</param>
+        /// <param name="payload">Payload to update the entity.</param>
+        [HttpPatch]
+        [Route("procurements/{id}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProcurementManage)]
+        public async Task<IActionResult> PatchProcurementAsync(
+            Guid id,
+            [FromBody] ProcurementPatchDto payload)
+        {
+            var response = await _apiProcurementService.PatchProcurementAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Clones the selected Procurement
         /// </summary>
         /// <param name="id">Id of the target entity to be updated.</param>

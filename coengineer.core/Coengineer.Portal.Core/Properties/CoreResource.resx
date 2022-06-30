@@ -267,4 +267,7 @@
   <data name="TimeoffRangeOverlapped" xml:space="preserve">
     <value>Timeoff range overlapped. Please select another date.</value>
   </data>
+  <data name="PatchEntityError" xml:space="preserve">
+    <value>Sorry, something went wrong. Unable to patch record with id {0}.</value>
+  </data>
 </root>
