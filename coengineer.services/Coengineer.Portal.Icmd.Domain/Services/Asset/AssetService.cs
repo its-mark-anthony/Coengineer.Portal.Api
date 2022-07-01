@@ -124,5 +124,25 @@ namespace Coengineer.Portal.Icmd.Domain
                     $"Error while updating asset with id: {id}.");
             }
         }
+
+        public async Task<Response<IdResponseDto>> PatchAssetAsync(Guid id, AssetPatchDto patch)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(patch);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                return await ApplyPatchAsync<Device>(id, patch);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while patching asset with id: {id}.");
+            }
+        }
+
     }
 }

@@ -102,5 +102,24 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiAssetService.UpdateAssetAsync(id, payload);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Patches the Asset by id
+        /// </summary>
+        /// <param name="id">Id of the target entity to be updated.</param>
+        /// <param name="payload">Payload to update the entity.</param>
+        [HttpPatch]
+        [Route("assets/{id}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.IcmdAssetEdit)]
+        public async Task<IActionResult> PatchAssetAsync(
+            Guid id,
+            [FromBody] AssetPatchDto payload)
+        {
+            var response = await _apiAssetService.PatchAssetAsync(id, payload);
+            return ApiResponse(response);
+        }
+
     }
 }

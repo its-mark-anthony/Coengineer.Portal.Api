@@ -1,0 +1,110 @@
+﻿using Coengineer.Portal.Shared;
+using System.Collections.Generic;
+
+namespace Coengineer.Portal.Models
+{
+    public class AssetPatchDto : IPatchable
+    {
+        public bool? VendorSupplied { get; set; }
+
+        public bool? IsControlled { get; set; }
+
+        public double? LoadKw { get; set; }
+
+        public double? Voltage { get; set; }
+
+        public double? FullLoadAmps { get; set; }
+
+        public decimal? Revision { get; set; }
+
+        public string RevisionChanges { get; set; }
+
+        public string ConnectionParent { get; set; }
+
+        public string InstrumentParent { get; set; }
+
+        public string Package { get; set; }
+
+        public string PackageName { get; set; }
+
+        public string DesignOwner { get; set; }
+
+        public string AssetSubtype { get; set; }
+
+        public string AssetDiscipline { get; set; }
+
+        public string AssetLocation { get; set; }
+
+        public string LocationDescription { get; set; }
+
+        public string LocationTwo { get; set; }
+
+        public string ControlCabinet { get; set; }
+
+        public string Direction { get; set; }
+
+        public string Elevation { get; set; }
+
+        public string Offset { get; set; }
+
+        public string PowerSource { get; set; }
+
+        public string PowerSourceLocation { get; set; }
+
+        public string PowerSourceTwo { get; set; }
+
+        public string PowerSourceTwoLocation { get; set; }
+
+        public string PowerFactor { get; set; }
+
+        public string LoadEfficiency { get; set; }
+
+        public string DeratingFactor { get; set; }
+
+        public string Dimension { get; set; }
+
+        public string SequenceNumber { get; set; }
+
+        public string ServiceDescription { get; set; }
+
+        public string LineVesselNumber { get; set; }
+
+        public string Plant { get; set; }
+
+        public string Area { get; set; }
+
+        public string RlPositionChainage { get; set; }
+
+        public string Service { get; set; }
+
+        public string Variable { get; set; }
+
+        public ManufacturerDto Manufacturer { get; set; }
+
+        public DeviceModelDto Model { get; set; }
+
+        public SkidNumberDto SkidNumber { get; set; }
+
+        public StandNumberDto StandNumber { get; set; }
+
+        public JunctionBoxNumberDto JunctionBoxNumber { get; set; }
+
+        public NatureOfSignalDto NatureOfSignal { get; set; }
+
+        public FailStateDto FailState { get; set; }
+
+        public ServiceZoneDto Zone { get; set; }
+
+        public ServiceBankDto Bank { get; set; }
+
+        public ServiceTrainDto Train { get; set; }
+
+        public SystemCodeDto SystemCode { get; set; }
+
+        public SubsystemCodeDto SubsystemCode { get; set; }
+
+        public DeviceAttributeDto DeviceAttribute { get; set; }
+
+        public IEnumerable<DeviceReferenceDocumentDto> DeviceReferenceDocuments { get; set; }
+    }
+}

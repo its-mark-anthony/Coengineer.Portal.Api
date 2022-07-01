@@ -18,5 +18,8 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<IdResponseDto>> UpdateAssetAsync(
             Guid id,
             AssetUpdateDto payload);
+
+        Task<Response<IdResponseDto>> PatchAssetAsync(Guid id, AssetPatchDto payload);
+
     }
 }

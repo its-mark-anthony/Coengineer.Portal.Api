@@ -18,5 +18,8 @@ namespace Coengineer.Portal.Icmd.Domain
         Task<Response<IdResponseDto>> UpdateAssetAsync(
             Guid id,
             AssetUpdateDto payload);
+
+        Task<Response<IdResponseDto>> PatchAssetAsync(Guid id, AssetPatchDto payload);
+
     }
 }

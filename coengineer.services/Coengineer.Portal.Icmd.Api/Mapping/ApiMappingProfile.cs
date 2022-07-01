@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Icmd.DataLayer;
 using Coengineer.Portal.Models;
 
@@ -16,6 +17,8 @@ namespace Coengineer.Portal.Icmd.Api
             CreateMap<AssetUpdateDto, AssetUpdateCommandModel>(MemberList.Destination);
 
             CreateMap<DeviceReferenceDocumentDto, DeviceReferenceDocumentCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<AssetPatchDto, Device>(MemberList.Destination).ForPatchableMembers();
         }
     }
 }
