@@ -69,6 +69,8 @@
 
         public const string ApiRouteIcmdAssets = "assets";
 
+        public const string ApiRouteElectricalLookup = "electrical/lookup";
+
         #endregion
 
         #region Caching

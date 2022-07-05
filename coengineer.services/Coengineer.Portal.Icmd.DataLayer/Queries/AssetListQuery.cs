@@ -5,15 +5,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Icmd.DataLayer
 {
-    public interface IAssetsQuery :
+    public interface IAssetListQuery :
         IDbQuery2<DeviceDto, AssetCriteria>
     { }
 
-    public class AssetQuery :
+    public class AssetListQuery :
         DbQueryBase2<DeviceDto, AssetCriteria>,
-        IAssetsQuery
+        IAssetListQuery
     {
-        public AssetQuery(
+        public AssetListQuery(
             IcmdDbContext dbContext)
             : base(dbContext)
         { }

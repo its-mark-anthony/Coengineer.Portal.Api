@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Icmd.Domain
     public class AssetService
         : EntityServiceBase<IcmdDbContext>, IAssetService
     {
-        private readonly IAssetsQuery _assetsQuery;
+        private readonly IAssetListQuery _assetListQuery;
         private readonly IAssetCreateCommand _createCommand;
         private readonly IAssetUpdateCommand _updateCommand;
 
@@ -24,12 +24,12 @@ namespace Coengineer.Portal.Icmd.Domain
             IcmdDbContext context,
             IMapper mapper,
             ILogger<AssetService> logger,
-            IAssetsQuery assetsQuery,
+            IAssetListQuery assetQuery,
             IAssetCreateCommand createCommand,
             IAssetUpdateCommand updateCommand)
             : base(context, context.UserContext, mapper, logger)
         {
-            _assetsQuery = assetsQuery;
+            _assetListQuery = assetQuery;
             _createCommand = createCommand;
             _updateCommand = updateCommand;
         }
@@ -39,8 +39,8 @@ namespace Coengineer.Portal.Icmd.Domain
             try
             {
                 var listCriteria = Mapper.Map<AssetCriteria>(criteria);
-                var assets = await _assetsQuery.GetQuery(listCriteria).ToListAsync();
-                var totalCount = _assetsQuery.GetTotalCount();
+                var assets = await _assetListQuery.GetQuery(listCriteria).ToListAsync();
+                var totalCount = _assetListQuery.GetTotalCount();
 
                 return Response<List<DeviceDto>>.Success(assets, totalCount);
             }
@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Icmd.Domain
         {
             try
             {
-                var asset = await _assetsQuery
+                var asset = await _assetListQuery
                     .GetQuery(new AssetCriteria() { Id = id, GetById = true })
                     .ToListAsync();
 
