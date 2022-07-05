@@ -67,6 +67,10 @@
 
         public const string ApiRouteInvoices = "invoices";
 
+        public const string ApiRouteDeliveries = "deliveries";
+
+        public const string ApiRouteVendors = "vendors";
+
         public const string ApiRouteIcmdAssets = "assets";
 
         public const string ApiRouteElectricalLookup = "electrical/lookup";

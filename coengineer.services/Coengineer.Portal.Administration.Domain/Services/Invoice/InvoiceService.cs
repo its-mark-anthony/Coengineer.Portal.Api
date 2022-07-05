@@ -164,6 +164,25 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        public async Task<Response<IdResponseDto>> PatchInvoiceAsync(Guid id, InvoicePatchDto patch)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(patch);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                return await ApplyPatchAsync<Invoice>(id, patch);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while patching invoice with id: {id}.");
+            }
+        }
+
         public async Task<Response<bool>> DeleteInvoiceAsync(Guid id)
         {
             try
@@ -278,6 +297,28 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while updating invoice line item with id {lineItemId}.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> PatchInvoiceLineItemAsync(
+            Guid invoiceId,
+            Guid lineItemId,
+            InvoiceLineItemPatchDto payload)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                return await ApplyPatchAsync<InvoiceLineItem>(lineItemId, payload);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating invoice line item with id: {lineItemId}");
             }
         }
 

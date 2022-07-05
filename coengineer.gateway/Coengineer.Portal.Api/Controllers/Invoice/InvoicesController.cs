@@ -101,6 +101,24 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Patches the Invoice by id
+        /// </summary>
+        /// <param name="id">Id of the target entity to be patched.</param>
+        /// <param name="payload">Payload to patched the entity.</param>
+        [HttpPatch]
+        [Route("invoices/{id}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.InvoiceEdit)]
+        public async Task<IActionResult> PatchAsync(
+            Guid id,
+            [FromBody] InvoicePatchDto payload)
+        {
+            var response = await _apiInvoiceService.PatchInvoiceAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Deletes the Invoice by Id
         /// </summary>
         /// <param name="id">Id of the Invoice</param>
@@ -182,6 +200,26 @@ namespace Coengineer.Portal.Api.Controllers
             [FromBody] InvoiceLineItemSaveDto payload)
         {
             var response = await _apiInvoiceService.UpdateInvoiceLineItemAsync(id, lineItemId, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Patches a Invoice Line Item
+        /// </summary>
+        /// <param name="id">The id of the invoice.</param>
+        /// <param name="lineItemId">The line item id of the invoice.</param>
+        /// <param name="payload">The updated payload to be patched.</param>
+        [HttpPatch]
+        [Route("invoices/{id}/lineItems/{lineItemId}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.InvoiceEdit)]
+        public async Task<IActionResult> PatchLineItemAsync(
+            Guid id,
+            Guid lineItemId,
+            [FromBody] InvoiceLineItemPatchDto payload)
+        {
+            var response = await _apiInvoiceService.PatchInvoiceLineItemAsync(id, lineItemId, payload);
             return ApiResponse(response);
         }
 

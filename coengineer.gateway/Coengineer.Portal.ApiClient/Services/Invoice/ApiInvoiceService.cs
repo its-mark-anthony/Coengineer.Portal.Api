@@ -91,6 +91,22 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<IdResponseDto>> PatchInvoiceAsync(
+             Guid id,
+             InvoicePatchDto payload)
+        {
+            try
+            {
+                return await PatchEntityAsync<IdResponseDto, InvoicePatchDto>(
+                    id, payload, ApiRequester.Admin);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
+
         public async Task<Response<bool>> DeleteInvoiceAsync(Guid id)
         {
             try
@@ -175,6 +191,28 @@ namespace Coengineer.Portal.ApiClient
                     .PutAsync(apiEndPoint, SerializeRequestPayload(payload));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> PatchInvoiceLineItemAsync(
+            Guid invoiceId,
+            Guid lineItemId,
+            InvoiceLineItemPatchDto payload)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{invoiceId}/lineItems/{lineItemId}";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PatchAsync(apiEndPoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.PatchEntityError, apiEndPoint));
 
                 return await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content);
             }

@@ -1,0 +1,59 @@
+﻿using AutoMapper;
+using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Net;
+using System.Threading.Tasks;
+
+namespace Coengineer.Portal.Api.Controllers
+{
+    /// <summary>
+    /// Vendor controller class
+    /// </summary>
+    [Authorize]
+    [ApiController]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
+    public class VendorsController : ApiControllerBase
+    {
+        private readonly IApiVendorService _apiVendorService;
+
+        /// <summary>
+        /// Constructor
+        /// </summary>
+        /// <param name="mapper">Data mapper</param>
+        /// <param name="logger">Data logger</param>
+        /// <param name="apiVendorService">API Vendors Service</param>
+        public VendorsController(
+            IMapper mapper,
+            ILogger<InvoicesController> logger,
+            IApiVendorService apiVendorService)
+                : base(logger, mapper)
+        {
+            _apiVendorService = apiVendorService;
+        }
+
+        /// <summary>
+        /// Patches the Vendor by id
+        /// </summary>
+        /// <param name="id">Id of the target entity to be patched.</param>
+        /// <param name="payload">Payload to patched the entity.</param>
+        [HttpPatch]
+        [Route("vendors/{id}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.DeliveryEdit)]
+        public async Task<IActionResult> PatchAsync(
+            Guid id,
+            [FromBody] VendorPatchDto payload)
+        {
+            var response = await _apiVendorService.PatchVendorAsync(id, payload);
+            return ApiResponse(response);
+        }
+    }
+}

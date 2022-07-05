@@ -20,6 +20,10 @@ namespace Coengineer.Portal.Administration.Domain
             Guid id,
             InvoiceUpdateDto updatePayload);
 
+        Task<Response<IdResponseDto>> PatchInvoiceAsync(
+            Guid id,
+            InvoicePatchDto payload);
+
         Task<Response<bool>> DeleteInvoiceAsync(Guid id);
 
         Task<Response<List<InvoiceLineItemDto>>> GetInvoiceLineItemsAsync(Guid invoiceId);
@@ -36,6 +40,12 @@ namespace Coengineer.Portal.Administration.Domain
             Guid invoiceId,
             Guid lineItemId,
             InvoiceLineItemSaveDto payload);
+
+        Task<Response<IdResponseDto>> PatchInvoiceLineItemAsync(
+            Guid invoiceId, 
+            Guid lineItemId,
+            InvoiceLineItemPatchDto payload);
+
 
         Task<Response<bool>> DeleteInvoiceLineItemAsync(Guid id);
     }

@@ -67,6 +67,12 @@ namespace Coengineer.Portal.Shared
         IcmdAssetManage,
 
         ProcurementView,
-        ProcurementManage
+        ProcurementManage,
+
+        DeliveryView,
+        DeliveryEdit,
+
+        VendorView,
+        VendorEdit,
     }
 }

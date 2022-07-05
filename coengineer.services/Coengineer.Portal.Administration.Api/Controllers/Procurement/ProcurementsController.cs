@@ -102,7 +102,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPut]
-        [Route("/procurements/{id}/lineItems/{lineItemId}")]
+        [Route("procurements/{id}/lineItems/{lineItemId}")]
         public async Task<IActionResult> UpdateProcurementLineItemAsync(
             Guid id,
             Guid lineItemId,
@@ -113,7 +113,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPatch]
-        [Route("/procurements/{id}/lineItems/{lineItemId}")]
+        [Route("procurements/{id}/lineItems/{lineItemId}")]
         public async Task<IActionResult> PatchProcurementLineItemAsync(
             Guid id,
             Guid lineItemId,
@@ -124,7 +124,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpDelete]
-        [Route("/procurements/{id}/lineItems/{lineItemId}")]
+        [Route("procurements/{id}/lineItems/{lineItemId}")]
         public async Task<IActionResult> DeleteProcurementLineItemAsync(
             Guid id,
             Guid lineItemId)

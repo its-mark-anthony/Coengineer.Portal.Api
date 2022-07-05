@@ -308,6 +308,26 @@
             <param name="settingId">Setting ID to update</param>
             <param name="payload">Setting update payload</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.DeliveriesController">
+            <summary>
+            Delivery controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.DeliveriesController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.InvoicesController},Coengineer.Portal.ApiClient.IApiDeliveryService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiDeliveryService">API Deliveries Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.DeliveriesController.PatchAsync(System.Guid,Coengineer.Portal.Models.DeliveryPatchDto)">
+            <summary>
+            Patches the Delivery by id
+            </summary>
+            <param name="id">Id of the target entity to be patched.</param>
+            <param name="payload">Payload to patched the entity.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.DepartmentsController">
             <summary>
             Department controller class
@@ -456,6 +476,13 @@
             <param name="id">Id of the entity to obtain.</param>
             <param name="payload">Payload to update the entity.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.PatchAsync(System.Guid,Coengineer.Portal.Models.InvoicePatchDto)">
+            <summary>
+            Patches the Invoice by id
+            </summary>
+            <param name="id">Id of the target entity to be patched.</param>
+            <param name="payload">Payload to patched the entity.</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.DeleteAsync(System.Guid)">
             <summary>
             Deletes the Invoice by Id
@@ -489,6 +516,14 @@
             <param name="id">Id of the parent entity of the item.</param>
             <param name="lineItemId">Id of the entity line item to update.</param>
             <param name="payload">Entity payload to update.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.PatchLineItemAsync(System.Guid,System.Guid,Coengineer.Portal.Models.InvoiceLineItemPatchDto)">
+            <summary>
+            Patches a Invoice Line Item
+            </summary>
+            <param name="id">The id of the invoice.</param>
+            <param name="lineItemId">The line item id of the invoice.</param>
+            <param name="payload">The updated payload to be patched.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.DeleteLineItemAsync(System.Guid,System.Guid)">
             <summary>
@@ -1318,6 +1353,26 @@
             Deactivate user
             </summary>
             <param name="id">User id to deactivate</param>
+        </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.VendorsController">
+            <summary>
+            Vendor controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.InvoicesController},Coengineer.Portal.ApiClient.IApiVendorService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiVendorService">API Vendors Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.PatchAsync(System.Guid,Coengineer.Portal.Models.VendorPatchDto)">
+            <summary>
+            Patches the Vendor by id
+            </summary>
+            <param name="id">Id of the target entity to be patched.</param>
+            <param name="payload">Payload to patched the entity.</param>
         </member>
     </members>
 </doc>

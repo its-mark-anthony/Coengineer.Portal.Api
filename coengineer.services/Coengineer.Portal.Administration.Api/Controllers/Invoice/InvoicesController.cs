@@ -12,7 +12,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         private readonly IInvoiceService _invoiceService;
 
         public InvoicesController(IInvoiceService invoiceService)
-        { _invoiceService = invoiceService; }
+        { 
+            _invoiceService = invoiceService;
+        }
 
         [HttpGet]
         [Route("invoices")]
@@ -46,6 +48,16 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         {
             var entity = await _invoiceService.UpdateInvoiceAsync(id, updatePayload);
             return Ok(entity);
+        }
+
+        [HttpPatch]
+        [Route("invoices/{id}")]
+        public async Task<IActionResult> PatchAsync(
+            Guid id,
+            [FromBody] InvoicePatchDto payload)
+        {
+            var response = await _invoiceService.PatchInvoiceAsync(id, payload);
+            return Ok(response);
         }
 
         [HttpDelete]
@@ -92,6 +104,17 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] InvoiceLineItemSaveDto payload)
         {
             var response = await _invoiceService.UpdateInvoiceLineItemAsync(id, lineItemId, payload);
+            return Ok(response);
+        }
+
+        [HttpPatch]
+        [Route("invoices/{id}/lineItems/{lineItemId}")]
+        public async Task<IActionResult> PatchLineItemAsync(
+            Guid id,
+            Guid lineItemId,
+            [FromBody] InvoiceLineItemPatchDto payload)
+        {
+            var response = await _invoiceService.PatchInvoiceLineItemAsync(id, lineItemId, payload);
             return Ok(response);
         }
 

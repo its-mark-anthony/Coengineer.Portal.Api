@@ -1,5 +1,5 @@
 ﻿using System;
-﻿using Coengineer.Portal.Shared;
+using Coengineer.Portal.Shared;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
