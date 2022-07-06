@@ -1,8 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -45,13 +48,25 @@ namespace Coengineer.Portal.Administration.DataLayer
             await DbContext.AddAsync(_createEntityRef);
 
             if (_cmd.EntityModuleApprovalPath != null)
-                await DbContext.AddAsync(new EntityModuleApprovalPath()
+            {
+                var projectModuleCode = new List<EntityType>() { EntityType.Procurement, EntityType.Invoice };
+                var context = DbContext as AdministrationDbContext;
+
+                var moduleCodes = context.Modules
+                    .Where(module => projectModuleCode.Contains(module.Code))
+                    .AsNoTracking()
+                    .AsEnumerable();
+
+                var moduleApprovalPaths = moduleCodes.Select(module => new EntityModuleApprovalPath()
                 {
                     ApprovalPathId = _cmd.EntityModuleApprovalPath.ApprovalPathId,
                     EntityId = _createEntityRef.Id,
                     EntityType = EntityType.Project,
-                    ModuleId = _cmd.EntityModuleApprovalPath.ModuleId,
+                    ModuleId = module.Id,
                 });
+
+                await DbContext.AddRangeAsync(moduleApprovalPaths);
+            }
 
             _result.Id = _createEntityRef.Id;
         }

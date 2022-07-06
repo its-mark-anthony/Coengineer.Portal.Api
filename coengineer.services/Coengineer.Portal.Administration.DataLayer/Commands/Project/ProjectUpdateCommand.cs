@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -18,7 +19,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         IProjectUpdateCommand
     {
         private Project _project;
-        private EntityModuleApprovalPath _entityModuleApprovalPath;
+        private List<EntityModuleApprovalPath> _entityModuleApprovalPaths;
 
         public ProjectUpdateCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
@@ -40,21 +41,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             _project.ProjectManagerId = _cmd.ProjectManagerId;
             _project.Cost = _cmd.Cost;
 
-            if (_entityModuleApprovalPath == null)
-            {
-                _entityModuleApprovalPath = new EntityModuleApprovalPath()
-                {
-                    EntityId = _cmd.ProjectId,
-                    EntityType = EntityType.Project,
-                    ModuleId = _cmd.EntityModuleApprovalPath.ModuleId
-                };
-            }
-
-            _entityModuleApprovalPath.ApprovalPathId = _cmd.EntityModuleApprovalPath.ApprovalPathId;
+            SetEntityModuleApprovalPath();
 
             await Task.Run(() => {
                 DbContext.UpdateRange(_project);
-                DbContext.UpdateRange(_entityModuleApprovalPath);
+                DbContext.UpdateRange(_entityModuleApprovalPaths);
             });
             _result.Id = _project.Id;
         }
@@ -67,16 +58,41 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             if (_cmd.EntityModuleApprovalPath != null)
             {
-                _entityModuleApprovalPath = context.EntityModuleApprovalPaths
-                .SingleOrDefault(path => path.EntityId == _cmd.EntityModuleApprovalPath.EntityId &&
-                    path.ModuleId == _cmd.EntityModuleApprovalPath.ModuleId);
+                _entityModuleApprovalPaths = context.EntityModuleApprovalPaths
+                .Where(path => path.EntityId == _cmd.EntityModuleApprovalPath.EntityId)
+                .AsNoTracking()
+                .ToList();
             }
 
             return _project != null &&
                 !_cmd.ProjectId.Equals(Guid.Empty);
         }
 
+        private void SetEntityModuleApprovalPath()
+        {
+            var projectModuleCode = new List<EntityType>() { EntityType.Procurement, EntityType.Invoice };
+            var context = DbContext as AdministrationDbContext;
+            var moduleCodes = context.Modules
+                .Where(module => projectModuleCode.Contains(module.Code))
+                .AsNoTracking()
+                .AsEnumerable();
 
+            // Update Approval Path Id
+            foreach (var path in _entityModuleApprovalPaths)
+                path.ApprovalPathId = _cmd.EntityModuleApprovalPath.ApprovalPathId;
+
+            // Apply missing Entity Approval Path
+            var newModulePath = moduleCodes
+                .Where(module => !_entityModuleApprovalPaths.Any(path => path.ModuleId == module.Id))
+                .Select(module => new EntityModuleApprovalPath()
+                {
+                    ApprovalPathId = _cmd.EntityModuleApprovalPath.ApprovalPathId,
+                    EntityId = _cmd.ProjectId,
+                    EntityType = EntityType.Project,
+                    ModuleId = module.Id
+                });
+            _entityModuleApprovalPaths = newModulePath.Concat(_entityModuleApprovalPaths).ToList();
+        }
     }
 
     public class ProjectUpdateCommandModel
