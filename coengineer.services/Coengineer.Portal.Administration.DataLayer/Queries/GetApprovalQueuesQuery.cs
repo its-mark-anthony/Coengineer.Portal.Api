@@ -52,7 +52,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 var approvalProcessorRequest = new ApprovalProcessorRequest()
                 {
                     ApprovalHistory = history,
-                    UserApproverId = userApprover.Id,
+                    UserApproverId = userApprover?.Id,
                     EntityParentId = Request.Criteria.EntityParentId ?? history.EntityParentId ?? System.Guid.Empty,
                     TargetForCreation = false
                 };

@@ -62,7 +62,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Include(entity => entity.User)
                     .Include(entity => entity.Module)
                     .Include(entity => entity.ApprovalPath)
-                    .Where(entity => entity.Module.Code == EntityType.Timesheet &&
+                    .Where(entity => entity.Module.Code == EntityType.Timeoff &&
                         currentUserApprovalPath.Id == entity.ApprovalPathId &&
                         entity.User.IsActive)
                     .Select(entity => entity.User)
@@ -70,7 +70,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var approvalPaths = context.UserModuleApprovalPaths
                 .Include(entity => entity.Module)
-                .Where(entity => entity.Module.Code == EntityType.Timesheet)
+                .Where(entity => entity.Module.Code == EntityType.Timeoff)
                 .ToList();
 
             var timeoffRanges = query
