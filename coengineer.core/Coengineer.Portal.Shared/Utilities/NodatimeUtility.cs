@@ -352,14 +352,17 @@ namespace Coengineer.Portal.Shared
                     weekRange.StartDate ??= date;
                     weekRange.EndDate = date;
                     weekRanges.Add(weekRange);
-                    weekRange = new InstantRange();
 
-                    // End the week range
-                    if (date >= endDate)
+                    // End the week range.
+                    // Extend it if week is less than 3 days.
+                    if (date >= endDate &&
+                        date.Minus(endDate).Days > 3)
                     {
                         monthlyWeekRange.Add(dateKey, weekRanges);
                         break;
                     }
+
+                    weekRange = new InstantRange();
                 }
                 else if (!weekRange.StartDate.HasValue)
                 {
