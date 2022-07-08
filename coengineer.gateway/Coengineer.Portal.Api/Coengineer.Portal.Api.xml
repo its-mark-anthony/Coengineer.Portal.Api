@@ -347,19 +347,9 @@
             </summary>
             <param name="criteria">Search Criteria</param>
         </member>
-        <member name="T:Coengineer.Portal.Api.Controllers.HomeController">
-            <summary>
-            Home controller endpoint
-            </summary>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.HomeController.Index">
-            <summary>
-            Coengineer portal home
-            </summary>
-        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.AssetsController">
             <summary>
-            Icmd (Asset) Controller class
+            Electrical (Asset) Controller class
             </summary>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.AssetsController},Coengineer.Portal.ApiClient.IApiAssetService)">
@@ -368,7 +358,7 @@
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
-            <param name="apiAssetService">API Procurement Service</param>
+            <param name="apiAssetService">API Assets Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.GetAssetsAsync(Coengineer.Portal.Models.AssetCriteriaDto)">
             <summary>
@@ -402,22 +392,32 @@
             <param name="id">Id of the target entity to be updated.</param>
             <param name="payload">Payload to update the entity.</param>
         </member>
-        <member name="T:Coengineer.Portal.Api.Controllers.IcmdLookupController">
+        <member name="T:Coengineer.Portal.Api.Controllers.ElectricalLookupController">
             <summary>
-            Icmd (Asset) Controller class
+            Electrical (Asset) Controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.IcmdLookupController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.IcmdLookupController},Coengineer.Portal.ApiClient.IApiIcmdLookupService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ElectricalLookupController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ElectricalLookupController},Coengineer.Portal.ApiClient.IApiElectricalLookupService)">
             <summary>
             Constructor
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
-            <param name="icmdLookupService">API Icmd Lookup Service</param>
+            <param name="electricalLookupService">API Electrical Lookup Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.IcmdLookupController.GetAssetsAsync">
+        <member name="M:Coengineer.Portal.Api.Controllers.ElectricalLookupController.GetAssetsAsync">
             <summary>
             Gets the list of Asset options
+            </summary>
+        </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.HomeController">
+            <summary>
+            Home controller endpoint
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.HomeController.Index">
+            <summary>
+            Coengineer portal home
             </summary>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.IdentityController">

@@ -3,6 +3,6 @@
     public interface IApiClientConfig
     {
         string AdministrationUrl { get; }
-        string IcmdUrl { get; set; }
+        string ElectricalUrl { get; set; }
     }
 }

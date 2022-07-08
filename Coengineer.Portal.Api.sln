@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.29613.14
+# Visual Studio Version 17
+VisualStudioVersion = 17.2.32616.157
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{012D93C3-407A-4792-94E6-3514C8F78CEF}"
 	ProjectSection(SolutionItems) = preProject
@@ -45,13 +45,13 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Administr
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Administration", "Administration", "{29F2096D-83C0-431F-B6FA-36E26F0E6386}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Icmd", "Icmd", "{3FA59BC4-FAE4-4675-AEA0-D44B0C8FABE3}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Electrical", "Electrical", "{3FA59BC4-FAE4-4675-AEA0-D44B0C8FABE3}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Icmd.Api", "coengineer.services\Coengineer.Portal.Icmd.Api\Coengineer.Portal.Icmd.Api.csproj", "{95E0D7A6-BAC0-4A65-A52A-0ABA9078921D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Electrical.Api", "coengineer.services\Coengineer.Portal.Electrical.Api\Coengineer.Portal.Electrical.Api.csproj", "{9EEDF720-251B-457B-A7E2-99EF4E22EDE3}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Icmd.DataLayer", "coengineer.services\Coengineer.Portal.Icmd.DataLayer\Coengineer.Portal.Icmd.DataLayer.csproj", "{30BAF5E6-D9A4-4338-9E70-2CCF1392E8CD}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Electrical.DataLayer", "coengineer.services\Coengineer.Portal.Electrical.DataLayer\Coengineer.Portal.Electrical.DataLayer.csproj", "{DDA84EE6-77F5-45ED-A571-E56467BAAC28}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Icmd.Domain", "coengineer.services\Coengineer.Portal.Icmd.Domain\Coengineer.Portal.Icmd.Domain.csproj", "{FBE593ED-B80C-40C9-95FB-650097F0B97E}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Electrical.Domain", "coengineer.services\Coengineer.Portal.Electrical.Domain\Coengineer.Portal.Electrical.Domain.csproj", "{0A4FEDB3-B64D-4957-BC99-F4A6A2386D16}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -107,18 +107,18 @@ Global
 		{23787551-0BB6-4AC4-922C-86455C8382F7}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{23787551-0BB6-4AC4-922C-86455C8382F7}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{23787551-0BB6-4AC4-922C-86455C8382F7}.Release|Any CPU.Build.0 = Release|Any CPU
-		{95E0D7A6-BAC0-4A65-A52A-0ABA9078921D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{95E0D7A6-BAC0-4A65-A52A-0ABA9078921D}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{95E0D7A6-BAC0-4A65-A52A-0ABA9078921D}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{95E0D7A6-BAC0-4A65-A52A-0ABA9078921D}.Release|Any CPU.Build.0 = Release|Any CPU
-		{30BAF5E6-D9A4-4338-9E70-2CCF1392E8CD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{30BAF5E6-D9A4-4338-9E70-2CCF1392E8CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{30BAF5E6-D9A4-4338-9E70-2CCF1392E8CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{30BAF5E6-D9A4-4338-9E70-2CCF1392E8CD}.Release|Any CPU.Build.0 = Release|Any CPU
-		{FBE593ED-B80C-40C9-95FB-650097F0B97E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{FBE593ED-B80C-40C9-95FB-650097F0B97E}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{FBE593ED-B80C-40C9-95FB-650097F0B97E}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{FBE593ED-B80C-40C9-95FB-650097F0B97E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9EEDF720-251B-457B-A7E2-99EF4E22EDE3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9EEDF720-251B-457B-A7E2-99EF4E22EDE3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9EEDF720-251B-457B-A7E2-99EF4E22EDE3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9EEDF720-251B-457B-A7E2-99EF4E22EDE3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DDA84EE6-77F5-45ED-A571-E56467BAAC28}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DDA84EE6-77F5-45ED-A571-E56467BAAC28}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DDA84EE6-77F5-45ED-A571-E56467BAAC28}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DDA84EE6-77F5-45ED-A571-E56467BAAC28}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0A4FEDB3-B64D-4957-BC99-F4A6A2386D16}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0A4FEDB3-B64D-4957-BC99-F4A6A2386D16}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0A4FEDB3-B64D-4957-BC99-F4A6A2386D16}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0A4FEDB3-B64D-4957-BC99-F4A6A2386D16}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -138,9 +138,9 @@ Global
 		{23787551-0BB6-4AC4-922C-86455C8382F7} = {29F2096D-83C0-431F-B6FA-36E26F0E6386}
 		{29F2096D-83C0-431F-B6FA-36E26F0E6386} = {32BB0F1B-8437-47C8-9E6C-AD789379F925}
 		{3FA59BC4-FAE4-4675-AEA0-D44B0C8FABE3} = {32BB0F1B-8437-47C8-9E6C-AD789379F925}
-		{95E0D7A6-BAC0-4A65-A52A-0ABA9078921D} = {3FA59BC4-FAE4-4675-AEA0-D44B0C8FABE3}
-		{30BAF5E6-D9A4-4338-9E70-2CCF1392E8CD} = {3FA59BC4-FAE4-4675-AEA0-D44B0C8FABE3}
-		{FBE593ED-B80C-40C9-95FB-650097F0B97E} = {3FA59BC4-FAE4-4675-AEA0-D44B0C8FABE3}
+		{9EEDF720-251B-457B-A7E2-99EF4E22EDE3} = {3FA59BC4-FAE4-4675-AEA0-D44B0C8FABE3}
+		{DDA84EE6-77F5-45ED-A571-E56467BAAC28} = {3FA59BC4-FAE4-4675-AEA0-D44B0C8FABE3}
+		{0A4FEDB3-B64D-4957-BC99-F4A6A2386D16} = {3FA59BC4-FAE4-4675-AEA0-D44B0C8FABE3}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {A39BA6AE-4229-46A3-BCDD-C1325A6AD75A}

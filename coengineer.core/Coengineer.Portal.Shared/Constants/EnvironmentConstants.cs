@@ -60,6 +60,6 @@
 
         public const string HashIdSalt = "HASH_ID_SALT";
 
-        public const string ServiceIcmdUrl = "SERVICE_ICMD_URL";
+        public const string ServiceElectricalUrl = "SERVICE_ELECTRICAL_URL";
     }
 }
