@@ -349,7 +349,7 @@
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.AssetsController">
             <summary>
-            Electrical (Asset) Controller class
+            Engineering DB (Asset) Controller class
             </summary>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.AssetsController},Coengineer.Portal.ApiClient.IApiAssetService)">
@@ -392,20 +392,20 @@
             <param name="id">Id of the target entity to be updated.</param>
             <param name="payload">Payload to update the entity.</param>
         </member>
-        <member name="T:Coengineer.Portal.Api.Controllers.ElectricalLookupController">
+        <member name="T:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController">
             <summary>
-            Electrical (Asset) Controller class
+            Engineering DB (Asset) Controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ElectricalLookupController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ElectricalLookupController},Coengineer.Portal.ApiClient.IApiElectricalLookupService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.EngineeringDbLookupController},Coengineer.Portal.ApiClient.IApiEngineeringDbLookupService)">
             <summary>
             Constructor
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
-            <param name="electricalLookupService">API Electrical Lookup Service</param>
+            <param name="engineeringDbLookupService">API Engineering DB Lookup Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ElectricalLookupController.GetAssetsAsync">
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetAssetsAsync">
             <summary>
             Gets the list of Asset options
             </summary>

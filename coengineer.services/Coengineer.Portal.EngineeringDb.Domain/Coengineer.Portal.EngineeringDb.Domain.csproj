@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Nager.Date" Version="1.33.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\coengineer.core\Coengineer.Portal.Core\Coengineer.Portal.Core.csproj" />
+    <ProjectReference Include="..\..\coengineer.core\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
+    <ProjectReference Include="..\Coengineer.Portal.EngineeringDb.DataLayer\Coengineer.Portal.EngineeringDb.DataLayer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="EventHandlers\" />
+  </ItemGroup>
+
+</Project>

@@ -3,6 +3,6 @@
     public class ApiClientConfig : IApiClientConfig
     {
         public string AdministrationUrl { get; set; }
-        public string ElectricalUrl { get; set; }
+        public string EngineeringUrl { get; set; }
     }
 }
