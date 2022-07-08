@@ -6,6 +6,6 @@ namespace Coengineer.Portal.Api
     public class EnvironmentSettings : EnvironmentSettingsBase, IEnvironmentSettings
     {
         public string AdministrationUrl => GetEnvVariable(EnvironmentConstants.ServiceAdministrationUrl);
-        public string EngineeringUrl => GetEnvVariable(EnvironmentConstants.ServiceEngineeringUrl);
+        public string EngineeringDbUrl => GetEnvVariable(EnvironmentConstants.ServiceEngineeringDbUrl);
     }
 }

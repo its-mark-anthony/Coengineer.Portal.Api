@@ -47,7 +47,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("assets")]
         [ProducesResponseType(typeof(Response<List<DeviceDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.EngineeringAssetView)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetView)]
         public async Task<IActionResult> GetAssetsAsync(
             [FromQuery] AssetCriteriaDto criteria)
         {
@@ -63,7 +63,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("assets/{id}")]
         [ProducesResponseType(typeof(Response<DeviceDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<DeviceDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.EngineeringAssetView)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetView)]
         public async Task<IActionResult> GetAssetAsync(Guid id)
         {
             var response = await _apiAssetService.GetAssetAsync(id);
@@ -78,7 +78,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("assets")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.EngineeringAssetEdit)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
         public async Task<IActionResult> CreateAssetAsync([FromBody] AssetCreateDto payload)
         {
             var response = await _apiAssetService.CreateAssetAsync(payload);
@@ -94,7 +94,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("assets/{id}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.EngineeringAssetEdit)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
         public async Task<IActionResult> UpdateAssetAsync(
             Guid id,
             [FromBody] AssetUpdateDto payload)
@@ -112,7 +112,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("assets/{id}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.EngineeringAssetEdit)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
         public async Task<IActionResult> PatchAssetAsync(
             Guid id,
             [FromBody] AssetPatchDto payload)

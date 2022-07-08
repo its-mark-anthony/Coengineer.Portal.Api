@@ -15,7 +15,7 @@ namespace Coengineer.Portal.Api
                 return new ApiClientConfig()
                 {
                     AdministrationUrl = environmentConfig.AdministrationUrl,
-                    EngineeringUrl = environmentConfig.EngineeringUrl,
+                    EngineeringDbUrl = environmentConfig.EngineeringDbUrl,
                 };
             });
             services.AddSingleton<IHttpClientOptions, HttpClientOptions>();

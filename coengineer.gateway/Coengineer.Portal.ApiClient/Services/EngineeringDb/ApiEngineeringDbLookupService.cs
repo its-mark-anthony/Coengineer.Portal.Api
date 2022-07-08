@@ -16,7 +16,7 @@ namespace Coengineer.Portal.ApiClient
             HttpClient httpClient,
             IServiceProvider serviceProvider,
             IApiClientConfig apiConfig) :
-          base(apiConfig.EngineeringUrl, 
+          base(apiConfig.EngineeringDbUrl, 
               ApiConstants.ApiRouteEngineeringDbLookup,
               httpClient,
               serviceProvider)

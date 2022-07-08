@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("engineeringdb/lookup/assets")]
         [ProducesResponseType(typeof(Response<List<DeviceDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.EngineeringAssetView)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetView)]
         public async Task<IActionResult> GetAssetsAsync()
         {
             var response = await _engineeringDbLookupService.GetAssetsAsync();
