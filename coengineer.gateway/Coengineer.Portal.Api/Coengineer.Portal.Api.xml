@@ -410,6 +410,25 @@
             Gets the list of Asset options
             </summary>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.EngineeringDbProjectsController">
+            <summary>
+            Engineering DB (Project) Controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbProjectsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.EngineeringDbProjectsController},Coengineer.Portal.ApiClient.IApiEngineeringDbProjectService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiEngineeringDbProjectService">API EngineeringDb Project Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbProjectsController.GetAllAsync(Coengineer.Portal.Models.EngineeringDbProjectsCriteriaDto)">
+            <summary>
+            Gets the list of engindeering db projects
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.HomeController">
             <summary>
             Home controller endpoint

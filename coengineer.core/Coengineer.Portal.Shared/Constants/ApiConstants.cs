@@ -73,6 +73,8 @@
 
         public const string ApiRouteEngineeringDbAssets = "assets";
 
+        public const string ApiRouteEngineeringDbProjects = "engineeringdb/projects"; 
+
         public const string ApiRouteEngineeringDbLookup = "engineeringdb/lookup";
 
         #endregion

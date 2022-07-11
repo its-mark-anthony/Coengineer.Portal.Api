@@ -62,10 +62,6 @@ namespace Coengineer.Portal.Shared
         InvoiceEdit,
         InvoiceManage,
 
-        EngineeringDbAssetView,
-        EngineeringDbAssetEdit,
-        EngineeringDbAssetManage,
-
         ProcurementView,
         ProcurementManage,
 
@@ -74,5 +70,13 @@ namespace Coengineer.Portal.Shared
 
         VendorView,
         VendorEdit,
+
+        EngineeringDbAssetView,
+        EngineeringDbAssetEdit,
+        EngineeringDbAssetManage,
+
+        EngineeringDbProjectView,
+        EngineeringDbProjectEdit,
+        EngineeringDbProjectManage,
     }
 }

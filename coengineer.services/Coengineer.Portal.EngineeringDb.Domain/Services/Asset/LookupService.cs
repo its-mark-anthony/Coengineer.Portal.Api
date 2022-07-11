@@ -9,7 +9,6 @@ using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 
-
 namespace Coengineer.Portal.EngineeringDb.Domain
 {
     public class LookupService

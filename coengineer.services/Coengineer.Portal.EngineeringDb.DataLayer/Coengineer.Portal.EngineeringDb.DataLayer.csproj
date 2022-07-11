@@ -9,11 +9,13 @@
     <Folder Include="Common\" />
     <Folder Include="Configurations\" />
     <Folder Include="Extensions\" />
+    <Folder Include="Queries\Project\" />
     <Folder Include="Scripts\Seed\" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Scripts\202206091421_Create-Asset.sql" />
+    <EmbeddedResource Include="Scripts\Project\202207111216_Create-Projects.sql" />
   </ItemGroup>
     
   <ItemGroup>

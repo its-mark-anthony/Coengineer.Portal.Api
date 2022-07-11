@@ -20,7 +20,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
         protected override IQueryable<DeviceDto> BuildQuery()
         {
-            var context = (DbContext as EngineeringDbContext);
+            var context = DbContext as EngineeringDbContext;
             var query = context.Devices
                 .Include(device => device.DeviceReferenceDocuments)
                     .ThenInclude(document => document.ReferenceDocument)
