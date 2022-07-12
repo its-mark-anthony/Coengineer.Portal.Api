@@ -43,8 +43,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Description = _cmd.Description,
                 EntityId = _cmd.EntityId,
                 EntityType = _cmd.EntityType,
-                Delivery = _mapper.Map<Delivery>(_cmd.Delivery),
-                Vendor = _mapper.Map<Vendor>(_cmd.Vendor),
+                Delivery = DeliveryMapping.MapDeliverySaveDtotoDelivery(_cmd.Delivery),
+                Vendor = VendorMapping.MapVendorSaveDtoToVendor(_cmd.Vendor),
                 LineItems = CreateLineItems()
             };
 
@@ -55,7 +55,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .SingleOrDefault(delivery => delivery.Id == _cmd.Delivery.Id);
                 if (delivery != null)
                 {
-                    delivery = _mapper.Map<Delivery>(_cmd.Delivery);
+                    delivery = DeliveryMapping.MapDeliverySaveDtotoDelivery(_cmd.Delivery);
                     await Task.Run(() => DbContext.UpdateRange(delivery));
                 }
                 _createEntityRef.DeliveryId = _cmd.Delivery.Id.Value;
@@ -69,7 +69,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .SingleOrDefault(vendor => vendor.Id == _cmd.Vendor.Id);
                 if (vendor != null)
                 {
-                    vendor = _mapper.Map<Vendor>(_cmd.Vendor);
+                    vendor = VendorMapping.MapVendorSaveDtoToVendor(_cmd.Vendor);
                     await Task.Run(() => DbContext.UpdateRange(vendor));
                 }
                 _createEntityRef.VendorId = _cmd.Vendor.Id.Value;
@@ -146,7 +146,20 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         private string GenerateOrderNo()
         {
-            return CommonUtility.FormatOrderNo(GlobalConstants.ProcurementPO, CommonUtility.GetTimeStampHashCode());
+            var context = (DbContext as AdministrationDbContext);
+            var maximumCodeGenerated = (!_procurements.IsNullOrEmpty()) ? _procurements
+                .Select(procurement =>
+                {
+                    var splittedCode = procurement.OrderNo?.Split("-");
+                    var count = _procurements.Count;
+                    if (splittedCode?.Length > 1)
+                        int.TryParse(splittedCode.Last(), out count);
+                    return count;
+                }).Max() : 0;
+            var nextTargetNo = maximumCodeGenerated + 1;
+            var sequenceCode = nextTargetNo.ToString("D3");
+
+            return CommonUtility.FormatOrderNo(GlobalConstants.ProcurementPO, sequenceCode);
         }
     }
 
