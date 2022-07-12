@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -51,6 +52,20 @@ namespace Coengineer.Portal.Api.Controllers
             [FromQuery] EngineeringDbProjectsCriteriaDto criteria)
         {
             var response = await _apiEngineeringDbProjectService.GetProjectsAsync(criteria);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets the engindeering db projects by id
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        [HttpGet]
+        [Route("engineeringdb/projects/{id}")]
+        [ProducesResponseType(typeof(Response<EngineeringDbProjectDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.EngineeringDbProjectView)]
+        public async Task<IActionResult> GetAsync(Guid id)
+        {
+            var response = await _apiEngineeringDbProjectService.GetProjectAsync(id);
             return ApiResponse(response);
         }
     }

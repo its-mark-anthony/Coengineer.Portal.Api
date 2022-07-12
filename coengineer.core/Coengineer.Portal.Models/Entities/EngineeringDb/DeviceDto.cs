@@ -87,6 +87,8 @@ namespace Coengineer.Portal.Models
 
         public Guid DeviceTypeId { get; set; }
 
+        public Guid ProjectId { get; set; }
+
         public DeviceTypeDto Type { get; set; }
 
         public ManufacturerDto Manufacturer { get; set; }

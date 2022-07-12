@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +42,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 .Include(device => device.DeviceAttribute)
                 .ConditionalWhere(() => _criteria.GetById && _criteria.Id.HasValue,
                     device => device.Id.Equals(_criteria.Id.Value))
+                .ConditionalWhere(() => _criteria.ProjectId.HasValue,
+                    device => device.ProjectId.Equals(_criteria.ProjectId.Value))
                 .ConditionalWhereContains(() => !_criteria.GetById &&
                     !string.IsNullOrWhiteSpace(_criteria.AssetName),
                     (_criteria.AssetName, device => device.AssetName))
@@ -52,6 +55,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
     public class AssetCriteria : BaseFilterCriteria
     {
+        public Guid? ProjectId { get; set; }
+
         public string AssetName { get; set; }
 
         public bool GetById { get; set; }

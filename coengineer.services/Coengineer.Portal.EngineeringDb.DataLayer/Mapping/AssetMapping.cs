@@ -484,12 +484,13 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 SystemCode = device.SystemCode != null ? MapToSystemCodeDto(device.SystemCode) : null,
                 SubsystemCode = device.SubsystemCode != null ?
                     MapToSubsystemCodeDto(device.SubsystemCode) : null,
-                DeviceReferenceDocuments = device.DeviceReferenceDocuments
+                DeviceReferenceDocuments = device.DeviceReferenceDocuments?
                     .Select(item => MapToDeviceReferenceDocumentDto(item)).ToArray(),
                 DeviceAttribute = device.DeviceAttribute != null ?
                     MapToDeviceAttributeDto(device.DeviceAttribute) : null,
                 DeviceTypeId = device.DeviceTypeId,
-                DeviceAttributeId = device.DeviceAttributeId
+                DeviceAttributeId = device.DeviceAttributeId,
+                ProjectId = device.ProjectId
             };
         }
 

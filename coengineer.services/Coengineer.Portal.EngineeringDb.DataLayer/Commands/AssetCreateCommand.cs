@@ -82,7 +82,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 SystemCode = AssetMapping.MapToSystemCode(_cmd.SystemCode),
                 SubsystemCode = AssetMapping.MapToSubsystemCode(_cmd.SubsystemCode),
                 DeviceAttribute = AssetMapping.MapToDeviceAttribute(_cmd.DeviceAttribute),
-                DeviceReferenceDocuments = CreateDeviceReferenceDocumentItems()
+                DeviceReferenceDocuments = CreateDeviceReferenceDocumentItems(),
+                ProjectId = _cmd.ProjectId
             };
 
             // Update existing Type
@@ -352,6 +353,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public string RlPositionChainage { get; set; }
         public string Service { get; set; }
         public string Variable { get; set; }
+        public Guid ProjectId { get; set; }
         public DeviceTypeDto Type { get; set; }
         public ManufacturerDto Manufacturer { get; set; }
         public DeviceModelDto Model { get; set; }

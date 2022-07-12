@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.EngineeringDb.Domain;
 using Microsoft.AspNetCore.Authorization;
@@ -25,6 +26,15 @@ namespace Coengineer.Portal.EngineeringDb.Api.Controllers
             [FromQuery] EngineeringDbProjectsCriteriaDto criteria)
         {
             var response = await _projectsService.GetProjectsAsync(criteria);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("engineeringdb/projects/{id}")]
+        public async Task<IActionResult> GetAsync(
+            Guid id)
+        {
+            var response = await _projectsService.GetProjectAsync(id);
             return Ok(response);
         }
     }

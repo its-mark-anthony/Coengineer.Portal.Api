@@ -42,5 +42,25 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<List<EngineeringDbProjectDto>>(exception.Message);
             }
         }
+
+        public async Task<Response<EngineeringDbProjectDto>> GetProjectAsync(Guid id)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                var assetResponse = await MapApiEntityResponseAsync<EngineeringDbProjectDto>(
+                    apiResponse.Content);
+                return assetResponse;
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<EngineeringDbProjectDto>(exception.Message);
+            }
+        }
     }
 }

@@ -10,5 +10,7 @@ namespace Coengineer.Portal.ApiClient
     {
         Task<Response<List<EngineeringDbProjectDto>>> GetProjectsAsync(
             EngineeringDbProjectsCriteriaDto criteria);
+
+        Task<Response<EngineeringDbProjectDto>> GetProjectAsync(Guid id);
     }
 }

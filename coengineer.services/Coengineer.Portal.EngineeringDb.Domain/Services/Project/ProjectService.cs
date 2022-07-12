@@ -43,5 +43,23 @@ namespace Coengineer.Portal.EngineeringDb.Domain
                     $"Error while retrieving projects.");
             }
         }
+
+        public async Task<Response<EngineeringDbProjectDto>> GetProjectAsync(Guid id)
+        {
+            try
+            {
+                var project = await _projectListQuery.GetQuery(
+                    new EngineeringDbProjectCriteria { Id = id, IncludeDetails = true})
+                    .FirstOrDefaultAsync();
+
+                return Response<EngineeringDbProjectDto>.Success(project);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<EngineeringDbProjectDto>.BadRequestError(
+                    $"Error while retrieving project with id {id}.");
+            }
+        }
     }
 }

@@ -22,7 +22,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         {
             var context = DbContext as EngineeringDbContext;
             var query = context.Projects
-                .Include(project => project.Devices)
+                .ConditionalInclude(() => _criteria.IncludeDetails, project => project.Devices)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     device => device.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhereContains(() =>
@@ -40,10 +40,9 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
     public class EngineeringDbProjectCriteria : BaseFilterCriteria
     {
+        public bool IncludeDetails { get; set; }
         public string Name { get; set; }
-
         public string Description { get; set; }
-
         public bool? Deleted { get; set; }
     }
 }

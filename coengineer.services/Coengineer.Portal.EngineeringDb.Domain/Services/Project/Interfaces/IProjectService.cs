@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -10,5 +11,7 @@ namespace Coengineer.Portal.EngineeringDb.Domain
     {
         Task<Response<List<EngineeringDbProjectDto>>> GetProjectsAsync(
             EngineeringDbProjectsCriteriaDto criteria);
+
+        Task<Response<EngineeringDbProjectDto>> GetProjectAsync(Guid id);
     }
 }

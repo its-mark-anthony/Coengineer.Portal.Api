@@ -112,6 +112,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
         public Guid? DeviceAttributeId { get; set; }
 
+        public Guid ProjectId { get; set; }
+
         public virtual DeviceType Type { get; set; }
 
         public virtual Manufacturer Manufacturer { get; set; }
