@@ -62,5 +62,19 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<EngineeringDbProjectDto>(exception.Message);
             }
         }
+
+        public async Task<Response<IdResponseDto>> CreateProjectAsync(EngineeringDbProjectCreateDto payload)
+        {
+            try
+            {
+                return await CreateEntityAsync<IdResponseDto, EngineeringDbProjectCreateDto>(
+                    payload, ApiRequester.Admin);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
     }
 }

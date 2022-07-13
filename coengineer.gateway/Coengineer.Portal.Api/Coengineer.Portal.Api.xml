@@ -425,15 +425,21 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbProjectsController.GetAllAsync(Coengineer.Portal.Models.EngineeringDbProjectsCriteriaDto)">
             <summary>
-            Gets the list of engindeering db projects
+            Gets the list of EngineeringDb Projects
             </summary>
             <param name="criteria">Search Criteria</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbProjectsController.GetAsync(System.Guid)">
             <summary>
-            Gets the engindeering db projects by id
+            Gets the EngineeringDb Projects by id
             </summary>
             <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbProjectsController.CreateAsync(Coengineer.Portal.Models.EngineeringDbProjectCreateDto)">
+            <summary>
+            Creates the EngineeringDb Project 
+            </summary>
+            <param name="payload">Entity payload to create.</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.HomeController">
             <summary>

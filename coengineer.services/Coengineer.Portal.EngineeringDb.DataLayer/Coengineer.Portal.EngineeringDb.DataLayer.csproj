@@ -5,7 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Commands\" />
     <Folder Include="Common\" />
     <Folder Include="Configurations\" />
     <Folder Include="Extensions\" />

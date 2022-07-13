@@ -41,7 +41,7 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of engindeering db projects
+        /// Gets the list of EngineeringDb Projects
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the engindeering db projects by id
+        /// Gets the EngineeringDb Projects by id
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
@@ -66,6 +66,21 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetAsync(Guid id)
         {
             var response = await _apiEngineeringDbProjectService.GetProjectAsync(id);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates the EngineeringDb Project 
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("engineeringdb/projects")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbProjectEdit)]
+        public async Task<IActionResult> CreateAsync([FromBody] EngineeringDbProjectCreateDto payload)
+        {
+            var response = await _apiEngineeringDbProjectService.CreateProjectAsync(payload);
             return ApiResponse(response);
         }
     }

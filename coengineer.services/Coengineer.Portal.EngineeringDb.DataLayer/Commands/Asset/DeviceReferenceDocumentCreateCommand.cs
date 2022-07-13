@@ -24,7 +24,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
-            var context = (DbContext as EngineeringDbContext);
+            var context = DbContext as EngineeringDbContext;
 
             _createEntityRef = new DeviceReferenceDocument()
             {
@@ -52,7 +52,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
         protected override bool ValidateModel()
         {
-            var context = (DbContext as EngineeringDbContext);
+            var context = DbContext as EngineeringDbContext;
 
             _deviceReferenceDocuments = context.DeviceReferenceDocuments
                 .Where(p => p.ReferenceDocumentId == _cmd.ReferenceDocumentId
@@ -69,6 +69,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
         public Guid DeviceId { get; set; }
 
-        public ReferenceDocumentDto ReferenceDocument  { get; set; }
+        public ReferenceDocumentDto ReferenceDocument { get; set; }
     }
 }

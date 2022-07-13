@@ -73,7 +73,7 @@
 
         public const string ApiRouteEngineeringDbAssets = "assets";
 
-        public const string ApiRouteEngineeringDbProjects = "engineeringdb/projects"; 
+        public const string ApiRouteEngineeringDbProjects = "projects"; 
 
         public const string ApiRouteEngineeringDbLookup = "engineeringdb/lookup";
 

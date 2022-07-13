@@ -6,11 +6,11 @@ using Microsoft.EntityFrameworkCore;
 namespace Coengineer.Portal.EngineeringDb.DataLayer
 {
     public interface IProjectListQuery :
-        IDbQuery2<EngineeringDbProjectDto, EngineeringDbProjectCriteria>
+        IDbQuery2<EngineeringDbProjectDto, ProjectCriteria>
     { }
 
     public class ProjectListQuery :
-        DbQueryBase2<EngineeringDbProjectDto, EngineeringDbProjectCriteria>,
+        DbQueryBase2<EngineeringDbProjectDto, ProjectCriteria>,
         IProjectListQuery
     {
         public ProjectListQuery(
@@ -38,7 +38,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         }
     }
 
-    public class EngineeringDbProjectCriteria : BaseFilterCriteria
+    public class ProjectCriteria : BaseFilterCriteria
     {
         public bool IncludeDetails { get; set; }
         public string Name { get; set; }

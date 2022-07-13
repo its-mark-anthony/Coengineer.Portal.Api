@@ -21,7 +21,7 @@ namespace Coengineer.Portal.EngineeringDb.Api.Controllers
         }
 
         [HttpGet]
-        [Route("engineeringdb/projects")]
+        [Route("projects")]
         public async Task<IActionResult> GetAllAsync(
             [FromQuery] EngineeringDbProjectsCriteriaDto criteria)
         {
@@ -30,11 +30,19 @@ namespace Coengineer.Portal.EngineeringDb.Api.Controllers
         }
 
         [HttpGet]
-        [Route("engineeringdb/projects/{id}")]
+        [Route("projects/{id}")]
         public async Task<IActionResult> GetAsync(
             Guid id)
         {
             var response = await _projectsService.GetProjectAsync(id);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("projects")]
+        public async Task<IActionResult> CreateAsync([FromBody] EngineeringDbProjectCreateDto payload)
+        {
+            var response = await _projectsService.CreateProjectAsync(payload);
             return Ok(response);
         }
     }

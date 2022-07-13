@@ -32,7 +32,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
         protected override bool ValidateModel()
         {
-            var context = (DbContext as EngineeringDbContext);
+            var context = DbContext as EngineeringDbContext;
             _device = context.Devices
                 .Where(p => p.Id == _cmd.DeviceId)
                 .FirstOrDefault();

@@ -2,13 +2,14 @@
 using Coengineer.Portal.Models;
 using Coengineer.Portal.EngineeringDb.DataLayer;
 
-namespace Coengineer.Portal.Administration.Api
+namespace Coengineer.Portal.EngineeringDb.Api
 {
     public class ProjectProfile : Profile
     {
         public ProjectProfile()
         {
-            CreateMap<EngineeringDbProjectsCriteriaDto, EngineeringDbProjectCriteria>(MemberList.Destination);
+            CreateMap<EngineeringDbProjectsCriteriaDto, ProjectCriteria>(MemberList.Destination);
+            CreateMap<EngineeringDbProjectCreateDto, ProjectCreateCommandModel>(MemberList.Destination);
         }
     }
 }
