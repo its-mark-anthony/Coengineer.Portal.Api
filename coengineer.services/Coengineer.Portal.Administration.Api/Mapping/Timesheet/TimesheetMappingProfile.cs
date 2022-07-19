@@ -15,7 +15,19 @@ namespace Coengineer.Portal.Administration.Api
             // Command Model and Queries Mappings
             CreateMap<TimesheetSaveDto, TimesheetSaveCommandModel>(MemberList.Destination);
             CreateMap<TimesheetSaveDailyDto, TimesheetSaveDailyModel>(MemberList.Destination);
-            CreateMap<TimesheetSaveEntryDto, TimesheetSaveEntryModel>(MemberList.Destination);
+            CreateMap<TimesheetSaveEntryDto, TimesheetSaveEntryModel>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.TimeIn,
+                    opt => opt.MapFrom(source => 
+                    source.TimeIn == null ?
+                        source.TimeIn :
+                        source.TimeIn.Value.PlusSeconds(-source.TimeIn.Value.Second)))
+                 .ForMember(
+                    destination => destination.TimeOut,
+                    opt => opt.MapFrom(source =>
+                    source.TimeOut == null ?
+                        source.TimeOut :
+                        source.TimeOut.Value.PlusSeconds(-source.TimeOut.Value.Second)));
             CreateMap<TimesheetsCriteriaDto, TimesheetListCriteria>(MemberList.Destination);
             CreateMap<TimesheetOverduesCriteriaDto, TimesheetOverduesCriteria>(MemberList.Destination);
 
