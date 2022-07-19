@@ -45,5 +45,25 @@ namespace Coengineer.Portal.EngineeringDb.Api.Controllers
             var response = await _projectsService.CreateProjectAsync(payload);
             return Ok(response);
         }
+
+        [HttpPut]
+        [Route("projects/{id}")]
+        public async Task<IActionResult> PutAsync(
+            Guid id,
+            [FromBody] EngineeringDbProjectUpdateDto payload)
+        {
+            var response = await _projectsService.UpdatProjectAsync(id, payload);
+            return Ok(response);
+        }
+
+        [HttpPatch]
+        [Route("projects/{id}")]
+        public async Task<IActionResult> PatchAsync(
+            Guid id,
+            [FromBody] EngineeringDbProjectPatchDto payload)
+        {
+            var response = await _projectsService.PatchProjectAsync(id, payload);
+            return Ok(response);
+        }
     }
 }

@@ -70,7 +70,7 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Creates the EngineeringDb Project 
+        /// Creates the EngineeringDb Project
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
@@ -81,6 +81,42 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> CreateAsync([FromBody] EngineeringDbProjectCreateDto payload)
         {
             var response = await _apiEngineeringDbProjectService.CreateProjectAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Updates the EngineeringDb Project
+        /// </summary>
+        /// <param name="id">Id of the target entity to be updated.</param>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPut]
+        [Route("engineeringdb/projects/{id}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbProjectEdit)]
+        public async Task<IActionResult> PutAsync(
+            Guid id,
+            [FromBody] EngineeringDbProjectUpdateDto payload)
+        {
+            var response = await _apiEngineeringDbProjectService.UpdateProjectAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Patches the EngineeringDb Project
+        /// </summary>
+        /// <param name="id">Id of the target entity to be updated.</param>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPatch]
+        [Route("engineeringdb/projects/{id}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbProjectEdit)]
+        public async Task<IActionResult> PatchAsync(
+            Guid id,
+            [FromBody] EngineeringDbProjectPatchDto payload)
+        {
+            var response = await _apiEngineeringDbProjectService.PatchProjectAsync(id, payload);
             return ApiResponse(response);
         }
     }

@@ -17,17 +17,20 @@ namespace Coengineer.Portal.EngineeringDb.Domain
     {
         private readonly IProjectListQuery _projectListQuery;
         private readonly IProjectCreateCommand _createCommand;
+        private readonly IProjectUpdateCommand _updateCommand;
 
         public ProjectService(
             EngineeringDbContext context,
             IMapper mapper,
             ILogger<ProjectService> logger,
             IProjectListQuery projectListQuery,
-            IProjectCreateCommand createCommand)
+            IProjectCreateCommand createCommand,
+            IProjectUpdateCommand updateCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _projectListQuery = projectListQuery;
             _createCommand = createCommand;
+            _updateCommand = updateCommand;
         }
 
         public async Task<Response<List<EngineeringDbProjectDto>>> GetProjectsAsync(EngineeringDbProjectsCriteriaDto criteria)
@@ -92,6 +95,54 @@ namespace Coengineer.Portal.EngineeringDb.Domain
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while creating project.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> UpdatProjectAsync(
+            Guid id,
+            EngineeringDbProjectUpdateDto payload)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<ProjectUpdateCommandModel>(payload);
+                commandModel.ProjectId = id;
+                await _updateCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _updateCommand.GetResult();
+
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while updating project with id: {id}.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> PatchProjectAsync(
+            Guid id,
+            EngineeringDbProjectPatchDto patch)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(patch);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                return await ApplyPatchAsync<Project>(id, patch);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while patching project with id: {id}.");
             }
         }
     }

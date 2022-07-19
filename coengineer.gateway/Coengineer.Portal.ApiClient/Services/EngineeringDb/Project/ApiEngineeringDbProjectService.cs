@@ -76,5 +76,37 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
+
+        public async Task<Response<IdResponseDto>> UpdateProjectAsync(
+            Guid id, 
+            EngineeringDbProjectUpdateDto payload)
+        {
+            try
+            {
+                return await UpdateEntityAsync<IdResponseDto, EngineeringDbProjectUpdateDto>(
+                    id, payload, ApiRequester.Admin);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> PatchProjectAsync(
+            Guid id,
+            EngineeringDbProjectPatchDto payload)
+        {
+            try
+            {
+                return await PatchEntityAsync<IdResponseDto, EngineeringDbProjectPatchDto>(
+                    id, payload, ApiRequester.Admin);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
     }
 }

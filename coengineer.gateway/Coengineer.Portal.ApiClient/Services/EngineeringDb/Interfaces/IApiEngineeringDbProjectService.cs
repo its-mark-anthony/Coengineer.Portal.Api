@@ -14,5 +14,13 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<EngineeringDbProjectDto>> GetProjectAsync(Guid id);
 
         Task<Response<IdResponseDto>> CreateProjectAsync(EngineeringDbProjectCreateDto payload);
+
+        Task<Response<IdResponseDto>> UpdateProjectAsync(
+            Guid id,
+            EngineeringDbProjectUpdateDto payload);
+
+        Task<Response<IdResponseDto>> PatchProjectAsync(
+            Guid id,
+            EngineeringDbProjectPatchDto payload);
     }
 }

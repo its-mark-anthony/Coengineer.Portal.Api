@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
@@ -40,7 +38,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         {
             var context = DbContext as EngineeringDbContext;
             var project = context.Projects
-                .Where(p => p.Name == _cmd.Name)
+                .Where(project => project.Name == _cmd.Name)
                 .ToList();
 
             return project.IsNullOrEmpty() && !string.IsNullOrWhiteSpace(_cmd.Name);

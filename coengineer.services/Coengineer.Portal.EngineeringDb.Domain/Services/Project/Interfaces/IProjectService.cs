@@ -15,5 +15,13 @@ namespace Coengineer.Portal.EngineeringDb.Domain
         Task<Response<EngineeringDbProjectDto>> GetProjectAsync(Guid id);
 
         Task<Response<IdResponseDto>> CreateProjectAsync(EngineeringDbProjectCreateDto payload);
+
+        Task<Response<IdResponseDto>> UpdatProjectAsync(
+            Guid id,
+            EngineeringDbProjectUpdateDto payload);
+
+        Task<Response<IdResponseDto>> PatchProjectAsync(
+            Guid id,
+            EngineeringDbProjectPatchDto patch);
     }
 }
