@@ -48,6 +48,8 @@ namespace Coengineer.Portal.Models
 
         public ICollection<ProjectTaskDto> Tasks { get; set; }
 
+        public ICollection<ProjectBudgetDto> Budgets { get; set; }
+
         public EntityModuleApprovalPathDto EntityModuleApprovalPath { get; set; }
     }
 }

@@ -52,6 +52,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = context.Projects
                 .AsNoTracking()
                 .Include(project => project.Tasks)
+                .Include(project => project.Budgets)
                 .Include(project => project.EntityModuleApprovalPaths)
                     .ThenInclude(path => path.Module)
                 .Include(project => project.EntityModuleApprovalPaths)
@@ -90,6 +91,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                 (parent, child) => parent.Tasks.Add(child),
                 (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
 
+            // Create the tree structure of the budgets obtained
+            var budgetsTreeBuilder = new TreeBuilderCreator<ProjectBudget, ProjectBudgetDto>(
+                budget => _mapper.Map<ProjectBudgetDto>(budget),
+                budget => !budget.ParentBudgetId.HasValue,
+                (parent, target) => parent.Id == target.ParentBudgetId,
+                (parent, child) => parent.Budgets.Add(child),
+                (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
+
             return query.Select(project => new ProjectDetailsDto
             {
                 Id = project.Id,
@@ -114,6 +123,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 TotalContractValue = project.TotalContractValue,
                 Tasks = new TreeStructureDirector<ProjectTask, ProjectTaskDto>(treeBuilder)
                         .TransformTreeNodes(project.Tasks.ToList())
+                        .ToList(),
+                Budgets = new TreeStructureDirector<ProjectBudget, ProjectBudgetDto>(budgetsTreeBuilder)
+                        .TransformTreeNodes(project.Budgets.ToList())
                         .ToList(),
                 EntityModuleApprovalPath = _mapper.Map<EntityModuleApprovalPathDto>(
                     project.EntityModuleApprovalPaths.FirstOrDefault()),

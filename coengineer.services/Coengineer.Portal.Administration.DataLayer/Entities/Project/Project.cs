@@ -41,6 +41,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<ProjectTask> Tasks { get; set; }
 
+        public virtual ICollection<ProjectBudget> Budgets { get; set; }
+
         public virtual ICollection<UserProject> UserProjects { get; set; }
 
         public virtual IEnumerable<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
