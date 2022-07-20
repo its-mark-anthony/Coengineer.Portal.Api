@@ -108,5 +108,18 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
+
+        public async Task<Response<bool>> DeleteProjectAsync(Guid id)
+        {
+            try
+            {
+                return await DeleteEntityAsync<bool>(id, ApiRequester.Admin);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<bool>(exception.Message);
+            }
+        }
     }
 }

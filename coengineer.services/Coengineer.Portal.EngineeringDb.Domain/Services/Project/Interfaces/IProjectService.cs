@@ -23,5 +23,7 @@ namespace Coengineer.Portal.EngineeringDb.Domain
         Task<Response<IdResponseDto>> PatchProjectAsync(
             Guid id,
             EngineeringDbProjectPatchDto patch);
+
+        Task<Response<bool>> DeleteProjectAsync(Guid id);
     }
 }

@@ -119,5 +119,20 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiEngineeringDbProjectService.PatchProjectAsync(id, payload);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Deletes the EngineeringDb Project
+        /// </summary>
+        /// <param name="id">Id of the target entity to be updated.</param>
+        [HttpDelete]
+        [Route("engineeringdb/projects/{id}")]
+        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbProjectEdit)]
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            var response = await _apiEngineeringDbProjectService.DeleteProjectAsync(id);
+            return ApiResponse(response);
+        }
     }
 }

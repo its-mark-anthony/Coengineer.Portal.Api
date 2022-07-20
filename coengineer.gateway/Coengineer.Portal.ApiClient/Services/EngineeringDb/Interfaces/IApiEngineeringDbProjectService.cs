@@ -22,5 +22,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<IdResponseDto>> PatchProjectAsync(
             Guid id,
             EngineeringDbProjectPatchDto payload);
+
+        Task<Response<bool>> DeleteProjectAsync(Guid id);
     }
 }

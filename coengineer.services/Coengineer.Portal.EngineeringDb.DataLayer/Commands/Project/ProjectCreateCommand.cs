@@ -26,7 +26,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             {
                 Name = _cmd.Name,
                 Description = _cmd.Description,
-                Deleted = false
+                IsDeleted = false
             };
 
             await DbContext.AddAsync(_createEntityRef);

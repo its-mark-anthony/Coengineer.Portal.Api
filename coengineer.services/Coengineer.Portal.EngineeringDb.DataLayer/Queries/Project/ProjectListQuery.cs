@@ -30,8 +30,11 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                     !string.IsNullOrWhiteSpace(_criteria.Description),
                     (_criteria.Name, project => project.Name),
                     (_criteria.Description, project => project.Description))
-                .ConditionalWhere(() => _criteria.Deleted.HasValue,
-                    project => project.Deleted.Equals(_criteria.Deleted.Value))
+                .ConditionalWhere(() => _criteria.IsDeleted.HasValue,
+                    project => project.IsDeleted.Equals(_criteria.IsDeleted.Value))
+                .ConditionalWhere(() => !(_criteria.ShowDeleted.HasValue && _criteria.ShowDeleted.Value) &&
+                 !(_criteria.IsDeleted.HasValue && _criteria.IsDeleted.Value),
+                    project => !project.IsDeleted)
                 .AsNoTracking();
 
             return query.Select(project => ProjectMapping.MapToProjectDto(project));
@@ -43,6 +46,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public bool IncludeDetails { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
-        public bool? Deleted { get; set; }
+        public bool? IsDeleted { get; set; }
+        public bool? ShowDeleted { get; set; }
     }
 }

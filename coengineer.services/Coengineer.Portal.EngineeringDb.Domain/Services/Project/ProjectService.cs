@@ -18,6 +18,7 @@ namespace Coengineer.Portal.EngineeringDb.Domain
         private readonly IProjectListQuery _projectListQuery;
         private readonly IProjectCreateCommand _createCommand;
         private readonly IProjectUpdateCommand _updateCommand;
+        private readonly IProjectDeleteCommand _deleteCommand;
 
         public ProjectService(
             EngineeringDbContext context,
@@ -25,12 +26,14 @@ namespace Coengineer.Portal.EngineeringDb.Domain
             ILogger<ProjectService> logger,
             IProjectListQuery projectListQuery,
             IProjectCreateCommand createCommand,
-            IProjectUpdateCommand updateCommand)
+            IProjectUpdateCommand updateCommand,
+            IProjectDeleteCommand deleteCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _projectListQuery = projectListQuery;
             _createCommand = createCommand;
             _updateCommand = updateCommand;
+            _deleteCommand = deleteCommand;
         }
 
         public async Task<Response<List<EngineeringDbProjectDto>>> GetProjectsAsync(EngineeringDbProjectsCriteriaDto criteria)
@@ -143,6 +146,28 @@ namespace Coengineer.Portal.EngineeringDb.Domain
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while patching project with id: {id}.");
+            }
+        }
+
+        public async Task<Response<bool>> DeleteProjectAsync(Guid id)
+        {
+            try
+            {
+                var commandModel = new ProjectDeleteCommandModel() { ProjectId = id };
+                await _deleteCommand.ExecuteAsync(commandModel);
+
+                return Response<bool>.Success(true);
+            }
+            catch (DatabaseAccessException dbError)
+            {
+                Logger.LogError(dbError.Message);
+                return Response<bool>.UnprocessableEntityError(dbError.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while deleting project with id: {id}.");
             }
         }
     }

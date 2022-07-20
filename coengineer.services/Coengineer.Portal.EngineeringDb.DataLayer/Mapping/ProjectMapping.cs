@@ -15,6 +15,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 Devices = entity.Devices?
                     .Select(device => AssetMapping.MapToDeviceDto(device))
                     .ToArray(),
+                IsDeleted = entity.IsDeleted,
             };
         }
     }

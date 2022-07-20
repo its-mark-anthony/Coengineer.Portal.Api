@@ -65,5 +65,13 @@ namespace Coengineer.Portal.EngineeringDb.Api.Controllers
             var response = await _projectsService.PatchProjectAsync(id, payload);
             return Ok(response);
         }
+
+        [HttpDelete]
+        [Route("projects/{id}")]
+        public async Task<IActionResult> DeleteAsync(Guid id)
+        {
+            var response = await _projectsService.DeleteProjectAsync(id);
+            return Ok(response);
+        }
     }
 }

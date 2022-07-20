@@ -15,6 +15,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Scripts\202206091421_Create-Asset.sql" />
     <EmbeddedResource Include="Scripts\Project\202207111216_Create-Projects.sql" />
+    <EmbeddedResource Include="Scripts\Project\202207191308_Rename-Deleted.sql" />
   </ItemGroup>
     
   <ItemGroup>
