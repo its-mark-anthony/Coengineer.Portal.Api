@@ -25,12 +25,11 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{projectId}/tasks")]
         public async Task<IActionResult> GetTasksAsync(
             Guid projectId,
-            [FromQuery] ProjectTasksCriteria criteria)
+            [FromQuery] ProjectTasksCriteriaDto criteria)
         {
-            var dbRequest = new Request<ProjectTasksCriteria>(criteria);
             criteria.ProjectId = projectId;
 
-            var response = await taskService.GetTasksAsync(dbRequest);
+            var response = await taskService.GetTasksAsync(criteria);
             return Ok(response);
         }
 

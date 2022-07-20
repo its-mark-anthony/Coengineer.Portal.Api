@@ -8,53 +8,63 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class RoleService : EntityServiceBase<
         AdministrationDbContext>, IRoleService
     {
+        private readonly IRoleListQuery _listQuery;
+
         public RoleService(
             AdministrationDbContext context,
-            IMapper mapper)
-            : base(context, context.UserContext, mapper) { }
+            ILogger<RoleService> logger,
+            IMapper mapper,
+            IRoleListQuery listQuery)
+            : base(context, context.UserContext, mapper, logger) 
+        {
+            _listQuery = listQuery;
+        }
 
         public async Task<Response<RoleDto>> GetRoleAsync(Guid id)
         {
-            var request = new Request<RolesCriteria>(new RolesCriteria() { Id = id });
-            var query = new GetRolesQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<RoleDto>.BadRequestError(error);
-            }
+                var role = await _listQuery
+                    .GetQuery(new RoleListCriteria() { Id = id})
+                    .FirstOrDefaultAsync();
 
-            var mappedEntity = Mapper.Map<RoleDto>(response.Data.FirstOrDefault());
-            return Response<RoleDto>.Success(mappedEntity);
+                return Response<RoleDto>.Success(role);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<RoleDto>.BadRequestError(
+                    $"Error while retrieving role with id: {id}.");
+            }
         }
 
         public async Task<Response<List<RoleDto>>> GetRolesAsync(
-            Request<RolesCriteria> request)
+            RolesCriteriaDto criteria)
         {
-            var queryRequest = new GetRolesQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<List<RoleDto>>.BadRequestError(error);
-            }
+                var listCriteria = Mapper.Map<RoleListCriteria>(criteria);
+                var roles = await _listQuery
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
+                var totalCount = _listQuery.GetTotalCount();
 
-            return Response<List<RoleDto>>.Success(
-                Mapper.Map<List<RoleDto>>(queryResult.Data), queryResult.TotalCount);
+                return Response<List<RoleDto>>.Success(roles, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<RoleDto>>.BadRequestError(
+                    $"Error while retrieving roles.");
+            }
         }
 
         public async Task<Response<RoleDto>> CreateRoleAsync(
@@ -97,7 +107,7 @@ namespace Coengineer.Portal.Administration.Domain
             return await UpdateEntityAsync<
                 Role,
                 RoleUpdateDto,
-                RolesCriteria,
+                RolesCriteriaDto,
                 RoleDto>(id, updatePayload);
         }
 
@@ -112,24 +122,20 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<RoleDto>> GetRoleByNameAsync(string roleName)
         {
-            var request = new Request<RolesCriteria>(new RolesCriteria()
+            try
             {
-                Name = roleName
-            });
-            var queryRequest = new GetRolesQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<RoleDto>.BadRequestError(error);
-            }
+                var role = await _listQuery
+                    .GetQuery(new RoleListCriteria() { Name = roleName })
+                    .FirstOrDefaultAsync();
 
-            var role = queryResult.Data.FirstOrDefault();
-            return Response<RoleDto>.Success(Mapper.Map<RoleDto>(role));
+                return Response<RoleDto>.Success(role);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<RoleDto>.BadRequestError(
+                    $"Error while retrieving role with name: {roleName}");
+            }
         }
 
         public async Task<Response<List<RolePermissionDto>>> GetRolePermissionsAsync(

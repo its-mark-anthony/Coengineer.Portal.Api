@@ -15,13 +15,13 @@ namespace Coengineer.Portal.Administration.Domain
     public class ApproverService
         : EntityServiceBase<AdministrationDbContext>, IApproverService
     {
-        private readonly IUserQuery _userQuery;
+        private readonly IUserListQuery _userQuery;
 
         public ApproverService(
             AdministrationDbContext context,
             ILogger<ApproverService> logger,
 
-            IUserQuery userQuery,
+            IUserListQuery userQuery,
             IMapper mapper)
             : base(context, context.UserContext, mapper, logger)
         {
@@ -130,7 +130,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var userList = await Task.Run(() => _userQuery
-                    .GetQuery(new UserCriteria() { AvailableForApprover = true })
+                    .GetQuery(new UserListCriteria() { AvailableForApprover = true })
                     .ToList());
                 var totalCount = _userQuery.GetTotalCount();
 

@@ -8,41 +8,57 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class TaskService
         : EntityServiceBase<AdministrationDbContext>, ITaskService
     {
+        private readonly IProjectTaskListQuery _listQuery;
+
         public TaskService(
             AdministrationDbContext context,
-            IMapper mapper)
-            : base(context, context.UserContext, mapper)
+            ILogger<TaskService> logger,
+            IMapper mapper,
+            IProjectTaskListQuery listQuery)
+            : base(context, context.UserContext, mapper, logger)
         {
+            _listQuery = listQuery;
         }
 
         public async Task<Response<List<ProjectTaskDto>>> GetTasksAsync(
-            Request<ProjectTasksCriteria> request)
+            ProjectTasksCriteriaDto criteria)
         {
-            var queryRequest = new GetTasksQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<List<ProjectTaskDto>>
-                    .DatabaseRequestError(queryResult.ErrorMessage);
+            try
+            {
+                var listCriteria = Mapper.Map<ProjectTaskListCriteria>(criteria);
+                var tasks = await _listQuery
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
 
-            // Create the tree structure of the tasks obtained
-            var treeBuilder = new TreeBuilderCreator<ProjectTask, ProjectTaskDto>(
-                task => Mapper.Map<ProjectTaskDto>(task),
-                task => !task.ParentTaskId.HasValue,
-                (parent, target) => parent.Id == target.ParentTaskId,
-                (parent, child) => parent.Tasks.Add(child),
-                (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
+                // Create the tree structure of the tasks obtained
+                var treeBuilder = new TreeBuilderCreator<ProjectTask, ProjectTaskDto>(
+                    task => Mapper.Map<ProjectTaskDto>(task),
+                    task => !task.ParentTaskId.HasValue,
+                    (parent, target) => parent.Id == target.ParentTaskId,
+                    (parent, child) => parent.Tasks.Add(child),
+                    (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
 
-            var tasksTree = new TreeStructureDirector<ProjectTask, ProjectTaskDto>(treeBuilder)
-                .TransformTreeNodes(queryResult.Data.ToList())
-                .ToList();
+                var tasksTree = new TreeStructureDirector<ProjectTask, ProjectTaskDto>(treeBuilder)
+                    .TransformTreeNodes(tasks)
+                    .ToList();
 
-            return Response<List<ProjectTaskDto>>.Success(tasksTree, queryResult.TotalCount);
+                var totalCount = _listQuery.GetTotalCount();
+                return Response<List<ProjectTaskDto>>.Success(tasksTree, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProjectTaskDto>>.BadRequestError(
+                    $"Error while retrieving project tasks.");
+            }
         }
 
         public async Task<Response<IdsResponseDto>> GetTaskIdsByProjects(
@@ -75,7 +91,7 @@ namespace Coengineer.Portal.Administration.Domain
             return await UpdateEntityAsync<
                 ProjectTask,
                 ProjectTaskUpdateDto,
-                ProjectTasksCriteria,
+                ProjectTasksCriteriaDto,
                 ProjectTaskDto>(id, update);
         }
     }

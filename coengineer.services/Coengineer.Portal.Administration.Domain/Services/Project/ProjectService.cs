@@ -19,7 +19,6 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IAttachmentService _attachmentService;
 
         private readonly IProjectListQuery _listQuery;
-        private readonly IProjectDetailsQuery _detailQuery;
 
         private readonly IProjectCreateCommand _createCommand;
         private readonly IProjectUpdateCommand _updateCommand;
@@ -33,7 +32,6 @@ namespace Coengineer.Portal.Administration.Domain
             ILogger<ProjectService> logger,
 
             IProjectListQuery listQuery,
-            IProjectDetailsQuery detailQuery,
 
             IProjectCreateCommand createCommand,
             IProjectUpdateCommand updateCommand,
@@ -49,7 +47,6 @@ namespace Coengineer.Portal.Administration.Domain
             _attachmentService = attachmentService;
 
             _listQuery = listQuery;
-            _detailQuery = detailQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -64,7 +61,9 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var listCriteria = Mapper.Map<ProjectListCriteria>(criteria);
                 var projects = await Task.Run(() => _listQuery
-                    .GetQuery(listCriteria).ToList());
+                    .GetQuery(listCriteria)
+                    .Cast<ProjectDto>()
+                    .ToList());
 
                 var totalCount = _listQuery.GetTotalCount();
                 return Response<List<ProjectDto>>.Success(projects, totalCount);
@@ -81,8 +80,8 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var projectDetails = await Task.Run(() => _detailQuery
-                    .GetQuery(new ProjectDetailCriteria() { ProjectId = id })
+                var projectDetails = await Task.Run(() => _listQuery
+                    .GetQuery(new ProjectListCriteria() { Id = id })
                     .FirstOrDefault());
 
                 return Response<ProjectDetailsDto>.Success(projectDetails);

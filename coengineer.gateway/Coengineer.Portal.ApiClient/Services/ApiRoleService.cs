@@ -48,8 +48,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiCriteria = Mapper.Map<RolesCriteria>(criteria);
-                var apiEndpoint = $"/{ApiRoute}{ apiCriteria.ToQueryParameter() }";
+                var apiEndpoint = $"/{ApiRoute}{criteria.ToQueryParameter() }";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?

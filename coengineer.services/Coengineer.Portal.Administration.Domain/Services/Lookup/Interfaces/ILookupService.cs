@@ -1,0 +1,34 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.Administration.Domain
+{
+    public interface ILookupService : IEntityServiceBase
+    {
+        Task<Response<List<ApprovalPathDto>>> GetApprovalPathsAsync();
+
+        Task<Response<List<CompanyDto>>> GetCompanyAsync();
+
+        Task<Response<List<ProjectClientContractDto>>> GetContractsAsync(Guid projectId);
+
+        Task<Response<List<DepartmentDto>>> GetDepartmentAsync();
+
+        Task<Response<List<PositionDto>>> GetPositionsAsync();
+
+        Task<Response<List<ProjectBudgetDto>>> GetProjectBudgetsAsync(Guid projectId);
+
+        Task<Response<List<ProjectDto>>> GetProjectsAsync();
+
+        Task<Response<List<ProjectClientPurchaseOrderDto>>> GetPurchaseOrdersAsync(Guid projectId);
+
+        Task<Response<List<ProjectTaskDto>>> GetProjectTasksAsync(Guid projectId);
+
+        Task<Response<List<RoleDto>>> GetRolesAysnc();
+
+        Task<Response<List<UserDto>>> GetUsersAsync();
+    }
+}

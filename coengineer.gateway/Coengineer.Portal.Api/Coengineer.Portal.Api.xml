@@ -607,6 +607,78 @@
             </summary>
             <param name="criteria">Search Criteria</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.LookupController">
+            <summary>
+            Portal Lookup Controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.LookupController},Coengineer.Portal.ApiClient.IApiLookupService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="lookupService">API Portal Lookup Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetApprovalPathsAsync">
+            <summary>
+            Gets the list of Approval Paths
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetCompanyAsync">
+            <summary>
+            Gets the list of Companies
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetProjectClientContractsAsync(System.Guid)">
+            <summary>
+            Gets the list of Client Engagement Contracts
+            <param name="projectId">The unique id of the project</param>
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetDepartmentAsync">
+            <summary>
+            Gets the list of Departments
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetPositionsAsync">
+            <summary>
+            Gets the list of Positions
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetProjectBudgetsAsync(System.Guid)">
+            <summary>
+            Gets the list of Project Budgets
+            <param name="projectId">The unique id of the project</param>
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetProjectsAsync">
+            <summary>
+            Gets the list of Projects
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetProjectClientPurchaseOrdersAsync(System.Guid)">
+            <summary>
+            Gets the list of Client Engagement Purchase Orders
+            <param name="projectId">The unique id of the project</param>
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetProjectTasksAsync(System.Guid)">
+            <summary>
+            Gets the list of Project Tasks
+            <param name="projectId">The unique id of the project</param>
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetRolesAysnc">
+            <summary>
+            Gets the list of Roles
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetUsersAsync">
+            <summary>
+            Gets the list of Users
+            </summary>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ModulesController.GetAllAsync(Coengineer.Portal.Models.ModulesCriteriaDto)">
             <summary>
             Get the list of modules

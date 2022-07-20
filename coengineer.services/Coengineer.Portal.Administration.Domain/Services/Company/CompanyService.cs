@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Administration.Domain
     public class CompanyService
         : EntityServiceBase<AdministrationDbContext>, ICompanyService
     {
-        private readonly ICompanyQuery _listingQuery;
+        private readonly ICompanyListQuery _listingQuery;
         private readonly ICompanySettingQuery _companySettingQuery;
 
         private readonly ICompanyCreateCommand _createCommand;
@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper,
             ILogger<CompanyService> logger,
 
-            ICompanyQuery listingQuery,
+            ICompanyListQuery listingQuery,
             ICompanySettingQuery companySettingQuery,
 
             ICompanyCreateCommand createCommand,

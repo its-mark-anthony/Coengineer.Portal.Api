@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Administration.Domain
     public interface ITaskService : IEntityServiceBase
     {
         Task<Response<List<ProjectTaskDto>>> GetTasksAsync(
-            Request<ProjectTasksCriteria> request);
+            ProjectTasksCriteriaDto request);
 
         Task<Response<IdsResponseDto>> GetTaskIdsByProjects(
             ProjectTaskIdRequestDto request);

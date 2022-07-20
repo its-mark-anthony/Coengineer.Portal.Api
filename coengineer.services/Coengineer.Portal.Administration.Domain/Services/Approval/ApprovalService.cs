@@ -18,14 +18,14 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IEventBus _eventBus;
         private readonly IDictionary<ApprovalAction, ApprovalStatus> _approvalActionStateMap;
 
-        private readonly IUserQuery _userQuery;
+        private readonly IUserListQuery _userQuery;
         private readonly IUserModuleApprovalPathQuery _userModuleApprovalPathQuery;
 
         public ApprovalService(
             AdministrationDbContext context,
             IMapper mapper,
             IEventBus eventBus,
-            IUserQuery userQuery,
+            IUserListQuery userQuery,
             IUserModuleApprovalPathQuery userModuleApprovalPathQuery)
             : base(context, context.UserContext, mapper)
         {
@@ -506,7 +506,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 if (!userId.HasValue) { return null; }
                 var userResult = await Task.Run(() => _userQuery
-                    .GetQuery(new UserCriteria() { Id = userId }).FirstOrDefault());
+                    .GetQuery(new UserListCriteria() { Id = userId }).FirstOrDefault());
 
                 return userResult;
             }

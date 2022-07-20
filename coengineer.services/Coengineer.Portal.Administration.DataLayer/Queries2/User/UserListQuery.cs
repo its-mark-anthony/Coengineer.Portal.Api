@@ -7,16 +7,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public interface IUserQuery :
-        IDbQuery2<UserDto, UserCriteria>
+    public interface IUserListQuery :
+        IDbQuery2<UserDto, UserListCriteria>
     { }
 
-    public class UserQuery :
-        DbQueryBase2<UserDto, UserCriteria>,
-        IUserQuery
+    public class UserListQuery :
+        DbQueryBase2<UserDto, UserListCriteria>,
+        IUserListQuery
     {
 
-        public UserQuery(
+        public UserListQuery(
             AdministrationDbContext dbContext)
             : base(dbContext)
         { }
@@ -75,7 +75,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         }
     }
 
-    public class UserCriteria : BaseFilterCriteria
+    public class UserListCriteria : BaseFilterCriteria
     {
         public string UserName { get; set; }
 

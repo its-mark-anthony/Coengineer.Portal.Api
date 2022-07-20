@@ -25,7 +25,7 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<Response<List<ProjectTaskDto>>> GetProjectTasksAsync(
             Guid projectId,
-            ProjectTasksCriteria criteria)
+            ProjectTasksCriteriaDto criteria)
         {
             try
             {

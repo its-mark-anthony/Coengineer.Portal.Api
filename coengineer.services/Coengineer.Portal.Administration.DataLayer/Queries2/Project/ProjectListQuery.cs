@@ -11,11 +11,11 @@ using NodaTime;
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public interface IProjectListQuery :
-        IDbQuery2<ProjectDto, ProjectListCriteria>
+        IDbQuery2<ProjectDetailsDto, ProjectListCriteria>
     { }
 
     public class ProjectListQuery :
-        DbQueryBase2<ProjectDto, ProjectListCriteria>,
+        DbQueryBase2<ProjectDetailsDto, ProjectListCriteria>,
         IProjectListQuery
     {
         private readonly IMapper _mapper;
@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             : base(dbContext)
         { _mapper = mapper; }
 
-        protected override IQueryable<ProjectDto> BuildQuery()
+        protected override IQueryable<ProjectDetailsDto> BuildQuery()
         {
             // Gets all project ids associated for each taskids
             var projectIds = new List<Guid>();
@@ -38,22 +38,27 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             var projectManagers = context.ProjectManagers
+                .AsNoTracking()
                 .Include(managers => managers.User)
                 .AsEnumerable();
 
             var companies = context.Companies
+                .AsNoTracking()
                 .AsEnumerable();
             if (!string.IsNullOrWhiteSpace(_criteria.CompanyName))
                 _criteria.CompanyId = companies
                     .FirstOrDefault(company => company.Name.Contains(_criteria.CompanyName))?.Id;
 
             var query = context.Projects
+                .AsNoTracking()
                 .Include(project => project.Tasks)
                 .Include(project => project.EntityModuleApprovalPaths)
                     .ThenInclude(path => path.Module)
                 .Include(project => project.EntityModuleApprovalPaths)
                     .ThenInclude(path => path.ApprovalPath)
-                 .ConditionalWhere(() => _criteria.Id.HasValue,
+                .ConditionalInclude(() => _criteria.IncludeDetails,
+                    project => project.Tasks, task => task.TimesheetEntries)
+                .ConditionalWhere(() => _criteria.Id.HasValue,
                     project => project.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
                     project => _criteria.Ids.Contains(project.Id))
@@ -75,11 +80,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => _criteria.CompanyId.HasValue,
                     project => project.CompanyId == _criteria.CompanyId.Value)
                 .WherePropertyExists(projectIds,
-                    (source => source.Id, target => target))
-                .IncludeOrderByCollection(
-                    new OrderByCollection<Project>(
-                        SortOrder.Ascending,
-                        entity => entity.Name));
+                    (source => source.Id, target => target));
 
             // Create the tree structure of the tasks obtained
             var treeBuilder = new TreeBuilderCreator<ProjectTask, ProjectTaskDto>(
@@ -89,7 +90,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 (parent, child) => parent.Tasks.Add(child),
                 (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
 
-            return query.Select(project => new ProjectDto
+            return query.Select(project => new ProjectDetailsDto
             {
                 Id = project.Id,
                 Name = project.Name,
@@ -116,7 +117,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                         .ToList(),
                 EntityModuleApprovalPath = _mapper.Map<EntityModuleApprovalPathDto>(
                     project.EntityModuleApprovalPaths.FirstOrDefault()),
-            });
+                Company = _mapper.Map<CompanyDto>(companies.FirstOrDefault(
+                    entity => entity.Id == project.CompanyId)),
+                ProjectManager = _mapper.Map<ProjectManagerDetailsDto>(projectManagers.FirstOrDefault(
+                    entity => entity.Id == project.ProjectManagerId))
+            }).OrderBy(entity => entity.Name);
         }
 
         private List<Guid> GetProjectIdsByTask(List<Guid> taskIds)
@@ -124,6 +129,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
             var allProjectIds = new List<Guid>();
             var tasks = context.ProjectTasks
+                .AsNoTracking()
                 .WherePropertyExists(taskIds,
                     (source => source.Id, targetId => targetId))
                 .AsEnumerable();
@@ -158,5 +164,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public IEnumerable<Guid> TaskIds { get; set; }
 
         public string CompanyName { get; set; }
+
+        public bool IncludeDetails { get; set; }
     }
 }

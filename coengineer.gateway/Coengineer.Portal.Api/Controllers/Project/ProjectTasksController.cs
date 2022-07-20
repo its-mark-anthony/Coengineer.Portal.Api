@@ -54,8 +54,7 @@ namespace Coengineer.Portal.Api.Controllers
             Guid projectId,
             [FromQuery] ProjectTasksCriteriaDto criteria)
         {
-            var apiCriteria = mapper.Map<ProjectTasksCriteria>(criteria);
-            var response = await _apiProjectTaskService.GetProjectTasksAsync(projectId, apiCriteria);
+            var response = await _apiProjectTaskService.GetProjectTasksAsync(projectId, criteria);
             return ApiResponse(response);
         }
     }

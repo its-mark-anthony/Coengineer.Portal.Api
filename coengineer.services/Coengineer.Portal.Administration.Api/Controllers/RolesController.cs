@@ -20,10 +20,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpGet]
         public async Task<IActionResult> GetAllAsync(
-            [FromQuery] RolesCriteria criteria)
+            [FromQuery] RolesCriteriaDto criteria)
         {
-            var dbRequest = new Request<RolesCriteria>(criteria);
-            var entities = await _roleService.GetRolesAsync(dbRequest);
+            var entities = await _roleService.GetRolesAsync(criteria);
             return Ok(entities);
         }
 

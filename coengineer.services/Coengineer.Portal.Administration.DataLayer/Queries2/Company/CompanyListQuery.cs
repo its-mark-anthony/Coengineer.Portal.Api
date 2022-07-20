@@ -5,16 +5,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public interface ICompanyQuery :
+    public interface ICompanyListQuery :
         IDbQuery2<CompanyDetailsDto, CompaniesListCriteria>
     { }
 
-    public class CompanyQuery :
+    public class CompanyListQuery :
         DbQueryBase2<CompanyDetailsDto, CompaniesListCriteria>,
-        ICompanyQuery
+        ICompanyListQuery
     {
 
-        public CompanyQuery(
+        public CompanyListQuery(
             AdministrationDbContext dbContext)
             : base(dbContext)
         { }

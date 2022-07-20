@@ -19,10 +19,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpGet]
         public async Task<IActionResult> GetAllAsync(
-            [FromQuery] PositionsCriteria criteria)
+            [FromQuery] PositionsCriteriaDto criteria)
         {
-            var request = new Request<PositionsCriteria>(criteria);
-            var entities = await _positionService.GetPositionsAsync(request);
+            var entities = await _positionService.GetPositionsAsync(criteria);
             return Ok(entities);
         }
     }

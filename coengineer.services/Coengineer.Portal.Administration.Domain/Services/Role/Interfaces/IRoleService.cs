@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<RoleDto>> GetRoleAsync(Guid id);
 
         Task<Response<List<RoleDto>>> GetRolesAsync(
-            Request<RolesCriteria> request);
+            RolesCriteriaDto criteria);
 
         Task<Response<RoleDto>> CreateRoleAsync(
             RoleCreateDto createPayload);

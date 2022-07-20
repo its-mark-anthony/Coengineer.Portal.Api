@@ -17,6 +17,8 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<ProjectTask, ProjectTaskSaveDto>(MemberList.Destination).ReverseMap();
             CreateMap<ProjectTask, ProjectTaskCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<ProjectTask, ProjectTaskUpdateDto>(MemberList.Destination).ReverseMap();
+
+            CreateMap<ProjectTasksCriteriaDto, ProjectTaskListCriteria>(MemberList.Destination);
         }
     }
 }

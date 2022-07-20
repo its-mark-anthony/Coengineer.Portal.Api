@@ -1,0 +1,299 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using AutoMapper;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+
+namespace Coengineer.Portal.Administration.Domain
+{
+    public class LookupService
+        : EntityServiceBase<AdministrationDbContext>, ILookupService
+    {
+        private readonly IApprovalPathListQuery _approvalPathQuery;
+        private readonly ICompanyListQuery _companyQuery;
+        private readonly IProjectClientContractListQuery _contractQuery;
+        private readonly IDepartmentListQuery _departmentQuery;
+        private readonly IPositionListQuery _positionQuery;
+        private readonly IProjectBudgetListQuery _projectBudgetQuery;
+        private readonly IProjectListQuery _projectQuery;
+        private readonly IProjectTaskListQuery _projectTaskQuery;
+        private readonly IProjectClientPurchaseOrderListQuery _purchaseOrderQuery;
+        private readonly IRoleListQuery _roleQuery;
+        private readonly IUserListQuery _userQuery;
+
+        public LookupService(
+            AdministrationDbContext context,
+            IMapper mapper,
+            ILogger<LookupService> logger,
+            IApprovalPathListQuery approvalPathQuery,
+            ICompanyListQuery companyQuery,
+            IProjectClientContractListQuery contractQuery,
+            IDepartmentListQuery departmentQuery,
+            IPositionListQuery positionQuery,
+            IProjectBudgetListQuery projectBudgetQuery,
+            IProjectListQuery projectQuery,
+            IProjectTaskListQuery projectTaskQuery,
+            IProjectClientPurchaseOrderListQuery purchaseOrderQuery,
+            IRoleListQuery roleQuery,
+            IUserListQuery userQuery)
+            : base(context, context.UserContext, mapper, logger)
+        {
+            _approvalPathQuery = approvalPathQuery;
+            _companyQuery = companyQuery;
+            _contractQuery = contractQuery;
+            _departmentQuery = departmentQuery;
+            _positionQuery = positionQuery;
+            _projectBudgetQuery = projectBudgetQuery;
+            _projectQuery = projectQuery;
+            _projectTaskQuery = projectTaskQuery;
+            _purchaseOrderQuery = purchaseOrderQuery;
+            _roleQuery = roleQuery;
+            _userQuery = userQuery;
+        }
+
+        public async Task<Response<List<ApprovalPathDto>>> GetApprovalPathsAsync()
+        {
+            try
+            {
+                var approvalPaths = await _approvalPathQuery
+                    .GetQuery(new ApprovalPathListCriteria())
+                    .Cast<ApprovalPathDto>()
+                    .ToListAsync();
+                var totalCount = _approvalPathQuery.GetTotalCount();
+
+                return Response<List<ApprovalPathDto>>.Success(approvalPaths, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ApprovalPathDto>>.BadRequestError(
+                    $"Error while retrieving approval paths.");
+            }
+        }
+
+        public async Task<Response<List<CompanyDto>>> GetCompanyAsync()
+        {
+            try
+            {
+                var companies = await _companyQuery
+                    .GetQuery(new CompaniesListCriteria())
+                    .Cast<CompanyDto>()
+                    .ToListAsync();
+                var totalCount = _companyQuery.GetTotalCount();
+
+                return Response<List<CompanyDto>>.Success(companies, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<CompanyDto>>.BadRequestError(
+                    $"Error while retrieving companies.");
+            }
+        }
+
+        public async Task<Response<List<ProjectClientContractDto>>> GetContractsAsync(Guid projectId)
+        {
+            try
+            {
+                var contracts = await _contractQuery
+                    .GetQuery(new ProjectClientContractListCriteria() { ProjectId = projectId })
+                    .ToListAsync();
+                var totalCount = _contractQuery.GetTotalCount();
+
+                return Response<List<ProjectClientContractDto>>.Success(contracts, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProjectClientContractDto>>.BadRequestError(
+                    $"Error while retrieving client engagement contracts.");
+            }
+        }
+
+        public async Task<Response<List<DepartmentDto>>> GetDepartmentAsync()
+        {
+            try
+            {
+                var departments = await _departmentQuery
+                    .GetQuery(new DepartmentListCriteria())
+                    .ToListAsync();
+                var totalCount = _departmentQuery.GetTotalCount();
+
+                return Response<List<DepartmentDto>>.Success(departments, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<DepartmentDto>>.BadRequestError(
+                    $"Error while retrieving departments.");
+            }
+        }
+
+        public async Task<Response<List<PositionDto>>> GetPositionsAsync()
+        {
+            try
+            {
+                var positions = await _positionQuery
+                    .GetQuery(new PositionListCriteria())
+                    .ToListAsync();
+                var totalCount = _positionQuery.GetTotalCount();
+
+                return Response<List<PositionDto>>.Success(positions, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<PositionDto>>.BadRequestError(
+                    $"Error while retrieving positions.");
+            }
+        }
+
+        public async Task<Response<List<ProjectBudgetDto>>> GetProjectBudgetsAsync(Guid projectId)
+        {
+            try
+            {
+                var budgets = await _projectBudgetQuery
+                    .GetQuery(new ProjectBudgetListCriteria() { ProjectId = projectId })
+                    .ToListAsync();
+                var totalCount = _projectBudgetQuery.GetTotalCount();
+
+                // Create the tree structure of the budgets obtained
+                var treeBuilder = new TreeBuilderCreator<ProjectBudget, ProjectBudgetDto>(
+                    budget => Mapper.Map<ProjectBudgetDto>(budget),
+                    budget => !budget.ParentBudgetId.HasValue,
+                    (parent, target) => parent.Id == target.ParentBudgetId,
+                    (parent, child) => parent.Budgets.Add(child),
+                    (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
+
+                var budgetsTree = new TreeStructureDirector<ProjectBudget, ProjectBudgetDto>(treeBuilder)
+                    .TransformTreeNodes(budgets)
+                    .ToList();
+
+                return Response<List<ProjectBudgetDto>>.Success(budgetsTree, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProjectBudgetDto>>.BadRequestError(
+                    $"Error while retrieving budgets.");
+            }
+        }
+
+        public async Task<Response<List<ProjectDto>>> GetProjectsAsync()
+        {
+            try
+            {
+                var projects = await Task.Run(() => _projectQuery
+                    .GetQuery(new ProjectListCriteria()
+                    { 
+                        Statuses = new List<ProjectStatus>() { ProjectStatus.Open }
+                    })
+                    .Cast<ProjectDto>()
+                    .ToList());
+
+                var totalCount = _projectQuery.GetTotalCount();
+                return Response<List<ProjectDto>>.Success(projects, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProjectDto>>.BadRequestError(
+                    $"Error while retrieving projects.");
+            }
+        }
+
+        public async Task<Response<List<ProjectClientPurchaseOrderDto>>> GetPurchaseOrdersAsync(Guid projectId)
+        {
+            try
+            {
+                var purchaseOrders = await Task.Run(() => _purchaseOrderQuery
+                    .GetQuery(new ProjectClientPurchaseOrderListCriteria() { ProjectId = projectId })
+                    .ToList());
+
+                var totalCount = _purchaseOrderQuery.GetTotalCount();
+                return Response<List<ProjectClientPurchaseOrderDto>>.Success(purchaseOrders, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProjectClientPurchaseOrderDto>>.BadRequestError(
+                    $"Error while retrieving project client engagement purchase orders.");
+            }
+        }
+
+        public async Task<Response<List<ProjectTaskDto>>> GetProjectTasksAsync(Guid projectId)
+        {
+            try
+            {
+                var tasks = await _projectTaskQuery
+                    .GetQuery(new ProjectTaskListCriteria() { ProjectId = projectId })
+                    .ToListAsync();
+
+                // Create the tree structure of the tasks obtained
+                var treeBuilder = new TreeBuilderCreator<ProjectTask, ProjectTaskDto>(
+                    task => Mapper.Map<ProjectTaskDto>(task),
+                    task => !task.ParentTaskId.HasValue,
+                    (parent, target) => parent.Id == target.ParentTaskId,
+                    (parent, child) => parent.Tasks.Add(child),
+                    (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
+
+                var tasksTree = new TreeStructureDirector<ProjectTask, ProjectTaskDto>(treeBuilder)
+                    .TransformTreeNodes(tasks)
+                    .ToList();
+
+                var totalCount = _projectTaskQuery.GetTotalCount();
+                return Response<List<ProjectTaskDto>>.Success(tasksTree, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProjectTaskDto>>.BadRequestError(
+                    $"Error while retrieving budgets.");
+            }
+        }
+
+        public async Task<Response<List<RoleDto>>> GetRolesAysnc()
+        {
+            try
+            {
+                var roles = await _roleQuery
+                    .GetQuery(new RoleListCriteria())
+                    .ToListAsync();
+                var totalCount = _roleQuery.GetTotalCount();
+
+                return Response<List<RoleDto>>.Success(roles, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<RoleDto>>.BadRequestError(
+                    $"Error while retrieving roles.");
+            }
+        }
+
+        public async Task<Response<List<UserDto>>> GetUsersAsync()
+        {
+            try
+            {
+                var userList = await Task.Run(() => _userQuery
+                    .GetQuery(new UserListCriteria())
+                    .ToList());
+                var totalCount = _userQuery.GetTotalCount();
+
+                return Response<List<UserDto>>.Success(userList, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<UserDto>>.BadRequestError(
+                    $"Error while retrieving users.");
+            }
+        }
+    }
+}

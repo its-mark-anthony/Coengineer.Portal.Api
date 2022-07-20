@@ -17,14 +17,14 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IEventBus _eventBus;
         private readonly IAttachmentService _attachmentService;
 
-        private readonly IUserQuery _userQuery;
+        private readonly IUserListQuery _userQuery;
 
         public SaveAttachmentEventHandler(
             IServiceProvider serviceProvider,
 
             IEventBus eventBus,
             IAttachmentService attachmentService,
-            IUserQuery userQuery)
+            IUserListQuery userQuery)
             : base(serviceProvider)
         {
             _eventBus = eventBus;
@@ -94,7 +94,7 @@ namespace Coengineer.Portal.Administration.Domain
                     return null;
 
                 var userQueryCommand = await Task.Run(() => _userQuery
-                    .GetQuery(new UserCriteria() { Id = userId }).FirstOrDefault());
+                    .GetQuery(new UserListCriteria() { Id = userId }).FirstOrDefault());
 
                 if (Equals(userQueryCommand, null))
                     return null;

@@ -1,38 +1,50 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class DepartmentService
         : EntityServiceBase<AdministrationDbContext>, IDepartmentService
     {
+        private readonly IDepartmentListQuery _listQuery;
+
         public DepartmentService(
             AdministrationDbContext context,
-            IMapper mapper)
-            : base(context, context.UserContext, mapper) { }
+            ILogger<DepartmentService> logger,
+            IMapper mapper,
+            IDepartmentListQuery listQuery)
+            : base(context, context.UserContext, mapper, logger)
+        {
+            _listQuery = listQuery;
+        }
 
         public async Task<Response<List<DepartmentDto>>> GetDepartmentsAsync(
-            Request<DepartmentsCriteria> request)
+            DepartmentsCriteriaDto criteria)
         {
-            var query = new GetDepartmentsQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<DepartmentDto>>.BadRequestError(error);
-            }
+                var listCriteria = Mapper.Map<DepartmentListCriteria>(criteria);
+                var departments = await _listQuery
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
+                var totalCount = _listQuery.GetTotalCount();
 
-            var mappedEntities = Mapper.Map<List<DepartmentDto>>(response.Data);
-            return Response<List<DepartmentDto>>.Success(mappedEntities, response.TotalCount);
+                return Response<List<DepartmentDto>>.Success(departments, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<DepartmentDto>>.BadRequestError(
+                    $"Error while retrieving departments.");
+            }
         }
     }
 }

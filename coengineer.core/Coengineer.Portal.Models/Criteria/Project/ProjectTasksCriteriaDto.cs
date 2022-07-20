@@ -1,6 +1,9 @@
-﻿namespace Coengineer.Portal.Models
+﻿using System;
+
+namespace Coengineer.Portal.Models
 {
-    public class ProjectTasksCriteriaDto : EntityBaseCriteria
+    public class ProjectTasksCriteriaDto : BaseFilterCriteria
     {
+        public Guid? ProjectId { get; set; }
     }
 }

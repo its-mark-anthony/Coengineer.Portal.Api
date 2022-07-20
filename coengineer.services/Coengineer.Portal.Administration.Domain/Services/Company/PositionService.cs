@@ -1,38 +1,50 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class PositionService
         : EntityServiceBase<AdministrationDbContext>, IPositionService
     {
+        private readonly IPositionListQuery _listQuery;
+
         public PositionService(
             AdministrationDbContext context,
-            IMapper mapper)
-            : base(context, context.UserContext, mapper) { }
+            ILogger<PositionService> logger,
+            IMapper mapper,
+            IPositionListQuery listQuery)
+            : base(context, context.UserContext, mapper, logger)
+        {
+            _listQuery = listQuery;
+        }
 
         public async Task<Response<List<PositionDto>>> GetPositionsAsync(
-            Request<PositionsCriteria> request)
+            PositionsCriteriaDto criteria)
         {
-            var query = new GetPositionsQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = response.ErrorMessage
-                };
-                return Response<List<PositionDto>>.BadRequestError(error);
-            }
+                var listCriteria = Mapper.Map<PositionListCriteria>(criteria);
+                var positions = await _listQuery
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
+                var totalCount = _listQuery.GetTotalCount();
 
-            var mappedEntities = Mapper.Map<List<PositionDto>>(response.Data);
-            return Response<List<PositionDto>>.Success(mappedEntities, response.TotalCount);
+                return Response<List<PositionDto>>.Success(positions, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<PositionDto>>.BadRequestError(
+                    $"Error while retrieving positions.");
+            }
         }
     }
 }

@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IEventBus _eventBus;
         private readonly IRoleService _roleService;
 
-        private readonly IUserQuery _userQuery;
+        private readonly IUserListQuery _userQuery;
         private readonly IUserDetailsQuery _userDetailsQuery;
         private readonly IUserIdentityQuery _userIdentityQuery;
         private readonly IUserRoleQuery _userRoleQuery;
@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper,
             ILogger<UserService> logger,
 
-            IUserQuery userQuery,
+            IUserListQuery userQuery,
             IUserDetailsQuery userDetailsQuery,
             IUserIdentityQuery userIdentityQuery,
             IUserRoleQuery userRoleQuery,
@@ -102,7 +102,7 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var listCriteria = Mapper.Map<UserCriteria>(criteria);
+                var listCriteria = Mapper.Map<UserListCriteria>(criteria);
                 var userList = await Task.Run(() => _userQuery
                     .GetQuery(listCriteria)
                     .ToList());

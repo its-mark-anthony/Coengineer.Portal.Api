@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IApprovalService _approvalService;
         private readonly IUserContext _userContext;
 
-        private readonly IUserQuery _userQuery;
+        private readonly IUserListQuery _userQuery;
 
         public ExecuteApprovalActionEventHandler(
             IServiceProvider serviceProvider,
@@ -29,7 +29,7 @@ namespace Coengineer.Portal.Administration.Domain
             IEventBus eventBus,
             IApprovalService approvalService,
             IUserContext userContext,
-            IUserQuery userQuery)
+            IUserListQuery userQuery)
             : base(serviceProvider)
         {
             //_context = context;
@@ -110,7 +110,7 @@ namespace Coengineer.Portal.Administration.Domain
                     return null;
 
                 var userQueryCommand = await Task.Run(() => _userQuery
-                    .GetQuery(new UserCriteria() { Id = userId }).FirstOrDefault());
+                    .GetQuery(new UserListCriteria() { Id = userId }).FirstOrDefault());
 
                 if (Equals(userQueryCommand, null))
                     return null;

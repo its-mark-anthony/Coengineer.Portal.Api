@@ -22,9 +22,6 @@ namespace Coengineer.Portal.Api
 
             CreateMap<AttachmentsCriteriaDto, AttachmentsCriteria>(MemberList.Destination).ReverseMap();
 
-            //CreateMap<ProjectsCriteriaDto, ProjectsCriteria>(MemberList.Destination).ReverseMap();
-            CreateMap<ProjectTasksCriteriaDto, ProjectTasksCriteria>(MemberList.Destination).ReverseMap();
-
             CreateMap<ReportColumnGroupsCriteriaDto, ReportColumnGroupsCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<ReportColumnsCriteriaDto, ReportColumnsCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<ReportFilterColumnGroupCriteriaDto, ReportFilterColumnGroupCriteria>(MemberList.Destination).ReverseMap();
@@ -32,13 +29,9 @@ namespace Coengineer.Portal.Api
             CreateMap<ReportsCriteriaDto, ReportsCriteria>(MemberList.Destination).ReverseMap();
 
             CreateMap<ProjectManagersCriteriaDto, ProjectManagersCriteria>(MemberList.Destination).ReverseMap();
-            CreateMap<PositionsCriteriaDto, PositionsCriteria>(MemberList.Destination).ReverseMap();
-
-            CreateMap<DepartmentsCriteriaDto, DepartmentsCriteria>(MemberList.Destination).ReverseMap();
 
             CreateMap<PermissionsCriteriaDto, PermissionsCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<RolePermissionsCriteriaDto, RolePermissionsCriteria>(MemberList.Destination).ReverseMap();
-            CreateMap<RolesCriteriaDto, RolesCriteria>(MemberList.Destination).ReverseMap();
 
             CreateMap<JobsCriteriaDto, JobsCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<ModulesCriteriaDto, ModulesCriteria>(MemberList.Destination).ReverseMap();
