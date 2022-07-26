@@ -262,14 +262,8 @@ namespace Coengineer.Portal.Administration.Domain
             if (payload.TimesheetDailies.IsNullOrEmpty()) { return; }
 
             foreach (var timesheetDaily in payload.TimesheetDailies)
-            {
                 if (timesheetDaily.TimesheetEntries.IsNullOrEmpty())
                     timesheetDaily.TimesheetEntries = new List<TimesheetSaveEntryDto>();
-
-                foreach (var timesheetEntry in timesheetDaily.TimesheetEntries)
-                    if (timesheetEntry.TimeIn == timesheetEntry.TimeOut)
-                        throw new Exception(Resource.GetString(TimesheetResource.TimesheetEntryZeroDuration));
-            }
         }
     }
 }

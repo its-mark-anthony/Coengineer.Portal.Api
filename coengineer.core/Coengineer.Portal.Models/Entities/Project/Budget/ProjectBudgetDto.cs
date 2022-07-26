@@ -33,6 +33,8 @@ namespace Coengineer.Portal.Models
 
         public decimal Actual => ActualValue + Budgets?.Sum(budget => budget.Actual) ?? 0M;
 
+        public decimal TotalForeCast => Forecast + Budgets?.Sum(budget => budget.Forecast) ?? 0M;
+
         public decimal TotalValue => Actual + Forecast;
 
         public decimal TotalCostRate => TotalValue * CostRate;

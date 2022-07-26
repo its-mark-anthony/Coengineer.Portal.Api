@@ -40,25 +40,24 @@ namespace Coengineer.Portal.Administration.DataLayer
             var projectManagers = context.ProjectManagers
                 .AsNoTracking()
                 .Include(managers => managers.User)
-                .AsEnumerable();
+                .ToList();
 
             var companies = context.Companies
                 .AsNoTracking()
-                .AsEnumerable();
+                .ToList();
             if (!string.IsNullOrWhiteSpace(_criteria.CompanyName))
                 _criteria.CompanyId = companies
                     .FirstOrDefault(company => company.Name.Contains(_criteria.CompanyName))?.Id;
 
             var query = context.Projects
                 .AsNoTracking()
-                .Include(project => project.Tasks)
                 .Include(project => project.Budgets)
+                    .ThenInclude(budget => budget.Task)
+                        .ThenInclude(task => task.TimesheetEntries)
                 .Include(project => project.EntityModuleApprovalPaths)
                     .ThenInclude(path => path.Module)
                 .Include(project => project.EntityModuleApprovalPaths)
                     .ThenInclude(path => path.ApprovalPath)
-                .ConditionalInclude(() => _criteria.IncludeDetails,
-                    project => project.Tasks, task => task.TimesheetEntries)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     project => project.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
@@ -83,57 +82,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WherePropertyExists(projectIds,
                     (source => source.Id, target => target));
 
-            // Create the tree structure of the tasks obtained
-            var treeBuilder = new TreeBuilderCreator<ProjectTask, ProjectTaskDto>(
-                task => _mapper.Map<ProjectTaskDto>(task),
-                task => !task.ParentTaskId.HasValue,
-                (parent, target) => parent.Id == target.ParentTaskId,
-                (parent, child) => parent.Tasks.Add(child),
-                (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
-
             // Create the tree structure of the budgets obtained
             var budgetsTreeBuilder = new TreeBuilderCreator<ProjectBudget, ProjectBudgetDto>(
-                budget => _mapper.Map<ProjectBudgetDto>(budget),
+                budget => ProjectBudgetMapping.MapToProjectBudgetDto(budget),
                 budget => !budget.ParentBudgetId.HasValue,
                 (parent, target) => parent.Id == target.ParentBudgetId,
                 (parent, child) => parent.Budgets.Add(child),
                 (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
 
-            return query.Select(project => new ProjectDetailsDto
-            {
-                Id = project.Id,
-                Name = project.Name,
-                Description = project.Description,
-                Code = project.Code,
-                Status = project.Status,
-                CompanyId = project.CompanyId,
-                CompanyName = companies.FirstOrDefault(
-                    entity => entity.Id == project.CompanyId).Name,
-                ContractModal = project.ContractModal,
-                BillingRate = project.BillingRate,
-                BillingType = project.BillingType,
-                ProjectManagerId = project.ProjectManagerId,
-                ProjectManagerName = projectManagers.FirstOrDefault(
-                    entity => entity.Id == project.ProjectManagerId).UserFullName,
-                StartDate = project.StartDate,
-                EndDate = project.EndDate,
-                Cost = project.Cost,
-                Billing = project.Billing,
-                DisplayOrder = project.DisplayOrder,
-                TotalContractValue = project.TotalContractValue,
-                Tasks = new TreeStructureDirector<ProjectTask, ProjectTaskDto>(treeBuilder)
-                        .TransformTreeNodes(project.Tasks.ToList())
-                        .ToList(),
-                Budgets = new TreeStructureDirector<ProjectBudget, ProjectBudgetDto>(budgetsTreeBuilder)
-                        .TransformTreeNodes(project.Budgets.ToList())
-                        .ToList(),
-                EntityModuleApprovalPath = _mapper.Map<EntityModuleApprovalPathDto>(
-                    project.EntityModuleApprovalPaths.FirstOrDefault()),
-                Company = _mapper.Map<CompanyDto>(companies.FirstOrDefault(
-                    entity => entity.Id == project.CompanyId)),
-                ProjectManager = _mapper.Map<ProjectManagerDetailsDto>(projectManagers.FirstOrDefault(
-                    entity => entity.Id == project.ProjectManagerId))
-            }).OrderBy(entity => entity.Name);
+            return query
+                .OrderBy(entity => entity.Name)
+                .Select(project => ProjectMapping.MapToProjectDetailsDto(
+                    project, companies, projectManagers, budgetsTreeBuilder));
         }
 
         private List<Guid> GetProjectIdsByTask(List<Guid> taskIds)

@@ -9,6 +9,7 @@ namespace Coengineer.Portal.Administration.Api
         public CompanyProfile()
         {
             CreateMap<CompaniesCriteriaDto, CompaniesListCriteria>(MemberList.Destination);
+            CreateMap<CompanyCreateDto, CompanyCreateCommandModel>(MemberList.Destination);
         }
     }
 }

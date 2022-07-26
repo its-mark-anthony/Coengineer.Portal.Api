@@ -40,7 +40,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = user.Id,
                 User = _mapper.Map<UserDto>(user.User),
                 ProjectId = user.ProjectId,
-                Project = _mapper.Map<ProjectDto>(user.Project),
+                Project = ProjectMapping.MapToProjectDto(user.Project),
             });
         }
     }

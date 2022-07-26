@@ -54,7 +54,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = path.Id,
                 ApprovalPath = _mapper.Map<ApprovalPathDetailsDto>(path.ApprovalPath),
-                Module = _mapper.Map<ModuleDto>(path.Module),
+                Module = ModuleMapping.MapToModuleDto(path.Module),
                 User = _mapper.Map<UserDto>(path.User),
                 CreatedOn = path.CreatedOn,
                 CreatorId = path.CreatorId,

@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
         /// <param name="apiTimesheetService">API Timesheets Service</param>
-        /// <param name="userContextService">API User Context Service</param>
+        /// <param name="userContext">API User Context Service</param>
         public TimesheetsController(
             IMapper mapper,
             ILogger<TimesheetsController> logger,

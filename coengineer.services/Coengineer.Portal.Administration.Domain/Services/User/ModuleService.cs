@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Administration.Domain
             if (response.Failed)
                 return Response<List<ModuleDto>>.DatabaseRequestError(response.ErrorMessage);
             
-            var mappedEntities = Mapper.Map<List<ModuleDto>>(response.Data);
+            var mappedEntities = ModuleMapping.MapToModuleDtoList(response.Data);
             return Response<List<ModuleDto>>.Success(mappedEntities, response.TotalCount);
         }
 
@@ -41,7 +41,7 @@ namespace Coengineer.Portal.Administration.Domain
                     Resource.GetString(CoreResource.DatabaseIssue));
             
             var module = queryResult.Data.FirstOrDefault();
-            return Response<ModuleDto>.Success(Mapper.Map<ModuleDto>(module));
+            return Response<ModuleDto>.Success(ModuleMapping.MapToModuleDto(module));
         }
     }
 }

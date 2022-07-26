@@ -167,9 +167,9 @@ namespace Coengineer.Portal.ApiClient
                                 var propertyList = TreeUtility.FindAllAscendants(
                                                 new List<string>(),
                                                 source => source.Name,
-                                                projectRecord.Tasks.ToList(),
-                                                source => source.Tasks,
-                                                source => source.Id == entry.TaskId);
+                                                projectRecord.Budgets.ToList(),
+                                                source => source.Budgets,
+                                                source => source.TaskId == entry.TaskId);
                                 if (!propertyList.IsNullOrEmpty())
                                 {
                                     project = projectRecord;

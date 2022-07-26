@@ -40,7 +40,7 @@ namespace Coengineer.Portal.Administration.Domain
 
                 // Create the tree structure of the tasks obtained
                 var treeBuilder = new TreeBuilderCreator<ProjectTask, ProjectTaskDto>(
-                    task => Mapper.Map<ProjectTaskDto>(task),
+                    task => ProjectTaskMapping.MapToProjectTaskDto(task),
                     task => !task.ParentTaskId.HasValue,
                     (parent, target) => parent.Id == target.ParentTaskId,
                     (parent, child) => parent.Tasks.Add(child),

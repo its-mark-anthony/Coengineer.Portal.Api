@@ -12,6 +12,9 @@ namespace Coengineer.Portal.Administration.Api
                 .ForMember(
                     destination => destination.Budgets,
                     opt => opt.Ignore())
+                .ForMember(
+                    destination => destination.TaskId,
+                    opt => opt.MapFrom(source => source.Task != null ? source.Task.Id : System.Guid.Empty))
                 .ReverseMap();
             
             CreateMap<ProjectBudgetCreateDto, ProjectBudget>(MemberList.Destination).ReverseMap();

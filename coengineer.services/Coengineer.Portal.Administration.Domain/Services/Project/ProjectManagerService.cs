@@ -37,7 +37,7 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<List<ProjectManagerDto>>.BadRequestError(error);
             }
 
-            var mappedEntities = Mapper.Map<List<ProjectManagerDto>>(queryResult.Data);
+            var mappedEntities = ProjectManagerMapping.MapToProjectManagerDtoList(queryResult.Data);
             return Response<List<ProjectManagerDto>>.Success(mappedEntities, queryResult.TotalCount);
         }
 
@@ -59,7 +59,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
 
             var projectManager = queryResult.Data.FirstOrDefault();
-            var mappedEntity = Mapper.Map<ProjectManager, ProjectManagerDetailsDto>(projectManager);
+            var mappedEntity = ProjectManagerMapping.MapToProjectManagerDetailsDto(projectManager);
             return Response<ProjectManagerDetailsDto>.Success(mappedEntity);
         }
     }

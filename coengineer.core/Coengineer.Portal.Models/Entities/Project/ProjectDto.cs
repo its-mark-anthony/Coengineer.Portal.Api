@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -40,12 +41,13 @@ namespace Coengineer.Portal.Models
 
         public int? DisplayOrder { get; set; }
 
-        public decimal ActualHours => Tasks?.Sum(task => task.TotalActualHours) ?? 0M;
+        public decimal ActualHours { get; set; }
 
-        public decimal EstimatedHours => Tasks?.Sum(task => task.EstimatedHours) ?? 0M;
+        public decimal EstimatedHours { get; set; }
 
         public decimal? TotalContractValue { get; set; }
 
+        [JsonIgnore]
         public ICollection<ProjectTaskDto> Tasks { get; set; }
 
         public ICollection<ProjectBudgetDto> Budgets { get; set; }

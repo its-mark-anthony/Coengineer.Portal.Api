@@ -35,6 +35,10 @@ namespace Coengineer.Portal.ApiClient
                 if (timesheetEntries.Any(entry => Equals(entry.TaskId, Guid.Empty)))
                     return false;
 
+                //Validate Entries with 0 hours
+                if (timesheetEntries.Any(entry => entry.Hours == 0))
+                    return false;
+
                 // Validate Entries and timeoffs
                 if (!timesheet.Data.TimesheetDailies.IsNullOrEmpty() ||
                     !timesheet.Data.Timeoffs.IsNullOrEmpty())

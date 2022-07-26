@@ -62,7 +62,7 @@ namespace Coengineer.Portal.Administration.Domain
 
                 // Create the tree structure of the budgets obtained
                 var treeBuilder = new TreeBuilderCreator<ProjectBudget, ProjectBudgetDto>(
-                    budget => Mapper.Map<ProjectBudgetDto>(budget),
+                    budget => ProjectBudgetMapping.MapToProjectBudgetDto(budget),
                     budget => !budget.ParentBudgetId.HasValue,
                     (parent, target) => parent.Id == target.ParentBudgetId,
                     (parent, child) => parent.Budgets.Add(child),

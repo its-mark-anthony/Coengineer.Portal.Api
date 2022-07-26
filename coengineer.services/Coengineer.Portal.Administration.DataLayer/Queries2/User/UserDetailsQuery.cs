@@ -85,10 +85,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Roles = _mapper.Map<List<RoleDto>>(user.UserRoles?
                     .Take(ApiConstants.MaximumDescendantsCount)
                     .Select(userRole => userRole.Role)),
-                Company = _mapper.Map<CompanyDto>(user.Company),
+                Company = CompanyMapping.MapToCompanyDto(user.Company),
                 Department = _mapper.Map<DepartmentDto>(user.Department),
                 Position = _mapper.Map<PositionDto>(user.Position),
-                Projects = _mapper.Map<List<ProjectDto>>(user.UserProjects?
+                Projects = ProjectMapping.MapToProjectDtoList(user.UserProjects?
                     .GroupBy(entity => entity.ProjectId)
                     .Select(entity => entity.FirstOrDefault().Project))
             })

@@ -1,0 +1,39 @@
+﻿using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Coengineer.Portal.Administration.DataLayer
+{
+    public static class ProjectBudgetMapping
+    {
+        public static ProjectBudgetDto MapToProjectBudgetDto(ProjectBudget budget)
+        {
+            return budget == null ? null : new ProjectBudgetDto
+            {
+                Id = budget.Id,
+                Name = budget.Name,
+                Code = budget.Code,
+                DisplayOrder = budget.DisplayOrder,
+                AllowTimeEntry = budget.AllowTimeEntry,
+                Type = budget.Type,
+                Value = budget.Value,
+                Forecast = budget.Forecast,
+                CostRate = budget.CostRate,
+                SellRate = budget.SellRate,
+                ParentBudgetId = budget.ParentBudgetId,
+                TaskId = budget.Task?.Id,
+                ActualValue = budget.ActualValue,
+            };
+        }
+
+        public static List<ProjectBudgetDto> MapToProjectBudgetDtoList(IEnumerable<ProjectBudget> budgets)
+        {
+            if (budgets.IsNullOrEmpty()) return null;
+
+            return budgets
+                .Select(budget => MapToProjectBudgetDto(budget))
+                .ToList();
+        }
+    }
+}
