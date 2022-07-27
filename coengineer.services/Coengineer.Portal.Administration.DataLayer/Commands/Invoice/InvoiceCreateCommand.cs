@@ -88,7 +88,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     InvoiceId = Guid.Empty,
                     ItemId = item.ItemId,
                     ItemType = item.ItemType,
-                    Item = item.Item,
                     Description = item.Description,
                     Quantity = item.Quantity,
                     UnitPrice = item.UnitPrice,

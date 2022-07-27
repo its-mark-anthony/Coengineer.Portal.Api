@@ -25,7 +25,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             _invoiceLineItem.ItemId = _cmd.ItemId;
             _invoiceLineItem.ItemType = _cmd.ItemType;
-            _invoiceLineItem.Item = _cmd.Item;
             _invoiceLineItem.Description = _cmd.Description;
             _invoiceLineItem.Quantity = _cmd.Quantity;
             _invoiceLineItem.UnitPrice = _cmd.UnitPrice;
@@ -53,7 +52,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid InvoiceLineItemId { get; set; }
         public Guid ItemId { get; set; }
         public InvoiceItemType ItemType { get; set; }
-        public string Item { get; set; }
         public string Description { get; set; }
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }

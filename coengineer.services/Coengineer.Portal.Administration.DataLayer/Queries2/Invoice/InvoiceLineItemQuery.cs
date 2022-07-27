@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Linq;
+using System.Linq.Expressions;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -18,9 +20,12 @@ namespace Coengineer.Portal.Administration.DataLayer
             : base(dbContext)
         { }
 
+
         protected override IQueryable<InvoiceLineItemDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
+            var budgets = context.ProjectBudgets
+                .AsNoTracking();
 
             var query = context.InvoiceLineItems
                 .Include(lineItem => lineItem.Invoice)
@@ -29,7 +34,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => _criteria.InvoiceId.HasValue,
                     lineItem => lineItem.InvoiceId.Equals(_criteria.InvoiceId.Value))
                 .WherePropertyExists(_criteria.Ids,
-                    (source => source.Id, targetId => targetId));
+                    (source => source.Id, targetId => targetId))
+                .AsNoTracking();
 
             return query
                 .Select(entity => new InvoiceLineItemDto
@@ -38,7 +44,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                     InvoiceId = entity.InvoiceId,
                     ItemId = entity.ItemId,
                     ItemType = entity.ItemType,
-                    Item = entity.Item,
+                    Item = budgets.FirstOrDefault(
+                        budget => entity.ItemType == InvoiceItemType.ProjectBudget && 
+                        entity.ItemId == budget.Id).Name,
                     Description = entity.Description,
                     Quantity = entity.Quantity,
                     UnitPrice = entity.UnitPrice,
