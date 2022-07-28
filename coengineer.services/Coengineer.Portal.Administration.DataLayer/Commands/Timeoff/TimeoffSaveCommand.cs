@@ -103,6 +103,16 @@ namespace Coengineer.Portal.Administration.DataLayer
                 return false;
             }
 
+            // Validate User Account
+            var inActiveUser = context.Users
+                .Any(user => user.Id == UserContext.UserId &&
+                     user.IsActive == false);
+            if (inActiveUser)
+            {
+                _errorMessages.Add(Resource.GetString(CoreResource.DeactivatedUserActionRequest));
+                return false;
+            }
+
             // Validate Overlap
             var overlappedTimeoffs = context.TimeoffRanges
                 .Include(entity => entity.Timeoffs)

@@ -107,6 +107,11 @@ namespace Coengineer.Portal.Administration.Domain
 
                 return Response<TimesheetDto>.Success(timesheet);
             }
+            catch (DatabaseAccessException ex)
+            {
+                Logger.LogError(ex.ErrorMessage);
+                return Response<TimesheetDto>.UnprocessableEntityError(ex.ErrorMessage);
+            }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);

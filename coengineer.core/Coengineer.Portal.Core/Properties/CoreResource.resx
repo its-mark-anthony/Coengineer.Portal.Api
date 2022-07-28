@@ -135,6 +135,9 @@
   <data name="DatabaseIssue" xml:space="preserve">
     <value>Sorry, something went wrong. Unable to process your request.</value>
   </data>
+  <data name="DeactivatedUserActionRequest" xml:space="preserve">
+    <value>Cannot be processed. Account is not active yet. Kindly contact an administrator.</value>
+  </data>
   <data name="DeleteEntityError" xml:space="preserve">
     <value>Sorry, something went wrong. Unable to delete record with id {0}.</value>
   </data>

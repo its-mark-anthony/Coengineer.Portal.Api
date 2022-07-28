@@ -115,6 +115,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cannot be processed. Account is not active yet. Kindly contact an administrator..
+        /// </summary>
+        public static string DeactivatedUserActionRequest {
+            get {
+                return ResourceManager.GetString("DeactivatedUserActionRequest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sorry, something went wrong. Unable to delete record with id {0}..
         /// </summary>
         public static string DeleteEntityError {

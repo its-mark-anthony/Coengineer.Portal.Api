@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -135,6 +136,16 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => _cmd.Id.HasValue,
                        timesheet => timesheet.Id == _cmd.Id)
                 .AsEnumerable();
+
+            // Validate User Account
+            var inActiveUser = context.Users
+                .Any(user => user.Id == UserContext.UserId &&
+                     user.IsActive == false);
+            if (inActiveUser)
+            {
+                _errorMessages.Add(Resource.GetString(CoreResource.DeactivatedUserActionRequest));
+                return false;
+            }
 
             _timesheet = timesheets.FirstOrDefault();
             return timesheets.Count() < 2;
