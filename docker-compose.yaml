@@ -8,10 +8,19 @@ services:
     image: coengineercontainerregistry.azurecr.io/coengineer/portal-administration-api:latest
     container_name: portal-administration-api
     build:
-      context: ./Services/Coengineer.Portal.administration.Api
+      context: ./Services/Coengineer.Portal.Administration.Api
       dockerfile: Dockerfile
     ports:
       - "6000:80"
+
+  coengineer.portal.engineeringdb.api:
+    image: coengineercontainerregistry.azurecr.io/coengineer/portal-engineeringdb-api:latest
+    container_name: portal-engineeringdb-api
+    build:
+      context: ./Services/Coengineer.Portal.Engineeringdb.Api
+      dockerfile: Dockerfile
+    ports:
+      - "7000:80"
 
   # This is the API Gateway
   coengineer.portal.api:
@@ -22,5 +31,6 @@ services:
       dockerfile: Dockerfile
     depends_on:
       - coengineer.portal.administration.api
+      - coengineer.portal.engineeringdb.api
     ports:
       - "5000:80"
