@@ -23,6 +23,10 @@ namespace Coengineer.Portal.ApiClient
                 {
                     EntityType.Procurement,
                     new ProcurementApprovalEntity(serviceProvider.GetService(typeof(IApiProcurementService)) as IApiProcurementService)
+                },
+                {
+                    EntityType.Invoice,
+                    new InvoiceApprovalEntity(serviceProvider.GetService(typeof(IApiInvoiceService)) as IApiInvoiceService)
                 }
             };
         }

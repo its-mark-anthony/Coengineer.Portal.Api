@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             .FirstOrDefault();
 
         [NotMapped]
-        public ApprovalStatus Status => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
+        public ApprovalStatus ApprovalStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
 
         [NotMapped]
         public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }

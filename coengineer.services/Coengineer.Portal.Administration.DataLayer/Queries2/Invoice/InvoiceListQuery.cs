@@ -26,11 +26,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             var query = context.Invoices
+                .AsNoTracking()
                 .Include(invoice => invoice.LineItems)
                 .Include(invoice => invoice.Company)
                 .Include(invoice => invoice.ApprovalHistories)
-                .ConditionalInclude(() => _criteria.IncludeDetails,
-                    invoice => invoice.EntityModuleApprovalPaths)
+                .Include(invoice => invoice.EntityModuleApprovalPaths)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     invoice => invoice.Id.Equals(_criteria.Id))
                 .ConditionalWhereContains(() =>
@@ -45,11 +45,23 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WherePropertyExists(_criteria.Statuses,
                     (source => source.Status, targetId => targetId))
                 .OrderBy(entity => entity.OrderReference)
-                .OrderBy(entity => entity.CreatedOn)
-                .AsNoTracking();
+                .OrderBy(entity => entity.CreatedOn);
+
+            var currentUserApprover = context.Approvers
+                .AsNoTracking()
+                .FirstOrDefault(entity => entity.UserId.Equals(UserContext.UserId));
+
+            var currentUserApprovalPath = context.ApprovalPaths
+                .AsNoTracking()
+                .Include(entity => entity.ApprovalPathItems)
+                    .ThenInclude(approvalItem => approvalItem.Approver)
+                .Where(entity => entity.ApprovalPathItems
+                    .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
+                .AsEnumerable();
 
             return query
-                .Select(entity => InvoiceMapping.MapToInvoiceDto(entity));
+                .Select(entity => InvoiceMapping.MapToInvoiceDto(
+                    entity, currentUserApprover, currentUserApprovalPath));
         }
     }
 

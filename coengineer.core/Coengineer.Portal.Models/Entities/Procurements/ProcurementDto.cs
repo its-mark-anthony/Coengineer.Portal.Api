@@ -37,5 +37,9 @@ namespace Coengineer.Portal.Models
 
         [JsonIgnore]
         public decimal TotalItemAmount => LineItems?.Sum(details => details.TotalAmount) ?? 0M;
+
+        public Instant CreatedOn { get; set; }
+
+        public Guid? CreatorId { get; set; }
     }
 }

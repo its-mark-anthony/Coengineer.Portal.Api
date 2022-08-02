@@ -34,5 +34,9 @@ namespace Coengineer.Portal.Models
         public ICollection<InvoiceLineItemDto> LineItems { get; set; }
 
         public CompanyDto Company { get; set; }
+
+        public Instant CreatedOn { get; set; }
+
+        public Guid? CreatorId { get; set; }
     }
 }
