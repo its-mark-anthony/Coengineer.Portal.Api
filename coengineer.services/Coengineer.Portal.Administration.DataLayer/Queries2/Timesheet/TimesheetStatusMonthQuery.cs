@@ -39,8 +39,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var usersAssigned = context.UserModuleApprovalPaths
                 .Include(entity => entity.User)
-                .Include(entity => entity.Module)
-                .Where(entity => entity.Module.Code == EntityType.Timesheet && entity.User.IsActive &&
+                .Where(entity => entity.ModuleCode == EntityType.Timesheet && entity.User.IsActive &&
                     (userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId) ||
                      entity.UserId == UserContext.UserId))
                 .Select(entity => entity.User)

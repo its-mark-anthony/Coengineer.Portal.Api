@@ -44,8 +44,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 var userModuleQuery = context.UserModuleApprovalPaths
                     .AsNoTracking()
-                    .Include(entity => entity.Module)
-                    .Where(entity => entity.Module.Code == _criteria.EntityType.Value)
+                    .Where(entity => entity.ModuleCode == _criteria.EntityType.Value)
                     .ConditionalWhere(() => _criteria.UserId.HasValue,
                         entity => entity.UserId == _criteria.UserId.Value)
                     .AsEnumerable();

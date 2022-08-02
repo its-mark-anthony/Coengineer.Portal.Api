@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ToArray(),
                 ApprovalStatus = entity.ApprovalStatus,
                 HasApprovalPath = entity.EntityModuleApprovalPaths?
-                    .Any(path => path.Module.Code == EntityType.Invoice) ?? false
+                    .Any(path => path.ModuleCode == EntityType.Invoice) ?? false
             };
         }
 

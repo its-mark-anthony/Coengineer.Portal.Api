@@ -109,25 +109,23 @@ namespace Coengineer.Portal.Administration.DataLayer
             if (CommonUtility.GetEntityModuleApprovalPathTypes().Contains(history.EntityType))
             {
                 return _context.EntityModuleApprovalPaths
-                    .Include(entity => entity.Module)
                     .Include(entity => entity.ApprovalPath)
                         .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
                             .ThenInclude(approvalPathItem => approvalPathItem.Approver)
                                 .ThenInclude(approver => approver.User)
                     .Where(entity => entity.EntityId == history.EntityParentId
-                        && entity.Module.Code == history.EntityType)
+                        && entity.ModuleCode == history.EntityType)
                     .FirstOrDefault()?.ApprovalPath;
             }
             else
             {
                 return _context.UserModuleApprovalPaths
-                    .Include(entity => entity.Module)
                     .Include(entity => entity.ApprovalPath)
                         .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
                             .ThenInclude(approvalPathItem => approvalPathItem.Approver)
                                 .ThenInclude(approver => approver.User)
                     .Where(entity => entity.UserId == history.UserId
-                        && entity.Module.Code == history.EntityType)
+                        && entity.ModuleCode == history.EntityType)
                     .FirstOrDefault()?.ApprovalPath;
             }
         }

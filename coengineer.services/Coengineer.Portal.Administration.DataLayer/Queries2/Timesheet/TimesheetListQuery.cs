@@ -70,17 +70,15 @@ namespace Coengineer.Portal.Administration.DataLayer
             var usersUnderOwnApprovalPath = currentUserApprovalPath != null ?
                 context.UserModuleApprovalPaths
                     .Include(entity => entity.User)
-                    .Include(entity => entity.Module)
                     .Include(entity => entity.ApprovalPath)
-                    .Where(entity => entity.Module.Code == EntityType.Timesheet &&
+                    .Where(entity => entity.ModuleCode == EntityType.Timesheet &&
                         currentUserApprovalPath.Any(path => path.Id == entity.ApprovalPathId) &&
                         entity.User.IsActive)
                     .Select(entity => entity.User)
                     .ToList() : new List<User>();
 
             var approvalPaths = context.UserModuleApprovalPaths
-                .Include(entity => entity.Module)
-                .Where(entity => entity.Module.Code == EntityType.Timesheet)
+                .Where(entity => entity.ModuleCode == EntityType.Timesheet)
                 .ToList();
 
             var timesheets = query

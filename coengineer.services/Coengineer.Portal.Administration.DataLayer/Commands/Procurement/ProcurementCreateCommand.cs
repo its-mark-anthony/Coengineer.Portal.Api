@@ -104,7 +104,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 // Check Approval Path of Project
                 var _project = context.Projects
                         .Include(project => project.EntityModuleApprovalPaths)
-                            .ThenInclude(path => path.Module)
                         .Where(project => project.Id == _cmd.EntityId)
                         .AsEnumerable();
 
@@ -115,10 +114,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 }
 
                 if (!_project.Any(project => project.EntityModuleApprovalPaths
-                  .Any(path => path.Module.Code == EntityType.Procurement)))
+                  .Any(path => path.ModuleCode == EntityType.Procurement)))
                 {
-                    var name = EntityType.GetName(_cmd.EntityType);
-                    _errorMessages.Add($"Error no procurement approval path assigned on {name}.");
+                    _errorMessages.Add($"Error no procurement approval path assigned on {Enum.GetName(_cmd.EntityType)}.");
                     return false;
                 }
             }

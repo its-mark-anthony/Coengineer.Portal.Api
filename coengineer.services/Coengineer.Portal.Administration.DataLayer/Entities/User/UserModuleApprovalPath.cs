@@ -1,5 +1,6 @@
 ﻿using System;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -9,11 +10,9 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid UserId { get; set; }
 
-        public Guid ModuleId { get; set; }
+        public EntityType ModuleCode { get; set; }
 
         public virtual ApprovalPath ApprovalPath { get; set; }
-
-        public virtual Module Module { get; set; }
 
         public virtual User User { get; set; }
     }

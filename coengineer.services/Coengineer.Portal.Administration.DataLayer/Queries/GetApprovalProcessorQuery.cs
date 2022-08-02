@@ -39,13 +39,12 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 // Set next approver details based on approval paths of entity modules
                 relatedApprovalPath = _context.EntityModuleApprovalPaths
-                    .Include(entity => entity.Module)
                     .Include(entity => entity.ApprovalPath)
                         .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
                             .ThenInclude(approvalPathItem => approvalPathItem.Approver)
                                 .ThenInclude(approver => approver.User)
                     .Where(entity => entity.EntityId == _request.EntityParentId
-                        && entity.Module.Code == _request.ApprovalHistory.ModuleCode)
+                        && entity.ModuleCode == _request.ApprovalHistory.ModuleCode)
                     .Select(entity => entity.ApprovalPath)
                     .FirstOrDefault();
             }
@@ -53,13 +52,12 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 // Set next approver details based on approval paths of users
                 relatedApprovalPath = _context.UserModuleApprovalPaths
-                    .Include(entity => entity.Module)
                     .Include(entity => entity.ApprovalPath)
                         .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
                             .ThenInclude(approvalPathItem => approvalPathItem.Approver)
                                 .ThenInclude(approver => approver.User)
                     .Where(entity => entity.UserId == _request.ApprovalHistory.UserId
-                        && entity.Module.Code == _request.ApprovalHistory.ModuleCode)
+                        && entity.ModuleCode == _request.ApprovalHistory.ModuleCode)
                     .Select(entity => entity.ApprovalPath)
                     .FirstOrDefault();
             }

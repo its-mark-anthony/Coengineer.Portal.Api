@@ -55,7 +55,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     {
                         EntityId = _cloneEntityRef.Id,
                         EntityType = EntityType.Project,
-                        ModuleId = path.ModuleId,
+                        ModuleCode = path.ModuleCode,
                         ApprovalPathId = path.ApprovalPathId
                     });
                 });

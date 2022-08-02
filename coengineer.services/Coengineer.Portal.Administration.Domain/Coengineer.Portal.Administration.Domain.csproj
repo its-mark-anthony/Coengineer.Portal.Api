@@ -5,6 +5,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Services\User\Interfaces\IModuleService.cs" />
+    <Compile Remove="Services\User\ModuleService.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Nager.Date" Version="1.33.1" />
   </ItemGroup>
 

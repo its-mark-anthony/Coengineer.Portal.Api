@@ -220,17 +220,17 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the user to assign</param>
         /// <param name="approvalPathId">Approval path to be assigned on the user</param>
-        /// <param name="moduleId">Module of the approval path to be assigned on the user</param>
+        /// <param name="moduleCode">Module Code of the approval path to be assigned on the user</param>
         [HttpPost]
-        [Route("users/{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
+        [Route("users/{id}/approval-paths/{approvalPathId}/modules/{moduleCode}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> AssignUserModuleApprovalPathAsync(
             Guid id,
             Guid approvalPathId,
-            Guid moduleId)
+            EntityType moduleCode)
         {
-            var response = await _apiUserService.AssignUserModuleApprovalPathAsync(id, approvalPathId, moduleId);
+            var response = await _apiUserService.AssignUserModuleApprovalPathAsync(id, approvalPathId, moduleCode);
             return ApiResponse(response);
         }
 
@@ -239,17 +239,17 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the user to delete</param>
         /// <param name="approvalPathId">Approval path id to be deleted on the user</param>
-        /// <param name="moduleId">Module id to be deleted on the user</param>
+        /// <param name="moduleCode">Module code to be deleted on the user</param>
         [HttpDelete]
-        [Route("users/{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
+        [Route("users/{id}/approval-paths/{approvalPathId}/modules/{moduleCode}")]
         [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> DeleteUserModuleApprovalPathAsync(
             Guid id,
             Guid approvalPathId,
-            Guid moduleId)
+            EntityType moduleCode)
         {
-            var response = await _apiUserService.DeleteUserModuleApprovalPathAsync(id, approvalPathId, moduleId);
+            var response = await _apiUserService.DeleteUserModuleApprovalPathAsync(id, approvalPathId, moduleCode);
             return ApiResponse(response);
         }
 

@@ -55,8 +55,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(budget => budget.Task)
                         .ThenInclude(task => task.TimesheetEntries)
                 .Include(project => project.EntityModuleApprovalPaths)
-                    .ThenInclude(path => path.Module)
-                .Include(project => project.EntityModuleApprovalPaths)
                     .ThenInclude(path => path.ApprovalPath)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     project => project.Id.Equals(_criteria.Id.Value))

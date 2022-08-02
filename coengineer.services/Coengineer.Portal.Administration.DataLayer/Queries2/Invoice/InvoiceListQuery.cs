@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(invoice => invoice.Company)
                 .Include(invoice => invoice.ApprovalHistories)
                 .ConditionalInclude(() => _criteria.IncludeDetails,
-                    invoice => invoice.EntityModuleApprovalPaths, path => path.Module)
+                    invoice => invoice.EntityModuleApprovalPaths)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     invoice => invoice.Id.Equals(_criteria.Id))
                 .ConditionalWhereContains(() =>

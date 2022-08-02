@@ -86,8 +86,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Check ApprovalPath of User
             var userModuleApprovals = context.UserModuleApprovalPaths
                 .AsNoTracking()
-                .Include(entity => entity.Module)
-                .SingleOrDefault(entity => entity.Module.Code == EntityType.Timeoff &&
+                .SingleOrDefault(entity => entity.ModuleCode == EntityType.Timeoff &&
                                  entity.UserId.Equals(_cmd.UserId));
             if (userModuleApprovals == null)
             {

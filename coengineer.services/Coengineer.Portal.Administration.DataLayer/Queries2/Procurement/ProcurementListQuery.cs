@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalInclude(() => _criteria.IncludeDetails,
                     procurement => procurement.Vendor, vendor => vendor.Attachments)
                 .ConditionalInclude(() => _criteria.IncludeDetails,
-                    procurement => procurement.EntityModuleApprovalPaths, path => path.Module)
+                    procurement => procurement.EntityModuleApprovalPaths)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     procurement => procurement.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhereContains(() =>
@@ -82,7 +82,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Delivery = MapToDeliveryDto(entity.Delivery),
                 Vendor = MapToVendorDto(entity.Vendor),
                 HasApprovalPath = entity.EntityModuleApprovalPaths?
-                    .Any(path => path.Module.Code == EntityType.Procurement) ?? false
+                    .Any(path => path.ModuleCode == EntityType.Procurement) ?? false
             };
         }
 

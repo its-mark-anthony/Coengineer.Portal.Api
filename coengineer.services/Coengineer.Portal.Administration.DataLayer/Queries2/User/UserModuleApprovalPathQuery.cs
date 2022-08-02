@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -17,20 +16,17 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbQueryBase2<UserModuleApprovalPathDto, UserModuleApprovalPathCriteria>,
         IUserModuleApprovalPathQuery
     {
-        private readonly IMapper _mapper;
 
         public UserModuleApprovalPathQuery(
-            AdministrationDbContext dbContext,
-            IMapper mapper)
+            AdministrationDbContext dbContext)
             : base(dbContext)
-        { _mapper = mapper; }
+        { }
 
         protected override IQueryable<UserModuleApprovalPathDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
             var query = context.UserModuleApprovalPaths
                 .Include(entity => entity.User)
-                .Include(entity => entity.Module)
                 .Include(entity => entity.ApprovalPath)
                     .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
                         .ThenInclude(approvalPathItem => approvalPathItem.Approver)
@@ -38,10 +34,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     userApprovalPath => userApprovalPath.Id.Equals(_criteria.Id))
 
-                .ConditionalWhere(() => _criteria.ModuleId.HasValue,
-                    userApprovalPath => userApprovalPath.ModuleId.Equals(_criteria.ModuleId))
-                .ConditionalWhere(() => _criteria.EntityType.HasValue,
-                    userApprovalPath => userApprovalPath.Module.Code == _criteria.EntityType)
+                .ConditionalWhere(() => _criteria.ModuleCode.HasValue,
+                    userApprovalPath => userApprovalPath.ModuleCode == _criteria.ModuleCode)
 
                 .ConditionalWhere(() => _criteria.UserId.HasValue,
                     userApprovalPath => userApprovalPath.UserId.Equals(_criteria.UserId))
@@ -53,9 +47,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             return query.Select(path => new UserModuleApprovalPathDto
             {
                 Id = path.Id,
-                ApprovalPath = _mapper.Map<ApprovalPathDetailsDto>(path.ApprovalPath),
-                Module = ModuleMapping.MapToModuleDto(path.Module),
-                User = _mapper.Map<UserDto>(path.User),
+                ApprovalPath = ApprovalPathMapping.MapToApprovalPathDetailsDto(path.ApprovalPath),
+                User = UserMapping.MapToUserDto(path.User),
+                ModuleCode = path.ModuleCode,
                 CreatedOn = path.CreatedOn,
                 CreatorId = path.CreatorId,
                 CreatedBy = path.CreatedBy,
@@ -69,7 +63,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid? ModuleId { get; set; }
 
-        public EntityType? EntityType { get; set; }
+        public EntityType? ModuleCode { get; set; }
 
         public IEnumerable<Guid> ApprovalPathIds { get; set; }
     }

@@ -78,6 +78,7 @@
     <EmbeddedResource Include="Scripts\Invoice\202206061329_Create-Invoice-schema.sql" />
     <EmbeddedResource Include="Scripts\Invoice\202207061618_Add-module-for-invoice.sql" />
     <EmbeddedResource Include="Scripts\DataCleansing\202207180800_Remove-seconds-of-timesheet-entries.sql" />
+    <EmbeddedResource Include="Scripts\Module\202206290824_Remove-module-table.sql" />
   </ItemGroup>
 
   <ItemGroup>

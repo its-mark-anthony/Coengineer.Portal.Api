@@ -52,17 +52,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 var projectModuleCode = new List<EntityType>() { EntityType.Procurement, EntityType.Invoice };
                 var context = DbContext as AdministrationDbContext;
 
-                var moduleCodes = context.Modules
-                    .Where(module => projectModuleCode.Contains(module.Code))
-                    .AsNoTracking()
-                    .AsEnumerable();
-
-                var moduleApprovalPaths = moduleCodes.Select(module => new EntityModuleApprovalPath()
+                var moduleApprovalPaths = projectModuleCode.Select(module => new EntityModuleApprovalPath()
                 {
                     ApprovalPathId = _cmd.EntityModuleApprovalPath.ApprovalPathId,
                     EntityId = _createEntityRef.Id,
                     EntityType = EntityType.Project,
-                    ModuleId = module.Id,
+                    ModuleCode = module,
                 });
 
                 await DbContext.AddRangeAsync(moduleApprovalPaths);

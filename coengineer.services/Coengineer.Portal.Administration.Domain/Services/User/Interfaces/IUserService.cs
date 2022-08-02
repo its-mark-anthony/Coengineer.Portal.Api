@@ -50,16 +50,16 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<IdResponseDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
-            Guid moduleId);
+            EntityType moduleCode);
 
         Task<Response<bool>> DeleteUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
-            Guid moduleId);
+            EntityType moduleCode);
 
         Task<Response<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
             Guid id,
-            Guid moduleId);
+            EntityType moduleCode);
 
         Task<Response<List<SettingCategoryDto>>> GetUserSettingsAsync();
 

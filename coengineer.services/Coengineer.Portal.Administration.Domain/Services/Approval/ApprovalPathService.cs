@@ -395,8 +395,7 @@ namespace Coengineer.Portal.Administration.Domain
             // Validate and delete existing to re-create new approval path
             var getRequest = new Request<EntityModuleApprovalPathsCriteria>(
                 new EntityModuleApprovalPathsCriteria() {
-                    EntityId = createPayload.EntityId,
-                    ModuleId = createPayload.ModuleId
+                    EntityId = createPayload.EntityId
                 });
             var getApprovalPathResult = await GetEntityApprovalPathsAsync(getRequest);
             if (getApprovalPathResult.Succeeded && !getApprovalPathResult.Data.IsNullOrEmpty())
