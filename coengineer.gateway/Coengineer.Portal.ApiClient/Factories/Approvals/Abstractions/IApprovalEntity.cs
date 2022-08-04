@@ -11,5 +11,7 @@ namespace Coengineer.Portal.ApiClient
             where TEntity : EntityBaseDto;
 
         Task<bool> ValidateEntryAsync(Guid entityId);
+
+        Task<Guid> GetEntityReferenceId(Guid entityId);
     }
 }

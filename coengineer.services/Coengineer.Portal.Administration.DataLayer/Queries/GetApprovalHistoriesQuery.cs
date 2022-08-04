@@ -29,8 +29,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     (source => source.EntityId, targetId => targetId))
                 .WherePropertyExists(Criteria.UserIds,
                     (source => source.UserId, targetId => targetId))
-                .WherePropertyExists(Criteria.EntityParentIds,
-                    (source => source.EntityParentId, targetId => targetId));
+                .WherePropertyExists(Criteria.EntityReferenceIds,
+                    (source => source.EntityReferenceId, targetId => targetId));
 
             if (Criteria.LatestHistoryOnly)
             {

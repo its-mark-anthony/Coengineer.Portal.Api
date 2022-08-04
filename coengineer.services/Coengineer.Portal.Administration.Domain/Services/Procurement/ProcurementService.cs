@@ -385,8 +385,7 @@ namespace Coengineer.Portal.Administration.Domain
                 new ApprovalStatusRequestDto()
                 {
                     EntityId = procurement.Id,
-                    EntityType = EntityType.Procurement,
-                    EntityParentId = procurement.EntityId,
+                    EntityType = EntityType.Procurement
                 });
 
             procurement.ApprovalStatus = approvalStatusResponse.Data?.Status ?? ApprovalStatus.None;

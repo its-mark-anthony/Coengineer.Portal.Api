@@ -46,5 +46,11 @@ namespace Coengineer.Portal.ApiClient
             }
             return false;
         }
+
+        public async Task<Guid> GetEntityReferenceId(Guid entityId)
+        {
+            var timesheet = await _timesheetService.GetTimesheetAsync(entityId, ApiRequester.Admin);
+            return timesheet?.Data?.UserId ?? Guid.Empty;
+        }
     }
 }

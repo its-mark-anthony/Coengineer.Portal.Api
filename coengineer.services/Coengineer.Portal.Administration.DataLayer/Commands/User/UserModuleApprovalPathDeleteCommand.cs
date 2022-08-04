@@ -54,7 +54,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                     CreatedBy = creatorName,
                     UserId = _cmd.UserId,
-                    EntityParentId = history.EntityParentId,
+                    EntityReferenceId = history.EntityReferenceId,
                     EntityStatus = ApprovalStatus.Drafted,
                 });
                 await DbContext.AddRangeAsync(createApprovalHistory);
