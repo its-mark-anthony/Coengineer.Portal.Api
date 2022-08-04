@@ -11,5 +11,27 @@ namespace Coengineer.Portal.EngineeringDb.Domain
     {
 
         Task<Response<List<DeviceDto>>> GetAssetsAsync();
+
+        Task<Response<List<DeviceTypeDto>>> GetDeviceTypesAsync();
+
+        Task<Response<List<ManufacturerDto>>> GetManufacturersAsync();
+
+        Task<Response<List<DeviceModelDto>>> GetDeviceModelsAsync();
+
+        Task<Response<List<SkidNumberDto>>> GetSkidNumbersAsync();
+
+        Task<Response<List<StandNumberDto>>> GetStandNumbersAsync();
+
+        Task<Response<List<JunctionBoxNumberDto>>> GetJunctionBoxNumbersAsync();
+
+        Task<Response<List<ServiceZoneDto>>> GetServiceZonesAsync();
+
+        Task<Response<List<SubsystemCodeDto>>> GetSubsystemCodesAsync(SubsystemCriteriaDto criteria);
+
+        Task<Response<List<SystemCodeDto>>> GetSystemCodesAsync();
+
+        Task<Response<List<ReferenceDocumentDto>>> GetReferenceDocumentsAsync(ReferenceDocumentCriteriaDto criteria);
+
+        Task<Response<List<ReferenceDocumentTypeDto>>> GetReferenceDocumentTypesAsync();
     }
 }

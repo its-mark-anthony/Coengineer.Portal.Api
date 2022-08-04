@@ -410,6 +410,61 @@
             Gets the list of Asset options
             </summary>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetDeviceModelsAsync">
+            <summary>
+            Gets the list of Model options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetDeviceTypesAsync">
+            <summary>
+            Gets the list of Device Type options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetJunctionBoxNumbersAsync">
+            <summary>
+            Gets the list of Junction Box Number options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetManufacturersAsync">
+            <summary>
+            Gets the list of Manufacturers options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetReferenceDocumentsAsync(Coengineer.Portal.Models.ReferenceDocumentCriteriaDto)">
+            <summary>
+            Gets the list of Reference Documents options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetReferenceDocumentTypesAsync">
+            <summary>
+            Gets the list of Reference Document Type options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetServiceZonesAsync">
+            <summary>
+            Gets the list of Service Zone options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetSkidNumbersAsync">
+            <summary>
+            Gets the list of Skid Number options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetStandNumbersAsync">
+            <summary>
+            Gets the list of Stand Number options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetSubsystemCodesAsync(Coengineer.Portal.Models.SubsystemCriteriaDto)">
+            <summary>
+            Gets the list of Subsystem Code options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetSystemCodesAsync">
+            <summary>
+            Gets the list of System Code options
+            </summary>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.EngineeringDbProjectsController">
             <summary>
             Engineering DB (Project) Controller class

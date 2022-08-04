@@ -66,6 +66,21 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 Plant = _cmd.Plant,
                 Area = _cmd.Area,
                 VendorSupplied = _cmd.VendorSupplied,
+                AfdHubNumber = _cmd.AfdHubNumber,
+                ChannelNumber = _cmd.ChannelNumber,
+                ControlPanelNumber = _cmd.ControlPanelNumber,
+                DpDaCoupler = _cmd.DpDaCoupler,
+                DpDpCoupler = _cmd.DpDpCoupler,
+                DpNodeAddress = _cmd.DpNodeAddress,
+                FieldPanelNumber = _cmd.FieldPanelNumber,
+                GsdType = _cmd.GsdType,
+                PaNodeAddress = _cmd.PaNodeAddress,
+                PlcNumber = _cmd.PlcNumber,
+                PlcSlotNumber = _cmd.PlcSlotNumber,
+                RioRackNumber = _cmd.RioRackNumber,
+                HardwiredIoNumber = _cmd.HardwiredIoNumber,
+                SoftIoNumber = _cmd.SoftIoNumber,
+                TerminalNumber = _cmd.TerminalNumber,
                 SkidNumber = AssetMapping.MapToSkidNumber(_cmd.SkidNumber),
                 StandNumber = AssetMapping.MapToStandNumber(_cmd.StandNumber),
                 RlPositionChainage = _cmd.RlPositionChainage,
@@ -321,6 +336,21 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public double Voltage { get; set; }
         public double FullLoadAmps { get; set; }
         public decimal Revision { get; set; }
+        public int HardwiredIoNumber { get; set; }
+        public int SoftIoNumber { get; set; }
+        public string TerminalNumber { get; set; }
+        public string FieldPanelNumber { get; set; }
+        public string DpDpCoupler { get; set; }
+        public string DpDaCoupler { get; set; }
+        public string AfdHubNumber { get; set; }
+        public string DpNodeAddress { get; set; }
+        public string PaNodeAddress { get; set; }
+        public string GsdType { get; set; }
+        public string PlcNumber { get; set; }
+        public string ControlPanelNumber { get; set; }
+        public string RioRackNumber { get; set; }
+        public string PlcSlotNumber { get; set; }
+        public string ChannelNumber { get; set; }
         public string RevisionChanges { get; set; }
         public string AssetName { get; set; }
         public string ConnectionParent { get; set; }

@@ -22,6 +22,12 @@ namespace Coengineer.Portal.Models
 
         public decimal? Revision { get; set; }
 
+        public int? HardwiredIoNumber { get; set; }
+
+        public int? SoftIoNumber { get; set; }
+
+        public string TerminalNumber { get; set; }
+
         public string AssetName { get; set; }
 
         public string RevisionChanges { get; set; }

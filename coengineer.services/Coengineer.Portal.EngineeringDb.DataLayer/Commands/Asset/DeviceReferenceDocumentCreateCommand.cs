@@ -66,9 +66,12 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
     public class DeviceReferenceDocumentCreateCommandModel
     {
         public Guid ReferenceDocumentId { get; set; }
+        public Guid ReferenceDocumentTypeId { get; set; }
 
         public Guid DeviceId { get; set; }
 
         public ReferenceDocumentDto ReferenceDocument { get; set; }
+
+        public ReferenceDocumentTypeDto ReferenceDocumentType { get; set; }
     }
 }

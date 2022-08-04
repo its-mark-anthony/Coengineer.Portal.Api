@@ -228,24 +228,12 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             newDeviceAttribute = new DeviceAttribute
             {
                 Id = deviceAttribute.Id,
-                AfdHubNumber = deviceAttribute.AfdHubNumber,
                 CalibratedRangeMax = deviceAttribute.CalibratedRangeMax,
                 CalibratedRangeMin = deviceAttribute.CalibratedRangeMin,
-                ChannelNumber = deviceAttribute.ChannelNumber,
-                ControlPanelNumber = deviceAttribute.ControlPanelNumber,
                 CrUnits = deviceAttribute.CrUnits,
-                DpDaCoupler = deviceAttribute.DpDaCoupler,
-                DpDpCoupler = deviceAttribute.DpDpCoupler,
-                DpNodeAddress = deviceAttribute.DpNodeAddress,
-                FieldPanelNumber = deviceAttribute.FieldPanelNumber,
-                GsdType = deviceAttribute.GsdType,
-                PaNodeAddress = deviceAttribute.PaNodeAddress,
-                PlcNumber = deviceAttribute.PlcNumber,
-                PlcSlotNumber = deviceAttribute.PlcSlotNumber,
                 ProcessRangeMax = deviceAttribute.ProcessRangeMax,
                 ProcessRangeMin = deviceAttribute.ProcessRangeMin,
                 PrUnits = deviceAttribute.PrUnits,
-                RioRackNumber = deviceAttribute.RioRackNumber,
             };
 
             return newDeviceAttribute;
@@ -259,8 +247,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 Id = referenceDocument.Id,
                 DocumentNumber = referenceDocument.DocumentNumber,
                 ReferenceDocumentTypeId = referenceDocument.ReferenceDocumentTypeId,
-                ReferenceDocumentType = referenceDocument.ReferenceDocumentType != null ?
-                    MapToReferenceDocumentType(referenceDocument.ReferenceDocumentType) : null
+                ReferenceDocumentType = MapToReferenceDocumentType(referenceDocument.ReferenceDocumentType)
             };
         }
 
@@ -415,9 +402,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             {
                 Id = referenceDocument.Id,
                 DocumentNumber = referenceDocument.DocumentNumber,
-                ReferenceDocumentTypeId = referenceDocument.ReferenceDocumentTypeId,
-                ReferenceDocumentType = referenceDocument.ReferenceDocumentType != null ? 
-                    MapToReferenceDocumentTypeDto(referenceDocument.ReferenceDocumentType) : null
             };
         }
 
@@ -465,6 +449,21 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 Plant = device.Plant,
                 Area = device.Area,
                 VendorSupplied = device.VendorSupplied,
+                AfdHubNumber = device.AfdHubNumber,
+                ChannelNumber = device.ChannelNumber,
+                ControlPanelNumber = device.ControlPanelNumber,
+                DpDaCoupler = device.DpDaCoupler,
+                DpDpCoupler = device.DpDpCoupler,
+                DpNodeAddress = device.DpNodeAddress,
+                FieldPanelNumber = device.FieldPanelNumber,
+                GsdType = device.GsdType,
+                PaNodeAddress = device.PaNodeAddress,
+                PlcNumber = device.PlcNumber,
+                PlcSlotNumber = device.PlcSlotNumber,
+                RioRackNumber = device.RioRackNumber,
+                HardwiredIoNumber = device.HardwiredIoNumber,
+                SoftIoNumber = device.SoftIoNumber,
+                TerminalNumber = device.TerminalNumber,
                 SkidNumber = device.SkidNumber != null ? MapToSkidNumberDto(device.SkidNumber) : null,
                 StandNumber = device.StandNumber != null ?
                     MapToStandNumberDto(device.StandNumber) : null,
@@ -514,24 +513,12 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             newDeviceAttribute = new DeviceAttributeDto
             {
                 Id = deviceAttribute.Id,
-                AfdHubNumber = deviceAttribute.AfdHubNumber,
                 CalibratedRangeMax = deviceAttribute.CalibratedRangeMax,
                 CalibratedRangeMin = deviceAttribute.CalibratedRangeMin,
-                ChannelNumber = deviceAttribute.ChannelNumber,
-                ControlPanelNumber = deviceAttribute.ControlPanelNumber,
                 CrUnits = deviceAttribute.CrUnits,
-                DpDaCoupler = deviceAttribute.DpDaCoupler,
-                DpDpCoupler = deviceAttribute.DpDpCoupler,
-                DpNodeAddress = deviceAttribute.DpNodeAddress,
-                FieldPanelNumber = deviceAttribute.FieldPanelNumber,
-                GsdType = deviceAttribute.GsdType,
-                PaNodeAddress = deviceAttribute.PaNodeAddress,
-                PlcNumber = deviceAttribute.PlcNumber,
-                PlcSlotNumber = deviceAttribute.PlcSlotNumber,
                 ProcessRangeMax = deviceAttribute.ProcessRangeMax,
                 ProcessRangeMin = deviceAttribute.ProcessRangeMin,
                 PrUnits = deviceAttribute.PrUnits,
-                RioRackNumber = deviceAttribute.RioRackNumber,
             };
 
             return newDeviceAttribute;
@@ -583,6 +570,21 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             device.RlPositionChainage = updateCommandModel.RlPositionChainage;
             device.Service = updateCommandModel.Service;
             device.Variable = updateCommandModel.Variable;
+            device.AfdHubNumber = updateCommandModel.AfdHubNumber;
+            device.ChannelNumber = updateCommandModel.ChannelNumber;
+            device.ControlPanelNumber = updateCommandModel.ControlPanelNumber;
+            device.DpDaCoupler = updateCommandModel.DpDaCoupler;
+            device.DpDpCoupler = updateCommandModel.DpDpCoupler;
+            device.DpNodeAddress = updateCommandModel.DpNodeAddress;
+            device.FieldPanelNumber = updateCommandModel.FieldPanelNumber;
+            device.GsdType = updateCommandModel.GsdType;
+            device.PaNodeAddress = updateCommandModel.PaNodeAddress;
+            device.PlcNumber = updateCommandModel.PlcNumber;
+            device.PlcSlotNumber = updateCommandModel.PlcSlotNumber;
+            device.RioRackNumber = updateCommandModel.RioRackNumber;
+            device.HardwiredIoNumber = updateCommandModel.HardwiredIoNumber;
+            device.SoftIoNumber = updateCommandModel.SoftIoNumber;
+            device.TerminalNumber = updateCommandModel.TerminalNumber;
 
             device.DeviceTypeId = updateCommandModel.Type?.Id ?? Guid.Empty;
             device.Type ??= MapToDeviceType(updateCommandModel.Type);

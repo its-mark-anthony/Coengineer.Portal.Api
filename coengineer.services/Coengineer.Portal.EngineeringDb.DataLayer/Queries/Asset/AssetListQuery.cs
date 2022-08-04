@@ -25,7 +25,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             var query = context.Devices
                 .Include(device => device.DeviceReferenceDocuments)
                     .ThenInclude(document => document.ReferenceDocument)
-                        .ThenInclude(type => type.ReferenceDocumentType)
                 .Include(device => device.Type)
                 .Include(device => device.Model)
                 .Include(device => device.Manufacturer)
@@ -96,42 +95,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.PrUnits),
                     device => device.DeviceAttribute != null &&
                     device.DeviceAttribute.PrUnits.Contains(_criteria.PrUnits))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.FieldPanelNumber),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.FieldPanelNumber.Contains(_criteria.FieldPanelNumber))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.DpDpCoupler),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.DpDpCoupler.Contains(_criteria.DpDpCoupler))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.DpDaCoupler),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.DpDaCoupler.Contains(_criteria.DpDaCoupler))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.AfdHubNumber),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.AfdHubNumber.Contains(_criteria.AfdHubNumber))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.DpNodeAddress),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.DpNodeAddress.Contains(_criteria.DpNodeAddress))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.PaNodeAddress),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.PaNodeAddress.Contains(_criteria.PaNodeAddress))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.GsdType),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.GsdType.Contains(_criteria.GsdType))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.PlcNumber),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.PlcNumber.Contains(_criteria.PlcNumber))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.ControlPanelNumber),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.ControlPanelNumber.Contains(_criteria.ControlPanelNumber))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.RioRackNumber),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.RioRackNumber.Contains(_criteria.RioRackNumber))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.PlcSlotNumber),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.PlcSlotNumber.Contains(_criteria.PlcSlotNumber))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.ChannelNumber),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.ChannelNumber.Contains(_criteria.ChannelNumber))
                 .ConditionalWhereContains(() => 
                     !string.IsNullOrWhiteSpace(_criteria.AssetName),
                     (_criteria.AssetName, device => device.AssetName))
@@ -228,6 +191,49 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 .ConditionalWhereContains(() =>
                     !string.IsNullOrWhiteSpace(_criteria.Variable),
                     (_criteria.Variable, device => device.Variable))
+                .ConditionalWhereContains(() =>
+                    !string.IsNullOrWhiteSpace(_criteria.FieldPanelNumber),
+                    (_criteria.FieldPanelNumber, device => device.FieldPanelNumber))
+                .ConditionalWhereContains(() => 
+                    !string.IsNullOrWhiteSpace(_criteria.DpDpCoupler),
+                    (_criteria.DpDpCoupler, device => device.DpDpCoupler))
+                .ConditionalWhereContains(() => 
+                    !string.IsNullOrWhiteSpace(_criteria.DpDaCoupler),
+                    (_criteria.DpDaCoupler, device => device.DpDaCoupler))
+                .ConditionalWhereContains(() => 
+                    !string.IsNullOrWhiteSpace(_criteria.AfdHubNumber),
+                    (_criteria.AfdHubNumber, device => device.AfdHubNumber))
+                .ConditionalWhereContains(() => 
+                    !string.IsNullOrWhiteSpace(_criteria.DpNodeAddress),
+                    (_criteria.DpNodeAddress, device => device.DpNodeAddress))
+                .ConditionalWhereContains(() => 
+                    !string.IsNullOrWhiteSpace(_criteria.PaNodeAddress),
+                    (_criteria.PaNodeAddress, device => device.PaNodeAddress))
+                .ConditionalWhereContains(() => 
+                    !string.IsNullOrWhiteSpace(_criteria.GsdType),
+                    (_criteria.GsdType, device => device.GsdType))
+                .ConditionalWhereContains(() => 
+                    !string.IsNullOrWhiteSpace(_criteria.PlcNumber),
+                    (_criteria.PlcNumber, device => device.PlcNumber))
+                .ConditionalWhereContains(() => 
+                    !string.IsNullOrWhiteSpace(_criteria.ControlPanelNumber),
+                    (_criteria.ControlPanelNumber, device => device.ControlPanelNumber))
+                .ConditionalWhereContains(() => 
+                    !string.IsNullOrWhiteSpace(_criteria.RioRackNumber),
+                    (_criteria.RioRackNumber, device => device.RioRackNumber))
+                .ConditionalWhereContains(() => 
+                    !string.IsNullOrWhiteSpace(_criteria.PlcSlotNumber),
+                    (_criteria.PlcSlotNumber, device => device.PlcSlotNumber))
+                .ConditionalWhereContains(() => 
+                    !string.IsNullOrWhiteSpace(_criteria.ChannelNumber),
+                    (_criteria.ChannelNumber, device => device.ChannelNumber))
+                .ConditionalWhereContains(() =>
+                    !string.IsNullOrWhiteSpace(_criteria.TerminalNumber),
+                    (_criteria.TerminalNumber, device => device.TerminalNumber))
+                .ConditionalWhere(() => _criteria.HardwiredIoNumber.HasValue,
+                    device => device.HardwiredIoNumber.Equals(_criteria.HardwiredIoNumber))
+                .ConditionalWhere(() => _criteria.SoftIoNumber.HasValue,
+                    device => device.SoftIoNumber.Equals(_criteria.SoftIoNumber))
                 .ConditionalWhere(() => _criteria.LoadKw.HasValue,
                     device => device.LoadKw.Equals(_criteria.LoadKw))
                 .ConditionalWhere(() => _criteria.Voltage.HasValue,
@@ -267,6 +273,12 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public double? FullLoadAmps { get; set; }
 
         public decimal? Revision { get; set; }
+
+        public int? HardwiredIoNumber { get; set; }
+
+        public int? SoftIoNumber { get; set; }
+
+        public string TerminalNumber { get; set; }
 
         public string AssetName { get; set; }
 

@@ -104,6 +104,12 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 .HasPrincipalKey<DeviceAttribute>(deviceAttrib => deviceAttrib.Id)
                 .HasForeignKey<Device>(device => device.DeviceAttributeId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder
+                .HasMany(device => device.DeviceReferenceDocuments)
+                .WithOne()
+                .HasForeignKey(deviceRef => deviceRef.Id)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }
