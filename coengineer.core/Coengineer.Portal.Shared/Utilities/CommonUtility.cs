@@ -34,6 +34,7 @@ namespace Coengineer.Portal.Shared
             return new List<EntityType>()
             {
                 EntityType.Procurement,
+                EntityType.Invoice,
             };
         }
 

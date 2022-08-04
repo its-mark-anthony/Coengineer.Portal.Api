@@ -1,4 +1,5 @@
 ﻿using System;
+using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
@@ -7,9 +8,9 @@ namespace Coengineer.Portal.Models
     {
         public ApprovalPathDetailsDto ApprovalPath { get; set; }
 
-        public ModuleDto Module { get; set; }
-
         public UserDto User { get; set; }
+
+        public EntityType ModuleCode { get; set; }
 
         // Audit
         public Instant CreatedOn { get; set; }

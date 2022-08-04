@@ -1,5 +1,4 @@
 ﻿using Coengineer.Portal.Models;
-using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -13,7 +12,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 EntityId = entity.Id,
                 EntityType = entity.EntityType,
                 ApprovalPath = ApprovalPathMapping.MapToApprovalPathDto(entity.ApprovalPath),
-                Module = ModuleMapping.MapToModuleDto(entity.Module),
+                ModuleCode = entity.ModuleCode,
                 CreatedOn = entity.CreatedOn,
                 CreatorId = entity.CreatorId,
                 CreatedBy = entity.CreatedBy

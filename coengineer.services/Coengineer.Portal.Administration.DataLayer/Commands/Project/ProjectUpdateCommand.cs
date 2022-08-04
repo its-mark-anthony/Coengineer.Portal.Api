@@ -72,24 +72,20 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var projectModuleCode = new List<EntityType>() { EntityType.Procurement, EntityType.Invoice };
             var context = DbContext as AdministrationDbContext;
-            var moduleCodes = context.Modules
-                .Where(module => projectModuleCode.Contains(module.Code))
-                .AsNoTracking()
-                .AsEnumerable();
 
             // Update Approval Path Id
             foreach (var path in _entityModuleApprovalPaths)
                 path.ApprovalPathId = _cmd.EntityModuleApprovalPath.ApprovalPathId;
 
             // Apply missing Entity Approval Path
-            var newModulePath = moduleCodes
-                .Where(module => !_entityModuleApprovalPaths.Any(path => path.ModuleId == module.Id))
+            var newModulePath = projectModuleCode
+                .Where(module => !_entityModuleApprovalPaths.Any(path => path.ModuleCode == module))
                 .Select(module => new EntityModuleApprovalPath()
                 {
                     ApprovalPathId = _cmd.EntityModuleApprovalPath.ApprovalPathId,
                     EntityId = _cmd.ProjectId,
                     EntityType = EntityType.Project,
-                    ModuleId = module.Id
+                    ModuleCode = module
                 });
             _entityModuleApprovalPaths = newModulePath.Concat(_entityModuleApprovalPaths).ToList();
         }

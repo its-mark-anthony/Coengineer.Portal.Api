@@ -12,7 +12,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public DbSet<Job> Jobs { get; set; }
         public DbSet<JobTask> JobTasks { get; set; }
-        public DbSet<Module> Modules { get; set; }
         public DbSet<Approver> Approvers { get; set; }
         public DbSet<ApprovalPath> ApprovalPaths { get; set; }
         public DbSet<ApprovalPathItem> ApprovalPathItems { get; set; }
@@ -220,12 +219,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             //    .WithMany()
             //    .HasForeignKey(moduleTemplateFilter => moduleTemplateFilter.ColumnId)
             //    .OnDelete(DeleteBehavior.NoAction);
-
-            modelBuilder.Entity<UserModuleApprovalPath>()
-                .HasOne(userModuleApprovalPath => userModuleApprovalPath.Module)
-                .WithMany()
-                .HasForeignKey(userModuleApprovalPath => userModuleApprovalPath.ModuleId)
-                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<UserModuleApprovalPath>()
                 .HasOne(userModuleApprovalPath => userModuleApprovalPath.User)

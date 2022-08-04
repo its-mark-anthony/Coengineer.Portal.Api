@@ -3,7 +3,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
-using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -23,7 +22,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
-            var moduleCode = _userModuleApprovalPath.Module.Code;
+            var moduleCode = _userModuleApprovalPath.ModuleCode;
 
             await Task.Run(() => DbContext.Remove(_userModuleApprovalPath));
 
@@ -66,13 +65,12 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             _userModuleApprovalPath = context.UserModuleApprovalPaths
-                .Include(path => path.Module)
                 .SingleOrDefault(path => path.UserId == _cmd.UserId &&
-                               path.ModuleId == _cmd.ModuleId &&
+                               path.ModuleCode == _cmd.ModuleCode &&
                                path.ApprovalPathId == _cmd.ApprovalPathId);
 
             return !Equals(_userModuleApprovalPath, null) &&
-                !(Equals(_cmd.UserId, Guid.Empty) || Equals(_cmd.ModuleId, Guid.Empty));
+                !(Equals(_cmd.UserId, Guid.Empty) || Equals(_cmd.ModuleCode, EntityType.None));
         }
     }
 
@@ -80,7 +78,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid UserId { get; set; }
 
-        public Guid ModuleId { get; set; }
+        public EntityType ModuleCode { get; set; }
 
         public Guid ApprovalPathId { get; set; }
     }

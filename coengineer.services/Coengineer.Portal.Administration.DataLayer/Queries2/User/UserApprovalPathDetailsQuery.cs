@@ -4,6 +4,7 @@ using System.Linq;
 using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -29,7 +30,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = DbContext as AdministrationDbContext;
             var userModuleApprovalPath = context.UserModuleApprovalPaths
                 .FirstOrDefault(userModulePath => userModulePath.UserId == _criteria.UserId &&
-                                                  userModulePath.ModuleId == _criteria.ModuleId);
+                                                  userModulePath.ModuleCode == _criteria.ModuleCode);
 
             if (userModuleApprovalPath == null)
                 return new List<ApprovalPathDetailsDto>().AsQueryable();
@@ -65,6 +66,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid UserId { get; set; }
 
-        public Guid ModuleId { get; set; }
+        public EntityType ModuleCode { get; set; }
     }
 }

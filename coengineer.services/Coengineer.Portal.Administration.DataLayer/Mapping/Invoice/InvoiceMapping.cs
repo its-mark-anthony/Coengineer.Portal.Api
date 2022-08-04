@@ -1,12 +1,15 @@
 ﻿using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public static class InvoiceMapping
     {
-        public static InvoiceDto MapToInvoiceDto(Invoice entity)
+        public static InvoiceDto MapToInvoiceDto(Invoice entity,
+            Approver currentUserApprover,
+            IEnumerable<ApprovalPath> usersApprovalPaths)
         {
             return new InvoiceDto
             {
@@ -26,8 +29,23 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Select(lineItem => MapToInvoiceLineItemDto(lineItem))
                     .ToArray(),
                 ApprovalStatus = entity.ApprovalStatus,
+                ApprovalProcessor = new ApprovalProcessorDto()
+                {
+                    PreviousApprover = entity.LatestHistory?.Approver?.GenerateDisplayName(),
+                    PreviousApproverId = entity.LatestHistory?.Approver?.Id,
+                    NextApprover = entity.LatestHistory?.NextApprover,
+                    NextApproverId = entity.LatestHistory?.NextApproverId,
+                    IsPendingOnOthers = entity.LatestHistory?.NextApproverId != null ?
+                                    currentUserApprover != null && currentUserApprover.Id != entity.LatestHistory?.NextApproverId :
+                                    entity.ApprovalStatus == ApprovalStatus.WaitingForApproval && currentUserApprover != null &&
+                                    currentUserApprover.Id != entity.LatestHistory?.Approver?.Id,
+                    IsUnderMyApproval = usersApprovalPaths.Any(path =>
+                        entity.EntityModuleApprovalPaths?.Any(modulePath => modulePath.ApprovalPathId == path.Id) ?? false)
+                },
                 HasApprovalPath = entity.EntityModuleApprovalPaths?
-                    .Any(path => path.Module.Code == EntityType.Invoice) ?? false
+                    .Any(path => path.ModuleCode == EntityType.Invoice) ?? false,
+                CreatedOn = entity.CreatedOn,
+                CreatorId = entity.CreatorId
             };
         }
 

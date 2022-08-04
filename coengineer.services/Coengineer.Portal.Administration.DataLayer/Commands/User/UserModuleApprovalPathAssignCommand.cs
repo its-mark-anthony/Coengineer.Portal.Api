@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -24,7 +25,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var createEntityRef = new UserModuleApprovalPath()
             {
                 UserId = _cmd.UserId,
-                ModuleId = _cmd.ModuleId,
+                ModuleCode = _cmd.ModuleCode,
                 ApprovalPathId = _cmd.ApprovalPathId,
             };
             await DbContext.AddAsync(createEntityRef);
@@ -36,12 +37,12 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
             _userModuleApprovalPath = context.UserModuleApprovalPaths
                 .SingleOrDefault(user => user.UserId == _cmd.UserId &&
-                                         user.ModuleId == _cmd.ModuleId &&
+                                         user.ModuleCode == _cmd.ModuleCode &&
                                          user.ApprovalPathId == _cmd.ApprovalPathId);
 
             return Equals(_userModuleApprovalPath, null) &&
                 !(Equals(_cmd.UserId, Guid.Empty) ||
-                  Equals(_cmd.ModuleId, Guid.Empty) ||
+                  Equals(_cmd.ModuleCode, EntityType.None) ||
                   Equals(_cmd.ApprovalPathId, Guid.Empty));
         }
     }
@@ -50,7 +51,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid UserId { get; set; }
 
-        public Guid ModuleId { get; set; }
+        public EntityType ModuleCode { get; set; }
 
         public Guid ApprovalPathId { get; set; }
     }

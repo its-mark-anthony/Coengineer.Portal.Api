@@ -1,5 +1,6 @@
 ﻿using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
@@ -120,26 +121,26 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        [Route("users/{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
-        public async Task<IActionResult> AssignUserApprovalPathAsync(Guid id, Guid approvalPathId, Guid moduleId)
+        [Route("users/{id}/approval-paths/{approvalPathId}/modules/{moduleCode}")]
+        public async Task<IActionResult> AssignUserApprovalPathAsync(Guid id, Guid approvalPathId, EntityType moduleCode)
         {
-            var assignedEntity = await _userService.AssignUserModuleApprovalPathAsync(id, approvalPathId, moduleId);
+            var assignedEntity = await _userService.AssignUserModuleApprovalPathAsync(id, approvalPathId, moduleCode);
             return Ok(assignedEntity);
         }
 
         [HttpDelete]
-        [Route("users/{id}/approval-paths/{approvalPathId}/modules/{moduleId}")]
-        public async Task<IActionResult> DeleteUserApprovalPathAsync(Guid id, Guid approvalPathId, Guid moduleId)
+        [Route("users/{id}/approval-paths/{approvalPathId}/modules/{moduleCode}")]
+        public async Task<IActionResult> DeleteUserApprovalPathAsync(Guid id, Guid approvalPathId, EntityType moduleCode)
         {
-            var deletedEntity = await _userService.DeleteUserModuleApprovalPathAsync(id, approvalPathId, moduleId);
+            var deletedEntity = await _userService.DeleteUserModuleApprovalPathAsync(id, approvalPathId, moduleCode);
             return Ok(deletedEntity);
         }
 
         [HttpGet]
-        [Route("users/{id}/modules/{moduleId}")]
-        public async Task<IActionResult> GetUserModuleApprovalPathAsync(Guid id, Guid moduleId)
+        [Route("users/{id}/modules/{moduleCode}")]
+        public async Task<IActionResult> GetUserModuleApprovalPathAsync(Guid id, EntityType moduleCode)
         {
-            var entities = await _userService.GetUserModuleApprovalPathAsync(id, moduleId);
+            var entities = await _userService.GetUserModuleApprovalPathAsync(id, moduleCode);
             return Ok(entities);
         }
 

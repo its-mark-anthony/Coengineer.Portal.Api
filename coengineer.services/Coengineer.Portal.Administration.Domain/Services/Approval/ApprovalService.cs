@@ -459,7 +459,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var approvalPathCriteria = new EntityModuleApprovalPathsCriteria();
                 approvalPathCriteria.EntityId = request.EntityParentId;
-                approvalPathCriteria.ModuleType = request.EntityType;
+                approvalPathCriteria.ModuleCode = request.EntityType;
 
                 var approvalPathQuery = new GetEntityModuleApprovalPathsQuery(
                     DbContext,
@@ -516,12 +516,12 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        private async Task<ApprovalPath> GetUserModuleApprovalPathAsync(Guid userId, EntityType type)
+        private async Task<ApprovalPath> GetUserModuleApprovalPathAsync(Guid userId, EntityType moduleCode)
         {
             try
             {
                 var userModuleApprovalPath = await Task.Run(() => _userModuleApprovalPathQuery
-                    .GetQuery(new UserModuleApprovalPathCriteria() { UserId = userId , EntityType = type })
+                    .GetQuery(new UserModuleApprovalPathCriteria() { UserId = userId , ModuleCode = moduleCode })
                     .FirstOrDefault());
 
                 return Mapper.Map<ApprovalPath>(userModuleApprovalPath.ApprovalPath);

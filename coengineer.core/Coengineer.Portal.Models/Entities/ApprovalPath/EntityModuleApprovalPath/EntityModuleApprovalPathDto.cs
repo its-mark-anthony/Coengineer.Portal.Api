@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public ApprovalPathDto ApprovalPath { get; set; }
 
-        public ModuleDto Module { get; set; }
+        public EntityType ModuleCode { get; set; }
 
         public Instant CreatedOn { get; set; }
 

@@ -37,7 +37,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Gets all the users assigned to my/all approval path
             var usersAssigned = _context.UserModuleApprovalPaths
                 .Include(entity => entity.User)
-                .Where(entity => entity.Module.Code == Criteria.EntityType && 
+                .Where(entity => entity.ModuleCode == Criteria.EntityType && 
                     userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId) &&
                     entity.User.IsActive)
                 .Select(entity => entity.User)
@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             // Get all the entities assigned to my/all approval path
             var entitiesAssigned = _context.EntityModuleApprovalPaths
-                .Where(entity => entity.Module.Code == Criteria.EntityType &&
+                .Where(entity => entity.ModuleCode == Criteria.EntityType &&
                     userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId))
                 .ConditionalWhere(() => Criteria.EntityParentId.HasValue,
                        entity => entity.EntityId == Criteria.EntityParentId.Value)

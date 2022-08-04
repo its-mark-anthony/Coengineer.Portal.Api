@@ -171,11 +171,11 @@ namespace Coengineer.Portal.ApiClient
         public async Task<Response<IdResponseDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
-            Guid moduleId)
+            EntityType moduleCode)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{userId}/approval-paths/{approvalPathId}/modules/{moduleId}";
+                var apiEndpoint = $"/{ApiRoute}/{userId}/approval-paths/{approvalPathId}/modules/{moduleCode}";
                 var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, null);
 
                 return apiResponse.IsSuccessStatusCode ?
@@ -192,11 +192,11 @@ namespace Coengineer.Portal.ApiClient
         public async Task<Response<bool>> DeleteUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
-            Guid moduleId)
+            EntityType moduleCode)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{userId}/approval-paths/{approvalPathId}/modules/{moduleId}";
+                var apiEndpoint = $"/{ApiRoute}/{userId}/approval-paths/{approvalPathId}/modules/{moduleCode}";
                 var apiResponse = await ApiHttpClient().DeleteAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
@@ -212,16 +212,16 @@ namespace Coengineer.Portal.ApiClient
 
         public async Task<Response<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
             Guid userId,
-            Guid moduleId,
+            EntityType moduleCode,
             ApiRequester requester = ApiRequester.Secured)
         {
             try
             {
-                var apiEndPoint = $"/{ApiRoute}/{userId}/modules/{moduleId}";
+                var apiEndPoint = $"/{ApiRoute}/{userId}/modules/{moduleCode}";
                 var apiResponse = await ApiHttpClient(requester).GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError,
-                        $"/approval-paths/users/{ userId }/modules/{ moduleId }"));
+                        $"/approval-paths/users/{ userId }/modules/{moduleCode}"));
 
                 return await MapApiEntityResponseAsync<ApprovalPathDetailsDto>(apiResponse.Content);
             }

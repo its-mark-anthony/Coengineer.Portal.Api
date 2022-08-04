@@ -13,8 +13,5 @@ namespace Coengineer.Portal.Models
 
         [PropertyRequired]
         public Guid ApprovalPathId { get; set; }
-
-        [PropertyRequired]
-        public Guid ModuleId { get; set; }
     }
 }

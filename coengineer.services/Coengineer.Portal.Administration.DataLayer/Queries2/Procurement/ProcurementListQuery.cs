@@ -24,14 +24,14 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             var query = context.Procurements
+                .AsNoTracking()
                 .Include(procurement => procurement.LineItems)
                 .Include(procurement => procurement.ApprovalHistories)
+                .Include(procurement => procurement.EntityModuleApprovalPaths)
                 .ConditionalInclude(() => _criteria.IncludeDetails,
                     procurement => procurement.Delivery)
                 .ConditionalInclude(() => _criteria.IncludeDetails,
                     procurement => procurement.Vendor, vendor => vendor.Attachments)
-                .ConditionalInclude(() => _criteria.IncludeDetails,
-                    procurement => procurement.EntityModuleApprovalPaths, path => path.Module)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     procurement => procurement.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhereContains(() =>
@@ -44,14 +44,25 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => _criteria.EntityType.HasValue,
                     procurement => procurement.EntityType.Equals(_criteria.EntityType.Value))
                 .WherePropertyExists(_criteria.Ids,
-                    (source => source.Id, targetId => targetId))
-                .AsNoTracking();
+                    (source => source.Id, targetId => targetId));
+
+            var currentUserApprover = context.Approvers
+                .AsNoTracking()
+                .FirstOrDefault(entity => entity.UserId.Equals(UserContext.UserId));
+
+            var currentUserApprovalPath = context.ApprovalPaths
+                .AsNoTracking()
+                .Include(entity => entity.ApprovalPathItems)
+                    .ThenInclude(approvalItem => approvalItem.Approver)
+                .Where(entity => entity.ApprovalPathItems
+                    .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
+                .AsEnumerable();
 
             var taxPercentage = GetTaxPercentage();
-
             var summary = query
                 .OrderByDescending(entity => entity.CreatedOn)
-                .Select(entity => MapToProcurementDto(entity, taxPercentage));
+                .Select(entity => MapToProcurementDto(entity, taxPercentage,
+                    currentUserApprover, currentUserApprovalPath));
             
             if (!_criteria.Statuses.IsNullOrEmpty())
             {
@@ -62,7 +73,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             return summary;
         }
 
-        private static ProcurementDto MapToProcurementDto(Procurement entity, decimal taxPercentage)
+        private static ProcurementDto MapToProcurementDto(
+            Procurement entity,
+            decimal taxPercentage,
+            Approver currentUserApprover,
+            IEnumerable<ApprovalPath> usersApprovalPaths)
         {
             return new ProcurementDto()
             {
@@ -74,15 +89,30 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Description = entity.Description,
                 EntityId = entity.EntityId,
                 EntityType = entity.EntityType,
-                ApprovalStatus = entity.Status,
+                ApprovalStatus = entity.ApprovalStatus,
                 TaxPercent = taxPercentage,
                 LineItems = entity.LineItems?
                     .Select(lineItem => MapToProcurementLineItemDto(lineItem))
                     .ToArray(),
                 Delivery = MapToDeliveryDto(entity.Delivery),
                 Vendor = MapToVendorDto(entity.Vendor),
+                ApprovalProcessor = new ApprovalProcessorDto()
+                {
+                    PreviousApprover = entity.LatestHistory?.Approver?.GenerateDisplayName(),
+                    PreviousApproverId = entity.LatestHistory?.Approver?.Id,
+                    NextApprover = entity.LatestHistory?.NextApprover,
+                    NextApproverId = entity.LatestHistory?.NextApproverId,
+                    IsPendingOnOthers = entity.LatestHistory?.NextApproverId != null ?
+                                    currentUserApprover != null && currentUserApprover.Id != entity.LatestHistory?.NextApproverId :
+                                    entity.ApprovalStatus == ApprovalStatus.WaitingForApproval && currentUserApprover != null &&
+                                    currentUserApprover.Id != entity.LatestHistory?.Approver?.Id,
+                    IsUnderMyApproval = usersApprovalPaths.Any(path =>
+                        entity.EntityModuleApprovalPaths?.Any(modulePath => modulePath.ApprovalPathId == path.Id) ?? false)
+                },
                 HasApprovalPath = entity.EntityModuleApprovalPaths?
-                    .Any(path => path.Module.Code == EntityType.Procurement) ?? false
+                    .Any(path => path.ModuleCode == EntityType.Procurement) ?? false,
+                CreatedOn = entity.CreatedOn,
+                CreatorId = entity.CreatorId
             };
         }
 

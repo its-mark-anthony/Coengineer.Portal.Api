@@ -14,6 +14,7 @@ namespace Coengineer.Portal.Core
                 { EntityType.Timesheet, new TimesheetActionPermission() },
                 { EntityType.Timeoff, new TimeoffActionPermission() },
                 { EntityType.Procurement, new ProcurementActionPermission() },
+                { EntityType.Invoice, new InvoiceActionPermission() },
             };
         }
 
