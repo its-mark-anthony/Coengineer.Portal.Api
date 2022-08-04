@@ -21,6 +21,36 @@ namespace Coengineer.Portal.Models
 
         public decimal? Revision { get; set; }
 
+        public int? HardwiredIoNumber { get; set; }
+
+        public int? SoftIoNumber { get; set; }
+
+        public string TerminalNumber { get; set; }
+
+        public string FieldPanelNumber { get; set; }
+
+        public string DpDpCoupler { get; set; }
+
+        public string DpDaCoupler { get; set; }
+
+        public string AfdHubNumber { get; set; }
+
+        public string DpNodeAddress { get; set; }
+
+        public string PaNodeAddress { get; set; }
+
+        public string GsdType { get; set; }
+
+        public string PlcNumber { get; set; }
+
+        public string ControlPanelNumber { get; set; }
+
+        public string RioRackNumber { get; set; }
+
+        public string PlcSlotNumber { get; set; }
+
+        public string ChannelNumber { get; set; }
+
         public string RevisionChanges { get; set; }
 
         public string AssetName { get; set; }

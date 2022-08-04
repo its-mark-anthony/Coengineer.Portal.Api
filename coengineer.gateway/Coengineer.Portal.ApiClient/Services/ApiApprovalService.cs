@@ -39,17 +39,18 @@ namespace Coengineer.Portal.ApiClient
                 // Validate Action of Approval Path
                 ValidateActionByEntity(request.EntityType, request.Action);
 
+                // Validate Entity Data
                 if (request.Action.Equals(ApprovalAction.Submit))
-                {
-                    // Validate Entity Data
                     await ValidateEntityData(request.EntityId, request.EntityType);
 
-                    // Validate Approval Path
-                    if (CommonUtility.GetEntityModuleApprovalPathTypes().Contains(request.EntityType))
-                        await ValidateEntityApprovalPath(request.EntityParentId, request.EntityType);
-                    else
-                        await ValidateUserApprovalPath(UserContext.UserId, request.EntityType);
-                }
+                // Get Reference Id
+                request.EntityReferenceId = await GetEntityReferenceId(request.EntityId, request.EntityType);
+
+                // Validate Approval Path
+                if (CommonUtility.GetEntityModuleApprovalPathTypes().Contains(request.EntityType))
+                    await ValidateEntityApprovalPath(request.EntityReferenceId, request.EntityType);
+                else
+                    await ValidateUserApprovalPath(UserContext.UserId, request.EntityType);
 
                 var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/action",
                         SerializeRequestPayload(request));
@@ -238,6 +239,17 @@ namespace Coengineer.Portal.ApiClient
 
             if (!permissions.Contains(action))
                 throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestActionPermission));
+        }
+
+        private async Task<Guid> GetEntityReferenceId(Guid? entityId, EntityType entityType)
+        {
+            if (!entityId.HasValue)
+                throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestActionOnSubmit));
+
+            var approvalFactory = ApprovalEntityCreator
+                .InitializeFactories(ServiceProvider)
+                .GetApprovalEntity(entityType);
+            return await approvalFactory.GetEntityReferenceId(entityId.Value);
         }
 
         private async Task ValidateEntityData(Guid? entityId, EntityType entityType)

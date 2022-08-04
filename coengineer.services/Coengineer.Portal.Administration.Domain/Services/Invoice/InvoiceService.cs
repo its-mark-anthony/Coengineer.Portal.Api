@@ -350,8 +350,7 @@ namespace Coengineer.Portal.Administration.Domain
                 new ApprovalStatusRequestDto()
                 {
                     EntityId = invoiceDto.Id,
-                    EntityType = EntityType.Invoice,
-                    EntityParentId = invoiceDto.EntityId,
+                    EntityType = EntityType.Invoice
                 });
 
             invoiceDto.ApprovalStatus = approvalStatusResponse.Data?.Status ?? ApprovalStatus.None;

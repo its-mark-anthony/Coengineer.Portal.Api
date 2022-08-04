@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<Guid> UserIds { get; set; }
 
-        public IEnumerable<Guid> EntityParentIds { get; set; }
+        public IEnumerable<Guid> EntityReferenceIds { get; set; }
 
         public IEnumerable<ApprovalStatus> EntityStatuses { get; set; }
     }

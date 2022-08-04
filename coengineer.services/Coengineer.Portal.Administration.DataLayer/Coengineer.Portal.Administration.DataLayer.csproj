@@ -79,6 +79,7 @@
     <EmbeddedResource Include="Scripts\Invoice\202207061618_Add-module-for-invoice.sql" />
     <EmbeddedResource Include="Scripts\DataCleansing\202207180800_Remove-seconds-of-timesheet-entries.sql" />
     <EmbeddedResource Include="Scripts\Module\202206290824_Remove-module-table.sql" />
+    <EmbeddedResource Include="Scripts\Approval\202208041038_Rename-Entity-Parent-Id-on-approval-histories.sql" />
   </ItemGroup>
 
   <ItemGroup>

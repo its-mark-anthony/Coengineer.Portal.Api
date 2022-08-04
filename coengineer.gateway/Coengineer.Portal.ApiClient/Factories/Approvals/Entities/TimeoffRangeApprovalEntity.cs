@@ -32,5 +32,11 @@ namespace Coengineer.Portal.ApiClient
 
             return false;
         }
+
+        public async Task<Guid> GetEntityReferenceId(Guid entityId)
+        {
+            var timeoff = await _timeoffService.GetTimeoffRangeAsync(entityId, ApiRequester.Admin);
+            return timeoff?.Data?.UserId ?? Guid.Empty;
+        }
     }
 }

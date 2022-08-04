@@ -14,9 +14,12 @@ namespace Coengineer.Portal.Models
         /// </summary>
         public Guid? EntityUserId { get; set; }
 
-        // To be used for Entity Module Approval Path
-        // e.g. Procurement is under Project should send also Project Id to determine Approval Path settings
-        public Guid? EntityParentId { get; set; }
+        /// <summary>
+        /// NOTE: To be used for Entity Module Approval Path
+        ///  e.g. Procurement is under Project should send also Project Id to determine Approval Path settings
+        /// will be based on last created history UserId
+        /// </summary>
+        public Guid? EntityReferenceId { get; set; }
 
         public Guid EntityId { get; set; }
 
@@ -50,7 +53,7 @@ namespace Coengineer.Portal.Models
         public static ApprovalActionRequestDto CreateDraftRequest(
             Guid userId,
             Guid entityId,
-            Guid entityParentId,
+            Guid entityReferenceId,
             EntityType entityType)
         {
             return new ApprovalActionRequestDto()
@@ -60,7 +63,7 @@ namespace Coengineer.Portal.Models
                 Comment = string.Empty,
                 EntityType = entityType,
                 EntityUserId = userId,
-                EntityParentId = entityParentId
+                EntityReferenceId = entityReferenceId
             };
         }
 

@@ -410,6 +410,61 @@
             Gets the list of Asset options
             </summary>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetDeviceModelsAsync">
+            <summary>
+            Gets the list of Model options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetDeviceTypesAsync">
+            <summary>
+            Gets the list of Device Type options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetJunctionBoxNumbersAsync">
+            <summary>
+            Gets the list of Junction Box Number options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetManufacturersAsync">
+            <summary>
+            Gets the list of Manufacturers options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetReferenceDocumentsAsync(Coengineer.Portal.Models.ReferenceDocumentCriteriaDto)">
+            <summary>
+            Gets the list of Reference Documents options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetReferenceDocumentTypesAsync">
+            <summary>
+            Gets the list of Reference Document Type options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetServiceZonesAsync">
+            <summary>
+            Gets the list of Service Zone options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetSkidNumbersAsync">
+            <summary>
+            Gets the list of Skid Number options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetStandNumbersAsync">
+            <summary>
+            Gets the list of Stand Number options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetSubsystemCodesAsync(Coengineer.Portal.Models.SubsystemCriteriaDto)">
+            <summary>
+            Gets the list of Subsystem Code options
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController.GetSystemCodesAsync">
+            <summary>
+            Gets the list of System Code options
+            </summary>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.EngineeringDbProjectsController">
             <summary>
             Engineering DB (Project) Controller class
@@ -1016,38 +1071,6 @@
             </summary>
             <param name="id">Id of the Project.</param>
             <param name="procurementId">Id of the target entity to be updated.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.SubmitProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
-            <summary>
-            Submit the selected Procurement for Approval
-            </summary>
-            <param name="id">Id of the Project.</param>
-            <param name="procurementId">Id of the Procurement.</param>
-            <param name="request">Approval action request payload</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.ApproveProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
-            <summary>
-            Approve the selected Procurement
-            </summary>
-            <param name="id">Id of the Project.</param>
-            <param name="procurementId">Id of the Procurement.</param>
-            <param name="request">Approval action request payload</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.RejectProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
-            <summary>
-            Reject the selected Procurement
-            </summary>
-            <param name="id">Id of the Project.</param>
-            <param name="procurementId">Id of the Procurement.</param>
-            <param name="request">Approval action request payload</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.ReopenProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ApprovalActionRequestDto)">
-            <summary>
-            Reopen the selected Procurement
-            </summary>
-            <param name="id">Id of the Project.</param>
-            <param name="procurementId">Id of the Procurement.</param>
-            <param name="request">Approval action request payload</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectsController">
             <summary>

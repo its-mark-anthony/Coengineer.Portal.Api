@@ -10,6 +10,5 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public Guid DeviceId { get; set; }
 
         public virtual ReferenceDocument ReferenceDocument { get; set; }
-
     }
 }

@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
                             .ThenInclude(approvalPathItem => approvalPathItem.Approver)
                                 .ThenInclude(approver => approver.User)
-                    .Where(entity => entity.EntityId == _request.EntityParentId
+                    .Where(entity => entity.EntityId == _request.EntityReferenceId
                         && entity.ModuleCode == _request.ApprovalHistory.ModuleCode)
                     .Select(entity => entity.ApprovalPath)
                     .FirstOrDefault();

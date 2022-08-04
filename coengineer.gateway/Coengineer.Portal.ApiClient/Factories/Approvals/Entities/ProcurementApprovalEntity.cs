@@ -32,5 +32,11 @@ namespace Coengineer.Portal.ApiClient
 
             return false;
         }
+
+        public async Task<Guid> GetEntityReferenceId(Guid entityId)
+        {
+            var procurement = await _procurementService.GetProcurementAsync(entityId);
+            return procurement?.Data?.EntityId ?? Guid.Empty;
+        }
     }
 }

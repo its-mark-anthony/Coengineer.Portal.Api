@@ -47,8 +47,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             var entitiesAssigned = _context.EntityModuleApprovalPaths
                 .Where(entity => entity.ModuleCode == Criteria.EntityType &&
                     userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId))
-                .ConditionalWhere(() => Criteria.EntityParentId.HasValue,
-                       entity => entity.EntityId == Criteria.EntityParentId.Value)
+                .ConditionalWhere(() => Criteria.EntityReferenceId.HasValue,
+                       entity => entity.EntityId == Criteria.EntityReferenceId.Value)
                 .Select(entity => entity)
                 .AsEnumerable();
 
@@ -65,7 +65,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var orderedHistories = _context.ApprovalHistories
                 .ConditionalWhere(() => Criteria.IsUnderEntityApprovalPath,
                     entity => entity.ModuleCode == Criteria.EntityType &&
-                    entitiesAssigned.Any(approvalPaths => approvalPaths.EntityId == entity.EntityParentId))
+                    entitiesAssigned.Any(approvalPaths => approvalPaths.EntityId == entity.EntityReferenceId))
                 .ConditionalWhere(() => !Criteria.IsUnderEntityApprovalPath,
                     entity => entity.ModuleCode == Criteria.EntityType &&
                     usersAssigned.Any(user => user.Id == entity.UserId))
