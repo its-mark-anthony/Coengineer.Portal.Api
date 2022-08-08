@@ -18,6 +18,7 @@
     <EmbeddedResource Include="Scripts\Asset\202208031638_Add-Foreign-Key-To-Subsystem-Table.sql" />
     <EmbeddedResource Include="Scripts\Project\202207111216_Create-Projects.sql" />
     <EmbeddedResource Include="Scripts\Project\202207191308_Rename-Deleted.sql" />
+    <EmbeddedResource Include="Scripts\202208081225_Add-databse-extension.sql" />
   </ItemGroup>
     
   <ItemGroup>
