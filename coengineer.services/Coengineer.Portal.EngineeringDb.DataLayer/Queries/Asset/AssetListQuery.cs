@@ -25,6 +25,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             var query = context.Devices
                 .Include(device => device.DeviceReferenceDocuments)
                     .ThenInclude(document => document.ReferenceDocument)
+                .Include(device => device.DeviceReferenceDocuments)
+                    .ThenInclude(document => document.ReferenceDocumentType)
                 .Include(device => device.Type)
                 .Include(device => device.Model)
                 .Include(device => device.Manufacturer)

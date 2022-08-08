@@ -212,7 +212,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             newSubsystemCode = new SubsystemCode
             {
                 Id = subsystemCode.Id,
-                Code = subsystemCode.Code
+                Code = subsystemCode.Code,
+                SystemId = subsystemCode.SystemId
             };
 
             return newSubsystemCode;
@@ -247,7 +248,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 Id = referenceDocument.Id,
                 DocumentNumber = referenceDocument.DocumentNumber,
                 ReferenceDocumentTypeId = referenceDocument.ReferenceDocumentTypeId,
-                ReferenceDocumentType = MapToReferenceDocumentType(referenceDocument.ReferenceDocumentType)
+                ReferenceDocumentType = referenceDocument.ReferenceDocumentType != null ?
+                    MapToReferenceDocumentType(referenceDocument.ReferenceDocumentType) : null
             };
         }
 
@@ -391,6 +393,9 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 ReferenceDocumentId = deviceRefDoc.ReferenceDocumentId,
                 ReferenceDocument = deviceRefDoc.ReferenceDocument != null ?
                     MapToReferenceDocumentDto(deviceRefDoc.ReferenceDocument) : null,
+                ReferenceDocumentTypeId = deviceRefDoc.ReferenceDocumentTypeId,
+                ReferenceDocumentType = deviceRefDoc.ReferenceDocumentType != null ?
+                    MapToReferenceDocumentTypeDto(deviceRefDoc.ReferenceDocumentType) : null,
                 DeviceId = deviceRefDoc.DeviceId
             };
         }
@@ -402,6 +407,9 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             {
                 Id = referenceDocument.Id,
                 DocumentNumber = referenceDocument.DocumentNumber,
+                ReferenceDocumentTypeId = referenceDocument.ReferenceDocumentTypeId,
+                ReferenceDocumentType = referenceDocument.ReferenceDocumentType != null ?
+                    MapToReferenceDocumentTypeDto(referenceDocument.ReferenceDocumentType) : null,
             };
         }
 

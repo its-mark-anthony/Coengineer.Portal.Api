@@ -107,9 +107,9 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
             builder
                 .HasMany(device => device.DeviceReferenceDocuments)
-                .WithOne()
-                .HasForeignKey(deviceRef => deviceRef.Id)
-                .OnDelete(DeleteBehavior.NoAction);
+                .WithOne(deviceRef => deviceRef.Device)
+                .HasForeignKey(deviceRef => deviceRef.DeviceId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

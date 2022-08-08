@@ -8,9 +8,13 @@ namespace Coengineer.Portal.Models
 
         public Guid DeviceId { get; set; }
 
+        public Guid ReferenceDocumentTypeId { get; set; }
+
         public ReferenceDocumentDto ReferenceDocument { get; set; }
 
         public DeviceDto Device { get; set; }
+
+        public ReferenceDocumentTypeDto ReferenceDocumentType { get; set; }
 
     }
 }

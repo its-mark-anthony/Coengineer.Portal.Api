@@ -3,15 +3,15 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Coengineer.Portal.EngineeringDb.DataLayer
 {
-    public class SubsystemCodeConfiguration : IEntityTypeConfiguration<SubsystemCode>
+    public class SubsystemConfiguration : IEntityTypeConfiguration<SubsystemCode>
     {
         public void Configure(EntityTypeBuilder<SubsystemCode> builder)
         {
             builder
-                .HasOne(subsystem => subsystem.SystemCode)
+                .HasOne(sub => sub.SystemCode)
                 .WithOne()
-                .HasPrincipalKey<SystemCode>(system => system.Id)
-                .HasForeignKey<SubsystemCode>(subsystem => subsystem.SystemId)
+                .HasPrincipalKey<SystemCode>(sys => sys.Id)
+                .HasForeignKey<SubsystemCode>(sub => sub.SystemId)
                 .OnDelete(DeleteBehavior.Cascade);
         }
     }

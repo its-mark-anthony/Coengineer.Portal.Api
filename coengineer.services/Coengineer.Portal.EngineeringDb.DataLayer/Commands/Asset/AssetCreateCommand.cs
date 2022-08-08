@@ -101,6 +101,31 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 ProjectId = _cmd.ProjectId
             };
 
+            if (!_createEntityRef.DeviceReferenceDocuments.IsNullOrEmpty())
+            {
+                ICollection<DeviceReferenceDocument> updatedDeviceReferenceDocuments
+                    = new List<DeviceReferenceDocument>();
+                foreach (var deviceRefDoc in _createEntityRef.DeviceReferenceDocuments)
+                {
+                    DeviceReferenceDocument updatedDeviceRefDoc = new DeviceReferenceDocument();
+                    var referenceDoc = context.ReferenceDocuments
+                        .SingleOrDefault(document => document.Id == deviceRefDoc.ReferenceDocument.Id);
+
+                    var documentType = context.ReferenceDocumentTypes
+                        .SingleOrDefault(docType => docType.Id == deviceRefDoc.ReferenceDocumentType.Id);
+
+                    updatedDeviceRefDoc.ReferenceDocumentId = deviceRefDoc.ReferenceDocument.Id;
+                    updatedDeviceRefDoc.ReferenceDocument = null;
+
+                    updatedDeviceRefDoc.ReferenceDocumentTypeId = deviceRefDoc.ReferenceDocumentType.Id;
+                    updatedDeviceRefDoc.ReferenceDocumentType = null;
+
+                    updatedDeviceReferenceDocuments.Add(updatedDeviceRefDoc);
+                }
+
+                _createEntityRef.DeviceReferenceDocuments = updatedDeviceReferenceDocuments;
+            }
+
             // Update existing Type
             if (!Equals(_cmd.Type?.Id, null) && _cmd.Type.Id != Guid.Empty)
             {
@@ -119,7 +144,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             if (!Equals(_cmd.Manufacturer?.Id, null) && _cmd.Manufacturer.Id != Guid.Empty)
             {
                 var manufacturer = context.Manufacturers
-                    .SingleOrDefault(manufacturer => manufacturer.Id == _cmd.Type.Id);
+                    .SingleOrDefault(manufacturer => manufacturer.Id == _cmd.Manufacturer.Id);
                 if (manufacturer != null)
                 {
                     manufacturer = AssetMapping.MapToManufacturer(_cmd.Manufacturer);
@@ -139,7 +164,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                     model = AssetMapping.MapToDeviceModel(_cmd.Model);
                     await Task.Run(() => DbContext.UpdateRange(model));
                 }
-                _createEntityRef.DeviceModelId = _cmd.Manufacturer.Id;
+                _createEntityRef.DeviceModelId = _cmd.Model.Id;
                 _createEntityRef.Model = null;
             }
 
@@ -274,11 +299,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             {
                 var subSystemCode = context.SubsystemCodes
                     .SingleOrDefault(subSystemCode => subSystemCode.Id == _cmd.SubsystemCode.Id);
-                if (subSystemCode != null)
-                {
-                    subSystemCode = AssetMapping.MapToSubsystemCode(_cmd.SubsystemCode);
-                    await Task.Run(() => DbContext.UpdateRange(subSystemCode));
-                }
+
                 _createEntityRef.SubsystemCodeId = _cmd.SubsystemCode.Id;
                 _createEntityRef.SubsystemCode = null;
             }
@@ -320,9 +341,11 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             return _cmd.DeviceReferenceDocuments
                 .Select(item => new DeviceReferenceDocument()
                 {
-                    ReferenceDocumentId = item.ReferenceDocumentId,
-                    DeviceId = item.DeviceId,
-                    ReferenceDocument = AssetMapping.MapToReferenceDocument(item.ReferenceDocument)
+                    ReferenceDocumentId = Guid.Empty,
+                    DeviceId = Guid.Empty,
+                    ReferenceDocumentTypeId = Guid.Empty,
+                    ReferenceDocument = AssetMapping.MapToReferenceDocument(item.ReferenceDocument),
+                    ReferenceDocumentType = AssetMapping.MapToReferenceDocumentType(item.ReferenceDocumentType)
                 }).ToArray();
         }
     }
