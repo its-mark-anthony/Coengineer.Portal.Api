@@ -29,7 +29,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             _createEntityRef = new DeviceReferenceDocument()
             {
                 ReferenceDocumentId = _cmd.ReferenceDocumentId,
-                DeviceId = _cmd.DeviceId
+                DeviceId = _cmd.DeviceId,
+                ReferenceDocumentTypeId = _cmd.ReferenceDocumentTypeId,
             };
 
             // Update existing Reference Document
@@ -46,6 +47,20 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 _createEntityRef.ReferenceDocument = null;
             }
 
+            // Update existing Reference Document Type
+            if (!Equals(_cmd.ReferenceDocumentType?.Id, null) && _cmd.ReferenceDocumentType.Id != Guid.Empty)
+            {
+                var referenceDocumentType = context.ReferenceDocumentTypes
+                    .SingleOrDefault(documentType => documentType.Id == _cmd.ReferenceDocumentType.Id);
+                if (referenceDocumentType != null)
+                {
+                    referenceDocumentType = AssetMapping.MapToReferenceDocumentType(_cmd.ReferenceDocumentType);
+                    await Task.Run(() => DbContext.UpdateRange(referenceDocumentType));
+                }
+                _createEntityRef.ReferenceDocumentTypeId = _cmd.ReferenceDocumentType.Id;
+                _createEntityRef.ReferenceDocumentType = null;
+            }
+
             await DbContext.AddAsync(_createEntityRef);
             _result = _createEntityRef;
         }
@@ -56,7 +71,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
             _deviceReferenceDocuments = context.DeviceReferenceDocuments
                 .Where(p => p.ReferenceDocumentId == _cmd.ReferenceDocumentId
-                           && p.DeviceId == _cmd.DeviceId)
+                           && p.DeviceId == _cmd.DeviceId
+                           && p.ReferenceDocumentTypeId == _cmd.ReferenceDocumentTypeId)
                 .ToList();
 
             return !_cmd.DeviceId.Equals(Guid.Empty);
@@ -66,6 +82,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
     public class DeviceReferenceDocumentCreateCommandModel
     {
         public Guid ReferenceDocumentId { get; set; }
+
         public Guid ReferenceDocumentTypeId { get; set; }
 
         public Guid DeviceId { get; set; }

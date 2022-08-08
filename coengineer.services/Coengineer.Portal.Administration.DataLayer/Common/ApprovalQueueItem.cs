@@ -14,5 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public ApprovalStatus ApprovalStatus { get; set; }
 
         public ApprovalProcessor ApprovalProcessor { get; set; }
+
+        public bool HasApprovalPath { get; set; }
     }
 }

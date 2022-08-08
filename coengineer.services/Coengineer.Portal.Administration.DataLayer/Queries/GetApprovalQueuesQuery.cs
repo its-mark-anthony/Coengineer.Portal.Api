@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -34,6 +35,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             TotalCount = pendingHistoriesResponse.TotalCount;
             var userApprovalPaths = _context.ApprovalPaths
+                .AsNoTracking()
                 .Include(entity => entity.ApprovalPathItems)
                     .ThenInclude(approvalItem => approvalItem.Approver)
                 .Where(entity => entity.ApprovalPathItems
@@ -44,6 +46,26 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .SelectMany(entity => entity.ApprovalPathItems.Select(approvalItem => approvalItem.Approver))
                 .Where(approver => approver.UserId == Criteria.ApproverUserId)
                 .FirstOrDefault();
+
+            // Limit query per Id and Module Code
+            var moduleTypes = pendingHistories
+                .Select(history => history.ModuleCode);
+            var entityIds = pendingHistories
+                .Select(history => history.EntityReferenceId ?? history.UserId);
+
+            // Get Associated Approval Paths
+            var modulePaths = _context.EntityModuleApprovalPaths
+                .AsNoTracking()
+                .Where(path => moduleTypes.Contains(path.ModuleCode) && entityIds.Contains(path.EntityId))
+                .AsEnumerable()
+                .Select(path => new Tuple<Guid, EntityType>(path.EntityId, path.ModuleCode))
+                .Union(
+                    _context.UserModuleApprovalPaths
+                    .AsNoTracking()
+                    .Where(path => moduleTypes.Contains(path.ModuleCode) && entityIds.Contains(path.UserId))
+                    .AsEnumerable()
+                .Select(path => new Tuple<Guid, EntityType>(path.UserId, path.ModuleCode)))
+                .Distinct();
 
             var approvalQueueList = new List<ApprovalQueueItem>();
             pendingHistories.ForEach(history =>
@@ -77,7 +99,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                     EntityId = history.EntityId,
                     EntityType = history.ModuleCode,
                     ApprovalStatus = history.EntityStatus,
-                    ApprovalProcessor = approvalProcessor
+                    ApprovalProcessor = approvalProcessor,
+                    HasApprovalPath = modulePaths.Any(
+                        path => history.ModuleCode == path.Item2 &&
+                        (history.EntityReferenceId.HasValue && path.Item1 == history.EntityReferenceId.Value) ||
+                        (history.UserId == path.Item1))
                 };
                 approvalQueueList.Add(approvalQueueItem);
             });
