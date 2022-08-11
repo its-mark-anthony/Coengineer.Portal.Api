@@ -40,6 +40,8 @@ def build_target = "";
 def helm_chart_name = "portal-api";
 def image_namespace = "coengineer";
 def image_version = "";
+def version_prefix = "api";
+def version_max = 10;
 def pod_template_label = "jenkins-slave-api";
 def docker_already_logged_in = false;
 
@@ -164,7 +166,6 @@ podTemplate(
                 }
             }
 
-
             // Run unit test and build all the packages to it
             stage("Deploying microservices to k8s.") {
                 echo "Running unit and building packages for ${image_namespace}/${image_name}."
@@ -247,9 +248,24 @@ podTemplate(
                             passwordVariable: 'PASSWORD'
                         )
                     ]) {
+                        def normalized_tag_version = target_version.contains(version_prefix) ? target_version : "${version_prefix}-${target_version}"
+                        sh("git tag ${normalized_tag_version}")
+                        sh("git push https://${USERNAME}:${PASSWORD}@${git_repository} -f ${normalized_tag_version}")
 
-                        sh("git tag ${target_version}")
-                        sh("git push https://${USERNAME}:${PASSWORD}@${git_repository} -f ${target_version}")
+                        // Remove old tags and retain top version_max records
+                        def old_tags = sh(
+                          returnStdout: true,
+                          script: "git tag --list --sort=version:refname '${version_prefix}*'"
+                        )
+                        if (old_tags) {
+                            def old_tags_list = old_tags.split('\n');
+
+                            for (int tag_index = 0; tag_index < (old_tags_list.size() - version_max); tag_index++) {
+                              def git_tag = old_tags_list[tag_index];
+                              echo "deleting tag ${git_tag}."
+                              sh("git push --delete https://${USERNAME}:${PASSWORD}@${git_repository} -f ${git_tag}")
+                            }
+                        }
                     }
                 }
             }
