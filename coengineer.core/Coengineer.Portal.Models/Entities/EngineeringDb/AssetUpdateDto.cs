@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
         public DeviceTypeDto Type { get; set; }
 
         [Required(ErrorMessage = "Cannot be blank.")]
-        public string AssetName { get; set; }
+        public TagDto Tag { get; set; }
 
         public bool? VendorSupplied { get; set; }
 
@@ -117,8 +117,6 @@ namespace Coengineer.Portal.Models
         public string Service { get; set; }
 
         public string Variable { get; set; }
-
-        public DeviceTypeDto DeviceType { get; set; }
 
         public ManufacturerDto Manufacturer { get; set; }
 

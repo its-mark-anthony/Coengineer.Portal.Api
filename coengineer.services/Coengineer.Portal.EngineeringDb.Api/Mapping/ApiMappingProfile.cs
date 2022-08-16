@@ -21,6 +21,8 @@ namespace Coengineer.Portal.EngineeringDb.Api
 
             CreateMap<DeviceReferenceDocumentDto, DeviceReferenceDocumentCreateCommandModel>(MemberList.Destination);
 
+            CreateMap<DeviceReferenceDocumentSaveDto, DeviceReferenceDocumentCreateCommandModel>(MemberList.Destination);
+
             CreateMap<SubsystemCriteriaDto, SubsystemCodeCriteria>(MemberList.Destination);
 
             CreateMap<ReferenceDocumentCriteriaDto, ReferenceDocumentCriteria>(MemberList.Destination);

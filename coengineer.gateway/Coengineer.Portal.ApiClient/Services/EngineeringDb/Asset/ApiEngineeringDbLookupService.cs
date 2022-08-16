@@ -62,6 +62,26 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<List<TagDto>>> GetTagsAsync()
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/tags";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                var typeOptionResponse = await MapApiEntityResponseAsync<List<TagDto>>(
+                    apiResponse.Content);
+                return typeOptionResponse;
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<TagDto>>(exception.Message);
+            }
+        }
+
         public async Task<Response<List<DeviceTypeDto>>> GetDeviceTypesAsync()
         {
             try

@@ -109,32 +109,32 @@ namespace Coengineer.Portal.Models
 
         public string Variable { get; set; }
 
-        public ManufacturerDto Manufacturer { get; set; }
+        //public ManufacturerDto Manufacturer { get; set; }
 
-        public DeviceModelDto Model { get; set; }
+        //public DeviceModelDto Model { get; set; }
 
-        public SkidNumberDto SkidNumber { get; set; }
+        //public SkidNumberDto SkidNumber { get; set; }
 
-        public StandNumberDto StandNumber { get; set; }
+        //public StandNumberDto StandNumber { get; set; }
 
-        public JunctionBoxNumberDto JunctionBoxNumber { get; set; }
+        //public JunctionBoxNumberDto JunctionBoxNumber { get; set; }
 
-        public NatureOfSignalDto NatureOfSignal { get; set; }
+        //public NatureOfSignalDto NatureOfSignal { get; set; }
 
-        public FailStateDto FailState { get; set; }
+        //public FailStateDto FailState { get; set; }
 
-        public ServiceZoneDto Zone { get; set; }
+        //public ServiceZoneDto Zone { get; set; }
 
-        public ServiceBankDto Bank { get; set; }
+        //public ServiceBankDto Bank { get; set; }
 
-        public ServiceTrainDto Train { get; set; }
+        //public ServiceTrainDto Train { get; set; }
 
-        public SystemCodeDto SystemCode { get; set; }
+        //public SystemCodeDto SystemCode { get; set; }
 
-        public SubsystemCodeDto SubsystemCode { get; set; }
+        //public SubsystemCodeDto SubsystemCode { get; set; }
 
-        public DeviceAttributeDto DeviceAttribute { get; set; }
+        //public DeviceAttributeDto DeviceAttribute { get; set; }
 
-        public IEnumerable<DeviceReferenceDocumentDto> DeviceReferenceDocuments { get; set; }
+        //public IEnumerable<DeviceReferenceDocumentDto> DeviceReferenceDocuments { get; set; }
     }
 }

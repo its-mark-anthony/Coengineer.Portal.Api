@@ -121,5 +121,22 @@ namespace Coengineer.Portal.Api.Controllers
             return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Creates the Asset Reference Document
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/{id}/documents")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateAssetReferenceDocumentAsync(
+            Guid id,
+            [FromBody] DeviceReferenceDocumentSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateAssetReferenceDocumentAsync(id, payload);
+            return ApiResponse(response);
+        }
+
     }
 }

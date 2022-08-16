@@ -30,7 +30,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             _createEntityRef = new Device()
             {
                 IsInstrument = _cmd.IsInstrument,
-                AssetName = _cmd.AssetName,
+                Tag = AssetMapping.MapToTag(_cmd.Tag),
                 Type = AssetMapping.MapToDeviceType(_cmd.Type),
                 Manufacturer = AssetMapping.MapToManufacturer(_cmd.Manufacturer),
                 Model = AssetMapping.MapToDeviceModel(_cmd.Model),
@@ -124,6 +124,20 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 }
 
                 _createEntityRef.DeviceReferenceDocuments = updatedDeviceReferenceDocuments;
+            }
+
+            // Update existing Tag
+            if (!Equals(_cmd.Tag?.Id, null) && _cmd.Tag.Id != Guid.Empty)
+            {
+                var deviceTag = context.Tags
+                    .SingleOrDefault(tag => tag.Id == _cmd.Tag.Id);
+                if (deviceTag != null)
+                {
+                    deviceTag = AssetMapping.MapToTag(_cmd.Tag);
+                    await Task.Run(() => DbContext.UpdateRange(deviceTag));
+                }
+                _createEntityRef.TagId = _cmd.Tag.Id;
+                _createEntityRef.Tag = null;
             }
 
             // Update existing Type
@@ -327,10 +341,10 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             var context = (DbContext as EngineeringDbContext);
 
             _devices = context.Devices
-                .Where(p => p.AssetName == _cmd.AssetName)
+                .Where(p => p.Tag.AssetName == _cmd.Tag.AssetName)
                 .ToList();
 
-            return !_cmd.AssetName.Equals(Guid.Empty);
+            return !_cmd.Tag.AssetName.Equals(Guid.Empty);
         }
 
         private ICollection<DeviceReferenceDocument> CreateDeviceReferenceDocumentItems()
@@ -375,7 +389,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public string PlcSlotNumber { get; set; }
         public string ChannelNumber { get; set; }
         public string RevisionChanges { get; set; }
-        public string AssetName { get; set; }
         public string ConnectionParent { get; set; }
         public string InstrumentParent { get; set; }
         public string Package { get; set; }
@@ -407,6 +420,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public string Service { get; set; }
         public string Variable { get; set; }
         public Guid ProjectId { get; set; }
+        public TagDto Tag { get; set; }
         public DeviceTypeDto Type { get; set; }
         public ManufacturerDto Manufacturer { get; set; }
         public DeviceModelDto Model { get; set; }

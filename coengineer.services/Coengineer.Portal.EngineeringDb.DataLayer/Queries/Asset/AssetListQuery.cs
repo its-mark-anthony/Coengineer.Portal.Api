@@ -27,6 +27,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                     .ThenInclude(document => document.ReferenceDocument)
                 .Include(device => device.DeviceReferenceDocuments)
                     .ThenInclude(document => document.ReferenceDocumentType)
+                .Include(device => device.Tag)
                 .Include(device => device.Type)
                 .Include(device => device.Model)
                 .Include(device => device.Manufacturer)
@@ -45,6 +46,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                     device => device.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => _criteria.ProjectId.HasValue,
                     device => device.ProjectId.Equals(_criteria.ProjectId.Value))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.AssetName),
+                    device => device.Tag != null && device.Tag.AssetName.Contains(_criteria.AssetName))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Type),
                     device => device.Type != null && device.Type.Type.Contains(_criteria.Type))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Manufacturer),
@@ -97,9 +100,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.PrUnits),
                     device => device.DeviceAttribute != null &&
                     device.DeviceAttribute.PrUnits.Contains(_criteria.PrUnits))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.AssetName),
-                    (_criteria.AssetName, device => device.AssetName))
                 .ConditionalWhereContains(() =>
                     !string.IsNullOrWhiteSpace(_criteria.RevisionChanges),
                     (_criteria.RevisionChanges, device => device.RevisionChanges))

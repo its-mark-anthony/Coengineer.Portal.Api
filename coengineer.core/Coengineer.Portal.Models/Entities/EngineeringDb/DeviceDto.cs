@@ -53,8 +53,6 @@ namespace Coengineer.Portal.Models
 
         public string RevisionChanges { get; set; }
 
-        public string AssetName { get; set; }
-
         public string ConnectionParent { get; set; }
 
         public string InstrumentParent { get; set; }
@@ -118,6 +116,10 @@ namespace Coengineer.Portal.Models
         public Guid DeviceTypeId { get; set; }
 
         public Guid ProjectId { get; set; }
+
+        public Guid TagId { get; set; }
+
+        public TagDto Tag { get; set; }
 
         public DeviceTypeDto Type { get; set; }
 

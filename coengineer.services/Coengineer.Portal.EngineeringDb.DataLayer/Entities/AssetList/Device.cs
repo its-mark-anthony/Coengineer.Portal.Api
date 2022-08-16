@@ -52,8 +52,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
         public string RevisionChanges { get; set; }
 
-        public string AssetName { get; set; }
-
         public string ConnectionParent { get; set; }
 
         public string InstrumentParent { get; set; }
@@ -116,6 +114,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
         public Guid DeviceTypeId { get; set; }
 
+        public Guid TagId { get; set; }
+
         public Guid? ManufacturerId { get; set; }
 
         public Guid? DeviceModelId { get; set; }
@@ -143,6 +143,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public Guid? DeviceAttributeId { get; set; }
 
         public Guid ProjectId { get; set; }
+
+        public virtual Tag Tag { get; set; }
 
         public virtual DeviceType Type { get; set; }
 

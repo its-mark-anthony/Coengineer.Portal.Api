@@ -67,7 +67,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public string PlcSlotNumber { get; set; }
         public string ChannelNumber { get; set; }
         public string RevisionChanges { get; set; }
-        public string AssetName { get; set; }
         public string ConnectionParent { get; set; }
         public string InstrumentParent { get; set; }
         public string Package { get; set; }
@@ -98,6 +97,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public string RlPositionChainage { get; set; }
         public string Service { get; set; }
         public string Variable { get; set; }
+        public TagDto Tag { get; set; }
         public DeviceTypeDto Type { get; set; }
         public ManufacturerDto Manufacturer { get; set; }
         public DeviceModelDto Model { get; set; }

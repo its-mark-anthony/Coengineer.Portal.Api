@@ -7,6 +7,23 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
     public static class AssetMapping
     {
         #region Map From Dto to Entity
+        public static Tag MapToTag(TagDto tag)
+        {
+            Tag newTag = null;
+
+            if (tag == null)
+                return newTag;
+
+            newTag = new Tag
+            {
+                Id = tag.Id,
+                AssetName = tag.AssetName,
+                AssetDescription = tag.AssetDescription
+            };
+
+            return newTag;
+        }
+
         public static DeviceType MapToDeviceType(DeviceTypeDto deviceType)
         {
             DeviceType newDeviceType = null;
@@ -265,6 +282,16 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         #endregion
 
         #region Map From Entity to Dto
+        public static TagDto MapToTagDto(Tag tag)
+        {
+            return new TagDto
+            {
+                Id = tag.Id,
+                AssetName = tag.AssetName,
+                AssetDescription = tag.AssetDescription
+            };
+        }
+
         public static DeviceTypeDto MapToDeviceTypeDto(DeviceType deviceType)
         {
             return new DeviceTypeDto
@@ -420,7 +447,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             {
                 Id = device.Id,
                 IsInstrument = device.IsInstrument,
-                AssetName = device.AssetName,
+                Tag = device.Tag != null ? MapToTagDto(device.Tag) : null,
                 Type = device.Type != null ? MapToDeviceTypeDto(device.Type) : null,
                 Manufacturer = device.Manufacturer != null ?
                     MapToManufacturerDto(device.Manufacturer) : null,
@@ -547,7 +574,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             device.FullLoadAmps = updateCommandModel.FullLoadAmps;
             device.Revision = updateCommandModel.Revision;
             device.RevisionChanges = updateCommandModel.RevisionChanges;
-            device.AssetName = updateCommandModel.AssetName;
             device.ConnectionParent = updateCommandModel.ConnectionParent;
             device.InstrumentParent = updateCommandModel.InstrumentParent;
             device.Package = updateCommandModel.Package;
@@ -593,6 +619,9 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             device.HardwiredIoNumber = updateCommandModel.HardwiredIoNumber;
             device.SoftIoNumber = updateCommandModel.SoftIoNumber;
             device.TerminalNumber = updateCommandModel.TerminalNumber;
+
+            device.TagId = updateCommandModel.Tag?.Id ?? Guid.Empty;
+            device.Tag ??= MapToTag(updateCommandModel.Tag);
 
             device.DeviceTypeId = updateCommandModel.Type?.Id ?? Guid.Empty;
             device.Type ??= MapToDeviceType(updateCommandModel.Type);
