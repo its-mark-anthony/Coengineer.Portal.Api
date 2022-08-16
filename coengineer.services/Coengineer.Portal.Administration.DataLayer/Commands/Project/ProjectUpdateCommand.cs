@@ -107,7 +107,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public ProjectStatus Status { get; set; }
 
-        public Guid? CompanyId { get; set; }
+        public Guid CompanyId { get; set; }
 
         public ContractModal ContractModal { get; set; }
 

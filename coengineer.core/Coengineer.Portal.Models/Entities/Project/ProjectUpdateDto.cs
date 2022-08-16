@@ -26,8 +26,8 @@ namespace Coengineer.Portal.Models
         [Required(ErrorMessage = "Cannot be blank.")]
         public ProjectStatus Status { get; set; }
 
-        [DefaultValue(null)]
-        public Guid? CompanyId { get; set; }
+        [Required(ErrorMessage = "Cannot be blank.")]
+        public Guid CompanyId { get; set; }
 
         [Required(ErrorMessage = "Cannot be blank.")]
         public ContractModal ContractModal { get; set; }
