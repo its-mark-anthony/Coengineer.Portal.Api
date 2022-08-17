@@ -14,12 +14,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder
-                .HasOne(invoice => invoice.Company)
-                .WithOne()
-                .HasForeignKey<Invoice>(invoice => invoice.InvoiceToId)
-                .OnDelete(DeleteBehavior.NoAction);
-
-            builder
                 .HasMany(invoice => invoice.ApprovalHistories)
                 .WithOne()
                 .HasForeignKey(history => history.EntityId)

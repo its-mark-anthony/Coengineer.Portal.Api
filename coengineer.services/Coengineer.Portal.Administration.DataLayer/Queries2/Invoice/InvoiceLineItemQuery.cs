@@ -38,20 +38,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .AsNoTracking();
 
             return query
-                .Select(entity => new InvoiceLineItemDto
-                {
-                    Id = entity.Id,
-                    InvoiceId = entity.InvoiceId,
-                    ItemId = entity.ItemId,
-                    ItemType = entity.ItemType,
-                    Item = budgets.FirstOrDefault(
-                        budget => entity.ItemType == InvoiceItemType.ProjectBudget && 
-                        entity.ItemId == budget.Id).Name,
-                    Description = entity.Description,
-                    Quantity = entity.Quantity,
-                    UnitPrice = entity.UnitPrice,
-                    AccountAllocation = entity.AccountAllocation,
-                });
+                .Select(entity => InvoiceMapping.MapToInvoiceLineItemDto(entity));
         }
     }
 

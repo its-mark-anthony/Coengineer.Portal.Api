@@ -7,11 +7,11 @@ namespace Coengineer.Portal.Models
     {
         public Guid InvoiceId { get; set; }
 
-        public Guid ItemId { get; set; }
+        public string Item { get; set; }
+
+        public Guid? ItemId { get; set; }
 
         public InvoiceItemType ItemType { get; set; }
-
-        public string Item { get; set; } 
 
         public string Description { get; set; }
 

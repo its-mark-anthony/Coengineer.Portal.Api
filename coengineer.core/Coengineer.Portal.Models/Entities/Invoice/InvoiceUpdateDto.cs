@@ -1,4 +1,4 @@
-﻿using System;
+﻿using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
@@ -6,6 +6,8 @@ namespace Coengineer.Portal.Models
     {
         public string Title { get; set; }
 
-        public Guid? InvoiceToId { get; set; }
+        public string InvoiceTo { get; set; }
+
+        public Instant? PaymentDate { get; set; }
     }
 }

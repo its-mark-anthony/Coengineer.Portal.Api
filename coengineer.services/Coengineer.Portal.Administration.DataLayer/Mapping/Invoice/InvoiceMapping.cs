@@ -17,9 +17,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 OrderReference = entity.OrderReference,
                 InvoiceNo = entity.InvoiceNo,
                 PaymentDate = entity.PaymentDate,
-                InvoiceToId = entity.InvoiceToId,
-                InvoiceTo = entity.Company?.Name,
-                Company = CompanyMapping.MapToCompanyDto(entity.Company),
+                InvoiceTo = entity.InvoiceTo,
                 Title = entity.Title,
                 Status = entity.Status,
                 InvoiceDate = entity.InvoiceDate,
@@ -55,6 +53,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = lineItem.Id,
                 InvoiceId = lineItem.InvoiceId,
+                Item = lineItem.Item,
                 ItemId = lineItem.ItemId,
                 ItemType = lineItem.ItemType,
                 Description = lineItem.Description,

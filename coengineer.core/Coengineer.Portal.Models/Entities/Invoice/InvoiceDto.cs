@@ -16,8 +16,6 @@ namespace Coengineer.Portal.Models
 
         public string InvoiceTo { get; set; }
 
-        public Guid? InvoiceToId { get; set; }
-
         public string Title { get; set; }
 
         public InvoiceStatus Status { get; set; }

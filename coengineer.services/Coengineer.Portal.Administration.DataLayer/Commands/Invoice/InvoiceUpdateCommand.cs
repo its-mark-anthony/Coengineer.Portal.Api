@@ -24,7 +24,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override async Task BuildCommandAsync()
         {
             _invoice.Title = _cmd.Title;
-            _invoice.InvoiceToId = _cmd.InvoiceToId;
+            _invoice.InvoiceTo = _cmd.InvoiceTo;
+            _invoice.PaymentDate = _cmd.PaymentDate;
 
             await Task.Run(() => DbContext.UpdateRange(_invoice));
             _result.Id = _invoice.Id;
@@ -45,6 +46,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     { 
         public Guid InvoiceId { get; set; }
         public string Title { get; set; }
-        public Guid? InvoiceToId { get; set; }
+        public string InvoiceTo { get; set; }
+        public Instant? PaymentDate { get; set; }
     }
 }

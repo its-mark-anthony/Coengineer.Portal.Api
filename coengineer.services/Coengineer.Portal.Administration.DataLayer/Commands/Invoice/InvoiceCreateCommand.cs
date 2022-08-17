@@ -30,10 +30,10 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Title = _cmd.Title,
                 InvoiceNo = GenerateOrderNo(),
-                InvoiceToId = _cmd.InvoiceToId,
+                InvoiceTo = _cmd.InvoiceTo,
                 OrderReference = _cmd.OrderReference,
                 InvoiceDate = _cmd.InvoiceDate,
-                PaymentDate = _cmd.InvoiceDate.Plus(Duration.FromDays(30)),
+                PaymentDate = _cmd.PaymentDate ?? _cmd.InvoiceDate.Plus(Duration.FromDays(30)),
                 EntityId = _cmd.EntityId,
                 EntityType = _cmd.EntityType,
                 Status  = InvoiceStatus.Draft,
@@ -84,6 +84,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(item => new InvoiceLineItem()
                 {
                     InvoiceId = Guid.Empty,
+                    Item = item.Item,
                     ItemId = item.ItemId,
                     ItemType = item.ItemType,
                     Description = item.Description,
@@ -102,9 +103,10 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class InvoiceCreateCommandModel
     {
         public string Title { get; set; }
-        public Guid? InvoiceToId { get; set; }
+        public string InvoiceTo { get; set; }
         public string OrderReference { get; set; }
         public Instant InvoiceDate { get; set; }
+        public Instant? PaymentDate { get; set; }
         public Guid EntityId { get; set; }
         public EntityType EntityType { get; set; }
         public IEnumerable<InvoiceLineItemCreateCommandModel> LineItems { get; set; }
