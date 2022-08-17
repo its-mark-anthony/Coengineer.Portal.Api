@@ -24,7 +24,7 @@
                         $"User ID={User};" +
                         $"Password={Password};" +
                         $"Pooling={Pooling};" +
-                        $"SslMode={(Host.Equals("localhost") ? "Prefer" : "VerifyCA")};" +
+                        $"SslMode={(Host.Equals("localhost") ? "Prefer" : "Prefer")};" +
                         "CommandTimeout=0;";
             }
         }
