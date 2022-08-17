@@ -263,7 +263,13 @@ namespace Coengineer.Portal.ApiClient
             var canBeSubmitted = await approvalFactory.ValidateEntryAsync(entityId.Value);
 
             if (!canBeSubmitted)
-                throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestInvalidEntry));
+                switch (entityType)
+                {
+                    case EntityType.Timesheet:
+                        throw new Exception(Resource.GetString(CoreResource.InvalidTimesheetSubmitRequest));
+                    default:
+                        throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestInvalidEntry));
+                }
         }
     }
 }

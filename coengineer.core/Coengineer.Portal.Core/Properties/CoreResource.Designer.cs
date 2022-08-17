@@ -268,6 +268,15 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unable to submit your request. All entries must be completed before submitting the timesheet..
+        /// </summary>
+        public static string InvalidTimesheetSubmitRequest {
+            get {
+                return ResourceManager.GetString("InvalidTimesheetSubmitRequest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Initializing process of {0} attachment/s for upload..
         /// </summary>
         public static string JobAttachmentEnd {

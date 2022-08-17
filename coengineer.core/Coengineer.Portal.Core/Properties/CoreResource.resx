@@ -186,6 +186,9 @@
   <data name="InvalidStatusForUpdate" xml:space="preserve">
     <value>Current status is not for {0} status change.</value>
   </data>
+  <data name="InvalidTimesheetSubmitRequest" xml:space="preserve">
+    <value>Unable to submit your request. All entries must be completed before submitting the timesheet.</value>
+  </data>
   <data name="JobCompletedDescription" xml:space="preserve">
     <value>Process Completed.</value>
   </data>
