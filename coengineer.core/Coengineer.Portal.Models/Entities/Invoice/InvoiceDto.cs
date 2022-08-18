@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Models
 
         public string InvoiceTo { get; set; }
 
-        public Guid? InvoiceToId { get; set; }
+        public Guid? InvoiceToContactId { get; set; }
 
         public string Title { get; set; }
 
@@ -34,6 +34,8 @@ namespace Coengineer.Portal.Models
         public ICollection<InvoiceLineItemDto> LineItems { get; set; }
 
         public CompanyDto Company { get; set; }
+
+        public ContactDto Contact { get; set; }
 
         public Instant CreatedOn { get; set; }
 

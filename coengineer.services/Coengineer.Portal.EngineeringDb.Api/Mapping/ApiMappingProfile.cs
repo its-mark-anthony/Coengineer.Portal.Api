@@ -21,9 +21,37 @@ namespace Coengineer.Portal.EngineeringDb.Api
 
             CreateMap<DeviceReferenceDocumentDto, DeviceReferenceDocumentCreateCommandModel>(MemberList.Destination);
 
+            CreateMap<DeviceReferenceDocumentSaveDto, DeviceReferenceDocumentCreateCommandModel>(MemberList.Destination);
+
             CreateMap<SubsystemCriteriaDto, SubsystemCodeCriteria>(MemberList.Destination);
 
             CreateMap<ReferenceDocumentCriteriaDto, ReferenceDocumentCriteria>(MemberList.Destination);
+
+            CreateMap<DeviceTypeDto, DeviceType>(MemberList.Destination);
+
+            CreateMap<DeviceModelDto, DeviceModel>(MemberList.Destination);
+
+            CreateMap<ManufacturerDto, Manufacturer>(MemberList.Destination);
+
+            CreateMap<SkidNumberDto, SkidNumber>(MemberList.Destination);
+
+            CreateMap<StandNumberDto, StandNumber>(MemberList.Destination);
+
+            CreateMap<JunctionBoxNumberDto, JunctionBoxNumber>(MemberList.Destination);
+
+            CreateMap<NatureOfSignalDto, NatureOfSignal>(MemberList.Destination);
+
+            CreateMap<FailStateDto, FailState>(MemberList.Destination);
+
+            CreateMap<ServiceZoneDto, ServiceZone>(MemberList.Destination);
+
+            CreateMap<ServiceBankDto, ServiceBank>(MemberList.Destination);
+
+            CreateMap<ServiceTrainDto, ServiceTrain>(MemberList.Destination);
+
+            CreateMap<SystemCodeDto, SystemCode>(MemberList.Destination);
+
+            CreateMap<SubsystemCodeDto, SubsystemCode>(MemberList.Destination);
 
             CreateMap<AssetPatchDto, Device>(MemberList.Destination).ForPatchableMembers();
         }

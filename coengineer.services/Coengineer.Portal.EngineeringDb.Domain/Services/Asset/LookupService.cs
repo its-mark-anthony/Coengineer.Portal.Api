@@ -15,6 +15,7 @@ namespace Coengineer.Portal.EngineeringDb.Domain
         : EntityServiceBase<EngineeringDbContext>, ILookupService
     {
         private readonly IAssetListQuery _assetListQuery;
+        private readonly ITagListQuery _tagListQuery;
         private readonly IDeviceTypeListQuery _typeListQuery;
         private readonly IDeviceModelListQuery _modelListQuery;
         private readonly IManufacturerListQuery _manufacturerListQuery;
@@ -32,6 +33,7 @@ namespace Coengineer.Portal.EngineeringDb.Domain
             IMapper mapper,
             ILogger<LookupService> logger,
             IAssetListQuery assetQuery,
+            ITagListQuery tagListQuery,
             IDeviceTypeListQuery typeListQuery,
             IDeviceModelListQuery modelListQuery,
             IManufacturerListQuery manufacturerListQuery,
@@ -46,6 +48,7 @@ namespace Coengineer.Portal.EngineeringDb.Domain
             : base(context, context.UserContext, mapper, logger)
         {
             _assetListQuery = assetQuery;
+            _tagListQuery = tagListQuery;
             _typeListQuery = typeListQuery;
             _modelListQuery = modelListQuery;
             _manufacturerListQuery = manufacturerListQuery;
@@ -90,6 +93,23 @@ namespace Coengineer.Portal.EngineeringDb.Domain
                 Logger.LogError(ex.Message);
                 return Response<List<DeviceModelDto>>.BadRequestError(
                     $"Error while retrieving model options.");
+            }
+        }
+
+        public async Task<Response<List<TagDto>>> GetTagsAsync()
+        {
+            try
+            {
+                var tagOptions = await _tagListQuery.GetQuery(new TagCriteria()).ToListAsync();
+                var totalCount = _tagListQuery.GetTotalCount();
+
+                return Response<List<TagDto>>.Success(tagOptions, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<TagDto>>.BadRequestError(
+                    $"Error while retrieving tag options.");
             }
         }
 

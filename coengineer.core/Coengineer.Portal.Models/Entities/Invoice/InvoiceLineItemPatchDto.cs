@@ -5,6 +5,8 @@ namespace Coengineer.Portal.Models
 {
     public class InvoiceLineItemPatchDto : IPatchable
     {
+        public string Item { get; set; }
+
         public Guid? ItemId { get; set; }
 
         public InvoiceItemType? ItemType { get; set; }

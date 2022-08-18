@@ -219,5 +219,23 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<List<UserDto>>(exception.Message);
             }
         }
+
+        public async Task<Response<List<ContactDto>>> GetContactsAsync(ContactCriteriaDto criteria)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/contacts{ criteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<List<ContactDto>>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<ContactDto>>(exception.Message);
+            }
+        }
     }
 }

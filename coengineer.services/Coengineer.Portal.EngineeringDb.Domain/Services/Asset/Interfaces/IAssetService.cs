@@ -21,5 +21,8 @@ namespace Coengineer.Portal.EngineeringDb.Domain
 
         Task<Response<IdResponseDto>> PatchAssetAsync(Guid id, AssetPatchDto payload);
 
+        Task<Response<IdResponseDto>> CreateAssetReferenceDocumentAsync(
+            Guid id, DeviceReferenceDocumentSaveDto payload);
+
     }
 }

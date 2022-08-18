@@ -12,6 +12,8 @@ namespace Coengineer.Portal.EngineeringDb.Domain
 
         Task<Response<List<DeviceDto>>> GetAssetsAsync();
 
+        Task<Response<List<TagDto>>> GetTagsAsync();
+
         Task<Response<List<DeviceTypeDto>>> GetDeviceTypesAsync();
 
         Task<Response<List<ManufacturerDto>>> GetManufacturersAsync();

@@ -8,6 +8,13 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public void Configure(EntityTypeBuilder<Device> builder)
         {
             builder
+                .HasOne(device => device.Tag)
+                .WithOne()
+                .HasPrincipalKey<Tag>(tag => tag.Id)
+                .HasForeignKey<Device>(device => device.TagId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder
                 .HasOne(device => device.Type)
                 .WithOne()
                 .HasPrincipalKey<DeviceType>(deviceType => deviceType.Id)
@@ -96,13 +103,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 .WithOne()
                 .HasPrincipalKey<SubsystemCode>(subsystemCode => subsystemCode.Id)
                 .HasForeignKey<Device>(device => device.SubsystemCodeId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            builder
-                .HasOne(device => device.DeviceAttribute)
-                .WithOne()
-                .HasPrincipalKey<DeviceAttribute>(deviceAttrib => deviceAttrib.Id)
-                .HasForeignKey<Device>(device => device.DeviceAttributeId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             builder

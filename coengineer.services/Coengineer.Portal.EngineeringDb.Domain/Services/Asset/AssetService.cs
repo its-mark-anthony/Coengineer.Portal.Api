@@ -19,6 +19,7 @@ namespace Coengineer.Portal.EngineeringDb.Domain
         private readonly IAssetListQuery _assetListQuery;
         private readonly IAssetCreateCommand _createCommand;
         private readonly IAssetUpdateCommand _updateCommand;
+        private readonly IDeviceReferenceDocumentCreateCommand _deviceRefDocCreateCommand;
 
         public AssetService(
             EngineeringDbContext context,
@@ -26,12 +27,14 @@ namespace Coengineer.Portal.EngineeringDb.Domain
             ILogger<AssetService> logger,
             IAssetListQuery assetQuery,
             IAssetCreateCommand createCommand,
-            IAssetUpdateCommand updateCommand)
+            IAssetUpdateCommand updateCommand,
+            IDeviceReferenceDocumentCreateCommand deviceRefDocCreateCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _assetListQuery = assetQuery;
             _createCommand = createCommand;
             _updateCommand = updateCommand;
+            _deviceRefDocCreateCommand = deviceRefDocCreateCommand;
         }
 
         public async Task<Response<List<DeviceDto>>> GetAssetsAsync(AssetCriteriaDto criteria)
@@ -144,5 +147,31 @@ namespace Coengineer.Portal.EngineeringDb.Domain
             }
         }
 
+        public async Task<Response<IdResponseDto>> CreateAssetReferenceDocumentAsync(
+            Guid id,
+            DeviceReferenceDocumentSaveDto payload)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<DeviceReferenceDocumentCreateCommandModel>(payload);
+                commandModel.DeviceId = id;
+
+                await _deviceRefDocCreateCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _deviceRefDocCreateCommand.GetResult();
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating asset reference document.");
+            }
+        }
     }
 }

@@ -64,5 +64,15 @@ namespace Coengineer.Portal.EngineeringDb.Api.Controllers
             return Ok(response);
         }
 
+        [HttpPost]
+        [Route("assets/{id}/documents")]
+        public async Task<IActionResult> CreateAssetReferenceDocumentAsync(
+            Guid id,
+            [FromBody] DeviceReferenceDocumentSaveDto payload)
+        {
+            var response = await _assetsService.CreateAssetReferenceDocumentAsync(id, payload);
+            return Ok(response);
+        }
+
     }
 }

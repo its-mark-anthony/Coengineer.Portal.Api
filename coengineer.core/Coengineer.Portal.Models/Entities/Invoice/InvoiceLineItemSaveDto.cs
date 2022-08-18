@@ -8,11 +8,12 @@ namespace Coengineer.Portal.Models
     public class InvoiceLineItemSaveDto
     {
         [Required(ErrorMessage = "Cannot be blank.")]
-        public Guid ItemId { get; set; }
+        public string Item { get; set; }
+
+        public Guid? ItemId { get; set; }
 
         [DefaultValue(InvoiceItemType.None)]
-        [Required(ErrorMessage = "Cannot be blank.")]
-        public InvoiceItemType ItemType { get; set; }
+        public InvoiceItemType? ItemType { get; set; }
 
         public string Description { get; set; }
 

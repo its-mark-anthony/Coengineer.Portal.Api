@@ -58,6 +58,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 var context = (DbContext as AdministrationDbContext);
                 var userInfo = context.Users
+                    .AsNoTracking()
                     .Where(user => user.Id == _cmd.Delivery.ContactUserId)
                     .ToList();
                 if (!userInfo.IsNullOrEmpty())
@@ -74,6 +75,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             _procurement = context.Procurements
+                .AsNoTracking()
                 .Include(entity => entity.Delivery)
                 .Include(entity => entity.Vendor)
                     .ThenInclude(vendor => vendor.Attachments)

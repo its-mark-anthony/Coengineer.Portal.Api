@@ -30,7 +30,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             _createEntityRef = new Device()
             {
                 IsInstrument = _cmd.IsInstrument,
-                AssetName = _cmd.AssetName,
+                Tag = AssetMapping.MapToTag(_cmd.Tag),
                 Type = AssetMapping.MapToDeviceType(_cmd.Type),
                 Manufacturer = AssetMapping.MapToManufacturer(_cmd.Manufacturer),
                 Model = AssetMapping.MapToDeviceModel(_cmd.Model),
@@ -81,6 +81,12 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 HardwiredIoNumber = _cmd.HardwiredIoNumber,
                 SoftIoNumber = _cmd.SoftIoNumber,
                 TerminalNumber = _cmd.TerminalNumber,
+                CalibratedRangeMax = _cmd.CalibratedRangeMax,
+                CalibratedRangeMin = _cmd.CalibratedRangeMin,
+                CrUnits = _cmd.CrUnits,
+                ProcessRangeMax = _cmd.ProcessRangeMax,
+                ProcessRangeMin = _cmd.ProcessRangeMin,
+                PrUnits = _cmd.PrUnits,
                 SkidNumber = AssetMapping.MapToSkidNumber(_cmd.SkidNumber),
                 StandNumber = AssetMapping.MapToStandNumber(_cmd.StandNumber),
                 RlPositionChainage = _cmd.RlPositionChainage,
@@ -96,9 +102,22 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 Train = AssetMapping.MapToServiceTrain(_cmd.Train),
                 SystemCode = AssetMapping.MapToSystemCode(_cmd.SystemCode),
                 SubsystemCode = AssetMapping.MapToSubsystemCode(_cmd.SubsystemCode),
-                DeviceAttribute = AssetMapping.MapToDeviceAttribute(_cmd.DeviceAttribute),
                 DeviceReferenceDocuments = CreateDeviceReferenceDocumentItems(),
-                ProjectId = _cmd.ProjectId
+                ProjectId = _cmd.ProjectId,
+                TagId = _cmd.TagId,
+                DeviceTypeId = _cmd.DeviceTypeId,
+                DeviceModelId = _cmd.DeviceModelId,
+                ManufacturerId = _cmd.ManufacturerId,
+                SkidNumberId = _cmd.SkidNumberId,
+                StandNumberId = _cmd.StandNumberId,
+                JunctionBoxNumberId = _cmd.JunctionBoxNumberId,
+                NatureOfSignalId = _cmd.NatureOfSignalId,
+                FailStateId = _cmd.FailStateId,
+                ZoneId = _cmd.ZoneId,
+                BankId = _cmd.BankId,
+                TrainId = _cmd.TrainId,
+                SubsystemCodeId = _cmd.SubsystemCodeId,
+                SystemCodeId = _cmd.SystemCodeId
             };
 
             if (!_createEntityRef.DeviceReferenceDocuments.IsNullOrEmpty())
@@ -109,21 +128,35 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 {
                     DeviceReferenceDocument updatedDeviceRefDoc = new DeviceReferenceDocument();
                     var referenceDoc = context.ReferenceDocuments
-                        .SingleOrDefault(document => document.Id == deviceRefDoc.ReferenceDocument.Id);
+                        .SingleOrDefault(document => document.Id == deviceRefDoc.ReferenceDocumentId);
 
                     var documentType = context.ReferenceDocumentTypes
-                        .SingleOrDefault(docType => docType.Id == deviceRefDoc.ReferenceDocumentType.Id);
+                        .SingleOrDefault(docType => docType.Id == deviceRefDoc.ReferenceDocumentTypeId);
 
-                    updatedDeviceRefDoc.ReferenceDocumentId = deviceRefDoc.ReferenceDocument.Id;
+                    updatedDeviceRefDoc.ReferenceDocumentId = deviceRefDoc.ReferenceDocumentId;
                     updatedDeviceRefDoc.ReferenceDocument = null;
 
-                    updatedDeviceRefDoc.ReferenceDocumentTypeId = deviceRefDoc.ReferenceDocumentType.Id;
+                    updatedDeviceRefDoc.ReferenceDocumentTypeId = deviceRefDoc.ReferenceDocumentTypeId;
                     updatedDeviceRefDoc.ReferenceDocumentType = null;
 
                     updatedDeviceReferenceDocuments.Add(updatedDeviceRefDoc);
                 }
 
                 _createEntityRef.DeviceReferenceDocuments = updatedDeviceReferenceDocuments;
+            }
+
+            // Update existing Tag
+            if (!Equals(_cmd.Tag?.Id, null) && _cmd.Tag.Id != Guid.Empty)
+            {
+                var deviceTag = context.Tags
+                    .SingleOrDefault(tag => tag.Id == _cmd.Tag.Id);
+                if (deviceTag != null)
+                {
+                    deviceTag = AssetMapping.MapToTag(_cmd.Tag);
+                    await Task.Run(() => DbContext.UpdateRange(deviceTag));
+                }
+                _createEntityRef.TagId = _cmd.Tag.Id;
+                _createEntityRef.Tag = null;
             }
 
             // Update existing Type
@@ -304,20 +337,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 _createEntityRef.SubsystemCode = null;
             }
 
-            // Update existing Device Attribute
-            if (!Equals(_cmd.DeviceAttribute?.Id, null) && _cmd.DeviceAttribute.Id != Guid.Empty)
-            {
-                var deviceAttribute = context.DeviceAttributes
-                    .SingleOrDefault(deviceAttribute => deviceAttribute.Id == _cmd.DeviceAttribute.Id);
-                if (deviceAttribute != null)
-                {
-                    deviceAttribute = AssetMapping.MapToDeviceAttribute(_cmd.DeviceAttribute);
-                    await Task.Run(() => DbContext.UpdateRange(deviceAttribute));
-                }
-                _createEntityRef.DeviceAttributeId = _cmd.DeviceAttribute.Id;
-                _createEntityRef.DeviceAttribute = null;
-            }
-
             await DbContext.AddAsync(_createEntityRef);
             _result = _createEntityRef;
         }
@@ -327,10 +346,10 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             var context = (DbContext as EngineeringDbContext);
 
             _devices = context.Devices
-                .Where(p => p.AssetName == _cmd.AssetName)
+                .Where(p => p.TagId == _cmd.TagId)
                 .ToList();
 
-            return !_cmd.AssetName.Equals(Guid.Empty);
+            return !_cmd.TagId.Equals(Guid.Empty);
         }
 
         private ICollection<DeviceReferenceDocument> CreateDeviceReferenceDocumentItems()
@@ -341,9 +360,9 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             return _cmd.DeviceReferenceDocuments
                 .Select(item => new DeviceReferenceDocument()
                 {
-                    ReferenceDocumentId = Guid.Empty,
-                    DeviceId = Guid.Empty,
-                    ReferenceDocumentTypeId = Guid.Empty,
+                    ReferenceDocumentId = item.ReferenceDocumentId,
+                    DeviceId = item.DeviceId,
+                    ReferenceDocumentTypeId = item.ReferenceDocumentTypeId,
                     ReferenceDocument = AssetMapping.MapToReferenceDocument(item.ReferenceDocument),
                     ReferenceDocumentType = AssetMapping.MapToReferenceDocumentType(item.ReferenceDocumentType)
                 }).ToArray();
@@ -375,7 +394,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public string PlcSlotNumber { get; set; }
         public string ChannelNumber { get; set; }
         public string RevisionChanges { get; set; }
-        public string AssetName { get; set; }
         public string ConnectionParent { get; set; }
         public string InstrumentParent { get; set; }
         public string Package { get; set; }
@@ -406,7 +424,28 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public string RlPositionChainage { get; set; }
         public string Service { get; set; }
         public string Variable { get; set; }
+        public string CalibratedRangeMin { get; set; }
+        public string CalibratedRangeMax { get; set; }
+        public string CrUnits { get; set; }
+        public string ProcessRangeMin { get; set; }
+        public string ProcessRangeMax { get; set; }
+        public string PrUnits { get; set; }
         public Guid ProjectId { get; set; }
+        public Guid DeviceTypeId { get; set; }
+        public Guid TagId { get; set; }
+        public Guid? ManufacturerId { get; set; }
+        public Guid? DeviceModelId { get; set; }
+        public Guid? SkidNumberId { get; set; }
+        public Guid? StandNumberId { get; set; }
+        public Guid? JunctionBoxNumberId { get; set; }
+        public Guid? NatureOfSignalId { get; set; }
+        public Guid? FailStateId { get; set; }
+        public Guid? ZoneId { get; set; }
+        public Guid? BankId { get; set; }
+        public Guid? TrainId { get; set; }
+        public Guid? SystemCodeId { get; set; }
+        public Guid? SubsystemCodeId { get; set; }
+        public TagDto Tag { get; set; }
         public DeviceTypeDto Type { get; set; }
         public ManufacturerDto Manufacturer { get; set; }
         public DeviceModelDto Model { get; set; }
@@ -420,7 +459,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public ServiceTrainDto Train { get; set; }
         public SystemCodeDto SystemCode { get; set; }
         public SubsystemCodeDto SubsystemCode { get; set; }
-        public DeviceAttributeDto DeviceAttribute { get; set; }
         public IEnumerable<DeviceReferenceDocumentCreateCommandModel> DeviceReferenceDocuments { get; set; }
     }
 }

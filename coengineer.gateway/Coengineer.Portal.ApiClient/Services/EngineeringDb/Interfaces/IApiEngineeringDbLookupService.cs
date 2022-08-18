@@ -9,6 +9,8 @@ namespace Coengineer.Portal.ApiClient
     {
         Task<Response<List<DeviceDto>>> GetAssetsAsync();
 
+        Task<Response<List<TagDto>>> GetTagsAsync();
+
         Task<Response<List<DeviceTypeDto>>> GetDeviceTypesAsync();
 
         Task<Response<List<ManufacturerDto>>> GetManufacturersAsync();

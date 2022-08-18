@@ -8,7 +8,9 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid InvoiceId { get; set; }
 
-        public Guid ItemId { get; set; }
+        public string Item { get; set; }
+
+        public Guid? ItemId { get; set; }
 
         public InvoiceItemType ItemType { get; set; }
 

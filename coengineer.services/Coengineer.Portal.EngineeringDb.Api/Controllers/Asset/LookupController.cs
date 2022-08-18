@@ -48,6 +48,17 @@ namespace Coengineer.Portal.EngineeringDb.Api.Controllers
         }
 
         /// <summary>
+        /// Gets the list of Tag options
+        /// </summary>
+        [HttpGet]
+        [Route("lookup/tags")]
+        public async Task<IActionResult> GetTagsAsync()
+        {
+            var response = await _lookupService.GetTagsAsync();
+            return Ok(response);
+        }
+
+        /// <summary>
         /// Gets the list of Device Type options
         /// </summary>
         [HttpGet]

@@ -66,6 +66,19 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Gets the list of Tag options
+        /// </summary>
+        [HttpGet]
+        [Route("engineeringdb/lookup/tags")]
+        [ProducesResponseType(typeof(Response<List<TagDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetView)]
+        public async Task<IActionResult> GetTagsAsync()
+        {
+            var response = await _engineeringDbLookupService.GetTagsAsync();
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Gets the list of Device Type options
         /// </summary>
         [HttpGet]

@@ -8,7 +8,6 @@
     <Folder Include="Common\" />
     <Folder Include="Extensions\" />
     <Folder Include="Queries\Project\" />
-    <Folder Include="Scripts\Seed\" />
   </ItemGroup>
 
   <ItemGroup>
@@ -16,8 +15,11 @@
     <EmbeddedResource Include="Scripts\Asset\202208021638_Update-Reference-Document-Columns.sql" />
     <EmbeddedResource Include="Scripts\Asset\202208031421_Update-Device-and-Attribute-tables.sql" />
     <EmbeddedResource Include="Scripts\Asset\202208031638_Add-Foreign-Key-To-Subsystem-Table.sql" />
+    <EmbeddedResource Include="Scripts\Asset\202208091103_Correct-Asset-Name-Data.sql" />
+    <EmbeddedResource Include="Scripts\Asset\202208171600_Delete-Device-Attribute-table.sql" />
     <EmbeddedResource Include="Scripts\Project\202207111216_Create-Projects.sql" />
     <EmbeddedResource Include="Scripts\Project\202207191308_Rename-Deleted.sql" />
+    <EmbeddedResource Include="Scripts\Seed\202208101430_Seed-resource-tables.sql" />
     <EmbeddedResource Include="Scripts\202208081225_Add-databse-extension.sql" />
   </ItemGroup>
     

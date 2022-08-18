@@ -29,5 +29,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<RoleDto>>> GetRolesAysnc();
 
         Task<Response<List<UserDto>>> GetUsersAsync();
+
+        Task<Response<List<ContactDto>>> GetContactsAsync(ContactCriteriaDto criteria);
     }
 }

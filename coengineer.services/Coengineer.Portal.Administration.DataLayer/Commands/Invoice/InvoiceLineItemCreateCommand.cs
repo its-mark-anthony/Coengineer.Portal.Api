@@ -29,6 +29,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 InvoiceId = _cmd.InvoiceId,
                 ItemId = _cmd.ItemId,
                 ItemType = _cmd.ItemType,
+                Item = _cmd.Item,
                 Description = _cmd.Description,
                 Quantity = _cmd.Quantity,
                 UnitPrice = _cmd.UnitPrice,
@@ -52,8 +53,9 @@ namespace Coengineer.Portal.Administration.DataLayer
 
     public class InvoiceLineItemCreateCommandModel
     {
+        public string Item { get; set; }
         public Guid InvoiceId { get; set; }
-        public Guid ItemId { get; set; }
+        public Guid? ItemId { get; set; }
         public InvoiceItemType ItemType { get; set; }
         public string Description { get; set; }
         public int Quantity { get; set; }

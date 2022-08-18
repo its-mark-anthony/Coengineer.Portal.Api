@@ -30,17 +30,46 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Title = _cmd.Title,
                 InvoiceNo = GenerateOrderNo(),
-                InvoiceToId = _cmd.InvoiceToId,
+                InvoiceTo = _cmd.InvoiceTo,
+                InvoiceToContactId = _cmd.InvoiceToContactId,
                 OrderReference = _cmd.OrderReference,
                 InvoiceDate = _cmd.InvoiceDate,
-                PaymentDate = _cmd.InvoiceDate.Plus(Duration.FromDays(30)),
+                PaymentDate = _cmd.PaymentDate ?? _cmd.InvoiceDate.Plus(Duration.FromDays(30)),
                 EntityId = _cmd.EntityId,
                 EntityType = _cmd.EntityType,
-                Status  = InvoiceStatus.Draft,
+                Status = InvoiceStatus.Draft,
                 LineItems = CreateLineItems()
             };
 
+            // Create/Update InvoiceTo based on selected ContactId
+            var context = (DbContext as AdministrationDbContext);
+            if (!Equals(_createEntityRef.InvoiceToContactId, null))
+            {
+                var contact = context.Contacts
+                    .AsNoTracking()
+                    .SingleOrDefault(contact => contact.Id == _cmd.InvoiceToContactId);
+                if (contact != null)
+                    _createEntityRef.InvoiceTo = contact.Name;
+            }
+            else if(!string.IsNullOrEmpty(_createEntityRef.InvoiceTo))
+            {
+                var contact = context.Contacts
+                    .AsNoTracking()
+                    .SingleOrDefault(contact => contact.Name == _cmd.InvoiceTo &&
+                                     contact.Type == ContactOrigin.Invoice);
+                if (contact != null)
+                    _createEntityRef.InvoiceToContactId = contact.Id;
+                else
+                    _createEntityRef.Contact = new Contact
+                    {
+                        Name = _cmd.InvoiceTo,
+                        Type = ContactOrigin.Invoice,
+                        CompanyId = UserContext.CompanyId
+                    };
+            }
+
             await DbContext.AddAsync(_createEntityRef);
+
             _result.Id = _createEntityRef.Id;
         }
 
@@ -48,6 +77,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             _invoices = context.Invoices
+                .AsNoTracking()
                 .Where(p => p.EntityId == _cmd.EntityId)
                 .ToList();
 
@@ -55,6 +85,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 // Check Approval Path of Project
                 var _project = context.Projects
+                        .AsNoTracking()
                         .Include(project => project.EntityModuleApprovalPaths)
                         .Where(project => project.Id == _cmd.EntityId)
                         .AsEnumerable();
@@ -84,6 +115,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(item => new InvoiceLineItem()
                 {
                     InvoiceId = Guid.Empty,
+                    Item = item.Item,
                     ItemId = item.ItemId,
                     ItemType = item.ItemType,
                     Description = item.Description,
@@ -102,9 +134,11 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class InvoiceCreateCommandModel
     {
         public string Title { get; set; }
-        public Guid? InvoiceToId { get; set; }
+        public string InvoiceTo { get; set; }
+        public Guid? InvoiceToContactId { get; set; }
         public string OrderReference { get; set; }
         public Instant InvoiceDate { get; set; }
+        public Instant? PaymentDate { get; set; }
         public Guid EntityId { get; set; }
         public EntityType EntityType { get; set; }
         public IEnumerable<InvoiceLineItemCreateCommandModel> LineItems { get; set; }

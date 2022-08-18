@@ -27,6 +27,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                     .ThenInclude(document => document.ReferenceDocument)
                 .Include(device => device.DeviceReferenceDocuments)
                     .ThenInclude(document => document.ReferenceDocumentType)
+                .Include(device => device.Tag)
                 .Include(device => device.Type)
                 .Include(device => device.Model)
                 .Include(device => device.Manufacturer)
@@ -40,11 +41,12 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 .Include(device => device.Train)
                 .Include(device => device.SystemCode)
                 .Include(device => device.SubsystemCode)
-                .Include(device => device.DeviceAttribute)
                 .ConditionalWhere(() => _criteria.GetById && _criteria.Id.HasValue,
                     device => device.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => _criteria.ProjectId.HasValue,
                     device => device.ProjectId.Equals(_criteria.ProjectId.Value))
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.AssetName),
+                    device => device.Tag != null && device.Tag.AssetName.Contains(_criteria.AssetName))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Type),
                     device => device.Type != null && device.Type.Type.Contains(_criteria.Type))
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Manufacturer),
@@ -79,27 +81,24 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.SubsystemCode),
                     device => device.SubsystemCode != null &&
                     device.SubsystemCode.Code.Contains(_criteria.SubsystemCode))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.CalibratedRangeMin),
-                    device => device.DeviceAttribute != null && 
-                    device.DeviceAttribute.CalibratedRangeMin.Contains(_criteria.CalibratedRangeMin))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.CalibratedRangeMax),
-                    device => device.DeviceAttribute != null && 
-                    device.DeviceAttribute.CalibratedRangeMax.Contains(_criteria.CalibratedRangeMax))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.CrUnits),
-                    device => device.DeviceAttribute != null && 
-                    device.DeviceAttribute.CrUnits.Contains(_criteria.CrUnits))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.ProcessRangeMin),
-                    device => device.DeviceAttribute != null && 
-                    device.DeviceAttribute.ProcessRangeMin.Contains(_criteria.ProcessRangeMin))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.ProcessRangeMax),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.ProcessRangeMax.Contains(_criteria.ProcessRangeMax))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.PrUnits),
-                    device => device.DeviceAttribute != null &&
-                    device.DeviceAttribute.PrUnits.Contains(_criteria.PrUnits))
                 .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.AssetName),
-                    (_criteria.AssetName, device => device.AssetName))
+                    !string.IsNullOrWhiteSpace(_criteria.CalibratedRangeMin),
+                    (_criteria.CalibratedRangeMin, device => device.CalibratedRangeMin))
+                .ConditionalWhereContains(() =>
+                    !string.IsNullOrWhiteSpace(_criteria.CalibratedRangeMax),
+                    (_criteria.CalibratedRangeMax, device => device.CalibratedRangeMax))
+                .ConditionalWhereContains(() =>
+                    !string.IsNullOrWhiteSpace(_criteria.CrUnits),
+                    (_criteria.CrUnits, device => device.CrUnits))
+                .ConditionalWhereContains(() =>
+                    !string.IsNullOrWhiteSpace(_criteria.ProcessRangeMax),
+                    (_criteria.ProcessRangeMax, device => device.ProcessRangeMax))
+                .ConditionalWhereContains(() =>
+                    !string.IsNullOrWhiteSpace(_criteria.ProcessRangeMin),
+                    (_criteria.ProcessRangeMin, device => device.ProcessRangeMin))
+                .ConditionalWhereContains(() =>
+                    !string.IsNullOrWhiteSpace(_criteria.PrUnits),
+                    (_criteria.PrUnits, device => device.PrUnits))
                 .ConditionalWhereContains(() =>
                     !string.IsNullOrWhiteSpace(_criteria.RevisionChanges),
                     (_criteria.RevisionChanges, device => device.RevisionChanges))
