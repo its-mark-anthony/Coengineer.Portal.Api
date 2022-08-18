@@ -118,7 +118,7 @@ podTemplate(
                 build_target = target_branch.replaceAll( 'origin/', '' )
                 image_version = !target_version ?
                     build_target + "-" + commitSHAShort + "-" + System.currentTimeMillis() :
-                    target_version
+                    target_version.contains(version_prefix) ? target_version : "${version_prefix}-${target_version}";
             }
 
             // Build and run unit test
@@ -248,9 +248,8 @@ podTemplate(
                             passwordVariable: 'PASSWORD'
                         )
                     ]) {
-                        def normalized_tag_version = target_version.contains(version_prefix) ? target_version : "${version_prefix}-${target_version}"
-                        sh("git tag ${normalized_tag_version}")
-                        sh("git push https://${USERNAME}:${PASSWORD}@${git_repository} -f ${normalized_tag_version}")
+                        sh("git tag ${image_version}")
+                        sh("git push https://${USERNAME}:${PASSWORD}@${git_repository} -f ${image_version}")
 
                         // Remove old tags and retain top version_max records
                         def old_tags = sh(
