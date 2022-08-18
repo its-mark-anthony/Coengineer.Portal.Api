@@ -24,9 +24,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override IQueryable<InvoiceLineItemDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
-            var budgets = context.ProjectBudgets
-                .AsNoTracking();
-
             var query = context.InvoiceLineItems
                 .Include(lineItem => lineItem.Invoice)
                 .ConditionalWhere(() => _criteria.Id.HasValue,

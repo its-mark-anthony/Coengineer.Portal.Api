@@ -18,6 +18,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 InvoiceNo = entity.InvoiceNo,
                 PaymentDate = entity.PaymentDate,
                 InvoiceTo = entity.InvoiceTo,
+                InvoiceToContactId = entity.InvoiceToContactId,
+                Contact = ContactMapping.MapToContactDto(entity.Contact),
                 Title = entity.Title,
                 Status = entity.Status,
                 InvoiceDate = entity.InvoiceDate,

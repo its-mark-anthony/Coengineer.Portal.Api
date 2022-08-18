@@ -16,6 +16,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string InvoiceTo { get; set; }
 
+        public Guid? InvoiceToContactId { get; set; }
+
         public string OrderReference { get; set; }
 
         public Instant? InvoiceDate { get; set; }
@@ -46,5 +48,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         [NotMapped]
         public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
+
+        [NotMapped]
+        public virtual Contact Contact { get; set; }
     }
 }

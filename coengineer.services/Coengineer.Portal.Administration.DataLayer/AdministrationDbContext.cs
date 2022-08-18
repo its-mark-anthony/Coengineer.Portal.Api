@@ -66,6 +66,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<Invoice> Invoices { get; set; }
         public DbSet<InvoiceLineItem> InvoiceLineItems { get; set; }
 
+        public DbSet<Contact> Contacts { get; set; }
+
         public AdministrationDbContext(
             DbContextOptions<DbContextBase> options)
             : base(options)

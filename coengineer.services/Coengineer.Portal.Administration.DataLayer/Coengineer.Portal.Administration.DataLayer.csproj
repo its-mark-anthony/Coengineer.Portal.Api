@@ -81,6 +81,8 @@
     <EmbeddedResource Include="Scripts\Module\202206290824_Remove-module-table.sql" />
     <EmbeddedResource Include="Scripts\Approval\202208041038_Rename-Entity-Parent-Id-on-approval-histories.sql" />
     <EmbeddedResource Include="Scripts\Invoice\202208170927_Add-InvoiceTo-field.sql" />
+    <EmbeddedResource Include="Scripts\Contact\202208171659_Create-Contacts-schema.sql" />
+    <EmbeddedResource Include="Scripts\Invoice\202208180933_Add-InvoiceToContactId.sql" />
   </ItemGroup>
 
   <ItemGroup>

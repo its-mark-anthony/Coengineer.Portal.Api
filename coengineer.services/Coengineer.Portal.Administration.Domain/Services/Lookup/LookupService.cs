@@ -26,6 +26,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProjectClientPurchaseOrderListQuery _purchaseOrderQuery;
         private readonly IRoleListQuery _roleQuery;
         private readonly IUserListQuery _userQuery;
+        private readonly IContactListQuery _contactQuery;
 
         public LookupService(
             AdministrationDbContext context,
@@ -41,7 +42,8 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectTaskListQuery projectTaskQuery,
             IProjectClientPurchaseOrderListQuery purchaseOrderQuery,
             IRoleListQuery roleQuery,
-            IUserListQuery userQuery)
+            IUserListQuery userQuery,
+            IContactListQuery contactQuery)
             : base(context, context.UserContext, mapper, logger)
         {
             _approvalPathQuery = approvalPathQuery;
@@ -55,6 +57,7 @@ namespace Coengineer.Portal.Administration.Domain
             _purchaseOrderQuery = purchaseOrderQuery;
             _roleQuery = roleQuery;
             _userQuery = userQuery;
+            _contactQuery = contactQuery;
         }
 
         public async Task<Response<List<ApprovalPathDto>>> GetApprovalPathsAsync()
@@ -293,6 +296,26 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<List<UserDto>>.BadRequestError(
                     $"Error while retrieving users.");
+            }
+        }
+
+        public async Task<Response<List<ContactDto>>> GetContactsAsync(ContactCriteriaDto criteria)
+        {
+            try
+            {
+                var listCriteria = Mapper.Map<ContactListCriteria>(criteria);
+                var contactList = await Task.Run(() => _contactQuery
+                    .GetQuery(listCriteria)
+                    .ToList());
+                var totalCount = _userQuery.GetTotalCount();
+
+                return Response<List<ContactDto>>.Success(contactList, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ContactDto>>.BadRequestError(
+                    $"Error while retrieving contacts.");
             }
         }
     }

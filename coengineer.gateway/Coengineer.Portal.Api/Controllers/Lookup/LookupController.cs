@@ -186,5 +186,19 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _lookupService.GetUsersAsync();
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Gets the list of Contacts
+        /// <param name="criteria">Search Criteria</param>
+        /// </summary>
+        [HttpGet]
+        [Route("lookup/contacts")]
+        [ProducesResponseType(typeof(Response<List<ContactDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.UserView)]
+        public async Task<IActionResult> GetContactsAsync([FromQuery] ContactCriteriaDto criteria)
+        {
+            var response = await _lookupService.GetContactsAsync(criteria);
+            return ApiResponse(response);
+        }
     }
 }

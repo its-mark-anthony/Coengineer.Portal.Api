@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -26,6 +27,34 @@ namespace Coengineer.Portal.Administration.DataLayer
             _invoice.Title = _cmd.Title;
             _invoice.InvoiceTo = _cmd.InvoiceTo;
             _invoice.PaymentDate = _cmd.PaymentDate;
+            _invoice.InvoiceToContactId = _cmd.InvoiceToContactId;
+
+            // Create/Update InvoiceTo based on selected ContactId
+             var context = (DbContext as AdministrationDbContext);
+            if (!Equals(_invoice.InvoiceToContactId, null))
+            {
+                var contact = context.Contacts
+                    .AsNoTracking()
+                    .SingleOrDefault(contact => contact.Id == _cmd.InvoiceToContactId);
+                if (contact != null)
+                    _invoice.InvoiceTo = contact.Name;
+            }
+            else if(!string.IsNullOrEmpty(_invoice.InvoiceTo))
+            {
+                var contact = context.Contacts
+                    .AsNoTracking()
+                    .SingleOrDefault(contact => contact.Name == _cmd.InvoiceTo &&
+                                     contact.Type == ContactOrigin.Invoice);
+                if (contact != null)
+                    _invoice.InvoiceToContactId = contact.Id;
+                else
+                    _invoice.Contact = new Contact
+                    {
+                        Name = _cmd.InvoiceTo,
+                        Type = ContactOrigin.Invoice,
+                        CompanyId = UserContext.CompanyId
+                    };
+            }
 
             await Task.Run(() => DbContext.UpdateRange(_invoice));
             _result.Id = _invoice.Id;
@@ -47,6 +76,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid InvoiceId { get; set; }
         public string Title { get; set; }
         public string InvoiceTo { get; set; }
+        public Guid? InvoiceToContactId { get; set; }
         public Instant? PaymentDate { get; set; }
     }
 }

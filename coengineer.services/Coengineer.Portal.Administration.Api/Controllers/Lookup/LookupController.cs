@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Coengineer.Portal.Administration.Domain;
+using Coengineer.Portal.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -108,6 +109,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> GetUsersAsync()
         {
             var response = await _lookupService.GetUsersAsync();
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("lookup/contacts")]
+        public async Task<IActionResult> GetContactsAsync([FromQuery] ContactCriteriaDto criteria)
+        {
+            var response = await _lookupService.GetContactsAsync(criteria);
             return Ok(response);
         }
     }
