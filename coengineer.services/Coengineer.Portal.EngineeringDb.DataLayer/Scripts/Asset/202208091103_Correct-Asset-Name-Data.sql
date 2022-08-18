@@ -37,11 +37,11 @@ begin
 
     if (select not exists(select from information_schema.table_constraints 
         where table_schema = 'public' and table_name = 'devices' and constraint_name = 'fk_devices_tags')) then
-		alter table public.devices 
-			add constraint fk_devices_tags foreign key (tag_id) 
-			references public.tags (id) match simple
-			on update no action
-			on delete cascade;
+        alter table public.devices 
+            add constraint fk_devices_tags foreign key (tag_id) 
+            references public.tags (id) match simple
+            on update no action
+            on delete cascade;
     end if;
   end if;
 end;

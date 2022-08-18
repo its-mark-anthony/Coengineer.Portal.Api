@@ -112,6 +112,17 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
         public string Variable { get; set; }
 
+        public string CalibratedRangeMin { get; set; }
+
+        public string CalibratedRangeMax { get; set; }
+
+        public string CrUnits { get; set; }
+
+        public string ProcessRangeMin { get; set; }
+
+        public string ProcessRangeMax { get; set; }
+
+        public string PrUnits { get; set; }
         public Guid DeviceTypeId { get; set; }
 
         public Guid TagId { get; set; }
@@ -139,8 +150,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public Guid? SystemCodeId { get; set; }
 
         public Guid? SubsystemCodeId { get; set; }
-
-        public Guid? DeviceAttributeId { get; set; }
 
         public Guid ProjectId { get; set; }
 
@@ -171,8 +180,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public virtual SystemCode SystemCode { get; set; }
 
         public virtual SubsystemCode SubsystemCode { get; set; }
-
-        public virtual DeviceAttribute DeviceAttribute { get; set; }
 
         public virtual ICollection<DeviceReferenceDocument> DeviceReferenceDocuments { get; set; }
 

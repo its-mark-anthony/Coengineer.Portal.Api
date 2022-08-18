@@ -236,31 +236,11 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             return newSubsystemCode;
         }
 
-        public static DeviceAttribute MapToDeviceAttribute(DeviceAttributeDto deviceAttribute)
-        {
-            DeviceAttribute newDeviceAttribute = null;
-
-            if (deviceAttribute == null)
-                return newDeviceAttribute;
-
-            newDeviceAttribute = new DeviceAttribute
-            {
-                Id = deviceAttribute.Id,
-                CalibratedRangeMax = deviceAttribute.CalibratedRangeMax,
-                CalibratedRangeMin = deviceAttribute.CalibratedRangeMin,
-                CrUnits = deviceAttribute.CrUnits,
-                ProcessRangeMax = deviceAttribute.ProcessRangeMax,
-                ProcessRangeMin = deviceAttribute.ProcessRangeMin,
-                PrUnits = deviceAttribute.PrUnits,
-            };
-
-            return newDeviceAttribute;
-        }
-
         public static ReferenceDocument MapToReferenceDocument
             (ReferenceDocumentDto referenceDocument)
         {
-            return new ReferenceDocument
+            return referenceDocument == null ? null :
+                new ReferenceDocument
             {
                 Id = referenceDocument.Id,
                 DocumentNumber = referenceDocument.DocumentNumber,
@@ -273,7 +253,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public static ReferenceDocumentType MapToReferenceDocumentType
             (ReferenceDocumentTypeDto referenceDocumentType)
         {
-            return new ReferenceDocumentType
+            return referenceDocumentType == null ? null : 
+                new ReferenceDocumentType
             {
                 Id = referenceDocumentType.Id,
                 Type = referenceDocumentType.Type,
@@ -499,6 +480,12 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 HardwiredIoNumber = device.HardwiredIoNumber,
                 SoftIoNumber = device.SoftIoNumber,
                 TerminalNumber = device.TerminalNumber,
+                CalibratedRangeMax = device.CalibratedRangeMax,
+                CalibratedRangeMin = device.CalibratedRangeMin,
+                CrUnits = device.CrUnits,
+                ProcessRangeMax = device.ProcessRangeMax,
+                ProcessRangeMin = device.ProcessRangeMin,
+                PrUnits = device.PrUnits,
                 SkidNumber = device.SkidNumber != null ? MapToSkidNumberDto(device.SkidNumber) : null,
                 StandNumber = device.StandNumber != null ?
                     MapToStandNumberDto(device.StandNumber) : null,
@@ -520,11 +507,21 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                     MapToSubsystemCodeDto(device.SubsystemCode) : null,
                 DeviceReferenceDocuments = device.DeviceReferenceDocuments?
                     .Select(item => MapToDeviceReferenceDocumentDto(item)).ToArray(),
-                DeviceAttribute = device.DeviceAttribute != null ?
-                    MapToDeviceAttributeDto(device.DeviceAttribute) : null,
                 DeviceTypeId = device.DeviceTypeId,
-                DeviceAttributeId = device.DeviceAttributeId,
-                ProjectId = device.ProjectId
+                ProjectId = device.ProjectId,
+                TagId = device.TagId,
+                DeviceModelId = device.DeviceModelId,
+                ManufacturerId = device.ManufacturerId,
+                SkidNumberId = device.SkidNumberId,
+                StandNumberId = device.StandNumberId,
+                JunctionBoxNumberId = device.JunctionBoxNumberId,
+                NatureOfSignalId = device.NatureOfSignalId,
+                FailStateId = device.FailStateId,
+                ZoneId = device.ZoneId,
+                BankId = device.BankId,
+                TrainId = device.TrainId,
+                SystemCodeId = device.SystemCodeId,
+                SubsystemCodeId = device.SubsystemCodeId,
             };
         }
 
@@ -536,27 +533,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 Id = referenceDocumentType.Id,
                 Type = referenceDocumentType.Type,
             };
-        }
-
-        public static DeviceAttributeDto MapToDeviceAttributeDto(DeviceAttribute deviceAttribute)
-        {
-            DeviceAttributeDto newDeviceAttribute = null;
-
-            if (deviceAttribute == null)
-                return newDeviceAttribute;
-
-            newDeviceAttribute = new DeviceAttributeDto
-            {
-                Id = deviceAttribute.Id,
-                CalibratedRangeMax = deviceAttribute.CalibratedRangeMax,
-                CalibratedRangeMin = deviceAttribute.CalibratedRangeMin,
-                CrUnits = deviceAttribute.CrUnits,
-                ProcessRangeMax = deviceAttribute.ProcessRangeMax,
-                ProcessRangeMin = deviceAttribute.ProcessRangeMin,
-                PrUnits = deviceAttribute.PrUnits,
-            };
-
-            return newDeviceAttribute;
         }
         #endregion
 
@@ -619,6 +595,12 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             device.HardwiredIoNumber = updateCommandModel.HardwiredIoNumber;
             device.SoftIoNumber = updateCommandModel.SoftIoNumber;
             device.TerminalNumber = updateCommandModel.TerminalNumber;
+            device.CalibratedRangeMax = updateCommandModel.CalibratedRangeMax;
+            device.CalibratedRangeMin = updateCommandModel.CalibratedRangeMin;
+            device.CrUnits = updateCommandModel.CrUnits;
+            device.ProcessRangeMax = updateCommandModel.ProcessRangeMax;
+            device.ProcessRangeMin = updateCommandModel.ProcessRangeMin;
+            device.PrUnits = updateCommandModel.PrUnits;
 
             device.TagId = updateCommandModel.Tag?.Id ?? Guid.Empty;
             device.Tag ??= MapToTag(updateCommandModel.Tag);
@@ -661,9 +643,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
             device.SubsystemCodeId = updateCommandModel.SubsystemCode?.Id ?? null;
             device.SubsystemCode ??= MapToSubsystemCode(updateCommandModel.SubsystemCode);
-
-            device.DeviceAttributeId = updateCommandModel.DeviceAttribute?.Id ?? null;
-            device.DeviceAttribute ??= MapToDeviceAttribute(updateCommandModel.DeviceAttribute);
         }
         #endregion
     }

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
 namespace Coengineer.Portal.Models
@@ -9,10 +10,34 @@ namespace Coengineer.Portal.Models
         public bool IsInstrument { get; set; }
 
         [Required(ErrorMessage = "Cannot be blank.")]
-        public DeviceTypeDto Type { get; set; }
+        public Guid DeviceTypeId { get; set; }
 
         [Required(ErrorMessage = "Cannot be blank.")]
-        public TagDto Tag { get; set; }
+        public Guid TagId { get; set; }
+
+        public Guid? ManufacturerId { get; set; }
+
+        public Guid? DeviceModelId { get; set; }
+
+        public Guid? SkidNumberId { get; set; }
+
+        public Guid? StandNumberId { get; set; }
+
+        public Guid? JunctionBoxNumberId { get; set; }
+
+        public Guid? NatureOfSignalId { get; set; }
+
+        public Guid? FailStateId { get; set; }
+
+        public Guid? ZoneId { get; set; }
+
+        public Guid? BankId { get; set; }
+
+        public Guid? TrainId { get; set; }
+
+        public Guid? SystemCodeId { get; set; }
+
+        public Guid? SubsystemCodeId { get; set; }
 
         public bool? VendorSupplied { get; set; }
 
@@ -118,6 +143,22 @@ namespace Coengineer.Portal.Models
 
         public string Variable { get; set; }
 
+        public string CalibratedRangeMin { get; set; }
+
+        public string CalibratedRangeMax { get; set; }
+
+        public string CrUnits { get; set; }
+
+        public string ProcessRangeMin { get; set; }
+
+        public string ProcessRangeMax { get; set; }
+
+        public string PrUnits { get; set; }
+
+        public DeviceTypeDto Type { get; set; }
+
+        public TagDto Tag { get; set; }
+
         public ManufacturerDto Manufacturer { get; set; }
 
         public DeviceModelDto Model { get; set; }
@@ -141,8 +182,6 @@ namespace Coengineer.Portal.Models
         public SystemCodeDto SystemCode { get; set; }
 
         public SubsystemCodeDto SubsystemCode { get; set; }
-
-        public DeviceAttributeDto DeviceAttribute { get; set; }
 
         public IEnumerable<DeviceReferenceDocumentDto> DeviceReferenceDocuments { get; set; }
     }

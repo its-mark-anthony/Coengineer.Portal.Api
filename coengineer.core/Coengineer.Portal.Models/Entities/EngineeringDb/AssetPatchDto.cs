@@ -1,10 +1,21 @@
 ﻿using Coengineer.Portal.Shared;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace Coengineer.Portal.Models
 {
     public class AssetPatchDto : IPatchable
     {
+        [Required(ErrorMessage = "Cannot be blank.")]
+        public bool IsInstrument { get; set; }
+
+        [Required(ErrorMessage = "Cannot be blank.")]
+        public Guid DeviceTypeId { get; set; }
+
+        [Required(ErrorMessage = "Cannot be blank.")]
+        public Guid TagId { get; set; }
+
         public bool? VendorSupplied { get; set; }
 
         public bool? IsControlled { get; set; }
@@ -109,32 +120,66 @@ namespace Coengineer.Portal.Models
 
         public string Variable { get; set; }
 
-        //public ManufacturerDto Manufacturer { get; set; }
+        public string CalibratedRangeMin { get; set; }
 
-        //public DeviceModelDto Model { get; set; }
+        public string CalibratedRangeMax { get; set; }
 
-        //public SkidNumberDto SkidNumber { get; set; }
+        public string CrUnits { get; set; }
 
-        //public StandNumberDto StandNumber { get; set; }
+        public string ProcessRangeMin { get; set; }
 
-        //public JunctionBoxNumberDto JunctionBoxNumber { get; set; }
+        public string ProcessRangeMax { get; set; }
 
-        //public NatureOfSignalDto NatureOfSignal { get; set; }
+        public string PrUnits { get; set; }
 
-        //public FailStateDto FailState { get; set; }
+        public Guid? ManufacturerId { get; set; }
 
-        //public ServiceZoneDto Zone { get; set; }
+        public Guid? DeviceModelId { get; set; }
 
-        //public ServiceBankDto Bank { get; set; }
+        public Guid? SkidNumberId { get; set; }
 
-        //public ServiceTrainDto Train { get; set; }
+        public Guid? StandNumberId { get; set; }
 
-        //public SystemCodeDto SystemCode { get; set; }
+        public Guid? JunctionBoxNumberId { get; set; }
 
-        //public SubsystemCodeDto SubsystemCode { get; set; }
+        public Guid? NatureOfSignalId { get; set; }
 
-        //public DeviceAttributeDto DeviceAttribute { get; set; }
+        public Guid? FailStateId { get; set; }
 
-        //public IEnumerable<DeviceReferenceDocumentDto> DeviceReferenceDocuments { get; set; }
+        public Guid? ZoneId { get; set; }
+
+        public Guid? BankId { get; set; }
+
+        public Guid? TrainId { get; set; }
+
+        public Guid? SystemCodeId { get; set; }
+
+        public Guid? SubsystemCodeId { get; set; }
+
+        public ManufacturerDto Manufacturer { get; set; }
+
+        public DeviceModelDto Model { get; set; }
+
+        public SkidNumberDto SkidNumber { get; set; }
+
+        public StandNumberDto StandNumber { get; set; }
+
+        public JunctionBoxNumberDto JunctionBoxNumber { get; set; }
+
+        public NatureOfSignalDto NatureOfSignal { get; set; }
+
+        public FailStateDto FailState { get; set; }
+
+        public ServiceZoneDto Zone { get; set; }
+
+        public ServiceBankDto Bank { get; set; }
+
+        public ServiceTrainDto Train { get; set; }
+
+        public SystemCodeDto SystemCode { get; set; }
+
+        public SubsystemCodeDto SubsystemCode { get; set; }
+
+        public IEnumerable<DeviceReferenceDocumentDto> DeviceReferenceDocuments { get; set; }
     }
 }

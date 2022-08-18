@@ -29,6 +29,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             _createEntityRef = new DeviceReferenceDocument()
             {
                 DeviceId = _cmd.DeviceId,
+                ReferenceDocumentTypeId = _cmd.ReferenceDocumentTypeId,
+                ReferenceDocumentId = _cmd.ReferenceDocumentId,
                 ReferenceDocument = AssetMapping.MapToReferenceDocument(_cmd.ReferenceDocument),
                 ReferenceDocumentType = AssetMapping.MapToReferenceDocumentType(_cmd.ReferenceDocumentType),
             };

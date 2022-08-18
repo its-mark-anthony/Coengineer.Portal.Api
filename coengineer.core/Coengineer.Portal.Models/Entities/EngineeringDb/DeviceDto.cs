@@ -5,8 +5,6 @@ namespace Coengineer.Portal.Models
 {
     public class DeviceDto : EntityBaseDto
     {
-        public Guid? DeviceAttributeId { get; set; }
-
         public bool IsInstrument { get; set; }
 
         public bool? VendorSupplied { get; set; }
@@ -113,11 +111,47 @@ namespace Coengineer.Portal.Models
 
         public string Variable { get; set; }
 
+        public string CalibratedRangeMin { get; set; }
+
+        public string CalibratedRangeMax { get; set; }
+
+        public string CrUnits { get; set; }
+
+        public string ProcessRangeMin { get; set; }
+
+        public string ProcessRangeMax { get; set; }
+
+        public string PrUnits { get; set; }
+
         public Guid DeviceTypeId { get; set; }
 
         public Guid ProjectId { get; set; }
 
         public Guid TagId { get; set; }
+
+        public Guid? ManufacturerId { get; set; }
+
+        public Guid? DeviceModelId { get; set; }
+
+        public Guid? SkidNumberId { get; set; }
+
+        public Guid? StandNumberId { get; set; }
+
+        public Guid? JunctionBoxNumberId { get; set; }
+
+        public Guid? NatureOfSignalId { get; set; }
+
+        public Guid? FailStateId { get; set; }
+
+        public Guid? ZoneId { get; set; }
+
+        public Guid? BankId { get; set; }
+
+        public Guid? TrainId { get; set; }
+
+        public Guid? SystemCodeId { get; set; }
+
+        public Guid? SubsystemCodeId { get; set; }
 
         public TagDto Tag { get; set; }
 
@@ -146,8 +180,6 @@ namespace Coengineer.Portal.Models
         public SystemCodeDto SystemCode { get; set; }
 
         public SubsystemCodeDto SubsystemCode { get; set; }
-
-        public DeviceAttributeDto DeviceAttribute { get; set; }
 
         public ICollection<DeviceReferenceDocumentDto> DeviceReferenceDocuments { get; set; }
     }

@@ -8,7 +8,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
     {
         public DbSet<Project> Projects { get; set; }
         public DbSet<Device> Devices { get; set; }
-        public DbSet<DeviceAttribute> DeviceAttributes { get; set; }
         public DbSet<DeviceModel> DeviceModels { get; set; }
         public DbSet<DeviceReferenceDocument> DeviceReferenceDocuments { get; set; }
         public DbSet<DeviceType> DeviceTypes { get; set; }
