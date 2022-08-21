@@ -5,6 +5,8 @@ namespace Coengineer.Portal.Models
 {
     public class AttachmentUploadDto
     {
+        public Guid? Id { get; set; }
+
         public Guid EntityId { get; set; }
 
         public EntityType EntityType { get; set; }
@@ -27,5 +29,7 @@ namespace Coengineer.Portal.Models
 
             set { _savedFileName = value; }
         }
+
+        public string FileUrl { get; set; }
     }
 }

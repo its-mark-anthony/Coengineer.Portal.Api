@@ -331,13 +331,11 @@ namespace Coengineer.Portal.Administration.Domain
         private async Task<ICollection<AttachmentDto>> GetRelatedAttachmentsAsync(Guid id)
         {
             var attachmentResponse = await _attachmentService.GetAttachmentsAsync(
-                new Request<AttachmentsCriteria>(
-                    new AttachmentsCriteria()
-                    {
-                        EntityId = id,
-                        EntityType = EntityType.Project,
-                    })
-                );
+                new AttachmentsCriteriaDto
+                {
+                    EntityId = id,
+                    EntityType = EntityType.Project,
+                });
 
             return attachmentResponse.Data;
         }

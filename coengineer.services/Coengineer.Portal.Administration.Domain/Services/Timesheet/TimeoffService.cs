@@ -197,13 +197,11 @@ namespace Coengineer.Portal.Administration.Domain
                 return;
 
             var attachmentResponse = await _attachmentService.GetAttachmentsAsync(
-                new Request<AttachmentsCriteria>(
-                    new AttachmentsCriteria()
-                    {
+                new AttachmentsCriteriaDto
+                {
                         EntityId = timeoffRange.Id,
                         EntityType = EntityType.Timeoff,
-                    })
-                );
+                });
 
             timeoffRange.Attachments = attachmentResponse.Data;
         }

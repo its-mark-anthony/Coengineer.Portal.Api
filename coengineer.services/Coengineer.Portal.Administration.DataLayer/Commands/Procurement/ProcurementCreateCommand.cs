@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -19,16 +18,12 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbCommandBase2<ProcurementCreateCommandModel, Procurement>,
         IProcurementCreateCommand
     {
-        private readonly IMapper _mapper;
-
         private ICollection<Procurement> _procurements;
         private Procurement _createEntityRef;
 
-        public ProcurementCreateCommand(AdministrationDbContext dbContext,
-            IMapper mapper)
+        public ProcurementCreateCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
-        { _mapper = mapper; }
-
+        { }
 
         protected override async Task BuildCommandAsync()
         {

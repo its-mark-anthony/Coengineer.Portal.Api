@@ -11,6 +11,6 @@ namespace Coengineer.Portal.Core
 
         public JobSummaryDto JobDataSummary { get; set; }
 
-        public IEnumerable<AttachmentSaveDto> Requests { get; set; }
+        public IEnumerable<AttachmentUploadDto> Requests { get; set; }
     }
 }
