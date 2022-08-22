@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class AttachmentUploadRequestsDto
+    public class AttachmentUploadRequestsDto : JobReferenceDto
     {
         public IEnumerable<AttachmentUploadDto> Attachments { get; set; }
     }

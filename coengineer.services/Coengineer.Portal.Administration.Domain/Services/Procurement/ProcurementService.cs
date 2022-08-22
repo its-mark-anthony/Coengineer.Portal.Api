@@ -398,13 +398,11 @@ namespace Coengineer.Portal.Administration.Domain
                 return;
 
             var attachmentResponse = await _attachmentService.GetAttachmentsAsync(
-                new Request<AttachmentsCriteria>(
-                    new AttachmentsCriteria()
-                    {
-                        EntityId = procurement.Vendor.Id,
-                        EntityType = EntityType.Procurement,
-                    })
-                );
+                new AttachmentsCriteriaDto
+                {
+                    EntityId = procurement.Vendor.Id,
+                    EntityType = EntityType.Procurement,
+                });
 
             procurement.Vendor.Attachments = attachmentResponse.Data;
         }
@@ -429,11 +427,8 @@ namespace Coengineer.Portal.Administration.Domain
                         Convert.FromBase64String(file.Base64Contents) : null
                 });
 
-            var attachmentResponse = await _attachmentService.UploadAttachmentsAsync(
-                new AttachmentUploadRequestsDto()
-                {
-                    Attachments = saveAttachments
-                });
+           await _attachmentService.UploadAttachmentsAsync(
+               new AttachmentUploadRequestsDto() { Attachments = saveAttachments });
         }
 
         private async Task SaveRelatedAttachmentsAsync(

@@ -11,13 +11,11 @@ namespace Coengineer.Portal.Administration.Domain
     {
         Task<Response<AttachmentDto>> GetAttachmentAsync(Guid id);
 
-        Task<Response<List<AttachmentDto>>> GetAttachmentsAsync(Request<AttachmentsCriteria> request);
-
-        Task<Response<AttachmentDto>> SaveAttachmentAsync(AttachmentSaveDto attachment);
+        Task<Response<List<AttachmentDto>>> GetAttachmentsAsync(AttachmentsCriteriaDto criteria);
 
         Task<Response<AttachmentDto>> UploadAttachmentAsync(AttachmentUploadDto attachment);
 
-        Task<Response<List<AttachmentDto>>> UploadAttachmentsAsync(AttachmentUploadRequestsDto attachment);
+        Task<Response<JobSummaryDto>> UploadAttachmentsAsync(AttachmentUploadRequestsDto attachment);
 
         Task<Response<bool>> DeleteAttachmentAsync(Guid id);
     }

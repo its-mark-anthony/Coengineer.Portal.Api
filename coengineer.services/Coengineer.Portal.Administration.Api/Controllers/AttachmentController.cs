@@ -31,10 +31,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpGet]
         public async Task<IActionResult> GetAttachmentsAsync(
-            [FromQuery] AttachmentsCriteria criteria)
+            [FromQuery] AttachmentsCriteriaDto criteria)
         {
-            var request = new Request<AttachmentsCriteria>(criteria);
-            var status = await _attachmentService.GetAttachmentsAsync(request);
+            var status = await _attachmentService.GetAttachmentsAsync(criteria);
             return Ok(status);
         }
 

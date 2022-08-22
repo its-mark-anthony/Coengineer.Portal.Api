@@ -61,7 +61,7 @@ namespace Coengineer.Portal.Administration.Domain
                     .SetStatus(JobStatus.InProgress)
                     .SetResourceId(request.EntityId);
 
-                var response = await _attachmentService.SaveAttachmentAsync(request);
+                var response = await _attachmentService.UploadAttachmentAsync(request);
                 if (response.Succeeded)
                 {
                     var jobInfo = new AttachmentJobInfo()
