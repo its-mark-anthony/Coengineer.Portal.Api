@@ -31,7 +31,6 @@ namespace Coengineer.Portal.Api
             CreateMap<PermissionsCriteriaDto, PermissionsCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<RolePermissionsCriteriaDto, RolePermissionsCriteria>(MemberList.Destination).ReverseMap();
 
-            CreateMap<JobsCriteriaDto, JobsCriteria>(MemberList.Destination).ReverseMap();
             CreateMap<ModulesCriteriaDto, ModulesCriteria>(MemberList.Destination).ReverseMap();
 
             CreateMap<EntityModuleApprovalPathsCriteriaDto, EntityModuleApprovalPathsCriteria>(MemberList.Destination).ReverseMap();

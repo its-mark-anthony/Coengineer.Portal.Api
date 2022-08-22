@@ -27,10 +27,9 @@ namespace Coengineer.Portal.Administration.Api
 
         [HttpGet]
         public async Task<IActionResult> GetAllAsync(
-            [FromQuery] JobsCriteria criteria)
+            [FromQuery] JobsCriteriaDto criteria)
         {
-            var dbRequest = new Request<JobsCriteria>(criteria);
-            var entities = await _jobService.GetJobsAsync(dbRequest);
+            var entities = await _jobService.GetJobsAsync(criteria);
             return Ok(entities);
         }
     }

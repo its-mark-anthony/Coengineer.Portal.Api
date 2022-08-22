@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IMapper _mapper;
         private readonly IEventBusJob _eventBusJob;
         private readonly IEnvironmentSettingsBase _environmentSettings;
-
+        private readonly IJobService _jobService;
         public NotifyJobEventHandler(
             IServiceProvider serviceProvider,
 
@@ -29,7 +29,9 @@ namespace Coengineer.Portal.Administration.Domain
             IEnvironmentSettingsBase environmentSettings,
             ILogger<NotifyJobEventHandler> logger,
             IMapper mapper,
-            IEventBusJob eventBusJob)
+            IEventBusJob eventBusJob,
+
+            IJobService jobService)
             : base(serviceProvider)
         {
             _context = context;
@@ -37,67 +39,13 @@ namespace Coengineer.Portal.Administration.Domain
             _logger = logger;
             _mapper = mapper;
             _eventBusJob = eventBusJob;
+            _jobService = jobService;
         }
 
         public async Task Handle(NotifyJobEvent @event)
         {
-            Job jobDetails = null;
-            var jobAlreadyExist = false;
-
-            // Create the user information
-            if (@event.Job.Id.HasValue)
-            {
-                var queryRequest = new Request<JobsCriteria>(new JobsCriteria() { Id = (Guid)@event.Job.Id });
-                var queryPayload = new GetJobsQuery(_context, queryRequest);
-                var queryResult = await queryPayload.ExecuteQueryAsync();
-                if (queryResult.Failed)
-                {
-                    _logger.LogError(queryResult.ErrorMessage);
-                    return;
-                }
-
-                jobAlreadyExist = !queryResult.Data.IsNullOrEmpty();
-                jobDetails = queryResult.Data.FirstOrDefault() ?? new Job();
-                jobDetails.Id = (Guid)@event.Job.Id;
-
-                // TODO(apascual): As of now we want to delete all associated
-                // task for specific job, however, in the future we may want to consider
-                // updating the task and notify the changes to client side, in that case
-                // we want to iterate to update individual data for the task.
-                if (!jobDetails.Tasks.IsNullOrEmpty())
-                {
-                    var existingTasks = new DeleteEntitiesCommand<JobTask>(
-                        _context, jobDetails.Tasks.ToArray());
-                    await existingTasks.ExecuteAsync();
-                }
-            }
-            var mappedEntity = _mapper.Map(@event.Job, jobDetails);
-
-            if (jobAlreadyExist)
-            {
-                mappedEntity.UpdatedOn = @event.CreationDate;
-                var updateCommand = new UpdateEntitiesCommand<Job>(
-                    _context, mappedEntity);
-                var updateResult = await updateCommand.ExecuteAsync();
-                if (updateResult.Failed)
-                {
-                    _logger.LogError(updateResult.ErrorMessage);
-                    return;
-                }
-                NotifyJobChange(updateResult.Data?.ToList()?.FirstOrDefault());
-            }
-            else
-            {
-                mappedEntity.CreatedOn = @event.CreationDate;
-                var createCommand = new CreateEntitiesCommand<Job>(_context, mappedEntity);
-                var createResult = await createCommand.ExecuteAsync();
-                if (createResult.Failed)
-                {
-                    _logger.LogError(createResult.ErrorMessage);
-                    return;
-                }
-                NotifyJobChange(createResult.Data?.ToList()?.FirstOrDefault());
-            }
+            var jobResult = await _jobService.SaveJobAsync(@event.Job.Id, @event.Job);
+            NotifyJobChange(jobResult.Data);
         }
 
         public async Task<bool> Validate(NotifyJobEvent @event)
@@ -109,32 +57,26 @@ namespace Coengineer.Portal.Administration.Domain
             if (!hasJobData) { return hasJobData; }
 
             //  Validate agains the existence of job in the database
-            var jobCriteria = new JobsCriteria()
+            var jobCriteria = new JobsCriteriaDto()
             {
                 Id = @event.Job.Id,
                 StartDate = @event.Job.StartDate,
                 EndDate = @event.Job.EndDate,
                 Statuses = new List<JobStatus>() { @event.Job.Status }
             };
-            var jobQuery = new GetJobsQuery(
-                _context, 
-                new Request<JobsCriteria>(jobCriteria));
-            var jobResult = await jobQuery.ExecuteQueryAsync();
-            var jobList = jobResult.Data?.ToList();
-            return !jobList.Any();
+            var jobList = await _jobService.GetJobsAsync(jobCriteria);
+            return !jobList.Data.Any();
         }
 
-        private void NotifyJobChange(Job job)
+        private void NotifyJobChange(JobDto job)
         {
             if (job == null) { return; }
-            var jobDto = _mapper.Map<JobDto>(job);
-
             var routingKey = JobUtility.GenerateRoutingKey(
                 _environmentSettings.RabbitMqWebstompRoutePrefix,
                 job.CompanyId.ToString(),
                 _environmentSettings.RabbitMqWebstompSalt);
 
-            _eventBusJob.Publish(routingKey, jobDto);
+            _eventBusJob.Publish(routingKey, job);
         }
     }
 }
