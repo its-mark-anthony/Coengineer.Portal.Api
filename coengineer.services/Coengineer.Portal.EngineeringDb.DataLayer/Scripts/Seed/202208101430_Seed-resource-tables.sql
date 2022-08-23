@@ -1,10 +1,5 @@
 do $$
 begin
-  if (not exists(select from public.tags)) then
-    insert into public.tags(id, asset_name, asset_description, created_on)
-      values (gen_random_uuid(), N'Test Asset Name 1', N'Test Asset Name 1', timezone('utc', now()));
-  end if;
-
   if (not exists(select from public.device_types)) then
     insert into public.device_types(id, type, description, created_on)
       values (gen_random_uuid(), N'Test Type 1', N'Test Type 1', timezone('utc', now()));

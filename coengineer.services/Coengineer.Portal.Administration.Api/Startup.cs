@@ -30,10 +30,10 @@ namespace Coengineer.Portal.Administration.Api
                     .ConfigureResponseCompression()
                     .ConfigureCoreServices<IEntityServiceBase>("Coengineer.Portal.Administration.Domain")
                     //.ConfigureHangfire()
+                    .ConfigureStorage()
                     .ConfigureEventBus()
                     .ConfigureEventHandlers()
-                    .ConfigureEventSubscribers()
-                    .ConfigureStorage();
+                    .ConfigureEventSubscribers();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
