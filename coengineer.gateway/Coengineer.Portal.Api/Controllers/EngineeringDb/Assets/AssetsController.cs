@@ -138,5 +138,20 @@ namespace Coengineer.Portal.Api.Controllers
             return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Creates the Asset Io
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/{id}/ios")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateAssetIoAsync(
+            Guid id, [FromBody] DeviceIoSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateAssetIoAsync(id, payload);
+            return ApiResponse(response);
+        }
     }
 }

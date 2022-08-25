@@ -28,6 +28,8 @@ namespace Coengineer.Portal.Models
 
         public string TerminalNumber { get; set; }
 
+        public string SoftwareModuleName { get; set; }
+
         public string AssetName { get; set; }
 
         public string RevisionChanges { get; set; }

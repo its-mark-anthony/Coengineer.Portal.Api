@@ -23,6 +23,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         {
             var context = DbContext as EngineeringDbContext;
             var query = context.Devices
+                .Include(device => device.DeviceIos)
                 .Include(device => device.DeviceReferenceDocuments)
                     .ThenInclude(document => document.ReferenceDocument)
                 .Include(device => device.DeviceReferenceDocuments)
@@ -231,10 +232,9 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 .ConditionalWhereContains(() =>
                     !string.IsNullOrWhiteSpace(_criteria.TerminalNumber),
                     (_criteria.TerminalNumber, device => device.TerminalNumber))
-                .ConditionalWhere(() => _criteria.HardwiredIoNumber.HasValue,
-                    device => device.HardwiredIoNumber.Equals(_criteria.HardwiredIoNumber))
-                .ConditionalWhere(() => _criteria.SoftIoNumber.HasValue,
-                    device => device.SoftIoNumber.Equals(_criteria.SoftIoNumber))
+                .ConditionalWhereContains(() =>
+                    !string.IsNullOrWhiteSpace(_criteria.SoftwareModuleName),
+                    (_criteria.SoftwareModuleName, device => device.SoftwareModuleName))
                 .ConditionalWhere(() => _criteria.LoadKw.HasValue,
                     device => device.LoadKw.Equals(_criteria.LoadKw))
                 .ConditionalWhere(() => _criteria.Voltage.HasValue,
@@ -278,6 +278,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public int? HardwiredIoNumber { get; set; }
 
         public int? SoftIoNumber { get; set; }
+
+        public string SoftwareModuleName { get; set; }
 
         public string TerminalNumber { get; set; }
 

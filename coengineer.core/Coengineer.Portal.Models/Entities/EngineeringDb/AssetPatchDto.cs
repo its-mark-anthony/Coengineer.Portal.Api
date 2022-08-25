@@ -28,9 +28,7 @@ namespace Coengineer.Portal.Models
 
         public decimal? Revision { get; set; }
 
-        public int? HardwiredIoNumber { get; set; }
-
-        public int? SoftIoNumber { get; set; }
+        public string SoftwareModuleName { get; set; }
 
         public string TerminalNumber { get; set; }
 
@@ -181,5 +179,6 @@ namespace Coengineer.Portal.Models
         public SubsystemCodeDto SubsystemCode { get; set; }
 
         public IEnumerable<DeviceReferenceDocumentDto> DeviceReferenceDocuments { get; set; }
+        public IEnumerable<DeviceIoDto> DeviceIos { get; set; }
     }
 }

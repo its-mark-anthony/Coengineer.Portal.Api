@@ -20,9 +20,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
         public decimal? Revision { get; set; }
 
-        public int? HardwiredIoNumber { get; set; }
-
-        public int? SoftIoNumber { get; set; }
+        public string SoftwareModuleName { get; set; }
 
         public string TerminalNumber { get; set; }
 
@@ -182,6 +180,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public virtual SubsystemCode SubsystemCode { get; set; }
 
         public virtual ICollection<DeviceReferenceDocument> DeviceReferenceDocuments { get; set; }
+
+        public virtual ICollection<DeviceIo> DeviceIos { get; set; }
 
     }
 }

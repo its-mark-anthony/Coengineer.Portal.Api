@@ -421,6 +421,18 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             };
         }
 
+        public static DeviceIoDto MapToDeviceIoDto(DeviceIo deviceIo)
+        {
+            return new DeviceIoDto
+            {
+                Id = deviceIo.Id,
+                DeviceId = deviceIo.DeviceId,
+                IoType = deviceIo.IoType,
+                IoClassification = deviceIo.IoClassification,
+                IoDescription = deviceIo.IoDescription
+            };
+        }
+
         public static DeviceDto MapToDeviceDto
             (Device device)
         {
@@ -477,8 +489,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 PlcNumber = device.PlcNumber,
                 PlcSlotNumber = device.PlcSlotNumber,
                 RioRackNumber = device.RioRackNumber,
-                HardwiredIoNumber = device.HardwiredIoNumber,
-                SoftIoNumber = device.SoftIoNumber,
+                SoftwareModuleName = device.SoftwareModuleName,
                 TerminalNumber = device.TerminalNumber,
                 CalibratedRangeMax = device.CalibratedRangeMax,
                 CalibratedRangeMin = device.CalibratedRangeMin,
@@ -507,6 +518,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                     MapToSubsystemCodeDto(device.SubsystemCode) : null,
                 DeviceReferenceDocuments = device.DeviceReferenceDocuments?
                     .Select(item => MapToDeviceReferenceDocumentDto(item)).ToArray(),
+                DeviceIos = device.DeviceIos?
+                    .Select(item => MapToDeviceIoDto(item)).ToArray(),
                 DeviceTypeId = device.DeviceTypeId,
                 ProjectId = device.ProjectId,
                 TagId = device.TagId,
@@ -592,8 +605,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             device.PlcNumber = updateCommandModel.PlcNumber;
             device.PlcSlotNumber = updateCommandModel.PlcSlotNumber;
             device.RioRackNumber = updateCommandModel.RioRackNumber;
-            device.HardwiredIoNumber = updateCommandModel.HardwiredIoNumber;
-            device.SoftIoNumber = updateCommandModel.SoftIoNumber;
+            device.SoftwareModuleName = updateCommandModel.SoftwareModuleName;
             device.TerminalNumber = updateCommandModel.TerminalNumber;
             device.CalibratedRangeMax = updateCommandModel.CalibratedRangeMax;
             device.CalibratedRangeMin = updateCommandModel.CalibratedRangeMin;

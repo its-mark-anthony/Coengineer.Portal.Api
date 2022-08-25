@@ -78,8 +78,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 PlcNumber = _cmd.PlcNumber,
                 PlcSlotNumber = _cmd.PlcSlotNumber,
                 RioRackNumber = _cmd.RioRackNumber,
-                HardwiredIoNumber = _cmd.HardwiredIoNumber,
-                SoftIoNumber = _cmd.SoftIoNumber,
+                SoftwareModuleName = _cmd.SoftwareModuleName,
                 TerminalNumber = _cmd.TerminalNumber,
                 CalibratedRangeMax = _cmd.CalibratedRangeMax,
                 CalibratedRangeMin = _cmd.CalibratedRangeMin,
@@ -103,6 +102,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 SystemCode = AssetMapping.MapToSystemCode(_cmd.SystemCode),
                 SubsystemCode = AssetMapping.MapToSubsystemCode(_cmd.SubsystemCode),
                 DeviceReferenceDocuments = CreateDeviceReferenceDocumentItems(),
+                DeviceIos = CreateDeviceIoItems(),
                 ProjectId = _cmd.ProjectId,
                 TagId = _cmd.TagId,
                 DeviceTypeId = _cmd.DeviceTypeId,
@@ -367,6 +367,21 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                     ReferenceDocumentType = AssetMapping.MapToReferenceDocumentType(item.ReferenceDocumentType)
                 }).ToArray();
         }
+
+        private ICollection<DeviceIo> CreateDeviceIoItems()
+        {
+            if (_cmd.DeviceIos.IsNullOrEmpty())
+                return null;
+
+            return _cmd.DeviceIos
+                .Select(item => new DeviceIo()
+                {
+                    DeviceId = item.DeviceId,
+                    IoType = item.IoType,
+                    IoClassification = item.IoClassification,
+                    IoDescription = item.IoDescription
+                }).ToArray();
+        }
     }
 
     public class AssetCreateCommandModel
@@ -378,8 +393,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public double Voltage { get; set; }
         public double FullLoadAmps { get; set; }
         public decimal Revision { get; set; }
-        public int HardwiredIoNumber { get; set; }
-        public int SoftIoNumber { get; set; }
+        public string SoftwareModuleName { get; set; }
         public string TerminalNumber { get; set; }
         public string FieldPanelNumber { get; set; }
         public string DpDpCoupler { get; set; }
@@ -460,5 +474,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public SystemCodeDto SystemCode { get; set; }
         public SubsystemCodeDto SubsystemCode { get; set; }
         public IEnumerable<DeviceReferenceDocumentCreateCommandModel> DeviceReferenceDocuments { get; set; }
+        public IEnumerable<DeviceIoCreateCommandModel> DeviceIos { get; set; }
     }
 }

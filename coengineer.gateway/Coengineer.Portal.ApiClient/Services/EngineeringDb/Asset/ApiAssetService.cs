@@ -124,5 +124,25 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
+
+        public async Task<Response<IdResponseDto>> CreateAssetIoAsync(
+            Guid id, DeviceIoSaveDto payload)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/ios";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .PostAsync(apiEndPoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
     }
 }

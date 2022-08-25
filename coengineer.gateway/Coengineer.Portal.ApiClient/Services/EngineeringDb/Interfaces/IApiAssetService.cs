@@ -24,5 +24,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<IdResponseDto>> CreateAssetReferenceDocumentAsync(Guid id, 
             DeviceReferenceDocumentSaveDto payload);
 
+        Task<Response<IdResponseDto>> CreateAssetIoAsync(Guid id, DeviceIoSaveDto payload);
+
     }
 }
