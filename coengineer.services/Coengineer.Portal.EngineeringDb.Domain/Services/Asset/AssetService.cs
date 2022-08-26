@@ -20,6 +20,7 @@ namespace Coengineer.Portal.EngineeringDb.Domain
         private readonly IAssetCreateCommand _createCommand;
         private readonly IAssetUpdateCommand _updateCommand;
         private readonly IDeviceReferenceDocumentCreateCommand _deviceRefDocCreateCommand;
+        private readonly IDeviceIoCreateCommand _deviceIoCreateCommand;
 
         public AssetService(
             EngineeringDbContext context,
@@ -28,13 +29,15 @@ namespace Coengineer.Portal.EngineeringDb.Domain
             IAssetListQuery assetQuery,
             IAssetCreateCommand createCommand,
             IAssetUpdateCommand updateCommand,
-            IDeviceReferenceDocumentCreateCommand deviceRefDocCreateCommand)
+            IDeviceReferenceDocumentCreateCommand deviceRefDocCreateCommand,
+            IDeviceIoCreateCommand deviceIoCreateCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _assetListQuery = assetQuery;
             _createCommand = createCommand;
             _updateCommand = updateCommand;
             _deviceRefDocCreateCommand = deviceRefDocCreateCommand;
+            _deviceIoCreateCommand = deviceIoCreateCommand;
         }
 
         public async Task<Response<List<DeviceDto>>> GetAssetsAsync(AssetCriteriaDto criteria)
@@ -171,6 +174,32 @@ namespace Coengineer.Portal.EngineeringDb.Domain
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while creating asset reference document.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> CreateAssetIoAsync(
+            Guid id, DeviceIoSaveDto payload)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<DeviceIoCreateCommandModel>(payload);
+                commandModel.DeviceId = id;
+
+                await _deviceIoCreateCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _deviceRefDocCreateCommand.GetResult();
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating asset io.");
             }
         }
     }

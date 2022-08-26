@@ -54,6 +54,13 @@ namespace Coengineer.Portal.EngineeringDb.Api
             CreateMap<SubsystemCodeDto, SubsystemCode>(MemberList.Destination);
 
             CreateMap<AssetPatchDto, Device>(MemberList.Destination).ForPatchableMembers();
+
+            CreateMap<DeviceIoDto, DeviceIo>(MemberList.Destination);
+
+            CreateMap<DeviceIoDto, DeviceIoCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<DeviceIoSaveDto, DeviceIoCreateCommandModel>(MemberList.Destination);
+
         }
     }
 }

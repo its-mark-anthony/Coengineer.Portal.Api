@@ -74,5 +74,13 @@ namespace Coengineer.Portal.EngineeringDb.Api.Controllers
             return Ok(response);
         }
 
+        [HttpPost]
+        [Route("assets/{id}/ios")]
+        public async Task<IActionResult> CreateAssetIoAsync(
+            Guid id, [FromBody] DeviceIoSaveDto payload)
+        {
+            var response = await _assetsService.CreateAssetIoAsync(id, payload);
+            return Ok(response);
+        }
     }
 }

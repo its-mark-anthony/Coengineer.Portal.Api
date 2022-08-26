@@ -110,6 +110,12 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 .WithOne(deviceRef => deviceRef.Device)
                 .HasForeignKey(deviceRef => deviceRef.DeviceId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder
+                .HasMany(device => device.DeviceIos)
+                .WithOne(deviceIo => deviceIo.Device)
+                .HasForeignKey(deviceIo => deviceIo.DeviceId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

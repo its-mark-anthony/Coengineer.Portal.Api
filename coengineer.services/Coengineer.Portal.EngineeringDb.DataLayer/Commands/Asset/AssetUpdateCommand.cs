@@ -53,6 +53,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public decimal Revision { get; set; }
         public int HardwiredIoNumber { get; set; }
         public int SoftIoNumber { get; set; }
+        public string SoftwareModuleName { get; set; }
         public string TerminalNumber { get; set; }
         public string FieldPanelNumber { get; set; }
         public string DpDpCoupler { get; set; }

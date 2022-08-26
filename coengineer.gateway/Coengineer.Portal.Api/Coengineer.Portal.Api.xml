@@ -398,6 +398,12 @@
             </summary>
             <param name="payload">Entity payload to create.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateAssetIoAsync(System.Guid,Coengineer.Portal.Models.DeviceIoSaveDto)">
+            <summary>
+            Creates the Asset Io
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.EngineeringDbLookupController">
             <summary>
             Engineering DB (Asset) Controller class
