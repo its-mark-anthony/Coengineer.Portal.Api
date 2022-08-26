@@ -20,19 +20,22 @@ namespace Coengineer.Portal.Administration.Domain
 
         private readonly IUserListQuery _userQuery;
         private readonly IUserModuleApprovalPathQuery _userModuleApprovalPathQuery;
+        private readonly IEntityModuleApprovalPathListQuery _entityModuleApprovalPathQuery;
 
         public ApprovalService(
             AdministrationDbContext context,
             IMapper mapper,
             IEventBus eventBus,
             IUserListQuery userQuery,
-            IUserModuleApprovalPathQuery userModuleApprovalPathQuery)
+            IUserModuleApprovalPathQuery userModuleApprovalPathQuery,
+            IEntityModuleApprovalPathListQuery entityModuleApprovalPathQuery)
             : base(context, context.UserContext, mapper)
         {
             _eventBus = eventBus;
 
             _userQuery = userQuery;
             _userModuleApprovalPathQuery = userModuleApprovalPathQuery;
+            _entityModuleApprovalPathQuery = entityModuleApprovalPathQuery;
 
             _approvalActionStateMap = new Dictionary<ApprovalAction, ApprovalStatus>()
             {
@@ -453,23 +456,7 @@ namespace Coengineer.Portal.Administration.Domain
                     Guid requesterUserId,
                     IEnumerable<ApprovalHistory> latestBatchHistories)
         {
-            ApprovalPath approvalPath = null;
-
-            if (request.IsUnderEntityApprovalPath)
-            {
-                var approvalPathCriteria = new EntityModuleApprovalPathsCriteria();
-                approvalPathCriteria.EntityId = request.EntityReferenceId;
-                approvalPathCriteria.ModuleCode = request.EntityType;
-
-                var approvalPathQuery = new GetEntityModuleApprovalPathsQuery(
-                    DbContext,
-                    new Request<EntityModuleApprovalPathsCriteria>(approvalPathCriteria));
-                var approvalPaths = await approvalPathQuery.ExecuteQueryAsync();
-                approvalPath = approvalPaths.Data?.FirstOrDefault()?.ApprovalPath;
-            }
-            else
-                approvalPath = await GetUserModuleApprovalPathAsync(requesterUserId, request.EntityType);
-
+            var approvalPath = await GetModuleApprovalPath(request, requesterUserId);
             if (approvalPath == null)
             {
                 // For Entity modules without Approval Path make it Drafted and have an error preventing for Submit.
@@ -516,15 +503,34 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        private async Task<ApprovalPath> GetUserModuleApprovalPathAsync(Guid userId, EntityType moduleCode)
+        private async Task<ApprovalPathDetailsDto> GetModuleApprovalPath(ApprovalActionRequestDto request, Guid userId)
         {
             try
             {
-                var userModuleApprovalPath = await Task.Run(() => _userModuleApprovalPathQuery
-                    .GetQuery(new UserModuleApprovalPathCriteria() { UserId = userId , ModuleCode = moduleCode })
-                    .FirstOrDefault());
-
-                return Mapper.Map<ApprovalPath>(userModuleApprovalPath.ApprovalPath);
+                if (request.IsUnderEntityApprovalPath)
+                {
+                    var approvalPathCriteria = new EntityModuleApprovalPathListCriteria
+                    {
+                        EntityId = request.EntityReferenceId,
+                        ModuleCode = request.EntityType
+                    };
+                    var approvalPathQuery = await Task.Run(() => _entityModuleApprovalPathQuery
+                        .GetQuery(approvalPathCriteria)
+                        .FirstOrDefault());
+                    return approvalPathQuery?.ApprovalPath;
+                }
+                else
+                {
+                    var approvalPathCriteria = new UserModuleApprovalPathCriteria
+                    {
+                        UserId = userId,
+                        ModuleCode = request.EntityType
+                    };
+                    var userModuleApprovalPath = await Task.Run(() => _userModuleApprovalPathQuery
+                        .GetQuery(approvalPathCriteria)
+                        .FirstOrDefault());
+                    return userModuleApprovalPath.ApprovalPath;
+                }
             }
             catch (Exception)
             {

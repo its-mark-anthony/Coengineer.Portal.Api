@@ -220,7 +220,7 @@ namespace Coengineer.Portal.ApiClient
             if (!entityId.HasValue)
                 throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestActionOnSubmit));
 
-            var criteria = new EntityModuleApprovalPathsCriteria()
+            var criteria = new EntityModuleApprovalPathsCriteriaDto()
             {
                 EntityId = entityId,
                 ModuleCode = entityType

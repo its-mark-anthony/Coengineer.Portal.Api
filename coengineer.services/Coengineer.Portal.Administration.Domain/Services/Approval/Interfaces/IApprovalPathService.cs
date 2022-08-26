@@ -55,12 +55,12 @@ namespace Coengineer.Portal.Administration.Domain
 
         //Entity Module Approval Path
         Task<Response<List<EntityModuleApprovalPathDto>>> GetEntityApprovalPathsAsync(
-            Request<EntityModuleApprovalPathsCriteria> criteria);
+            EntityModuleApprovalPathsCriteriaDto criteria);
 
-        Task<Response<EntityModuleApprovalPathDto>> AssignEntityApprovalPathsAsync(
-            EntityModuleApprovalPathCreateDto payload);
+        Task<Response<IdResponseDto>> AssignEntityApprovalPathsAsync(
+            EntityModuleApprovalPathSaveDto payload);
 
-        Task<Response<EntityModuleApprovalPathDto>> DeleteEntityApprovalPathsAsync(
+        Task<Response<bool>> DeleteEntityApprovalPathsAsync(
             Guid id);
     }
 }

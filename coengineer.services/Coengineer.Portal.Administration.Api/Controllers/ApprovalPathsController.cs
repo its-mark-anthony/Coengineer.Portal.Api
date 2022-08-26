@@ -44,7 +44,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpPut]
         [Route("{id}")]
-        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ApprovalPathUpdateDto updateEntity)
+        public async Task<IActionResult> UpdateAsync(
+            Guid id,
+            [FromBody] ApprovalPathUpdateDto updateEntity)
         {
             var updatedEntity = await _approvalPathService.UpdateApprovalPathAsync(id, updateEntity);
             return Ok(updatedEntity);
@@ -92,7 +94,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpDelete]
         [Route("{id}/items/{approvalPathItemId}")]
-        public async Task<IActionResult> DeleteApprovalPathItemAsync(Guid id, Guid approvalPathItemId)
+        public async Task<IActionResult> DeleteApprovalPathItemAsync(
+            Guid id,
+            Guid approvalPathItemId)
         {
             var deletedEntity = await _approvalPathService.DeleteApprovalPathItemAsync(id, approvalPathItemId);
             return Ok(deletedEntity);
@@ -100,7 +104,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpPost]
         [Route("{id}/clone")]
-        public async Task<IActionResult> CloneApprovalPathAsync(Guid id, [FromBody] ApprovalPathCloneDto payload)
+        public async Task<IActionResult> CloneApprovalPathAsync(
+            Guid id,
+            [FromBody] ApprovalPathCloneDto payload)
         {
             var response = await _approvalPathService.CloneApprovalPathAsync(id, payload);
             return Ok(response);
@@ -117,17 +123,16 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpGet]
         [Route("entity-approval-paths")]
         public async Task<IActionResult> GetEntityApprovalPathsAsync(
-            [FromQuery] EntityModuleApprovalPathsCriteria criteria)
+            [FromQuery] EntityModuleApprovalPathsCriteriaDto criteria)
         {
-            var dbRequest = new Request<EntityModuleApprovalPathsCriteria>(criteria);
-            var response = await _approvalPathService.GetEntityApprovalPathsAsync(dbRequest);
+            var response = await _approvalPathService.GetEntityApprovalPathsAsync(criteria);
             return Ok(response);
         }
 
         [HttpPost]
         [Route("entity-approval-paths")]
         public async Task<IActionResult> AssignEntityApprovalPathsAsync(
-            [FromBody] EntityModuleApprovalPathCreateDto payload)
+            [FromBody] EntityModuleApprovalPathSaveDto payload)
         {
             var response = await _approvalPathService.AssignEntityApprovalPathsAsync(payload);
             return Ok(response);

@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Models
 
         public EntityType EntityType { get; set; }
 
-        public ApprovalPathDto ApprovalPath { get; set; }
+        public ApprovalPathDetailsDto ApprovalPath { get; set; }
 
         public EntityType ModuleCode { get; set; }
 
