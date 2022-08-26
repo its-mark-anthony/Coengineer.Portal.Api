@@ -1133,6 +1133,13 @@
             <param name="id">Id of the target entity to be updated.</param>
             <param name="payload">Payload to update the entity.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.PatchAsync(System.Guid,Coengineer.Portal.Models.ProjectPatchDto)">
+            <summary>
+            Patches the project by id
+            </summary>
+            <param name="id">Id of the target entity to be updated.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.DeleteAsync(System.Guid)">
             <summary>
             Deletes the project by id

@@ -90,6 +90,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             return query
                 .OrderBy(entity => entity.Name)
+                .ThenBy(entity => entity.Status)
                 .Select(project => ProjectMapping.MapToProjectDetailsDto(
                     project, companies, projectManagers, budgetsTreeBuilder));
         }

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration.Api
@@ -14,6 +15,8 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<ProjectCreateDto, ProjectCreateCommandModel>(MemberList.Destination);
             CreateMap<ProjectUpdateDto, ProjectUpdateCommandModel>(MemberList.Destination);
             CreateMap<ProjectCloneDto, ProjectCloneCommandModel>(MemberList.Destination);
+
+            CreateMap<ProjectPatchDto, Project>(MemberList.Destination).ForPatchableMembers();
         }
     }
 }

@@ -48,9 +48,21 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpPut]
         [Route("projects/{id}")]
-        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto updateEntity)
+        public async Task<IActionResult> UpdateAsync(
+            Guid id,
+            [FromBody] ProjectUpdateDto updateEntity)
         {
             var updatedEntity = await _projectService.UpdateProjectAsync(id, updateEntity);
+            return Ok(updatedEntity);
+        }
+
+        [HttpPatch]
+        [Route("projects/{id}")]
+        public async Task<IActionResult> PatchAsync(
+            Guid id,
+            [FromBody] ProjectPatchDto patchEntity)
+        {
+            var updatedEntity = await _projectService.PatchProjectAsync(id, patchEntity);
             return Ok(updatedEntity);
         }
 
@@ -64,7 +76,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpPost]
         [Route("projects/{id}/clone")]
-        public async Task<IActionResult> CloneAsync(Guid id, [FromBody] ProjectCloneDto payload)
+        public async Task<IActionResult> CloneAsync(
+            Guid id,
+            [FromBody] ProjectCloneDto payload)
         {
             var clonedEntity = await _projectService.CloneEntityAsync(id, payload);
             return Ok(clonedEntity);
