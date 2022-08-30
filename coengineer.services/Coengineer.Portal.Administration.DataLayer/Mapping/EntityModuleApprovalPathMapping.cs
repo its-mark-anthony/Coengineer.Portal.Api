@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Id = entity.Id,
                 EntityId = entity.Id,
                 EntityType = entity.EntityType,
-                ApprovalPath = ApprovalPathMapping.MapToApprovalPathDto(entity.ApprovalPath),
+                ApprovalPath = ApprovalPathMapping.MapToApprovalPathDetailsDto(entity.ApprovalPath),
                 ModuleCode = entity.ModuleCode,
                 CreatedOn = entity.CreatedOn,
                 CreatorId = entity.CreatorId,

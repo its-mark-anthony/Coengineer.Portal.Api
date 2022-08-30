@@ -93,9 +93,29 @@ namespace Coengineer.Portal.Api.Controllers
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto payload)
+        public async Task<IActionResult> UpdateAsync(
+            Guid id,
+            [FromBody] ProjectUpdateDto payload)
         {
             var response = await _apiProjectService.UpdateProjectAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Patches the project by id
+        /// </summary>
+        /// <param name="id">Id of the target entity to be updated.</param>
+        /// <param name="payload">Payload to update the entity.</param>
+        [HttpPatch]
+        [Route("projects/{id}")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
+        public async Task<IActionResult> PatchAsync(
+            Guid id,
+            [FromBody] ProjectPatchDto payload)
+        {
+            var response = await _apiProjectService.PatchProjectAsync(id, payload);
             return ApiResponse(response);
         }
 
@@ -122,7 +142,9 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("projects/{id}/clone")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> CloneAsync(Guid id, [FromBody] ProjectCloneDto payload)
+        public async Task<IActionResult> CloneAsync(
+            Guid id,
+            [FromBody] ProjectCloneDto payload)
         {
             var response = await _apiProjectService.CloneProjectAsync(id, payload, ApiRequester.Admin);
             return ApiResponse(response);

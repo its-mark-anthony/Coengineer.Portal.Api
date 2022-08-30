@@ -20,6 +20,10 @@ namespace Coengineer.Portal.Administration.Domain
             Guid id,
             ProjectUpdateDto updatePayload);
 
+        Task<Response<IdResponseDto>> PatchProjectAsync(
+            Guid id,
+            ProjectPatchDto patchPayload);
+
         Task<Response<bool>> DeleteProjectAsync(Guid id);
 
         Task<Response<IdResponseDto>> CloneEntityAsync(

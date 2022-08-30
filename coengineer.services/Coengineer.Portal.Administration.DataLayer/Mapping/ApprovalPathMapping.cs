@@ -5,19 +5,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 {
     public static class ApprovalPathMapping
     {
-        public static ApprovalPathDto MapToApprovalPathDto(ApprovalPath approvalPath)
-        {
-            return approvalPath == null ? null : new ApprovalPathDto
-            {
-                Id = approvalPath.Id,
-                Name = approvalPath.Name,
-                Description = approvalPath.Description,
-                CreatedOn = approvalPath.CreatedOn,
-                CreatorId = approvalPath.CreatorId,
-                CreatedBy = approvalPath.CreatedBy
-            };
-        }
-
         public static ApprovalPathDetailsDto MapToApprovalPathDetailsDto(ApprovalPath approvalPath)
         {
             return approvalPath == null ? null : new ApprovalPathDetailsDto
@@ -29,7 +16,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 CreatorId = approvalPath.CreatorId,
                 CreatedBy = approvalPath.CreatedBy,
                 ApprovalPathItems = approvalPath.ApprovalPathItems?.Select(
-                    item => MapToApprovalPathItemDto(item))
+                    item => MapToApprovalPathItemDto(item)).ToList()
             };
         }
 

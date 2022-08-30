@@ -98,6 +98,13 @@ namespace Coengineer.Portal.ApiClient
             return await UpdateEntityAsync<IdResponseDto, ProjectUpdateDto>(id, payload, ApiRequester.Admin);
         }
 
+        public async Task<Response<IdResponseDto>> PatchProjectAsync(
+            Guid id,
+            ProjectPatchDto payload)
+        {
+            return await PatchEntityAsync<IdResponseDto, ProjectPatchDto>(id, payload, ApiRequester.Admin);
+        }
+
         public async Task<Response<bool>> DeleteProjectAsync(
             Guid id)
         {

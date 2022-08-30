@@ -200,7 +200,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<EntityModuleApprovalPathDto>>> GetEntityApprovalPathsAsync(
-            EntityModuleApprovalPathsCriteria criteria)
+            EntityModuleApprovalPathsCriteriaDto criteria)
         {
             try
             {
@@ -218,27 +218,27 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<EntityModuleApprovalPathDto>> AssignEntityApprovalPathAsync(
-            EntityModuleApprovalPathCreateDto createPayload)
+        public async Task<Response<IdResponseDto>> AssignEntityApprovalPathAsync(
+            EntityModuleApprovalPathSaveDto payload)
         {
             try
             {
                 var apiEndPoint = $"/{ ApiRoute }/entity-approval-paths";
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin)
-                    .PostAsync(apiEndPoint, SerializeRequestPayload(createPayload));
+                    .PostAsync(apiEndPoint, SerializeRequestPayload(payload));
 
                 return apiResponse.IsSuccessStatusCode ?
-                    await MapApiEntityResponseAsync<EntityModuleApprovalPathDto>(apiResponse.Content) :
-                    MapApiErrorEntityResponse<EntityModuleApprovalPathDto>(apiResponse.ReasonPhrase);
+                    await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<IdResponseDto>(apiResponse.ReasonPhrase);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<EntityModuleApprovalPathDto>(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
 
-        public async Task<Response<EntityModuleApprovalPathDto>> DeleteEntityApprovalPathAsync(Guid id)
+        public async Task<Response<IdResponseDto>> DeleteEntityApprovalPathAsync(Guid id)
         {
             try
             {
@@ -248,12 +248,12 @@ namespace Coengineer.Portal.ApiClient
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, apiEndPoint));
 
-                return await MapApiEntityResponseAsync<EntityModuleApprovalPathDto>(apiResponse.Content);
+                return await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<EntityModuleApprovalPathDto>(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
     }

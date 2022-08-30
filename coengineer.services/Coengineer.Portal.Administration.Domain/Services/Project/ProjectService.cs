@@ -145,7 +145,28 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
-                    $"Error while updating project.");
+                    $"Error while updating project with id: {id}.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> PatchProjectAsync(
+            Guid id,
+            ProjectPatchDto patchPayload)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(patchPayload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                return await ApplyPatchAsync<Project>(id, patchPayload);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while patching project with id: {id}.");
             }
         }
 
