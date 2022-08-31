@@ -130,8 +130,6 @@ namespace Coengineer.Portal.Caching.Redis
 
             return $"{_config.Host}:{_config.Port}," +
                 $"password={_config.Password}," +
-                $"ssl=true," +
-                $"sslprotocols=tls12," +
                 $"allowAdmin=true";
         }
 
