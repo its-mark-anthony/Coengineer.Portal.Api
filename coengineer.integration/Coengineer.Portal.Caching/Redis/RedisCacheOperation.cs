@@ -110,7 +110,6 @@ namespace Coengineer.Portal.Caching.Redis
         {
             try
             {
-                _logger.LogError(GetConnectionString());
                 _redisClient = _redisClient ?? await ConnectionMultiplexer.ConnectAsync(GetConnectionString());
             }
             catch (Exception ex)
