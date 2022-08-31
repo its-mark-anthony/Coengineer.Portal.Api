@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Caching;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -16,6 +17,7 @@ namespace Coengineer.Portal.Administration.Domain
     public class BudgetService
         : EntityServiceBase<AdministrationDbContext>, IBudgetService
     {
+        private readonly ICacheOperation _cacheOperation;
         private readonly IProjectBudgetListQuery _listQuery;
         private readonly IProjectBudgetSummaryQuery _summaryQuery;
 
@@ -37,11 +39,13 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectBudgetUpdateCommand updateCommand,
             IProjectBudgetDeleteCommand deleteCommand,
             IProjectBudgetCloneCommand cloneCommand,
-            IProjectBudgetSortCommand sortCommand)
+            IProjectBudgetSortCommand sortCommand,
+            ICacheOperation cacheOperation)
             : base(context, context.UserContext, mapper, logger)
         {
             _listQuery = listQuery;
             _summaryQuery = summaryQuery;
+            _cacheOperation = cacheOperation;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -101,6 +105,7 @@ namespace Coengineer.Portal.Administration.Domain
 
                 var sortModel = new ProjectBudgetSortCommandModel() { BudgetId = result.Id };
                 await _sortCommand.ExecuteAsync(sortModel);
+                await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
 
                 return Response<IdResponseDto>.Success(result);
             }
@@ -129,6 +134,7 @@ namespace Coengineer.Portal.Administration.Domain
 
                 var sortModel = new ProjectBudgetSortCommandModel() { BudgetId = id };
                 await _sortCommand.ExecuteAsync(sortModel);
+                await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
 
                 return Response<IdResponseDto>.Success(_updateCommand.GetResult());
             }
@@ -146,6 +152,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var commandModel = new ProjectBudgetDeleteCommandModel() { BudgetId = id };
                 await _deleteCommand.ExecuteAsync(commandModel);
+                await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
 
                 return Response<bool>.Success(true);
             }
@@ -192,6 +199,7 @@ namespace Coengineer.Portal.Administration.Domain
                     Budgets = Mapper.Map<List<ProjectBudgetCloneCommandModel>>(budgetResponse.Data)
                 };
                 await _cloneCommand.ExecuteAsync(commandModel);
+                await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
 
                 return Response<IdsResponseDto>.Success(_cloneCommand.GetResult());
             }
