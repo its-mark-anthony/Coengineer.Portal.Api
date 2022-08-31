@@ -110,7 +110,6 @@ namespace Coengineer.Portal.Caching.Redis
         {
             try
             {
-                _logger.LogInformation(GetConnectionString());
                 _redisClient = _redisClient ?? await ConnectionMultiplexer.ConnectAsync(GetConnectionString());
             }
             catch (Exception ex)
@@ -130,7 +129,7 @@ namespace Coengineer.Portal.Caching.Redis
             }
 
             return $"{_config.Host}:{_config.Port}," +
-                $"password=${_config.Password}," +
+                $"password={_config.Password}," +
                 $"ssl=true," +
                 $"sslprotocols=tls12," +
                 $"allowAdmin=true";
