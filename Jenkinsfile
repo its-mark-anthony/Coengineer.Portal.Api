@@ -2,6 +2,7 @@
 if (!env.DOCKER_HUB_REGISTRY ||
     !env.DOCKER_HUB_CREDENTIALS_ID ||
     !env.DATABASE_HOST ||
+    !env.REDIS_CREDENTIALS_ID ||
     !params.TARGET_BRANCH) {
   error("You must provide all build parameters to run this job.")
 }
@@ -23,6 +24,7 @@ def rabbitmq_webstomp_host = env.RABBITMQ_WEBSTOMP_HOST;
 def rabbitmq_webstomp_topic = env.RABBITMQ_WEBSTOMP_TOPIC;
 def rabbitmq_webstomp_route_prefix = env.RABBITMQ_WEBSTOMP_ROUTE_PREFIX;
 def hash_id_salt_id = env.HASH_ID_SALT_ID;
+def redis_credentials_id = env.REDIS_CREDENTIALS_ID;
 
 // Parameters
 def target_branch = params.TARGET_BRANCH;
@@ -191,6 +193,11 @@ podTemplate(
                         usernameVariable: 'STORAGE_USERNAME',
                         passwordVariable: 'STORAGE_PASSWORD'
                     ),
+                    usernamePassword(
+                        credentialsId: redis_credentials_id,
+                        usernameVariable: 'REDIS_USERNAME',
+                        passwordVariable: 'REDIS_PASSWORD'
+                    ),
                     string(
                         credentialsId: public_token_credentials_id,
                         variable: 'PUBLIC_TOKEN'
@@ -231,7 +238,9 @@ podTemplate(
                             --set secret.dbPassword='$DB_PASSWORD' \
                             --set secret.jwtPublicKey='$PUBLIC_TOKEN' \
                             --set secret.jwtPrivateKey='$PRIVATE_TOKEN' \
-                            --set secret.hashIdSalt='$HASH_ID_SALT'")
+                            --set secret.hashIdSalt='$HASH_ID_SALT' \
+                            --set secret.redisUser='$REDIS_USERNAME' \
+                            --set secret.redisPassword='$REDIS_PASSWORD'")
                     }
                 }
             }
