@@ -1,6 +1,6 @@
 ﻿namespace Coengineer.Portal.Shared
 {
-    public class SettingConstants
+    public static class SettingConstants
     {
         public const string UserTimesheetEmailNotification = "user.notification-email.timesheet";
         public const string UserTimeoffEmailNotification = "user.notification-email.timeoff";

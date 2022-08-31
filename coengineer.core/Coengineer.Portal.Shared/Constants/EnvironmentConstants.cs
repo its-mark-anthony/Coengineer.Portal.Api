@@ -61,5 +61,13 @@
         public const string HashIdSalt = "HASH_ID_SALT";
 
         public const string ServiceEngineeringDbUrl = "SERVICE_ENGINEERINGDB_URL";
+
+        public const string RedisHost = "REDIS_HOST";
+
+        public const string RedisPort = "REDIS_PORT";
+
+        public const string RedisUser = "REDIS_USER";
+
+        public const string RedisPassword = "REDIS_PASSWORD";
     }
 }
