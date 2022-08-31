@@ -33,7 +33,8 @@ namespace Coengineer.Portal.Administration.Api
                     .ConfigureStorage()
                     .ConfigureEventBus()
                     .ConfigureEventHandlers()
-                    .ConfigureEventSubscribers();
+                    .ConfigureEventSubscribers()
+                    .ConfigureCache();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

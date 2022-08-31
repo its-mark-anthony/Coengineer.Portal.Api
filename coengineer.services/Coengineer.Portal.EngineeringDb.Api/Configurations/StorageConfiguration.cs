@@ -1,7 +1,5 @@
 ﻿using Coengineer.Portal.Core;
-using Coengineer.Portal.Storage;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.EngineeringDb.Api
 {
@@ -9,26 +7,19 @@ namespace Coengineer.Portal.EngineeringDb.Api
     {
         public static IServiceCollection ConfigureStorage(this IServiceCollection services)
         {
-            var environmentSettings = services
+            var environment = services
                 .BuildServiceProvider()
                 .GetRequiredService<IEnvironmentSettingsBase>();
 
-            services.AddSingleton<IStorageConfig, StorageConfig>(service =>
+            services.ConfigureCoreStorage(() =>
             {
-                return new StorageConfig()
+                return new CoreStorageOptions()
                 {
-                    AccessKey = environmentSettings.StorageAccountKey,
-                    AccessName = environmentSettings.StorageAccountName,
-                    EndpointSuffix = environmentSettings.StorageEndpointSuffix,
-                    CdnHost = environmentSettings.StorageCdnHost
+                    AccessKey = environment.StorageAccountKey,
+                    AccessName = environment.StorageAccountName,
+                    EndpointSuffix = environment.StorageEndpointSuffix,
+                    CdnHost = environment.StorageCdnHost
                 };
-            });
-
-            services.AddSingleton<IBlobStorage, BlobStorage>(service =>
-            {
-                var logger = service.GetRequiredService<ILogger<BlobStorage>>();
-                var config = service.GetRequiredService<IStorageConfig>();
-                return new BlobStorage(config, logger);
             });
             return services;
         }

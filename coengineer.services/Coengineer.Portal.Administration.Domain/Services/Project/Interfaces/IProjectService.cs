@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<bool>> DeleteProjectAsync(Guid id);
 
-        Task<Response<IdResponseDto>> CloneEntityAsync(
+        Task<Response<IdResponseDto>> CloneProjectAsync(
             Guid id,
             ProjectCloneDto payload);
     }

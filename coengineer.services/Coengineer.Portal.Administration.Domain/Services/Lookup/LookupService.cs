@@ -9,12 +9,15 @@ using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
+using Coengineer.Portal.Caching;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class LookupService
         : EntityServiceBase<AdministrationDbContext>, ILookupService
     {
+        private readonly ICacheOperation _cacheOperation;
+
         private readonly IApprovalPathListQuery _approvalPathQuery;
         private readonly ICompanyListQuery _companyQuery;
         private readonly IProjectClientContractListQuery _contractQuery;
@@ -32,6 +35,7 @@ namespace Coengineer.Portal.Administration.Domain
             AdministrationDbContext context,
             IMapper mapper,
             ILogger<LookupService> logger,
+            ICacheOperation cacheOperation,
             IApprovalPathListQuery approvalPathQuery,
             ICompanyListQuery companyQuery,
             IProjectClientContractListQuery contractQuery,
@@ -46,6 +50,7 @@ namespace Coengineer.Portal.Administration.Domain
             IContactListQuery contactQuery)
             : base(context, context.UserContext, mapper, logger)
         {
+            _cacheOperation = cacheOperation;
             _approvalPathQuery = approvalPathQuery;
             _companyQuery = companyQuery;
             _contractQuery = contractQuery;
@@ -192,13 +197,16 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var projects = await Task.Run(() => _projectQuery
-                    .GetQuery(new ProjectListCriteria()
-                    { 
+                var projects = await _cacheOperation.GetAsync<List<ProjectDto>>(CacheConstants.ProjectList);
+                if (projects == null)
+                {
+                    var criteria = new ProjectListCriteria()
+                    {
                         Statuses = new List<ProjectStatus>() { ProjectStatus.Open }
-                    })
-                    .Cast<ProjectDto>()
-                    .ToList());
+                    };
+                    projects = await Task.Run(() => _projectQuery.GetQuery(criteria).Cast<ProjectDto>().ToList());
+                    await _cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
+                }
 
                 var totalCount = _projectQuery.GetTotalCount();
                 return Response<List<ProjectDto>>.Success(projects, totalCount);

@@ -19,7 +19,8 @@ namespace Coengineer.Portal.Core
                 {
                     AccessKey = environmentSettings.AccessKey,
                     AccessName = environmentSettings.AccessName,
-                    EndpointSuffix = environmentSettings.EndpointSuffix
+                    EndpointSuffix = environmentSettings.EndpointSuffix,
+                    CdnHost = environmentSettings.CdnHost
                 };
             });
 

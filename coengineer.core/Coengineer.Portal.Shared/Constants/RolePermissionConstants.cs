@@ -18,6 +18,10 @@
         public const string RoleTimeoffApprover = "TimeoffApprover";
 
         public const string RoleTimeoffUser = "TimeoffUser";
+
+        public const string RoleEngineeringManager = "EngineeringManager";
+
+        public const string RoleEngineeringUser = "EngineeringUser";
         #endregion
     }
 }

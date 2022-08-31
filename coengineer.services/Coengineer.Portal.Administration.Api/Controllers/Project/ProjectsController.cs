@@ -80,7 +80,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             Guid id,
             [FromBody] ProjectCloneDto payload)
         {
-            var clonedEntity = await _projectService.CloneEntityAsync(id, payload);
+            var clonedEntity = await _projectService.CloneProjectAsync(id, payload);
             return Ok(clonedEntity);
         }
     }
