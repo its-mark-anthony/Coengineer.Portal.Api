@@ -19,6 +19,8 @@ namespace Coengineer.Portal.Core
                 { RolePermissionConstants.RoleTimeoffUser, new TimeoffUserRolePermissions() },
                 { RolePermissionConstants.RoleTimesheetApprover, new TimesheetApproverRolePermissions() },
                 { RolePermissionConstants.RoleTimesheetUser, new TimesheetUserRolePermissions() },
+                { RolePermissionConstants.RoleEngineeringManager, new EngineeringManagerRolePermissions() },
+                { RolePermissionConstants.RoleEngineeringUser, new EngineeringUserRolePermissions() }
             };
         }
 

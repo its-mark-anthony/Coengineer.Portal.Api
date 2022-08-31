@@ -61,6 +61,14 @@ namespace Coengineer.Portal.Core
 
         public string HashIdSalt => GetEnvVariable(EnvironmentConstants.HashIdSalt);
 
+        public string RedisHost => GetEnvVariable(EnvironmentConstants.RedisHost);
+
+        public string RedisPort => GetEnvVariable(EnvironmentConstants.RedisPort);
+
+        public string RedisUser => GetEnvVariable(EnvironmentConstants.RedisUser);
+
+        public string RedisPassword => GetEnvVariable(EnvironmentConstants.RedisPassword);
+
         protected static string GetEnvVariable(string environmentKey)
         {
             try

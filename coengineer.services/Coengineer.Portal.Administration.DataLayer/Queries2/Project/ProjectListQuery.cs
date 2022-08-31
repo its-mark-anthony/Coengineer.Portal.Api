@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using AutoMapper;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using NodaTime;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -18,13 +17,11 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbQueryBase2<ProjectDetailsDto, ProjectListCriteria>,
         IProjectListQuery
     {
-        private readonly IMapper _mapper;
 
-        public ProjectListQuery(
-            AdministrationDbContext dbContext,
-            IMapper mapper)
+        public ProjectListQuery(AdministrationDbContext dbContext)
             : base(dbContext)
-        { _mapper = mapper; }
+        {
+        }
 
         protected override IQueryable<ProjectDetailsDto> BuildQuery()
         {

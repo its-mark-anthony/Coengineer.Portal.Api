@@ -9,21 +9,20 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
+using Coengineer.Portal.Caching;
 
 namespace Coengineer.Portal.Administration.Domain
 {
-    public class ProjectService
-        : EntityServiceBase<AdministrationDbContext>, IProjectService
+    public class ProjectService : EntityServiceBase<AdministrationDbContext>, IProjectService
     {
+        private readonly ICacheOperation _cacheOperation;
         private readonly IBudgetService _budgetService;
         private readonly IAttachmentService _attachmentService;
 
         private readonly IProjectListQuery _listQuery;
-
         private readonly IProjectCreateCommand _createCommand;
         private readonly IProjectUpdateCommand _updateCommand;
         private readonly IProjectDeleteCommand _deleteCommand;
-
         private readonly IProjectCloneCommand _cloneCommand;
 
         public ProjectService(
@@ -39,12 +38,13 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectCloneCommand cloneCommand,
 
             IBudgetService budgetService,
-            IAttachmentService attachmentService
-            )
+            IAttachmentService attachmentService,
+            ICacheOperation cacheOperation)
             : base(context, context.UserContext, mapper, logger)
         {
             _budgetService = budgetService;
             _attachmentService = attachmentService;
+            _cacheOperation = cacheOperation;
 
             _listQuery = listQuery;
 
@@ -108,6 +108,7 @@ namespace Coengineer.Portal.Administration.Domain
 
                 var commandModel = Mapper.Map<ProjectCreateCommandModel>(createPayload);
                 await _createCommand.ExecuteAsync(commandModel);
+                await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
 
                 var entityResult = _createCommand.GetResult();
                 return Response<IdResponseDto>.Success(entityResult);
@@ -137,6 +138,7 @@ namespace Coengineer.Portal.Administration.Domain
                 var commandModel = Mapper.Map<ProjectUpdateCommandModel>(updatePayload);
                 commandModel.ProjectId = id;
                 await _updateCommand.ExecuteAsync(commandModel);
+                await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
 
                 var entityResult = _updateCommand.GetResult();
                 return Response<IdResponseDto>.Success(entityResult);
@@ -160,6 +162,7 @@ namespace Coengineer.Portal.Administration.Domain
                     return Response<IdResponseDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.UnprocessableEntityError));
 
+                await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
                 return await ApplyPatchAsync<Project>(id, patchPayload);
             }
             catch (Exception ex)
@@ -180,6 +183,7 @@ namespace Coengineer.Portal.Administration.Domain
                 foreach (var attachment in entityResult.Attachments)
                     await _attachmentService.DeleteAttachmentAsync(attachment.Id);
 
+                await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
                 return Response<bool>.Success(true);
             }
             catch(Exception ex)
@@ -190,7 +194,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<IdResponseDto>> CloneEntityAsync(Guid id, ProjectCloneDto payload)
+        public async Task<Response<IdResponseDto>> CloneProjectAsync(Guid id, ProjectCloneDto payload)
         {
             try
             {
@@ -202,6 +206,7 @@ namespace Coengineer.Portal.Administration.Domain
 
                 // create the related Budgets/Task
                 await _budgetService.CloneBudgetsByProjectIdAsync(id, entityResult.Id);
+                await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
 
                 return Response<IdResponseDto>.Success(entityResult);
             }

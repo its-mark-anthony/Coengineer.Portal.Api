@@ -67,5 +67,15 @@
         #region Hashing
         string HashIdSalt { get; }
         #endregion
+
+        #region Redis Cache
+        string RedisHost { get; }
+
+        string RedisPort { get; }
+
+        string RedisUser { get; }
+
+        string RedisPassword { get; }
+        #endregion
     }
 }

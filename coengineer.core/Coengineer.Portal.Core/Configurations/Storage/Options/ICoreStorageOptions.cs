@@ -7,5 +7,7 @@
         string AccessKey { get; set; }
 
         string EndpointSuffix { get; set; }
+
+        string CdnHost { get; set; }
     }
 }

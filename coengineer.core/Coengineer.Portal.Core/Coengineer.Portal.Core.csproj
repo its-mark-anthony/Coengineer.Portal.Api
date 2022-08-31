@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.BackgroundJob\Coengineer.Portal.BackgroundJob.csproj" />
+    <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.Caching\Coengineer.Portal.Caching.csproj" />
     <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.EventBus\Coengineer.Portal.EventBus.csproj" />
     <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.EventBus.RabbitMQ\Coengineer.Portal.EventBus.RabbitMQ.csproj" />
     <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.Storage\Coengineer.Portal.Storage.csproj" />
