@@ -72,14 +72,15 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<JobDto>> SaveJobAsync(Guid? id, JobSaveDto payload)
+        public async Task<Response<JobDto>> SaveJobAsync(NotifyJobEvent eventPayload)
         {
             try
             {
                 var commandModel = new JobSaveCommandModel
                 {
-                    JobId = id,
-                    JobSave = payload
+                    JobId = eventPayload.Job.Id,
+                    JobSave = eventPayload.Job,
+                    CreationDate = eventPayload.CreationDate,
                 };
                 await _jobSaveCommand.ExecuteAsync(commandModel);
                 var entityResult = _jobSaveCommand.GetResult();

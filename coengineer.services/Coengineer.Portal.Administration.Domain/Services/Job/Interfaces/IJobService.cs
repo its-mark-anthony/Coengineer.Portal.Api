@@ -14,6 +14,6 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<JobConnectionDto>> GetConnectionAsync();
 
-        Task<Response<JobDto>> SaveJobAsync(Guid? id, JobSaveDto payload);
+        Task<Response<JobDto>> SaveJobAsync(NotifyJobEvent eventPayload);
     }
 }

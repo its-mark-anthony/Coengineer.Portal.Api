@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -14,6 +15,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbCommandBase2<JobSaveCommandModel, JobDto>,
         IJobSaveCommand
     {
+        private bool jobAlreadyExist;
         private Job _job;
 
         public JobSaveCommand(
@@ -25,12 +27,16 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             _job ??= new Job();
 
-            // TODO(apascual): As of now we want to delete all associated
-            // task for specific job, however, in the future we may want to consider
-            // updating the task and notify the changes to client side, in that case
-            // we want to iterate to update individual data for the task.
-            if (!_job.Tasks.IsNullOrEmpty())
-                await Task.Run(() => { DbContext.RemoveRange(_job.Tasks); });
+            if (_cmd.JobId.HasValue)
+            {
+                // TODO(apascual): As of now we want to delete all associated
+                // task for specific job, however, in the future we may want to consider
+                // updating the task and notify the changes to client side, in that case
+                // we want to iterate to update individual data for the task.
+                if (!_job.Tasks.IsNullOrEmpty())
+                    await Task.Run(() => { DbContext.RemoveRange(_job.Tasks); });
+                _job.Id = _cmd.JobId.Value;
+            }
 
             _job.Title = _cmd.JobSave.Title;
             _job.Description = _cmd.JobSave.Description;
@@ -47,10 +53,16 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(task => JobMapping.MapToJobTaskEntity(task))
                 .ToList();
 
-            if (_job.Id != Guid.Empty)
+            if (jobAlreadyExist)
+            {
+                _job.UpdatedOn = _cmd.CreationDate;
                 await Task.Run(() => { DbContext.Update(_job); });
+            }
             else
+            {
+                _job.CreatedOn = _cmd.CreationDate;
                 await Task.Run(() => { DbContext.AddAsync(_job); });
+            }
 
             _result = JobMapping.MapToJobDto(_job);
         }
@@ -62,6 +74,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 _job = context.Jobs
                     .SingleOrDefault(job => job.Id == _cmd.JobId.Value);
 
+            if (_job != null)
+                jobAlreadyExist = true;
+
             return true;
         }
     }
@@ -70,5 +85,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid? JobId { get; set; }
         public JobSaveDto JobSave { get; set; }
+        public Instant CreationDate { get; set; }
     }
 }

@@ -2,13 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using AutoMapper;
-using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -16,35 +13,26 @@ namespace Coengineer.Portal.Administration.Domain
         IntegrationEventHandlerBase,
         IIntegrationEventHandler<NotifyJobEvent>
     {
-        private readonly AdministrationDbContext _context;
-        private readonly ILogger<NotifyJobEventHandler> _logger;
-        private readonly IMapper _mapper;
         private readonly IEventBusJob _eventBusJob;
         private readonly IEnvironmentSettingsBase _environmentSettings;
         private readonly IJobService _jobService;
         public NotifyJobEventHandler(
             IServiceProvider serviceProvider,
 
-            AdministrationDbContext context,
             IEnvironmentSettingsBase environmentSettings,
-            ILogger<NotifyJobEventHandler> logger,
-            IMapper mapper,
             IEventBusJob eventBusJob,
 
             IJobService jobService)
             : base(serviceProvider)
         {
-            _context = context;
             _environmentSettings = environmentSettings;
-            _logger = logger;
-            _mapper = mapper;
             _eventBusJob = eventBusJob;
             _jobService = jobService;
         }
 
         public async Task Handle(NotifyJobEvent @event)
         {
-            var jobResult = await _jobService.SaveJobAsync(@event.Job.Id, @event.Job);
+            var jobResult = await _jobService.SaveJobAsync(@event);
             NotifyJobChange(jobResult.Data);
         }
 
