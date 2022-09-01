@@ -46,7 +46,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/approval-paths")]
         [ProducesResponseType(typeof(Response<List<ApprovalPathDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ApproverView)]
+        [AuthorizePermission(PermissionCode.UserView)]
         public async Task<IActionResult> GetApprovalPathsAsync()
         {
             var response = await _lookupService.GetApprovalPathsAsync();

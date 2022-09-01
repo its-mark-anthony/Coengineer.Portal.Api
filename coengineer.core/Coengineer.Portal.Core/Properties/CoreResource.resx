@@ -207,10 +207,10 @@
   <data name="JobInProgressInformation" xml:space="preserve">
     <value>Initializing request for {0}.</value>
   </data>
-  <data name="JobAttachmentEnd" xml:space="preserve">
+  <data name="JobAttachmentStart" xml:space="preserve">
     <value>Initializing process of {0} attachment/s for upload.</value>
   </data>
-  <data name="JobAttachmentStart" xml:space="preserve">
+  <data name="JobAttachmentEnd" xml:space="preserve">
     <value>The process ended successfully with {0} attachment/s completed.</value>
   </data>
   <data name="PropertyNumericError" xml:space="preserve">

@@ -277,7 +277,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Initializing process of {0} attachment/s for upload..
+        ///   Looks up a localized string similar to The process ended successfully with {0} attachment/s completed..
         /// </summary>
         public static string JobAttachmentEnd {
             get {
@@ -286,7 +286,7 @@ namespace Coengineer.Portal.Core.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The process ended successfully with {0} attachment/s completed..
+        ///   Looks up a localized string similar to Initializing process of {0} attachment/s for upload..
         /// </summary>
         public static string JobAttachmentStart {
             get {
