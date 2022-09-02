@@ -38,5 +38,22 @@ namespace Coengineer.Portal.Core
             claimValue = claim.Value;
             return true;
         }
+
+        /// <summary>
+        /// Try to get the claims value
+        /// </summary>
+        /// <param name="claimIdentity">Claims identity instance</param>
+        /// <param name="claimType">Type of the claim which will be obtained</param>
+        /// <param name="claimList">The claim list of values to be obtained</param>
+        /// <returns>True when the obtainment was successfull, otherwise false</returns>
+        public static bool TryGetClaimsValue(this ClaimsIdentity claimIdentity, string claimType, out IEnumerable<string> claimList)
+        {
+            claimList = null;
+            var claims = claimIdentity.GetClaims(claimType);
+            if (Equals(claims, null)) return false;
+
+            claimList = claims.Select(claim => claim.Value);
+            return true;
+        }
     }
 }
