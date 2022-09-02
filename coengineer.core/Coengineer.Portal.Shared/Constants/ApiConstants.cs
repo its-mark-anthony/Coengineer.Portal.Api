@@ -120,6 +120,7 @@
 
         public const int FullDayHours = 8;
         public const int HalfDayHours = 4;
+        public const int ZeroHours = 0;
 
         public const int MinutesPerHour = 60;
         public const int SecondsPerHour = 3600;
