@@ -28,10 +28,8 @@ namespace Coengineer.Portal.Core
             Email = GetClaimValue(claimsIdentity, ApiConstants.ClaimEmail);
             MobilePhone = GetClaimValue(claimsIdentity, ApiConstants.ClaimMobilePhone);
 
-            Roles = GetClaimValue(claimsIdentity, ApiConstants.ClaimRole)
-                .Split(",")
-                .Select(role => role.Trim())
-                .ToList() ?? new List<string>();
+            claimsIdentity.TryGetClaimsValue(ApiConstants.ClaimRole, out var roleClaims);
+            Roles = roleClaims ?? new List<string>();
 
             Permissions = Roles
                 .Where(role => !string.IsNullOrWhiteSpace(role))
