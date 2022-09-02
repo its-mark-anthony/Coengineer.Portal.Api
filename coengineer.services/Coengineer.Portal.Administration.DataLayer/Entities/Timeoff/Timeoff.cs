@@ -23,10 +23,17 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             get
             {
-                return Range == DayType.HalfDay ? ApiConstants.HalfDayHours : ApiConstants.FullDayHours;
+                return IsTimeOffUncountedHours ? ApiConstants.ZeroHours :
+                       Range == DayType.HalfDay ? ApiConstants.HalfDayHours : ApiConstants.FullDayHours;
             }
         }
 
         public virtual TimeoffRange TimeoffRange { get; set; }
+
+        [NotMapped]
+        private bool IsTimeOffUncountedHours
+        {
+            get { return Type == TimeoffType.TimeOffInLieu; }
+        }
     }
 }
