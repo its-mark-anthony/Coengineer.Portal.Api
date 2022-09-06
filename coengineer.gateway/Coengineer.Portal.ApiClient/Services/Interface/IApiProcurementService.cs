@@ -43,5 +43,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<bool>> DeleteProcurementLineItemAsync(
             Guid procurementId,
             Guid lineItemId);
+
+        Task<Response<JobSummaryDto>> ExportAsync(ReportExportRequestDto payload);
     }
 }

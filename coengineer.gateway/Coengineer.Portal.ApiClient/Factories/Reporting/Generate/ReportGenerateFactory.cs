@@ -29,6 +29,10 @@ namespace Coengineer.Portal.ApiClient
                 {
                     EntityType.Task,
                     new ProjectBudgetReportGenerate(serviceProvider, reportDetails, requestPayload)
+                },
+                {
+                    EntityType.Procurement,
+                    new ProjectProcurementReportGenerate(serviceProvider, reportDetails, requestPayload)
                 }
             };
         }

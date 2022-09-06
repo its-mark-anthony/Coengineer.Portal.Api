@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Models;
@@ -89,6 +90,11 @@ namespace Coengineer.Portal.ApiClient
             var timeoffReport = new List<DataTable>();
             timeoffReport.Add(GenerateDataTable(_timeoffReportModel.DataRecords as IEnumerable<ReportTimeoffResponseDto>));
             return timeoffReport;
+        }
+
+        public async Task<string> GetReportGenerateHtml()
+        {
+            return string.Empty;
         }
 
         private List<ReportTimeoffResponseDto> GenerateReportResponse(

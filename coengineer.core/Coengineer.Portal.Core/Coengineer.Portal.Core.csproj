@@ -16,7 +16,8 @@
     <PackageReference Include="dbup-postgresql" Version="4.5.0" />
     <PackageReference Include="EFCore.NamingConventions" Version="6.0.0" />
     <PackageReference Include="EPPlus" Version="6.0.3" />
-    <PackageReference Include="itext7" Version="7.2.2" />
+    <PackageReference Include="itext7" Version="7.2.3" />
+    <PackageReference Include="itext7.pdfhtml" Version="4.0.3" />
     <PackageReference Include="Microsoft.AspNet.WebApi.Core" Version="5.2.9" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="6.0.4" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="6.0.4" />
@@ -28,6 +29,7 @@
     <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.EventBus\Coengineer.Portal.EventBus.csproj" />
     <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.EventBus.RabbitMQ\Coengineer.Portal.EventBus.RabbitMQ.csproj" />
     <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.Storage\Coengineer.Portal.Storage.csproj" />
+    <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.Document\Coengineer.Portal.Document.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Shared\Coengineer.Portal.Shared.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
   </ItemGroup>
