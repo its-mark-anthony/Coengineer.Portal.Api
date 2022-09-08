@@ -180,8 +180,5 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public virtual SubsystemCode SubsystemCode { get; set; }
 
         public virtual ICollection<DeviceReferenceDocument> DeviceReferenceDocuments { get; set; }
-
-        public virtual ICollection<DeviceIo> DeviceIos { get; set; }
-
     }
 }

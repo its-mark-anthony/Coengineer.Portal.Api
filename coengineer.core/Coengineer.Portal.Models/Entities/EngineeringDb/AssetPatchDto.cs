@@ -179,6 +179,5 @@ namespace Coengineer.Portal.Models
         public SubsystemCodeDto SubsystemCode { get; set; }
 
         public IEnumerable<DeviceReferenceDocumentDto> DeviceReferenceDocuments { get; set; }
-        public IEnumerable<DeviceIoDto> DeviceIos { get; set; }
     }
 }

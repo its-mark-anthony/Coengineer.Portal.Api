@@ -2,9 +2,9 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class DeviceIoDto : EntityBaseDto
+    public class DeviceTypeIoDto : EntityBaseDto
     {
-        public Guid DeviceId { get; set; }
+        public Guid DeviceTypeId { get; set; }
 
         public string IoType { get; set; }
 
@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public string IoDescription { get; set; }
 
-        public DeviceDto Device { get; set; }
+        public DeviceTypeDto DeviceType { get; set; }
 
     }
 }

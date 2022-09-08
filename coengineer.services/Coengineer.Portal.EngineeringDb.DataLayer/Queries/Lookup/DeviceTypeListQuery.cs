@@ -22,6 +22,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         {
             var context = DbContext as EngineeringDbContext;
             var query = context.DeviceTypes
+                .Include(type => type.DeviceTypeIos)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     type => type.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhereContains(() => 

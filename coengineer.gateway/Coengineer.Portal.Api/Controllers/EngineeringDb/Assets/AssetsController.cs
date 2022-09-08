@@ -139,18 +139,198 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Creates the Asset Io
+        /// Creates Tag
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
-        [Route("assets/{id}/ios")]
+        [Route("assets/tag")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
-        public async Task<IActionResult> CreateAssetIoAsync(
-            Guid id, [FromBody] DeviceIoSaveDto payload)
+        public async Task<IActionResult> CreateTagAsync([FromBody] TagSaveDto payload)
         {
-            var response = await _apiAssetService.CreateAssetIoAsync(id, payload);
+            var response = await _apiAssetService.CreateTagAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates Device Type
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/type")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateDeviceTypeAsync([FromBody] DeviceTypeSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateDeviceTypeAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates the Device Type Io
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/type/{id}/ios")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateDeviceTypeIoAsync(
+            Guid id, [FromBody] DeviceTypeIoSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateDeviceTypeIoAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates Device Model
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/model")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateDeviceModelAsync([FromBody] DeviceModelSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateDeviceModelAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates Manufacturer
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/manufacturer")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateManufacturerAsync([FromBody] ManufacturerSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateManufacturerAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates Junction Box Number
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/junction")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateJunctionBoxNumberAsync([FromBody] JunctionBoxNumberSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateJunctionBoxNumberAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates Reference Document
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/document")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateReferenceDocumentAsync([FromBody] ReferenceDocumentSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateReferenceDocumentAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates Reference Document Type
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/document-type")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateReferenceDocumentTypeAsync([FromBody] ReferenceDocumentTypeSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateReferenceDocumentTypeAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates Service Zone
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/zone")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateServiceZoneAsync([FromBody] ServiceZoneSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateServiceZoneAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates Skid Number
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/skid")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateSkidNumberAsync([FromBody] SkidNumberSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateSkidNumberAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates Stand Number
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/stand")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateStandNumberAsync([FromBody] StandNumberSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateStandNumberAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates Subsystem Code
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/subsystem")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateSubsystemCodeAsync([FromBody] SubsystemCodeSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateSubsystemCodeAsync(payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Creates System Code
+        /// </summary>
+        /// <param name="payload">Entity payload to create.</param>
+        [HttpPost]
+        [Route("assets/system")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.EngineeringDbAssetEdit)]
+        public async Task<IActionResult> CreateSystemCodeAsync([FromBody] SystemCodeSaveDto payload)
+        {
+            var response = await _apiAssetService.CreateSystemCodeAsync(payload);
             return ApiResponse(response);
         }
     }

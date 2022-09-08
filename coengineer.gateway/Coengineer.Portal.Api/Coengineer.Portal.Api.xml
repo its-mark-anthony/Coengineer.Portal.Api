@@ -398,9 +398,81 @@
             </summary>
             <param name="payload">Entity payload to create.</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateAssetIoAsync(System.Guid,Coengineer.Portal.Models.DeviceIoSaveDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateTagAsync(Coengineer.Portal.Models.TagSaveDto)">
             <summary>
-            Creates the Asset Io
+            Creates Tag
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateDeviceTypeAsync(Coengineer.Portal.Models.DeviceTypeSaveDto)">
+            <summary>
+            Creates Device Type
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateDeviceTypeIoAsync(System.Guid,Coengineer.Portal.Models.DeviceTypeIoSaveDto)">
+            <summary>
+            Creates the Device Type Io
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateDeviceModelAsync(Coengineer.Portal.Models.DeviceModelSaveDto)">
+            <summary>
+            Creates Device Model
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateManufacturerAsync(Coengineer.Portal.Models.ManufacturerSaveDto)">
+            <summary>
+            Creates Manufacturer
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateJunctionBoxNumberAsync(Coengineer.Portal.Models.JunctionBoxNumberSaveDto)">
+            <summary>
+            Creates Junction Box Number
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateReferenceDocumentAsync(Coengineer.Portal.Models.ReferenceDocumentSaveDto)">
+            <summary>
+            Creates Reference Document
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateReferenceDocumentTypeAsync(Coengineer.Portal.Models.ReferenceDocumentTypeSaveDto)">
+            <summary>
+            Creates Reference Document Type
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateServiceZoneAsync(Coengineer.Portal.Models.ServiceZoneSaveDto)">
+            <summary>
+            Creates Service Zone
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateSkidNumberAsync(Coengineer.Portal.Models.SkidNumberSaveDto)">
+            <summary>
+            Creates Skid Number
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateStandNumberAsync(Coengineer.Portal.Models.StandNumberSaveDto)">
+            <summary>
+            Creates Stand Number
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateSubsystemCodeAsync(Coengineer.Portal.Models.SubsystemCodeSaveDto)">
+            <summary>
+            Creates Subsystem Code
+            </summary>
+            <param name="payload">Entity payload to create.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.AssetsController.CreateSystemCodeAsync(Coengineer.Portal.Models.SystemCodeSaveDto)">
+            <summary>
+            Creates System Code
             </summary>
             <param name="payload">Entity payload to create.</param>
         </member>

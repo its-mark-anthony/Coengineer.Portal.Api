@@ -23,7 +23,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         {
             var context = DbContext as EngineeringDbContext;
             var query = context.Devices
-                .Include(device => device.DeviceIos)
                 .Include(device => device.DeviceReferenceDocuments)
                     .ThenInclude(document => document.ReferenceDocument)
                 .Include(device => device.DeviceReferenceDocuments)

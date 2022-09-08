@@ -55,40 +55,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer.Migrations
                 });
 
 
-            modelBuilder.Entity("Coengineer.Portal.EngineeringDb.DataLayer.DeviceAttribute", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uuid")
-                    .HasColumnName("id");
-
-                b.Property<string>("CreatedBy")
-                    .HasColumnType("text")
-                    .HasColumnName("created_by");
-
-                b.Property<DateTimeOffset>("CreatedOn")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("created_on");
-
-                b.Property<Guid?>("CreatorId")
-                    .HasColumnType("uuid")
-                    .HasColumnName("creator_id");
-
-                b.Property<string>("UpdatedBy")
-                    .HasColumnType("text")
-                    .HasColumnName("updated_by");
-
-                b.Property<DateTimeOffset?>("UpdatedOn")
-                    .HasColumnType("timestamp with time zone")
-                    .HasColumnName("updated_on");
-
-                b.HasKey("Id")
-                    .HasName("pk_device_attributes");
-
-                b.ToTable("device_attributes");
-            });
-
-
             modelBuilder.Entity("Coengineer.Portal.EngineeringDb.DataLayer.DeviceReferenceDocument", b =>
             {
                 b.Property<Guid>("Id")

@@ -55,12 +55,35 @@ namespace Coengineer.Portal.EngineeringDb.Api
 
             CreateMap<AssetPatchDto, Device>(MemberList.Destination).ForPatchableMembers();
 
-            CreateMap<DeviceIoDto, DeviceIo>(MemberList.Destination);
+            CreateMap<DeviceTypeIoDto, DeviceTypeIo>(MemberList.Destination);
 
-            CreateMap<DeviceIoDto, DeviceIoCreateCommandModel>(MemberList.Destination);
+            CreateMap<DeviceTypeIoDto, DeviceTypeIoCreateCommandModel>(MemberList.Destination);
 
-            CreateMap<DeviceIoSaveDto, DeviceIoCreateCommandModel>(MemberList.Destination);
+            CreateMap<DeviceTypeIoSaveDto, DeviceTypeIoCreateCommandModel>(MemberList.Destination);
 
+            CreateMap<TagSaveDto, TagCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<DeviceModelSaveDto, DeviceModelCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<DeviceTypeSaveDto, DeviceTypeCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<JunctionBoxNumberSaveDto, JunctionBoxNumberCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<ManufacturerSaveDto, ManufacturerCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<ReferenceDocumentSaveDto, ReferenceDocumentCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<ReferenceDocumentTypeSaveDto, ReferenceDocumentTypeCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<ServiceZoneSaveDto, ServiceZoneCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<SkidNumberSaveDto, SkidNumberCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<StandNumberSaveDto, StandNumberCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<SubsystemCodeSaveDto, SubsystemCreateCommandModel>(MemberList.Destination);
+
+            CreateMap<SystemCodeSaveDto, SystemCreateCommandModel>(MemberList.Destination);
         }
     }
 }

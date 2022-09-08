@@ -7,7 +7,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
     {
         public string Code { get; set; }
 
-        public Guid? SystemId { get; set; }
+        public Guid SystemId { get; set; }
 
         public virtual SystemCode SystemCode { get; set; }
 

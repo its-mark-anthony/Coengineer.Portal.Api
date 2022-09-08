@@ -3,10 +3,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Coengineer.Portal.Models
 {
-    public class DeviceIoSaveDto : EntityBaseDto
+    public class DeviceTypeIoSaveDto : EntityBaseDto
     {
         [Required(ErrorMessage = "Cannot be blank.")]
-        public Guid DeviceId { get; set; }
+        public Guid DeviceTypeId { get; set; }
 
         [Required(ErrorMessage = "Cannot be blank.")]
         public string IoType { get; set; }
@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Models
         [Required(ErrorMessage = "Cannot be blank.")]
         public string IoDescription { get; set; }
 
-        public DeviceDto Device { get; set; }
+        public DeviceTypeDto DeviceType { get; set; }
 
     }
 }
