@@ -33,6 +33,10 @@ namespace Coengineer.Portal.ApiClient
                 {
                     EntityType.Procurement,
                     new ProjectProcurementReportGenerate(serviceProvider, reportDetails, requestPayload)
+                },
+                {
+                    EntityType.Invoice,
+                    new ProjectInvoiceReportGenerate(serviceProvider, reportDetails, requestPayload)
                 }
             };
         }

@@ -25,22 +25,19 @@ namespace Coengineer.Portal.Models
         [DisplayName("Vendor")]
         public VendorDto Vendor { get; set; }
 
-        [DisplayName("Tax Percent")]
-        public decimal TaxPercent { get; set; }
+        [DisplayName("GST Percent")]
+        public decimal GSTPercent { get; set; }
 
         [DisplayName("Line Items")]
         public ICollection<ProcurementLineItemDto> LineItems { get; set; }
 
         [DisplayName("Sub Total")]
-        public decimal SubTotal { get; set; }
-
-        [DisplayName("GST")]
-        public decimal GST { get; set; }
+        public decimal SubTotalAmount { get; set; }
 
         [DisplayName("Total GST")]
-        public decimal TotalGST { get; set; }
+        public decimal TotalGSTAmount { get; set; }
 
         [DisplayName("Order Total")]
-        public decimal OrderTotal { get; set; }
+        public decimal OrderTotalAmount { get; set; }
     }
 }

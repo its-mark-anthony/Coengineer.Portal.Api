@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Template\default.html" />
+    <EmbeddedResource Include="Template\invoice.html" />
     <EmbeddedResource Include="Template\procurement.html" />
   </ItemGroup>
 
@@ -19,7 +20,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-  
+
   <ItemGroup>
     <Folder Include="Template\assets\" />
   </ItemGroup>

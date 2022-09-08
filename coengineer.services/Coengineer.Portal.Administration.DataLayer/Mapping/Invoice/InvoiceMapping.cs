@@ -9,7 +9,8 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public static InvoiceDto MapToInvoiceDto(Invoice entity,
             Approver currentUserApprover,
-            IEnumerable<ApprovalPath> usersApprovalPaths)
+            IEnumerable<ApprovalPath> usersApprovalPaths,
+            decimal taxPercent)
         {
             return new InvoiceDto
             {
@@ -23,6 +24,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Title = entity.Title,
                 Status = entity.Status,
                 InvoiceDate = entity.InvoiceDate,
+                TaxPercent = taxPercent,
                 EntityId = entity.EntityId,
                 EntityType = entity.EntityType,
                 LineItems = entity.LineItems?

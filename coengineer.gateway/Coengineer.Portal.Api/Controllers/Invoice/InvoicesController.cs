@@ -240,5 +240,20 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiInvoiceService.DeleteInvoiceLineItemAsync(id, lineItemId);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Generate and export invoice
+        /// </summary>
+        /// <param name="payload">Export payload for filtering and exporting information</param>
+        [HttpPost]
+        [Route("invoices/export")]
+        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.InvoiceView)]
+        public async Task<IActionResult> ExportAsync([FromBody] ReportExportRequestDto payload)
+        {
+            var response = await _apiInvoiceService.ExportAsync(payload);
+            return ApiResponse(response);
+        }
     }
 }

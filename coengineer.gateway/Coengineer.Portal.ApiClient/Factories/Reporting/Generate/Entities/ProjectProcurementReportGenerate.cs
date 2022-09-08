@@ -69,7 +69,7 @@ namespace Coengineer.Portal.ApiClient
 
         public DataTable GetReportDataTable()
         {
-            return GenerateDataTable(_reportModel.DataRecords as IEnumerable<ReportTimesheetResponseDto>);
+            return GenerateDataTable(_reportModel.DataRecords as IEnumerable<ReportProjectProcurementResponseDto>);
         }
 
         public IEnumerable<DataTable> GetReportDataTables()
@@ -95,15 +95,15 @@ namespace Coengineer.Portal.ApiClient
                 htmlContent = htmlContent.Replace("{{vendor_state}}", procurements.Vendor.Address.State);
                 htmlContent = htmlContent.Replace("{{vendor_postalCode}}", procurements.Vendor.Address.PostalCode);
                 htmlContent = htmlContent.Replace("{{vendor_country}}", procurements.Vendor.Address.Country);
-                htmlContent = htmlContent.Replace("{{order_date}}", procurements.OrderDate.Value.GetDateStringByFormat("{0:dd MMM yyyy}"));
+                htmlContent = htmlContent.Replace("{{purchase_order_date}}", procurements.OrderDate.Value.GetDateStringByFormat("{0:dd MMM yyyy}"));
                 htmlContent = htmlContent.Replace("{{delivery_date}}", procurements.DeliveryDate.Value.GetDateStringByFormat("{0:dd MMM yyyy}"));
                 htmlContent = htmlContent.Replace("{{order_no}}", procurements.OrderNo);
                 htmlContent = htmlContent.Replace("{{reference}}", procurements.Description);
                 htmlContent = htmlContent.Replace("{{table_line_items}}", ConvertLineItemsToTable(procurements.LineItems));
-                htmlContent = htmlContent.Replace("{{sub_total_amount}}", procurements.SubTotal.ToString("0.00"));
-                htmlContent = htmlContent.Replace("{{gst_percent}}", procurements.GST.ToString("0.##"));
-                htmlContent = htmlContent.Replace("{{gst_amount}}", procurements.TotalGST.ToString("0.00"));
-                htmlContent = htmlContent.Replace("{{total_amount}}", procurements.OrderTotal.ToString("0.00"));
+                htmlContent = htmlContent.Replace("{{sub_total_amount}}", procurements.SubTotalAmount.ToString("0.00"));
+                htmlContent = htmlContent.Replace("{{gst_percent}}", procurements.GSTPercent.ToString("0.##"));
+                htmlContent = htmlContent.Replace("{{total_gst_amount}}", procurements.TotalGSTAmount.ToString("0.00"));
+                htmlContent = htmlContent.Replace("{{order_total_amount}}", procurements.OrderTotalAmount.ToString("0.00"));
                 htmlContent = htmlContent.Replace("{{delivery_to_name}}", procurements.Delivery.ContactUserName);
                 htmlContent = htmlContent.Replace("{{delivery_to_company}}", procurements.Delivery.ContactUserName);
                 htmlContent = htmlContent.Replace("{{delivery_to_street}}", procurements.Delivery.Address.Street);
@@ -119,7 +119,6 @@ namespace Coengineer.Portal.ApiClient
             return htmlContent;
         }
 
-
         private ReportProjectProcurementResponseDto GenerateReportResponse(ProcurementDto procurement)
         {
             return new ReportProjectProcurementResponseDto
@@ -130,13 +129,12 @@ namespace Coengineer.Portal.ApiClient
                 Description = procurement.Description,
                 Delivery = procurement.Delivery,
                 Vendor = procurement.Vendor,
-                TaxPercent = procurement.TaxPercent,
+                GSTPercent = procurement.IsApplyGst ? procurement.TaxPercent : 0M,
                 LineItems = procurement.LineItems,
-                SubTotal = procurement.TotalItemAmount,
-                GST = procurement.IsApplyGst ? procurement.TaxPercent : 0M,
-                TotalGST = procurement.IsApplyGst ?
-                    ((procurement.TaxPercent / 100) * procurement.TotalItemAmount) : 0M,
-                OrderTotal = procurement.TotalAmount
+                SubTotalAmount = procurement.TotalItemAmount,
+                TotalGSTAmount = procurement.IsApplyGst ?
+                    (procurement.TotalItemAmount - (procurement.TaxPercent / 100) * procurement.TotalItemAmount) : 0M,
+                OrderTotalAmount = procurement.TotalAmount
             };
         }
 

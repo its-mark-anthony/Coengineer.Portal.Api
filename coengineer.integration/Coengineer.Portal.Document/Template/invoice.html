@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <link rel="stylesheet" type="text/css" href=".\assets\theme.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>Tax Invoice</title>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="header-wrapper">
+            <h1>Logo</h1>
+        </div>
+
+        <div class="content-wrapper">
+            <h4>TAX INVOICE</h4>
+            <div>
+                <p>Invoice To:</p>
+                <p>{{invoice_to}}</p>
+                <p>{{invoice_to_address}}</p>
+            </div>
+
+            <div>
+                <p>Invoice Date</p>
+                <p>{{invoice_date}}</p>
+            </div>
+
+            <div>
+                <p>Payment Due</p>
+                <p>{{payment_due}}</p>
+            </div>
+
+            <div>
+                <p>Invoice Number</p>
+                <p>{{invoice_number}}</p>
+            </div>
+
+            <div>
+                <p>Order Reference</p>
+                <p>{{order_reference}}</p>
+            </div>
+
+            <div>
+                <table>
+                    {{table_line_items}}
+                </table>
+            </div>
+            <div>
+                <p>Subtotal</p>
+                <p>{{sub_total_amount}}</p>
+            </div>
+            <div>
+                <p>Total GST {{gst_percent}}%</p>
+                <p>{{total_gst_amount}}</p>
+            </div>
+            <div>
+                <p>Invoice Total AUD</p>
+                <p>{{invoice_total_amount}}%</p>
+            </div>
+        </div>
+
+        <div class="footer-wrapper">
+            <hr />
+            <div>
+                <p>PAYMENT</p>
+                <p>Payment of this invoice is due by {{payment_due}}</p>
+                <div>
+                    <p>{{invoice_to}}</p>
+                    <p>Invoice Date: {{invoice_date}}</p>
+                </div>
+                <div>
+                    <p>Payment of: ${{invoice_total_amount}}</p>
+                    <p>Invoice Number: {{invoice_number}}</p>
+                </div>
+            </div>
+            <div>
+                <p>Electronic Funds Transfer</p>
+                <div>
+                    <p>Account Name:Coengineer Pty Ltd</p>
+                    <p>BSB: 082 309 Account No: 740 698 555</p>
+                    <p>Bank: National Australia Bank</p>
+                </div>
+                <div>
+                    <p>Please quote 20094-002 as your reference and email your remittance advise to accounts@coengineer.com.au</p>
+                </div>
+            </div>
+
+            <div>
+                <p><b>Coengineer Pty Ltd</b> ABN 27 601 715 682</p>
+                <p>Level 15, 60 Station St E, Parramatta NSW 2150</p>
+                <p>PO Box 6485, Rouse Hill NSW 2155</p>
+                <p>T 02 9615 9827 E accounts@coengineer.com.au W coengineer.com.au</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
