@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Template\default.html" />
+    <EmbeddedResource Include="Template\invoice.html" />
+    <EmbeddedResource Include="Template\procurement.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\coengineer.core\Coengineer.Portal.Shared\Coengineer.Portal.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Template\assets\*.*">
+      <Link>assets\%(RecursiveDir)%(FileName)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Template\assets\" />
+  </ItemGroup>
+
+</Project>

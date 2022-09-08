@@ -19,6 +19,8 @@ namespace Coengineer.Portal.ApiClient
 
         DataTable GetReportDataTable();
 
+        Task<string> GetReportGenerateHtml();
+
         IEnumerable<DataTable> GetReportDataTables();
 
     }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -134,6 +135,11 @@ namespace Coengineer.Portal.ApiClient
             var timesheetReport = new List<DataTable>();
             timesheetReport.Add(GenerateDataTable(_timesheetReportModel.DataRecords as IEnumerable<ReportTimesheetResponseDto>));
             return timesheetReport;
+        }
+
+        public async Task<string> GetReportGenerateHtml()
+        {
+            return string.Empty;
         }
 
         private List<ReportTimesheetResponseDto> GenerateReportResponse(

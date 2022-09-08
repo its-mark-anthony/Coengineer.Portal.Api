@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Models;
@@ -33,9 +34,9 @@ namespace Coengineer.Portal.ApiClient
         {
             // Adjust template based on model
             ReportDetails.Name = GlobalConstants.ReportNameProjectBudget;
-            ReportDetails.ReportRowGroups = new List<ReportRowGroupDto>();
-            ReportDetails.ReportFilters = new List<ReportFilterDto>();
-            ReportDetails.ReportColumns = new List<ReportColumnDto>();
+            ReportDetails.ReportRowGroups ??= new List<ReportRowGroupDto>();
+            ReportDetails.ReportFilters ??= new List<ReportFilterDto>();
+            ReportDetails.ReportColumns ??= new List<ReportColumnDto>();
 
             // Get ProjectBudget data
             var projectBudgets = await _apiProjectBudgetService.GetProjectBudgetsAsync(
@@ -112,6 +113,11 @@ namespace Coengineer.Portal.ApiClient
                 dataTable.TableName = Enum.GetName(typeof(BudgetType), model.Key);
                 return dataTable;
             });
+        }
+
+        public async Task<string> GetReportGenerateHtml()
+        {
+            return string.Empty;
         }
 
         private void GenerateReportColumns(Type modelType)

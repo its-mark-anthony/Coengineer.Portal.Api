@@ -28,6 +28,8 @@ namespace Coengineer.Portal.Models
 
         public Instant? InvoiceDate { get; set; }
 
+        public decimal TaxPercent { get; set; }
+
         public decimal TotalAmount =>
             LineItems?.Sum(details => details.Amount) ?? 0M;
 

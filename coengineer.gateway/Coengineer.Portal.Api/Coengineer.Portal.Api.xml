@@ -655,6 +655,12 @@
             <param name="id">Id of the Invoice</param>
             <param name="lineItemId">Line Item Id of the Invoice Line Item</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.ExportAsync(Coengineer.Portal.Models.ReportExportRequestDto)">
+            <summary>
+            Generate and export invoice
+            </summary>
+            <param name="payload">Export payload for filtering and exporting information</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.JobsController">
             <summary>
             Jobs controller class
@@ -906,6 +912,12 @@
             </summary>
             <param name="id">Id of the Procurement</param>
             <param name="lineItemId">Line Item Id of the Procurement Line Item</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.ExportAsync(Coengineer.Portal.Models.ReportExportRequestDto)">
+            <summary>
+            Generate and export procurement
+            </summary>
+            <param name="payload">Export payload for filtering and exporting information</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectBudgetsController">
             <summary>

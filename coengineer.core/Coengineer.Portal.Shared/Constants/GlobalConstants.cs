@@ -19,5 +19,9 @@
         public const string TimeOffRangeReferencePrefix = "TOFFBKNG";
 
         public const string ReportNameProjectBudget = "ProjectBudget";
+
+        public const string ReportNameProjectProcurement = "Procurement";
+
+        public const string ReportNameProjectInvoice = "Invoice";
     }
 }

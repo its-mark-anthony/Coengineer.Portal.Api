@@ -1,0 +1,34 @@
+﻿html,
+body {
+    width: 100% !important;
+    height: 100%;
+    margin: 0;
+    line-height: 1.4;
+    -webkit-text-size-adjust: none;
+    font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+}
+
+a {
+    color: #414EF9;
+}
+
+.main-wrapper {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: block;
+    align-items: center;
+    padding: 12px;
+}
+
+.content-wrapper {
+    color: #808080;
+}
+
+.footer-wrapper {
+    margin-top: 32px;
+    color: #808080;
+}

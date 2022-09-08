@@ -1,0 +1,104 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <link rel="stylesheet" type="text/css" href=".\assets\theme.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title>Purchase Order</title>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="header-wrapper">
+            <h1>Logo</h1>
+        </div>
+
+        <div class="content-wrapper">
+            <h4>Purchase Order</h4>
+            <div>
+                <p>Vendor:</p>
+                <p>{{vendor_name}}</p>
+                <p>{{vendor_supplier_reference}}</p>
+                <p>{{vendor_street}}</p>
+                <p>{{vendor_city}} {{vendor_state}} {{vendor_postalCode}}</p>
+                <p>{{vendor_country}}</p>
+            </div>
+
+            <div>
+                <p>Purchase Order Date</p>
+                <p>{{purchase_order_date}}</p>
+            </div>
+
+            <div>
+                <p>Delivery Date</p>
+                <p>{{delivery_date}}</p>
+            </div>
+
+            <div>
+                <p>Purchase Order Number</p>
+                <p>{{order_no}}</p>
+            </div>
+
+            <div>
+                <p>Reference</p>
+                <p>{{reference}}</p>
+            </div>
+
+            <div>
+                <table>
+                    {{table_line_items}}
+                </table>
+            </div>
+            <div>
+                <p>Subtotal</p>
+                <p>{{sub_total_amount}}</p>
+            </div>
+            <div>
+                <p>Total GST {{gst_percent}}%</p>
+                <p>{{total_gst_amount}}</p>
+            </div>
+            <div>
+                <p>Order Total AUD</p>
+                <p>{{order_total_amount}}%</p>
+            </div>
+        </div>
+        <div>
+            <p>Please send all invoices to invoices.payable@coengeer.com.au</p>
+            <p>Please send all account enquirie to accounts@coengeer.com.au</p>
+            <p>Please send all hard copies like receipts, to PO Box 6485, Rouse Hill, NSW 2155</p>
+            <p>All invoices should reference to a Coengineer purchase order number</p>
+        </div>
+        <div class="footer-wrapper">
+            <hr />
+            <p>Delivery Details</p>
+            <div>
+                <div>
+                    <p>Delivery To:</p>
+                    <p>{{delivery_to_name}}</p>
+                    <p>{{delivery_to_company}}</p>
+                    <p>{{delivery_to_street}}</p>
+                    <p>{{delivery_to_city}}</p>
+                    <p>{{delivery_to_state}}</p>
+                    <p>{{delivery_to_postalcode}}</p>
+                    <p>{{delivery_to_country}}</p>
+                </div>
+                <div class="right">
+                    <p>Delivery Contact:</p>
+                    <p>{{delivery_contact_name}}</p>
+                    <p>{{delivery_contact_number}}</p>
+                </div>
+                <div class="middle">
+                    <p>Delivery Instructions:</p>
+                    <p>{{delivery_instructions}}</p>
+                </div>
+            </div>
+
+            <div>
+                <p><b>Coengineer Pty Ltd</b> ABN 27 601 715 682</p>
+                <p>Level 15, 60 Station St E, Parramatta NSW 2150</p>
+                <p>PO Box 6485, Rouse Hill NSW 2155</p>
+                <p>T 02 9615 9827 E accounts@coengineer.com.au W coengineer.com.au</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

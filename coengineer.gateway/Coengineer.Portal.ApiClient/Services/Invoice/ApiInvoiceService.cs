@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
+using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -12,15 +13,22 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiInvoiceService : ApiClientBase, IApiInvoiceService
     {
+        private readonly IBackgroundJobEventBus _backgroundJobService;
+        private readonly IReportGenerateDirector _reportGenerateDirector;
+
         public ApiInvoiceService(
             HttpClient httpClient,
             IServiceProvider serviceProvider,
-            IApiClientConfig apiConfig) 
-            : base(apiConfig.AdministrationUrl, 
-                ApiConstants.ApiRouteInvoices, 
-                httpClient, 
+            IApiClientConfig apiConfig,
+            IBackgroundJobEventBus backgroundJobService,
+            IReportGenerateDirector reportGenerateDirector)
+            : base(apiConfig.AdministrationUrl,
+                ApiConstants.ApiRouteInvoices,
+                httpClient,
                 serviceProvider)
         {
+            _backgroundJobService = backgroundJobService;
+            _reportGenerateDirector = reportGenerateDirector;
         }
 
         public async Task<Response<List<InvoiceDto>>> GetInvoicesAsync(
@@ -240,6 +248,49 @@ namespace Coengineer.Portal.ApiClient
             {
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<bool>(exception.Message);
+            }
+        }
+
+        public async Task<Response<JobSummaryDto>> ExportAsync(ReportExportRequestDto payload)
+        {
+            try
+            {
+                var reportDetails = new ReportDetailsDto()
+                {
+                    EntityType = EntityType.Invoice,
+                };
+                var reportGenerateRequest = new ReportGenerateRequestDto()
+                {
+                    FilterRequest = payload.FilterRequest
+                };
+
+                var reportGenerate = ReportGenerateFactory
+                    .InitializeFactories(ServiceProvider, reportDetails, reportGenerateRequest)
+                    .GetReportGenerateFactory();
+
+                var jobSummary = new JobSummaryDto()
+                {
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.ReportAttachment,
+                    ReferenceObject = payload.ReferenceObject
+                };
+
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+
+                var backgroundJobRequest = new ExportReportBackgroundJob()
+                {
+                    ReportId = Guid.NewGuid(),
+                    FileType = payload.FileType,
+                    JobSummary = jobSummary
+                };
+                _backgroundJobService.Publish(backgroundJobRequest);
+
+                return Response<JobSummaryDto>.Success(jobSummary);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<JobSummaryDto>(exception.Message);
             }
         }
     }

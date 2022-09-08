@@ -66,9 +66,44 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
                 .AsEnumerable();
 
+            var taxPercentage = GetTaxPercentage();
             return query
                 .Select(entity => InvoiceMapping.MapToInvoiceDto(
-                    entity, currentUserApprover, currentUserApprovalPath));
+                    entity, currentUserApprover, currentUserApprovalPath, taxPercentage));
+        }
+
+        private decimal GetTaxPercentage()
+        {
+            var taxPercent = 0M;
+            string taxPercentage = string.Empty;
+            var context = (DbContext as AdministrationDbContext);
+            var coreSettingsCategories = context.CoreSettingCategories
+                .AsNoTracking()
+                .Include(categories => categories.CoreSettings)
+                .Where(categories => categories.EntityType == EntityType.Company)
+                .AsEnumerable();
+            if (coreSettingsCategories == null) { return taxPercent; }
+
+            CoreSetting coreSetting = null;
+            foreach (var category in coreSettingsCategories)
+            {
+                coreSetting = category.CoreSettings.SingleOrDefault(coreSetting =>
+                    coreSetting.Code.Equals(SettingConstants.CompanyProcurementDefaultTaxPercentage));
+                if (coreSetting != null)
+                    break;
+            }
+
+            taxPercentage = context.UserSettings
+                    .SingleOrDefault(settings => settings.UserId == UserContext.UserId &&
+                        settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
+
+            if (string.IsNullOrWhiteSpace(taxPercentage))
+                taxPercentage = context.CompanySettings
+                        .SingleOrDefault(settings => settings.CompanyId == UserContext.CompanyId &&
+                            settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
+
+            decimal.TryParse(taxPercentage, out taxPercent);
+            return taxPercent;
         }
     }
 
