@@ -180,7 +180,5 @@ namespace Coengineer.Portal.Models
         public SubsystemCodeDto SubsystemCode { get; set; }
 
         public ICollection<DeviceReferenceDocumentDto> DeviceReferenceDocuments { get; set; }
-
-        public ICollection<DeviceIoDto> DeviceIos { get; set; }
     }
 }

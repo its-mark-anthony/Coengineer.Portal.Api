@@ -279,7 +279,21 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             {
                 Id = deviceType.Id,
                 Type = deviceType.Type,
-                Description = deviceType.Description
+                Description = deviceType.Description,
+                DeviceTypeIos = deviceType.DeviceTypeIos?
+                    .Select(item => MapToDeviceTypeIoDto(item)).ToArray()
+            };
+        }
+
+        public static DeviceTypeIoDto MapToDeviceTypeIoDto(DeviceTypeIo typeIo)
+        {
+            return new DeviceTypeIoDto
+            {
+                Id = typeIo.Id,
+                DeviceTypeId = typeIo.DeviceTypeId,
+                IoClassification = typeIo.IoClassification,
+                IoDescription = typeIo.IoDescription,
+                IoType = typeIo.IoType
             };
         }
 
@@ -421,12 +435,12 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             };
         }
 
-        public static DeviceIoDto MapToDeviceIoDto(DeviceIo deviceIo)
+        public static DeviceTypeIoDto MapToTagIoDto(DeviceTypeIo deviceIo)
         {
-            return new DeviceIoDto
+            return new DeviceTypeIoDto
             {
                 Id = deviceIo.Id,
-                DeviceId = deviceIo.DeviceId,
+                DeviceTypeId = deviceIo.DeviceTypeId,
                 IoType = deviceIo.IoType,
                 IoClassification = deviceIo.IoClassification,
                 IoDescription = deviceIo.IoDescription
@@ -518,8 +532,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                     MapToSubsystemCodeDto(device.SubsystemCode) : null,
                 DeviceReferenceDocuments = device.DeviceReferenceDocuments?
                     .Select(item => MapToDeviceReferenceDocumentDto(item)).ToArray(),
-                DeviceIos = device.DeviceIos?
-                    .Select(item => MapToDeviceIoDto(item)).ToArray(),
                 DeviceTypeId = device.DeviceTypeId,
                 ProjectId = device.ProjectId,
                 TagId = device.TagId,

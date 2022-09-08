@@ -102,7 +102,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 SystemCode = AssetMapping.MapToSystemCode(_cmd.SystemCode),
                 SubsystemCode = AssetMapping.MapToSubsystemCode(_cmd.SubsystemCode),
                 DeviceReferenceDocuments = CreateDeviceReferenceDocumentItems(),
-                DeviceIos = CreateDeviceIoItems(),
                 ProjectId = _cmd.ProjectId,
                 TagId = _cmd.TagId,
                 DeviceTypeId = _cmd.DeviceTypeId,
@@ -368,20 +367,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 }).ToArray();
         }
 
-        private ICollection<DeviceIo> CreateDeviceIoItems()
-        {
-            if (_cmd.DeviceIos.IsNullOrEmpty())
-                return null;
-
-            return _cmd.DeviceIos
-                .Select(item => new DeviceIo()
-                {
-                    DeviceId = item.DeviceId,
-                    IoType = item.IoType,
-                    IoClassification = item.IoClassification,
-                    IoDescription = item.IoDescription
-                }).ToArray();
-        }
     }
 
     public class AssetCreateCommandModel
@@ -474,6 +459,5 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public SystemCodeDto SystemCode { get; set; }
         public SubsystemCodeDto SubsystemCode { get; set; }
         public IEnumerable<DeviceReferenceDocumentCreateCommandModel> DeviceReferenceDocuments { get; set; }
-        public IEnumerable<DeviceIoCreateCommandModel> DeviceIos { get; set; }
     }
 }

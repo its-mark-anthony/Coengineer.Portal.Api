@@ -3,9 +3,9 @@ using Coengineer.Portal.Core;
 
 namespace Coengineer.Portal.EngineeringDb.DataLayer
 {
-    public class DeviceIo : DbEntityBase
+    public class DeviceTypeIo : DbEntityBase
     {
-        public Guid DeviceId { get; set; }
+        public Guid DeviceTypeId { get; set; }
 
         public string IoType { get; set; }
 
@@ -13,6 +13,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
         public string IoDescription { get; set; }
 
-        public Device Device { get; set; }
+        public DeviceType DeviceType { get; set; }
     }
 }

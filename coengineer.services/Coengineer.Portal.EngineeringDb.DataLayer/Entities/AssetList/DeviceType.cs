@@ -1,4 +1,5 @@
 ﻿using Coengineer.Portal.Core;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.EngineeringDb.DataLayer
 {
@@ -7,5 +8,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public string Type { get; set; }
 
         public string Description { get; set; }
+
+        public virtual ICollection<DeviceTypeIo> DeviceTypeIos { get; set; }
     }
 }

@@ -75,11 +75,107 @@ namespace Coengineer.Portal.EngineeringDb.Api.Controllers
         }
 
         [HttpPost]
-        [Route("assets/{id}/ios")]
-        public async Task<IActionResult> CreateAssetIoAsync(
-            Guid id, [FromBody] DeviceIoSaveDto payload)
+        [Route("assets/tag")]
+        public async Task<IActionResult> CreateTagAsync([FromBody] TagSaveDto payload)
         {
-            var response = await _assetsService.CreateAssetIoAsync(id, payload);
+            var response = await _assetsService.CreateTagAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("assets/type")]
+        public async Task<IActionResult> CreateDeviceTypeAsync([FromBody] DeviceTypeSaveDto payload)
+        {
+            var response = await _assetsService.CreateDeviceTypeAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("assets/type/{id}/ios")]
+        public async Task<IActionResult> CreateDeviceTypeIoAsync(
+            Guid id, [FromBody] DeviceTypeIoSaveDto payload)
+        {
+            var response = await _assetsService.CreateDeviceTypeIoAsync(id, payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("assets/model")]
+        public async Task<IActionResult> CreateDeviceModelAsync([FromBody] DeviceModelSaveDto payload)
+        {
+            var response = await _assetsService.CreateDeviceModelAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("assets/manufacturer")]
+        public async Task<IActionResult> CreateManufacturerAsync([FromBody] ManufacturerSaveDto payload)
+        {
+            var response = await _assetsService.CreateManufacturerAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("assets/junction")]
+        public async Task<IActionResult> CreateJunctionBoxNumberAsync([FromBody] JunctionBoxNumberSaveDto payload)
+        {
+            var response = await _assetsService.CreateJunctionBoxNumberAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("assets/document")]
+        public async Task<IActionResult> CreateReferenceDocumentAsync([FromBody] ReferenceDocumentSaveDto payload)
+        {
+            var response = await _assetsService.CreateReferenceDocumentAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("assets/document-type")]
+        public async Task<IActionResult> CreateReferenceDocumentTypeAsync([FromBody] ReferenceDocumentTypeSaveDto payload)
+        {
+            var response = await _assetsService.CreateReferenceDocumentTypeAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("assets/zone")]
+        public async Task<IActionResult> CreateServiceZoneAsync([FromBody] ServiceZoneSaveDto payload)
+        {
+            var response = await _assetsService.CreateServiceZoneAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("assets/skid")]
+        public async Task<IActionResult> CreateSkidNumberAsync([FromBody] SkidNumberSaveDto payload)
+        {
+            var response = await _assetsService.CreateSkidNumberAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("assets/stand")]
+        public async Task<IActionResult> CreateStandNumberAsync([FromBody] StandNumberSaveDto payload)
+        {
+            var response = await _assetsService.CreateStandNumberAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("assets/subsystem")]
+        public async Task<IActionResult> CreateSubsystemCodeAsync([FromBody] SubsystemCodeSaveDto payload)
+        {
+            var response = await _assetsService.CreateSubsystemCodeAsync(payload);
+            return Ok(response);
+        }
+
+        [HttpPost]
+        [Route("assets/system")]
+        public async Task<IActionResult> CreateSystemCodeAsync([FromBody] SystemCodeSaveDto payload)
+        {
+            var response = await _assetsService.CreateSystemCodeAsync(payload);
             return Ok(response);
         }
     }

@@ -10,7 +10,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public DbSet<Device> Devices { get; set; }
         public DbSet<DeviceModel> DeviceModels { get; set; }
         public DbSet<DeviceReferenceDocument> DeviceReferenceDocuments { get; set; }
-        public DbSet<DeviceIo> DeviceIos { get; set; }
+        public DbSet<DeviceTypeIo> DeviceTypeIos { get; set; }
         public DbSet<DeviceType> DeviceTypes { get; set; }
         public DbSet<Tag> Tags { get; set; }
         public DbSet<FailState> FailStates { get; set; }
