@@ -45,6 +45,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Email = user.Email,
                 MobilePhone = user.MobilePhone,
                 TimeZone = user.TimeZone,
+                IsActivated =  user.IsActive
             });
         }
     }

@@ -22,8 +22,12 @@ namespace Coengineer.Portal.Models
 
         public string TimeZone { get; set; }
 
+        public bool IsActive { get; set; }
+
+        // From Authentication response
         public IEnumerable<string> Roles { get; set; }
 
+        // Determined on Roles
         public IEnumerable<PermissionCode> Permissions { get; set; }
 
         public string FullName => $"{FirstName} {LastName}";
