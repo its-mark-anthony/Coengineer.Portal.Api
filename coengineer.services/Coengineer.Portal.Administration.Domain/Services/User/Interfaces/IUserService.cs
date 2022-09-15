@@ -27,13 +27,6 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<UserIdentityDto>> GetUserIdentityByIdAsync(Guid id);
 
-        Task<Response<List<UserRoleDto>>> GetUserRolesAsync(
-            Guid userId,
-            UserRolesCriteriaDto request);
-
-        Task<Response<IdResponseDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
-
-        Task<Response<bool>> DeleteUserRoleAsync(Guid userId, Guid roleId);
 
         Task<Response<List<UserProjectDto>>> GetAllUserProjectsAsync(
             Guid userId,

@@ -83,6 +83,7 @@
     <EmbeddedResource Include="Scripts\Invoice\202208170927_Add-InvoiceTo-field.sql" />
     <EmbeddedResource Include="Scripts\Contact\202208171659_Create-Contacts-schema.sql" />
     <EmbeddedResource Include="Scripts\Invoice\202208180933_Add-InvoiceToContactId.sql" />
+    <EmbeddedResource Include="Scripts\User\202209131107_Remove-roles-permissions-user-roles.sql" />
   </ItemGroup>
 
   <ItemGroup>

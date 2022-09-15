@@ -13,10 +13,6 @@ namespace Coengineer.Portal.Shared
         ApprovalPathView,
         ApprovalPathEdit,
 
-        RoleView,
-        RoleEdit,
-        RoleManage,
-
         UserView,
         UserEdit,
         UserManage,

@@ -27,7 +27,6 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProjectListQuery _projectQuery;
         private readonly IProjectTaskListQuery _projectTaskQuery;
         private readonly IProjectClientPurchaseOrderListQuery _purchaseOrderQuery;
-        private readonly IRoleListQuery _roleQuery;
         private readonly IUserListQuery _userQuery;
         private readonly IContactListQuery _contactQuery;
 
@@ -45,7 +44,6 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectListQuery projectQuery,
             IProjectTaskListQuery projectTaskQuery,
             IProjectClientPurchaseOrderListQuery purchaseOrderQuery,
-            IRoleListQuery roleQuery,
             IUserListQuery userQuery,
             IContactListQuery contactQuery)
             : base(context, context.UserContext, mapper, logger)
@@ -60,7 +58,6 @@ namespace Coengineer.Portal.Administration.Domain
             _projectQuery = projectQuery;
             _projectTaskQuery = projectTaskQuery;
             _purchaseOrderQuery = purchaseOrderQuery;
-            _roleQuery = roleQuery;
             _userQuery = userQuery;
             _contactQuery = contactQuery;
         }
@@ -266,25 +263,6 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<List<ProjectTaskDto>>.BadRequestError(
                     $"Error while retrieving budgets.");
-            }
-        }
-
-        public async Task<Response<List<RoleDto>>> GetRolesAysnc()
-        {
-            try
-            {
-                var roles = await _roleQuery
-                    .GetQuery(new RoleListCriteria())
-                    .ToListAsync();
-                var totalCount = _roleQuery.GetTotalCount();
-
-                return Response<List<RoleDto>>.Success(roles, totalCount);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex.Message);
-                return Response<List<RoleDto>>.BadRequestError(
-                    $"Error while retrieving roles.");
             }
         }
 

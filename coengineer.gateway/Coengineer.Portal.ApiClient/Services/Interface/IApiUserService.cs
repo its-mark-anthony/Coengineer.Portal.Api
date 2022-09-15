@@ -8,14 +8,6 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiUserService : IApiClientBase
     {
-        Task<Response<List<UserRoleDto>>> GetAllUserRolesAsync(
-            Guid userId,
-            UserRolesCriteriaDto criteria);
-
-        Task<Response<IdResponseDto>> AssignUserRoleAsync(Guid userId, Guid roleId);
-
-        Task<Response<bool>> DeleteUserRoleAsync(Guid userId, Guid roleId);
-
         Task<Response<List<UserProjectDto>>> GetAllUserProjectsAsync(
             Guid userId,
             UserProjectsCriteriaDto criteria);

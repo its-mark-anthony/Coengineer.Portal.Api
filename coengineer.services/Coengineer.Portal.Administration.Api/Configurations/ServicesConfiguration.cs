@@ -8,7 +8,6 @@ namespace Coengineer.Portal.Administration.Api
         public static IServiceCollection ConfigureServices(this IServiceCollection services)
         {
             services.AddScoped<IUserService, UserService>();
-            services.AddScoped<IRoleService, RoleService>();
             services.AddScoped<IApproverService, ApproverService>();
             services.AddScoped<IApprovalService, ApprovalService>();
             services.AddScoped<IApprovalPathService, ApprovalPathService>();
