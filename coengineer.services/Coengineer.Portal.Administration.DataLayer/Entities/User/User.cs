@@ -3,8 +3,6 @@ using Coengineer.Portal.Models;
 using NodaTime;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -39,8 +37,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual Department Department { get; set; }
 
         public virtual Position Position { get; set; }
-
-        public virtual ICollection<UserRole> UserRoles { get; set; }
 
         public virtual ICollection<UserProject> UserProjects { get; set; }
 

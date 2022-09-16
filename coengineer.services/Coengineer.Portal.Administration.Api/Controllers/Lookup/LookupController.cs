@@ -97,14 +97,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("lookup/roles")]
-        public async Task<IActionResult> GetRolesAysnc()
-        {
-            var response = await _lookupService.GetRolesAysnc();
-            return Ok(response);
-        }
-
-        [HttpGet]
         [Route("lookup/users")]
         public async Task<IActionResult> GetUsersAsync()
         {

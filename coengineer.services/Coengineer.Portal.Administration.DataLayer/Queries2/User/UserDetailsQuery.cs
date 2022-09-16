@@ -33,10 +33,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(user => user.Position)
                 .Include(user => user.UserProjects)
                     .ThenInclude(userProject => userProject.Project)
-                .Include(user => user.UserRoles)
-                    .ThenInclude(userRole => userRole.Role)
-                        .ThenInclude(role => role.RolePermissions)
-                            .ThenInclude(rolePermission => rolePermission.Permission)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     user => user.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
@@ -82,9 +78,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 PositionName = user.Position?.Name,
                 IsActive = user.IsActive,
                 LastLoginOn = user.LastLoginOn,
-                Roles = _mapper.Map<List<RoleDto>>(user.UserRoles?
-                    .Take(ApiConstants.MaximumDescendantsCount)
-                    .Select(userRole => userRole.Role)),
                 Company = CompanyMapping.MapToCompanyDto(user.Company),
                 Department = _mapper.Map<DepartmentDto>(user.Department),
                 Position = _mapper.Map<PositionDto>(user.Position),

@@ -16,12 +16,10 @@ namespace Coengineer.Portal.Administration.Domain
     public class UserService : EntityServiceBase<AdministrationDbContext>, IUserService
     {
         private readonly IEventBus _eventBus;
-        private readonly IRoleService _roleService;
 
         private readonly IUserListQuery _userQuery;
         private readonly IUserDetailsQuery _userDetailsQuery;
         private readonly IUserIdentityQuery _userIdentityQuery;
-        private readonly IUserRoleQuery _userRoleQuery;
         private readonly IUserProjectQuery _userProjectQuery;
         private readonly IUserModuleApprovalPathQuery _userModuleApprovalPathQuery;
         private readonly IUserApprovalPathDetailsQuery _userApprovalPathDetailsQuery;
@@ -32,8 +30,6 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IUserDeleteCommand _userDeleteCommand;
         private readonly IUserActivateCommand _userActiveUpdateCommand;
         private readonly IUserDeactivateCommand _userDeactivateCommand;
-        private readonly IUserRoleAssignCommand _userRoleAssignCommand;
-        private readonly IUserRoleDeleteCommand _userRoleDeleteCommand;
         private readonly IUserProjectAssignCommand _userProjectAssignCommand;
         private readonly IUserProjectDeleteCommand _userProjectDeleteCommand;
         private readonly IUserModuleApprovalPathAssignCommand _userModuleApprovalPathAssignCommand;
@@ -48,7 +44,6 @@ namespace Coengineer.Portal.Administration.Domain
             IUserListQuery userQuery,
             IUserDetailsQuery userDetailsQuery,
             IUserIdentityQuery userIdentityQuery,
-            IUserRoleQuery userRoleQuery,
             IUserProjectQuery userProjectQuery,
             IUserModuleApprovalPathQuery userModuleApprovalPathQuery,
             IUserApprovalPathDetailsQuery userApprovalPathDetailsQuery,
@@ -59,22 +54,18 @@ namespace Coengineer.Portal.Administration.Domain
             IUserDeleteCommand userDeleteCommand,
             IUserActivateCommand userActiveUpdateCommand,
             IUserDeactivateCommand userDeactivateCommand,
-            IUserRoleAssignCommand userRoleAssignCommand,
-            IUserRoleDeleteCommand userRoleDeleteCommand,
             IUserProjectAssignCommand userProjectAssignCommand,
             IUserProjectDeleteCommand userProjectDeleteCommand,
             IUserModuleApprovalPathAssignCommand userModuleApprovalPathAssignCommand,
             IUserModuleApprovalPathDeleteCommand userModuleApprovalPathDeleteCommand,
             IUserSettingUpdateCommand userSettingUpdateCommand,
 
-            IEventBus eventBus,
-            IRoleService roleService)
+            IEventBus eventBus)
             : base(context, context.UserContext, mapper, logger)
         {
             _userQuery = userQuery;
             _userDetailsQuery = userDetailsQuery;
             _userIdentityQuery = userIdentityQuery;
-            _userRoleQuery = userRoleQuery; 
             _userProjectQuery = userProjectQuery;
             _userModuleApprovalPathQuery = userModuleApprovalPathQuery;
             _userApprovalPathDetailsQuery = userApprovalPathDetailsQuery;
@@ -85,8 +76,6 @@ namespace Coengineer.Portal.Administration.Domain
             _userDeleteCommand = userDeleteCommand;
             _userActiveUpdateCommand = userActiveUpdateCommand;
             _userDeactivateCommand = userDeactivateCommand;
-            _userRoleAssignCommand = userRoleAssignCommand;
-            _userRoleDeleteCommand = userRoleDeleteCommand;
             _userProjectAssignCommand = userProjectAssignCommand;
             _userProjectDeleteCommand = userProjectDeleteCommand;
             _userModuleApprovalPathAssignCommand = userModuleApprovalPathAssignCommand;
@@ -94,7 +83,6 @@ namespace Coengineer.Portal.Administration.Domain
             _userSettingUpdateCommand = userSettingUpdateCommand;
 
             _eventBus = eventBus;
-            _roleService = roleService;
         }
 
         public async Task<Response<List<UserDto>>> GetUsersAsync(
@@ -209,7 +197,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var userDetail = await Task.Run(() => _userIdentityQuery
-                    .GetQuery(new BaseCriteria() { Id = id })
+                    .GetQuery(new UserIdentityCriteria() { Id = id })
                     .FirstOrDefault());
 
                 return Response<UserIdentityDto>.Success(userDetail);
@@ -224,140 +212,39 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<UserIdentityDto>> GetUserIdentityAsync()
         {
-            // Get the user identity and return immediately once it was found
-            async Task<Response<UserIdentityDto>> queryUserFunc()
-            {
-                var queryRequest = new GetUserIdentityQuery(DbContext, UserContext.Email);
-                var queryResult = await queryRequest
-                    .TrimSecurity(SecurityChainBit.Company)
-                    .ExecuteQueryAsync();
-
-                var userInfo = queryResult.Data?.FirstOrDefault();
-                var userContext = Mapper.Map(userInfo, UserContext);
-                var userIdentity = Mapper.Map<UserIdentityDto>(userContext);
-                return Response<UserIdentityDto>.Success(userIdentity);
-            }
-            var queryResult = await queryUserFunc();
-            if (queryResult.Succeeded && !Equals(queryResult.Data, null))
-            {
-                return queryResult;
-            }
-
-            // Create User for the first time
-            var userEntity = Mapper.Map<User>(UserContext);
-            var createRequest = new CreateEntitiesCommand<User>(
-                DbContext, userEntity);
-            var createResult = await createRequest.ExecuteAsync();
-            if (createResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = createResult.ErrorMessage
-                };
-                return Response<UserIdentityDto>.BadRequestError(error);
-            }
-
-            // TODO(apascual): Check this out, is saving applying the Request Header?
-            // Need to manually update the user context for savechanges process.
-            //_userContext.UpdateUserId(createResult.Data.FirstOrDefault().Id);
-            //if (!Equals(createResult.Data.FirstOrDefault().CompanyId, null))
-            //    _userContext.UpdateCompanyId((Guid)createResult.Data.FirstOrDefault().CompanyId);
-
-            // Create UserRole Permission Relationship
-            var queryRole = await _roleService.GetRoleByNameAsync(RolePermissionConstants.RoleInternalUser);
-            if (!queryRole.Succeeded || Equals(queryRole.Data, null))
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = Resource.GetString(CoreResource.DatabaseIssue)
-                };
-                return Response<UserIdentityDto>.BadRequestError(error);
-            }
-
-            var userRole = new UserRole()
-            {
-                UserId = createResult.Data.FirstOrDefault().Id,
-                RoleId = queryRole.Data.Id
-            };
-            var createUserRoleRequest = new CreateEntitiesCommand<UserRole>(
-                DbContext, userRole);
-            var createUserRoleResult = await createUserRoleRequest.ExecuteAsync();
-            if (createUserRoleResult.Failed)
-            {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = createUserRoleResult.ErrorMessage
-                };
-                return Response<UserIdentityDto>.BadRequestError(error);
-            }
-
-            // Reprocess query to get the latest content including all the required permissions
-            return await queryUserFunc();
-        }
-
-        public async Task<Response<List<UserRoleDto>>> GetUserRolesAsync(
-            Guid userId,
-            UserRolesCriteriaDto criteria)
-        {
             try
             {
-                criteria.UserId = userId;
-                var listCriteria = Mapper.Map<UserRoleCriteria>(criteria);
-                var userRoles = await Task.Run(() => _userRoleQuery
-                    .GetQuery(listCriteria)
-                    .ToList());
-                var totalCount = _userRoleQuery.GetTotalCount(); 
+                // Get the user identity and return immediately once it was found
+                async Task<Response<UserIdentityDto>> queryUserFunc()
+                {
+                    // Get the user identity and return immediately once it was found
+                    var userDetail = await Task.Run(() => _userIdentityQuery
+                        .GetQuery(new UserIdentityCriteria() { Email = UserContext.Email })
+                        .FirstOrDefault());
 
-                return Response<List<UserRoleDto>>.Success(userRoles, totalCount);
+                    if (!Equals(userDetail, null))
+                    {
+                        userDetail.Permissions = UserContext.Permissions;
+                        userDetail.Roles = UserContext.Roles;
+                    }
+                    return Response<UserIdentityDto>.Success(userDetail);
+                }
+                var queryResult = await queryUserFunc();
+                if (queryResult.Succeeded && !Equals(queryResult.Data, null)) { return queryResult; }
+
+                // Create User for the first time
+                var userCreateCommandModel = Mapper.Map<UserCreateCommandModel>(UserContext);
+                await _userCreateCommand.ExecuteAsync(userCreateCommandModel);
+                var entityResult = _userCreateCommand.GetResult();
+
+                // Reprocess query to get the latest content including all the required permissions
+                return await queryUserFunc();
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
-                return Response<List<UserRoleDto>>.BadRequestError(
-                    $"Error while retrieving user roles with user id {userId}.");
-            }
-        }
-
-        public async Task<Response<IdResponseDto>> AssignUserRoleAsync(Guid userId, Guid roleId)
-        {
-            try
-            {
-                await _userRoleAssignCommand.ExecuteAsync(
-                    new UserRoleAssignCommandModel() { UserId = userId, RoleId = roleId });
-
-                var entityResult = _userRoleAssignCommand.GetResult();
-
-                _eventBus.Publish(new UpdateApproverEvent() { UserId = userId });
-
-                return Response<IdResponseDto>.Success(entityResult);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex.Message);
-                return Response<IdResponseDto>.BadRequestError(
-                    $"Error while assigning role for user with id: {userId}.");
-            }
-        }
-
-        public async Task<Response<bool>> DeleteUserRoleAsync(Guid userId, Guid roleId)
-        {
-            try
-            {
-                await _userRoleDeleteCommand.ExecuteAsync(
-                    new UserRoleDeleteCommandModel() { UserId = userId, RoleId = roleId });
-
-                _eventBus.Publish(new UpdateApproverEvent() { UserId = userId });
-
-                return Response<bool>.Success(true);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex.Message);
-                return Response<bool>.BadRequestError(
-                    $"Error while removing a role for user with id: {userId}.");
+                return Response<UserIdentityDto>.BadRequestError(
+                    $"Error while retrieving/creating user identity with email {UserContext.Email}.");
             }
         }
 

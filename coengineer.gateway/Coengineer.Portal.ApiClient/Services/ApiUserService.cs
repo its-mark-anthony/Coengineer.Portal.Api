@@ -36,62 +36,6 @@ namespace Coengineer.Portal.ApiClient
             return userResponse;
         }
 
-        public async Task<Response<List<UserRoleDto>>> GetAllUserRolesAsync(
-            Guid userId,
-            UserRolesCriteriaDto criteria)
-        {
-            try
-            {
-                var apiEndpoint = $"/{ApiRoute}/{userId}/roles{criteria.ToQueryParameter() }";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
-
-                return apiResponse.IsSuccessStatusCode ?
-                    await MapApiCollectionResponseAsync<UserRoleDto>(apiResponse.Content) :
-                    MapApiErrorCollectionResponse<UserRoleDto>(apiResponse.ReasonPhrase);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<UserRoleDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<IdResponseDto>> AssignUserRoleAsync(Guid userId, Guid roleId)
-        {
-            try
-            {
-                var apiEndpoint = $"/{ApiRoute}/{userId}/roles/{roleId}";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, null);
-
-                return apiResponse.IsSuccessStatusCode ?
-                    await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content) :
-                    MapApiErrorEntityResponse<IdResponseDto>(apiResponse.ReasonPhrase);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<bool>> DeleteUserRoleAsync(Guid userId, Guid roleId)
-        {
-            try
-            {
-                var apiEndpoint = $"/{ApiRoute}/{userId}/roles/{roleId}";
-                var apiResponse = await ApiHttpClient().DeleteAsync(apiEndpoint);
-
-                return apiResponse.IsSuccessStatusCode ?
-                    await MapApiEntityResponseAsync<bool>(apiResponse.Content) :
-                    MapApiErrorEntityResponse<bool>(apiResponse.ReasonPhrase);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<bool>(exception.Message);
-            }
-        }
-
         public async Task<Response<List<UserProjectDto>>> GetAllUserProjectsAsync(
             Guid userId,
             UserProjectsCriteriaDto criteria)

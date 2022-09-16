@@ -162,19 +162,6 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of Roles
-        /// </summary>
-        [HttpGet]
-        [Route("lookup/roles")]
-        [ProducesResponseType(typeof(Response<List<RoleDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.RoleView)]
-        public async Task<IActionResult> GetRolesAysnc()
-        {
-            var response = await _lookupService.GetRolesAysnc();
-            return ApiResponse(response);
-        }
-
-        /// <summary>
         /// Gets the list of Users
         /// </summary>
         [HttpGet]

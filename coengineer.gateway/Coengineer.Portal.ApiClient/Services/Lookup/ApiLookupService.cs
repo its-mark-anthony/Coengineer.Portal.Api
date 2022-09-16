@@ -184,24 +184,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<RoleDto>>> GetRolesAysnc()
-        {
-            try
-            {
-                var apiEndPoint = $"/{ApiRoute}/roles";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
-
-                return await MapApiEntityResponseAsync<List<RoleDto>>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<List<RoleDto>>(exception.Message);
-            }
-        }
-
         public async Task<Response<List<UserDto>>> GetUsersAsync()
         {
             try

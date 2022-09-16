@@ -7,7 +7,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class AdministrationDbContext : DbContextBase
     {
         public DbSet<User> Users { get; set; }
-        public DbSet<UserRole> UserRoles { get; set; }
         public DbSet<UserProject> UserProjects { get; set; }
 
         public DbSet<Job> Jobs { get; set; }
@@ -23,10 +22,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ReportColumn> ReportColumns { get; set; }
         public DbSet<ReportFilter> ReportFilters { get; set; }
         public DbSet<ReportRowGroup> ReportRowGroups { get; set; }
-
-        public DbSet<Role> Roles { get; set; }
-        public DbSet<Permission> Permissions { get; set; }
-        public DbSet<RolePermission> RolePermissions { get; set; }
 
         public DbSet<Company> Companies { get; set; }
         public DbSet<Position> Positions { get; set; }
@@ -227,22 +222,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithMany()
                 .HasForeignKey(userModuleApprovalPath => userModuleApprovalPath.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
-
-            // Role <-> Permission Relationship
-            modelBuilder.Entity<RolePermission>()
-                .HasKey(rolePermission => new { rolePermission.RoleId, rolePermission.PermissionId });
-
-            modelBuilder.Entity<RolePermission>()
-                .HasOne(rolePermission => rolePermission.Role)
-                .WithMany(role => role.RolePermissions)
-                .HasForeignKey(rolePermission => rolePermission.RoleId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            modelBuilder.Entity<RolePermission>()
-                .HasOne(rolePermission => rolePermission.Permission)
-                .WithMany(permission => permission.RolePermissions)
-                .HasForeignKey(rolePermission => rolePermission.PermissionId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<User>()
                 .HasOne(user => user.Position)

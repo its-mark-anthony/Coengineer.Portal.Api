@@ -12,12 +12,6 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<Position, PositionCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Position, PositionUpdateDto>(MemberList.Destination).ReverseMap();
 
-            CreateMap<Role, RoleDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Role, RoleCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Role, RoleUpdateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<Permission, PermissionDto>(MemberList.Destination).ReverseMap();
-            CreateMap<RolePermission, RolePermissionDto>(MemberList.Destination).ReverseMap();
-
             // TODO (elliot): Find alternative solution to avoid ignoring properties
             CreateMap<ApprovalPathItem, ApprovalPathItemDto>(MemberList.Destination)
                 .ReverseMap()

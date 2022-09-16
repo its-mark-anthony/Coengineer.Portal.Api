@@ -819,11 +819,6 @@
             <param name="projectId">The unique id of the project</param>
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetRolesAysnc">
-            <summary>
-            Gets the list of Roles
-            </summary>
-        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetUsersAsync">
             <summary>
             Gets the list of Users
@@ -1320,57 +1315,6 @@
             Gets the list of report templates
             </summary>
         </member>
-        <member name="T:Coengineer.Portal.Api.Controllers.RolesController">
-            <summary>
-            Roles controller class
-            </summary>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectsController},Coengineer.Portal.ApiClient.IApiRoleService)">
-            <summary>
-            Constructor
-            </summary>
-            <param name="mapper">Data mapper</param>
-            <param name="logger">Data logger</param>
-            <param name="apiRoleService">API Role Service</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetAllAsync(Coengineer.Portal.Models.RolesCriteriaDto)">
-            <summary>
-            Gets the list of roles
-            </summary>
-            <param name="criteria">Search Criteria</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetByIdAsync(System.Guid)">
-            <summary>
-            Gets the role details by id
-            </summary>
-            <param name="id">Id of the entity to obtain.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.CreateAsync(Coengineer.Portal.Models.RoleCreateDto)">
-            <summary>
-            Creates the role
-            </summary>
-            <param name="payload">Entity payload to create.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.UpdateAsync(System.Guid,Coengineer.Portal.Models.RoleUpdateDto)">
-            <summary>
-            Updates the role by id
-            </summary>
-            <param name="id">Id of the target entity to be updated.</param>
-            <param name="payload">Payload to update the entity.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.DeleteAsync(System.Guid)">
-            <summary>
-            Deletes the role by id
-            </summary>
-            <param name="id">Id of the target entity to be deleted.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.RolesController.GetAllRolePermissionsAsync(System.Guid,Coengineer.Portal.Models.RolePermissionsCriteriaDto)">
-            <summary>
-            Gets the role permissions
-            </summary>
-            <param name="id">Id of the entity to obtain.</param>
-            <param name="criteria">Search Criteria</param>
-        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimeoffsController">
             <summary>
             Timeoff controller class
@@ -1518,27 +1462,6 @@
             Deletes the user by id
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetAllUserRolesAsync(System.Guid,Coengineer.Portal.Models.UserRolesCriteriaDto)">
-            <summary>
-            Gets the user associated roles
-            </summary>
-            <param name="id">User id of the user</param>
-            <param name="criteria">Search Criteria</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.AssignUserRoleAsync(System.Guid,System.Guid)">
-            <summary>
-            Assign user to role
-            </summary>
-            <param name="id">Id of the user where the role would be assigned</param>
-            <param name="roleId">Role id to be assigned to the user</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.DeleteUserRoleAsync(System.Guid,System.Guid)">
-            <summary>
-            Delete user associated role
-            </summary>
-            <param name="id">Id of the user where the role would be removed</param>
-            <param name="roleId">Role id to be removed from user</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetAllUserProjectsAsync(System.Guid,Coengineer.Portal.Models.UserProjectsCriteriaDto)">
             <summary>

@@ -102,54 +102,6 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the user associated roles
-        /// </summary>
-        /// <param name="id">User id of the user</param>
-        /// <param name="criteria">Search Criteria</param>
-        [HttpGet]
-        [Route("users/{id}/roles")]
-        [ProducesResponseType(typeof(Response<UserRoleDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<UserRoleDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.UserManage)]
-        public async Task<IActionResult> GetAllUserRolesAsync(
-            Guid id,
-            [FromQuery] UserRolesCriteriaDto criteria)
-        {
-            var response = await _apiUserService.GetAllUserRolesAsync(id, criteria);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Assign user to role
-        /// </summary>
-        /// <param name="id">Id of the user where the role would be assigned</param>
-        /// <param name="roleId">Role id to be assigned to the user</param>
-        [HttpPost]
-        [Route("users/{id}/roles/{roleId}")]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.UserManage)]
-        public async Task<IActionResult> AssignUserRoleAsync(Guid id, Guid roleId)
-        {
-            var response = await _apiUserService.AssignUserRoleAsync(id, roleId);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Delete user associated role
-        /// </summary>
-        /// <param name="id">Id of the user where the role would be removed</param>
-        /// <param name="roleId">Role id to be removed from user</param>
-        [HttpDelete]
-        [Route("users/{id}/roles/{roleId}")]
-        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.UserManage)]
-        public async Task<IActionResult> DeleteUserRoleAsync(Guid id, Guid roleId)
-        {
-            var response = await _apiUserService.DeleteUserRoleAsync(id, roleId);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
         /// Gets the user associated projects
         /// </summary>
         /// <param name="id">User id of the user</param>

@@ -59,32 +59,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("users/{id}/roles")]
-        public async Task<IActionResult> GetAllUserRolesAsync(
-            Guid id,
-            [FromQuery] UserRolesCriteriaDto criteria)
-        {
-            var projects = await _userService.GetUserRolesAsync(id, criteria);
-            return Ok(projects);
-        }
-
-        [HttpPost]
-        [Route("users/{id}/roles/{roleId}")]
-        public async Task<IActionResult> AssingUserRoleAsync(Guid id, Guid roleId)
-        {
-            var assignedEntity = await _userService.AssignUserRoleAsync(id, roleId);
-            return Ok(assignedEntity);
-        }
-
-        [HttpDelete]
-        [Route("users/{id}/roles/{roleId}")]
-        public async Task<IActionResult> DeleteUserRoleAsync(Guid id, Guid roleId)
-        {
-            var deletedEntity = await _userService.DeleteUserRoleAsync(id, roleId);
-            return Ok(deletedEntity);
-        }
-
-        [HttpGet]
         [Route("users/{id}/projects")]
         public async Task<IActionResult> GetAllUserProjectsAsync(
             Guid id,

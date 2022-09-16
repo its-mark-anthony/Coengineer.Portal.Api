@@ -20,9 +20,6 @@ namespace Coengineer.Portal.Administration.Api
                 .ReverseMap();
             CreateMap<User, UserDetailsDto>(MemberList.Destination)
                 .ForMember(
-                    destination => destination.Roles,
-                    opt => opt.MapFrom(source => source.UserRoles.Select(item => item.Role)))
-                .ForMember(
                     destination => destination.PositionName,
                     opt => opt.MapFrom(source => source.Position.Name))
                 .ReverseMap();
@@ -30,9 +27,10 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<UsersCriteriaDto, UserListCriteria>(MemberList.Destination);
             CreateMap<UserCreateDto, UserCreateCommandModel>(MemberList.Destination);
             CreateMap<UserUpdateDto, UserUpdateCommandModel>(MemberList.Destination);
-            CreateMap<UserRolesCriteriaDto, UserRoleCriteria>(MemberList.Destination);
             CreateMap<UserProjectsCriteriaDto, UserProjectCriteria>(MemberList.Destination);
             CreateMap<UserModuleApprovalPathsCriteriaDto, UserModuleApprovalPathCriteria>(MemberList.Destination);
+
+            CreateMap<IUserContext, UserUpdateCommandModel>(MemberList.Destination);
 
             CreateMap<User, IUserContext>(MemberList.Destination)
                .ForMember(
@@ -53,7 +51,6 @@ namespace Coengineer.Portal.Administration.Api
                     opt => opt.MapFrom(source => source.CompanyId))
                .ReverseMap();
 
-            CreateMap<UserRole, UserRoleDto>(MemberList.Destination).ReverseMap();
             CreateMap<UserProject, UserProjectDto>(MemberList.Destination).ReverseMap();
         }
     }

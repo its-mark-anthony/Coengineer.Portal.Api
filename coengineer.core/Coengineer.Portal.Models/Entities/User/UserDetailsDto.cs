@@ -10,8 +10,6 @@ namespace Coengineer.Portal.Models
 
         public PositionDto Position { get; set; }
 
-        public IEnumerable<RoleDto> Roles { get; set; }
-
         public IEnumerable<ProjectDto> Projects { get; set; }
     }
 }

@@ -35,7 +35,7 @@ namespace Coengineer.Portal.Storage
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error deleting {file.Name}: {ex.Message}");
+                _logger.LogError($"Error getting content {file.Name}: {ex.Message}");
                 return null;
             }
         }
@@ -54,7 +54,7 @@ namespace Coengineer.Portal.Storage
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error deleting {file.Name}: {ex.Message}");
+                _logger.LogError($"Error getting content {file.Name}: {ex.Message}");
                 return null;
             }
         }
@@ -69,7 +69,7 @@ namespace Coengineer.Portal.Storage
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error deleting {file.Name}: {ex.Message}");
+                _logger.LogError($"Error checking content {file.Name}: {ex.Message}");
                 return false;
             }
         }
