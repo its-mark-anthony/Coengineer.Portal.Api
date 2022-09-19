@@ -15,5 +15,7 @@ namespace Coengineer.Portal.Models
         public bool? IsPendingOnOthers { get; set; }
 
         public bool? IsUnderMyApproval { get; set; }
+
+        public bool? IsUserView { get; set; }
     }
 }

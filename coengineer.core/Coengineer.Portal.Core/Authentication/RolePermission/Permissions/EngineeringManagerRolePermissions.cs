@@ -12,7 +12,9 @@ namespace Coengineer.Portal.Core
                 PermissionCode.EngineeringDbAssetView,
                 PermissionCode.EngineeringDbAssetEdit,
                 PermissionCode.EngineeringDbProjectEdit,
-                PermissionCode.EngineeringDbProjectView
+                PermissionCode.EngineeringDbProjectView,
+                PermissionCode.EngineeringDbDeviceTypeEdit,
+                PermissionCode.EngineeringDbDeviceTypeView
             };
         }
     }

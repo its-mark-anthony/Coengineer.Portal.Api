@@ -71,6 +71,9 @@ namespace Coengineer.Portal.Shared
         EngineeringDbAssetEdit,
 
         EngineeringDbProjectView,
-        EngineeringDbProjectEdit
+        EngineeringDbProjectEdit,
+
+        EngineeringDbDeviceTypeView,
+        EngineeringDbDeviceTypeEdit
     }
 }

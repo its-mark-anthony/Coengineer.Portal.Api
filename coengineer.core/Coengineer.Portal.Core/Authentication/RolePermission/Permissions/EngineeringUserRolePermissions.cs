@@ -10,7 +10,8 @@ namespace Coengineer.Portal.Core
             return new List<PermissionCode>()
             {
                 PermissionCode.EngineeringDbAssetView,
-                PermissionCode.EngineeringDbProjectView
+                PermissionCode.EngineeringDbProjectView,
+                PermissionCode.EngineeringDbDeviceTypeView
             };
         }
     }

@@ -435,18 +435,6 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             };
         }
 
-        public static DeviceTypeIoDto MapToTagIoDto(DeviceTypeIo deviceIo)
-        {
-            return new DeviceTypeIoDto
-            {
-                Id = deviceIo.Id,
-                DeviceTypeId = deviceIo.DeviceTypeId,
-                IoType = deviceIo.IoType,
-                IoClassification = deviceIo.IoClassification,
-                IoDescription = deviceIo.IoDescription
-            };
-        }
-
         public static DeviceDto MapToDeviceDto
             (Device device)
         {
