@@ -79,6 +79,8 @@
 
         public const string ApiRouteEngineeringDbLookup = "engineeringdb/lookup";
 
+        public const string ApiRouteEngineeringDbDeviceTypes = "device-types";
+
         #endregion
 
         #region Caching

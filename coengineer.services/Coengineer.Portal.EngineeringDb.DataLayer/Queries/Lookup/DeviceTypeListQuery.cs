@@ -23,6 +23,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             var context = DbContext as EngineeringDbContext;
             var query = context.DeviceTypes
                 .Include(type => type.DeviceTypeIos)
+                .ConditionalWhere(() => _criteria.GetById && _criteria.Id.HasValue,
+                    device => device.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     type => type.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhereContains(() => 
@@ -39,6 +41,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
     public class DeviceTypeCriteria : BaseFilterCriteria
     {
+        public bool GetById { get; set; }
+
         public string Type { get; set; }
 
         public string Description { get; set; }
