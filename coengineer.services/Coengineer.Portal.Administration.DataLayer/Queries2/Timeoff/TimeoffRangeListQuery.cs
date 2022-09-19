@@ -100,7 +100,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                                 currentUserApprover != null && currentUserApprover.Id != range.LatestHistory?.NextApproverId :
                                 range.ApprovalStatus == ApprovalStatus.WaitingForApproval && currentUserApprover != null &&
                                 currentUserApprover.Id != range.LatestHistory?.Approver?.Id,
-                        IsUnderMyApproval = usersUnderOwnApprovalPath.Exists(path => path.Id.Equals(range.UserId))
+                        IsUnderMyApproval = usersUnderOwnApprovalPath.Exists(path => path.Id.Equals(range.UserId)),
+                        IsUserView = range.UserId == UserContext.UserId
                     },
                     ApprovalStatus = range.ApprovalStatus,
                     HasApprovalPath = approvalPaths.Any(path => path.UserId.Equals(range.UserId)),
