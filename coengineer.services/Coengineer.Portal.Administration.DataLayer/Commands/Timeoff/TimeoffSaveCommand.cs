@@ -33,7 +33,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 DbContext.RemoveRange(_timeoffRange.Timeoffs);
 
             // Add new timeoffs
-            var betweenDates = NodatimeUtility.GetDatesInBetween(_cmd.StartDate, _cmd.EndDate);
+            var betweenDates = NodatimeUtility.GetDatesInBetween(_cmd.StartDate, _cmd.EndDate, false);
             _timeoffRange.Timeoffs = betweenDates.Select(date => new Timeoff()
             {
                 TimeoffRangeId = _timeoffRange.Id,
@@ -95,7 +95,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
 
             // Validate Timeoffs to assign (throw error when no timeoff is to be saved)
-            var betweenDates = NodatimeUtility.GetDatesInBetween(_cmd.StartDate, _cmd.EndDate);
+            var betweenDates = NodatimeUtility.GetDatesInBetween(_cmd.StartDate, _cmd.EndDate, false);
             if (!betweenDates.Any())
             {
                 _errorMessages.Add(Resource.GetString(CoreResource.SaveEntityError));
