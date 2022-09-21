@@ -14,6 +14,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         DbQueryBase2<DeviceDto, AssetCriteria>,
         IAssetListQuery
     {
+        private EngineeringDbContext _context;
         public AssetListQuery(
             EngineeringDbContext dbContext)
             : base(dbContext)
@@ -21,8 +22,10 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
 
         protected override IQueryable<DeviceDto> BuildQuery()
         {
-            var context = DbContext as EngineeringDbContext;
-            var query = context.Devices
+            // TODO (NJ.Nogot) : Add object type in ConditionalWhereContains
+            // once dynamic querying was fixed
+            _context = DbContext as EngineeringDbContext;
+            var query = _context.Devices
                 .Include(device => device.DeviceReferenceDocuments)
                     .ThenInclude(document => document.ReferenceDocument)
                 .Include(device => device.DeviceReferenceDocuments)
@@ -45,195 +48,109 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                     device => device.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => _criteria.ProjectId.HasValue,
                     device => device.ProjectId.Equals(_criteria.ProjectId.Value))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.AssetName),
-                    device => device.Tag != null && device.Tag.AssetName.Contains(_criteria.AssetName))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Type),
-                    device => device.Type != null && device.Type.Type.Contains(_criteria.Type))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Manufacturer),
-                    device => device.Manufacturer != null &&
-                    device.Manufacturer.Name.Contains(_criteria.Manufacturer))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Model),
-                    device => device.Model != null && 
-                    device.Model.Model.Contains(_criteria.Model))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.SkidNumber),
-                    device => device.SkidNumber != null &&
-                    device.SkidNumber.Skid.Contains(_criteria.SkidNumber))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.StandNumber),
-                    device => device.StandNumber != null && 
-                    device.StandNumber.Stand.Contains(_criteria.StandNumber))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.JunctionBoxNumber),
-                    device => device.JunctionBoxNumber != null && 
-                    device.JunctionBoxNumber.Junction.Contains(_criteria.JunctionBoxNumber))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.NatureOfSignal),
-                    device => device.NatureOfSignal != null &&
-                    device.NatureOfSignal.Signal.Contains(_criteria.NatureOfSignal))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.FailState),
-                    device => device.FailState != null && 
-                    device.FailState.State.Contains(_criteria.FailState))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Zone),
-                    device => device.Zone != null && device.Zone.Zone.Contains(_criteria.Zone))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Bank),
-                    device => device.Bank != null && device.Bank.Bank.Contains(_criteria.Bank))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.Train),
-                    device => device.Train != null && device.Train.Train.Contains(_criteria.Train))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.SystemCode),
-                    device => device.SystemCode != null && device.SystemCode.Code.Contains(_criteria.SystemCode))
-                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.SubsystemCode),
-                    device => device.SubsystemCode != null &&
-                    device.SubsystemCode.Code.Contains(_criteria.SubsystemCode))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.CalibratedRangeMin),
-                    (_criteria.CalibratedRangeMin, device => device.CalibratedRangeMin))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.CalibratedRangeMax),
-                    (_criteria.CalibratedRangeMax, device => device.CalibratedRangeMax))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.CrUnits),
-                    (_criteria.CrUnits, device => device.CrUnits))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.ProcessRangeMax),
-                    (_criteria.ProcessRangeMax, device => device.ProcessRangeMax))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.ProcessRangeMin),
-                    (_criteria.ProcessRangeMin, device => device.ProcessRangeMin))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.PrUnits),
-                    (_criteria.PrUnits, device => device.PrUnits))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.RevisionChanges),
-                    (_criteria.RevisionChanges, device => device.RevisionChanges))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.ConnectionParent),
-                    (_criteria.ConnectionParent, device => device.ConnectionParent))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.InstrumentParent),
-                    (_criteria.InstrumentParent, device => device.InstrumentParent))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.Package),
-                    (_criteria.Package, device => device.Package))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.PackageName),
-                    (_criteria.PackageName, device => device.PackageName))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.DesignOwner),
-                    (_criteria.DesignOwner, device => device.DesignOwner))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.AssetSubtype),
-                    (_criteria.AssetSubtype, device => device.AssetSubtype))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.AssetDiscipline),
-                    (_criteria.AssetDiscipline, device => device.AssetDiscipline))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.AssetLocation),
-                    (_criteria.AssetLocation, device => device.AssetLocation))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.LocationDescription),
-                    (_criteria.LocationDescription, device => device.LocationDescription))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.LocationTwo),
-                    (_criteria.LocationTwo, device => device.LocationTwo))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.Direction),
-                    (_criteria.Direction, device => device.Direction))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.ControlCabinet),
-                    (_criteria.ControlCabinet, device => device.ControlCabinet))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.Elevation),
-                    (_criteria.Elevation, device => device.Elevation))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.OffsetDetail),
-                    (_criteria.OffsetDetail, device => device.OffsetDetail))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.PowerSource),
-                    (_criteria.PowerSource, device => device.PowerSource))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.PowerSourceLocation),
-                    (_criteria.PowerSourceLocation, device => device.PowerSourceLocation))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.PowerSourceTwo),
-                    (_criteria.PowerSourceTwo, device => device.PowerSourceTwo))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.PowerSourceTwoLocation),
-                    (_criteria.PowerSourceTwoLocation, device => device.PowerSourceTwoLocation))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.PowerFactor),
-                    (_criteria.PowerFactor, device => device.PowerFactor))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.LoadEfficiency),
-                    (_criteria.LoadEfficiency, device => device.LoadEfficiency))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.DeratingFactor),
-                    (_criteria.DeratingFactor, device => device.DeratingFactor))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.Dimension),
-                    (_criteria.Dimension, device => device.Dimension))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.SequenceNumber),
-                    (_criteria.SequenceNumber, device => device.SequenceNumber))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.ServiceDescription),
-                    (_criteria.ServiceDescription, device => device.ServiceDescription))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.LineVesselNumber),
-                    (_criteria.LineVesselNumber, device => device.LineVesselNumber))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.Plant),
-                    (_criteria.Plant, device => device.Plant))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.Area),
-                    (_criteria.Area, device => device.Area))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.RlPositionChainage),
-                    (_criteria.RlPositionChainage, device => device.RlPositionChainage))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.Service),
-                    (_criteria.Service, device => device.Service))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.Variable),
-                    (_criteria.Variable, device => device.Variable))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.FieldPanelNumber),
-                    (_criteria.FieldPanelNumber, device => device.FieldPanelNumber))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.DpDpCoupler),
-                    (_criteria.DpDpCoupler, device => device.DpDpCoupler))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.DpDaCoupler),
-                    (_criteria.DpDaCoupler, device => device.DpDaCoupler))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.AfdHubNumber),
-                    (_criteria.AfdHubNumber, device => device.AfdHubNumber))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.DpNodeAddress),
-                    (_criteria.DpNodeAddress, device => device.DpNodeAddress))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.PaNodeAddress),
-                    (_criteria.PaNodeAddress, device => device.PaNodeAddress))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.GsdType),
-                    (_criteria.GsdType, device => device.GsdType))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.PlcNumber),
-                    (_criteria.PlcNumber, device => device.PlcNumber))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.ControlPanelNumber),
-                    (_criteria.ControlPanelNumber, device => device.ControlPanelNumber))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.RioRackNumber),
-                    (_criteria.RioRackNumber, device => device.RioRackNumber))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.PlcSlotNumber),
-                    (_criteria.PlcSlotNumber, device => device.PlcSlotNumber))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.ChannelNumber),
-                    (_criteria.ChannelNumber, device => device.ChannelNumber))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.TerminalNumber),
-                    (_criteria.TerminalNumber, device => device.TerminalNumber))
-                .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.SoftwareModuleName),
-                    (_criteria.SoftwareModuleName, device => device.SoftwareModuleName))
+                .ConditionalWhereContains(
+                    (() => !string.IsNullOrWhiteSpace(_criteria.CalibratedRangeMin),
+                        _criteria.CalibratedRangeMin, device => device.CalibratedRangeMin),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.CalibratedRangeMax),
+                        _criteria.CalibratedRangeMax, device => device.CalibratedRangeMax),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.CrUnits),
+                        _criteria.CrUnits, device => device.CrUnits),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.ProcessRangeMax),
+                        _criteria.ProcessRangeMax, device => device.ProcessRangeMax),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.ProcessRangeMin),
+                        _criteria.ProcessRangeMin, device => device.ProcessRangeMin),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.PrUnits),
+                        _criteria.PrUnits, device => device.PrUnits),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.RevisionChanges),
+                        _criteria.RevisionChanges, device => device.RevisionChanges),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.ConnectionParent),
+                        _criteria.ConnectionParent, device => device.ConnectionParent),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.InstrumentParent),
+                        _criteria.InstrumentParent, device => device.InstrumentParent),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.Package),
+                        _criteria.Package, device => device.Package),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.PackageName),
+                        _criteria.PackageName, device => device.PackageName),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.DesignOwner),
+                        _criteria.DesignOwner, device => device.DesignOwner),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.AssetSubtype),
+                        _criteria.AssetSubtype, device => device.AssetSubtype),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.AssetDiscipline),
+                        _criteria.AssetDiscipline, device => device.AssetDiscipline),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.AssetLocation),
+                        _criteria.AssetLocation, device => device.AssetLocation),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.LocationDescription),
+                        _criteria.LocationDescription, device => device.LocationDescription),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.LocationTwo),
+                        _criteria.LocationTwo, device => device.LocationTwo),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.Direction),
+                        _criteria.Direction, device => device.Direction),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.ControlCabinet),
+                        _criteria.ControlCabinet, device => device.ControlCabinet),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.Elevation),
+                        _criteria.Elevation, device => device.Elevation),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.OffsetDetail),
+                        _criteria.OffsetDetail, device => device.OffsetDetail),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.PowerSource),
+                        _criteria.PowerSource, device => device.PowerSource),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.PowerSourceLocation),
+                        _criteria.PowerSourceLocation, device => device.PowerSourceLocation),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.PowerSourceTwo),
+                        _criteria.PowerSourceTwo, device => device.PowerSourceTwo),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.PowerSourceTwoLocation),
+                        _criteria.PowerSourceTwoLocation, device => device.PowerSourceTwoLocation),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.PowerFactor),
+                        _criteria.PowerFactor, device => device.PowerFactor),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.LoadEfficiency),
+                        _criteria.LoadEfficiency, device => device.LoadEfficiency),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.DeratingFactor),
+                        _criteria.DeratingFactor, device => device.DeratingFactor),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.Dimension),
+                        _criteria.Dimension, device => device.Dimension),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.SequenceNumber),
+                        _criteria.SequenceNumber, device => device.SequenceNumber),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.ServiceDescription),
+                        _criteria.ServiceDescription, device => device.ServiceDescription),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.LineVesselNumber),
+                        _criteria.LineVesselNumber, device => device.LineVesselNumber),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.Plant),
+                        _criteria.Plant, device => device.Plant),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.Area),
+                        _criteria.Area, device => device.Area),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.RlPositionChainage),
+                        _criteria.RlPositionChainage, device => device.RlPositionChainage),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.Service),
+                        _criteria.Service, device => device.Service),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.Variable),
+                        _criteria.Variable, device => device.Variable),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.FieldPanelNumber),
+                        _criteria.FieldPanelNumber, device => device.FieldPanelNumber),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.DpDpCoupler),
+                        _criteria.DpDpCoupler, device => device.DpDpCoupler),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.DpDaCoupler),
+                        _criteria.DpDaCoupler, device => device.DpDaCoupler),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.AfdHubNumber),
+                        _criteria.AfdHubNumber, device => device.AfdHubNumber),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.DpNodeAddress),
+                        _criteria.DpNodeAddress, device => device.DpNodeAddress),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.PaNodeAddress),
+                        _criteria.PaNodeAddress, device => device.PaNodeAddress),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.GsdType),
+                        _criteria.GsdType, device => device.GsdType),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.PlcNumber),
+                        _criteria.PlcNumber, device => device.PlcNumber),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.ControlPanelNumber),
+                        _criteria.ControlPanelNumber, device => device.ControlPanelNumber),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.RioRackNumber),
+                        _criteria.RioRackNumber, device => device.RioRackNumber),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.PlcSlotNumber),
+                        _criteria.PlcSlotNumber, device => device.PlcSlotNumber),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.ChannelNumber),
+                        _criteria.ChannelNumber, device => device.ChannelNumber),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.TerminalNumber),
+                        _criteria.TerminalNumber, device => device.TerminalNumber),
+                    (() => !string.IsNullOrWhiteSpace(_criteria.SoftwareModuleName),
+                        _criteria.SoftwareModuleName, device => device.SoftwareModuleName))
                 .ConditionalWhere(() => _criteria.LoadKw.HasValue,
                     device => device.LoadKw.Equals(_criteria.LoadKw))
                 .ConditionalWhere(() => _criteria.Voltage.HasValue,
