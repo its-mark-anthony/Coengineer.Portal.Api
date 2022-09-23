@@ -162,6 +162,9 @@ namespace Coengineer.Portal.Administration.Domain
                     return Response<IdResponseDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.UnprocessableEntityError));
 
+                if (patchPayload.ApprovalPath != null)
+                    await _updateCommand.UpdateApprovalPathAsync(id, patchPayload.ApprovalPath.ApprovalPathId);
+
                 await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
                 return await ApplyPatchAsync<Project>(id, patchPayload);
             }
