@@ -27,12 +27,11 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                     device => device.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     type => type.Id.Equals(_criteria.Id.Value))
-                .ConditionalWhereContains(() => 
-                    !string.IsNullOrWhiteSpace(_criteria.Type),
-                    (_criteria.Type, type => type.Type))
                 .ConditionalWhereContains(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.Description),
-                    (_criteria.Description, type => type.Description))
+                    !string.IsNullOrWhiteSpace(_criteria.Description) ||
+                    !string.IsNullOrWhiteSpace(_criteria.Type),
+                    (_criteria.Description, type => type.Description),
+                    (_criteria.Type, type => type.Type))
                 .AsNoTracking();
 
             return query.Select(entity => AssetMapping.MapToDeviceTypeDto(entity));

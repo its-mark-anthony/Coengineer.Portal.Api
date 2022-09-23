@@ -26,11 +26,12 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                 .Include(deviceTypeIo => deviceTypeIo.DeviceType)
                 .ConditionalWhere(() => _criteria.DeviceTypeId.HasValue,
                     deviceTypeIo => deviceTypeIo.DeviceTypeId.Equals(_criteria.DeviceTypeId.Value))
-                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(_criteria.IoClassification),
-                    (_criteria.IoClassification, deviceTypeIo => deviceTypeIo.IoClassification))
-                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(_criteria.IoType),
-                    (_criteria.IoType, deviceTypeIo => deviceTypeIo.IoType))
-                .ConditionalWhereContains(() => !string.IsNullOrWhiteSpace(_criteria.IoDescription),
+                .ConditionalWhere(() => !string.IsNullOrWhiteSpace(_criteria.IoClassification),
+                    deviceTypeIo => deviceTypeIo.IoClassification.Equals(_criteria.IoClassification))
+                .ConditionalWhereContains(() => 
+                    !string.IsNullOrWhiteSpace(_criteria.IoType) ||
+                    !string.IsNullOrWhiteSpace(_criteria.IoDescription),
+                    (_criteria.IoType, deviceTypeIo => deviceTypeIo.IoType),
                     (_criteria.IoDescription, deviceTypeIo => deviceTypeIo.IoDescription))
                 .AsNoTracking();
 
