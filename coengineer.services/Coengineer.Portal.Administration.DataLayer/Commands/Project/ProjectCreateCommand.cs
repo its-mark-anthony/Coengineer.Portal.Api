@@ -46,14 +46,14 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             await DbContext.AddAsync(_createEntityRef);
 
-            if (_cmd.EntityModuleApprovalPath != null)
+            if (_cmd.ApprovalPath != null)
             {
                 var projectModuleCode = new List<EntityType>() { EntityType.Procurement, EntityType.Invoice };
                 var context = DbContext as AdministrationDbContext;
 
                 var moduleApprovalPaths = projectModuleCode.Select(module => new EntityModuleApprovalPath()
                 {
-                    ApprovalPathId = _cmd.EntityModuleApprovalPath.ApprovalPathId,
+                    ApprovalPathId = _cmd.ApprovalPath.ApprovalPathId,
                     EntityId = _createEntityRef.Id,
                     EntityType = EntityType.Project,
                     ModuleCode = module,
@@ -103,6 +103,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public int? DisplayOrder { get; set; }
 
-        public ProjectApprovalPathSaveDto EntityModuleApprovalPath { get; set; }
+        public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
     }
 }

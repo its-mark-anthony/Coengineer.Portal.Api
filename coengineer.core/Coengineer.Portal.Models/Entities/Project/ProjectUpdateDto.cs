@@ -50,6 +50,6 @@ namespace Coengineer.Portal.Models
         [DefaultValue(null)]
         public decimal? Billing { get; set; }
 
-        public ProjectApprovalPathSaveDto EntityModuleApprovalPath { get; set; }
+        public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
     }
 }

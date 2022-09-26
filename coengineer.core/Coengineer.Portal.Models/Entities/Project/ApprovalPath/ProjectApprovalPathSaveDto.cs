@@ -5,12 +5,10 @@ namespace Coengineer.Portal.Models
 {
     public class ProjectApprovalPathSaveDto
     {
-        public Guid? Id { get; set; }
-
-        public EntityType EntityType { get; set; }
-
-        public Guid EntityId { get; set; }
-
         public Guid ApprovalPathId { get; set; }
+
+        // This would be for future improvement if we want
+        // to consider separate approval path for procurement, invoicing, and other stuff.
+        public EntityType TargetEntityType { get; set; }
     }
 }

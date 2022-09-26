@@ -33,5 +33,7 @@ namespace Coengineer.Portal.Models
         public decimal? Cost { get; set; }
 
         public decimal? Billing { get; set; }
+
+        public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
     }
 }
