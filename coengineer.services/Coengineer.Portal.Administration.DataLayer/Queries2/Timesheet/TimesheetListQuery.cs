@@ -161,6 +161,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(timeoff => new TimeoffDto()
                 {
                     Id = timeoff.Id,
+                    UserId = timeoff.TimeoffRange.UserId,
                     Type = timeoff.Type,
                     Range = timeoff.Range,
                     DateEntry = timeoff.DateEntry,
