@@ -102,6 +102,33 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        public async Task<Response<List<TimeoffRangeDto>>> GetTimeoffWeekByDateAsync(
+            string dateString,
+            Guid? userId = null)
+        {
+            try
+            {
+                var weekRange = NodatimeUtility.GetWeekRangeByDate(NodatimeUtility.ConvertStringToInstant(dateString));
+                var listCriteria = new TimeoffRangeListCriteria()
+                {
+                    StartDate = weekRange.StartDate,
+                    EndDate = weekRange.EndDate,
+                    UserId = userId ?? UserContext.UserId,
+                };
+
+                var timeoffRanges = await Task.Run(() => _rangeListQuery.GetQuery(listCriteria).ToList());
+                var totalCount = _rangeListQuery.GetTotalCount();
+
+                return Response<List<TimeoffRangeDto>>.Success(timeoffRanges, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<TimeoffRangeDto>>.BadRequestError(
+                    $"Error while retrieving timeoff ranges by date {dateString}.");
+            }
+        }
+
         public async Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(
             Guid id,
             TimeoffRangeSaveDto payload)

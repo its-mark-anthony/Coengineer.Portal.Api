@@ -15,6 +15,10 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(TimeoffRangesCriteriaDto criteria);
 
+        Task<Response<List<TimeoffRangeDto>>> GetTimeoffWeekByDateAsync(
+            string dateString,
+            Guid? userId = null);
+
         Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(
             Guid id,
             TimeoffRangeSaveDto payload);

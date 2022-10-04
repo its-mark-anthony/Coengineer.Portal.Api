@@ -96,6 +96,45 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<List<TimeoffRangeDto>>> GetTimeoffWeekByDateAsync(
+            string date,
+            ApiRequester requester = ApiRequester.Secured)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient(requester).GetAsync($"/{ApiRoute}/week-range/{date}");
+
+                return apiResponse.IsSuccessStatusCode ?
+                     await MapApiEntityResponseAsync<List<TimeoffRangeDto>>(apiResponse.Content) :
+                     MapApiErrorEntityResponse<List<TimeoffRangeDto>>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<TimeoffRangeDto>>(exception.Message);
+            }
+        }
+
+        public async Task<Response<List<TimeoffRangeDto>>> GetUserTimeoffWeekByDateAsync(
+            string date,
+            Guid userId,
+            ApiRequester requester = ApiRequester.Secured)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient(requester).GetAsync($"/{ApiRoute}/week-range/{date}/users/{userId}");
+
+                return apiResponse.IsSuccessStatusCode ?
+                     await MapApiEntityResponseAsync<List<TimeoffRangeDto>>(apiResponse.Content) :
+                     MapApiErrorEntityResponse<List<TimeoffRangeDto>>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<TimeoffRangeDto>>(exception.Message);
+            }
+        }
+
         public async Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(
             Guid id,
             TimeoffRangeSaveDto payload)

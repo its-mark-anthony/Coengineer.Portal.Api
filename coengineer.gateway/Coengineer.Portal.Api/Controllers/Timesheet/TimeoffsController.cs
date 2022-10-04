@@ -81,6 +81,20 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Gets the list of timeoff ranges by the week
+        /// </summary>
+        /// <param name="date">Day date of the week</param>
+        [HttpGet]
+        [Route("week-range/{date}")]
+        [AuthorizePermission(PermissionCode.TimeOffView)]
+        [ProducesResponseType(typeof(Response<List<TimeoffRangeDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetTimeoffByWeekRangeAsync(string date)
+        {
+            var response = await _apiTimeoffService.GetTimeoffWeekByDateAsync(date);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Gets User's Timeoff for Approver's View
         /// </summary>
         /// <param name="userId">Owner ID of the Timeoffs</param>
@@ -96,6 +110,21 @@ namespace Coengineer.Portal.Api.Controllers
             criteria.UserId = userId;
             var timeoffs = await _apiTimeoffService.SearchTimeoffRangesAsync(criteria, ApiRequester.Admin);
             return ApiResponse(timeoffs);
+        }
+
+        /// <summary>
+        /// Gets the list of timeoff ranges by the week of the specified user
+        /// </summary>
+        /// <param name="date">Day date of the week</param>
+        /// <param name="userId">Owner ID of the Timeoffs</param>
+        [HttpGet]
+        [Route("week-range/{date}/users/{userId}")]
+        [AuthorizePermission(PermissionCode.TimeOffView)]
+        [ProducesResponseType(typeof(Response<List<TimeoffRangeDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetUserTimeoffByWeekRangeAsync(string date, Guid userId)
+        {
+            var response = await _apiTimeoffService.GetUserTimeoffWeekByDateAsync(date, userId);
+            return ApiResponse(response);
         }
 
         /// <summary>
