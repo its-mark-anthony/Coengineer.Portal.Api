@@ -34,5 +34,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<IdResponseDto>> UpdateTimeoffRangeAsync(
         	Guid id,
         	TimeoffRangeSaveDto payload);
+
+        Task<Response<List<TimeoffStatusDto>>> GetTimeoffStatusMonthAsync(TimeoffStatusCriteriaDto criteria);
     }
 }

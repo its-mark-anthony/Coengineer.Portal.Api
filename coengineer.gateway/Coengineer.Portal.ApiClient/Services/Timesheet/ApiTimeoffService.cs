@@ -177,5 +177,24 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<TimeoffRangeDto>(exception.Message);
             }
         }
+
+        public async Task<Response<List<TimeoffStatusDto>>> GetTimeoffStatusMonthAsync(
+           TimeoffStatusCriteriaDto criteria)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin)
+                    .GetAsync($"/{ApiRoute}/status/month{criteria.ToQueryParameter()}");
+
+                return apiResponse.IsSuccessStatusCode ?
+                     await MapApiEntityResponseAsync<List<TimeoffStatusDto>>(apiResponse.Content) :
+                     MapApiErrorEntityResponse<List<TimeoffStatusDto>>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<TimeoffStatusDto>>(exception.Message);
+            }
+        }
     }
 }

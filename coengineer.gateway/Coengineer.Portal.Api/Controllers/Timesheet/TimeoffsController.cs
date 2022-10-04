@@ -153,5 +153,20 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiTimeoffService.CreateTimeoffRangeAsync(payload);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Gets Timeoff Status of users per month
+        /// </summary>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("status/month")]
+        [AuthorizePermission(PermissionCode.TimeOffView)]
+        [ProducesResponseType(typeof(Response<List<TimeoffStatusDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetTimeoffStatusMonthAsync(
+            [FromQuery] TimeoffStatusCriteriaDto criteria)
+        {
+            var timeoffs = await _apiTimeoffService.GetTimeoffStatusMonthAsync(criteria);
+            return ApiResponse(timeoffs);
+        }
     }
 }

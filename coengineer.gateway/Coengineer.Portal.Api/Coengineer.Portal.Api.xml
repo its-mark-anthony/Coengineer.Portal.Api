@@ -1412,6 +1412,12 @@
             <param name="id">Id of the target entity to be updated.</param>
             <param name="payload">Payload to update the entity.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetTimeoffStatusMonthAsync(Coengineer.Portal.Models.TimeoffStatusCriteriaDto)">
+            <summary>
+            Gets Timeoff Status of users per month
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimesheetsController">
             <summary>
             Timesheets controller class

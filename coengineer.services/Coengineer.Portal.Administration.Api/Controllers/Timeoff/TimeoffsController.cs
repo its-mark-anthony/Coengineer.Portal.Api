@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.Domain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -72,6 +71,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public async Task<IActionResult> UpdateTimeoffRangeAsync(Guid id, [FromBody] TimeoffRangeSaveDto payload)
         {
             var response = await _timeoffService.UpdateTimeoffRangeAsync(id, payload);
+            return Ok(response);
+        }
+
+        [HttpGet]
+        [Route("timeoffs/status/month")]
+        public async Task<IActionResult> GetTimeoffStatusMonthAsync([FromQuery] TimeoffStatusCriteriaDto criteria)
+        {
+            var response = await _timeoffService.GetTimeoffStatusMonthAsync(criteria);
             return Ok(response);
         }
     }

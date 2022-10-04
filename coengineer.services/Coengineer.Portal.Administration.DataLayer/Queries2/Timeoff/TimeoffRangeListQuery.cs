@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -24,6 +25,11 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override IQueryable<TimeoffRangeDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
+
+            var userIds = new List<Guid>();
+            if (!string.IsNullOrWhiteSpace(_criteria.UserName))
+                userIds = GetUserIdAsync();
+
             var query = context.TimeoffRanges
                 .Include(range => range.User)
                 .Include(range => range.Timeoffs)
@@ -43,6 +49,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WherePropertyExists(_criteria.Ids,
                     (source => source.Id, targetId => targetId))
                 .WherePropertyExists(_criteria.UserIds,
+                    (source => source.UserId, targetId => targetId))
+                .WherePropertyExists(userIds,
                     (source => source.UserId, targetId => targetId))
                 .AsEnumerable();
 
@@ -115,6 +123,26 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .OrderByDescending(entity => entity.StartDate)
                 .AsQueryable();
         }
+
+        private List<Guid> GetUserIdAsync()
+        {
+            try
+            {
+                var context = (DbContext as AdministrationDbContext);
+                return context.Users
+                        .ConditionalWhereContains(
+                            (() => !string.IsNullOrWhiteSpace(_criteria.UserName),
+                                _criteria.UserName, user => user.FirstName),
+                            (() => !string.IsNullOrWhiteSpace(_criteria.UserName),
+                                _criteria.UserName, user => user.LastName))
+                        .Select(user => user.Id)
+                        .ToList();
+            }
+            catch (Exception)
+            {
+                return new List<Guid>();
+            }
+        }
     }
 
     public class TimeoffRangeListCriteria : BaseFilterCriteria
@@ -132,5 +160,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid? UserId { get; set; }
 
         public IEnumerable<Guid> UserIds { get; set; }
+
+        public string UserName { get; set; }
     }
 }

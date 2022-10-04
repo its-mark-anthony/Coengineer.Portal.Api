@@ -24,5 +24,7 @@ namespace Coengineer.Portal.Administration.Domain
             TimeoffRangeSaveDto payload);
 
         Task<Response<IdResponseDto>> CreateTimeoffRangeAsync(TimeoffRangeSaveDto payload);
+
+        Task<Response<List<TimeoffStatusDto>>> GetTimeoffStatusMonthAsync(TimeoffStatusCriteriaDto criteria);
     }
 }
