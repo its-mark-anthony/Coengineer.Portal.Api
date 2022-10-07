@@ -90,7 +90,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     UserId = user.Id,
                     UserName = user.GenerateDisplayName(),
-                    MonthYear = _criteria.Date.GetMonthYearFormat(),
+                    MonthYear = _criteria.Date.GetDateStringByFormat("{0:MMM-yyyy}"),
                     TimeoffWeeklyStatus = timeoffRange?.Select(source => new TimeoffWeeklyStatusDto()
                     {
                         StartDate = source.StartDate,

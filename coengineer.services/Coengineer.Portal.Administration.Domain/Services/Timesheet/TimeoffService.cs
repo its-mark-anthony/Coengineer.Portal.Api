@@ -233,7 +233,7 @@ namespace Coengineer.Portal.Administration.Domain
                 var timeoffRanges = await Task.Run(() => _statusMonthQuery
                 .GetQuery(listCriteria)
                 .ToList());
-                var totalCount = _rangeListQuery.GetTotalCount();
+                var totalCount = _statusMonthQuery.GetTotalCount();
 
                 return Response<List<TimeoffStatusDto>>.Success(timeoffRanges, totalCount);
             }
