@@ -1385,6 +1385,12 @@
             </summary>
             <param name="criteria">Search Criteria</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetTimeoffByWeekRangeAsync(System.String)">
+            <summary>
+            Gets the list of timeoff ranges by the week
+            </summary>
+            <param name="date">Day date of the week</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetAllUserTimeoffRangesAsync(System.Guid,Coengineer.Portal.Models.TimeoffRangesCriteriaDto)">
             <summary>
             Gets User's Timeoff for Approver's View
@@ -1392,12 +1398,25 @@
             <param name="userId">Owner ID of the Timeoffs</param>
             <param name="criteria">Search Criteria</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetUserTimeoffByWeekRangeAsync(System.String,System.Guid)">
+            <summary>
+            Gets the list of timeoff ranges by the week of the specified user
+            </summary>
+            <param name="date">Day date of the week</param>
+            <param name="userId">Owner ID of the Timeoffs</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.UpdateTimeoffRangeAsync(System.Guid,Coengineer.Portal.Models.TimeoffRangeSaveDto)">
             <summary>
             Updates the timeoff range by id
             </summary>
             <param name="id">Id of the target entity to be updated.</param>
             <param name="payload">Payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetTimeoffStatusMonthAsync(Coengineer.Portal.Models.TimeoffStatusCriteriaDto)">
+            <summary>
+            Gets Timeoff Status of users per month
+            </summary>
+            <param name="criteria">Search Criteria</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimesheetsController">
             <summary>

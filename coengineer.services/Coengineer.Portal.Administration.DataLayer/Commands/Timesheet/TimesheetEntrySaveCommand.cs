@@ -41,7 +41,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 //Update found dailies
                 var foundDaily = _cmd.TimesheetDailies
-                    .SingleOrDefault(dailyModel => dailyModel.Id == mainDaily.Id);
+                    .SingleOrDefault(dailyModel => dailyModel.Id == mainDaily.Id ||
+                                     dailyModel.DateEntry == mainDaily.DateEntry);
                 if (foundDaily != null)
                 {
                     // Update found entries
@@ -87,9 +88,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 return mainDaily;
             }).ToList();
 
-            // Add new dailies
+            // Add new dailies (daily should only be one per day)
             var newDailies = _cmd.TimesheetDailies
-                .Where(entryDaily => !entryDaily.Id.HasValue || entryDaily.Id.Equals(Guid.Empty));
+                .Where(entryDaily => (!entryDaily.Id.HasValue || entryDaily.Id.Equals(Guid.Empty)) &&
+                    !_timesheet.TimesheetDailies.Any(daily => daily.DateEntry == entryDaily.DateEntry));
             foreach (var daily in newDailies)
             {
                 _timesheet.TimesheetDailies.Add(new TimesheetDaily()

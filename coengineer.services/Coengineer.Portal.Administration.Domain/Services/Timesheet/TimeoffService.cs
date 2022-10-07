@@ -20,6 +20,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly ITimeoffListQuery _timeoffQuery;
         private readonly ITimeoffRangeListQuery _rangeListQuery;
         private readonly ITimeoffSaveCommand _saveCommand;
+        private readonly ITimeoffStatusMonthQuery _statusMonthQuery;
 
         public TimeoffService(
             AdministrationDbContext context,
@@ -32,7 +33,8 @@ namespace Coengineer.Portal.Administration.Domain
 
             ITimeoffListQuery timeoffQuery,
             ITimeoffRangeListQuery rangeListQuery,
-            ITimeoffSaveCommand saveCommand)
+            ITimeoffSaveCommand saveCommand,
+            ITimeoffStatusMonthQuery statusMonthQuery)
             : base(context, userContext, mapper, logger)
         {
             _approvalService = approvalService;
@@ -41,6 +43,7 @@ namespace Coengineer.Portal.Administration.Domain
             _timeoffQuery = timeoffQuery;
             _rangeListQuery = rangeListQuery;
             _saveCommand = saveCommand;
+            _statusMonthQuery = statusMonthQuery;
         }
 
         public async Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(TimeoffsCriteriaDto criteria)
@@ -99,6 +102,33 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<List<TimeoffRangeDto>>.BadRequestError(
                     $"Error while retrieving timeoff ranges.");
+            }
+        }
+
+        public async Task<Response<List<TimeoffRangeDto>>> GetTimeoffWeekByDateAsync(
+            string dateString,
+            Guid? userId = null)
+        {
+            try
+            {
+                var weekRange = NodatimeUtility.GetWeekRangeByDate(NodatimeUtility.ConvertStringToInstant(dateString));
+                var listCriteria = new TimeoffRangeListCriteria()
+                {
+                    StartDate = weekRange.StartDate,
+                    EndDate = weekRange.EndDate,
+                    UserId = userId ?? UserContext.UserId,
+                };
+
+                var timeoffRanges = await Task.Run(() => _rangeListQuery.GetQuery(listCriteria).ToList());
+                var totalCount = _rangeListQuery.GetTotalCount();
+
+                return Response<List<TimeoffRangeDto>>.Success(timeoffRanges, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<TimeoffRangeDto>>.BadRequestError(
+                    $"Error while retrieving timeoff ranges by date {dateString}.");
             }
         }
 
@@ -191,6 +221,31 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        public async Task<Response<List<TimeoffStatusDto>>> GetTimeoffStatusMonthAsync(TimeoffStatusCriteriaDto criteria)
+        {
+            try
+            {
+                if (criteria.ShowAllUsers && !UserContext.HasPermission(PermissionCode.TimesheetViewOtherUsers))
+                    return Response<List<TimeoffStatusDto>>.ForbiddenRequestError(
+                        Resource.GetString(CoreResource.RequestUnauthorized));
+
+                var listCriteria = Mapper.Map<TimeoffStatusMonthCriteria>(criteria);
+                var timeoffRanges = await Task.Run(() => _statusMonthQuery
+                .GetQuery(listCriteria)
+                .ToList());
+                var totalCount = _statusMonthQuery.GetTotalCount();
+
+                return Response<List<TimeoffStatusDto>>.Success(timeoffRanges, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<TimeoffStatusDto>>.BadRequestError(
+                    $"Error while retrieving timeoff summary.");
+            }
+        }
+
+        #region Helper Methods
         private async Task GetRelatedAttachmentsAsync(TimeoffRangeDto timeoffRange)
         {
             if (Equals(timeoffRange, null))
@@ -251,5 +306,6 @@ namespace Coengineer.Portal.Administration.Domain
 
             await UploadRelatedAttachmentsAsync(timeoffRange.Id, attachments);
         }
+        #endregion
     }
 }
