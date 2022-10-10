@@ -50,7 +50,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Filter by Name
             if (!string.IsNullOrWhiteSpace(_criteria.UserName))
                 usersAssigned = usersAssigned
-                    .Where(user => user.GenerateDisplayName().Contains(_criteria.UserName))
+                    .Where(user => user.GenerateDisplayName().Contains(_criteria.UserName, StringComparison.CurrentCultureIgnoreCase))
                     .ToList();
 
             // Apply manual Pagination to lessen data

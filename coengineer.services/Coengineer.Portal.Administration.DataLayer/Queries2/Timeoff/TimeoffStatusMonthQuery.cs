@@ -52,7 +52,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Filter by Name
             if (!string.IsNullOrWhiteSpace(_criteria.UserName))
                 usersAssigned = usersAssigned
-                    .Where(user => user.GenerateDisplayName().Contains(_criteria.UserName))
+                    .Where(user => user.GenerateDisplayName().Contains(_criteria.UserName, StringComparison.CurrentCultureIgnoreCase))
                     .ToList();
 
             // Apply manual Pagination to lessen data
@@ -72,8 +72,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(timeoff => timeoff.ApprovalHistories)
                     .ThenInclude(history => history.Approver)
                         .ThenInclude(approver => approver.User)
-                .Where(timeoff => _criteria.Date.GetCurrentStartDate() <= timeoff.StartDate &&
-                                    _criteria.Date.GetOffsetStartDate(0, 1) >= timeoff.EndDate &&
+                .Where(timeoff => (_criteria.Date.GetCurrentStartDate() <= timeoff.StartDate &&
+                                   _criteria.Date.GetOffsetStartDate(0, 1) > timeoff.StartDate) ||
+                                  (_criteria.Date.GetCurrentStartDate() <= timeoff.EndDate &&
+                                   _criteria.Date.GetOffsetStartDate(0, 1) > timeoff.EndDate) &&
                                     userIds.Contains(timeoff.UserId))
                 .AsEnumerable();
 
