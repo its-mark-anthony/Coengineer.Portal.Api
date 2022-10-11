@@ -47,9 +47,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             if (Equals(approvalPath, null)) { return false; }
 
             _entityModuleApprovalPath = context.EntityModuleApprovalPaths
-                .SingleOrDefault(path => path.EntityId == _cmd.EntityId &&
+                .FirstOrDefault(path => path.EntityId == _cmd.EntityId &&
                     path.EntityType == _cmd.EntityType &&
-                    path.ApprovalPathId == _cmd.ApprovalPathId &&
                     path.ModuleCode == _cmd.ModuleCode);
 
             return true;
