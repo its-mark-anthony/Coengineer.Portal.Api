@@ -19,6 +19,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IDictionary<ApprovalAction, ApprovalStatus> _approvalActionStateMap;
 
         private readonly IUserListQuery _userQuery;
+        private readonly IApproverListQuery _approverListQuery;
         private readonly IUserModuleApprovalPathQuery _userModuleApprovalPathQuery;
         private readonly IEntityModuleApprovalPathListQuery _entityModuleApprovalPathQuery;
 
@@ -27,6 +28,7 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper,
             IEventBus eventBus,
             IUserListQuery userQuery,
+            IApproverListQuery approverListQuery,
             IUserModuleApprovalPathQuery userModuleApprovalPathQuery,
             IEntityModuleApprovalPathListQuery entityModuleApprovalPathQuery)
             : base(context, context.UserContext, mapper)
@@ -34,6 +36,7 @@ namespace Coengineer.Portal.Administration.Domain
             _eventBus = eventBus;
 
             _userQuery = userQuery;
+            _approverListQuery = approverListQuery;
             _userModuleApprovalPathQuery = userModuleApprovalPathQuery;
             _entityModuleApprovalPathQuery = entityModuleApprovalPathQuery;
 
@@ -462,11 +465,16 @@ namespace Coengineer.Portal.Administration.Domain
                 // For Entity modules without Approval Path make it Drafted and have an error preventing for Submit.
                 if (request.IsUnderEntityApprovalPath) return ApprovalStatus.Drafted;
 
+                // Check when User is an Approver
+                var isAnApprover = await IsUserAnApprover(requesterUserId);
+                if (!isAnApprover) return ApprovalStatus.Drafted;
+
                 // The status of the entity is auto approved once there are no
                 // assigned approval path to them.
                 return request.Action == ApprovalAction.Draft ?
                         ApprovalStatus.WaitingForApproval : ApprovalStatus.Approved;
             }
+                
 
             // Get the associated approval action count based on approvers
             var approvalHistoryCount = latestBatchHistories
@@ -500,6 +508,24 @@ namespace Coengineer.Portal.Administration.Domain
             catch (Exception)
             {
                 return null;
+            }
+        }
+
+        private async Task<bool> IsUserAnApprover(Guid userId)
+        {
+            bool isUserAnApprover = false;
+            try
+            {
+                var userResult = await Task.Run(() => _approverListQuery
+                    .GetQuery(new ApprovalListCriteria() { UserId = userId }).FirstOrDefault());
+                if (userResult != null) 
+                    isUserAnApprover = true;
+
+                return isUserAnApprover;
+            }
+            catch (Exception)
+            {
+                return isUserAnApprover;
             }
         }
 

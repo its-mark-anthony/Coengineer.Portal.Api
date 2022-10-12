@@ -30,6 +30,7 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<UserProjectsCriteriaDto, UserProjectCriteria>(MemberList.Destination);
             CreateMap<UserModuleApprovalPathsCriteriaDto, UserModuleApprovalPathCriteria>(MemberList.Destination);
 
+            CreateMap<IUserContext, UserCreateCommandModel>(MemberList.Destination);
             CreateMap<IUserContext, UserUpdateCommandModel>(MemberList.Destination);
 
             CreateMap<User, IUserContext>(MemberList.Destination)
