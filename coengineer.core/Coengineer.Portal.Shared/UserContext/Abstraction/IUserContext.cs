@@ -32,5 +32,7 @@ namespace Coengineer.Portal.Shared
         bool HasPermission(params PermissionCode[] requiredPermissions);
 
         void Assign(IUserContext userContext);
+
+        bool IsManager();
     }
 }

@@ -132,7 +132,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                                     currentUserApprover != null && currentUserApprover.Id != timesheet.LatestHistory?.NextApproverId :
                                     timesheet.Status == ApprovalStatus.WaitingForApproval && currentUserApprover != null &&
                                     currentUserApprover.Id != timesheet.LatestHistory?.Approver?.Id,
-                            IsUnderMyApproval = usersUnderOwnApprovalPath.Exists(path => path.Id.Equals(timesheet.UserId)),
+                            IsUnderMyApproval = _criteria.CanEditOthers ?
+                                true : usersUnderOwnApprovalPath.Exists(path => path.Id.Equals(timesheet.UserId)),
                             IsUserView = timesheet.UserId == UserContext.UserId
                         },
                         ApprovalStatus = timesheet.Status,
@@ -187,5 +188,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public IEnumerable<Guid> UserIds { get; set; }
 
         public IEnumerable<Guid> TaskIds { get; set; }
+
+        public bool CanEditOthers { get; set; } 
     }
 }
