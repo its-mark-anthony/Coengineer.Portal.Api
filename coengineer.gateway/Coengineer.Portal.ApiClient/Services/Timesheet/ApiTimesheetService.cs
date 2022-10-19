@@ -141,7 +141,7 @@ namespace Coengineer.Portal.ApiClient
             // Obtain the timeoff statuses
             var offHistoryRequest = new ApprovalHistoriesCriteria()
             {
-                ModuleCode = EntityType.Timeoff,
+                TargetEntityType = EntityType.Timeoff,
                 EntityStatuses = new[] { ApprovalStatus.Approved, ApprovalStatus.WaitingForApproval },
                 UserIds = userIds
             };

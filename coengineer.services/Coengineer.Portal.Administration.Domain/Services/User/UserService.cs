@@ -341,14 +341,14 @@ namespace Coengineer.Portal.Administration.Domain
         public async Task<Response<IdResponseDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
-            EntityType moduleCode)
+            EntityType targetEntityType)
         {
             try
             {
                 await _userModuleApprovalPathAssignCommand.ExecuteAsync(
                     new UserModuleApprovalPathAssignCommandModel() {
                         UserId = userId,
-                        ModuleCode = moduleCode,
+                        TargetEntityType = targetEntityType,
                         ApprovalPathId = approvalPathId,
                     });
 
@@ -366,14 +366,14 @@ namespace Coengineer.Portal.Administration.Domain
         public async Task<Response<bool>> DeleteUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
-            EntityType moduleCode)
+            EntityType targetEntityType)
         {
             try
             {
                 await _userModuleApprovalPathDeleteCommand.ExecuteAsync(
                     new UserModuleApprovalPathDeleteCommandModel() { 
                         UserId = userId,
-                        ModuleCode = moduleCode,
+                        TargetEntityType = targetEntityType,
                         ApprovalPathId = approvalPathId
                     });
 
@@ -389,12 +389,12 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(Guid userId, EntityType moduleCode)
+        public async Task<Response<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(Guid userId, EntityType targetEntityType)
         {
             try
             {
                 var approvalPathDetails = await Task.Run(() => _userApprovalPathDetailsQuery
-                    .GetQuery(new UserApprovalPathDetailsCriteria { UserId = userId, ModuleCode = moduleCode })
+                    .GetQuery(new UserApprovalPathDetailsCriteria { UserId = userId, TargetEntityType = targetEntityType })
                     .FirstOrDefault());
 
                 if (approvalPathDetails == null)
@@ -406,7 +406,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 Logger.LogError(ex.Message);
                 return Response<ApprovalPathDetailsDto>.BadRequestError(
-                    $"Error while retrieving approval path details with user id {userId} and module type {Enum.GetName(moduleCode)}.");
+                    $"Error while retrieving approval path details with user id {userId} and module type {Enum.GetName(targetEntityType)}.");
             }
         }
 

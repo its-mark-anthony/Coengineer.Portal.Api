@@ -49,22 +49,22 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             // Limit query per Id and Module Code
             var moduleTypes = pendingHistories
-                .Select(history => history.ModuleCode);
+                .Select(history => history.TargetEntityType);
             var entityIds = pendingHistories
                 .Select(history => history.EntityReferenceId ?? history.UserId);
 
             // Get Associated Approval Paths
             var modulePaths = _context.EntityModuleApprovalPaths
                 .AsNoTracking()
-                .Where(path => moduleTypes.Contains(path.ModuleCode) && entityIds.Contains(path.EntityId))
+                .Where(path => moduleTypes.Contains(path.TargetEntityType) && entityIds.Contains(path.EntityId))
                 .AsEnumerable()
-                .Select(path => new Tuple<Guid, EntityType>(path.EntityId, path.ModuleCode))
+                .Select(path => new Tuple<Guid, EntityType>(path.EntityId, path.TargetEntityType))
                 .Union(
-                    _context.UserModuleApprovalPaths
+                    _context.EntityModuleApprovalPaths
                     .AsNoTracking()
-                    .Where(path => moduleTypes.Contains(path.ModuleCode) && entityIds.Contains(path.UserId))
+                    .Where(path => moduleTypes.Contains(path.TargetEntityType) && entityIds.Contains(path.EntityId))
                     .AsEnumerable()
-                .Select(path => new Tuple<Guid, EntityType>(path.UserId, path.ModuleCode)))
+                .Select(path => new Tuple<Guid, EntityType>(path.EntityId, path.TargetEntityType)))
                 .Distinct();
 
             var approvalQueueList = new List<ApprovalQueueItem>();
@@ -97,11 +97,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     UserFullName = history?.User?.GenerateDisplayName(),
                     EntityId = history.EntityId,
-                    EntityType = history.ModuleCode,
+                    EntityType = history.TargetEntityType,
                     ApprovalStatus = history.EntityStatus,
                     ApprovalProcessor = approvalProcessor,
                     HasApprovalPath = modulePaths.Any(
-                        path => history.ModuleCode == path.Item2 &&
+                        path => history.TargetEntityType == path.Item2 &&
                         (history.EntityReferenceId.HasValue && path.Item1 == history.EntityReferenceId.Value) ||
                         (history.UserId == path.Item1))
                 };

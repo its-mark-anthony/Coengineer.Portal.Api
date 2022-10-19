@@ -28,9 +28,10 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override IQueryable<ApprovalPathDetailsDto> BuildQuery()
         {
             var context = DbContext as AdministrationDbContext;
-            var userModuleApprovalPath = context.UserModuleApprovalPaths
-                .FirstOrDefault(userModulePath => userModulePath.UserId == _criteria.UserId &&
-                                                  userModulePath.ModuleCode == _criteria.ModuleCode);
+            var userModuleApprovalPath = context.EntityModuleApprovalPaths
+                .FirstOrDefault(userModulePath => userModulePath.EntityId == _criteria.UserId &&
+                                                  userModulePath.EntityType == EntityType.User &&
+                                                  userModulePath.TargetEntityType == _criteria.TargetEntityType);
 
             if (userModuleApprovalPath == null)
                 return new List<ApprovalPathDetailsDto>().AsQueryable();
@@ -66,6 +67,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid UserId { get; set; }
 
-        public EntityType ModuleCode { get; set; }
+        public EntityType TargetEntityType { get; set; }
     }
 }

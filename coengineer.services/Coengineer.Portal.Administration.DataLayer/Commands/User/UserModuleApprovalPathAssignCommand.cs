@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbCommandBase2<UserModuleApprovalPathAssignCommandModel, IdResponseDto>,
         IUserModuleApprovalPathAssignCommand
     {
-        private UserModuleApprovalPath _userModuleApprovalPath;
+        private EntityModuleApprovalPath _userModuleApprovalPath;
 
         public UserModuleApprovalPathAssignCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
@@ -22,10 +22,11 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
-            var createEntityRef = new UserModuleApprovalPath()
+            var createEntityRef = new EntityModuleApprovalPath()
             {
-                UserId = _cmd.UserId,
-                ModuleCode = _cmd.ModuleCode,
+                EntityId = _cmd.UserId,
+                EntityType = EntityType.User,
+                TargetEntityType = _cmd.TargetEntityType,
                 ApprovalPathId = _cmd.ApprovalPathId,
             };
             await DbContext.AddAsync(createEntityRef);
@@ -35,14 +36,15 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override bool ValidateModel()
         {
             var context = (DbContext as AdministrationDbContext);
-            _userModuleApprovalPath = context.UserModuleApprovalPaths
-                .SingleOrDefault(user => user.UserId == _cmd.UserId &&
-                                         user.ModuleCode == _cmd.ModuleCode &&
+            _userModuleApprovalPath = context.EntityModuleApprovalPaths
+                .SingleOrDefault(user => user.EntityId == _cmd.UserId &&
+                                         user.EntityType == EntityType.User &&
+                                         user.TargetEntityType == _cmd.TargetEntityType &&
                                          user.ApprovalPathId == _cmd.ApprovalPathId);
 
             return Equals(_userModuleApprovalPath, null) &&
                 !(Equals(_cmd.UserId, Guid.Empty) ||
-                  Equals(_cmd.ModuleCode, EntityType.None) ||
+                  Equals(_cmd.TargetEntityType, EntityType.None) ||
                   Equals(_cmd.ApprovalPathId, Guid.Empty));
         }
     }
@@ -51,7 +53,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid UserId { get; set; }
 
-        public EntityType ModuleCode { get; set; }
+        public EntityType TargetEntityType { get; set; }
 
         public Guid ApprovalPathId { get; set; }
     }

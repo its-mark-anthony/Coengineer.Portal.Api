@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var approvalHistoryGroups = _context.ApprovalHistories
                 .WherePropertyExists(_request.Data,
                     (source => source.EntityId, target => target.EntityId),
-                    (source => source.ModuleCode, target => target.EntityType))
+                    (source => source.TargetEntityType, target => target.EntityType))
                 .AsEnumerable()
                 .GroupBy(history => history.EntityId);
 
@@ -94,7 +94,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 var approvalStatusItem = new ApprovalStatusItem()
                 {
                     EntityId = recentHistoriesRecordList[entityIdx].EntityId,
-                    EntityType = recentHistoriesRecordList[entityIdx].EntityType,
+                    EntityType = recentHistoriesRecordList[entityIdx].TargetEntityType,
                     Status = recentHistoriesRecordList[entityIdx].ApprovalStatus,
                     ApprovalProcessor = approvalProcessor
                 };
@@ -106,28 +106,14 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         private ApprovalPath GetApprovalPath(ApprovalHistoryStruct history)
         {
-            if (CommonUtility.GetEntityModuleApprovalPathTypes().Contains(history.EntityType))
-            {
                 return _context.EntityModuleApprovalPaths
                     .Include(entity => entity.ApprovalPath)
                         .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
                             .ThenInclude(approvalPathItem => approvalPathItem.Approver)
                                 .ThenInclude(approver => approver.User)
                     .Where(entity => entity.EntityId == history.EntityReferenceId
-                        && entity.ModuleCode == history.EntityType)
+                        && entity.TargetEntityType == history.TargetEntityType)
                     .FirstOrDefault()?.ApprovalPath;
-            }
-            else
-            {
-                return _context.UserModuleApprovalPaths
-                    .Include(entity => entity.ApprovalPath)
-                        .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
-                            .ThenInclude(approvalPathItem => approvalPathItem.Approver)
-                                .ThenInclude(approver => approver.User)
-                    .Where(entity => entity.UserId == history.UserId
-                        && entity.ModuleCode == history.EntityType)
-                    .FirstOrDefault()?.ApprovalPath;
-            }
         }
 
         private struct ApprovalHistoryStruct
@@ -136,7 +122,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             public IEnumerable<ApprovalHistory> ApprovalHistories { get; set; }
 
             public Guid UserId => ApprovalHistories?.FirstOrDefault()?.UserId ?? Guid.Empty;
-            public EntityType EntityType => ApprovalHistories?.FirstOrDefault()?.ModuleCode ?? EntityType.None;
+            public EntityType TargetEntityType => ApprovalHistories?.FirstOrDefault()?.TargetEntityType ?? EntityType.None;
             public ApprovalStatus ApprovalStatus => ApprovalHistories?.FirstOrDefault()?.EntityStatus ?? ApprovalStatus.None;
             public Guid EntityReferenceId => ApprovalHistories?.FirstOrDefault()?.EntityReferenceId ?? Guid.Empty;
         }

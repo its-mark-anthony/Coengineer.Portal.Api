@@ -64,18 +64,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
                 .AsEnumerable();
 
-            var usersUnderOwnApprovalPath = currentUserApprovalPath != null ?
-                context.UserModuleApprovalPaths
-                    .Include(entity => entity.User)
-                    .Include(entity => entity.ApprovalPath)
-                    .Where(entity => entity.ModuleCode == EntityType.Timeoff &&
-                        currentUserApprovalPath.Any(path => path.Id == entity.ApprovalPathId) &&
-                        entity.User.IsActive)
-                    .Select(entity => entity.User)
+            var usersUnderOwnApprovalPath = currentUserApprovalPath != null ? context.Users
+                    .Include(entity => entity.EntityModuleApprovalPaths)
+                    .Where(entity => entity.EntityModuleApprovalPaths
+                        .Any(entityPath => entityPath.TargetEntityType == EntityType.Timeoff &&
+                            entityPath.EntityType == EntityType.User && currentUserApprovalPath.Any(
+                                path => path.Id == entityPath.ApprovalPathId)) &&
+                        entity.IsActive)
                     .ToList() : new List<User>();
 
-            var approvalPaths = context.UserModuleApprovalPaths
-                .Where(entity => entity.ModuleCode == EntityType.Timeoff)
+            var approvalPaths = context.EntityModuleApprovalPaths
+                .Where(entity => entity.TargetEntityType == EntityType.Timeoff &&
+                    entity.EntityType == EntityType.User)
                 .ToList();
 
             var timeoffRanges = query
@@ -112,7 +112,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         IsUserView = range.UserId == UserContext.UserId
                     },
                     ApprovalStatus = range.ApprovalStatus,
-                    HasApprovalPath = approvalPaths.Any(path => path.UserId.Equals(range.UserId)),
+                    HasApprovalPath = approvalPaths.Any(path => path.EntityId.Equals(range.UserId)),
                 });
 
             // Filter by Statuses

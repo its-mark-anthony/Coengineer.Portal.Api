@@ -67,18 +67,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
                 .AsEnumerable();
 
-            var usersUnderOwnApprovalPath = currentUserApprovalPath != null ?
-                context.UserModuleApprovalPaths
-                    .Include(entity => entity.User)
-                    .Include(entity => entity.ApprovalPath)
-                    .Where(entity => entity.ModuleCode == EntityType.Timesheet &&
-                        currentUserApprovalPath.Any(path => path.Id == entity.ApprovalPathId) &&
-                        entity.User.IsActive)
-                    .Select(entity => entity.User)
-                    .ToList() : new List<User>();
+            var usersUnderOwnApprovalPath = currentUserApprovalPath != null ? context.Users
+                .Include(entity => entity.EntityModuleApprovalPaths)
+                .Where(entity => entity.EntityModuleApprovalPaths
+                    .Any(entityPath => entityPath.TargetEntityType == EntityType.Timesheet &&
+                        entityPath.EntityType == EntityType.User &&
+                        currentUserApprovalPath.Any(path => path.Id == entityPath.ApprovalPathId)) &&
+                        entity.IsActive)
+                .ToList() : new List<User>();
 
-            var approvalPaths = context.UserModuleApprovalPaths
-                .Where(entity => entity.ModuleCode == EntityType.Timesheet)
+            var approvalPaths = context.EntityModuleApprovalPaths
+                .Where(entity => entity.TargetEntityType == EntityType.Timesheet &&
+                    entity.EntityType == EntityType.User)
                 .ToList();
 
             var timesheets = query
@@ -136,7 +136,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                             IsUserView = timesheet.UserId == UserContext.UserId
                         },
                         ApprovalStatus = timesheet.Status,
-                        HasApprovalPath = approvalPaths.Any(path => path.UserId.Equals(timesheet.UserId)),
+                        HasApprovalPath = approvalPaths.Any(path => path.EntityId.Equals(timesheet.UserId)),
                         Timeoffs = timeoffList,
                         TimeoffHours = timeoffList.Sum(timeoff => timeoff.DurationInHours),
                     };

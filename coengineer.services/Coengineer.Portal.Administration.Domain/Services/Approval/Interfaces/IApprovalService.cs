@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<ApprovalStatisticsDto>> GetApprovalStatistics(ApprovalStatisticsRequestDto request);
 
         Task<Response<List<ApprovalHistoryDto>>> ClosePendingApprovalHistories
-            (Guid userId, EntityType moduleCode);
+            (Guid userId, EntityType targetEntityType);
 
     }
 }

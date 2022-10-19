@@ -45,12 +45,7 @@ namespace Coengineer.Portal.ApiClient
 
                 // Get Reference Id
                 request.EntityReferenceId = await GetEntityReferenceId(request.EntityId, request.EntityType);
-
-                // Validate Approval Path
-                if (CommonUtility.GetEntityModuleApprovalPathTypes().Contains(request.EntityType))
-                    await ValidateEntityApprovalPath(request.EntityReferenceId, request.EntityType);
-                else
-                    await ValidateUserApprovalPath(UserContext.UserId, request.EntityType);
+                await ValidateEntityApprovalPath(request.EntityReferenceId, request.EntityType);
 
                 var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/action",
                         SerializeRequestPayload(request));
@@ -209,7 +204,7 @@ namespace Coengineer.Portal.ApiClient
         public async Task ValidateUserApprovalPath(Guid? entityId, EntityType entityType)
         {
             var id = entityId ?? UserContext.UserId;
-            var apiCriteria = new UserModuleApprovalPathsCriteriaDto() { ModuleCode = entityType };
+            var apiCriteria = new UserModuleApprovalPathsCriteriaDto() { TargetEntityType = entityType };
             var response = await _apiUserService.GetAllUserModuleApprovalPathsAsync(id, apiCriteria);
             if (response.Failed || response.Data.IsNullOrEmpty())
                 throw new Exception(Resource.GetString(CoreResource.InvalidRequestOnNoApprovalPath));
@@ -223,7 +218,7 @@ namespace Coengineer.Portal.ApiClient
             var criteria = new EntityModuleApprovalPathsCriteriaDto()
             {
                 EntityId = entityId,
-                ModuleCode = entityType
+                TargetEntityType = entityType
             };
             var response = await _apiApprovalPathService.GetEntityApprovalPathsAsync(criteria);
             if (response.Failed || response.Data.IsNullOrEmpty())

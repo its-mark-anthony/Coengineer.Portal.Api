@@ -37,12 +37,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
                 .AsEnumerable();
 
-            var usersAssigned = context.UserModuleApprovalPaths
-                .Include(entity => entity.User)
-                .Where(entity => entity.ModuleCode == EntityType.Timesheet && entity.User.IsActive &&
-                    (userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId) ||
-                     entity.UserId == UserContext.UserId))
-                .Select(entity => entity.User)
+            var usersAssigned = context.Users
+                .AsNoTracking()
+                .Include(entity => entity.EntityModuleApprovalPaths)
+                .Where(entity => entity.IsActive && entity.EntityModuleApprovalPaths
+                    .Any(path => path.TargetEntityType == EntityType.Timesheet &&
+                        path.EntityType == EntityType.User &&
+                        (userApprovalPaths.Any(approvalPath => approvalPath.Id == path.ApprovalPathId) ||
+                        path.EntityId == UserContext.UserId)))
                 .AsEnumerable()
                 .OrderBy(entity => entity.GenerateDisplayName())
                 .ToList();

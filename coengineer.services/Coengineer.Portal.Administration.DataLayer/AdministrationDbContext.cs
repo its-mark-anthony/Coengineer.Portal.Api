@@ -14,7 +14,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<Approver> Approvers { get; set; }
         public DbSet<ApprovalPath> ApprovalPaths { get; set; }
         public DbSet<ApprovalPathItem> ApprovalPathItems { get; set; }
-        public DbSet<UserModuleApprovalPath> UserModuleApprovalPaths { get; set; }
 
         public DbSet<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
 
@@ -82,17 +81,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<User>()
-                .HasOne(user => user.Company)
-                .WithMany()
-                .HasForeignKey(user => user.CompanyId)
-                .OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<User>()
-                .HasOne(user => user.Department)
-                .WithMany()
-                .HasForeignKey(user => user.DepartmentId)
-                .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<ApprovalPath>()
                 .HasMany(approvalPath => approvalPath.ApprovalPathItems)
@@ -110,12 +99,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasOne(approver => approver.Approver)
                 .WithMany()
                 .HasForeignKey(approvalPathItem => approvalPathItem.ApproverId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            modelBuilder.Entity<UserModuleApprovalPath>()
-                .HasOne(userModuleApprovalPath => userModuleApprovalPath.ApprovalPath)
-                .WithMany()
-                .HasForeignKey(userModuleApprovalPath => userModuleApprovalPath.ApprovalPathId)
                 .OnDelete(DeleteBehavior.Cascade);
 
            //// Report <-> User
@@ -217,18 +200,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             //    .HasForeignKey(moduleTemplateFilter => moduleTemplateFilter.ColumnId)
             //    .OnDelete(DeleteBehavior.NoAction);
 
-            modelBuilder.Entity<UserModuleApprovalPath>()
-                .HasOne(userModuleApprovalPath => userModuleApprovalPath.User)
-                .WithMany()
-                .HasForeignKey(userModuleApprovalPath => userModuleApprovalPath.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            modelBuilder.Entity<User>()
-                .HasOne(user => user.Position)
-                .WithMany()
-                .HasForeignKey(user => user.PositionId)
-                .OnDelete(DeleteBehavior.NoAction);
-
             // Company <-> Department Relationship
             modelBuilder.Entity<CompanyDepartment>()
                 .HasKey(companyDepartment => new { companyDepartment.CompanyId, companyDepartment.DepartmentId });
@@ -272,13 +243,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasMany(projectManager => projectManager.UserProjectManagers)
                 .WithOne()
                 .HasForeignKey(userProjectManager => userProjectManager.ProjectManagerId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            // User Setting Category
-            modelBuilder.Entity<User>()
-                .HasMany(user => user.UserSettings)
-                .WithOne()
-                .HasForeignKey(userSettingCategory => userSettingCategory.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Company>()

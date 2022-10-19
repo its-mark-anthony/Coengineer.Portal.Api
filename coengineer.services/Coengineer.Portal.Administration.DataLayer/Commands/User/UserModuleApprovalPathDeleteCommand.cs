@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbCommandBase2<UserModuleApprovalPathDeleteCommandModel>,
         IUserModuleApprovalPathDeleteCommand
     {
-        private UserModuleApprovalPath _userModuleApprovalPath;
+        private EntityModuleApprovalPath _userModuleApprovalPath;
 
         public UserModuleApprovalPathDeleteCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
@@ -22,14 +22,14 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
-            var moduleCode = _userModuleApprovalPath.ModuleCode;
+            var moduleCode = _userModuleApprovalPath.TargetEntityType;
 
             await Task.Run(() => DbContext.Remove(_userModuleApprovalPath));
 
             // Close Pending Approval History
             var context = (DbContext as AdministrationDbContext);
             var orderedQuery = context.ApprovalHistories
-                .Where(history => history.UserId.Equals(_cmd.UserId) && history.ModuleCode.Equals(moduleCode))
+                .Where(history => history.UserId.Equals(_cmd.UserId) && history.TargetEntityType.Equals(moduleCode))
                 .OrderByDescending(entity => entity.CreatedOn);
 
             var approvalHistories = orderedQuery.Where(source => !orderedQuery.Any(target =>
@@ -48,7 +48,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     ActionStatus = ApprovalAction.Draft,
                     BatchNumber = history.BatchNumber + 1,
                     EntityId = history.EntityId,
-                    ModuleCode = history.ModuleCode,
+                    TargetEntityType = history.TargetEntityType,
                     Comment = string.Empty,
                     CreatorId = creatorId,
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
@@ -64,13 +64,14 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override bool ValidateModel()
         {
             var context = (DbContext as AdministrationDbContext);
-            _userModuleApprovalPath = context.UserModuleApprovalPaths
-                .SingleOrDefault(path => path.UserId == _cmd.UserId &&
-                               path.ModuleCode == _cmd.ModuleCode &&
+            _userModuleApprovalPath = context.EntityModuleApprovalPaths
+                .SingleOrDefault(path => path.EntityId == _cmd.UserId &&
+                               path.EntityType == EntityType.User &&
+                               path.TargetEntityType == _cmd.TargetEntityType &&
                                path.ApprovalPathId == _cmd.ApprovalPathId);
 
             return !Equals(_userModuleApprovalPath, null) &&
-                !(Equals(_cmd.UserId, Guid.Empty) || Equals(_cmd.ModuleCode, EntityType.None));
+                !(Equals(_cmd.UserId, Guid.Empty) || Equals(_cmd.TargetEntityType, EntityType.None));
         }
     }
 
@@ -78,7 +79,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid UserId { get; set; }
 
-        public EntityType ModuleCode { get; set; }
+        public EntityType TargetEntityType { get; set; }
 
         public Guid ApprovalPathId { get; set; }
     }

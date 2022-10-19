@@ -35,17 +35,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .AsEnumerable();
 
             // Gets all the users assigned to my/all approval path
-            var usersAssigned = _context.UserModuleApprovalPaths
-                .Include(entity => entity.User)
-                .Where(entity => entity.ModuleCode == Criteria.EntityType && 
-                    userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId) &&
-                    entity.User.IsActive)
-                .Select(entity => entity.User)
+             var usersAssigned = _context.Users
+                .Include(entity => entity.EntityModuleApprovalPaths)
+                .Where(entity => entity.EntityModuleApprovalPaths
+                    .Any(entityPath => entityPath.TargetEntityType == Criteria.EntityType &&
+                        entityPath.EntityType == EntityType.User && userApprovalPaths
+                            .Any(approvalPath => approvalPath.Id == entityPath.ApprovalPathId)) &&
+                    entity.IsActive)
                 .AsEnumerable();
 
             // Get all the entities assigned to my/all approval path
             var entitiesAssigned = _context.EntityModuleApprovalPaths
-                .Where(entity => entity.ModuleCode == Criteria.EntityType &&
+                .Where(entity => entity.TargetEntityType == Criteria.EntityType &&
                     userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId))
                 .ConditionalWhere(() => Criteria.EntityReferenceId.HasValue,
                        entity => entity.EntityId == Criteria.EntityReferenceId.Value)
@@ -63,12 +64,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             // However, the issue on this one is its fully dependent on CreatedOn, so once the
             // CreatedOn is incorrectly added in the database, the record will mess up
             var orderedHistories = _context.ApprovalHistories
-                .ConditionalWhere(() => Criteria.IsUnderEntityApprovalPath,
-                    entity => entity.ModuleCode == Criteria.EntityType &&
+                .Where(entity => entity.TargetEntityType == Criteria.EntityType &&
                     entitiesAssigned.Any(approvalPaths => approvalPaths.EntityId == entity.EntityReferenceId))
-                .ConditionalWhere(() => !Criteria.IsUnderEntityApprovalPath,
-                    entity => entity.ModuleCode == Criteria.EntityType &&
-                    usersAssigned.Any(user => user.Id == entity.UserId))
                 .Include(entity => entity.User)
                 .Include(entity => entity.Approver)
                     .ThenInclude(approver => approver.User)

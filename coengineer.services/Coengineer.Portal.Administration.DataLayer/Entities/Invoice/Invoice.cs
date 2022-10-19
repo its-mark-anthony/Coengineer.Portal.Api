@@ -43,13 +43,10 @@ namespace Coengineer.Portal.Administration.DataLayer
         [NotMapped]
         public ApprovalStatus ApprovalStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
 
-        [NotMapped]
         public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
 
-        [NotMapped]
         public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
 
-        [NotMapped]
         public virtual Contact Contact { get; set; }
     }
 }

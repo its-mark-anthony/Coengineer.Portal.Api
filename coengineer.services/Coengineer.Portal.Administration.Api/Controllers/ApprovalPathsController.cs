@@ -114,9 +114,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpGet]
         [Route("details")]
-        public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] EntityType moduleCode)
+        public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] EntityType targetEntityType)
         {
-            var response = await _approvalPathService.GetApprovalPathByCodeAsync(moduleCode);
+            var response = await _approvalPathService.GetApprovalPathByCodeAsync(targetEntityType);
             return Ok(response);
         }
 

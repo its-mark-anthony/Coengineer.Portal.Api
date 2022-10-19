@@ -36,8 +36,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => _criteria.EntityType.HasValue,
                     approvalPath => approvalPath.EntityType == _criteria.EntityType)
 
-                .ConditionalWhere(() => _criteria.ModuleCode.HasValue,
-                    approvalPath => approvalPath.ModuleCode == _criteria.ModuleCode)
+                .ConditionalWhere(() => _criteria.TargetEntityType.HasValue,
+                    approvalPath => approvalPath.TargetEntityType == _criteria.TargetEntityType)
 
                 .ConditionalWhere(() => _criteria.EntityId.HasValue,
                     approvalPath => approvalPath.EntityId.Equals(_criteria.EntityId))
@@ -60,6 +60,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public EntityType? EntityType { get; set; }
 
-        public EntityType? ModuleCode { get; set; }
+        public EntityType? TargetEntityType { get; set; }
     }
 }
