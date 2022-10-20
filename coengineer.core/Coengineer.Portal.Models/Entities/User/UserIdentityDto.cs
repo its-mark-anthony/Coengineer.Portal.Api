@@ -25,6 +25,7 @@ namespace Coengineer.Portal.Models
         public bool IsActive { get; set; }
 
         // From Authentication response
+        public IEnumerable<string> Features { get; set; }
         public IEnumerable<string> Roles { get; set; }
 
         // Determined on Roles

@@ -77,5 +77,9 @@
 
         string RedisPassword { get; }
         #endregion
+
+        #region GrowthBook
+        string GrowthBookUrl { get; }
+        #endregion
     }
 }

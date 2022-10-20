@@ -3,6 +3,7 @@ using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
+using Coengineer.Portal.FeatureManagement;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -16,6 +17,7 @@ namespace Coengineer.Portal.Administration.Domain
     public class UserService : EntityServiceBase<AdministrationDbContext>, IUserService
     {
         private readonly IEventBus _eventBus;
+        private readonly IFeatureOperation _featureOperation;
 
         private readonly IUserListQuery _userQuery;
         private readonly IUserDetailsQuery _userDetailsQuery;
@@ -60,7 +62,8 @@ namespace Coengineer.Portal.Administration.Domain
             IUserModuleApprovalPathDeleteCommand userModuleApprovalPathDeleteCommand,
             IUserSettingUpdateCommand userSettingUpdateCommand,
 
-            IEventBus eventBus)
+            IEventBus eventBus,
+            IFeatureOperation featureOperation)
             : base(context, context.UserContext, mapper, logger)
         {
             _userQuery = userQuery;
@@ -83,6 +86,7 @@ namespace Coengineer.Portal.Administration.Domain
             _userSettingUpdateCommand = userSettingUpdateCommand;
 
             _eventBus = eventBus;
+            _featureOperation = featureOperation;
         }
 
         public async Task<Response<List<UserDto>>> GetUsersAsync(
@@ -226,6 +230,7 @@ namespace Coengineer.Portal.Administration.Domain
                     {
                         userDetail.Permissions = UserContext.Permissions;
                         userDetail.Roles = UserContext.Roles;
+                        userDetail.Features = await _featureOperation.GetEnabledFeaturesAsync();
                     }
                     return Response<UserIdentityDto>.Success(userDetail);
                 }
