@@ -57,6 +57,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Caching",
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Document", "coengineer.integration\Coengineer.Portal.Document\Coengineer.Portal.Document.csproj", "{2065B848-52A2-4B30-A746-D9B1319CAE36}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.FeatureManagement", "coengineer.integration\Coengineer.Portal.FeatureManagement\Coengineer.Portal.FeatureManagement.csproj", "{C1540E69-80E3-4A2D-832D-23EDADF762A9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -131,6 +133,10 @@ Global
 		{2065B848-52A2-4B30-A746-D9B1319CAE36}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2065B848-52A2-4B30-A746-D9B1319CAE36}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2065B848-52A2-4B30-A746-D9B1319CAE36}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C1540E69-80E3-4A2D-832D-23EDADF762A9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C1540E69-80E3-4A2D-832D-23EDADF762A9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C1540E69-80E3-4A2D-832D-23EDADF762A9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C1540E69-80E3-4A2D-832D-23EDADF762A9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -155,6 +161,7 @@ Global
 		{1064243D-58F3-4C8C-B8EC-3C5FFE50D9D5} = {3FA59BC4-FAE4-4675-AEA0-D44B0C8FABE3}
 		{E89C6EB5-167A-49C7-8363-41E6D0A2689C} = {1DA51BA2-370E-40B2-AF9D-F8A38A3CF76F}
 		{2065B848-52A2-4B30-A746-D9B1319CAE36} = {1DA51BA2-370E-40B2-AF9D-F8A38A3CF76F}
+		{C1540E69-80E3-4A2D-832D-23EDADF762A9} = {1DA51BA2-370E-40B2-AF9D-F8A38A3CF76F}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {A39BA6AE-4229-46A3-BCDD-C1325A6AD75A}

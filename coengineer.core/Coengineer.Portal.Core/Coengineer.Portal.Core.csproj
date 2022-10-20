@@ -28,6 +28,7 @@
     <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.Caching\Coengineer.Portal.Caching.csproj" />
     <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.EventBus\Coengineer.Portal.EventBus.csproj" />
     <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.EventBus.RabbitMQ\Coengineer.Portal.EventBus.RabbitMQ.csproj" />
+    <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.FeatureManagement\Coengineer.Portal.FeatureManagement.csproj" />
     <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.Storage\Coengineer.Portal.Storage.csproj" />
     <ProjectReference Include="..\..\coengineer.integration\Coengineer.Portal.Document\Coengineer.Portal.Document.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Shared\Coengineer.Portal.Shared.csproj" />

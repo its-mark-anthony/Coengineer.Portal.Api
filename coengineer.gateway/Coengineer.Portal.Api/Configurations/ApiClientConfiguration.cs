@@ -18,10 +18,9 @@ namespace Coengineer.Portal.Api
                     EngineeringDbUrl = environmentConfig.EngineeringDbUrl,
                 };
             });
-            services.AddSingleton<IHttpClientOptions, HttpClientOptions>();
 
-            services.RegisterHttpClientServices<IApiClientBase>(
-                "Coengineer.Portal.ApiClient");
+            services.AddSingleton<IHttpClientOptions, HttpClientOptions>();
+            services.RegisterHttpClientServices<IApiClientBase>("Coengineer.Portal.ApiClient");
 
             services.AddSingleton<IReportGenerateDirector, ReportGenerateDirector>();
 

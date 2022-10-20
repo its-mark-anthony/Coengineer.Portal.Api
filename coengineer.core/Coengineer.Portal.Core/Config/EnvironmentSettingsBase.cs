@@ -69,6 +69,8 @@ namespace Coengineer.Portal.Core
 
         public string RedisPassword => GetEnvVariable(EnvironmentConstants.RedisPassword);
 
+        public string GrowthBookUrl => GetEnvVariable(EnvironmentConstants.GrowthBookUrl);
+
         protected static string GetEnvVariable(string environmentKey)
         {
             try

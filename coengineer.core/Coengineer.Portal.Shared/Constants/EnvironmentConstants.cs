@@ -69,5 +69,7 @@
         public const string RedisUser = "REDIS_USER";
 
         public const string RedisPassword = "REDIS_PASSWORD";
+
+        public const string GrowthBookUrl = "GROWTHBOOK_URL";
     }
 }

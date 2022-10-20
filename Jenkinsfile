@@ -3,6 +3,7 @@ if (!env.DOCKER_HUB_REGISTRY ||
     !env.DOCKER_HUB_CREDENTIALS_ID ||
     !env.DATABASE_HOST ||
     !env.REDIS_CREDENTIALS_ID ||
+    !env.GROWTHBOOK_URL_ID ||
     !params.TARGET_BRANCH) {
   error("You must provide all build parameters to run this job.")
 }
@@ -25,6 +26,7 @@ def rabbitmq_webstomp_topic = env.RABBITMQ_WEBSTOMP_TOPIC;
 def rabbitmq_webstomp_route_prefix = env.RABBITMQ_WEBSTOMP_ROUTE_PREFIX;
 def hash_id_salt_id = env.HASH_ID_SALT_ID;
 def redis_credentials_id = env.REDIS_CREDENTIALS_ID;
+def growthbook_url_id = env.GROWTHBOOK_URL_ID;
 
 // Parameters
 def target_branch = params.TARGET_BRANCH;
@@ -213,6 +215,10 @@ podTemplate(
                     string(
                         credentialsId: hash_id_salt_id,
                         variable: 'HASH_ID_SALT'
+                    ),
+                    string(
+                        credentialsId: growthbook_url_id,
+                        variable: 'GROWTHBOOK_URL'
                     )
                 ]) {
 
@@ -240,7 +246,8 @@ podTemplate(
                             --set secret.jwtPrivateKey='$PRIVATE_TOKEN' \
                             --set secret.hashIdSalt='$HASH_ID_SALT' \
                             --set secret.redisUser='$REDIS_USERNAME' \
-                            --set secret.redisPassword='$REDIS_PASSWORD'")
+                            --set secret.redisPassword='$REDIS_PASSWORD' \
+                            --set secret.growthbookUrl='$GROWTHBOOK_URL'")
                     }
                 }
             }
