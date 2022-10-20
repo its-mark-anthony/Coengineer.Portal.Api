@@ -34,33 +34,17 @@ namespace Coengineer.Portal.Administration.DataLayer
                 approvalProcessor.PreviousApprover = previousApprover.GenerateDisplayName();
             }
 
-            var relatedApprovalPath = new ApprovalPath();
-            if (_request.IsEntityModuleApprovalPath)
-            {
-                // Set next approver details based on approval paths of entity modules
-                relatedApprovalPath = _context.EntityModuleApprovalPaths
-                    .Include(entity => entity.ApprovalPath)
-                        .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
-                            .ThenInclude(approvalPathItem => approvalPathItem.Approver)
-                                .ThenInclude(approver => approver.User)
-                    .Where(entity => entity.EntityId == _request.EntityReferenceId
-                        && entity.ModuleCode == _request.ApprovalHistory.ModuleCode)
-                    .Select(entity => entity.ApprovalPath)
-                    .FirstOrDefault();
-            }
-            else
-            {
-                // Set next approver details based on approval paths of users
-                relatedApprovalPath = _context.UserModuleApprovalPaths
-                    .Include(entity => entity.ApprovalPath)
-                        .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
-                            .ThenInclude(approvalPathItem => approvalPathItem.Approver)
-                                .ThenInclude(approver => approver.User)
-                    .Where(entity => entity.UserId == _request.ApprovalHistory.UserId
-                        && entity.ModuleCode == _request.ApprovalHistory.ModuleCode)
-                    .Select(entity => entity.ApprovalPath)
-                    .FirstOrDefault();
-            }
+            // Set next approver details based on approval paths of entity modules
+            var relatedApprovalPath = _context.EntityModuleApprovalPaths
+                .AsNoTracking()
+                .Include(entity => entity.ApprovalPath)
+                    .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
+                        .ThenInclude(approvalPathItem => approvalPathItem.Approver)
+                            .ThenInclude(approver => approver.User)
+                .Where(entity => entity.EntityId == _request.EntityReferenceId
+                    && entity.TargetEntityType == _request.ApprovalHistory.TargetEntityType)
+                .Select(entity => entity.ApprovalPath)
+                .FirstOrDefault();
 
             var approvalPathItems = relatedApprovalPath?.ApprovalPathItems
                 .OrderBy(entity => entity.ApprovalOrderNumber)
@@ -90,7 +74,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Filter only histories which was done by the approvers and not by user
             var relatedHistoryCount = await _context.ApprovalHistories
                 .Where(entity => entity.EntityId == _request.ApprovalHistory.EntityId &&
-                    entity.ModuleCode == _request.ApprovalHistory.ModuleCode &&
+                    entity.TargetEntityType == _request.ApprovalHistory.TargetEntityType &&
                     entity.BatchNumber == _request.ApprovalHistory.BatchNumber &&
                     entity.EntityStatus == ApprovalStatus.WaitingForApproval)
                 .CountAsync();

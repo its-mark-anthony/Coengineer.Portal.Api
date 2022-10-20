@@ -13,10 +13,5 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid? UserApproverId { get; set; }
 
         public Guid EntityReferenceId { get; set; }
-
-        public bool IsEntityModuleApprovalPath =>
-            CommonUtility
-                .GetEntityModuleApprovalPathTypes()
-                .Contains(ApprovalHistory.ModuleCode);
     }
 }

@@ -35,7 +35,7 @@ namespace Coengineer.Portal.Administration.Api
                     destination => destination.EntityId,
                     opt => opt.MapFrom(source => source.EntityId))
                 .ForMember(
-                    destination => destination.ModuleCode,
+                    destination => destination.TargetEntityType,
                     opt => opt.MapFrom(source => source.EntityType))
                 .ForMember(
                     destination => destination.Comment,

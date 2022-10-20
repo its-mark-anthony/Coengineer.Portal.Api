@@ -84,10 +84,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
 
             // Check ApprovalPath of User
-            var userModuleApprovals = context.UserModuleApprovalPaths
+            var userModuleApprovals = context.EntityModuleApprovalPaths
                 .AsNoTracking()
-                .SingleOrDefault(entity => entity.ModuleCode == EntityType.Timeoff &&
-                                 entity.UserId.Equals(_cmd.UserId));
+                .SingleOrDefault(entity => entity.TargetEntityType == EntityType.Timeoff &&
+                                 entity.EntityType == EntityType.User &&
+                                 entity.EntityId.Equals(_cmd.UserId));
             if (userModuleApprovals == null)
             {
                 _errorMessages.Add(Resource.GetString(CoreResource.InvalidRequestOnNoApprovalPath));

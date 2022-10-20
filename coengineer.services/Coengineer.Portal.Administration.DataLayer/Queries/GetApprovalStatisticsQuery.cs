@@ -36,7 +36,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var queryGroups = _context.ApprovalHistories
                 .Where(entity => entity.ApproverId == approver.Id
-                    && entity.ModuleCode == _request.EntityType)
+                    && entity.TargetEntityType == _request.EntityType)
                 .AsEnumerable()
                 .GroupBy(entity => entity.EntityId);
             if (queryGroups.IsNullOrEmpty())

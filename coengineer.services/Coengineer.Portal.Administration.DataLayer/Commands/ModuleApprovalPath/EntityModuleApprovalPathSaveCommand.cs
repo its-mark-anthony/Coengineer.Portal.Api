@@ -28,7 +28,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             _entityModuleApprovalPath.EntityId = _cmd.EntityId;
             _entityModuleApprovalPath.EntityType = _cmd.EntityType;
             _entityModuleApprovalPath.ApprovalPathId = _cmd.ApprovalPathId;
-            _entityModuleApprovalPath.ModuleCode = _cmd.ModuleCode;
+            _entityModuleApprovalPath.TargetEntityType = _cmd.TargetEntityType;
 
             if (_entityModuleApprovalPath.Id != Guid.Empty)
                 await Task.Run(() => { DbContext.Update(_entityModuleApprovalPath); });
@@ -49,7 +49,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             _entityModuleApprovalPath = context.EntityModuleApprovalPaths
                 .FirstOrDefault(path => path.EntityId == _cmd.EntityId &&
                     path.EntityType == _cmd.EntityType &&
-                    path.ModuleCode == _cmd.ModuleCode);
+                    path.TargetEntityType == _cmd.TargetEntityType);
 
             return true;
         }
@@ -60,6 +60,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid EntityId { get; set; }
         public EntityType EntityType { get; set; }
         public Guid ApprovalPathId { get; set; }
-        public EntityType ModuleCode { get; set; }
+        public EntityType TargetEntityType { get; set; }
     }
 }

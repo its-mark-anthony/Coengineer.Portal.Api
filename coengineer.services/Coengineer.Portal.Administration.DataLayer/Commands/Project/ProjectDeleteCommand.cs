@@ -37,6 +37,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var attachmentList = new List<Attachment>();
             var purchaseOrders = context.ProjectClientEngagementPurchaseOrders
+                .AsNoTracking()
                 .Include(purchaseOrder => purchaseOrder.ClientEngagement)
                 .Include(purchaseOrder => purchaseOrder.Attachments)
                 .Where(purchaseOrder => purchaseOrder.ClientEngagement.ProjectId == _cmd.ProjectId)
@@ -46,6 +47,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 attachmentList.AddRange(entity.Attachments);
 
             var contracts = context.ProjectClientEngagementContracts
+                .AsNoTracking()
                 .Include(contract => contract.ClientEngagement)
                 .Include(contract => contract.Attachments)
                 .Where(contract => contract.ClientEngagement.ProjectId == _cmd.ProjectId)

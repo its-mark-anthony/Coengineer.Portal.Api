@@ -66,7 +66,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     EntityId = projectId,
                     EntityType = EntityType.Project,
                     ApprovalPathId = approvalPathId,
-                    ModuleCode = targetEntityType
+                    TargetEntityType = targetEntityType
                 });
             }
         }

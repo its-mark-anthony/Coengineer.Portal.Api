@@ -57,11 +57,11 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathByCodeAsync(EntityType moduleCode)
+        public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathByCodeAsync(EntityType targetEntityType)
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/details?moduleCode={moduleCode}";
+                var apiEndpoint = $"/{ApiRoute}/details?targetEntityType={targetEntityType}";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?

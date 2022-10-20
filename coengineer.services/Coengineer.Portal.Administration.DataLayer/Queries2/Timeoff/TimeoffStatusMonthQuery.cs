@@ -38,13 +38,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
                 .AsEnumerable();
 
-            var usersAssigned = context.UserModuleApprovalPaths
+            var usersAssigned = context.Users
                 .AsNoTracking()
-                .Include(entity => entity.User)
-                .Where(entity => entity.ModuleCode == EntityType.Timesheet && entity.User.IsActive &&
-                    (userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId) ||
-                     entity.UserId == UserContext.UserId))
-                .Select(entity => entity.User)
+                .Include(entity => entity.EntityModuleApprovalPaths)
+                .Where(entity => entity.IsActive && entity.EntityModuleApprovalPaths
+                    .Any(path => path.TargetEntityType == EntityType.Timeoff &&
+                        path.EntityType == EntityType.User &&
+                        (userApprovalPaths.Any(approvalPath => approvalPath.Id == path.ApprovalPathId) || path.EntityId == UserContext.UserId)))
                 .AsEnumerable()
                 .OrderBy(entity => entity.GenerateDisplayName())
                 .ToList();
@@ -65,7 +65,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var userIds = usersAssigned.Select(user => user.Id);
 
-            // get only necessary timesheet of user's
+            // get only necessary timeoff of user's
             var query = context.TimeoffRanges
                 .AsNoTracking()
                 .Include(timeoff => timeoff.Timeoffs)

@@ -23,16 +23,16 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<IdResponseDto>> AssignUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
-            EntityType moduleCode);
+            EntityType targetEntityType);
 
         Task<Response<bool>> DeleteUserModuleApprovalPathAsync(
             Guid userId,
             Guid approvalPathId,
-            EntityType moduleCode);
+            EntityType targetEntityType);
 
         Task<Response<ApprovalPathDetailsDto>> GetUserModuleApprovalPathAsync(
             Guid userId,
-            EntityType moduleCode,
+            EntityType targetEntityType,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<Response<List<SettingCategoryDto>>> GetSettingsAsync();

@@ -42,11 +42,11 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             if (_criteria.EntityType.HasValue)
             {
-                var userModuleQuery = context.UserModuleApprovalPaths
+                var userModuleQuery = context.EntityModuleApprovalPaths
                     .AsNoTracking()
-                    .Where(entity => entity.ModuleCode == _criteria.EntityType.Value)
+                    .Where(entity => entity.TargetEntityType == _criteria.EntityType.Value)
                     .ConditionalWhere(() => _criteria.UserId.HasValue,
-                        entity => entity.UserId == _criteria.UserId.Value)
+                        entity => entity.EntityId == _criteria.UserId.Value)
                     .AsEnumerable();
 
                 if (!userModuleQuery.IsNullOrEmpty())

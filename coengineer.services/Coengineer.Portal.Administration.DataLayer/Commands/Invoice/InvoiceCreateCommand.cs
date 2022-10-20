@@ -97,7 +97,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 }
 
                 if (!_project.Any(project => project.EntityModuleApprovalPaths
-                  .Any(path => path.ModuleCode == EntityType.Invoice)))
+                  .Any(path => path.TargetEntityType == EntityType.Invoice)))
                 {
                     _errorMessages.Add($"Error no invoice approval path assigned on {Enum.GetName(_cmd.EntityType)}.");
                     return false;

@@ -208,9 +208,9 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Retrieves the Approval Path of the currently logged user based from module code
+        /// Retrieves the Approval Path of the currently logged user based from target entity type
         /// </summary>
-        /// <param name="moduleCode">Module Code</param>
+        /// <param name="targetEntityType">Target Entity Type</param>
         [HttpGet]
         [Route("details")]
         [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.OK)]
@@ -218,9 +218,9 @@ namespace Coengineer.Portal.Api.Controllers
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
-        public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] EntityType moduleCode)
+        public async Task<IActionResult> GetApprovalPathByCodeAsync([FromQuery] EntityType targetEntityType)
         {
-            var response = await _apiApprovalPathService.GetApprovalPathByCodeAsync(moduleCode);
+            var response = await _apiApprovalPathService.GetApprovalPathByCodeAsync(targetEntityType);
             return ApiResponse(response);
         }
     }

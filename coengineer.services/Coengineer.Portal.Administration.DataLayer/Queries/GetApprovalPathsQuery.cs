@@ -38,10 +38,10 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             if (Criteria.EntityType.HasValue)
             {
-                var userModuleQuery = _context.UserModuleApprovalPaths
-                    .Where(entity => entity.ModuleCode == Criteria.EntityType.Value)
+                var userModuleQuery = _context.EntityModuleApprovalPaths
+                    .Where(entity => entity.TargetEntityType == Criteria.EntityType.Value)
                     .ConditionalWhere(() => Criteria.UserId.HasValue,
-                        entity => entity.UserId == Criteria.UserId.Value)
+                        entity => entity.EntityId == Criteria.UserId.Value)
                     .AsEnumerable();
 
                 if (!userModuleQuery.IsNullOrEmpty())

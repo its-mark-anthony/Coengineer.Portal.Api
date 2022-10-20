@@ -110,7 +110,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         entity.EntityModuleApprovalPaths?.Any(modulePath => modulePath.ApprovalPathId == path.Id) ?? false)
                 },
                 HasApprovalPath = entity.EntityModuleApprovalPaths?
-                    .Any(path => path.ModuleCode == EntityType.Procurement) ?? false,
+                    .Any(path => path.TargetEntityType == EntityType.Procurement) ?? false,
                 CreatedOn = entity.CreatedOn,
                 CreatorId = entity.CreatorId
             };

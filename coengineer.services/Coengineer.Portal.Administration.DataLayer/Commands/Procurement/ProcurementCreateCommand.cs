@@ -91,6 +91,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             _procurements = context.Procurements
+                .AsNoTracking()
                 .Where(p => p.EntityId == _cmd.EntityId)
                 .ToList();
 
@@ -98,6 +99,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 // Check Approval Path of Project
                 var _project = context.Projects
+                        .AsNoTracking()
                         .Include(project => project.EntityModuleApprovalPaths)
                         .Where(project => project.Id == _cmd.EntityId)
                         .AsEnumerable();
@@ -109,7 +111,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 }
 
                 if (!_project.Any(project => project.EntityModuleApprovalPaths
-                  .Any(path => path.ModuleCode == EntityType.Procurement)))
+                  .Any(path => path.TargetEntityType == EntityType.Procurement)))
                 {
                     _errorMessages.Add($"Error no procurement approval path assigned on {Enum.GetName(_cmd.EntityType)}.");
                     return false;

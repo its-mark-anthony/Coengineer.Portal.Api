@@ -55,7 +55,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     {
                         EntityId = _cloneEntityRef.Id,
                         EntityType = EntityType.Project,
-                        ModuleCode = path.ModuleCode,
+                        TargetEntityType = path.TargetEntityType,
                         ApprovalPathId = path.ApprovalPathId
                     });
                 });
@@ -69,9 +69,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             _copyEntity = context.Projects
+                .AsNoTracking()
                 .SingleOrDefault(p => p.Id == _cmd.ProjectId);
 
             _copyApprovalPaths = context.EntityModuleApprovalPaths
+                .AsNoTracking()
                 .Where(path => path.EntityId == _cmd.ProjectId)
                 .AsEnumerable();
 

@@ -8,7 +8,7 @@ namespace Coengineer.Portal.Models
     {
         public Guid? UserId { get; set; }
 
-        public EntityType? ModuleCode { get; set; }
+        public EntityType? TargetEntityType { get; set; }
 
         public IEnumerable<Guid> ApprovalPathIds { get; set; }
     }

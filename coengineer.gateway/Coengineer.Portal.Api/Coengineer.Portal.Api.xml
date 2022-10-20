@@ -126,9 +126,9 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ApprovalPathsController.GetApprovalPathByCodeAsync(Coengineer.Portal.Shared.EntityType)">
             <summary>
-            Retrieves the Approval Path of the currently logged user based from module code
+            Retrieves the Approval Path of the currently logged user based from target entity type
             </summary>
-            <param name="moduleCode">Module Code</param>
+            <param name="targetEntityType">Target Entity Type</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ApprovalsController">
             <summary>
@@ -1560,7 +1560,7 @@
             </summary>
             <param name="id">Id of the user to assign</param>
             <param name="approvalPathId">Approval path to be assigned on the user</param>
-            <param name="moduleCode">Module Code of the approval path to be assigned on the user</param>
+            <param name="targetEntityType">Entity Type of the approval path to be assigned on the user</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.DeleteUserModuleApprovalPathAsync(System.Guid,System.Guid,Coengineer.Portal.Shared.EntityType)">
             <summary>
@@ -1568,7 +1568,7 @@
             </summary>
             <param name="id">Id of the user to delete</param>
             <param name="approvalPathId">Approval path id to be deleted on the user</param>
-            <param name="moduleCode">Module code to be deleted on the user</param>
+            <param name="targetEntityType">Entity Type to be deleted on the user</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetSettingsAsync">
             <summary>

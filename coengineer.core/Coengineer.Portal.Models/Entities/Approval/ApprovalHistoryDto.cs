@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Models
 
         public string Comment { get; set; }
 
-        public EntityType ModuleCode { get; set; }
+        public EntityType TargetEntityType { get; set; }
 
         public int BatchNumber { get; set; }
 

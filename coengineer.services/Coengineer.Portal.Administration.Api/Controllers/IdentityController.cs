@@ -1,7 +1,7 @@
-﻿using System.Threading.Tasks;
-using Coengineer.Portal.Administration.Domain;
+﻿using Coengineer.Portal.Administration.Domain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {

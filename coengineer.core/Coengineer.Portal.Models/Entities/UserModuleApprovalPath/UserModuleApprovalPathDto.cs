@@ -10,7 +10,7 @@ namespace Coengineer.Portal.Models
 
         public UserDto User { get; set; }
 
-        public EntityType ModuleCode { get; set; }
+        public EntityType TargetEntityType { get; set; }
 
         // Audit
         public Instant CreatedOn { get; set; }

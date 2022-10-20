@@ -67,7 +67,11 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var timesheet = await Task.Run(() => _listQuery.GetQuery(
-                    new TimesheetListCriteria() { Id = id }).FirstOrDefault());
+                    new TimesheetListCriteria()
+                    { 
+                        Id = id,
+                        CanEditOthers = UserContext.IsManager()
+                    }).FirstOrDefault());
 
                 return Response<TimesheetDto>.Success(timesheet);
             }
@@ -148,6 +152,7 @@ namespace Coengineer.Portal.Administration.Domain
                     {
                         WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
                         UserId = userId ?? UserContext.UserId,
+                        CanEditOthers = UserContext.IsManager()
                     }).FirstOrDefault());
 
                 if (timesheet != null && timesheet.TimesheetDailies.IsNullOrEmpty())

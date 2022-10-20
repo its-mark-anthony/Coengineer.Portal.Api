@@ -23,8 +23,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = _context.ApprovalHistories
                 .ConditionalWhere(() => Criteria.Id.HasValue,
                     history => history.Id.Equals(Criteria.Id))
-                .ConditionalWhere(() => Criteria.ModuleCode.HasValue,
-                    history => history.ModuleCode.Equals(Criteria.ModuleCode.Value))
+                .ConditionalWhere(() => Criteria.TargetEntityType.HasValue,
+                    history => history.TargetEntityType.Equals(Criteria.TargetEntityType.Value))
                 .WherePropertyExists(Criteria.EntityIds,
                     (source => source.EntityId, targetId => targetId))
                 .WherePropertyExists(Criteria.UserIds,

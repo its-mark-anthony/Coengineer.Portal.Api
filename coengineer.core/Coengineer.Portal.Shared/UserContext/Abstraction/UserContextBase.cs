@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 
 namespace Coengineer.Portal.Shared
@@ -37,5 +38,16 @@ namespace Coengineer.Portal.Shared
             Roles = userContext.Roles;
             Permissions = userContext.Permissions;
         }
+
+        public bool IsManager()
+        {
+            var managerRoles = new List<string>()
+            {
+                RolePermissionConstants.RoleSystemAdministrator,
+                RolePermissionConstants.RoleInternalAdministrator,
+                RolePermissionConstants.RoleInternalManager
+            };
+            return Roles?.Any(role => managerRoles.Contains(role)) ?? false;
+        } 
     }
 }
