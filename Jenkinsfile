@@ -221,7 +221,6 @@ podTemplate(
                         variable: 'GROWTHBOOK_URL'
                     )
                 ]) {
-                    def decoded_growthbookurl = sh(returnStdout: true, script: 'echo ${GROWTHBOOK_URL} | base64 --decode').trim()
 
                     withEnv(["HELM_EXPERIMENTAL_OCI=1"]) {
                         sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
@@ -248,7 +247,7 @@ podTemplate(
                             --set secret.hashIdSalt='$HASH_ID_SALT' \
                             --set secret.redisUser='$REDIS_USERNAME' \
                             --set secret.redisPassword='$REDIS_PASSWORD' \
-                            --set secret.growthbookUrl='$decoded_growthbookurl'")
+                            --set secret.growthbookUrl='$GROWTHBOOK_URL'")
                     }
                 }
             }
