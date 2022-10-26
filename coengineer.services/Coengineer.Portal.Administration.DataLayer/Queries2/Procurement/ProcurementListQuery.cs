@@ -44,7 +44,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => _criteria.EntityType.HasValue,
                     procurement => procurement.EntityType.Equals(_criteria.EntityType.Value))
                 .WherePropertyExists(_criteria.Ids,
-                    (source => source.Id, targetId => targetId));
+                    (source => source.Id, targetId => targetId))
+                .ConditionalWhere(() =>
+                    !_criteria.Statuses.IsNullOrEmpty(),
+                    procurement => procurement.ApprovalHistories
+                        .Where(history =>
+                            history.BatchNumber == procurement.ApprovalHistories.Max(approval => approval.BatchNumber))
+                        .OrderByDescending(history => history.CreatedOn)
+                        .Take(1)
+                        .Any(history => _criteria.Statuses.Contains(history.EntityStatus)));
 
             var currentUserApprover = context.Approvers
                 .AsNoTracking()
@@ -63,12 +71,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .OrderByDescending(entity => entity.CreatedOn)
                 .Select(entity => MapToProcurementDto(entity, taxPercentage,
                     currentUserApprover, currentUserApprovalPath));
-            
-            if (!_criteria.Statuses.IsNullOrEmpty())
-            {
-                summary = summary
-                    .Where(entity => _criteria.Statuses.Contains(entity.ApprovalStatus));
-            }
 
             return summary;
         }
