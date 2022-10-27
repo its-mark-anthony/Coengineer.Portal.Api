@@ -157,7 +157,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             var timeoffList = timeOffs
                         .Where(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
                                timeoff.DateEntry <= timesheet.DateTo &&
-                               timeoff.TimeoffRange.UserId == timesheet.UserId);
+                               timeoff.TimeoffRange.UserId == timesheet.UserId &&
+                               timeoff.Type != TimeoffType.TimeOffInLieu);
             return timeoffList?
                 .Select(timeoff => new TimeoffDto()
                 {

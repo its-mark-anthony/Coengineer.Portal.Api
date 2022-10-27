@@ -18,5 +18,8 @@ namespace Coengineer.Portal.Models
 
         [DisplayName("Users")]
         public ICollection<Guid> UserIds { get; set; }
+
+        [DisplayName("Approval Status")]
+        public ICollection<ApprovalStatus> Statuses { get; set; }
     }
 }

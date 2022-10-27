@@ -9,6 +9,7 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.DataLayer;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -51,7 +52,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<TimeoffListCriteria>(criteria);
-                var timeoffs = await Task.Run(() => _timeoffQuery.GetQuery(listCriteria).ToList());
+                var timeoffs = await _timeoffQuery.GetQuery(listCriteria).ToListAsync();
                 var totalCount = _timeoffQuery.GetTotalCount();
 
                 return Response<List<TimeoffDto>>.Success(timeoffs, totalCount);

@@ -21,7 +21,8 @@ namespace Coengineer.Portal.ApiClient
             {
                 { nameof(RequestInstance.UserIds), GetUserOptionsAsync },
                 { nameof(RequestInstance.Types), GetTypeOptionsAsync },
-                { nameof(RequestInstance.DayTypes), GetDayTypeOptionsAsync }
+                { nameof(RequestInstance.DayTypes), GetDayTypeOptionsAsync },
+                { nameof(RequestInstance.Statuses), GetApprovalStatusOptionsAsync }
             };
         }
 
@@ -63,6 +64,20 @@ namespace Coengineer.Portal.ApiClient
         private async Task<List<OptionItemDto>> GetDayTypeOptionsAsync()
         {
             var allEnumValues = CommonUtility.GetEnumValues<DayType>();
+
+            return allEnumValues?.Select(enumValue =>
+            {
+                return new OptionItemDto()
+                {
+                    Text = enumValue.ToFormattedString(),
+                    Value = enumValue
+                };
+            }).ToList();
+        }
+
+        private async Task<List<OptionItemDto>> GetApprovalStatusOptionsAsync()
+        {
+            var allEnumValues = CommonUtility.GetEnumValues<ApprovalStatus>();
 
             return allEnumValues?.Select(enumValue =>
             {
