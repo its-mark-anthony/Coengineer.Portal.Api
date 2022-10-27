@@ -35,6 +35,10 @@ namespace Coengineer.Portal.ApiClient
                     new ReportTemplateFilterDto(
                         nameof(timeoffFilter.DayTypes),
                         GetDisplayName<ReportTimeoffRequestDto>(entity => entity.DayTypes),
+                        DataType.Option),
+                    new ReportTemplateFilterDto(
+                        nameof(timeoffFilter.Statuses),
+                        GetDisplayName<ReportTimeoffRequestDto>(entity => entity.Statuses),
                         DataType.Option)
                 });
             _reportTemplateModel.AddFilterGroup(timeoffFilterGroup);

@@ -25,7 +25,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             var query = context.Timeoffs
+                .AsNoTracking()
                 .Include(timeoff => timeoff.TimeoffRange)
+                    .ThenInclude(range => range.ApprovalHistories)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     timeoff => timeoff.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => !_criteria.UserIds.IsNullOrEmpty(),
@@ -45,7 +47,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                     timeoff => (timeoff.DateEntry >= _criteria.MinimumDate.Value
                             && timeoff.DateEntry <= _criteria.MaximumDate.Value)
                         || (timeoff.DateEntry >= _criteria.MinimumDate.Value
-                            && timeoff.DateEntry <= _criteria.MaximumDate.Value));
+                            && timeoff.DateEntry <= _criteria.MaximumDate.Value))
+                .ConditionalWhere(() => !_criteria.Statuses.IsNullOrEmpty(),
+                    timeoff => timeoff.TimeoffRange.ApprovalHistories
+                        .Where(history => 
+                         history.BatchNumber == timeoff.TimeoffRange.ApprovalHistories.Max(entity => entity.BatchNumber))
+                        .OrderByDescending(history => history.CreatedOn)
+                        .Take(1)
+                        .Any(history => _criteria.Statuses.Contains(history.EntityStatus)));
 
             var timeoffs = query
                 .Select(timeoff => new TimeoffDto()
