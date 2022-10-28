@@ -86,7 +86,7 @@
     <EmbeddedResource Include="Scripts\User\202209131107_Remove-roles-permissions-user-roles.sql" />
     <EmbeddedResource Include="Scripts\Module\202210051105_Rename-module-code-to-target-entity-type.sql" />
     <EmbeddedResource Include="Scripts\Module\202210121347_Merge-user-module-to-entity-module.sql" />
-    <EmbeddedResource Include="Scripts\DataCleansing\202210271358_Fix-missing-end-date-of-october-on-timesheets.sql" />
+    <EmbeddedResource Include="Scripts\DataCleansing\202210281313_Fix-missing-end-date-of-october-on-timesheets.sql" />
   </ItemGroup>
 
   <ItemGroup>
