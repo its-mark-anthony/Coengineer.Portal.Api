@@ -31,33 +31,34 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(approvalItem => approvalItem.Approver)
                 .ConditionalWhere(() => !Criteria.IncludeOthersApproval,
                     entity => entity.ApprovalPathItems
-                    .Any(approvalItem => approvalItem.Approver.UserId == Criteria.ApproverUserId))
-                .AsEnumerable();
+                    .Any(approvalItem => approvalItem.Approver.UserId == Criteria.ApproverUserId));
+
+            var approvalPathIds = userApprovalPaths.Select(entity => entity.Id);
 
             // Gets all the users assigned to my/all approval path
-             var usersAssigned = _context.Users
-                .Include(entity => entity.EntityModuleApprovalPaths)
-                .Where(entity => entity.EntityModuleApprovalPaths
-                    .Any(entityPath => entityPath.TargetEntityType == Criteria.EntityType &&
-                        entityPath.EntityType == EntityType.User && userApprovalPaths
-                            .Any(approvalPath => approvalPath.Id == entityPath.ApprovalPathId)) &&
-                    entity.IsActive)
-                .AsEnumerable();
+            var usersAssignedIds = _context.Users
+               .Include(entity => entity.EntityModuleApprovalPaths)
+               .Where(entity => entity.EntityModuleApprovalPaths
+                   .Any(entityPath => entityPath.TargetEntityType == Criteria.EntityType &&
+                       entityPath.EntityType == EntityType.User && approvalPathIds.Contains(entityPath.ApprovalPathId)) &&
+                   entity.IsActive)
+               .Select(entity => entity.Id);
 
             // Get all the entities assigned to my/all approval path
             var entitiesAssigned = _context.EntityModuleApprovalPaths
                 .Where(entity => entity.TargetEntityType == Criteria.EntityType &&
-                    userApprovalPaths.Any(approvalPath => approvalPath.Id == entity.ApprovalPathId))
+                    approvalPathIds.Contains(entity.ApprovalPathId))
                 .ConditionalWhere(() => Criteria.EntityReferenceId.HasValue,
                        entity => entity.EntityId == Criteria.EntityReferenceId.Value)
                 .Select(entity => entity)
                 .AsEnumerable();
 
             // Gets the associated approver for the logged in user
-            var userApprover = userApprovalPaths
-                .SelectMany(entity => entity.ApprovalPathItems.Select(approvalItem => approvalItem.Approver))
-                .Where(approver => approver.UserId == Criteria.ApproverUserId)
-                .FirstOrDefault();
+            var userApproverId = userApprovalPaths
+                 .SelectMany(entity => entity.ApprovalPathItems.Select(approvalItem => approvalItem.Approver))
+                 .Where(approver => approver.UserId == Criteria.ApproverUserId)
+                 .Select(entity => entity.Id)
+                 .FirstOrDefault();
 
             // Gets all Waiting for approvals list id and set the pagination for it
             // because we cannot call the groupBy clause here since it will be loaded all records in memory that takes forever.
@@ -65,7 +66,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             // CreatedOn is incorrectly added in the database, the record will mess up
             var orderedHistories = _context.ApprovalHistories
                 .Where(entity => entity.TargetEntityType == Criteria.EntityType &&
-                    entitiesAssigned.Any(approvalPaths => approvalPaths.EntityId == entity.EntityReferenceId))
+                    entitiesAssigned.Any(approvalPaths => approvalPaths.EntityId == entity.EntityReferenceId) &&
+                    usersAssignedIds.Contains(entity.UserId))
                 .Include(entity => entity.User)
                 .Include(entity => entity.Approver)
                     .ThenInclude(approver => approver.User)
@@ -115,7 +117,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.Statuses.IsNullOrEmpty(),
                     source => source.EntityStatus == ApprovalStatus.WaitingForApproval)
                 .ConditionalWhere(() => !Criteria.Others,
-                    source => !source.NextApproverId.HasValue || source.NextApproverId == userApprover.Id)
+                    source => !source.NextApproverId.HasValue || source.NextApproverId == userApproverId)
                 .WherePropertyExists(userIds,
                     (source => source.UserId, targetId => targetId))
                 .WherePropertyExists(entityIds,
