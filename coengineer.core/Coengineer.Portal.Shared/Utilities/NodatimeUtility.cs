@@ -245,6 +245,15 @@ namespace Coengineer.Portal.Shared
         }
 
         /// <summary>
+        /// Retrieves week range of provided string date
+        /// </summary>
+        /// <param name="date">Date</param>
+        public static InstantRange GetWeekRangeByDate(string date)
+        {
+            return GetWeekRangeByDate(ConvertStringToInstant(date));
+        }
+
+        /// <summary>
         /// Retrieves week range of provided date
         /// </summary>
         /// <param name="date">Date</param>

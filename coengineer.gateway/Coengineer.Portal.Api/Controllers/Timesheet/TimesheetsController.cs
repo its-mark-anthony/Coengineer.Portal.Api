@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Net;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -17,7 +18,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteTimesheets)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
@@ -50,6 +50,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
+        [Route("timesheets")]
         [AuthorizePermission(PermissionCode.TimesheetView)]
         [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllTimesheetsAsync(
@@ -64,7 +65,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="date">Specific date for the current week covered.</param>
         [HttpGet]
-        [Route("week-range/{date}")]
+        [Route("timesheets/week-range/{date}")]
         [AuthorizePermission(PermissionCode.TimesheetView)]
         [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimesheetByWeekRangeAsync(string date)
@@ -79,7 +80,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="userId">User id of the target timesheet</param>
         /// <param name="date">Specific date for the current week covered.</param>
         [HttpGet]
-        [Route("week-range/{date}/users/{userId}")]
+        [Route("timesheets/week-range/{date}/users/{userId}")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
         [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetUserWeekRangeAsync(Guid userId, string date)
@@ -93,7 +94,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
-        [Route("{id}")]
+        [Route("timesheets/{id}")]
         [AuthorizePermission(
             PermissionCode.TimesheetView,
             PermissionCode.TimesheetManage
@@ -112,6 +113,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="payload">Payload of the entity to be saved.</param>
         [HttpPost]
+        [Route("timesheets")]
         [AuthorizePermission(
             PermissionCode.TimesheetEdit,
             PermissionCode.TimesheetManage
@@ -131,7 +133,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("overdue")]
+        [Route("timesheets/overdue")]
         [AuthorizePermission(PermissionCode.TimesheetView)]
         [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllTimesheetOverdueAsync(
@@ -146,7 +148,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("others-overdue")]
+        [Route("timesheets/others-overdue")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
         [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllOthersTimesheetOverdueAsync(
@@ -162,7 +164,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Timesheet id to clone</param>
         /// <param name="dateString">Date to apply the cloned timesheet</param>
         [HttpPost]
-        [Route("clone/{id}/week-range/{dateString}")]
+        [Route("timesheets/clone/{id}/week-range/{dateString}")]
         [AuthorizePermission(PermissionCode.TimesheetEdit)]
         [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<TimesheetDto>), (int)HttpStatusCode.UnprocessableEntity)]
@@ -177,13 +179,27 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("status/month")]
+        [Route("timesheets/status/month")]
         [AuthorizePermission(PermissionCode.TimesheetViewOthers)]
         [ProducesResponseType(typeof(Response<List<TimesheetStatusDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimesheetStatusMonthAsync(
             [FromQuery] TimesheetStatusCriteriaDto criteria)
         {
             var response = await _apiTimesheetService.GetTimesheetStatusMonthAsync(criteria);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Gets timesheet week coverage of a specific date
+        /// </summary>
+        /// <param name="date">Specific date for the current week covered.</param>
+        [HttpGet]
+        [Route("timesheets/{date}/coverage")]
+        [AuthorizePermission(PermissionCode.TimesheetView)]
+        [ProducesResponseType(typeof(Response<WeekRangeDateDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetTimesheetWeekDateCoverage([Required] string date)
+        {
+            var response = await _apiTimesheetService.GetWeekDateCoverage(date);
             return ApiResponse(response);
         }
     }

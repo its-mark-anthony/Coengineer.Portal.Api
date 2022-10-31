@@ -43,5 +43,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<List<TimesheetStatusDto>>> GetTimesheetStatusMonthAsync(
             TimesheetStatusCriteriaDto criteria);
+
+        Task<Response<WeekRangeDateDto>> GetWeekDateCoverage(string date);
     }
 }

@@ -212,5 +212,24 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<List<TimesheetStatusDto>>(exception.Message);
             }
         }
+
+        public async Task<Response<WeekRangeDateDto>> GetWeekDateCoverage(string date)
+        {
+            try
+            {
+                var weekRange = NodatimeUtility.GetWeekRangeByDate(date);
+
+                return Response<WeekRangeDateDto>.Success(new WeekRangeDateDto
+                { 
+                    StartDate = weekRange.StartDate.Value,
+                    EndDate = weekRange.EndDate.Value
+                });
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<WeekRangeDateDto>(exception.Message);
+            }
+        }
     }
 }
