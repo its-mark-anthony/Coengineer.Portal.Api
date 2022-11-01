@@ -95,7 +95,6 @@ namespace Coengineer.Portal.Administration.Domain
                     .ToListAsync();
 
                 var mappedEntity = procurement.FirstOrDefault();
-                await GetProcurementStatusAsync(mappedEntity);
                 await GetRelatedAttachmentsAsync(mappedEntity);
 
                 return Response<ProcurementDto>.Success(mappedEntity);
@@ -378,20 +377,6 @@ namespace Coengineer.Portal.Administration.Domain
         #endregion
 
         #region Helpers
-
-        private async Task GetProcurementStatusAsync(ProcurementDto procurement)
-        {
-            var approvalStatusResponse = await _approvalService.GetApprovalStatusAsync(
-                new ApprovalStatusRequestDto()
-                {
-                    EntityId = procurement.Id,
-                    EntityType = EntityType.Procurement
-                });
-
-            procurement.ApprovalStatus = approvalStatusResponse.Data?.Status ?? ApprovalStatus.None;
-            procurement.ApprovalProcessor = approvalStatusResponse.Data?.ApprovalProcessor;
-        }
-
         private async Task GetRelatedAttachmentsAsync(ProcurementDto procurement)
         {
             if (Equals(procurement.Vendor, null))

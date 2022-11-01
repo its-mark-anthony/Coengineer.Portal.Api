@@ -70,7 +70,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var summary = query
                 .OrderByDescending(entity => entity.CreatedOn)
                 .Select(entity => MapToProcurementDto(entity, taxPercentage,
-                    currentUserApprover, currentUserApprovalPath));
+                    currentUserApprover, currentUserApprovalPath, UserContext));
 
             return summary;
         }
@@ -79,7 +79,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             Procurement entity,
             decimal taxPercentage,
             Approver currentUserApprover,
-            IEnumerable<ApprovalPath> usersApprovalPaths)
+            IEnumerable<ApprovalPath> usersApprovalPaths,
+            IUserContext userContext)
         {
             return new ProcurementDto()
             {
@@ -109,7 +110,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                                     entity.ApprovalStatus == ApprovalStatus.WaitingForApproval && currentUserApprover != null &&
                                     currentUserApprover.Id != entity.LatestHistory?.Approver?.Id,
                     IsUnderMyApproval = usersApprovalPaths.Any(path =>
-                        entity.EntityModuleApprovalPaths?.Any(modulePath => modulePath.ApprovalPathId == path.Id) ?? false)
+                        entity.EntityModuleApprovalPaths?.Any(modulePath => modulePath.ApprovalPathId == path.Id) ?? false),
+                    IsUserView = entity.CreatorId == userContext.UserId
                 },
                 HasApprovalPath = entity.EntityModuleApprovalPaths?
                     .Any(path => path.TargetEntityType == EntityType.Procurement) ?? false,
