@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         [NotMapped]
         public bool IsCompleted =>
-        	(Procurement?.ApprovalStatus.Equals(ApprovalStatus.Approved) ?? false) &&
-            Status.Equals(DeliveryStatus.Received);
+            (Procurement?.ApprovalStatus.Equals(ApprovalStatus.Approved) ?? false) &&
+            (Status.Equals(DeliveryStatus.Received) || Status.Equals(DeliveryStatus.Partial));
     }
 }
