@@ -14,9 +14,6 @@ namespace Coengineer.Portal.Administration.Api
                 destination => destination.ActualHours,
                 opt => opt.MapFrom(source => source.TimesheetEntries.Sum(entry => entry.Hours)))
                 .ReverseMap();
-            CreateMap<ProjectTask, ProjectTaskSaveDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ProjectTask, ProjectTaskCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ProjectTask, ProjectTaskUpdateDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<ProjectTasksCriteriaDto, ProjectTaskListCriteria>(MemberList.Destination);
         }

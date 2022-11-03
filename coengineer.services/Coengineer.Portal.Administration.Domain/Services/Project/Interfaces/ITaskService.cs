@@ -14,9 +14,5 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<IdsResponseDto>> GetTaskIdsByProjects(
             ProjectTaskIdRequestDto request);
-
-        Task<Response<ProjectTaskDto>> UpdateTaskAsync(
-            Guid id,
-            ProjectTaskUpdateDto update);
     }
 }
