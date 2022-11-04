@@ -85,23 +85,19 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 if (Criteria.EntityType.Equals(EntityType.Timesheet))
                 {
-                    entityIds = await orderedHistories
+                    orderedHistories = orderedHistories
                         .Where(source => _context.Timesheets.Any(timesheet => timesheet.Id.Equals(source.EntityId) &&
-                                timesheet.DateFrom >= Criteria.DateFrom.Value &&
-                                timesheet.DateTo <= Criteria.DateTo.Value))
-                        .Select(history => history.EntityId)
-                        .Distinct()
-                        .ToListAsync();
+                               timesheet.DateFrom >= Criteria.DateFrom.Value &&
+                               timesheet.DateTo <= Criteria.DateTo.Value))
+                        .OrderByDescending(entity => entity.CreatedOn);
                 }
                 else if (Criteria.EntityType.Equals(EntityType.Timeoff))
                 {
-                    entityIds = await orderedHistories
-                        .Where(source => _context.TimeoffRanges.Any(range => range.Id.Equals(source.EntityId) &&
-                            range.StartDate >= Criteria.DateFrom.Value &&
-                            range.EndDate <= Criteria.DateTo.Value))
-                        .Select(history => history.EntityId)
-                        .Distinct()
-                        .ToListAsync();
+                    orderedHistories = orderedHistories
+                        .Where(source => _context.TimeoffRanges.Any(timeoff => timeoff.Id.Equals(source.EntityId) &&
+                               (timeoff.StartDate >= Criteria.DateFrom.Value && 
+                                timeoff.EndDate <= Criteria.DateTo.Value)))
+                        .OrderByDescending(entity => entity.CreatedOn);
                 }
             }
 
