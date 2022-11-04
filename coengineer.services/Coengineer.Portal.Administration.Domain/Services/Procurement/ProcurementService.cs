@@ -195,16 +195,7 @@ namespace Coengineer.Portal.Administration.Domain
                     return Response<IdResponseDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.UnprocessableEntityError));
 
-                await ApplyPatchAsync<Procurement>(id, patch);
-
-                // Dispatch Draft Approval History
-                await _approvalService.DispatchApprovalActionAsync(
-                    ApprovalActionRequestDto.CreateDraftRequest(
-                        UserContext.UserId,
-                        id,
-                        EntityType.Procurement));
-
-                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = id });
+                return await ApplyPatchAsync<Procurement>(id, patch);
             }
             catch (Exception ex)
             {
@@ -300,13 +291,6 @@ namespace Coengineer.Portal.Administration.Domain
 
                 await _lineItemCreateCommand.ExecuteAsync(commandModel);
 
-                // Dispatch Draft Approval History
-                await _approvalService.DispatchApprovalActionAsync(
-                    ApprovalActionRequestDto.CreateDraftRequest(
-                        UserContext.UserId,
-                        procurementId,
-                        EntityType.Procurement));
-
                 var entityResult = _lineItemCreateCommand.GetResult();
                 return Response<IdResponseDto>.Success(entityResult);
             }
@@ -334,13 +318,6 @@ namespace Coengineer.Portal.Administration.Domain
                 commandModel.ProcurementLineItemId = lineItemId;
 
                 await _lineItemUpdateCommand.ExecuteAsync(commandModel);
-
-                // Dispatch Draft Approval History
-                await _approvalService.DispatchApprovalActionAsync(
-                    ApprovalActionRequestDto.CreateDraftRequest(
-                        UserContext.UserId,
-                        procurementId,
-                        EntityType.Procurement));
 
                 var entityResult = _lineItemUpdateCommand.GetResult();
 
@@ -382,13 +359,6 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var commandModel = new ProcurementLineItemDeleteCommandModel() { ProcurementLineItemId = id };
                 await _lineItemDeleteCommand.ExecuteAsync(commandModel);
-
-                // Dispatch Draft Approval History
-                await _approvalService.DispatchApprovalActionAsync(
-                    ApprovalActionRequestDto.CreateDraftRequest(
-                        UserContext.UserId,
-                        procurementId,
-                        EntityType.Procurement));
 
                 return Response<bool>.Success(true);
             }
