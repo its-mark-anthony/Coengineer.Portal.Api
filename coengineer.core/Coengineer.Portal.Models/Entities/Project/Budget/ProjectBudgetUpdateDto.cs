@@ -1,12 +1,10 @@
 ﻿using System;
 using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
 
 namespace Coengineer.Portal.Models
 {
     public class ProjectBudgetUpdateDto
     {
-        [Required(ErrorMessage = "Cannot be blank.")]
         public string Name { get; set; }
 
         [DefaultValue(0)]

@@ -79,20 +79,5 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<IdsResponseDto>.Success(response.Data?.FirstOrDefault());
         }
 
-        public async Task<Response<ProjectTaskDto>> UpdateTaskAsync(
-            Guid id,
-            ProjectTaskUpdateDto update)
-        {
-            var validationErrors = ValidateProperties(update);
-            if (!validationErrors.IsNullOrEmpty())
-                return Response<ProjectTaskDto>.UnprocessableEntityError(
-                        Resource.GetString(CoreResource.UnprocessableEntityError));
-
-            return await UpdateEntityAsync<
-                ProjectTask,
-                ProjectTaskUpdateDto,
-                ProjectTasksCriteriaDto,
-                ProjectTaskDto>(id, update);
-        }
     }
 }

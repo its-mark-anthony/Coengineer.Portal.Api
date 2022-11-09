@@ -320,6 +320,7 @@ namespace Coengineer.Portal.Administration.Domain
                 await _lineItemUpdateCommand.ExecuteAsync(commandModel);
 
                 var entityResult = _lineItemUpdateCommand.GetResult();
+
                 return Response<IdResponseDto>.Success(entityResult);
             }
             catch (Exception ex)

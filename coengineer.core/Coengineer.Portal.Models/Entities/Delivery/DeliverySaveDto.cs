@@ -1,6 +1,5 @@
 ﻿using System;
 using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
 using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
@@ -19,7 +18,6 @@ namespace Coengineer.Portal.Models
 
         public string Instructions { get; set; }
 
-        [Required(ErrorMessage = "Address information is required.")]
         public Address Address { get; set; }
     }
 }

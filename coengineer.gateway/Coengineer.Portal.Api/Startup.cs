@@ -26,6 +26,7 @@ namespace Coengineer.Portal.Api
         {
             services.ConfigureEnvironment()
                     .ConfigureControllers()
+                    .ConfigureFluentValidation()
                     .ConfigureLogging()
                     .ConfigureAutoMapper()
                     .ConfigureCorsPolicy()

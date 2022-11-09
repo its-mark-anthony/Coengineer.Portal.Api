@@ -1,13 +1,11 @@
 ﻿using Coengineer.Portal.Shared;
 using System;
 using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
 
 namespace Coengineer.Portal.Models
 {
     public class InvoiceLineItemSaveDto
     {
-        [Required(ErrorMessage = "Cannot be blank.")]
         public string Item { get; set; }
 
         public Guid? ItemId { get; set; }

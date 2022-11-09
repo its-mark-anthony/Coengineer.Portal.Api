@@ -8,7 +8,6 @@ namespace Coengineer.Portal.Models
     {
         public Guid? Id { get; set; }
 
-        [PropertyObject]
         public IEnumerable<TimesheetSaveDailyDto> TimesheetDailies { get; set; }
     }
 }

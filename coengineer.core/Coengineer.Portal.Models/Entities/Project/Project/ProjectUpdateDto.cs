@@ -1,6 +1,5 @@
 ﻿using System;
 using System.ComponentModel;
-using System.ComponentModel.DataAnnotations;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
@@ -8,13 +7,11 @@ namespace Coengineer.Portal.Models
 {
     public class ProjectUpdateDto
     {
-        [Required(ErrorMessage = "Cannot be blank.")]
         public string Name { get; set; }
 
         [DefaultValue(null)]
         public string Description { get; set; }
 
-        [Required(ErrorMessage = "Cannot be blank.")]
         public string Code { get; set; }
 
         [DefaultValue(null)]
@@ -23,13 +20,10 @@ namespace Coengineer.Portal.Models
         [DefaultValue(null)]
         public Instant? EndDate { get; set; }
 
-        [Required(ErrorMessage = "Cannot be blank.")]
         public ProjectStatus Status { get; set; }
 
-        [Required(ErrorMessage = "Cannot be blank.")]
         public Guid CompanyId { get; set; }
 
-        [Required(ErrorMessage = "Cannot be blank.")]
         public ContractModal ContractModal { get; set; }
 
         [DefaultValue(Shared.BillingRate.None)]
