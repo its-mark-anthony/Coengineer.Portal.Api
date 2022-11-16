@@ -18,6 +18,8 @@ namespace Coengineer.Portal.Models
 
         public string Reference { get; set; }
 
+        public bool IncludeWeekend { get; set; }
+
         public IEnumerable<TimeoffDto> Timeoffs { get; set; }
 
         public JobSummaryDto JobSummary { get; set; }
