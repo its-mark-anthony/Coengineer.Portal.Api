@@ -18,6 +18,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string Reference { get; set; }
 
+        public bool IncludeWeekend { get; set; }
+
         public virtual ICollection<Timeoff> Timeoffs { get; set; }
 
         public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }

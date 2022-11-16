@@ -88,6 +88,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     EndDate = range.EndDate,
                     DurationInHours = range.DurationInHours,
                     Reference = range.Reference,
+                    IncludeWeekend = range.IncludeWeekend,
                     Timeoffs = range.Timeoffs.Select(timeoff => new TimeoffDto
                     {
                         Id = timeoff.Id,
