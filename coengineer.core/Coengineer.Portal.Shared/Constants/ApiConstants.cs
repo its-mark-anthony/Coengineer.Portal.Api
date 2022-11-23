@@ -81,6 +81,8 @@
 
         public const string ApiRouteEngineeringDbDeviceTypes = "device-types";
 
+        public const string ApiRouteEngineeringDbCables = "cables";
+
         #endregion
 
         #region Caching

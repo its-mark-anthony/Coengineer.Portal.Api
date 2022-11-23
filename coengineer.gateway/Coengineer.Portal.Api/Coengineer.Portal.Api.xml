@@ -554,6 +554,25 @@
             Gets the list of System Code options
             </summary>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.CablesController">
+            <summary>
+            Engineering DB (Asset) Controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CablesController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.CablesController},Coengineer.Portal.ApiClient.IApiCableService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiCableService">API Cables Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.CablesController.GetCablesAsync(Coengineer.Portal.Models.CableCriteriaDto)">
+            <summary>
+            Gets the list of cables
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.DeviceTypesController">
             <summary>
             Engineering DB (Asset) Controller class

@@ -13,5 +13,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public bool IsDeleted { get; set; }
 
         public virtual ICollection<Device> Devices { get; set; }
+
+        public virtual ICollection<Cable> Cables { get; set; }
     }
 }
