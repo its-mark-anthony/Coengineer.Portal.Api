@@ -28,6 +28,8 @@ namespace Coengineer.Portal.Core
                 PermissionCode.UserView,
                 PermissionCode.TimesheetViewOthers,
                 PermissionCode.TimesheetViewOtherUsers,
+                PermissionCode.ProjectResourceView,
+                PermissionCode.ProjectResourceEdit
             };
         }
     }

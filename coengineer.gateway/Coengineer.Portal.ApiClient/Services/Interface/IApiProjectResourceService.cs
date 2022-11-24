@@ -1,0 +1,15 @@
+﻿using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Coengineer.Portal.ApiClient
+{
+    public interface IApiProjectResourceService : IApiClientBase
+    {
+        Task<Response<List<ProjectResourceSummaryDto>>> GetProjectResourcesAsync(
+            Guid projectId,
+            ProjectResourceCriteriaDto request);
+    }
+}

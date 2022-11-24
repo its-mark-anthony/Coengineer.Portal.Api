@@ -48,6 +48,16 @@ namespace Coengineer.Portal.Shared
                 RolePermissionConstants.RoleInternalManager
             };
             return Roles?.Any(role => managerRoles.Contains(role)) ?? false;
-        } 
+        }
+
+        public bool IsApprover()
+        {
+            var approverRoles = new List<string>()
+            {
+                RolePermissionConstants.RoleTimesheetApprover,
+                RolePermissionConstants.RoleTimeoffApprover
+            };
+            return Roles?.Any(role => approverRoles.Contains(role)) ?? false;
+        }
     }
 }

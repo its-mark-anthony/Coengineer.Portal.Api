@@ -43,6 +43,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<ProjectBudget> Budgets { get; set; }
 
+        public virtual ICollection<ProjectResource> ProjectResources { get; set; }
+
         public virtual ICollection<UserProject> UserProjects { get; set; }
 
         public virtual IEnumerable<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }

@@ -67,6 +67,9 @@ namespace Coengineer.Portal.Shared
         VendorView,
         VendorEdit,
 
+        ProjectResourceView,
+        ProjectResourceEdit,
+
         EngineeringDbAssetView,
         EngineeringDbAssetEdit,
 

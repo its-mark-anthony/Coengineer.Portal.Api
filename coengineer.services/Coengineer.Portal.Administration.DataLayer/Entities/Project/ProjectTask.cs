@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid BudgetId { get; set; }
 
-        public virtual ICollection<ProjectTask> Tasks { get; set; } // TODO: remove this when we update the func of cloning
+        public virtual ICollection<ProjectTask> Tasks { get; set; }
 
         public virtual ICollection<TimesheetEntry> TimesheetEntries { get; set; }
     }

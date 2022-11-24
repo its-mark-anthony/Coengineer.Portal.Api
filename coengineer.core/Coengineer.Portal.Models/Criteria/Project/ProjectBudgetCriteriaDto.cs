@@ -4,7 +4,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProjectBudgetCriteriaDto : EntityBaseCriteria
+    public class ProjectBudgetCriteriaDto : BaseFilterCriteria
     {
         public string Name { get; set; }
 

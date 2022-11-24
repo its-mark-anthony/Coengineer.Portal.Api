@@ -1237,6 +1237,26 @@
             <param name="id">Id of the Project.</param>
             <param name="procurementId">Id of the target entity to be updated.</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ProjectResourcesController">
+            <summary>
+            Project Resources controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectResourcesController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectBudgetsController},Coengineer.Portal.ApiClient.IApiProjectResourceService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiProjectResourceService">API Project Resource Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectResourcesController.GetProjectResources(System.Guid,Coengineer.Portal.Models.ProjectResourceCriteriaDto)">
+            <summary>
+            Get the list of project resources
+            </summary>
+            <param name="id">The unique id of the project</param>
+            <param name="criteria">Search Criteria</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectsController">
             <summary>
             Project controller class

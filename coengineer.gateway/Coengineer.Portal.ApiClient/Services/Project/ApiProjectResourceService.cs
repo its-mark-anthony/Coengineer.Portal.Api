@@ -1,0 +1,46 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Logging;
+
+namespace Coengineer.Portal.ApiClient
+{
+    public class ApiProjectResourceService : ApiClientBase, IApiProjectResourceService
+    {
+        public ApiProjectResourceService(
+            HttpClient httpClient,
+            IServiceProvider serviceProvider,
+            IApiClientConfig apiConfig)
+            : base(apiConfig.AdministrationUrl,
+                ApiConstants.ApiRouteProjects,
+                httpClient,
+                serviceProvider)
+        {
+        }
+
+        public async Task<Response<List<ProjectResourceSummaryDto>>> GetProjectResourcesAsync(
+            Guid projectId,
+            ProjectResourceCriteriaDto criteria)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{projectId}/resources{ criteria.ToQueryParameter() }";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<List<ProjectResourceSummaryDto>>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<ProjectResourceSummaryDto>>(exception.Message);
+            }
+        }
+    }
+}
