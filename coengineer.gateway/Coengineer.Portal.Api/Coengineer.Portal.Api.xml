@@ -1264,6 +1264,13 @@
             <param name="id">The unique id of the project</param>
             <param name="payload">Payload to the entity to be created.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectResourcesController.RemoveProjectResource(System.Guid,System.Guid)">
+            <summary>
+            Unassign user as a project resources on the task
+            </summary>
+            <param name="projectId">The unique id of the project</param>
+            <param name="id">The unique id of the project resource to be removed</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectsController">
             <summary>
             Project controller class

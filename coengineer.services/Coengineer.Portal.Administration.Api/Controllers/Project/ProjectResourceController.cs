@@ -37,5 +37,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var projects = await _projectResourceService.AssignProjectResourceAsync(id, payload);
             return Ok(projects);
         }
+
+        [HttpDelete]
+        [Route("projects/{projectId}/resources/{id}")]
+        public async Task<IActionResult> RemoveProjectResource(
+            Guid id,
+            Guid projectId)
+        {
+            var projects = await _projectResourceService.RemoveProjectResourceAsync(id, projectId);
+            return Ok(projects);
+        }
     }
 }

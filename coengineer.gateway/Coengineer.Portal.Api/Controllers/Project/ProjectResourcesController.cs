@@ -73,5 +73,22 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiProjectResourceService.AssignProjectResourceAsync(id, payload);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Unassign user as a project resources on the task
+        /// </summary>
+        /// <param name="projectId">The unique id of the project</param>
+        /// <param name="id">The unique id of the project resource to be removed</param>
+        [HttpDelete]
+        [Route("projects/{projectId}/resources/{id}")]
+        [AuthorizePermission(PermissionCode.ProjectResourceEdit)]
+        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> RemoveProjectResource(
+            Guid id,
+            Guid projectId)
+        {
+            var response = await _apiProjectResourceService.RemoveProjectResourceAsync(id, projectId);
+            return ApiResponse(response);
+        }
     }
 }

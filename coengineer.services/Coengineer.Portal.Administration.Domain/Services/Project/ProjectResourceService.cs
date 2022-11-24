@@ -16,6 +16,7 @@ namespace Coengineer.Portal.Administration.Domain
     {
         private readonly IProjectResourceListQuery _listQuery;
         private readonly IProjectResourceCreateCommand _createCommand;
+        private readonly IProjectResourceDeleteCommand _deleteCommand;
 
         public ProjectResourceService(
             AdministrationDbContext context,
@@ -23,11 +24,13 @@ namespace Coengineer.Portal.Administration.Domain
             ILogger<ProjectResourceService> logger,
 
             IProjectResourceListQuery listQuery,
-            IProjectResourceCreateCommand createCommand)
+            IProjectResourceCreateCommand createCommand,
+            IProjectResourceDeleteCommand deleteCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _listQuery = listQuery;
             _createCommand = createCommand;
+            _deleteCommand = deleteCommand;
         }
 
         public async Task<Response<List<ProjectResourceSummaryDto>>> GetProjectResourcesAsync(
@@ -86,6 +89,29 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while assigning project resource with user id: {payload.UserId}.");
+            }
+        }
+
+        public async Task<Response<bool>> RemoveProjectResourceAsync(
+            Guid id,
+            Guid projectId)
+        {
+            try
+            {
+                await _deleteCommand.ExecuteAsync(new ProjectResourceDeleteCommandModel
+                {
+                    ProjectResourceId = id,
+                    ProjectId = projectId
+                });
+                var entityResult = _deleteCommand.GetResult();
+
+                return Response<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while removing assignment of id {id} on project with id: {projectId}.");
             }
         }
     }

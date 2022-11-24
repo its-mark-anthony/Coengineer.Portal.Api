@@ -52,7 +52,7 @@ namespace Coengineer.Portal.ApiClient
                 var response = await ApiHttpClient()
                     .PostAsync($"/{ApiRoute}/{projectId}/resources", SerializeRequestPayload(payload));
                 if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, projectId));
+                    throw new Exception(Resource.GetString(CoreResource.CreateEntityError, ApiRoute, projectId));
 
                 return await MapApiEntityResponseAsync<IdResponseDto>(response.Content);
             }
@@ -60,6 +60,25 @@ namespace Coengineer.Portal.ApiClient
             {
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<bool>> RemoveProjectResourceAsync(
+            Guid id,
+            Guid projectId)
+        {
+            try
+            {
+                var response = await ApiHttpClient(ApiRequester.Admin).DeleteAsync($"/{ApiRoute}/{projectId}/resources/{id}");
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, ApiRoute, id));
+
+                return await MapApiEntityResponseAsync<bool>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<bool>(exception.Message);
             }
         }
     }

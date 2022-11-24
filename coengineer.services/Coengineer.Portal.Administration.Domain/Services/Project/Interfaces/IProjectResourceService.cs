@@ -16,5 +16,9 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<IdResponseDto>> AssignProjectResourceAsync(
             Guid projectId,
             ProjectResourceAssignDto payload);
+
+        Task<Response<bool>> RemoveProjectResourceAsync(
+            Guid id,
+            Guid projectId);
     }
 }
