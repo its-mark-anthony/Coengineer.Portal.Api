@@ -1257,6 +1257,13 @@
             <param name="id">The unique id of the project</param>
             <param name="criteria">Search Criteria</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectResourcesController.AssignProjectResource(System.Guid,Coengineer.Portal.Models.ProjectResourceAssignDto)">
+            <summary>
+            Assign user and task to project resources
+            </summary>
+            <param name="id">The unique id of the project</param>
+            <param name="payload">Payload to the entity to be created.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectsController">
             <summary>
             Project controller class

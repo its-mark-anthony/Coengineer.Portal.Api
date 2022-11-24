@@ -11,5 +11,9 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<ProjectResourceSummaryDto>>> GetProjectResourcesAsync(
             Guid projectId,
             ProjectResourceCriteriaDto request);
+
+        Task<Response<IdResponseDto>> AssignProjectResourceAsync(
+            Guid projectId,
+            ProjectResourceAssignDto payload);
     }
 }

@@ -27,5 +27,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var projects = await _projectResourceService.GetProjectResourcesAsync(id, criteria);
             return Ok(projects);
         }
+
+        [HttpPost]
+        [Route("projects/{id}/resources")]
+        public async Task<IActionResult> AssignProjectResource(
+            Guid id,
+            [FromBody] ProjectResourceAssignDto payload)
+        {
+            var projects = await _projectResourceService.AssignProjectResourceAsync(id, payload);
+            return Ok(projects);
+        }
     }
 }

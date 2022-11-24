@@ -42,5 +42,25 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<List<ProjectResourceSummaryDto>>(exception.Message);
             }
         }
+
+        public async Task<Response<IdResponseDto>> AssignProjectResourceAsync(
+            Guid projectId,
+            ProjectResourceAssignDto payload)
+        {
+            try
+            {
+                var response = await ApiHttpClient()
+                    .PostAsync($"/{ApiRoute}/{projectId}/resources", SerializeRequestPayload(payload));
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, ApiRoute, projectId));
+
+                return await MapApiEntityResponseAsync<IdResponseDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
     }
 }

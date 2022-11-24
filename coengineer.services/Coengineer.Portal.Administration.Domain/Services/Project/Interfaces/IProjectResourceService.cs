@@ -12,5 +12,9 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<List<ProjectResourceSummaryDto>>> GetProjectResourcesAsync(
             Guid projectId,
             ProjectResourceCriteriaDto criteria);
+
+        Task<Response<IdResponseDto>> AssignProjectResourceAsync(
+            Guid projectId,
+            ProjectResourceAssignDto payload);
     }
 }

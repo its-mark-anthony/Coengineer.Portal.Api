@@ -56,5 +56,22 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiProjectResourceService.GetProjectResourcesAsync(id, criteria);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Assign user and task to project resources
+        /// </summary>
+        /// <param name="id">The unique id of the project</param>
+        /// <param name="payload">Payload to the entity to be created.</param>
+        [HttpPost]
+        [Route("projects/{id}/resources")]
+        [AuthorizePermission(PermissionCode.ProjectResourceEdit)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> AssignProjectResource(
+            Guid id,
+            [FromBody] ProjectResourceAssignDto payload)
+        {
+            var response = await _apiProjectResourceService.AssignProjectResourceAsync(id, payload);
+            return ApiResponse(response);
+        }
     }
 }
