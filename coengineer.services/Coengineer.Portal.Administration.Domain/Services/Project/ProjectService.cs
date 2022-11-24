@@ -83,6 +83,9 @@ namespace Coengineer.Portal.Administration.Domain
                 var projectDetails = await Task.Run(() => _listQuery
                     .GetQuery(new ProjectListCriteria() { Id = id })
                     .FirstOrDefault());
+                if (projectDetails == null)
+                    return Response<ProjectDetailsDto>.UnprocessableEntityError(
+                        $"Error while retrieving project with id: {id}. Please try again.");
 
                 return Response<ProjectDetailsDto>.Success(projectDetails);
             }

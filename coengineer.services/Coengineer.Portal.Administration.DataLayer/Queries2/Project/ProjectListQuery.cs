@@ -67,7 +67,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     project => project.EndDate <= _criteria.EndDate)
                 .ConditionalWhere(() => _criteria.CompanyId.HasValue,
                     project => project.CompanyId == _criteria.CompanyId.Value)
-                .ConditionalWhere(() => !_criteria.ShowAllProjects,
+                .ConditionalWhere(() => _criteria.ShowAllProjects.HasValue && !_criteria.ShowAllProjects.Value,
                     project => GetProjectsIdByUserId(UserContext.UserId).Contains(project.Id))
                 .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
                     project => GetProjectIdsByTask(_criteria.TaskIds).Contains(project.Id));
@@ -129,6 +129,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public bool IncludeDetails { get; set; }
 
-        public bool ShowAllProjects { get; set; }
+        public bool? ShowAllProjects { get; set; }
     }
 }
