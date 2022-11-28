@@ -62,6 +62,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public DbSet<Contact> Contacts { get; set; }
 
+        public DbSet<ProjectResource> ProjectResources { get; set; }
+
         public AdministrationDbContext(
             DbContextOptions<DbContextBase> options)
             : base(options)

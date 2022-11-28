@@ -67,6 +67,9 @@ namespace Coengineer.Portal.Shared
         VendorView,
         VendorEdit,
 
+        ProjectResourceView,
+        ProjectResourceEdit,
+
         EngineeringDbAssetView,
         EngineeringDbAssetEdit,
 
@@ -74,6 +77,8 @@ namespace Coengineer.Portal.Shared
         EngineeringDbProjectEdit,
 
         EngineeringDbDeviceTypeView,
-        EngineeringDbDeviceTypeEdit
+        EngineeringDbDeviceTypeEdit,
+
+        EngineeringDbCableView
     }
 }

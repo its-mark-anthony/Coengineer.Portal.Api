@@ -70,12 +70,13 @@ namespace Coengineer.Portal.ApiClient
                 entryTaskIds = timesheetResults
                     ?.SelectMany(timesheet =>
                         timesheet.TimesheetDailies?.SelectMany(daily =>
-                            daily.TimesheetEntries?.Select(entry => entry.TaskId)))?.ToList();
+                            daily.TimesheetEntries?.Select(entry => entry.TaskId)))?.Distinct().ToList();
             }
             var projectCriteria = new ProjectsCriteriaDto()
             {
                 Ids = ReportRequest.ProjectIds.IsNullOrEmpty() ? null : ReportRequest.ProjectIds.ToList(),
-                TaskIds = ReportRequest.ProjectIds.IsNullOrEmpty() ? entryTaskIds : null
+                TaskIds = ReportRequest.ProjectIds.IsNullOrEmpty() ? entryTaskIds : null,
+                ShowAllProjects = true
             };
             var projectQuery = await _apiProjectService.SearchProjectsAsync(projectCriteria, ApiRequester.Admin);
             var projectResults = projectQuery.Data;

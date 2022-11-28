@@ -1,0 +1,24 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+
+namespace Coengineer.Portal.Administration.Domain
+{
+    public interface IProjectResourceService : IEntityServiceBase
+    {
+        Task<Response<List<ProjectResourceSummaryDto>>> GetProjectResourcesAsync(
+            Guid projectId,
+            ProjectResourceCriteriaDto criteria);
+
+        Task<Response<IdResponseDto>> AssignProjectResourceAsync(
+            Guid projectId,
+            ProjectResourceAssignDto payload);
+
+        Task<Response<bool>> RemoveProjectResourceAsync(
+            Guid id,
+            Guid projectId);
+    }
+}

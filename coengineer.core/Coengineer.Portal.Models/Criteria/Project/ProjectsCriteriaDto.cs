@@ -24,5 +24,7 @@ namespace Coengineer.Portal.Models
         public IEnumerable<Guid> TaskIds { get; set; }
 
         public string CompanyName { get; set; }
+
+        public bool ShowAllProjects { get; set; }
     }
 }

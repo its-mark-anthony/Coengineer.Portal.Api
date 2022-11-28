@@ -88,6 +88,7 @@
     <EmbeddedResource Include="Scripts\Module\202210121347_Merge-user-module-to-entity-module.sql" />
     <EmbeddedResource Include="Scripts\DataCleansing\202210281313_Fix-missing-end-date-of-october-on-timesheets.sql" />
     <EmbeddedResource Include="Scripts\Timeoff\202211161004_Add-field-include-weekend.sql" />
+    <EmbeddedResource Include="Scripts\ProjectResource\202211101356_Create-Project-Resource.sql" />
   </ItemGroup>
 
   <ItemGroup>

@@ -27,6 +27,8 @@ namespace Coengineer.Portal.Models
         // From Authentication response
         public IEnumerable<string> Features { get; set; }
         public IEnumerable<string> Roles { get; set; }
+        public bool IsManager { get; set; }
+        public bool IsApprover { get; set; }
 
         // Determined on Roles
         public IEnumerable<PermissionCode> Permissions { get; set; }

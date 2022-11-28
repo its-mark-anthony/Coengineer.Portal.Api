@@ -25,13 +25,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override IQueryable<ProjectDetailsDto> BuildQuery()
         {
-            // Gets all project ids associated for each taskids
-            var projectIds = new List<Guid>();
-            if (!_criteria.TaskIds.IsNullOrEmpty())
-            {
-                projectIds = GetProjectIdsByTask(_criteria.TaskIds.ToList());
-            }
-
             var context = (DbContext as AdministrationDbContext);
 
             var projectManagers = context.ProjectManagers
@@ -74,8 +67,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                     project => project.EndDate <= _criteria.EndDate)
                 .ConditionalWhere(() => _criteria.CompanyId.HasValue,
                     project => project.CompanyId == _criteria.CompanyId.Value)
-                .WherePropertyExists(projectIds,
-                    (source => source.Id, target => target));
+                .ConditionalWhere(() => _criteria.ShowAllProjects.HasValue && !_criteria.ShowAllProjects.Value,
+                    project => GetProjectsIdByUserId(UserContext.UserId).Contains(project.Id))
+                .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
+                    project => GetProjectIdsByTask(_criteria.TaskIds).Contains(project.Id));
 
             // Create the tree structure of the budgets obtained
             var budgetsTreeBuilder = new TreeBuilderCreator<ProjectBudget, ProjectBudgetDto>(
@@ -92,24 +87,23 @@ namespace Coengineer.Portal.Administration.DataLayer
                     project, companies, projectManagers, budgetsTreeBuilder));
         }
 
-        private List<Guid> GetProjectIdsByTask(List<Guid> taskIds)
+        private IQueryable<Guid> GetProjectIdsByTask(IEnumerable<Guid> taskIds)
         {
             var context = (DbContext as AdministrationDbContext);
-            var allProjectIds = new List<Guid>();
-            var tasks = context.ProjectTasks
+            return context.ProjectTasks
                 .AsNoTracking()
                 .WherePropertyExists(taskIds,
                     (source => source.Id, targetId => targetId))
-                .AsEnumerable();
+                .Select(task => task.ProjectId)
+                .Distinct();
+        }
 
-            allProjectIds
-                .AddRange(tasks
-                    .Select(record => record.ProjectId)
-                    .ToList());
-
-            return allProjectIds
-                .Distinct()
-                .ToList();
+        private IQueryable<Guid> GetProjectsIdByUserId(Guid userId)
+        {
+            var context = (DbContext as AdministrationDbContext);
+            return context.ProjectResources
+                        .Where(resource => resource.UserId.Equals(userId))
+                        .Select(resource => resource.ProjectId);
         }
     }
 
@@ -134,5 +128,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string CompanyName { get; set; }
 
         public bool IncludeDetails { get; set; }
+
+        public bool? ShowAllProjects { get; set; }
     }
 }

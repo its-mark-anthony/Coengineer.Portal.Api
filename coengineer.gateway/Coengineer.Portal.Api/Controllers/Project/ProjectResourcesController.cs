@@ -1,0 +1,94 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
+using AutoMapper;
+using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+
+namespace Coengineer.Portal.Api.Controllers
+{
+    /// <summary>
+    /// Project Resources controller class
+    /// </summary>
+    [Authorize]
+    [ApiController]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
+    public class ProjectResourcesController : ApiControllerBase
+    {
+        private readonly IApiProjectResourceService _apiProjectResourceService;
+
+        /// <summary>
+        /// Constructor
+        /// </summary>
+        /// <param name="mapper">Data mapper</param>
+        /// <param name="logger">Data logger</param>
+        /// <param name="apiProjectResourceService">API Project Resource Service</param>
+        public ProjectResourcesController(
+            IMapper mapper,
+            ILogger<ProjectBudgetsController> logger,
+
+            IApiProjectResourceService apiProjectResourceService)
+            : base(logger, mapper)
+        {
+            _apiProjectResourceService = apiProjectResourceService;
+        }
+
+        /// <summary>
+        /// Get the list of project resources
+        /// </summary>
+        /// <param name="id">The unique id of the project</param>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("projects/{id}/resources")]
+        [AuthorizePermission(PermissionCode.ProjectResourceView)]
+        [ProducesResponseType(typeof(Response<List<ProjectResourceSummaryDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetProjectResources(
+            Guid id,
+            [FromQuery] ProjectResourceCriteriaDto criteria)
+        {
+            var response = await _apiProjectResourceService.GetProjectResourcesAsync(id, criteria);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Assign user and task to project resources
+        /// </summary>
+        /// <param name="id">The unique id of the project</param>
+        /// <param name="payload">Payload to the entity to be created.</param>
+        [HttpPost]
+        [Route("projects/{id}/resources")]
+        [AuthorizePermission(PermissionCode.ProjectResourceEdit)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> AssignProjectResource(
+            Guid id,
+            [FromBody] ProjectResourceAssignDto payload)
+        {
+            var response = await _apiProjectResourceService.AssignProjectResourceAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Unassign user as a project resources on the task
+        /// </summary>
+        /// <param name="projectId">The unique id of the project</param>
+        /// <param name="id">The unique id of the project resource to be removed</param>
+        [HttpDelete]
+        [Route("projects/{projectId}/resources/{id}")]
+        [AuthorizePermission(PermissionCode.ProjectResourceEdit)]
+        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> RemoveProjectResource(
+            Guid id,
+            Guid projectId)
+        {
+            var response = await _apiProjectResourceService.RemoveProjectResourceAsync(id, projectId);
+            return ApiResponse(response);
+        }
+    }
+}

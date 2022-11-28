@@ -34,5 +34,7 @@ namespace Coengineer.Portal.Shared
         void Assign(IUserContext userContext);
 
         bool IsManager();
+
+        bool IsApprover();
     }
 }

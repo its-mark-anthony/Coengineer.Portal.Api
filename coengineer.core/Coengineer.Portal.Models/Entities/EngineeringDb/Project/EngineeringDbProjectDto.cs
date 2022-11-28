@@ -11,5 +11,7 @@ namespace Coengineer.Portal.Models
         public bool IsDeleted { get; set; }
 
         public ICollection<DeviceDto> Devices { get; set; }
+
+        public ICollection<CableDto> Cables { get; set; }
     }
 }

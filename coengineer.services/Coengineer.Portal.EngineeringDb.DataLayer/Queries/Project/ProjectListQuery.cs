@@ -23,6 +23,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
             var context = DbContext as EngineeringDbContext;
             var query = context.Projects
                 .ConditionalInclude(() => _criteria.IncludeDetails, project => project.Devices)
+                .ConditionalInclude(() => _criteria.IncludeDetails, project => project.Cables)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     device => device.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhereContains(() =>

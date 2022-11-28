@@ -5,6 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Scripts\Cable\202211171300_Create-Cable.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Common\" />
     <Folder Include="Extensions\" />
     <Folder Include="Queries\Project\" />
@@ -20,6 +24,7 @@
     <EmbeddedResource Include="Scripts\Asset\202208231440_Add-SoftwareModuleName-Column-To-Device.sql" />
     <EmbeddedResource Include="Scripts\Asset\202208241411_Update-Device-And-Add-New-Table.sql" />
     <EmbeddedResource Include="Scripts\Asset\202209021409_Update-IOs-Table.sql" />
+    <EmbeddedResource Include="Scripts\Cable\202211171300_Create-Cable.sql" />
     <EmbeddedResource Include="Scripts\Project\202207111216_Create-Projects.sql" />
     <EmbeddedResource Include="Scripts\Project\202207191308_Rename-Deleted.sql" />
     <EmbeddedResource Include="Scripts\Seed\202208101430_Seed-resource-tables.sql" />

@@ -230,6 +230,8 @@ namespace Coengineer.Portal.Administration.Domain
                     {
                         userDetail.Permissions = UserContext.Permissions;
                         userDetail.Roles = UserContext.Roles;
+                        userDetail.IsManager = UserContext.IsManager();
+                        userDetail.IsApprover = UserContext.IsApprover();
                         userDetail.Features = await _featureOperation.GetEnabledFeaturesAsync();
                     }
                     return Response<UserIdentityDto>.Success(userDetail);

@@ -26,6 +26,7 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
         public DbSet<StandNumber> StandNumbers { get; set; }
         public DbSet<SubsystemCode> SubsystemCodes { get; set; }
         public DbSet<SystemCode> SystemCodes { get; set; }
+        public DbSet<Cable> Cables { get; set; }
 
         public EngineeringDbContext(
             DbContextOptions<DbContextBase> options)
