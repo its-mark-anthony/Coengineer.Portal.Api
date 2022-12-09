@@ -270,11 +270,12 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var userList = await Task.Run(() => _userQuery
-                    .GetQuery(new UserListCriteria())
-                    .ToList());
+                var userList = await _userQuery
+                    .GetQuery(new UserListCriteria() { IsActive = new List<bool> { true } })
+                    .ToListAsync();
                 var totalCount = _userQuery.GetTotalCount();
 
+                userList = userList.OrderBy(user => user.FullName).ToList();
                 return Response<List<UserDto>>.Success(userList, totalCount);
             }
             catch (Exception ex)

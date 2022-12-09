@@ -83,6 +83,8 @@
 
         public const string ApiRouteEngineeringDbCables = "cables";
 
+        public const string ApiRouteEngineeringDbIoList = "io-list";
+
         #endregion
 
         #region Caching
