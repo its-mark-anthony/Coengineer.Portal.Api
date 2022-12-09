@@ -79,6 +79,7 @@ namespace Coengineer.Portal.Shared
         EngineeringDbDeviceTypeView,
         EngineeringDbDeviceTypeEdit,
 
-        EngineeringDbCableView
+        EngineeringDbCableView,
+        EngineeringDbIoListView
     }
 }
