@@ -15,6 +15,8 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id);
 
+        Task<Response<List<CompanyHolidayDto>>> GetCompanyHolidaysAsync(Guid? companyId = null);
+
         Task<Response<List<SettingCategoryDto>>> GetCompanySettingsAsync();
 
         Task<Response<List<SettingCategoryDto>>> UpdateCompanySettingsAsync(
