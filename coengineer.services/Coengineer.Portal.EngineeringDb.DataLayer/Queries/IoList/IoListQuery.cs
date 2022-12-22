@@ -63,7 +63,8 @@ namespace Coengineer.Portal.EngineeringDb.DataLayer
                         _criteria.IoType, io => io.IoType),
                     (() => !string.IsNullOrWhiteSpace(_criteria.SignalDescription),
                         _criteria.SignalDescription, io => io.SignalDescription)
-                );
+                )
+                .OrderBy(ord => ord.AssetId).ThenBy(nxt => nxt.IoType);
         }
 
     }
