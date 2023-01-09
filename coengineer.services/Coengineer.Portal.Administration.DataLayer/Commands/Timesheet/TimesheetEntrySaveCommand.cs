@@ -141,6 +141,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             // Validate User Account
             var inActiveUser = context.Users
+                .AsNoTracking()
                 .Any(user => user.Id == UserContext.UserId &&
                      user.IsActive == false);
             if (inActiveUser)

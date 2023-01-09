@@ -31,11 +31,11 @@ namespace Coengineer.Portal.Administration.Api
                     .ConfigureCoreServices<IEntityServiceBase>("Coengineer.Portal.Administration.Domain")
                     //.ConfigureHangfire()
                     .ConfigureStorage()
+                    .ConfigureFeatureManagement()
                     .ConfigureEventBus()
                     .ConfigureEventHandlers()
                     .ConfigureEventSubscribers()
-                    .ConfigureCache()
-                    .ConfigureFeatureManagement();
+                    .ConfigureCache();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

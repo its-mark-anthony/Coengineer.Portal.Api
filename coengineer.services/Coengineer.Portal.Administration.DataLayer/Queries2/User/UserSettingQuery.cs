@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override IQueryable<SettingCategoryDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
-            var companySettings = context.UserSettings
+            var userSettingQuery = context.UserSettings
                 .Include(entity => entity.CoreSetting)
                     .ThenInclude(coreSetting => coreSetting.CoreSettingCategory)
                 .Where(entity => entity.CoreSetting.CoreSettingCategory.EntityType == EntityType.User
@@ -33,33 +33,31 @@ namespace Coengineer.Portal.Administration.DataLayer
                     entity => entity.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => _criteria.CoreSettingId.HasValue,
                     entity => entity.CoreSettingId.Equals(_criteria.CoreSettingId.Value))
-                .AsNoTracking()
-                .AsEnumerable();
+                .AsNoTracking();
 
-            var query = context.CoreSettings
-                .Include(coreSetting => coreSetting.CoreSettingCategory)
-                .Where(coreSetting => coreSetting.CoreSettingCategory.EntityType == EntityType.User)
-                .AsNoTracking()
-                .AsEnumerable();
+            var query = context.CoreSettingCategories
+                .Include(category => category.CoreSettings)
+                .Where(category => category.EntityType == EntityType.User)
+                .AsNoTracking();
 
             return query
-                .GroupBy(coreSetting => coreSetting.CoreSettingCategoryId)
-                .Select(group => new SettingCategoryDto
+                .Select(entity => new SettingCategoryDto
                 {
-                    Id = group.Key,
-                    Name = group.FirstOrDefault().Name,
-                    Description = group.FirstOrDefault().Description,
-                    Settings = group.Select(coreSetting =>
-                    new SettingDto
+                    Id = entity.Id,
+                    Name = entity.Name,
+                    Description = entity.Description,
+                    Settings = entity.CoreSettings.Select(coreSetting => new SettingDto
                     {
                         Id = coreSetting.Id,
                         Code = coreSetting.Code,
                         Name = coreSetting.Name,
+                        Type = coreSetting.Type,
                         Description = coreSetting.Description,
-                        Value = companySettings?.FirstOrDefault(setting =>
-                                    setting.CoreSettingId.Equals(coreSetting.Id))?.Value ?? coreSetting.DefaultValue
+                        Value = userSettingQuery.Any(setting => setting.CoreSettingId.Equals(coreSetting.Id)) ?
+                            userSettingQuery.FirstOrDefault(setting => setting.CoreSettingId.Equals(coreSetting.Id)).Value
+                            : coreSetting.DefaultValue
                     }),
-                }).AsQueryable();
+                });
         }
     }
 

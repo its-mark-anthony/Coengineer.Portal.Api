@@ -12,9 +12,13 @@ namespace Coengineer.Portal.ApiClient
             Guid userId,
             UserProjectsCriteriaDto criteria);
 
-        Task<Response<IdResponseDto>> AssignUserProjectAsync(Guid userId, Guid projectId);
+        Task<Response<IdResponseDto>> AssignUserProjectAsync(
+            Guid userId,
+            Guid projectId);
 
-        Task<Response<bool>> DeleteUserProjectAsync(Guid userId, Guid projectId);
+        Task<Response<bool>> DeleteUserProjectAsync(
+            Guid userId,
+            Guid projectId);
 
         Task<Response<List<UserModuleApprovalPathDto>>> GetAllUserModuleApprovalPathsAsync(
             Guid userId,
@@ -41,24 +45,22 @@ namespace Coengineer.Portal.ApiClient
             Guid settingId,
             SettingUpdateDto payload);
 
-        Task<Response<IdResponseDto>> ActivateUserAsync(
-            Guid id);
+        Task<Response<IdResponseDto>> ActivateUserAsync(Guid id);
 
-        Task<Response<IdResponseDto>> DeactivateUserAsync(
-            Guid id);
+        Task<Response<IdResponseDto>> DeactivateUserAsync(Guid id);
 
         Task<Response<List<UserDto>>> SearchUsersAsync(
             UsersCriteriaDto criteria,
             ApiRequester requester);
 
-        Task<Response<UserDetailsDto>> GetUserAsync(
-            Guid id);
+        Task<Response<UserDetailsDto>> GetUserAsync(Guid id);
 
         Task<Response<IdResponseDto>> UpdateUserAsync(
             Guid id,
             UserUpdateDto payload);
 
-        Task<Response<bool>> DeleteUserAsync(
-            Guid id);
+        Task<Response<bool>> DeleteUserAsync(Guid id);
+
+        Task<Response<UserStatusDto>> GetUserStatusAsync(Guid id);
     }
 }

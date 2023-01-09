@@ -29,22 +29,23 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = DbContext as AdministrationDbContext;
             var userModuleApprovalPath = context.EntityModuleApprovalPaths
-                .FirstOrDefault(userModulePath => userModulePath.EntityId == _criteria.UserId &&
+                .Where(userModulePath => userModulePath.EntityId == _criteria.UserId &&
                                                   userModulePath.EntityType == EntityType.User &&
-                                                  userModulePath.TargetEntityType == _criteria.TargetEntityType);
+                                                  userModulePath.TargetEntityType == _criteria.TargetEntityType)
+                .AsNoTracking();
 
-            if (userModuleApprovalPath == null)
-                return new List<ApprovalPathDetailsDto>().AsQueryable();
+            var approvalPathIds = userModuleApprovalPath
+                .Select(userModulePath => userModulePath.ApprovalPathId)
+                .Distinct();
 
             var query = context.ApprovalPaths
                 .Include(approvalPath => approvalPath.ApprovalPathItems)
                     .ThenInclude(item => item.Approver)
                         .ThenInclude(item => item.User)
-                .Where(approvalPath => userModuleApprovalPath.ApprovalPathId == approvalPath.Id)
+                .Where(approvalPath => approvalPathIds.Contains(approvalPath.Id))
                 .AsNoTracking();
 
             return query
-                .AsEnumerable()
                 .Select(path => new ApprovalPathDetailsDto
                 {
                     Id = path.Id,
@@ -53,13 +54,17 @@ namespace Coengineer.Portal.Administration.DataLayer
                     CreatedOn = path.CreatedOn,
                     CreatorId = path.CreatorId,
                     CreatedBy = path.CreatedBy,
-                    ApprovalPathItems = _mapper.Map<List<ApprovalPathItemDto>>(
-                        path.ApprovalPathItems
-                        .Where(pathItem => pathItem.IsActive)
-                        .OrderBy(pathItem => pathItem.ApprovalOrderNumber)
-                        .ToHashSet())
-                })
-                .AsQueryable();
+                    ApprovalPathItems = path.ApprovalPathItems
+                        .OrderBy(item => item.ApprovalOrderNumber)
+                        .Select(item => new ApprovalPathItemDto
+                        {
+                            Id = item.Id,
+                            ApprovalPathId = item.ApprovalPathId,
+                            ApproverId = item.ApproverId,
+                            ApprovalOrderNumber = item.ApprovalOrderNumber,
+                            IsActive = item.IsActive,
+                        })
+                });
         }
     }
 

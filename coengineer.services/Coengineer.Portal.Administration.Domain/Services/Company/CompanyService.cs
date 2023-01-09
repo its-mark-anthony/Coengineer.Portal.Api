@@ -197,8 +197,9 @@ namespace Coengineer.Portal.Administration.Domain
                 if (companyId == Guid.Empty)
                     return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
 
-                var companyCoreSettings = await Task.Run(() => _companySettingQuery
-                    .GetQuery(new CompanyCoreSettingListCriteria() { CompanyId = UserContext.CompanyId} ).ToList());
+                var companyCoreSettings = await _companySettingQuery
+                    .GetQuery(new CompanyCoreSettingListCriteria { CompanyId = UserContext.CompanyId} )
+                    .ToListAsync();
                 var totalCount = _companySettingQuery.GetTotalCount();
                 return Response<List<SettingCategoryDto>>.Success(companyCoreSettings, totalCount);
             }

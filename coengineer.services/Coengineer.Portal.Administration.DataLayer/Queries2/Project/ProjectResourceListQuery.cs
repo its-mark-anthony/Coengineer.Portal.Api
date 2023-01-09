@@ -37,9 +37,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Where(task => task.ParentTask == null);
 
             return taskQuery
-                .ConditionalWhere(() => !string.IsNullOrEmpty(_criteria.TaskName) &&
-                taskQuery.Any(task => task.Name.Contains(_criteria.TaskName)),
-                task => task.Name.Contains(_criteria.TaskName))
+                .ConditionalWhereContains(
+                (() => !string.IsNullOrEmpty(_criteria.TaskName),
+                _criteria.TaskName, task => task.Name))
                 .OrderBy(task => task.DisplayOrder)
                 .Select(task => new ProjectResourceSummaryDto
                 {

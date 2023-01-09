@@ -6,6 +6,7 @@ using Coengineer.Portal.EventBus;
 using Coengineer.Portal.FeatureManagement;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IUserModuleApprovalPathQuery _userModuleApprovalPathQuery;
         private readonly IUserApprovalPathDetailsQuery _userApprovalPathDetailsQuery;
         private readonly IUserSettingQuery _userSettingQuery;
+        private readonly IUserStatusQuery _userStatusQuery;
 
         private readonly IUserCreateCommand _userCreateCommand;
         private readonly IUserUpdateCommand _userUpdateCommand;
@@ -50,6 +52,7 @@ namespace Coengineer.Portal.Administration.Domain
             IUserModuleApprovalPathQuery userModuleApprovalPathQuery,
             IUserApprovalPathDetailsQuery userApprovalPathDetailsQuery,
             IUserSettingQuery userSettingQuery,
+            IUserStatusQuery userStatusQuery,
 
             IUserCreateCommand userCreateCommand,
             IUserUpdateCommand userUpdateCommand,
@@ -73,6 +76,7 @@ namespace Coengineer.Portal.Administration.Domain
             _userModuleApprovalPathQuery = userModuleApprovalPathQuery;
             _userApprovalPathDetailsQuery = userApprovalPathDetailsQuery;
             _userSettingQuery = userSettingQuery;
+            _userStatusQuery = userStatusQuery;
 
             _userCreateCommand = userCreateCommand;
             _userUpdateCommand = userUpdateCommand;
@@ -95,9 +99,9 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<UserListCriteria>(criteria);
-                var userList = await Task.Run(() => _userQuery
+                var userList = await _userQuery
                     .GetQuery(listCriteria)
-                    .ToList());
+                    .ToListAsync();
                 var totalCount = _userQuery.GetTotalCount();
 
                 return Response<List<UserDto>>.Success(userList, totalCount);
@@ -200,9 +204,9 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var userDetail = await Task.Run(() => _userIdentityQuery
+                var userDetail = await _userIdentityQuery
                     .GetQuery(new UserIdentityCriteria() { Id = id })
-                    .FirstOrDefault());
+                    .FirstOrDefaultAsync();
 
                 return Response<UserIdentityDto>.Success(userDetail);
             }
@@ -222,9 +226,9 @@ namespace Coengineer.Portal.Administration.Domain
                 async Task<Response<UserIdentityDto>> queryUserFunc()
                 {
                     // Get the user identity and return immediately once it was found
-                    var userDetail = await Task.Run(() => _userIdentityQuery
+                    var userDetail = await _userIdentityQuery
                         .GetQuery(new UserIdentityCriteria() { Email = UserContext.Email })
-                        .FirstOrDefault());
+                        .FirstOrDefaultAsync();
 
                     if (!Equals(userDetail, null))
                     {
@@ -263,9 +267,9 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 criteria.UserId = userId;
                 var listCriteria = Mapper.Map<UserProjectCriteria>(criteria);
-                var userProjects = await Task.Run(() => _userProjectQuery
+                var userProjects = await _userProjectQuery
                     .GetQuery(listCriteria)
-                    .ToList());
+                    .ToListAsync();
                 var totalCount = _userProjectQuery.GetTotalCount();
 
                 return Response<List<UserProjectDto>>.Success(userProjects, totalCount);
@@ -330,9 +334,9 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 criteria.UserId = userId;
                 var listCriteria = Mapper.Map<UserModuleApprovalPathCriteria>(criteria);
-                var userModuleApprovalPaths = await Task.Run(() => _userModuleApprovalPathQuery
+                var userModuleApprovalPaths = await _userModuleApprovalPathQuery
                     .GetQuery(listCriteria)
-                    .ToList());
+                    .ToListAsync();
                 var totalCount = _userModuleApprovalPathQuery.GetTotalCount();
 
                 return Response<List<UserModuleApprovalPathDto>>.Success(userModuleApprovalPaths, totalCount);
@@ -400,12 +404,9 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var approvalPathDetails = await Task.Run(() => _userApprovalPathDetailsQuery
+                var approvalPathDetails = await _userApprovalPathDetailsQuery
                     .GetQuery(new UserApprovalPathDetailsCriteria { UserId = userId, TargetEntityType = targetEntityType })
-                    .FirstOrDefault());
-
-                if (approvalPathDetails == null)
-                    return Response<ApprovalPathDetailsDto>.Success(null);
+                    .FirstOrDefaultAsync();
 
                 return Response<ApprovalPathDetailsDto>.Success(approvalPathDetails);
             }
@@ -421,8 +422,9 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var userCoreSettings = await Task.Run(() => _userSettingQuery
-                    .GetQuery(new UserCoreSettingCriteria() { UserId = UserContext.UserId }).ToList());
+                var userCoreSettings = await _userSettingQuery
+                    .GetQuery(new UserCoreSettingCriteria() { UserId = UserContext.UserId })
+                    .ToListAsync();
                 var totalCount = _userSettingQuery.GetTotalCount();
                 return Response<List<SettingCategoryDto>>.Success(userCoreSettings, totalCount);
             }
@@ -503,6 +505,23 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while updating active status of user with id: {id}.");
+            }
+        }
+
+        public async Task<Response<UserStatusDto>> GetUserStatusAsync(Guid id)
+        {
+            try
+            {
+                var userStatus = await _userStatusQuery
+                                   .GetQuery(new UserStatusCriteria() { UserId = id })
+                                   .FirstOrDefaultAsync();
+                return Response<UserStatusDto>.Success(userStatus);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<UserStatusDto>.BadRequestError(
+                    $"Error while obtaining user status for user with id: {id}.");
             }
         }
     }
