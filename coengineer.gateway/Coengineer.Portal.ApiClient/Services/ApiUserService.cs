@@ -287,5 +287,23 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<UserStatusDto>(exception.Message);
             }
         }
+
+        public async Task<Response<bool>> CloseUserPendingApprovalAsync(Guid id)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/close-pending-approvals";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiEntityResponseAsync<bool>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<bool>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<bool>(exception.Message);
+            }
+        }
     }
 }

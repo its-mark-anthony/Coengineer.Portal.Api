@@ -367,7 +367,7 @@ namespace Coengineer.Portal.Administration.Domain
                     BatchNumber = entity.BatchNumber + 1,
                     EntityId = entity.EntityId,
                     TargetEntityType = entity.TargetEntityType,
-                    Comment = string.Empty,
+                    Comment = "Close Previous Approval and reset to Draft.",
                     CreatorId = creatorId,
                     CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
                     CreatedBy = creatorName,

@@ -1674,7 +1674,13 @@
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetUserStatusAsync(System.Guid)">
             <summary>
-            Gets the user status (pending approvals, etc.)
+            Gets the user status (pending approvals)
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.CloseUserPendingApprovalAsync(System.Guid)">
+            <summary>
+            Close Pending Approvals of User
             </summary>
             <param name="id">Id of the entity to obtain.</param>
         </member>

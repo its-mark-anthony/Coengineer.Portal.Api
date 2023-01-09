@@ -40,6 +40,8 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IUserModuleApprovalPathDeleteCommand _userModuleApprovalPathDeleteCommand;
         private readonly IUserSettingUpdateCommand _userSettingUpdateCommand;
 
+        private readonly IApprovalService _approvalService;
+
         public UserService(
             AdministrationDbContext context,
             IMapper mapper,
@@ -65,6 +67,8 @@ namespace Coengineer.Portal.Administration.Domain
             IUserModuleApprovalPathDeleteCommand userModuleApprovalPathDeleteCommand,
             IUserSettingUpdateCommand userSettingUpdateCommand,
 
+            IApprovalService approvalService,
+
             IEventBus eventBus,
             IFeatureOperation featureOperation)
             : base(context, context.UserContext, mapper, logger)
@@ -88,6 +92,8 @@ namespace Coengineer.Portal.Administration.Domain
             _userModuleApprovalPathAssignCommand = userModuleApprovalPathAssignCommand;
             _userModuleApprovalPathDeleteCommand = userModuleApprovalPathDeleteCommand;
             _userSettingUpdateCommand = userSettingUpdateCommand;
+
+            _approvalService = approvalService;
 
             _eventBus = eventBus;
             _featureOperation = featureOperation;
@@ -522,6 +528,32 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<UserStatusDto>.BadRequestError(
                     $"Error while obtaining user status for user with id: {id}.");
+            }
+        }
+
+        public async Task<Response<bool>> CloseUserPendingApprovalsAsync(Guid id)
+        {
+            try
+            {
+                var userStatus = await _userStatusQuery
+                                   .GetQuery(new UserStatusCriteria() { UserId = id })
+                                   .FirstOrDefaultAsync();
+                if (userStatus != null)
+                {
+                    if (userStatus.HasPendingTimeoffApprovals)
+                        await _approvalService.ClosePendingApprovalHistories(id, EntityType.Timeoff);
+
+                    if (userStatus.HasPendingTimesheetApprovals)
+                        await _approvalService.ClosePendingApprovalHistories(id, EntityType.Timesheet);
+                }
+
+                return Response<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while closing pending approvals for user with id: {id}.");
             }
         }
     }

@@ -264,7 +264,7 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the user status (pending approvals, etc.)
+        /// Gets the user status (pending approvals)
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
@@ -275,6 +275,21 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetUserStatusAsync(Guid id)
         {
             var response = await _apiUserService.GetUserStatusAsync(id);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
+        /// Close Pending Approvals of User
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        [HttpGet]
+        [Route("users/{id}/close-pending-approvals")]
+        [ProducesResponseType(typeof(Response<UserStatusDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<UserStatusDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.UserView)]
+        public async Task<IActionResult> CloseUserPendingApprovalAsync(Guid id)
+        {
+            var response = await _apiUserService.CloseUserPendingApprovalAsync(id);
             return ApiResponse(response);
         }
     }

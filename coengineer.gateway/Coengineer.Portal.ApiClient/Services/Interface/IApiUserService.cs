@@ -62,5 +62,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<bool>> DeleteUserAsync(Guid id);
 
         Task<Response<UserStatusDto>> GetUserStatusAsync(Guid id);
+
+        Task<Response<bool>> CloseUserPendingApprovalAsync(Guid id);
     }
 }
