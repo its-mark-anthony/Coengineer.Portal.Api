@@ -188,6 +188,30 @@ namespace Coengineer.Portal.Administration.Domain
                 var weekRange = NodatimeUtility.GetWeekRangeByDate(NodatimeUtility.ConvertStringToInstant(dateString));
                 var startDate = NodatimeUtility.ConvertToDateString(weekRange.StartDate.Value);
 
+                // Validate Timesheet if already exist and not drafted.
+                // Delete existing timesheet if exist
+                var weekTimesheet = await GetUserTimesheetByDateAsync(startDate);
+                var payload = new TimesheetSaveDto();
+                if (weekTimesheet != null)
+                {
+                    if (weekTimesheet.Data.ApprovalStatus == ApprovalStatus.Approved ||
+                        weekTimesheet.Data.ApprovalStatus == ApprovalStatus.WaitingForApproval ||
+                        weekTimesheet.Data.ApprovalStatus == ApprovalStatus.Rejected ||
+                        weekTimesheet.Data.ApprovalStatus == ApprovalStatus.Cancelled)
+                    {
+                        return Response<TimesheetDto>.BadRequestError(
+                            $"Timesheet to be created Start Date:{weekTimesheet.Data.DateFrom.GetDateStringByFormat("{0:MMM dd yyyy}")} to End Date: {weekTimesheet.Data.DateTo.GetDateStringByFormat("{0:MMM dd yyyy}")} is on-going." +
+                            $" Kindly check the target timesheet date to created.");
+                    }
+                    else
+                    {
+                        var deleteResponse = await DeleteEntityAsync<Timesheet, TimesheetDto>(weekTimesheet.Data.Id);
+                        if (deleteResponse.Failed)
+                            return Response<TimesheetDto>.UnprocessableEntityError(
+                                deleteResponse.Errors.ToArray());
+                    }
+                }
+
                 // Clone timeshet, daily and entries
                 var userDailyIds = new List<Guid>();
                 var clonedDailies = new List<TimesheetSaveDailyDto>();
@@ -218,17 +242,6 @@ namespace Coengineer.Portal.Administration.Domain
                             });
                     }
                     clonedDailies.Add(clonedDaily);
-                }
-
-                // Delete existing timesheet if exist
-                var weekTimesheet = await GetUserTimesheetByDateAsync(startDate);
-                var payload = new TimesheetSaveDto();
-                if (weekTimesheet.Data != null)
-                {
-                    var deleteResponse = await DeleteEntityAsync<Timesheet, TimesheetDto>(weekTimesheet.Data.Id);
-                    if (deleteResponse.Failed)
-                        return Response<TimesheetDto>.UnprocessableEntityError(
-                            deleteResponse.Errors.ToArray());
                 }
 
                 // Re-create timesheet based from target timesheet data
