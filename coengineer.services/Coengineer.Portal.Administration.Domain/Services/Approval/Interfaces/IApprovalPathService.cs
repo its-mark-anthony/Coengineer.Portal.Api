@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<ApprovalPathDetailsDto>> GetApprovalPathAsync(Guid id);
 
         Task<Response<List<ApprovalPathDto>>> GetApprovalPathsAsync(
-            Request<ApprovalPathsCriteria> request);
+            ApprovalPathsCriteriaDto criteria);
 
         Task<Response<ApprovalPathDetailsDto>> CreateApprovalPathAsync(
             ApprovalPathCreateDto createEntity);
@@ -20,13 +20,13 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<ApprovalPathDetailsDto>> UpdateApprovalPathAsync(
             Guid id, ApprovalPathUpdateDto updateEntity);
 
-        Task<Response<ApprovalPathDetailsDto>> DeleteApprovalPathAsync(Guid entityId);
+        Task<Response<bool>> DeleteApprovalPathAsync(Guid id);
 
         Task<Response<List<ApprovalPathItemDto>>> GetApprovalPathItemsAsync(
             Guid approvalPathId,
-            Request<ApprovalPathItemsCriteria> request);
+            ApprovalPathItemsCriteriaDto criteria);
 
-        Task<Response<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
+        Task<Response<IdResponseDto>> CreateApprovalPathItemAsync(
             Guid approvalPathId,
             ApprovalPathItemCreateDto payload);
 
@@ -35,12 +35,8 @@ namespace Coengineer.Portal.Administration.Domain
             Guid itemId,
             ApprovalPathItemUpdateDto payload);
 
-        Task<Response<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
+        Task<Response<bool>> DeleteApprovalPathItemAsync(
             Guid approvalPathId, 
-            Guid approvalPathItemId);
-
-        Task<Response<ApprovalPathItemDto>> DeactivateApprovalPathItemAsync(
-            Guid approvalPathId,
             Guid approvalPathItemId);
 
         Task<Response<List<ApprovalPathDetailsDto>>> GetEntitiesByApproverAsync(

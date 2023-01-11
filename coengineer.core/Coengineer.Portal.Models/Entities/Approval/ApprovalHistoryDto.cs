@@ -12,6 +12,8 @@ namespace Coengineer.Portal.Models
 
         public Guid? ApproverId { get; set; }
 
+        public Guid? EntityReferenceId { get; set; }
+
         public Guid EntityId { get; set; }
 
         public ApprovalStatus EntityStatus { get; set; }

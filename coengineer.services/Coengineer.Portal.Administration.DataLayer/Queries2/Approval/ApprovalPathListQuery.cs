@@ -26,11 +26,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
             var query = context.ApprovalPaths
                 .AsNoTracking()
-                .ConditionalInclude(() => _criteria.IncludeApprovalPathItems,
-                    approvalPath => approvalPath.ApprovalPathItems,
-                    item => item.Approver,
-                    item => item.User)
-
+                .Include(approvalPath => approvalPath.ApprovalPathItems
+                    .Where(item => item.IsActive)
+                    .OrderBy(item => item.ApprovalOrderNumber))
+                .ThenInclude(item => item.Approver)
+                        .ThenInclude(item => item.User)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     approvalPath => approvalPath.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
@@ -42,49 +42,19 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             if (_criteria.EntityType.HasValue)
             {
-                var userModuleQuery = context.EntityModuleApprovalPaths
+                var approvalPathIds = context.EntityModuleApprovalPaths
                     .AsNoTracking()
                     .Where(entity => entity.TargetEntityType == _criteria.EntityType.Value)
                     .ConditionalWhere(() => _criteria.UserId.HasValue,
                         entity => entity.EntityId == _criteria.UserId.Value)
-                    .AsEnumerable();
+                    .Select(entity => entity.ApprovalPathId);
 
-                if (!userModuleQuery.IsNullOrEmpty())
-                {
-                    query = query
-                        .WherePropertyExists(userModuleQuery,
-                            (source => source.Id, target => target.ApprovalPathId));
-                }
-                else
-                {
-                    query = query.Where(approvalPath => false);
-                }
-            }
-
-            if (_criteria.IncludeApprovalPathItems)
-            {
-                query = query
-                    .AsEnumerable()
-                    .Select(approvalPath => {
-                        if (approvalPath.ApprovalPathItems.IsNullOrEmpty())
-                            return approvalPath;
-
-                        approvalPath.ApprovalPathItems = approvalPath.ApprovalPathItems
-                            .Where(pathItem => pathItem.IsActive)
-                            .ToHashSet();
-
-                        return approvalPath;
-                    })
-                    .AsQueryable();
-
-                query = query.IncludeOrderByCollection(
-                    new OrderByCollection<ApprovalPath, ApprovalPathItem>(
-                        SortOrder.Ascending,
-                        entity => entity.ApprovalPathItems,
-                        item => item.ApprovalOrderNumber));
+                query = query.ConditionalWhere(() => !approvalPathIds.IsNullOrEmpty(),
+                    entity => approvalPathIds.Contains(entity.Id));
             }
 
             return query
+                .OrderByDescending(entity => entity.CreatedOn)
                 .Select(entity => ApprovalPathMapping.MapToApprovalPathDetailsDto(entity));
         }
     }
@@ -98,7 +68,5 @@ namespace Coengineer.Portal.Administration.DataLayer
         public EntityType? EntityType { get; set; }
 
         public Guid? UserId { get; set; }
-
-        public bool IncludeApprovalPathItems { get; set; }
     }
 }

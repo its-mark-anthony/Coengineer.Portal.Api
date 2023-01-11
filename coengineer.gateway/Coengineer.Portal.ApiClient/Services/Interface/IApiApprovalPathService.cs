@@ -19,7 +19,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<ApprovalPathDetailsDto>> UpdateApprovalPathAsync(Guid id, ApprovalPathUpdateDto payload);
 
-        Task<Response<ApprovalPathDetailsDto>> DeleteApprovalPathAsync(Guid id);
+        Task<Response<bool>> DeleteApprovalPathAsync(Guid id);
 
         Task<Response<ApprovalPathDetailsDto>> CloneAsync(Guid id, ApprovalPathCloneDto payload);
 
@@ -28,7 +28,7 @@ namespace Coengineer.Portal.ApiClient
             Guid approvalPathId,
             ApprovalPathItemsCriteriaDto criteria);
 
-        Task<Response<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
+        Task<Response<IdResponseDto>> CreateApprovalPathItemAsync(
             Guid approvalPathId,
             ApprovalPathItemCreateDto payload);
 
@@ -37,7 +37,7 @@ namespace Coengineer.Portal.ApiClient
             Guid itemId,
             ApprovalPathItemUpdateDto payload);
 
-        Task<Response<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
+        Task<Response<bool>> DeleteApprovalPathItemAsync(
             Guid approvalPathId,
             Guid approvalPathItemId);
 

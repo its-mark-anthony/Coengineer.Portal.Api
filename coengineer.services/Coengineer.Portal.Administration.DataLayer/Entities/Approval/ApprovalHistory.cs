@@ -1,18 +1,12 @@
 ﻿using System;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class ApprovalHistory
+    public class ApprovalHistory : DbEntityIdBase
     {
-        [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public Guid Id { get; set; }
-
         public Guid UserId { get; set; }
 
         public Guid? ApproverId { get; set; }

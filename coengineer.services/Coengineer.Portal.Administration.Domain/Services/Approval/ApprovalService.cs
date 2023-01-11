@@ -9,6 +9,8 @@ using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.Domain
@@ -21,6 +23,9 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IUserListQuery _userQuery;
         private readonly IApproverListQuery _approverListQuery;
         private readonly IEntityModuleApprovalPathListQuery _entityModuleApprovalPathQuery;
+        private readonly IApprovalHistoryListQuery _approvalHistoryListQuery;
+
+        private readonly IApprovalHistoryPendingCloseCommand _approvalHistoryPendingCloseCommand;
 
         public ApprovalService(
             AdministrationDbContext context,
@@ -28,7 +33,9 @@ namespace Coengineer.Portal.Administration.Domain
             IEventBus eventBus,
             IUserListQuery userQuery,
             IApproverListQuery approverListQuery,
-            IEntityModuleApprovalPathListQuery entityModuleApprovalPathQuery)
+            IEntityModuleApprovalPathListQuery entityModuleApprovalPathQuery,
+            IApprovalHistoryListQuery approvalHistoryListQuery,
+            IApprovalHistoryPendingCloseCommand approvalHistoryPendingCloseCommand)
             : base(context, context.UserContext, mapper)
         {
             _eventBus = eventBus;
@@ -36,6 +43,9 @@ namespace Coengineer.Portal.Administration.Domain
             _userQuery = userQuery;
             _approverListQuery = approverListQuery;
             _entityModuleApprovalPathQuery = entityModuleApprovalPathQuery;
+            _approvalHistoryListQuery = approvalHistoryListQuery;
+
+            _approvalHistoryPendingCloseCommand = approvalHistoryPendingCloseCommand;
 
             _approvalActionStateMap = new Dictionary<ApprovalAction, ApprovalStatus>()
             {
@@ -75,19 +85,10 @@ namespace Coengineer.Portal.Administration.Domain
             var creationDate = options?.CreatedOn ?? Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
 
             // Get approval history of the entity requested
-            var approvalCriteria = new ApprovalHistoriesCriteria() { EntityIds = new List<Guid>() { request.EntityId } };
-            var approvalQuery = new GetApprovalHistoriesQuery(
-                DbContext, 
-                new Request<ApprovalHistoriesCriteria>(approvalCriteria));
-            var approvalResponse = await approvalQuery.ExecuteQueryAsync();
+            var approvalResponse = await GetApprovalHistories(request.EntityId);
             if (approvalResponse.Failed)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = approvalResponse.ErrorMessage
-                };
-                return Response<ApprovalHistoryDto>.BadRequestError(error);
+                return Response<ApprovalHistoryDto>.BadRequestError(approvalResponse.Errors.ToArray());
             }
 
             // Execute Update of approval history based on actual status
@@ -120,20 +121,7 @@ namespace Coengineer.Portal.Administration.Domain
                 if (subjectForUpdate && (requestForDraftUpdate || requestForSubmitUpdate))
                 {
                     latestHistory.Comment = request.Comment;
-                    var updateCommand = new UpdateEntitiesCommand<ApprovalHistory>(
-                        DbContext, latestHistory);
-                    var updateResponse = await updateCommand.ExecuteAsync();
-                    if (updateResponse.Failed)
-                    {
-                        var error = new Error()
-                        {
-                            Code = ErrorCode.DatabaseError,
-                            Message = updateResponse.ErrorMessage
-                        };
-                        return Response<ApprovalHistoryDto>.BadRequestError(error);
-                    }
-                    var mappedRecord = Mapper.Map<ApprovalHistoryDto>(updateResponse.Data.FirstOrDefault());
-                    return Response<ApprovalHistoryDto>.Success(mappedRecord);
+                    return await UpdateCommentApprovalHistory(latestHistory);
                 }
             }
 
@@ -232,23 +220,22 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<List<ApproverDto>>.Success(mappedResult, approverResult.TotalCount);
         }
 
-        public async Task<Response<List<ApprovalHistoryDto>>> GetApprovalHistoriesAsync(
-            Request<ApprovalHistoriesCriteria> request)
+        public async Task<Response<List<ApprovalHistoryDto>>> GetApprovalHistoriesAsync(ApprovalHistoriesCriteria criteria)
         {
-            var query = new GetApprovalHistoriesQuery(DbContext, request);
-            var queryResult = await query.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            try
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = queryResult.ErrorMessage
-                };
-                return Response<List<ApprovalHistoryDto>>.BadRequestError(error);
-            }
+                var listing = Mapper.Map<ApprovalHistoryListCriteria>(criteria);
+                var approvalHistory = await Task.Run(() => _approvalHistoryListQuery.GetQuery(listing).ToList());
+                var totalCount = _approvalHistoryListQuery.GetTotalCount();
 
-            var mappedResult = Mapper.Map<List<ApprovalHistoryDto>>(queryResult.Data);
-            return Response<List<ApprovalHistoryDto>>.Success(mappedResult, queryResult.TotalCount);
+                return Response<List<ApprovalHistoryDto>>.Success(approvalHistory, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ApprovalHistoryDto>>.BadRequestError(
+                    $"Error while retrieving approval histories.");
+            }
         }
 
         public async Task<Response<List<ApprovalStatusDto>>> GetApprovalStatusesAsync(ApprovalStatusesRequestDto request)
@@ -333,63 +320,27 @@ namespace Coengineer.Portal.Administration.Domain
             return Response<ApprovalStatisticsDto>.Success(mappedResult, queryResult.TotalCount);
         }
 
-        public async Task<Response<List<ApprovalHistoryDto>>> ClosePendingApprovalHistories(
+        public async Task<Response<bool>> ClosePendingApprovalHistoriesAsync(
             Guid userId,
             EntityType targetEntityType)
         {
-            // Get latest approval history with Waiting for Approval
-            var approvalCriteria = new ApprovalHistoriesCriteria()
+            try
             {
-                UserIds = new List<Guid>() { userId },
-                TargetEntityType = targetEntityType,
-                EntityStatuses = new List<ApprovalStatus>() { ApprovalStatus.WaitingForApproval },
-                LatestHistoryOnly = true
-            };
-            var approvalQuery = new GetApprovalHistoriesQuery(
-                DbContext,
-                new Request<ApprovalHistoriesCriteria>(approvalCriteria));
-            var queryResult = await approvalQuery.ExecuteQueryAsync();
-            if (queryResult.Failed)
-            {
-                return Response<List<ApprovalHistoryDto>>.DatabaseRequestError(queryResult.ErrorMessage);
-            }
-
-            var creatorId = UserContext.UserId;
-            var creatorName = UserContext.FullName;
-
-            var requestModelList = new List<ApprovalHistory>();
-            foreach (var entity in queryResult.Data)
-            {
-                // Up the BatchNumber to close the previous Waiting for Approval records
-                var requestModel = new ApprovalHistory()
+                await _approvalHistoryPendingCloseCommand.ExecuteAsync(new ApprovalHistoryPendingCloseCommandModel
                 {
-                    ActionStatus = ApprovalAction.Draft,
-                    BatchNumber = entity.BatchNumber + 1,
-                    EntityId = entity.EntityId,
-                    TargetEntityType = entity.TargetEntityType,
-                    Comment = "Close Previous Approval and reset to Draft.",
-                    CreatorId = creatorId,
-                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
-                    CreatedBy = creatorName,
                     UserId = userId,
-                    EntityReferenceId = entity.EntityReferenceId,
-                    EntityStatus = ApprovalStatus.Drafted,
-                };
+                    TargetEntityType = targetEntityType
+                });
 
-                requestModelList.Add(requestModel);
+                return Response<bool>.Success(true);
             }
-
-            // Create the approval history
-            var createCommand = new CreateEntitiesCommand<ApprovalHistory>(
-                DbContext, requestModelList.ToArray());
-            var createResult = await createCommand.ExecuteAsync();
-            if (createResult.Failed)
+            catch (Exception ex)
             {
-                return Response<List<ApprovalHistoryDto>>.DatabaseRequestError(createResult.ErrorMessage);
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while closing pending histories for User Id: {userId} " +
+                    $"with entity type of {Enum.GetName(targetEntityType)}.");
             }
-
-            var approvalHistoryDto = Mapper.Map<List<ApprovalHistoryDto>>(createResult.Data);
-            return Response<List<ApprovalHistoryDto>>.Success(approvalHistoryDto);
         }
 
         private async Task<ApprovalHistoryDto> ExecuteAutoApprovalProcess(
@@ -454,7 +405,7 @@ namespace Coengineer.Portal.Administration.Domain
         private async Task<ApprovalStatus> GetNextApprovalStatusAsync(
                     ApprovalActionRequestDto request,
                     Guid requesterUserId,
-                    IEnumerable<ApprovalHistory> latestBatchHistories)
+                    IEnumerable<ApprovalHistoryDto> latestBatchHistories)
         {
             var approvalPath = await GetModuleApprovalPath(request);
             if (approvalPath == null)
@@ -550,7 +501,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         private (bool, string) ValidateRequestAction(
                     ApprovalActionRequestDto request,
-                    IEnumerable<ApprovalHistory> histories,
+                    IEnumerable<ApprovalHistoryDto> histories,
                     Guid? executorUserId)
         {
             var latestHistory = histories
@@ -616,5 +567,40 @@ namespace Coengineer.Portal.Administration.Domain
                 (false, Resource.GetString(CoreResource.InvalidApprovalRequestActionOnSimilarState, request.Action.ToString()));
         }
         #endregion
+
+        private async Task<Response<List<ApprovalHistoryDto>>> GetApprovalHistories(Guid entityId)
+        {
+            try
+            {
+                var approvalHistories = await _approvalHistoryListQuery
+                    .GetQuery(new ApprovalHistoryListCriteria() { EntityIds = new List<Guid>() { entityId } })
+                    .ToListAsync();
+                var totalCount = _approvalHistoryListQuery.GetTotalCount();
+
+                return Response<List<ApprovalHistoryDto>>.Success(approvalHistories, totalCount);
+            }
+            catch (Exception ex)
+            {
+                return Response<List<ApprovalHistoryDto>>.DatabaseRequestError(ex.Message);
+            }
+        }
+
+        private async Task<Response<ApprovalHistoryDto>> UpdateCommentApprovalHistory(ApprovalHistoryDto approvalHistory)
+        {
+            try
+            {
+                var patchResponse = await ApplyPatchAsync<ApprovalHistory>(
+                    approvalHistory.Id,
+                    new ApprovalHistoryPatchDto { Comment = approvalHistory.Comment });
+                if (!patchResponse.Succeeded)
+                    return Response<ApprovalHistoryDto>.UnprocessableEntityError($"Error on Approval History update.");
+
+                return Response<ApprovalHistoryDto>.Success(approvalHistory);
+            }
+            catch (Exception ex)
+            {
+                return Response<ApprovalHistoryDto>.DatabaseRequestError(ex.Message);
+            }
+        }
     }
 }

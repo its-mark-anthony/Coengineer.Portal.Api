@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -30,35 +31,27 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Deactivate ApprovalPath assigned to User
             if (approver != null)
             {
-                var approvalPathIds = context.ApprovalPathItems
-                    .Where(approvalPathItem => approvalPathItem.ApproverId.Equals(approver.Id))
-                    .Select(approvalPathItems => approvalPathItems.ApprovalPathId)
-                    .ToList();
+                var approvalPaths = await context.ApprovalPaths
+                    .Include(path => path.ApprovalPathItems)
+                    .Where(path => path.ApprovalPathItems.Any(item => item.ApproverId.Equals(approver.Id)))
+                    .ToListAsync();
 
-                var approvalPathItems = context.ApprovalPathItems
-                    .Where(approvalPathItem => approvalPathItem.ApproverId.Equals(approver.Id))
-                    .GroupBy(approvalPathItem => approvalPathItem.ApprovalPathId)
-                    .ToList();
-
-                var updatedApprovalPathItems = approvalPathItems
-                    .SelectMany(group =>
-                    {
-                        var sequenceNumber = 0;
-                        return group.Select(item =>
+                foreach(var approvalPath in approvalPaths)
+                {
+                    var sequenceNumber = 0;
+                    var approvalPathItems = approvalPath.ApprovalPathItems
+                        .OrderBy(item => item.ApprovalOrderNumber)
+                        .Select(item =>
                         {
-                            if (item.ApproverId == approver.Id)
-                            {
+                            if (item.ApproverId == approver.Id || !item.IsActive)
                                 item.IsActive = false;
-                            }
                             else
-                            {
                                 item.ApprovalOrderNumber = ++sequenceNumber;
-                            }
                             return item;
-                        });
-                    });
+                        }).ToArray();
 
-                await Task.Run(() => DbContext.UpdateRange(updatedApprovalPathItems));
+                    await Task.Run(() => DbContext.UpdateRange(approvalPathItems));
+                }
             }
 
             await Task.Run(() => DbContext.UpdateRange(_user));

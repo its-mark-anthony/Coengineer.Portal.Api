@@ -33,17 +33,16 @@ namespace Coengineer.Portal.ApiClient
             return await UpdateEntityAsync<ApprovalPathDetailsDto, ApprovalPathUpdateDto>(id, payload);
         }
 
-        public async Task<Response<ApprovalPathDetailsDto>> DeleteApprovalPathAsync(Guid id)
+        public async Task<Response<bool>> DeleteApprovalPathAsync(Guid id)
         {
-            return await DeleteEntityAsync<ApprovalPathDetailsDto>(id);
+            return await DeleteEntityAsync<bool>(id);
         }
 
         public async Task<Response<List<ApprovalPathDto>>> GetAllApprovalPathsAsync(ApprovalPathsCriteriaDto criteria)
         {
             try
             {
-                var apiCriteria = Mapper.Map<ApprovalPathsCriteria>(criteria);
-                var apiEndpoint = $"/{ApiRoute}{ apiCriteria.ToQueryParameter() }";
+                var apiEndpoint = $"/{ApiRoute}{ criteria.ToQueryParameter() }";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
@@ -99,8 +98,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiCriteria = Mapper.Map<ApprovalPathItemsCriteria>(criteria);
-                var apiEndpoint = $"/{ApiRoute}/{approvalPathId}/items{ apiCriteria.ToQueryParameter() }";
+                var apiEndpoint = $"/{ApiRoute}/{approvalPathId}/items{ criteria.ToQueryParameter() }";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
@@ -114,7 +112,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
+        public async Task<Response<IdResponseDto>> CreateApprovalPathItemAsync(
             Guid approvalPathId, 
             ApprovalPathItemCreateDto payload)
         {
@@ -124,13 +122,13 @@ namespace Coengineer.Portal.ApiClient
                 var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(payload));
 
                 return apiResponse.IsSuccessStatusCode ?
-                    await MapApiEntityResponseAsync<ApprovalPathItemDto>(apiResponse.Content) :
-                    MapApiErrorEntityResponse<ApprovalPathItemDto>(apiResponse.ReasonPhrase);
+                    await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<IdResponseDto>(apiResponse.ReasonPhrase);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ApprovalPathItemDto>(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
 
@@ -155,7 +153,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
+        public async Task<Response<bool>> DeleteApprovalPathItemAsync(
             Guid approvalPathId, 
             Guid approvalPathItemId)
         {
@@ -165,13 +163,13 @@ namespace Coengineer.Portal.ApiClient
                 var apiResponse = await ApiHttpClient().DeleteAsync(apiEndpoint);
 
                 return apiResponse.IsSuccessStatusCode ?
-                    await MapApiEntityResponseAsync<ApprovalPathItemDto>(apiResponse.Content) :
-                    MapApiErrorEntityResponse<ApprovalPathItemDto>(apiResponse.ReasonPhrase);
+                    await MapApiEntityResponseAsync<bool>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<bool>(apiResponse.ReasonPhrase);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<ApprovalPathItemDto>(exception.Message);
+                return MapApiErrorEntityResponse<bool>(exception.Message);
             }
         }
 

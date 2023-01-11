@@ -541,10 +541,10 @@ namespace Coengineer.Portal.Administration.Domain
                 if (userStatus != null)
                 {
                     if (userStatus.HasPendingTimeoffApprovals)
-                        await _approvalService.ClosePendingApprovalHistories(id, EntityType.Timeoff);
+                        await _approvalService.ClosePendingApprovalHistoriesAsync(id, EntityType.Timeoff);
 
                     if (userStatus.HasPendingTimesheetApprovals)
-                        await _approvalService.ClosePendingApprovalHistories(id, EntityType.Timesheet);
+                        await _approvalService.ClosePendingApprovalHistoriesAsync(id, EntityType.Timesheet);
                 }
 
                 return Response<bool>.Success(true);

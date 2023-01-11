@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration.Api
@@ -8,19 +9,22 @@ namespace Coengineer.Portal.Administration.Api
     {
         public ApprovalMappingProfile()
         {
+            CreateMap<ApprovalHistoriesCriteria, ApprovalHistoryListCriteria>(MemberList.Destination);
             CreateMap<ApprovalHistory, ApprovalHistoryDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ApprovalHistoryPatchDto, ApprovalHistory>(MemberList.Destination).ForPatchableMembers();
 
             CreateMap<Approver, ApproverDto>(MemberList.Destination).ReverseMap();
             CreateMap<Approver, ApproverCreateDto>(MemberList.Destination).ReverseMap();
             CreateMap<Approver, ApproverUpdateDto>(MemberList.Destination).ReverseMap();
 
-            CreateMap<ApprovalPath, ApprovalPathDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ApprovalPath, ApprovalPathCloneDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ApprovalPath, ApprovalPathCreateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ApprovalPath, ApprovalPathUpdateDto>(MemberList.Destination).ReverseMap();
-            CreateMap<ApprovalPath, ApprovalPathDetailsDto>(MemberList.Destination).ReverseMap();
+            CreateMap<ApprovalPathsCriteriaDto, ApprovalPathListCriteria>(MemberList.Destination);
+            CreateMap<ApprovalPathCreateDto, ApprovalPathCreateCommandModel>(MemberList.Destination);
+            CreateMap<ApprovalPathUpdateDto, ApprovalPathUpdateCommandModel>(MemberList.Destination);
+            CreateMap<ApprovalPathCloneDto, ApprovalPathCloneCommandModel>(MemberList.Destination);
 
-            CreateMap<ApprovalPathsCriteria, ApprovalPathListCriteria>(MemberList.Destination);
+            CreateMap<ApprovalPathItemsCriteriaDto, ApprovalPathItemListCriteria>(MemberList.Destination);
+            CreateMap<ApprovalPathItemCreateDto, ApprovalPathItemCreateCommandModel>(MemberList.Destination);
+            CreateMap<ApprovalPathItemUpdateDto, ApprovalPathItemUpdateCommandModel>(MemberList.Destination);
 
             CreateMap<ApprovalProcessor, ApprovalProcessorDto>(MemberList.Destination).ReverseMap();
             CreateMap<ApprovalStatusItem, ApprovalStatusDto>(MemberList.Destination).ReverseMap();

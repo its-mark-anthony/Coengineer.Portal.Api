@@ -20,10 +20,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpGet]
         public async Task<IActionResult> GetAllAsync(
-            [FromQuery] ApprovalPathsCriteria criteria)
+            [FromQuery] ApprovalPathsCriteriaDto criteria)
         {
-            var dbRequest = new Request<ApprovalPathsCriteria>(criteria);
-            var approvers = await _approvalPathService.GetApprovalPathsAsync(dbRequest);
+            var approvers = await _approvalPathService.GetApprovalPathsAsync(criteria);
             return Ok(approvers);
         }
 
@@ -64,10 +63,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("{id}/items")]
         public async Task<IActionResult> GetAllApprovalPathItemsAsync(
             Guid id,
-            [FromQuery] ApprovalPathItemsCriteria criteria)
+            [FromQuery] ApprovalPathItemsCriteriaDto criteria)
         {
-            var dbRequest = new Request<ApprovalPathItemsCriteria>(criteria);
-            var projects = await _approvalPathService.GetApprovalPathItemsAsync(id, dbRequest);
+            var projects = await _approvalPathService.GetApprovalPathItemsAsync(id, criteria);
             return Ok(projects);
         }
 
