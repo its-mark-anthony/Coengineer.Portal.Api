@@ -1,5 +1,4 @@
 ﻿using System;
-using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 

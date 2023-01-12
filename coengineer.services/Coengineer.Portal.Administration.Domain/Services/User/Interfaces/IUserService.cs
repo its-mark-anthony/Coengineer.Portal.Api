@@ -65,5 +65,9 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<IdResponseDto>> DeactivateUserAsync(
             Guid id);
+
+        Task<Response<UserStatusDto>> GetUserStatusAsync(Guid id);
+
+        Task<Response<bool>> CloseUserPendingApprovalsAsync(Guid id);
     }
 }

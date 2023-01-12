@@ -4,6 +4,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Nager.Date;
 using NodaTime.TimeZones;
@@ -19,6 +20,7 @@ namespace Coengineer.Portal.Administration.Domain
     {
         private readonly ICompanyListQuery _listingQuery;
         private readonly ICompanySettingQuery _companySettingQuery;
+        private readonly ICompanyHolidayQuery _companyHolidayQuery;
 
         private readonly ICompanyCreateCommand _createCommand;
         private readonly ICompanySettingUpdateCommand _updateSettingCommand;
@@ -30,6 +32,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             ICompanyListQuery listingQuery,
             ICompanySettingQuery companySettingQuery,
+            ICompanyHolidayQuery companyHolidayQuery,
 
             ICompanyCreateCommand createCommand,
             ICompanySettingUpdateCommand updateSettingCommand)
@@ -37,6 +40,7 @@ namespace Coengineer.Portal.Administration.Domain
         {
             _listingQuery = listingQuery;
             _companySettingQuery = companySettingQuery;
+            _companyHolidayQuery = companyHolidayQuery;
 
             _createCommand = createCommand;
             _updateSettingCommand = updateSettingCommand;
@@ -137,7 +141,7 @@ namespace Coengineer.Portal.Administration.Domain
             // TODO (Elliot): Add Convertion of ZoneId (zoneLocation.ZoneId) to County Code (Ex: AUS-NSW for Australia/Sydney)
             var yearToday = DateTimeOffset.UtcNow.Year;
             var countyCode = ApiConstants.DefaultCountyCode;
-            var publicHolidays = DateSystem.GetPublicHoliday(yearToday, countryCodeEnum)
+            var publicHolidays = DateSystem.GetPublicHolidays(yearToday, countryCodeEnum)
                 .Where(holiday => holiday.Global || holiday.Counties.Contains(countyCode));
             var holidayList = publicHolidays
                 .GroupBy(holiday => holiday.Date)
@@ -149,7 +153,40 @@ namespace Coengineer.Portal.Administration.Domain
                     Type = HolidayType.Public
                 }).ToList();
 
+            // Get Company Holidays
+            var companyHolidayResponse = await GetCompanyHolidaysAsync();
+            if (companyHolidayResponse.Succeeded)
+            {
+                var companyHoliday = companyHolidayResponse.Data.Select(companyHoliday => new HolidayDto
+                {
+                    Date = companyHoliday.Date,
+                    Name = companyHoliday.Description,
+                    Type = HolidayType.Observance
+                });
+                if (companyHoliday.Any())
+                    holidayList.AddRange(companyHoliday);
+            }
+
             return await Task.Run(() => Response<List<HolidayDto>>.Success(holidayList, holidayList.Count));
+        }
+
+        public async Task<Response<List<CompanyHolidayDto>>> GetCompanyHolidaysAsync(Guid? companyId = null)
+        {
+            try
+            {
+                companyId ??= UserContext.CompanyId;
+                var companyHolidays = await _companyHolidayQuery
+                    .GetQuery(new CompanyHolidayListCriteria() { CompanyId = companyId })
+                    .ToListAsync();
+                var totalCount = _companyHolidayQuery.GetTotalCount();
+                return Response<List<CompanyHolidayDto>>.Success(companyHolidays, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<CompanyHolidayDto>>.BadRequestError(
+                    $"Error while retrieving company holidays.");
+            }
         }
 
         public async Task<Response<List<SettingCategoryDto>>> GetCompanySettingsAsync()
@@ -160,8 +197,9 @@ namespace Coengineer.Portal.Administration.Domain
                 if (companyId == Guid.Empty)
                     return Response<List<SettingCategoryDto>>.Success(new List<SettingCategoryDto>());
 
-                var companyCoreSettings = await Task.Run(() => _companySettingQuery
-                    .GetQuery(new CompanyCoreSettingListCriteria() { CompanyId = UserContext.CompanyId} ).ToList());
+                var companyCoreSettings = await _companySettingQuery
+                    .GetQuery(new CompanyCoreSettingListCriteria { CompanyId = UserContext.CompanyId} )
+                    .ToListAsync();
                 var totalCount = _companySettingQuery.GetTotalCount();
                 return Response<List<SettingCategoryDto>>.Success(companyCoreSettings, totalCount);
             }

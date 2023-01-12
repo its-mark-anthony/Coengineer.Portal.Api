@@ -17,7 +17,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<List<ApproverDto>>> GetApproversAsync(Request<ApproversCriteria> request);
 
-        Task<Response<List<ApprovalHistoryDto>>> GetApprovalHistoriesAsync(Request<ApprovalHistoriesCriteria> request);
+        Task<Response<List<ApprovalHistoryDto>>> GetApprovalHistoriesAsync(ApprovalHistoriesCriteria criteria);
 
         Task<Response<List<ApprovalStatusDto>>> GetApprovalStatusesAsync(ApprovalStatusesRequestDto request);
 
@@ -27,8 +27,8 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<ApprovalStatisticsDto>> GetApprovalStatistics(ApprovalStatisticsRequestDto request);
 
-        Task<Response<List<ApprovalHistoryDto>>> ClosePendingApprovalHistories
-            (Guid userId, EntityType targetEntityType);
-
+        Task<Response<bool>> ClosePendingApprovalHistoriesAsync(
+            Guid userId,
+            EntityType targetEntityType);
     }
 }

@@ -153,5 +153,21 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var entity = await _userService.DeactivateUserAsync(id);
             return Ok(entity);
         }
+
+        [HttpGet]
+        [Route("users/{id}/status")]
+        public async Task<IActionResult> GetUserStatusAsync(Guid id)
+        {
+            var entity = await _userService.GetUserStatusAsync(id);
+            return Ok(entity);
+        }
+
+        [HttpGet]
+        [Route("users/{id}/close-pending-approvals")]
+        public async Task<IActionResult> CloseUserPendingApprovalsAsync(Guid id)
+        {
+            var entity = await _userService.CloseUserPendingApprovalsAsync(id);
+            return Ok(entity);
+        }
     }
 }

@@ -8,6 +8,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Coengineer.Portal.Administration.Domain
@@ -19,6 +20,17 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IEntityModuleApprovalPathSaveCommand _entityModuleApprovalPathSaveCommand;
         private readonly IEntityModuleApprovalPathDeleteCommand _entityModuleApprovalPathDeleteCommand;
 
+        private readonly IApprovalPathListQuery _approvalPathListQuery;
+        private readonly IApprovalPathCreateCommand _createCommand;
+        private readonly IApprovalPathUpdateCommand _updateCommand;
+        private readonly IApprovalPathDeleteCommand _deleteCommand;
+        private readonly IApprovalPathCloneCommand _cloneCommand;
+
+        private readonly IApprovalPathItemListQuery _approvalPathItemListQuery;
+        private readonly IApprovalPathItemCreateCommand _itemCreateCommand;
+        private readonly IApprovalPathItemUpdateCommand _itemUpdateCommand;
+        private readonly IApprovalPathItemDeleteCommand _itemDeleteCommand;
+
         public ApprovalPathService(
             AdministrationDbContext context,
             ILogger<ApprovalPathService> logger,
@@ -26,154 +38,186 @@ namespace Coengineer.Portal.Administration.Domain
 
             IEntityModuleApprovalPathListQuery entityModuleApprovalPathListQuery,
             IEntityModuleApprovalPathSaveCommand entityModuleApprovalPathSaveCommand,
-            IEntityModuleApprovalPathDeleteCommand entityModuleApprovalPathDeleteCommand)
+            IEntityModuleApprovalPathDeleteCommand entityModuleApprovalPathDeleteCommand,
+            IApprovalPathListQuery approvalPathListQuery,
+            IApprovalPathItemListQuery approvalPathItemListQuery,
+            IApprovalPathCreateCommand createCommand,
+            IApprovalPathUpdateCommand updateCommand,
+            IApprovalPathDeleteCommand deleteCommand,
+            IApprovalPathCloneCommand cloneCommand,
+            IApprovalPathItemCreateCommand itemCreateCommand,
+            IApprovalPathItemUpdateCommand itemUpdateCommand,
+            IApprovalPathItemDeleteCommand itemDeleteCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _entityModuleApprovalPathListQuery = entityModuleApprovalPathListQuery;
             _entityModuleApprovalPathSaveCommand = entityModuleApprovalPathSaveCommand;
             _entityModuleApprovalPathDeleteCommand = entityModuleApprovalPathDeleteCommand;
+            _approvalPathListQuery = approvalPathListQuery;
+            _approvalPathItemListQuery = approvalPathItemListQuery;
+            _createCommand = createCommand;
+            _updateCommand = updateCommand;
+            _deleteCommand = deleteCommand;
+            _cloneCommand = cloneCommand;
+            _itemCreateCommand = itemCreateCommand;
+            _itemUpdateCommand = itemUpdateCommand;
+            _itemDeleteCommand = itemDeleteCommand;
         }
 
         public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathAsync(Guid id)
         {
-            var criteria = new ApprovalPathsCriteria()
+            try
             {
-                Id = id,
-                IncludeApprovalPathItems = true
-            };
-            var request = new Request<ApprovalPathsCriteria>(criteria);
-            var query = new GetApprovalPathsQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-                return Response<ApprovalPathDetailsDto>.DatabaseRequestError(response.ErrorMessage);
-
-            var mappedResult = Mapper.Map<ApprovalPathDetailsDto>(response.Data.FirstOrDefault());
-            return Response<ApprovalPathDetailsDto>.Success(mappedResult);
+                var approvalPathResult = await Task.Run(() => _approvalPathListQuery
+                    .GetQuery(new ApprovalPathListCriteria { Id = id })
+                    .FirstOrDefault());
+                return Response<ApprovalPathDetailsDto>.Success(approvalPathResult);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ApprovalPathDetailsDto>.BadRequestError(
+                    $"Error while retrieving apprroval path with id: {id} ");
+            }
         }
 
         public async Task<Response<List<ApprovalPathDto>>> GetApprovalPathsAsync(
-            Request<ApprovalPathsCriteria> request)
+            ApprovalPathsCriteriaDto criteria)
         {
-            var query = new GetApprovalPathsQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-                return Response<List<ApprovalPathDto>>.DatabaseRequestError(response.ErrorMessage);
 
-            var mappedEntities = Mapper.Map<List<ApprovalPathDto>>(response.Data);
-            return Response<List<ApprovalPathDto>>.Success(mappedEntities, response.TotalCount);
+            try
+            {
+                var listCriteria = Mapper.Map<ApprovalPathListCriteria>(criteria);
+                var approvalPathResult = await Task.Run(() => _approvalPathListQuery
+                    .GetQuery<ApprovalPathDto>(listCriteria, entity => entity)
+                    .Cast<ApprovalPathDto>()
+                    .ToList());
+                var totalCount = _approvalPathListQuery.GetTotalCount();
+                return Response<List<ApprovalPathDto>>.Success(approvalPathResult, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ApprovalPathDto>>.BadRequestError(
+                    $"Error while retrieving apprroval paths.");
+            }
         }
 
         public async Task<Response<ApprovalPathDetailsDto>> CreateApprovalPathAsync(
-            ApprovalPathCreateDto createEntity)
+            ApprovalPathCreateDto createPayload)
         {
-            var approvalPath = Mapper.Map<ApprovalPathCreateDto, ApprovalPath>(createEntity);
-            approvalPath.ApprovalPathItems.ToList().ForEach(approvalPath => approvalPath.IsActive = true);
-            UpdateSequenceNumber(approvalPath.ApprovalPathItems);
+            try
+            {
+                var validationErrors = ValidateProperties(createPayload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<ApprovalPathDetailsDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var approvalPathCreate = new CreateEntitiesCommand<ApprovalPath>(DbContext, approvalPath);
-            var approvalPathResult = await approvalPathCreate.ExecuteAsync();
-            if (approvalPathResult.Failed)
-                return Response<ApprovalPathDetailsDto>.DatabaseRequestError(approvalPathResult.ErrorMessage);
+                var commandModel = Mapper.Map<ApprovalPathCreateCommandModel>(createPayload);
+                await _createCommand.ExecuteAsync(commandModel);
 
-            var mappedEntity = Mapper.Map<ApprovalPathDetailsDto>(approvalPathResult.Data.FirstOrDefault());
-            return Response<ApprovalPathDetailsDto>.Success(mappedEntity);
+                var entityResult = _createCommand.GetResult();
+                return await GetApprovalPathAsync(entityResult.Id);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ApprovalPathDetailsDto>.BadRequestError(
+                    $"Error while creating approval path.");
+            }
         }
 
         public async Task<Response<ApprovalPathDetailsDto>> UpdateApprovalPathAsync(
             Guid id, ApprovalPathUpdateDto updateEntity)
         {
-            // Delete the associated approval path items first on the approval path
-            var approvalItemCriteria = new ApprovalPathItemsCriteria() { ApprovalPathId = id };
-            var dbRequest = new Request<ApprovalPathItemsCriteria>(approvalItemCriteria);
-            var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, dbRequest);
-            var approvalItemsResult = await approvalItemsQuery.ExecuteQueryAsync();
-            if (approvalItemsResult.Failed)
-                return Response<ApprovalPathDetailsDto>.DatabaseRequestError(approvalItemsResult.ErrorMessage);
-
-            if (!approvalItemsResult.Data.IsNullOrEmpty())
+            try
             {
-                var approvalItemsDeleteQuery = new DeleteEntitiesCommand<ApprovalPathItem>(
-                    DbContext, approvalItemsResult.Data.ToArray());
-                await approvalItemsDeleteQuery.ExecuteAsync();
+                var validationErrors = ValidateProperties(updateEntity);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<ApprovalPathDetailsDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<ApprovalPathUpdateCommandModel>(updateEntity);
+                commandModel.ApprovalPathId = id;
+                await _updateCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _updateCommand.GetResult();
+                return await GetApprovalPathAsync(entityResult.Id);
             }
-
-            // Update the corresponding approval-path together with its approval-items
-            var request = new Request<ApprovalPathsCriteria>(new ApprovalPathsCriteria() { Id = id });
-            var queryRequest = new GetApprovalPathsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
-                return Response<ApprovalPathDetailsDto>.DatabaseRequestError(queryResult.ErrorMessage);
-            if (queryResult.Data.IsNullOrEmpty())
-                return Response<ApprovalPathDetailsDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
-
-            var approvalPath = Mapper.Map(updateEntity, queryResult.Data.FirstOrDefault());
-            approvalPath.ApprovalPathItems.ToList().ForEach(approvalPath => approvalPath.IsActive = true);
-            UpdateSequenceNumber(approvalPath.ApprovalPathItems);
-
-            var approvalPathUpdate = new UpdateEntitiesCommand<ApprovalPath>(DbContext, approvalPath);
-            var approvalPathResult = await approvalPathUpdate.ExecuteAsync();
-            if (approvalPathResult.Failed)
-                return Response<ApprovalPathDetailsDto>.DatabaseRequestError(approvalPathResult.ErrorMessage);
-
-            var mappedResult = Mapper.Map<ApprovalPathDetailsDto>(approvalPathResult.Data.FirstOrDefault());
-            return Response<ApprovalPathDetailsDto>.Success(mappedResult);
+            catch(Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ApprovalPathDetailsDto>.BadRequestError(
+                    $"Error while updating approval path: {id}.");
+            }
         }
 
-        public async Task<Response<ApprovalPathDetailsDto>> DeleteApprovalPathAsync(Guid entityId)
+        public async Task<Response<bool>> DeleteApprovalPathAsync(Guid id)
         {
-            return await DeleteEntityAsync<
-                ApprovalPath,
-                ApprovalPathDetailsDto>(entityId);
+            try
+            {
+                await _deleteCommand.ExecuteAsync(new ApprovalPathDeleteCommandModel { ApprovalPathId = id });
+
+                var entityResult = _deleteCommand.GetResult();
+                return Response<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while deleting approval path with id: {id}.");
+            }
         }
 
         public async Task<Response<List<ApprovalPathItemDto>>> GetApprovalPathItemsAsync(
             Guid approvalPathId,
-            Request<ApprovalPathItemsCriteria> request)
+            ApprovalPathItemsCriteriaDto criteria)
         {
-            request.Criteria.ApprovalPathId = approvalPathId;
-            request.Criteria.SortByOrderNo = true;
+            try
+            {
+                var listCriteria = Mapper.Map<ApprovalPathItemListCriteria>(criteria);
+                listCriteria.ApprovalPathId = approvalPathId;
+                var approvalItemsResult = await _approvalPathItemListQuery
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
+                var totalCount = _approvalPathItemListQuery.GetTotalCount();
 
-            var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, request);
-            var approvalItemsResult = await approvalItemsQuery.ExecuteQueryAsync();
-            if (approvalItemsResult.Failed)
-                return Response<List<ApprovalPathItemDto>>.DatabaseRequestError(approvalItemsResult.ErrorMessage);
-
-            var mappedResult = Mapper.Map<IEnumerable<ApprovalPathItemDto>>(approvalItemsResult.Data);
-            return Response<List<ApprovalPathItemDto>>.Success(mappedResult.ToList(), approvalItemsResult.TotalCount);
+                return Response<List<ApprovalPathItemDto>>.Success(approvalItemsResult, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ApprovalPathItemDto>>.BadRequestError(
+                    $"Error while retrieving approval path items with approval path id: {approvalPathId}.");
+            }
         }
 
-        public async Task<Response<ApprovalPathItemDto>> CreateApprovalPathItemAsync(
+        public async Task<Response<IdResponseDto>> CreateApprovalPathItemAsync(
             Guid approvalPathId,
             ApprovalPathItemCreateDto payload)
         {
-            var sequenceNumber = 0;
-            var approvalPathResponse = await GetApprovalPathAsync(approvalPathId);
-            if (approvalPathResponse.Succeeded && approvalPathResponse.Data != null)
+            try
             {
-                sequenceNumber = approvalPathResponse.Data.ApprovalPathItems
-                    .Select(item => item.ApprovalOrderNumber)
-                    .DefaultIfEmpty(0)
-                    .Max() + 1;
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                var commandModel = Mapper.Map<ApprovalPathItemCreateCommandModel>(payload);
+                commandModel.ApprovalPathId = approvalPathId;
+
+                await _itemCreateCommand.ExecuteAsync(commandModel);
+
+                var entityResult = _itemCreateCommand.GetResult();
+                //var response = await GetApprovalPathItemsAsync(id, new ApprovalPathItemsCriteriaDto { Id = entityResult.Id});
+                return Response<IdResponseDto>.Success(entityResult);
             }
-
-            var approvalPathItem = Mapper.Map<ApprovalPathItem>(payload);
-            if (Equals(approvalPathItem, null))
-                return Response<ApprovalPathItemDto>.DatabaseRequestError(
-                    Resource.GetString(CoreResource.EntityNotFound));
-
-            approvalPathItem.ApprovalOrderNumber = sequenceNumber;
-            approvalPathItem.ApprovalPathId = approvalPathId;
-            approvalPathItem.IsActive = true;
-
-            var approvalPathItemCreate = new CreateEntitiesCommand<ApprovalPathItem>(DbContext, approvalPathItem);
-            var approvalPathItemResult = await approvalPathItemCreate.ExecuteAsync();
-            if (approvalPathItemResult.Failed)
-                return Response<ApprovalPathItemDto>.DatabaseRequestError(approvalPathItemResult.ErrorMessage);
-
-            var mappedResult = Mapper.Map<ApprovalPathItemDto>(
-                approvalPathItemResult.Data.FirstOrDefault());
-            return Response<ApprovalPathItemDto>.Success(mappedResult);
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating approval path item with approval path  id: {approvalPathId}.");
+            }
         }
 
         public async Task<Response<ApprovalPathItemDto>> UpdateApprovalPathItemAsync(
@@ -181,206 +225,130 @@ namespace Coengineer.Portal.Administration.Domain
             Guid itemId,
             ApprovalPathItemUpdateDto payload)
         {
-            var request = new Request<ApprovalPathsCriteria>(new ApprovalPathsCriteria() {
-                Id = id,
-                IncludeApprovalPathItems = true
-            });
-            var query = new GetApprovalPathsQuery(DbContext, request);
-            var queryResponse = await query.ExecuteQueryAsync();
-            if (queryResponse.Failed)
-                return Response<ApprovalPathItemDto>.DatabaseRequestError(queryResponse.ErrorMessage);
-            if (queryResponse.Data.IsNullOrEmpty())
-                return Response<ApprovalPathItemDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
-
-            var approvalPath = queryResponse.Data.FirstOrDefault();
-            var approvalPathItem = approvalPath.ApprovalPathItems
-                .FirstOrDefault(item => item.IsActive && item.Id == itemId);
-            if (approvalPathItem == null)
-                return Response<ApprovalPathItemDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, itemId));
-
-            approvalPathItem.Approver = null;
-            Mapper.Map(payload, approvalPathItem);
-
-            var command = new UpdateEntitiesCommand<ApprovalPathItem>(DbContext, approvalPathItem);
-            var commandResponse = await command.ExecuteAsync();
-            if (commandResponse.Failed)
-                return Response<ApprovalPathItemDto>.DatabaseRequestError(queryResponse.ErrorMessage);
-
-            var updatedItem = Mapper.Map<ApprovalPathItemDto>(commandResponse.Data.FirstOrDefault());
-            return Response<ApprovalPathItemDto>.Success(updatedItem);
-        }
-
-        public async Task<Response<ApprovalPathItemDto>> DeleteApprovalPathItemAsync(
-            Guid approvalPathId,
-            Guid approvalPathItemId)
-        {
-            var approvalItemCriteria = new ApprovalPathItemsCriteria()
+            try
             {
-                Id = approvalPathItemId,
-                ApprovalPathId = approvalPathId
-            };
-            var dbRequest = new Request<ApprovalPathItemsCriteria>(approvalItemCriteria);
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<ApprovalPathItemDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
 
-            var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, dbRequest);
-            var approvalItemsResult = await approvalItemsQuery.ExecuteQueryAsync();
-            if (approvalItemsResult.Failed)
-                return Response<ApprovalPathItemDto>.DatabaseRequestError(approvalItemsResult.ErrorMessage);
+                // Execute update entity
+                var commandModel = Mapper.Map<ApprovalPathItemUpdateCommandModel>(payload);
+                commandModel.ApprovalPathId = id;
+                commandModel.ApprovalPathItemId = itemId;
 
-            // Execute entity deletion
-            var deleteRequest = new DeleteEntitiesCommand<ApprovalPathItem>(DbContext,
-                approvalItemsResult.Data?.FirstOrDefault());
-            var deleteResult = await deleteRequest.ExecuteAsync();
-            if (deleteResult.Failed)
-                return Response<ApprovalPathItemDto>.DatabaseRequestError(deleteResult.ErrorMessage);
+                await _itemUpdateCommand.ExecuteAsync(commandModel);
 
-            var approvalPathItemsResponse = await GetApprovalPathItemsAsync(approvalPathId, new Request<ApprovalPathItemsCriteria>());
-            if (approvalPathItemsResponse.Succeeded && !approvalPathItemsResponse.Data.IsNullOrEmpty())
-            {
-                var approvalPathItems = Mapper.Map<List<ApprovalPathItem>>(approvalPathItemsResponse.Data);
-                UpdateSequenceNumber(approvalPathItems);
+                var entityResult = _itemUpdateCommand.GetResult();
+                var response = await GetApprovalPathItemsAsync(id, new ApprovalPathItemsCriteriaDto { Id = entityResult.Id});
 
-                var updateCommand = new UpdateEntitiesCommand<ApprovalPathItem>(
-                    DbContext, approvalPathItems.ToArray());
-                await updateCommand.ExecuteAsync();
+                return Response<ApprovalPathItemDto>.Success(response.Data.FirstOrDefault());
             }
-
-            var mappedResult = Mapper.Map<ApprovalPathItemDto>(approvalItemsResult.Data?.FirstOrDefault());
-            return Response<ApprovalPathItemDto>.Success(mappedResult);
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ApprovalPathItemDto>.BadRequestError(
+                    $"Error while updating approval path item with item id: {itemId}.");
+            }
         }
 
-        public async Task<Response<ApprovalPathItemDto>> DeactivateApprovalPathItemAsync(
+        public async Task<Response<bool>> DeleteApprovalPathItemAsync(
             Guid approvalPathId,
             Guid approvalPathItemId)
         {
-            var approvalItemCriteria = new ApprovalPathItemsCriteria()
+            try
             {
-                ApprovalPathId = approvalPathId, SortByOrderNo = true
-            };
-            var dbRequest = new Request<ApprovalPathItemsCriteria>(approvalItemCriteria);
-            var approvalItemsQuery = new GetApprovalPathItemsQuery(DbContext, dbRequest);
-            var approvalItemsResult = await approvalItemsQuery.ExecuteQueryAsync();
-            if (approvalItemsResult.Failed)
-                return Response<ApprovalPathItemDto>.DatabaseRequestError(approvalItemsResult.ErrorMessage);
-            if (approvalItemsResult.Data.IsNullOrEmpty())
-                return Response<ApprovalPathItemDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, approvalPathId));
+                await _itemDeleteCommand.ExecuteAsync(
+                    new ApprovalPathItemDeleteCommandModel 
+                    {
+                        ApprovalPathItemId = approvalPathItemId,
+                        ApprovalPathId = approvalPathId,
+                    });
+                var entityResult = _itemDeleteCommand.GetResult();
 
-            var apprvalItems = approvalItemsResult.Data
-                .AsEnumerable()
-                .Select(item =>
-                {
-                    item.Approver = null;
-                    item.IsActive = item.Id == approvalPathItemId ? false : item.IsActive;
-                    return item;
-                })
-                .ToList();
-
-            var deactivatedEntity = apprvalItems.FirstOrDefault(a => a.Id == approvalPathItemId);
-            UpdateSequenceNumber(apprvalItems);
-
-            var command = new UpdateEntitiesCommand<ApprovalPathItem>(
-                DbContext, apprvalItems.ToArray());
-            var commandResponse = await command.ExecuteAsync();
-            if (commandResponse.Failed)
-                return Response<ApprovalPathItemDto>.DatabaseRequestError(commandResponse.ErrorMessage);
-
-            var deactivatedEntityDto = Mapper.Map<ApprovalPathItemDto>(deactivatedEntity);
-            return Response< ApprovalPathItemDto>.Success(deactivatedEntityDto);
+                return Response<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<bool>.BadRequestError(
+                    $"Error while deleting approval path item with id: {approvalPathId}.");
+            }
         }
 
         public async Task<Response<List<ApprovalPathDetailsDto>>> GetEntitiesByApproverAsync(
             Guid approverId)
         {
-            var itemRequest = new Request<ApprovalPathItemsCriteria>(new ApprovalPathItemsCriteria()
-            {
-                ApproverId = approverId
-            });
-            var itemQuery = new GetApprovalPathItemsQuery(DbContext, itemRequest);
-            var itemResponse = await itemQuery.ExecuteQueryAsync();
-            if (itemResponse.Failed)
-                return Response<List<ApprovalPathDetailsDto>>.DatabaseRequestError(itemResponse.ErrorMessage);
-            if (itemResponse.Data.IsNullOrEmpty())
-                return Response<List<ApprovalPathDetailsDto>>.Success(new List<ApprovalPathDetailsDto>());
-            
 
-            var approvalPathIds = itemResponse.Data.Select(item => item.ApprovalPathId).Distinct().ToList();
-            var pathRequest = new Request<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
+            try
             {
-                Ids = approvalPathIds,
-                IncludeApprovalPathItems = true
-            });
-            var pathQuery = new GetApprovalPathsQuery(DbContext, pathRequest);
-            var pathResponse = await pathQuery.ExecuteQueryAsync();
-            if (pathResponse.Failed)
-                return Response<List<ApprovalPathDetailsDto>>.DatabaseRequestError(pathResponse.ErrorMessage);
+                var approvalPathItemsResult = await Task.Run(() => _approvalPathItemListQuery
+                    .GetQuery(new ApprovalPathItemListCriteria { ApproverId = approverId })
+                    .ToList());
+                if (approvalPathItemsResult.IsNullOrEmpty())
+                    return Response<List<ApprovalPathDetailsDto>>.Success(new List<ApprovalPathDetailsDto>());
 
-            var entities = Mapper.Map<List<ApprovalPathDetailsDto>>(pathResponse.Data);
-            return Response<List<ApprovalPathDetailsDto>>.Success(entities, pathResponse.TotalCount);
+                var approvalPathIds = approvalPathItemsResult
+                    .Select(item => item.ApprovalPathId)
+                    .Distinct()
+                    .ToList();
+
+                var approvalPathsResult = await Task.Run(() => _approvalPathListQuery
+                    .GetQuery(new ApprovalPathListCriteria { Ids = approvalPathIds })
+                    .ToList());
+                var totalCount = _approvalPathListQuery.GetTotalCount();
+
+                return Response<List<ApprovalPathDetailsDto>>.Success(approvalPathsResult, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ApprovalPathDetailsDto>>.BadRequestError(
+                    $"Error while retrieving approval paths by approver with id {approverId}.");
+            }
         }
 
         public async Task<Response<ApprovalPathDetailsDto>> CloneApprovalPathAsync(
             Guid id,
             ApprovalPathCloneDto payload)
         {
-            var request = new Request<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
+            try
             {
-                Id = id,
-                IncludeApprovalPathItems = true
-            });
-            var query = new GetApprovalPathsQuery(DbContext, request);
-            var queryResponse = await query.ExecuteQueryAsync();
-            if (queryResponse.Failed)
-                return Response<ApprovalPathDetailsDto>.DatabaseRequestError(queryResponse.ErrorMessage);
-            if (queryResponse.Data.IsNullOrEmpty())
-                return Response<ApprovalPathDetailsDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.EntityNotFound, id));
+                var commandModel = Mapper.Map<ApprovalPathCloneCommandModel>(payload);
+                commandModel.ApprovalPathId = id;
+                await _cloneCommand.ExecuteAsync(commandModel);
 
-            var createPayload = Mapper.Map<ApprovalPathCreateDto>(queryResponse.Data.FirstOrDefault());
-            var entity = Mapper.Map<ApprovalPath>(createPayload);
-            Mapper.Map(payload, entity);
-            entity.ApprovalPathItems.ToList().ForEach(approvalPath => approvalPath.IsActive = true);
-            UpdateSequenceNumber(entity.ApprovalPathItems);
+                var entityResult = _cloneCommand.GetResult();
 
-            var command = new CreateEntitiesCommand<ApprovalPath>(DbContext, entity);
-            var commandResponse = await command.ExecuteAsync();
-            if (commandResponse.Failed)
-                return Response<ApprovalPathDetailsDto>.DatabaseRequestError(commandResponse.ErrorMessage);
-
-            return Response<ApprovalPathDetailsDto>.Success(
-                Mapper.Map<ApprovalPathDetailsDto>(commandResponse.Data.FirstOrDefault()));
+                return await GetApprovalPathAsync(entityResult.Id);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ApprovalPathDetailsDto>.BadRequestError(
+                    $"Error while cloning approval path with id: {id}.");
+            }
         }
 
         public async Task<Response<ApprovalPathDetailsDto>> GetApprovalPathByCodeAsync(EntityType entityType)
         {
-            var request = new Request<ApprovalPathsCriteria>(new ApprovalPathsCriteria()
+            try
             {
-                EntityType = entityType,
-                UserId = UserContext.UserId,
-                IncludeApprovalPathItems = true
-            });
-            var query = new GetApprovalPathsQuery(DbContext, request);
-            var response = await query.ExecuteQueryAsync();
-            if (response.Failed)
-                return Response<ApprovalPathDetailsDto>.DatabaseRequestError(response.ErrorMessage);
+                var approvalPathResult = await Task.Run(() => _approvalPathListQuery
+                    .GetQuery(new ApprovalPathListCriteria
+                    {
+                        EntityType = entityType,
+                        UserId = UserContext.UserId
+                    }).FirstOrDefault());
 
-            var entity = Mapper.Map<ApprovalPathDetailsDto>(response.Data.FirstOrDefault());
-            return Response<ApprovalPathDetailsDto>.Success(entity);
-        }
-
-        private static void UpdateSequenceNumber(IEnumerable<ApprovalPathItem> approvalPathItems)
-        {
-            if (approvalPathItems.IsNullOrEmpty()) return;
-
-            var sequenceNumber = 0;
-            approvalPathItems = approvalPathItems
-                .Where(approvalPathItem => approvalPathItem.IsActive)
-                .Select(approvalPathItem =>
-                {
-                    approvalPathItem.ApprovalOrderNumber = ++sequenceNumber;
-                    return approvalPathItem;
-                }).ToList();
+                return Response<ApprovalPathDetailsDto>.Success(approvalPathResult);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ApprovalPathDetailsDto>.BadRequestError(
+                    $"Error while retrieving approval paths details by EntityType : {Enum.GetName(entityType)}.");
+            }
         }
 
         public async Task<Response<List<EntityModuleApprovalPathDto>>> GetEntityApprovalPathsAsync(

@@ -75,8 +75,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("histories")]
         public async Task<IActionResult> SearchApprovalHistoriesAsync([FromBody] ApprovalHistoriesCriteria criteria)
         {
-            var request = new Request<ApprovalHistoriesCriteria>(criteria);
-            var status = await _approvalService.GetApprovalHistoriesAsync(request);
+            var status = await _approvalService.GetApprovalHistoriesAsync(criteria);
             return Ok(status);
         }
     }

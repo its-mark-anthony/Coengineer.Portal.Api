@@ -107,8 +107,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be deleted.</param>
         [HttpDelete]
         [Route("{id}")]
-        [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
@@ -141,7 +141,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="payload">Create approval path item payload</param>
         [HttpPost]
         [Route("{id}/items")]
-        [ProducesResponseType(typeof(Response<ApprovalPathItemDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> CreateApprovalPathItemAsync(
             Guid id,
@@ -179,7 +179,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="approvalPathItemId">Id of the approval path item to be deleted</param>
         [HttpDelete]
         [Route("{id}/items/{approvalPathItemId}")]
-        [ProducesResponseType(typeof(Response<ApprovalPathItemDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> DeleteUserModuleApprovalPathAsync(
             Guid id,

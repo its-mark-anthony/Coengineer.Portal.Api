@@ -141,6 +141,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             // Validate User Account
             var inActiveUser = context.Users
+                .AsNoTracking()
                 .Any(user => user.Id == UserContext.UserId &&
                      user.IsActive == false);
             if (inActiveUser)
@@ -150,6 +151,15 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
 
             _timesheet = timesheets.FirstOrDefault();
+
+            if (_timesheet.Status == ApprovalStatus.WaitingForApproval ||
+                _timesheet.Status == ApprovalStatus.Approved)
+            {
+                _errorMessages.Add($"Cannot save timesheet that is already approved or waiting for approval. " +
+                    $"From: {_timesheet.DateFrom.GetDateStringByFormat("{0:MMM dd yyyy}")} To: {_timesheet.DateTo.GetDateStringByFormat("{0:MMM dd yyyy}")}. Kindly check again.");
+                return false;
+            }
+
             return timesheets.Count() < 2;
         }
     }

@@ -269,5 +269,41 @@ namespace Coengineer.Portal.ApiClient
         {
             return await DeleteEntityAsync<bool>(id);
         }
+
+        public async Task<Response<UserStatusDto>> GetUserStatusAsync(Guid id)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/status";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiEntityResponseAsync<UserStatusDto>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<UserStatusDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<UserStatusDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<bool>> CloseUserPendingApprovalAsync(Guid id)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/close-pending-approvals";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+
+                return apiResponse.IsSuccessStatusCode ?
+                    await MapApiEntityResponseAsync<bool>(apiResponse.Content) :
+                    MapApiErrorEntityResponse<bool>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<bool>(exception.Message);
+            }
+        }
     }
 }

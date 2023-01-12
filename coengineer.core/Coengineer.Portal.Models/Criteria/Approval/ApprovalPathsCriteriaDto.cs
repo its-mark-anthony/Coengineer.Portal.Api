@@ -3,7 +3,7 @@ using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
-    public class ApprovalPathsCriteriaDto : EntityBaseCriteria
+    public class ApprovalPathsCriteriaDto : BaseFilterCriteria
     {
         public string Name { get; set; }
 
