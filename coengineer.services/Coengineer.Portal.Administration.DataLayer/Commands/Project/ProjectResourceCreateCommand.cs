@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -14,7 +15,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbCommandBase2<ProjectResourceCreateCommandModel, IdResponseDto>,
         IProjectResourceCreateCommand
     {
-        private ProjectResource _createEntityRef;
+        private List<ProjectResource> _createEntityRef = new List<ProjectResource>();
 
         public ProjectResourceCreateCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
@@ -22,16 +23,19 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
-            _createEntityRef = new ProjectResource()
+            foreach(var userId in _cmd.UserIds)
             {
-                ProjectId = _cmd.ProjectId,
-                ProjectTaskId = _cmd.TaskId,
-                UserId = _cmd.UserId
-            };
+                _createEntityRef.Add(new ProjectResource()
+                {
+                    ProjectId = _cmd.ProjectId,
+                    ProjectTaskId = _cmd.TaskId,
+                    UserId = userId
+                });
+            }
 
-            await DbContext.AddAsync(_createEntityRef);
+            await DbContext.AddRangeAsync(_createEntityRef);
 
-            _result.Id = _createEntityRef.Id;
+            _result.Id = _createEntityRef.FirstOrDefault().ProjectId;
         }
 
         protected override bool ValidateModel()
@@ -40,14 +44,14 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var IsProjectExist = context.Projects.Any(project => project.Id.Equals(_cmd.ProjectId));
             var IsTaskExist = context.ProjectTasks.Any(task => task.Id.Equals(_cmd.TaskId));
-            var IsUserExist = context.Users.Any(user => user.Id.Equals(_cmd.UserId));
+            var IsUserExist = context.Users.Any(user => _cmd.UserIds.Contains(user.Id));
 
             var recordAlreadyExist = context.ProjectResources
                 .Any(resource => resource.ProjectId.Equals(_cmd.ProjectId) &&
                 resource.ProjectTaskId.Equals(_cmd.TaskId) &&
-                resource.UserId.Equals(_cmd.UserId));
+                _cmd.UserIds.Contains(resource.UserId));
             if (recordAlreadyExist)
-                _errorMessages.Add($"User with id {_cmd.UserId} is already assigned to the task.");
+                _errorMessages.Add($"One or more users were already assigned to the task.");
 
             return IsProjectExist && IsTaskExist && IsUserExist && !recordAlreadyExist;
         }
@@ -57,7 +61,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid ProjectId { get; set; }
 
-        public Guid UserId { get; set; }
+        public IEnumerable<Guid> UserIds { get; set; }
 
         public Guid TaskId { get; set; }
     }
