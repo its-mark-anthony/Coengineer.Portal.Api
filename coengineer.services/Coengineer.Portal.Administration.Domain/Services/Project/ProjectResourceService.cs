@@ -73,7 +73,7 @@ namespace Coengineer.Portal.Administration.Domain
                 {
                     ProjectId = projectId,
                     TaskId = payload.TaskId,
-                    UserId = payload.UserId
+                    UserIds = payload.UserIds
                 });
 
                 var entityResult = _createCommand.GetResult();
@@ -88,7 +88,8 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
-                    $"Error while assigning project resource with user id: {payload.UserId}.");
+                    $"Error while assigning project resource with user id: " +
+                    $"{string.Join(",", payload.UserIds.ToArray())}.");
             }
         }
 
