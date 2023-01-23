@@ -192,7 +192,7 @@ namespace Coengineer.Portal.Administration.Domain
                 // Delete existing timesheet if exist
                 var weekTimesheet = await GetUserTimesheetByDateAsync(startDate);
                 var payload = new TimesheetSaveDto();
-                if (weekTimesheet != null)
+                if (weekTimesheet != null && weekTimesheet.Data != null)
                 {
                     if (weekTimesheet.Data.ApprovalStatus == ApprovalStatus.Approved ||
                         weekTimesheet.Data.ApprovalStatus == ApprovalStatus.WaitingForApproval ||
