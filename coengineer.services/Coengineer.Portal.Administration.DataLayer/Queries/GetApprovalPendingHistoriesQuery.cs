@@ -36,21 +36,35 @@ namespace Coengineer.Portal.Administration.DataLayer
             var approvalPathIds = userApprovalPaths.Select(entity => entity.Id);
 
             // Gets all the users assigned to my/all approval path
-            var usersAssignedIds = _context.Users
+            IQueryable<Guid> assignedIds = default;
+            if (Criteria.EntityType == EntityType.Project)
+            {
+                assignedIds = _context.Projects
+                    .Include(entity => entity.EntityModuleApprovalPaths)
+                    .Where(entity => entity.EntityModuleApprovalPaths
+                       .Any(entityPath => entityPath.TargetEntityType == Criteria.TargetEntityType &&
+                           entityPath.EntityType == Criteria.EntityType && approvalPathIds.Contains(entityPath.ApprovalPathId)))
+                    .Select(entity => entity.Id);
+            }
+            else
+            {
+                assignedIds = _context.Users
                .Include(entity => entity.EntityModuleApprovalPaths)
                .Where(entity => entity.EntityModuleApprovalPaths
-                   .Any(entityPath => entityPath.TargetEntityType == Criteria.EntityType &&
-                       entityPath.EntityType == EntityType.User && approvalPathIds.Contains(entityPath.ApprovalPathId)) &&
+                   .Any(entityPath => entityPath.TargetEntityType == Criteria.TargetEntityType &&
+                       entityPath.EntityType == Criteria.EntityType && approvalPathIds.Contains(entityPath.ApprovalPathId)) &&
                    entity.IsActive)
                .Select(entity => entity.Id);
+            }
 
             // Get all the entities assigned to my/all approval path
             var entitiesAssigned = _context.EntityModuleApprovalPaths
-                .Where(entity => entity.TargetEntityType == Criteria.EntityType &&
+                .Where(entity => entity.TargetEntityType == Criteria.TargetEntityType &&
                     approvalPathIds.Contains(entity.ApprovalPathId))
                 .ConditionalWhere(() => Criteria.EntityReferenceId.HasValue,
                        entity => entity.EntityId == Criteria.EntityReferenceId.Value)
                 .Select(entity => entity)
+                .Distinct()
                 .AsEnumerable();
 
             // Gets the associated approver for the logged in user
@@ -65,9 +79,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             // However, the issue on this one is its fully dependent on CreatedOn, so once the
             // CreatedOn is incorrectly added in the database, the record will mess up
             var orderedHistories = _context.ApprovalHistories
-                .Where(entity => entity.TargetEntityType == Criteria.EntityType &&
+                .Where(entity => entity.TargetEntityType == Criteria.TargetEntityType &&
                     entitiesAssigned.Any(approvalPaths => approvalPaths.EntityId == entity.EntityReferenceId) &&
-                    usersAssignedIds.Contains(entity.UserId))
+                    (entity.EntityReferenceId.HasValue ? assignedIds.Contains(entity.EntityReferenceId.Value) : true))
                 .Include(entity => entity.User)
                 .Include(entity => entity.Approver)
                     .ThenInclude(approver => approver.User)
@@ -83,7 +97,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var entityIds = new List<Guid>();
             if (Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue)
             {
-                if (Criteria.EntityType.Equals(EntityType.Timesheet))
+                if (Criteria.TargetEntityType.Equals(EntityType.Timesheet))
                 {
                     orderedHistories = orderedHistories
                         .Where(source => _context.Timesheets.Any(timesheet => timesheet.Id.Equals(source.EntityId) &&
@@ -91,7 +105,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                                timesheet.DateTo <= Criteria.DateTo.Value))
                         .OrderByDescending(entity => entity.CreatedOn);
                 }
-                else if (Criteria.EntityType.Equals(EntityType.Timeoff))
+                else if (Criteria.TargetEntityType.Equals(EntityType.Timeoff))
                 {
                     orderedHistories = orderedHistories
                         .Where(source => _context.TimeoffRanges.Any(timeoff => timeoff.Id.Equals(source.EntityId) &&
@@ -121,10 +135,14 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             // Obtain only valid approval histories
             pendingHistories = pendingHistories
-                .ConditionalWhere(() => Criteria.EntityType.Equals(EntityType.Timesheet),
+                .ConditionalWhere(() => Criteria.TargetEntityType.Equals(EntityType.Timesheet),
                     source => _context.Timesheets.Any(timesheet => timesheet.Id.Equals(source.EntityId)))
-                .ConditionalWhere(() => Criteria.EntityType.Equals(EntityType.Timeoff),
-                    source => _context.TimeoffRanges.Any(timeoff => timeoff.Id.Equals(source.EntityId)));
+                .ConditionalWhere(() => Criteria.TargetEntityType.Equals(EntityType.Timeoff),
+                    source => _context.TimeoffRanges.Any(timeoff => timeoff.Id.Equals(source.EntityId)))
+                .ConditionalWhere(() => Criteria.TargetEntityType.Equals(EntityType.Procurement),
+                    source => _context.Procurements.Any(procurement => procurement.Id.Equals(source.EntityId)))
+                .ConditionalWhere(() => Criteria.TargetEntityType.Equals(EntityType.Invoice),
+                    source => _context.Procurements.Any(invoice => invoice.Id.Equals(source.EntityId)));
 
             // TODO(apascual): Compare this query result against the pendingApprovalsQuery on unit test
             //var testGroup = _context.ApprovalHistories

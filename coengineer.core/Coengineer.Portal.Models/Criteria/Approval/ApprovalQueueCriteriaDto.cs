@@ -15,6 +15,8 @@ namespace Coengineer.Portal.Models
 
         public EntityType EntityType { get; set; }
 
+        public EntityType TargetEntityType { get; set; }
+
         public string UserName { get; set; }
 
         public Instant? DateFrom { get; set; }

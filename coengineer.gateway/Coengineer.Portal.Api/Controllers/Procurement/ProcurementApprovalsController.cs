@@ -51,7 +51,7 @@ namespace Coengineer.Portal.Api.Controllers
             [FromQuery] ApprovalQueueCriteriaDto criteria)
         {
             var apiCriteria = mapper.Map<ApprovalQueueCriteria>(criteria);
-            apiCriteria.EntityType = EntityType.Procurement;
+            apiCriteria.TargetEntityType = EntityType.Procurement;
 
             var response = await _apiApprovalService.GetAllApprovalQueuesAsync(apiCriteria);
             return ApiResponse(response);

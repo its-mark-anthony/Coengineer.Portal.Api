@@ -19,7 +19,8 @@ namespace Coengineer.Portal.EngineeringDb.Api
                     Host = environment.RedisHost,
                     Port = Convert.ToUInt16(environment.RedisPort),
                     User = environment.RedisUser,
-                    Password = environment.RedisPassword
+                    Password = environment.RedisPassword,
+                    MaxStoreTimeInHour = 24
                 };
             });
 
