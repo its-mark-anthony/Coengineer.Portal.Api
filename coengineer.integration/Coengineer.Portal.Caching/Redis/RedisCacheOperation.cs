@@ -52,7 +52,7 @@ namespace Coengineer.Portal.Caching.Redis
 
             TimeSpan timeSpan = hours.HasValue ?
                 TimeSpan.FromHours(GetExpirationInHours(hours.Value)) :
-                TimeSpan.MaxValue;
+                TimeSpan.FromHours(GetMaxExipirationInHours());
 
             await cmd.StringSetAsync(
                 key,
@@ -73,7 +73,7 @@ namespace Coengineer.Portal.Caching.Redis
 
             TimeSpan timeSpan = hours.HasValue ?
                 TimeSpan.FromHours(GetExpirationInHours(hours.Value)) :
-                TimeSpan.MaxValue;
+                TimeSpan.FromHours(GetMaxExipirationInHours());
 
             await cmd.StringSetAsync(
                 key,
@@ -141,6 +141,11 @@ namespace Coengineer.Portal.Caching.Redis
             }
 
             return _config.MaxStoreTimeInHour;
+        }
+
+        private double GetMaxExipirationInHours()
+        {
+            return _config.MaxStoreTimeInHour > 0 ? _config.MaxStoreTimeInHour : 24;
         }
     }
 }
