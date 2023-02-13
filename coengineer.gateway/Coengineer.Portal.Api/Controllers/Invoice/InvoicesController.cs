@@ -46,7 +46,10 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("invoices")]
         [ProducesResponseType(typeof(Response<List<InvoiceDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.InvoiceView)]
+        [AuthorizePermission(
+            PermissionCode.InvoiceView,
+            PermissionCode.ProjectView
+        )]
         public async Task<IActionResult> GetAllAsync(
             [FromQuery] InvoicesCriteriaDto criteria)
         {
@@ -61,7 +64,10 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("invoices/{id}")]
         [ProducesResponseType(typeof(Response<InvoiceDto>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.InvoiceView)]
+        [AuthorizePermission(
+            PermissionCode.InvoiceView,
+            PermissionCode.ProjectView
+        )]
         public async Task<IActionResult> GetAsync(Guid id)
         {
             var response = await _apiInvoiceService.GetInvoiceAsync(id);
@@ -140,7 +146,10 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("invoices/{id}/lineItems")]
         [ProducesResponseType(typeof(Response<List<InvoiceLineItemDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.InvoiceView)]
+        [AuthorizePermission(
+            PermissionCode.InvoiceView,
+            PermissionCode.ProjectView
+        )]
         public async Task<IActionResult> GetLineItemsAsync(Guid id)
         {
             var response = await _apiInvoiceService.GetInvoiceLineItemsAsync(id);
@@ -156,7 +165,10 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("invoices/{id}/lineItems/{lineItemId}")]
         [ProducesResponseType(typeof(Response<InvoiceLineItemDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<InvoiceLineItemDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.InvoiceView)]
+        [AuthorizePermission(
+            PermissionCode.InvoiceView,
+            PermissionCode.ProjectView
+        )]
         public async Task<IActionResult> GetLineItemAsync(
             Guid id,
             Guid lineItemId)
