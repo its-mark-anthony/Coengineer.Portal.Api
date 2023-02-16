@@ -47,7 +47,10 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("procurements")]
         [ProducesResponseType(typeof(Response<List<ProcurementDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProcurementView)]
+        [AuthorizePermission(
+            PermissionCode.ProcurementView,
+            PermissionCode.ProjectView
+        )]
         public async Task<IActionResult> GetProcurementsAsync(
             [FromQuery] ProcurementsCriteriaDto criteria)
         {
@@ -63,7 +66,10 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("procurements/{id}")]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.ProcurementView)]
+        [AuthorizePermission(
+            PermissionCode.ProcurementView,
+            PermissionCode.ProjectView
+        )]
         public async Task<IActionResult> GetProcurementAsync(Guid id)
         {
             var response = await _apiProcurementService.GetProcurementAsync(id);
@@ -143,7 +149,10 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("procurements/{id}/lineItems")]
         [ProducesResponseType(typeof(Response<List<ProcurementLineItemDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProcurementView)]
+        [AuthorizePermission(
+            PermissionCode.ProcurementView,
+            PermissionCode.ProjectView
+        )]
         public async Task<IActionResult> GetLineItemsAsync(Guid id)
         {
             var response = await _apiProcurementService.GetProcurementLineItemsAsync(id);
@@ -159,7 +168,10 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("procurements/{id}/lineItems/{lineItemId}")]
         [ProducesResponseType(typeof(Response<ProcurementLineItemDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProcurementLineItemDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.ProcurementView)]
+        [AuthorizePermission(
+            PermissionCode.ProcurementView,
+            PermissionCode.ProjectView
+        )]
         public async Task<IActionResult> GetProcurementLineItemAsync(
             Guid id,
             Guid lineItemId)

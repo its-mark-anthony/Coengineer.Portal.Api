@@ -73,7 +73,10 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("projects/{id}/procurements/{procurementId}")]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.ProjectManage)]
+        [AuthorizePermission(
+            PermissionCode.ProjectManage, 
+            PermissionCode.ProjectView
+        )]
         public async Task<IActionResult> GetProcurementAsync(
             Guid id,
             Guid procurementId)

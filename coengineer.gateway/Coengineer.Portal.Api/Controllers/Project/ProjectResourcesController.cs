@@ -47,7 +47,10 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
         [Route("projects/{id}/resources")]
-        [AuthorizePermission(PermissionCode.ProjectResourceView)]
+        [AuthorizePermission(
+            PermissionCode.ProjectResourceView,
+            PermissionCode.ProjectView
+        )]
         [ProducesResponseType(typeof(Response<List<ProjectResourceSummaryDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetProjectResources(
             Guid id,
