@@ -14,7 +14,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public LocalTime TimeOut { get; set; }
 
-        public Guid TaskId { get; set; }
+        public Guid? TaskId { get; set; }
 
         public BillingType BillingType { get; set; }
 

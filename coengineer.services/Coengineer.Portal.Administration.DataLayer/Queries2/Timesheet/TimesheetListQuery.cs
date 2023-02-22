@@ -48,7 +48,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
                     timesheet => timesheet.TimesheetDailies
                     .Any(timesheetDaily => timesheetDaily.TimesheetEntries
-                        .Any(timesheetEntry => _criteria.TaskIds.Contains(timesheetEntry.TaskId))
+                        .Any(timesheetEntry => timesheetEntry.TaskId.HasValue && _criteria.TaskIds.Contains(timesheetEntry.TaskId.Value))
                     ))
                 .AsEnumerable();
 
