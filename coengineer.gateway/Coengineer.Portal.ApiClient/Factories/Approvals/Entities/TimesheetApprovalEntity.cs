@@ -32,7 +32,7 @@ namespace Coengineer.Portal.ApiClient
             {
                 //Validate Project Ids of entries
                 var timesheetEntries = timesheet.Data.TimesheetDailies.SelectMany(daily => daily.TimesheetEntries);
-                if (timesheetEntries.Any(entry => Equals(entry.TaskId, Guid.Empty)))
+                if (timesheetEntries.Any(entry => !entry.TaskId.HasValue || Equals(entry.TaskId, Guid.Empty)))
                     return false;
 
                 //Validate Entries with 0 hours

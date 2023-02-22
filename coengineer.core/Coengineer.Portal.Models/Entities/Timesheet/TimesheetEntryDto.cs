@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public BillingType BillingType { get; set; }
 
-        public Guid TaskId { get; set; }
+        public Guid? TaskId { get; set; }
 
         public string Comment { get; set; }
 

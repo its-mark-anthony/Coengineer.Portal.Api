@@ -90,6 +90,8 @@
     <EmbeddedResource Include="Scripts\Timeoff\202211161004_Add-field-include-weekend.sql" />
     <EmbeddedResource Include="Scripts\ProjectResource\202211101356_Create-Project-Resource.sql" />
     <EmbeddedResource Include="Scripts\Company\202212221645_Create-Company-Holiday-Table-and-Initial-Seed.sql" />
+    <EmbeddedResource Include="Scripts\Timesheet\202302220811_Set-task-id-to-nullable.sql" />
+    <EmbeddedResource Include="Scripts\Timesheet\202302220845_Update-timesheet-entries-task-id-to-null.sql" />
   </ItemGroup>
 
   <ItemGroup>

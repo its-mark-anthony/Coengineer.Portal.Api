@@ -70,7 +70,9 @@ namespace Coengineer.Portal.ApiClient
                 entryTaskIds = timesheetResults
                     ?.SelectMany(timesheet =>
                         timesheet.TimesheetDailies?.SelectMany(daily =>
-                            daily.TimesheetEntries?.Select(entry => entry.TaskId)))?.Distinct().ToList();
+                            daily.TimesheetEntries?.Where(entry => entry.TaskId.HasValue)?.Select(entry => entry.TaskId.Value)))
+                    ?.Distinct()
+                    .ToList();
             }
             var projectCriteria = new ProjectsCriteriaDto()
             {

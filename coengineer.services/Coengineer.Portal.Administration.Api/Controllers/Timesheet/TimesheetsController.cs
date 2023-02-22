@@ -14,14 +14,11 @@ namespace Coengineer.Portal.Administration.Api.Controllers
     public class TimesheetsController : ControllerBase
     { 
         private readonly ITimesheetService _timesheetService;
-        private readonly ITimesheetEntryService _timesheetEntryService;
 
         public TimesheetsController(
-            ITimesheetService timesheetService,
-            ITimesheetEntryService timesheetEntryService)
+            ITimesheetService timesheetService)
         {
             _timesheetService = timesheetService;
-            _timesheetEntryService = timesheetEntryService;
         }
 
         [HttpPost]
@@ -63,16 +60,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             [FromBody] TimesheetOverduesCriteriaDto criteria)
         {
             var response = await _timesheetService.GetOverdueTimesheetAsync(criteria);
-            return Ok(response);
-        }
-
-        [HttpPost]
-        [Route("task-durations")]
-        public async Task<IActionResult> SearchTimesheetEntryTaskHoursAsync(
-            [FromBody] TimesheetEntriesCriteria criteria)
-        {
-            var request = new Request<TimesheetEntriesCriteria>(criteria);
-            var response = await _timesheetEntryService.GetEntryTaskActualHoursAsync(request);
             return Ok(response);
         }
 
