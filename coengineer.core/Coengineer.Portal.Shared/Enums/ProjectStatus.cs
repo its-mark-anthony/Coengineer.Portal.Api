@@ -8,5 +8,6 @@ namespace Coengineer.Portal.Shared
         None = 0,
         Open = 1,
         Closed = 2,
+        WorkInProgress = 3,
     }
 }
