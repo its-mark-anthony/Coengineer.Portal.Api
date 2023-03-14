@@ -15,6 +15,7 @@ namespace Coengineer.Portal.Administration.Domain
     public class TimesheetService : EntityServiceBase<AdministrationDbContext>, ITimesheetService
     {
         private readonly IApprovalService _approvalService;
+        private readonly IProjectResourceService _projectResourceService;
 
         private readonly ITimesheetListQuery _listQuery;
         private readonly ITimesheetOverdueQuery _overdueQuery;
@@ -28,6 +29,7 @@ namespace Coengineer.Portal.Administration.Domain
             ILogger<TimesheetService> logger,
 
             IApprovalService approvalService,
+            IProjectResourceService projectResourceService,
 
             ITimesheetListQuery listQuery,
             ITimesheetOverdueQuery overdueQuery,
@@ -36,6 +38,7 @@ namespace Coengineer.Portal.Administration.Domain
             : base(context, userContext, mapper, logger)
         {
             _approvalService = approvalService;
+            _projectResourceService = projectResourceService;
 
             _listQuery = listQuery;
             _overdueQuery = overdueQuery;
@@ -108,6 +111,8 @@ namespace Coengineer.Portal.Administration.Domain
                 var timesheet = await Task.Run(() => _listQuery.GetQuery(
                     new TimesheetListCriteria() { Id = entityResult.Id })
                 .FirstOrDefault());
+
+                await AssignProjectResource(timesheet);
 
                 return Response<TimesheetDto>.Success(timesheet);
             }
@@ -287,6 +292,20 @@ namespace Coengineer.Portal.Administration.Domain
             foreach (var timesheetDaily in payload.TimesheetDailies)
                 if (timesheetDaily.TimesheetEntries.IsNullOrEmpty())
                     timesheetDaily.TimesheetEntries = new List<TimesheetSaveEntryDto>();
+        }
+
+        private async Task AssignProjectResource(TimesheetDto timesheet)
+        {
+            var taskIds = timesheet.TimesheetDailies
+                .SelectMany(daily => daily.TimesheetEntries.Select(entry => entry.TaskId))
+                .Where(id => id.HasValue)
+                .Select(id => id.Value)
+                .Distinct();
+
+            if (taskIds.Any())
+                await _projectResourceService.AssignUserOnProjectResourceByTaskIdsAsync(timesheet.UserId, taskIds);
+
+            return;
         }
     }
 }
