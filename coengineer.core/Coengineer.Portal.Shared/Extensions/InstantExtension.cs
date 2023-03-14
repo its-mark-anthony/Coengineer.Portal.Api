@@ -9,8 +9,6 @@ namespace Coengineer.Portal.Shared
         /// Returns the Start Date of intial month
         /// </summary>
         /// <param name="date">Target Date Month</param>
-        /// <param name="offsetYear">Offset Year</param>
-        /// <param name="offsetMonth">Offset Month</param>
         public static Instant GetCurrentStartDate(this Instant date)
         {
             return Instant.FromDateTimeOffset(
@@ -18,6 +16,20 @@ namespace Coengineer.Portal.Shared
                     date.InUtc().Year,
                     date.InUtc().Month,
                     1,
+                    0, 0, 0, new TimeSpan(0, 0, 0)));
+        }
+
+        /// <summary>
+        /// Returns the Date without time
+        /// </summary>
+        /// <param name="date">Target Date Month</param>
+        public static Instant GetDateNoTime(this Instant date)
+        {
+            return Instant.FromDateTimeOffset(
+                new DateTimeOffset(
+                    date.InUtc().Year,
+                    date.InUtc().Month,
+                    date.InUtc().Day,
                     0, 0, 0, new TimeSpan(0, 0, 0)));
         }
 

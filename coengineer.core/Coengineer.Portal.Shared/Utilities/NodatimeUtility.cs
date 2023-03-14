@@ -330,6 +330,7 @@ namespace Coengineer.Portal.Shared
         /// <param name="endDate">End date</param>
         public static List<InstantRange> GetWeeksByDateRange(Instant startDate, Instant endDate)
         {
+            var endDateNoTime = endDate.GetDateNoTime();
             var days = Period.Between(startDate.InZone(DateTimeZone.Utc).LocalDateTime, endDate.InZone(DateTimeZone.Utc).LocalDateTime, PeriodUnits.Days);
 
             var monthlyWeekRange = new Dictionary<string, List<InstantRange>>();
@@ -354,7 +355,7 @@ namespace Coengineer.Portal.Shared
                     weekRanges = new List<InstantRange>();
 
                     // End the week range
-                    if (date >= endDate) { break; }
+                    if (date >= endDateNoTime) { break; }
                 }
                 else if (date.InUtc().DayOfWeek == IsoDayOfWeek.Sunday)
                 {
@@ -364,8 +365,8 @@ namespace Coengineer.Portal.Shared
 
                     // End the week range.
                     // Extend it if week is less than 3 days.
-                    if (date >= endDate &&
-                        date.Minus(endDate).Days > 3)
+                    if (date >= endDateNoTime &&
+                        date.Minus(endDateNoTime).Days > 3)
                     {
                         monthlyWeekRange.Add(dateKey, weekRanges);
                         break;

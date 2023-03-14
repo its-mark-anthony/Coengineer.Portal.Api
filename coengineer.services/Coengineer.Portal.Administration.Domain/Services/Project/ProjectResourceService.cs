@@ -16,6 +16,7 @@ namespace Coengineer.Portal.Administration.Domain
     {
         private readonly IProjectResourceListQuery _listQuery;
         private readonly IProjectResourceCreateCommand _createCommand;
+        private readonly IProjectResourceAssignCommand _assignCommand;
         private readonly IProjectResourceDeleteCommand _deleteCommand;
 
         public ProjectResourceService(
@@ -25,11 +26,13 @@ namespace Coengineer.Portal.Administration.Domain
 
             IProjectResourceListQuery listQuery,
             IProjectResourceCreateCommand createCommand,
+            IProjectResourceAssignCommand assignCommand,
             IProjectResourceDeleteCommand deleteCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _listQuery = listQuery;
             _createCommand = createCommand;
+            _assignCommand = assignCommand;
             _deleteCommand = deleteCommand;
         }
 
@@ -113,6 +116,35 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<bool>.BadRequestError(
                     $"Error while removing assignment of id {id} on project with id: {projectId}.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> AssignUserOnProjectResourceByTaskIdsAsync(
+            Guid userId,
+            IEnumerable<Guid> taskIds)
+        {
+            try
+            {
+                await _assignCommand.ExecuteAsync(new ProjectResourceAssignCommandModel
+                {
+                    UserId = userId,
+                    TaskIds = taskIds
+                });
+
+                var entityResult = _assignCommand.GetResult();
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (DatabaseAccessException ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.UnprocessableEntityError(ex.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while assigning project resource with user id: " +
+                    $"{string.Join(",", userId)}.");
             }
         }
     }
