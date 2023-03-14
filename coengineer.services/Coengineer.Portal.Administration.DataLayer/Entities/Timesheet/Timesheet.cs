@@ -18,6 +18,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<TimesheetDaily> TimesheetDailies { get; set; }
 
+        public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
+
         [NotMapped]
         public ApprovalHistory LatestHistory => ApprovalHistories?
             .GroupBy(history => history.EntityId)
@@ -28,8 +30,5 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         [NotMapped]
         public ApprovalStatus Status => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
-
-        [NotMapped]
-        public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
     }
 }

@@ -129,6 +129,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var timesheets = context.Timesheets
                 .Include(timesheet => timesheet.TimesheetDailies)
                     .ThenInclude(daily => daily.TimesheetEntries)
+                .Include(timesheet => timesheet.ApprovalHistories)
                 // Validate Timesheet date when creating new timesheet for user
                 .ConditionalWhere(() => !_cmd.Id.HasValue,
                        timesheet => timesheet.DateFrom == _cmd.DateFrom &&
@@ -151,10 +152,10 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
 
             _timesheet = timesheets.FirstOrDefault();
-            if (_timesheet != null && (_timesheet.Status == ApprovalStatus.WaitingForApproval ||
-                _timesheet.Status == ApprovalStatus.Approved))
+            if (_timesheet != null && !(_timesheet.Status == ApprovalStatus.Drafted ||
+                _timesheet.Status == ApprovalStatus.Reopened))
             {
-                _errorMessages.Add($"Cannot save timesheet that is already approved or waiting for approval. " +
+                _errorMessages.Add($"Cannot save timesheet that is not drafter or reopened. " +
                     $"From: {_timesheet.DateFrom.GetDateStringByFormat("{0:MMM dd yyyy}")} " +
                     $"To: {_timesheet.DateTo.GetDateStringByFormat("{0:MMM dd yyyy}")}. Kindly check again.");
                 return false;
