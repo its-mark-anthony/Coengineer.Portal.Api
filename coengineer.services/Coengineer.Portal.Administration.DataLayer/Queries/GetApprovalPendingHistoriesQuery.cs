@@ -142,7 +142,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => Criteria.TargetEntityType.Equals(EntityType.Procurement),
                     source => _context.Procurements.Any(procurement => procurement.Id.Equals(source.EntityId)))
                 .ConditionalWhere(() => Criteria.TargetEntityType.Equals(EntityType.Invoice),
-                    source => _context.Procurements.Any(invoice => invoice.Id.Equals(source.EntityId)));
+                    source => _context.Invoices.Any(invoice => invoice.Id.Equals(source.EntityId)));
 
             // TODO(apascual): Compare this query result against the pendingApprovalsQuery on unit test
             //var testGroup = _context.ApprovalHistories
