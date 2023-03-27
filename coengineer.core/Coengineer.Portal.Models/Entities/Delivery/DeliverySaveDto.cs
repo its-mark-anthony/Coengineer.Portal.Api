@@ -1,6 +1,5 @@
 ﻿using System;
 using System.ComponentModel;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -18,6 +17,6 @@ namespace Coengineer.Portal.Models
 
         public string Instructions { get; set; }
 
-        public Address Address { get; set; }
+        public AddressSaveDto Address { get; set; }
     }
 }

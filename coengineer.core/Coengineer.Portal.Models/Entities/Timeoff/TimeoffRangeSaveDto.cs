@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Models
 
         public string Comment { get; set; }
 
-        public bool includeWeekend { get; set; }
+        public bool IncludeWeekend { get; set; }
 
         public IEnumerable<AttachmentRequestDto> Attachments { get; set; }
     }

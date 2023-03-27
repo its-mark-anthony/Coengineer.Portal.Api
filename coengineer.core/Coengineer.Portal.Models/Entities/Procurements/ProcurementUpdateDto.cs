@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using FluentValidation;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
@@ -18,5 +19,18 @@ namespace Coengineer.Portal.Models
         public VendorSaveDto Vendor { get; set; }
 
         public IEnumerable<ProcurementLineItemSaveDto> LineItems { get; set; }
+    }
+
+    public class ProcurementUpdateDtoValidator : AbstractValidator<ProcurementUpdateDto>
+    {
+        public ProcurementUpdateDtoValidator()
+        {
+            RuleFor(x => x.OrderDate).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.DeliveryDate).NotEmpty().WithMessage("Cannot be blank.")
+                .GreaterThanOrEqualTo(x => x.OrderDate).WithMessage("Delivery Date must be after Order Date.");
+            RuleFor(x => x.Vendor).SetValidator(new VendorSaveDtoValidator());
+            RuleFor(x => x.Delivery).SetValidator(new DeliverySaveDtoValidator());
+            RuleForEach(x => x.LineItems).SetValidator(new ProcurementLineItemSaveDtoValidator());
+        }
     }
 }

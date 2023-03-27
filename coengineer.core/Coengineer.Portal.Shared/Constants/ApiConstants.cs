@@ -71,6 +71,8 @@
 
         public const string ApiRouteVendors = "vendors";
 
+        public const string ApiRouteInformations = "informations";
+
         public const string ApiRouteAdministrationLookup = "lookup";
 
         public const string ApiRouteEngineeringDbAssets = "assets";
