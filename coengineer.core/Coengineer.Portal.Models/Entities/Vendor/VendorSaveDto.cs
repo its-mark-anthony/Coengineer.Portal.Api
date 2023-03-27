@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public string SupplierReference { get; set; }
 
-        public Address Address { get; set; }
+        public AddressSaveDto Address { get; set; }
 
         public IEnumerable<AttachmentRequestDto> Attachments { get; set; }
     }

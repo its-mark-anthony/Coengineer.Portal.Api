@@ -1,5 +1,4 @@
-﻿using Coengineer.Portal.Shared;
-using FluentValidation;
+﻿using FluentValidation;
 
 namespace Coengineer.Portal.Models
 {
@@ -9,7 +8,7 @@ namespace Coengineer.Portal.Models
         {
             RuleFor(x => x.Name).NotEmpty().WithMessage("Cannot be blank.");
             RuleFor(x => x.SupplierReference).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.Address).NotNull().WithMessage("Address details is required.");
+            RuleFor(x => x.Address).SetValidator(x => new AddressSaveDtoValidator());
         }
     }
 }

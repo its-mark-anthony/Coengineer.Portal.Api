@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             _createEntityRef = new Procurement()
             {
-                OrderNo = GenerateOrderNo(),
+                OrderNo = _cmd.OrderNo,// GenerateOrderNo(),
                 IsApplyGst = _cmd.IsApplyGst,
                 OrderDate = _cmd.OrderDate,
                 DeliveryDate = _cmd.DeliveryDate,
@@ -90,10 +90,15 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
 
-            _procurements = context.Procurements
+            var orderNoExists = context.Procurements
                 .AsNoTracking()
                 .Where(p => p.EntityId == _cmd.EntityId)
-                .ToList();
+                .Any(p => p.OrderNo == _cmd.OrderNo);
+            if (orderNoExists)
+            {
+                _errorMessages.Add($"Order No: {_cmd.OrderNo}, already exist. Please set a different name.");
+                return false;
+            }
 
             if (_cmd.EntityType == EntityType.Project)
             {
@@ -160,6 +165,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
     public class ProcurementCreateCommandModel
     {
+        public string OrderNo { get; set; }
         public bool IsApplyGst { get; set; }
         public Instant OrderDate { get; set; }
         public Instant DeliveryDate { get; set; }

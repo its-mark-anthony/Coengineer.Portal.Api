@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
     {
         public DeliverySaveDtoValidator()
         {
-            RuleFor(x => x.Address).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.Address).SetValidator(x => new AddressSaveDtoValidator());
         }
     }
 }
