@@ -213,6 +213,12 @@ namespace Coengineer.Portal.Administration.Domain
                 var userDetail = await _userIdentityQuery
                     .GetQuery(new UserIdentityCriteria() { Id = id })
                     .FirstOrDefaultAsync();
+                if (userDetail == null)
+                {
+                    Logger.LogError("User Identity with ID: {id} is not found. Please try again.", id);
+                    return Response<UserIdentityDto>.NotFoundError(
+                        $"User with id {id} is not found.");
+                }
 
                 return Response<UserIdentityDto>.Success(userDetail);
             }
@@ -521,6 +527,13 @@ namespace Coengineer.Portal.Administration.Domain
                 var userStatus = await _userStatusQuery
                                    .GetQuery(new UserStatusCriteria() { UserId = id })
                                    .FirstOrDefaultAsync();
+                if (userStatus == null)
+                {
+                    Logger.LogError("User status with ID: {id} is not found. Please try again.", id);
+                    return Response<UserStatusDto>.NotFoundError(
+                        $"User with id {id} is not found.");
+                }
+
                 return Response<UserStatusDto>.Success(userStatus);
             }
             catch (Exception ex)
@@ -540,10 +553,10 @@ namespace Coengineer.Portal.Administration.Domain
                                    .FirstOrDefaultAsync();
                 if (userStatus != null)
                 {
-                    if (userStatus.HasPendingTimeoffApprovals)
+                    if (userStatus.HasOwnPendingTimeoffApprovals)
                         await _approvalService.ClosePendingApprovalHistoriesAsync(id, EntityType.Timeoff);
 
-                    if (userStatus.HasPendingTimesheetApprovals)
+                    if (userStatus.HasOwnPendingTimesheetApprovals)
                         await _approvalService.ClosePendingApprovalHistoriesAsync(id, EntityType.Timesheet);
                 }
 

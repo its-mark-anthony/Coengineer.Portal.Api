@@ -715,6 +715,25 @@
             Gets the identity of the current logged in user
             </summary>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.InformationsController">
+            <summary>
+            Information controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InformationsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.InformationsController},Coengineer.Portal.ApiClient.IApiInformationService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiInformationService">API Information Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InformationsController.GetUserStatusAsync">
+            <summary>
+            Get the users status
+            </summary>
+            <returns>User status information</returns>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.InvoicesController">
             <summary>
             Invoice controller class

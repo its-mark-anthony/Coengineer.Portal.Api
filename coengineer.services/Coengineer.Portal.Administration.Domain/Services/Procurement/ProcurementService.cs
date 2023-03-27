@@ -92,12 +92,17 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var procurement = await _listQuery
                     .GetQuery(new ProcurementListCriteria() { Id = id , IncludeDetails = true })
-                    .ToListAsync();
+                    .FirstOrDefaultAsync();
+                if (procurement == null)
+                {
+                    Logger.LogError("Procurement with ID: {id} is not found. Please try again.", id);
+                    return Response<ProcurementDto>.NotFoundError(
+                        $"Procurement with id {id} is not found.");
+                }
 
-                var mappedEntity = procurement.FirstOrDefault();
-                await GetRelatedAttachmentsAsync(mappedEntity);
+                await GetRelatedAttachmentsAsync(procurement);
 
-                return Response<ProcurementDto>.Success(mappedEntity);
+                return Response<ProcurementDto>.Success(procurement);
             }
             catch (Exception ex)
             {
