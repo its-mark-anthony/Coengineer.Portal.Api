@@ -17,19 +17,16 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbCommandBase2<InvoiceCreateCommandModel, IdResponseDto>,
         IInvoiceCreateCommand
     {
-        private Invoice _createEntityRef;
-        private ICollection<Invoice> _invoices;
-
         public InvoiceCreateCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
         { }
 
         protected override async Task BuildCommandAsync()
         {
-            _createEntityRef = new Invoice()
+            var _createEntityRef = new Invoice()
             {
                 Title = _cmd.Title,
-                InvoiceNo = GenerateOrderNo(),
+                InvoiceNo = _cmd.InvoiceNo, //GenerateOrderNo(),
                 InvoiceTo = _cmd.InvoiceTo,
                 InvoiceToContactId = _cmd.InvoiceToContactId,
                 OrderReference = _cmd.OrderReference,
@@ -76,10 +73,14 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override bool ValidateModel()
         {
             var context = (DbContext as AdministrationDbContext);
-            _invoices = context.Invoices
-                .AsNoTracking()
-                .Where(p => p.EntityId == _cmd.EntityId)
-                .ToList();
+            var invoiceNoExists = context.Invoices.AsNoTracking()
+                .Where(i => i.EntityId == _cmd.EntityId)
+                .Any(i => i.InvoiceNo == _cmd.InvoiceNo);
+            if (invoiceNoExists)
+            {
+                _errorMessages.Add($"Invoice No: {_cmd.InvoiceNo}, already exist. Please set a different name.");
+                return false;
+            }
 
             if (_cmd.EntityType == EntityType.Project)
             {
@@ -87,10 +88,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 var _project = context.Projects
                         .AsNoTracking()
                         .Include(project => project.EntityModuleApprovalPaths)
-                        .Where(project => project.Id == _cmd.EntityId)
-                        .AsEnumerable();
+                        .Where(project => project.Id == _cmd.EntityId);
 
-                if (_project.IsNullOrEmpty())
+                if (!_project.Any())
                 {
                     _errorMessages.Add($"Error assigned entity {_cmd.EntityId} is not found.");
                     return false;
@@ -124,15 +124,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                     AccountAllocation = item.AccountAllocation,
                 }).ToArray();
         }
-
-        private string GenerateOrderNo()
-        {
-            return CommonUtility.FormatOrderNo(GlobalConstants.InvoicePrefix, CommonUtility.GetTimeStampHashCode());
-        }
     }
 
     public class InvoiceCreateCommandModel
     {
+        public string InvoiceNo { get; set; }
         public string Title { get; set; }
         public string InvoiceTo { get; set; }
         public Guid? InvoiceToContactId { get; set; }
