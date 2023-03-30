@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Models
 
         public string OrderReference { get; set; }
 
-        public Instant InvoiceDate { get; set; }
+        public Instant? InvoiceDate { get; set; }
 
         public IEnumerable<InvoiceLineItemSaveDto> LineItems { get; set; }
     }
