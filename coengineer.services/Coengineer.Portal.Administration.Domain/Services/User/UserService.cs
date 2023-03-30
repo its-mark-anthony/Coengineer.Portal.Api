@@ -525,8 +525,8 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var userStatus = await _userStatusQuery
-                                   .GetQuery(new UserStatusCriteria() { UserId = id })
-                                   .FirstOrDefaultAsync();
+                	.GetQuery(new UserStatusCriteria() { UserId = id })
+                    .FirstOrDefaultAsync();
                 if (userStatus == null)
                 {
                     Logger.LogError("User status with ID: {id} is not found. Please try again.", id);
@@ -549,8 +549,8 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var userStatus = await _userStatusQuery
-                                   .GetQuery(new UserStatusCriteria() { UserId = id })
-                                   .FirstOrDefaultAsync();
+                    .GetQuery(new UserStatusCriteria() { UserId = id })
+                    .FirstOrDefaultAsync();
                 if (userStatus != null)
                 {
                     if (userStatus.HasOwnPendingTimeoffApprovals)
