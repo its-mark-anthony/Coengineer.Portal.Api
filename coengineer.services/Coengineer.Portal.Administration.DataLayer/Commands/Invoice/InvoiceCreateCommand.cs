@@ -34,7 +34,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 InvoiceToContactId = _cmd.InvoiceToContactId,
                 OrderReference = _cmd.OrderReference,
                 InvoiceDate = _cmd.InvoiceDate,
-                PaymentDate = _cmd.PaymentDate ?? _cmd.InvoiceDate.Plus(Duration.FromDays(30)),
+                PaymentDate = _cmd.PaymentDate ?? _cmd.InvoiceDate?.Plus(Duration.FromDays(30)),
                 EntityId = _cmd.EntityId,
                 EntityType = _cmd.EntityType,
                 Status = InvoiceStatus.Draft,
@@ -137,7 +137,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string InvoiceTo { get; set; }
         public Guid? InvoiceToContactId { get; set; }
         public string OrderReference { get; set; }
-        public Instant InvoiceDate { get; set; }
+        public Instant? InvoiceDate { get; set; }
         public Instant? PaymentDate { get; set; }
         public Guid EntityId { get; set; }
         public EntityType EntityType { get; set; }
