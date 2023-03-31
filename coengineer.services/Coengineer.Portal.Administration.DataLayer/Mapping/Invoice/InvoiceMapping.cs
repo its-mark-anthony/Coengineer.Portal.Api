@@ -47,7 +47,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 HasApprovalPath = entity.EntityModuleApprovalPaths?
                     .Any(path => path.TargetEntityType == EntityType.Invoice) ?? false,
                 CreatedOn = entity.CreatedOn,
-                CreatorId = entity.CreatorId
+                CreatorId = entity.CreatorId,
+                ProjectCode = entity.Project.Code
             };
         }
 

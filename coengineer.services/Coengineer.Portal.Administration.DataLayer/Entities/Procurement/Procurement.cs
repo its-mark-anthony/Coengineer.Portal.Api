@@ -34,6 +34,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual Vendor Vendor { get; set; }
 
+        public virtual Project Project { get; set; }
+
         [NotMapped]
         public ApprovalHistory LatestHistory => ApprovalHistories?
             .GroupBy(history => history.EntityId)

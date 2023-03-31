@@ -48,5 +48,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
 
         public virtual Contact Contact { get; set; }
+
+        public virtual Project Project { get; set; }
     }
 }
