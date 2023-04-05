@@ -87,10 +87,7 @@ namespace Coengineer.Portal.ApiClient
             var entryUserIds = ReportRequest.UserIds;
             if (ReportRequest.UserIds.IsNullOrEmpty())
             {
-                entryUserIds = timesheetResults
-                    ?.SelectMany(timesheet =>
-                        timesheet.TimesheetDailies?.SelectMany(daily =>
-                            daily.TimesheetEntries?.Select(entry => entry.CreatorId.Value)))?.ToList();
+                entryUserIds = timesheetResults?.Select(timesheet => timesheet.UserId).Distinct().ToList();
             }
             var timeoffCriteria = new TimeoffsCriteriaDto()
             {
@@ -154,6 +151,8 @@ namespace Coengineer.Portal.ApiClient
 
             timesheets.ForEach(timesheet =>
             {
+                var associatedUser = users?.Find(user => user.Id == timesheet.UserId);
+
                 timesheet.TimesheetDailies?.ToList().ForEach(daily =>
                 {
                     if (daily.TimesheetEntries.IsNullOrEmpty()) return;
@@ -190,7 +189,6 @@ namespace Coengineer.Portal.ApiClient
                         if (project ==null) { return; }
 
                         // Assign the item records
-                        var associatedUser = users?.Find(user => user.Id == entry.CreatorId);
                         var timesheetReport = new ReportTimesheetResponseDto
                         {
                             ProjectName = project?.Name,
