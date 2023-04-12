@@ -12,5 +12,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Instant DateEntry { get; set; }
 
         public virtual ICollection<TimesheetEntry> TimesheetEntries { get; set; }
+
+        public virtual Timesheet Timesheet { get; set; }
     }
 }

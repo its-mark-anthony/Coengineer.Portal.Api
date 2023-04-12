@@ -23,7 +23,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 SellRate = budget.SellRate,
                 ParentBudgetId = budget.ParentBudgetId,
                 TaskId = budget.Task?.Id,
-                ActualValue = budget.ActualValue,
+                ActualValue = budget.Budgets?.Any() ?? false ? 0M : budget.ActualValue,
+                CommittedValue = budget.Budgets?.Any() ?? false ? 0M : budget.CommittedValue,
             };
         }
 

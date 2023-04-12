@@ -22,5 +22,15 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         [NotMapped]
         public decimal Hours => NodatimeUtility.GetHoursDuration(TimeIn, TimeOut);
+
+        public virtual TimesheetDaily TimesheetDaily { get; set; }
+
+        [NotMapped]
+        public bool IsCompleted =>
+            TimesheetDaily?.Timesheet.Status.Equals(ApprovalStatus.Approved) ?? false;
+
+        [NotMapped]
+        public bool IsCommitted =>
+            TimesheetDaily?.Timesheet.Status.Equals(ApprovalStatus.WaitingForApproval) ?? false;
     }
 }
