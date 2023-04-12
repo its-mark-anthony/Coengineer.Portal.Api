@@ -23,8 +23,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override IQueryable<ProcurementDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
-            var query = context.Procurements
-                .AsNoTracking()
+            var query = context.Procurements.AsNoTracking()
+                .Include(procurement => procurement.Project)
                 .Include(procurement => procurement.LineItems)
                 .Include(procurement => procurement.ApprovalHistories)
                 .Include(procurement => procurement.EntityModuleApprovalPaths)
@@ -116,7 +116,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 HasApprovalPath = entity.EntityModuleApprovalPaths?
                     .Any(path => path.TargetEntityType == EntityType.Procurement) ?? false,
                 CreatedOn = entity.CreatedOn,
-                CreatorId = entity.CreatorId
+                CreatorId = entity.CreatorId,
+                ProjectCode = entity.Project.Code
             };
         }
 

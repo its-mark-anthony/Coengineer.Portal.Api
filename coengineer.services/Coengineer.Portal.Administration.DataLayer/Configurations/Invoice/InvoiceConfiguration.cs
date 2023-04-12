@@ -32,6 +32,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasPrincipalKey<Contact>(contact => contact.Id)
                 .HasForeignKey<Invoice>(invoice => invoice.InvoiceToContactId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            builder
+                .HasOne(invoice => invoice.Project)
+                .WithOne()
+                .HasPrincipalKey<Project>(project => project.Id)
+                .HasForeignKey<Invoice>(invoice => invoice.EntityId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

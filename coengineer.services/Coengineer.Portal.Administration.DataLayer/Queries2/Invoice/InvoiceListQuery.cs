@@ -26,8 +26,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
 
-            var query = context.Invoices
-                .AsNoTracking()
+            var query = context.Invoices.AsNoTracking()
+                .Include(invoice => invoice.Project)
                 .Include(invoice => invoice.LineItems)
                 .Include(invoice => invoice.ApprovalHistories)
                 .Include(invoice => invoice.EntityModuleApprovalPaths)
