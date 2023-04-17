@@ -50,9 +50,9 @@ namespace Coengineer.Portal.Models
         // Calculations
         public decimal TotalValue => (IsParent ? 0M : Value) + Budgets?.Sum(budget => budget.TotalValue) ?? 0M; // Total: Budget Hours
 
-        public decimal TotalCost => IsParent ? 0M :  Budgets?.Sum(budget => budget.Cost) ?? 0M; // Total: Budget Cost
+        public decimal TotalCost => (IsParent ? 0M : Cost) + Budgets?.Sum(budget => budget.TotalCost) ?? 0M; // Total: Budget Cost
 
-        public decimal TotalSell => IsParent ? 0M : Budgets?.Sum(budget => budget.Sell) ?? 0M; // Total: Budget Sell
+        public decimal TotalSell => (IsParent ? 0M : Sell) + Budgets?.Sum(budget => budget.TotalSell) ?? 0M; // Total: Budget Sell
 
         public decimal TotalActual => ActualValue + Budgets?.Sum(budget => budget.TotalActual) ?? 0M; // Total: Actual Hours and Actual Cost
 

@@ -41,6 +41,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ToList();
 
             return query
+                .OrderBy(entity => entity.CreatedOn)
                 .Select(entity => new ProcurementLineItemDto
                 {
                     Id = entity.Id,

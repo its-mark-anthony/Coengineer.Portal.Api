@@ -76,7 +76,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     ApprovalHistory = history,
                     UserApproverId = userApprover?.Id,
                     EntityReferenceId = Request.Criteria.EntityReferenceId ?? history.EntityReferenceId ?? System.Guid.Empty,
-                    TargetForCreation = false
                 };
                 var approvalProcessorQuery = new GetApprovalProcessorQuery(
                     _context, approvalProcessorRequest);

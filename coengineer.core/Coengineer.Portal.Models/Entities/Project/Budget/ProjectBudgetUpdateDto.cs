@@ -19,10 +19,10 @@ namespace Coengineer.Portal.Models
         [DefaultValue(0)]
         public decimal Forecast { get; set; }
 
-        [DefaultValue(0)]
+        [DefaultValue(110)]
         public decimal CostRate { get; set; }
 
-        [DefaultValue(0)]
+        [DefaultValue(170)]
         public decimal SellRate { get; set; }
 
         [DefaultValue(null)]
