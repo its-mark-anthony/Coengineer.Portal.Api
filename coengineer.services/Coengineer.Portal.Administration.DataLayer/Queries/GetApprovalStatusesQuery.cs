@@ -82,7 +82,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     ApprovalHistory = recentHistory,
                     UserApproverId = userApprover?.Id,
-                    TargetForCreation = false,
                     EntityReferenceId = recentHistoriesRecordList[entityIdx].EntityReferenceId,
                 };
                 var approvalProcessorQuery = new GetApprovalProcessorQuery(

@@ -393,7 +393,6 @@ namespace Coengineer.Portal.Administration.Domain
             var approvalProcessorRequest = new ApprovalProcessorRequest()
             {
                 ApprovalHistory = latestHistory,
-                TargetForCreation = true,
                 EntityReferenceId = request.EntityReferenceId ?? latestHistory.EntityReferenceId ?? Guid.Empty,
             };
             var approvalProcessorQuery = new GetApprovalProcessorQuery(

@@ -1,104 +1,174 @@
 ﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-    <link rel="stylesheet" type="text/css" href=".\assets\theme.css" />
+    <link rel="stylesheet" type="text/css" href=".\assets\procurement.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>Purchase Order</title>
 </head>
 <body>
-    <div class="main-wrapper">
-        <div class="header-wrapper">
-            <h1>Logo</h1>
-        </div>
-
-        <div class="content-wrapper">
-            <h4>Purchase Order</h4>
-            <div>
-                <p>Vendor:</p>
-                <p>{{vendor_name}}</p>
-                <p>{{vendor_supplier_reference}}</p>
-                <p>{{vendor_street}}</p>
-                <p>{{vendor_city}} {{vendor_state}} {{vendor_postalCode}}</p>
-                <p>{{vendor_country}}</p>
-            </div>
-
-            <div>
-                <p>Purchase Order Date</p>
-                <p>{{purchase_order_date}}</p>
-            </div>
-
-            <div>
-                <p>Delivery Date</p>
-                <p>{{delivery_date}}</p>
-            </div>
-
-            <div>
-                <p>Purchase Order Number</p>
-                <p>{{order_no}}</p>
-            </div>
-
-            <div>
-                <p>Reference</p>
-                <p>{{reference}}</p>
-            </div>
-
-            <div>
-                <table>
-                    {{table_line_items}}
-                </table>
-            </div>
-            <div>
-                <p>Subtotal</p>
-                <p>{{sub_total_amount}}</p>
-            </div>
-            <div>
-                <p>Total GST {{gst_percent}}%</p>
-                <p>{{total_gst_amount}}</p>
-            </div>
-            <div>
-                <p>Order Total AUD</p>
-                <p>{{order_total_amount}}%</p>
-            </div>
-        </div>
-        <div>
-            <p>Please send all invoices to invoices.payable@coengeer.com.au</p>
-            <p>Please send all account enquirie to accounts@coengeer.com.au</p>
-            <p>Please send all hard copies like receipts, to PO Box 6485, Rouse Hill, NSW 2155</p>
-            <p>All invoices should reference to a Coengineer purchase order number</p>
-        </div>
-        <div class="footer-wrapper">
-            <hr />
-            <p>Delivery Details</p>
-            <div>
-                <div>
-                    <p>Delivery To:</p>
-                    <p>{{delivery_to_name}}</p>
-                    <p>{{delivery_to_company}}</p>
-                    <p>{{delivery_to_street}}</p>
-                    <p>{{delivery_to_city}}</p>
-                    <p>{{delivery_to_state}}</p>
-                    <p>{{delivery_to_postalcode}}</p>
-                    <p>{{delivery_to_country}}</p>
-                </div>
-                <div class="right">
-                    <p>Delivery Contact:</p>
-                    <p>{{delivery_contact_name}}</p>
-                    <p>{{delivery_contact_number}}</p>
-                </div>
-                <div class="middle">
-                    <p>Delivery Instructions:</p>
-                    <p>{{delivery_instructions}}</p>
-                </div>
-            </div>
-
-            <div>
-                <p><b>Coengineer Pty Ltd</b> ABN 27 601 715 682</p>
-                <p>Level 15, 60 Station St E, Parramatta NSW 2150</p>
-                <p>PO Box 6485, Rouse Hill NSW 2155</p>
-                <p>T 02 9615 9827 E accounts@coengineer.com.au W coengineer.com.au</p>
-            </div>
-        </div>
+    <div class="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Layer_1" x="0px" y="0px" width="376.851px" height="70.488px" viewBox="0 0 376.851 70.488" enable-background="new 0 0 376.851 70.488" xml:space="preserve">
+        <g>
+        <defs>
+        <rect id="SVGID_1_" y="0" width="376.851" height="70.488" />
+            </defs>
+        <clipPath id="SVGID_2_">
+        <use xlink:href="#SVGID_1_" overflow="visible" />
+            </clipPath>
+        <path clip-path="url(#SVGID_2_)" fill="#F47F10" d="M106.435,42.769c-2.823,2.823-6.495,4.178-10.166,4.178   c-7.851,0-14.346-5.422-14.346-14.232c0-8.811,6.27-14.233,14.346-14.233c3.671,0,7.343,1.411,10.166,4.179l-1.807,1.752   c-2.259-2.26-5.365-3.333-8.359-3.333c-6.325,0-11.635,4.124-11.635,11.635c0,7.512,5.31,11.636,11.635,11.636   c2.994,0,6.044-1.187,8.304-3.446L106.435,42.769z" />
+        <path clip-path="url(#SVGID_2_)" fill="#F47F10" d="M111.347,32.772c0-8.868,6.326-14.517,14.177-14.517S139.7,23.904,139.7,32.772   c0,8.867-6.325,14.289-14.176,14.289S111.347,41.639,111.347,32.772 M136.989,32.772c0-7.23-5.139-11.918-11.465-11.918   c-6.325,0-11.466,4.688-11.466,11.918s5.141,11.579,11.466,11.579C131.85,44.351,136.989,40.002,136.989,32.772" />
+        <path clip-path="url(#SVGID_2_)" fill="#0f2b3c" d="M151.108,35.199c0.452,3.445,3.446,5.932,8.303,5.932   c2.542,0,5.874-0.961,7.455-2.598l4.405,4.35c-2.936,3.049-7.738,4.516-11.972,4.516c-9.603,0-15.308-5.928-15.308-14.854   c0-8.472,5.761-14.572,14.798-14.572c9.32,0,15.138,5.761,14.064,17.226H151.108z M166.244,29.495   c-0.45-3.615-3.275-5.422-7.229-5.422c-3.727,0-6.777,1.807-7.794,5.422H166.244z" />
+        <path clip-path="url(#SVGID_2_)" fill="#0f2b3c" d="M198.662,46.664v-14.57c0-4.237-2.315-7.455-6.721-7.455   c-4.235,0-7.116,3.556-7.116,7.793v14.232h-6.835v-27.9h6.156l0.453,3.783c2.824-2.766,5.648-4.178,9.149-4.178   c6.553,0,11.805,4.912,11.805,13.668v14.627H198.662z" />
+        <path clip-path="url(#SVGID_2_)" fill="#0f2b3c" d="M233.34,15.997l5.083,3.839l-3.106,3.955c2.147,2.428,2.936,5.196,2.936,8.246   c0,3.445-1.298,8.304-5.873,10.393c4.631,2.316,5.761,5.646,5.761,9.205c0,7.681-5.874,12.425-13.951,12.425   c-8.076,0-14.12-4.912-14.12-12.425h6.833c0,3.614,3.334,5.988,7.287,5.988c3.953,0,7.06-2.147,7.06-5.988   c0-3.84-3.615-5.59-7.06-5.59c-8.698,0-14.12-5.309-14.12-14.008c0-8.698,6.325-14.121,14.12-14.121   c2.202,0,4.462,0.283,6.383,1.582L233.34,15.997z M216.903,32.037c0,4.856,3.276,7.737,7.287,7.737c3.953,0,7.23-2.937,7.23-7.737   c0-4.801-3.277-7.852-7.23-7.852C220.179,24.185,216.903,27.18,216.903,32.037" />
+        <path clip-path="url(#SVGID_2_)" fill="#0f2b3c" d="M250.17,10.97c0,5.366-8.133,5.366-8.133,0   C242.037,5.603,250.17,5.603,250.17,10.97 M242.657,46.664h6.891V18.708h-6.891V46.664z" />
+        <path clip-path="url(#SVGID_2_)" fill="#0f2b3c" d="M276.263,46.664v-14.57c0-4.237-2.315-7.455-6.722-7.455   c-4.234,0-7.115,3.556-7.115,7.793v14.232h-6.835v-27.9h6.156l0.452,3.783c2.825-2.766,5.649-4.178,9.15-4.178   c6.552,0,11.806,4.912,11.806,13.668v14.627H276.263z" />
+        <path clip-path="url(#SVGID_2_)" fill="#0f2b3c" d="M294.957,35.199c0.452,3.445,3.446,5.932,8.303,5.932   c2.541,0,5.874-0.961,7.455-2.598l4.404,4.35c-2.935,3.049-7.736,4.516-11.972,4.516c-9.602,0-15.307-5.928-15.307-14.854   c0-8.472,5.762-14.572,14.799-14.572c9.318,0,15.137,5.761,14.063,17.226H294.957z M310.094,29.495   c-0.451-3.615-3.276-5.422-7.23-5.422c-3.727,0-6.777,1.807-7.794,5.422H310.094z" />
+        <path clip-path="url(#SVGID_2_)" fill="#0f2b3c" d="M327.883,35.199c0.451,3.445,3.446,5.932,8.302,5.932   c2.543,0,5.875-0.961,7.457-2.598l4.404,4.35c-2.936,3.049-7.737,4.516-11.972,4.516c-9.603,0-15.308-5.928-15.308-14.854   c0-8.472,5.761-14.572,14.798-14.572c9.319,0,15.138,5.761,14.064,17.226H327.883z M343.021,29.495   c-0.452-3.615-3.276-5.422-7.229-5.422c-3.728,0-6.778,1.807-7.795,5.422H343.021z" />
+        <path clip-path="url(#SVGID_2_)" fill="#0f2b3c" d="M361.318,18.82l0.508,3.219c2.146-3.446,5.028-3.953,7.851-3.953   c2.881,0,5.649,1.13,7.173,2.654l-3.106,5.987c-1.412-1.186-2.711-1.807-4.97-1.807c-3.614,0-6.948,1.921-6.948,7.06v14.684h-6.891   V18.82H361.318z" />
+        <polygon clip-path="url(#SVGID_2_)" fill="#F47F10" points="250.768,60.232 250.041,60.232 248.965,57.326 248.157,54.738    247.322,57.337 246.245,60.232 245.518,60.232 243.148,53.582 243.874,53.582 245.881,59.465 247.914,53.582 248.386,53.582    250.405,59.465 252.399,53.582 253.125,53.582  " />
+        <path clip-path="url(#SVGID_2_)" fill="#F47F10" d="M255.169,56.908c0-1.996,1.509-3.432,3.378-3.432   c1.872,0,3.543,1.143,3.287,3.739h-5.991c0.134,1.563,1.333,2.466,2.704,2.466c0.877,0,1.899-0.349,2.397-1.01l0.472,0.378   c-0.647,0.848-1.805,1.279-2.869,1.279C256.678,60.328,255.169,59.022,255.169,56.908 M261.24,56.637   c-0.012-1.641-1.088-2.559-2.693-2.559c-1.371,0-2.557,0.93-2.704,2.559H261.24z" />
+        <path clip-path="url(#SVGID_2_)" fill="#F47F10" d="M276.332,53.582v6.65h-0.659v-1.414c-0.647,1.037-1.643,1.52-2.72,1.52   c-1.858,0-3.38-1.4-3.38-3.43c0-2.032,1.522-3.408,3.38-3.408c1.077,0,2.169,0.5,2.72,1.537v-1.455H276.332z M270.234,56.908   c0,1.67,1.211,2.786,2.719,2.786c3.703,0,3.703-5.561,0-5.561C271.445,54.133,270.234,55.238,270.234,56.908" />
+        <rect x="279.467" y="50.808" clip-path="url(#SVGID_2_)" fill="#F47F10" width="0.66" height="9.424" />
+        <polygon clip-path="url(#SVGID_2_)" fill="#F47F10" points="290.184,60.232 289.457,60.232 288.381,57.326 287.573,54.738    286.738,57.337 285.661,60.232 284.934,60.232 282.564,53.582 283.291,53.582 285.296,59.465 287.331,53.582 287.801,53.582    289.819,59.465 291.814,53.582 292.54,53.582  " />
+        <path clip-path="url(#SVGID_2_)" fill="#F47F10" d="M301.358,53.582v6.65h-0.66v-1.414c-0.646,1.037-1.643,1.52-2.719,1.52   c-1.859,0-3.381-1.4-3.381-3.43c0-2.032,1.522-3.408,3.381-3.408c1.076,0,2.167,0.5,2.719,1.537v-1.455H301.358z M295.258,56.908   c0,1.67,1.213,2.786,2.721,2.786c3.702,0,3.702-5.561,0-5.561C296.471,54.133,295.258,55.238,295.258,56.908" />
+        <polygon clip-path="url(#SVGID_2_)" fill="#F47F10" points="309.893,53.582 305.84,63.006 305.139,63.006 306.366,60.152    303.7,53.582 304.412,53.582 305.961,57.512 306.743,59.437 307.51,57.5 309.179,53.582  " />
+        <path clip-path="url(#SVGID_2_)" fill="#F47F10" d="M317.08,54.793c-0.674-0.591-1.332-0.699-2.072-0.699   c-1.037-0.016-2.034,0.377-2.007,1.223c0.026,0.889,1.184,1.066,2.018,1.212c1.186,0.201,2.816,0.406,2.748,1.954   c-0.041,1.467-1.562,1.855-2.734,1.855c-1.17,0-2.328-0.441-2.908-1.33l0.485-0.43c0.553,0.793,1.548,1.129,2.437,1.129   c0.806,0,2.033-0.215,2.074-1.266c0.027-0.955-1.078-1.144-2.168-1.318c-1.293-0.215-2.572-0.459-2.584-1.792   c-0.015-1.306,1.291-1.869,2.639-1.855c0.968,0,1.816,0.266,2.476,0.887L317.08,54.793z" />
+        <path clip-path="url(#SVGID_2_)" fill="#F47F10" d="M332.009,50.808v9.424h-0.646v-1.469c-0.552,1.01-1.643,1.575-2.773,1.575   c-1.858,0-3.327-1.223-3.327-3.43c0-2.194,1.481-3.433,3.338-3.433c1.146,0,2.223,0.484,2.762,1.562v-4.229H332.009z    M325.91,56.908c0,1.845,1.225,2.786,2.719,2.786c1.561,0,2.72-1.143,2.72-2.802c0-1.654-1.185-2.785-2.72-2.785   C327.135,54.107,325.91,55.037,325.91,56.908" />
+        <path clip-path="url(#SVGID_2_)" fill="#F47F10" d="M335.024,56.908c0-1.996,1.507-3.432,3.379-3.432   c1.871,0,3.542,1.143,3.285,3.739h-5.99c0.134,1.563,1.332,2.466,2.705,2.466c0.875,0,1.898-0.349,2.396-1.01l0.473,0.378   c-0.648,0.848-1.805,1.279-2.869,1.279C336.531,60.328,335.024,59.022,335.024,56.908 M341.096,56.637   c-0.014-1.641-1.092-2.559-2.693-2.559c-1.373,0-2.559,0.93-2.705,2.559H341.096z" />
+        <rect x="344.742" y="50.808" clip-path="url(#SVGID_2_)" fill="#F47F10" width="0.66" height="9.424" />
+        <path clip-path="url(#SVGID_2_)" fill="#F47F10" d="M349.467,51.414c0,0.7-1.065,0.7-1.065,0   C348.402,50.713,349.467,50.713,349.467,51.414 M348.592,60.232h0.66v-6.678h-0.66V60.232z" />
+        <polygon clip-path="url(#SVGID_2_)" fill="#F47F10" points="351.85,53.582 352.578,53.582 355,59.466 357.424,53.582    358.151,53.582 355.366,60.232 354.638,60.232  " />
+        <path clip-path="url(#SVGID_2_)" fill="#F47F10" d="M360.21,56.908c0-1.996,1.508-3.432,3.379-3.432   c1.872,0,3.541,1.143,3.284,3.739h-5.99c0.134,1.563,1.333,2.466,2.706,2.466c0.874,0,1.899-0.349,2.397-1.01l0.471,0.378   c-0.648,0.848-1.805,1.279-2.868,1.279C361.718,60.328,360.21,59.022,360.21,56.908 M366.281,56.637   c-0.014-1.641-1.09-2.559-2.692-2.559c-1.373,0-2.558,0.93-2.706,2.559H366.281z" />
+        <path clip-path="url(#SVGID_2_)" fill="#F47F10" d="M370.546,53.582l0.028,1.186c0.416-0.905,1.36-1.253,2.207-1.253   c0.5-0.015,0.983,0.121,1.428,0.389l-0.296,0.537c-0.35-0.213-0.739-0.308-1.132-0.308c-1.239,0.015-2.193,1.01-2.193,2.222v3.877   h-0.66v-6.65H370.546z" />
+        <path clip-path="url(#SVGID_2_)" fill="#F47F10" d="M35.444,50.432c-8.487,0-15.393-6.711-15.393-15.2   c0-8.488,6.906-15.726,15.393-15.726c4.448,0,8.449,1.601,11.262,4.601h8.495c-3.762-7-11.201-11.476-19.757-11.476   c-12.333,0-22.367,10.249-22.367,22.581c0,12.333,10.034,22.083,22.367,22.083c8.556,0,15.995-6.188,19.757-12.188h-8.495   C43.893,48.107,39.892,50.432,35.444,50.432" />
+        <path clip-path="url(#SVGID_2_)" fill="#0f2b3c" d="M35.457,26.278c-4.704,0-8.518,3.964-8.518,8.667   c0,4.706,3.814,8.63,8.518,8.63c3.67,0,6.79-2.468,7.987-5.468h27.269c0.112-2,0.177-1.906,0.177-3.082   C70.89,15.48,54.988,0,35.444,0S0,15.893,0,35.436C0,54.98,15.9,70.488,35.444,70.488c15.905,0,29.393-11.381,33.868-25.381H61.9   c-4.179,11-14.45,18.404-26.456,18.404c-15.699,0-28.472-12.578-28.472-28.278c0-15.701,12.773-28.793,28.472-28.793   c14.518,0,26.509,10.667,28.236,24.667H43.271C41.96,28.107,38.957,26.278,35.457,26.278 M35.457,39.921   c-2.665,0-4.826-2.16-4.826-4.826c0-2.665,2.161-4.826,4.826-4.826c2.667,0,4.826,2.161,4.826,4.826   C40.283,37.761,38.124,39.921,35.457,39.921" />
+            </g>
+            </svg>
     </div>
+
+    <div class="content">
+        <table class="invoice">
+            <tr>
+                <td colspan="2">
+                    <div style="text-align:right;"><h1><b>Purchase Order</b></h1></div>
+                </td>
+            </tr>
+            <tr>
+                <td class="vendor">
+                    <span><b>Vendor:</b></span>
+                    <span><br />{{vendor_name}}</span>
+                    <span><br />{{vendor_supplier_reference}}</span>
+                    <span><br />{{vendor_street}}</span>
+                    <span><br />{{vendor_city}} {{vendor_state}} {{vendor_postalCode}}</span>
+                    <span><br />{{vendor_country}}</span>
+                </td>
+                <td class="details">
+                    <div>
+                        <span><b>Purchase Order Date</b></span>
+                        <span><br />{{purchase_order_date}}</span>
+                    </div>
+
+                    <div>
+                        <br />
+                        <span><b>Delivery Date</b></span>
+                        <span><br />{{delivery_date}}</span>
+                    </div>
+
+                    <div>
+                        <br />
+                        <span><b>Purchase Order Number</b></span>
+                        <span><br />{{order_no}}</span>
+                    </div>
+
+                    <div>
+                        <br />
+                        <span><b>Reference</b></span>
+                        <span><br />{{reference}}</span>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <br />
+                    <table class="invoicedetail">
+                        {{table_line_items}}
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <div style="text-align:right;">
+                        <div>
+                            <span><b>Subtotal</b></span>
+                            <span><br />{{sub_total_amount}}</span>
+                        </div>
+                        <div>
+                            <br />
+                            <span><b>Total GST {{gst_percent}}%</b></span>
+                            <span><br />{{total_gst_amount}}</span>
+                        </div>
+                        <div>
+                            <br />
+                            <span><b>Order Total AUD</b></span>
+                            <span><br />{{order_total_amount}}%</span>
+                        </div>
+
+                        <span><br />Please send all invoices to invoices.payable@coengeer.com.au</span>
+                        <span><br />Please send all account enquirie to accounts@coengeer.com.au</span>
+                        <span><br />Please send all hard copies like receipts, to PO Box 6485, Rouse Hill, NSW 2155</span>
+                        <span><br />All invoices should reference to a Coengineer purchase order number</span>
+                    </div>
+                </td>
+            </tr>
+            <tr class="footer">
+                <td colspan="2">
+                    <div class="bordertop"></div>
+                    <p><b>Delivery Details</b></p>
+                    <table class="footerdetail">
+                        <tr>
+                            <td>
+                                <div>
+                                    <span><b>Delivery To:</b></span>
+                                    <span><br />{{delivery_to_name}}</span>
+                                    <span><br />{{delivery_to_company}}</span>
+                                    <span><br />{{delivery_to_street}}</span>
+                                    <span><br />{{delivery_to_city}}</span>
+                                    <span><br />{{delivery_to_state}}</span>
+                                    <span><br />{{delivery_to_postalcode}}</span>
+                                    <span><br />{{delivery_to_country}}</span>
+                                </div>
+
+                                <div>
+                                    <span><b>Delivery Instructions:</b></span>
+                                    <span><br />{{delivery_instructions}}</span>
+                                </div>
+
+                                <div>
+                                    <span><b>Delivery Contact:</b></span>
+                                    <span><br />{{delivery_contact_name}}</span>
+                                    <span><br />{{delivery_contact_number}}</span>
+                                </div>
+                            </td>
+
+                            <td>
+                                
+                            </td>
+                            <td>
+                                
+                            </td>
+                        </tr>
+                    </table>
+                    <div>
+                        <span><b>Coengineer Pty Ltd</b> ABN 27 601 715 682</span>
+                        <span><br />Level 15, 60 Station St E, Parramatta NSW 2150</span>
+                        <span><br />PO Box 6485, Rouse Hill NSW 2155</span>
+                        <span><br />T 02 9615 9827 E accounts@coengineer.com.au W coengineer.com.au</span>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
 </body>
 </html>

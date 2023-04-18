@@ -142,21 +142,19 @@ namespace Coengineer.Portal.ApiClient
         {
             StringBuilder content = new StringBuilder();
             // Table Header
-            content.AppendFormat("<tr><th>{0}</th><th>{1}</th><th>{2}</th><th>{3}</th></tr>",
+            content.AppendFormat("<tr><th class=\"description\">{0}</th><th class=\"quantity\">{1}</th><th class=\"price\">{2}</th><th class=\"amount\">{3}</th></tr>",
                 "Description",
                 "Quantity",
                 "Unit Price",
                 "Amount AUD");
 
             // Table row items
-            content.Append("tr");
             foreach (ProcurementLineItemDto item in lineItems)
                 content.AppendFormat("<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td></tr>",
                     item.Description,
                     item.Quantity.ToString("0.00"),
                     item.UnitPrice.ToString("0.00"),
                     item.TotalAmount.ToString("0.00"));
-            content.Append("tr");
 
             return content.ToString();
         }

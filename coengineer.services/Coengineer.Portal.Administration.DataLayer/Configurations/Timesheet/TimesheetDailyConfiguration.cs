@@ -9,7 +9,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             builder
                 .HasMany(timesheetDaily => timesheetDaily.TimesheetEntries)
-                .WithOne()
+                .WithOne(entry => entry.TimesheetDaily)
                 .HasForeignKey(timesheetEntry => timesheetEntry.TimesheetDailyId)
                 .OnDelete(DeleteBehavior.Cascade);
         }

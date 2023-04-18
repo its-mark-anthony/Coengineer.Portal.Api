@@ -17,9 +17,9 @@ namespace Coengineer.Portal.Models
 
         public BudgetType Type { get; set; }
 
-        public decimal Value { get; set; }
+        public decimal Value { get; set; } // Budget Hours (Labor only)
 
-        public decimal Forecast { get; set; }
+        public decimal Forecast { get; set; } // Forecast Hours and Forecast Cost
 
         public decimal CostRate { get; set; }
 
@@ -29,27 +29,45 @@ namespace Coengineer.Portal.Models
 
         public Guid? TaskId { get; set; }
 
+        public decimal ActualValue { get; set; }
+
         public ICollection<ProjectBudgetDto> Budgets { get; set; } = new List<ProjectBudgetDto>();
 
-        public decimal Actual => ActualValue + Budgets?.Sum(budget => budget.Actual) ?? 0M;
+        public bool IsParent => Budgets.Any();
 
-        public decimal SubTotalValue => Value + Budgets?.Sum(budget => budget.SubTotalValue) ?? 0M;
+        public decimal Variants => Value - CalculatedForecast;
 
-        public decimal TotalForeCast => Forecast + Budgets?.Sum(budget => budget.Forecast) ?? 0M;
+        public decimal Cost =>
+            Type == BudgetType.Labor ? Value * CostRate :
+            Type == BudgetType.Material ? CostRate : 0M; // Budget Cost
 
-        public decimal SubTotalForecast => Forecast + Budgets?.Sum(budget => budget.SubTotalForecast) ?? 0M;
+        public decimal Sell =>
+            Type == BudgetType.Labor ? Value * SellRate :
+            Type == BudgetType.Material ? SellRate : 0M; // Budget Sell
 
-        public decimal TotalValue => Actual + Forecast;
+        public decimal CommittedValue { get; set; } // Committed Cost and Committed Hours (Waiting for Approval ones)
 
-        public decimal TotalCostRate => TotalValue * CostRate;
+        // Calculations
+        public decimal TotalValue => (IsParent ? 0M : Value) + Budgets?.Sum(budget => budget.TotalValue) ?? 0M; // Total: Budget Hours
 
-        public decimal TotalSellRate => 
-            Type == BudgetType.Labor ? TotalValue * SellRate :
-            Type == BudgetType.Material ? SellRate : 
-            0M;
+        public decimal TotalCost => (IsParent ? 0M : Cost) + Budgets?.Sum(budget => budget.TotalCost) ?? 0M; // Total: Budget Cost
 
-        public decimal Variants => Value - TotalValue;
+        public decimal TotalSell => (IsParent ? 0M : Sell) + Budgets?.Sum(budget => budget.TotalSell) ?? 0M; // Total: Budget Sell
 
-        public decimal ActualValue { get; set; }
+        public decimal TotalActual => ActualValue + Budgets?.Sum(budget => budget.TotalActual) ?? 0M; // Total: Actual Hours and Actual Cost
+
+        public decimal TotalCommitted => CommittedValue + Budgets?.Sum(budget => budget.TotalCommitted) ?? 0M; // Total: Committed Hours and Committed Cost
+
+        public decimal TotalForeCast => (IsParent ? 0M : Forecast) + Budgets?.Sum(budget => budget.TotalForeCast) ?? 0M; // Total: Forecast
+
+        public decimal CalculatedForecast => (IsParent ? Budgets?.Sum(budget => budget.CalculatedForecast) ?? 0M : ActualValue + Forecast); // Forecast Hours and Forecast Cost with calculation of (Commited + Actual)
+
+        public decimal TotalCostToDate => IsParent ? Budgets?.Sum(budget => budget.TotalCostToDate) ?? 0M : CostRate * ActualValue;
+
+        public decimal TotalSellToDate => IsParent ? Budgets?.Sum(budget => budget.TotalSellToDate) ?? 0M : SellRate * ActualValue;
+
+        public decimal TotalValueToComplete => IsParent ? Budgets?.Sum(budget => budget.TotalValueToComplete) ?? 0M : Value - ActualValue;
+
+        public int GrossProfitPercentage => (TotalSellToDate != 0M) ? (int)(TotalCostToDate / TotalSellToDate * 100) : 0;
     }
 }

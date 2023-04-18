@@ -75,7 +75,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 DisplayOrder = project.DisplayOrder,
                 TotalContractValue = project.TotalContractValue,
                 EstimatedHours = budgets?.Sum(budget => budget.TotalForeCast) ?? 0M,
-                ActualHours = budgets?.Sum(budget => budget.Actual) ?? 0M,
+                ActualHours = budgets?.Sum(budget => budget.TotalActual) ?? 0M,
                 Budgets = budgets,
                 EntityModuleApprovalPath = EntityModuleApprovalPathMapping.MapToEntityModuleApprovalPathDto(
                             project.EntityModuleApprovalPaths?.FirstOrDefault()),

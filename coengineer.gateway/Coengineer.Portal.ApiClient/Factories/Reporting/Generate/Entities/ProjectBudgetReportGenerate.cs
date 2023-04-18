@@ -146,7 +146,7 @@ namespace Coengineer.Portal.ApiClient
                     CostCode = budget.Code,
                     BudgetHours = budget.Value,
                     ForecastHours = budget.Forecast,
-                    ActualHours = budget.Actual,
+                    ActualHours = budget.TotalActual,
                     TotalHours = budget.TotalValue,
                     Variant = budget.Variants,
                 });
@@ -171,9 +171,9 @@ namespace Coengineer.Portal.ApiClient
                     CostCode = budget.Code,
                     BudgetCost = budget.Value,
                     ForecastCost = budget.Forecast,
-                    ActualCost = budget.Actual,
+                    ActualCost = budget.TotalActual,
                     TotalCost = budget.TotalValue,
-                    Sell = budget.TotalSellRate,
+                    Sell = budget.TotalSell,
                 });
 
                 if (!budget.Budgets.IsNullOrEmpty())

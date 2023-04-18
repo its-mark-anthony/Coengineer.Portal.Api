@@ -47,5 +47,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             Type == BudgetType.Material ? ProcurementItems?.Sum(items => items.IsCompleted ? 
                 (items.Quantity * items.UnitPrice) : 0) ?? 0M :
             0M;
+
+        public decimal CommittedValue =>
+            Type == BudgetType.Labor ? Task?.TimesheetEntries?.Sum(entry => entry.IsCommitted ? entry.Hours : 0M) ?? 0M :
+            Type == BudgetType.Material ? ProcurementItems?.Sum(items => items.IsCommitted ?
+                (items.Quantity * items.UnitPrice) : 0) ?? 0M :
+            0M;
     }
 }

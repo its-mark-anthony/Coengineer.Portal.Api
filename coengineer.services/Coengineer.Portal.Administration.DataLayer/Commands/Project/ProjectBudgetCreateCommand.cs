@@ -36,8 +36,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 AllowTimeEntry = _cmd.AllowTimeEntry,
                 Value = _cmd.Value, // This is the budget value
                 Forecast = _cmd.Forecast,
-                CostRate = _cmd.CostRate,
-                SellRate = _cmd.SellRate,
+                CostRate = _cmd.CostRate == 0M ? 110M : _cmd.CostRate,
+                SellRate = _cmd.SellRate == 0M ? 170M : _cmd.SellRate,
                 ParentBudgetId = _cmd.ParentBudgetId,
                 Task = new ProjectTask()
                 {
@@ -60,7 +60,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             if (parentBudget != null)
             {
                 _createEntityRef.Task.ParentTaskId = parentBudget.Task.Id;
-                _createEntityRef.SellRate = parentBudget.SellRate;
+                //_createEntityRef.SellRate = parentBudget.SellRate;
             }
 
             await context.AddAsync(_createEntityRef);
