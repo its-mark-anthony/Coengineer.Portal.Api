@@ -95,10 +95,10 @@ namespace Coengineer.Portal.ApiClient
                 htmlContent = htmlContent.Replace("{{invoice_number}}", invoice.InvoiceNumber);
                 htmlContent = htmlContent.Replace("{{order_reference}}", invoice.OrderReference);
                 htmlContent = htmlContent.Replace("{{table_line_items}}", ConvertLineItemsToTable(invoice.LineItems));
-                htmlContent = htmlContent.Replace("{{sub_total_amount}}", invoice.SubTotalAmount.ToString("0.00"));
+                htmlContent = htmlContent.Replace("{{sub_total_amount}}", invoice.SubTotalAmount.ToString("#,##0.00"));
                 htmlContent = htmlContent.Replace("{{gst_percent}}", invoice.GstPercent.ToString("0.##"));
-                htmlContent = htmlContent.Replace("{{total_gst_amount}}", invoice.TotalGSTAmount.ToString("0.00"));
-                htmlContent = htmlContent.Replace("{{invoice_total_amount}}", invoice.InvoiceTotalAmount.ToString("0.00"));
+                htmlContent = htmlContent.Replace("{{total_gst_amount}}", invoice.TotalGSTAmount.ToString("#,##0.00"));
+                htmlContent = htmlContent.Replace("{{invoice_total_amount}}", invoice.InvoiceTotalAmount.ToString("#,##0.00"));
             }
 
             return htmlContent;
@@ -127,21 +127,19 @@ namespace Coengineer.Portal.ApiClient
         {
             StringBuilder content = new StringBuilder();
             // Table Header
-            content.AppendFormat("<tr><th>{0}</th><th>{1}</th><th>{2}</th><th>{3}</th></tr>",
+            content.AppendFormat("<tr><th class=\"description\">{0}</th><th class=\"quantity\">{1}</th><th class=\"price\">{2}</th><th class=\"amount\">{3}</th></tr>",
                 "Description",
                 "Quantity",
                 "Unit Price",
                 "Amount AUD");
 
             // Table row items
-            content.Append("tr");
             foreach (InvoiceLineItemDto item in lineItems)
-                content.AppendFormat("<tr><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td></tr>",
+                content.AppendFormat("<tr><td class=\"description\">{0}</td><td class=\"quantity\">{1}</td><td class=\"price\">{2}</td><td class=\"amount\">{3}</td></tr>",
                     item.Description,
                     item.Quantity.ToString("0.00"),
-                    item.UnitPrice.ToString("0.00"),
-                    item.Amount.ToString("0.00"));
-            content.Append("tr");
+                    "$ " + item.UnitPrice.ToString("#,##0.00"),
+                    "$ " + item.Amount.ToString("#,##0.00"));
 
             return content.ToString();
         }

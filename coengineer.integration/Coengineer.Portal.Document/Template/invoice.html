@@ -1,97 +1,317 @@
 ﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-    <link rel="stylesheet" type="text/css" href=".\assets\theme.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <style>
+        @page {
+            margin: 10px;
+            size: letter;
+        }
+
+        body, html {
+            padding: 0;
+            margin: 0;
+            color: black;
+            font-family: arial;
+            line-height: 1.4;
+        }
+
+        p {
+            font-size: 16px;
+        }
+
+        .bordertop {
+            border-top: 2px dashed #333;
+        }
+
+        td.title {
+            background-color: #084c5c;
+            color: #FFFFFF;
+        }
+
+        td.note {
+            background-color: #a6a6a6;
+            color: #FFFFFF;
+        }
+
+        td.invoice_to {
+            text-align: left;
+            vertical-align: top;
+            width: 55%;
+        }
+
+        td.vendor {
+            text-align: left;
+            vertical-align: top;
+        }
+
+        td.details {
+            text-align: right;
+            vertical-align: top;
+        }
+
+        .content {
+            max-width: 960px;
+            padding: 0 25px;
+            margin: 0 auto;
+            height: 100%;
+            border: 1px solid;
+        }
+
+        table.text_details {
+            width: 100%;
+        }
+
+        table.invoice {
+            width: 100%;
+            padding: 0px;
+            border-collapse: collapse
+        }
+
+        table.invoicedetail tr {
+            border-top: 3px solid;
+        }
+
+        table.invoicedetail {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+            table.invoicedetail .description {
+                width: 50%;
+                text-align: left;
+            }
+
+            table.invoicedetail .quantity {
+                width: 10%;
+            }
+
+            table.invoicedetail .price {
+                width: 20%;
+            }
+
+            table.invoicedetail .amount {
+                width: 20%;
+            }
+
+            table.invoicedetail thead {
+                font-size: 20px;
+                font-weight: bold;
+                background: #dba948;
+            }
+
+            table.invoicedetail .quantity, table.invoicedetail .price, table.invoicedetail .amount {
+                text-align: right;
+            }
+
+            table.invoicedetail th {
+                text-align:left;
+            }
+
+            table.invoicedetail tbody td {
+                padding-top: 10px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid;
+                border-top: 1px solid;
+            }
+
+            table.invoicedetail thead td {
+                padding: 15px;
+            }
+    </style>
     <title>Tax Invoice</title>
 </head>
 <body>
-    <div class="main-wrapper">
-        <div class="header-wrapper">
-            <h1>Logo</h1>
-        </div>
-
-        <div class="content-wrapper">
-            <h4>TAX INVOICE</h4>
-            <div>
-                <p>Invoice To:</p>
-                <p>{{invoice_to}}</p>
-                <p>{{invoice_to_address}}</p>
-            </div>
-
-            <div>
-                <p>Invoice Date</p>
-                <p>{{invoice_date}}</p>
-            </div>
-
-            <div>
-                <p>Payment Due</p>
-                <p>{{payment_due}}</p>
-            </div>
-
-            <div>
-                <p>Invoice Number</p>
-                <p>{{invoice_number}}</p>
-            </div>
-
-            <div>
-                <p>Order Reference</p>
-                <p>{{order_reference}}</p>
-            </div>
-
-            <div>
-                <table>
-                    {{table_line_items}}
-                </table>
-            </div>
-            <div>
-                <p>Subtotal</p>
-                <p>{{sub_total_amount}}</p>
-            </div>
-            <div>
-                <p>Total GST {{gst_percent}}%</p>
-                <p>{{total_gst_amount}}</p>
-            </div>
-            <div>
-                <p>Invoice Total AUD</p>
-                <p>{{invoice_total_amount}}%</p>
-            </div>
-        </div>
-
-        <div class="footer-wrapper">
-            <hr />
-            <div>
-                <p>PAYMENT</p>
-                <p>Payment of this invoice is due by {{payment_due}}</p>
-                <div>
+    <div class="content">
+        <br />
+        <table class="invoice">
+            <tr>
+                <td class="title" colspan="2">
+                    <div style="text-align:center;">
+                        <b>Invoice Draft</b>
+                        <br />
+                        <b>For submission to admin</b>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="note" colspan="2">
+                    <div style="text-align:center;">
+                        <b>NOTE FOR SUBMISSION TO CLIENT</b>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="invoice_to" style="width:60%;">
+                    <p></p>
+                    <span><b>Invoice To:</b></span>
                     <p>{{invoice_to}}</p>
-                    <p>Invoice Date: {{invoice_date}}</p>
-                </div>
-                <div>
-                    <p>Payment of: ${{invoice_total_amount}}</p>
-                    <p>Invoice Number: {{invoice_number}}</p>
-                </div>
-            </div>
-            <div>
-                <p>Electronic Funds Transfer</p>
-                <div>
-                    <p>Account Name:Coengineer Pty Ltd</p>
-                    <p>BSB: 082 309 Account No: 740 698 555</p>
-                    <p>Bank: National Australia Bank</p>
-                </div>
-                <div>
-                    <p>Please quote 20094-002 as your reference and email your remittance advise to accounts@coengineer.com.au</p>
-                </div>
-            </div>
+                    <!--<p>{{invoice_to_address}}</p>-->
+                    <p></p>
+                </td>
+                <td>
+                    <table class="text_details">
+                        <tr>
+                            <td style="text-align:left;">
+                                <p></p>
+                                <span><b>Invoice Date:</b></span>
+                                <p></p>
+                                <span><b>Payment Due</b></span>
+                                <p></p>
+                                <span><b>Invoice Number</b></span>
+                                <p></p>
+                                <span><b>Order Reference</b></span>
+                            </td>
+                            <td style="text-align:right;">
+                                <p></p>
+                                <span>{{invoice_date}}</span>
+                                <p></p>
+                                <span>{{payment_due}}</span>
+                                <p></p>
+                                <span>{{invoice_number}}</span>
+                                <p></p>
+                                <span>{{order_reference}}</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <br />
+                    <table class="invoicedetail">
+                        {{table_line_items}}
+                    </table>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                </td>
+                <td>
+                    <table style="width: 100%; border-collapse: collapse; ">
+                        <tr>
+                            <td>
+                                <span>Subtotal</span>
+                            </td>
+                            <td>
+                                $
+                            </td>
+                            <td style="text-align:right">
+                                <span>{{sub_total_amount}}</span>
+                            </td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid;">
+                            <td>
+                                <span>Total GST {{gst_percent}}%</span>
+                            </td>
+                            <td>
+                                $
+                            </td>
+                            <td style="text-align:right">
+                                <span>{{total_gst_amount}}</span>
+                            </td>
+                        </tr>
 
-            <div>
-                <p><b>Coengineer Pty Ltd</b> ABN 27 601 715 682</p>
-                <p>Level 15, 60 Station St E, Parramatta NSW 2150</p>
-                <p>PO Box 6485, Rouse Hill NSW 2155</p>
-                <p>T 02 9615 9827 E accounts@coengineer.com.au W coengineer.com.au</p>
-            </div>
-        </div>
+                        <tr style="border-bottom: 1px solid;">
+                            <td>
+                                <span>Invoice Total AUD</span>
+                            </td>
+                            <td>
+                                $
+                            </td>
+                            <td style="text-align:right">
+                                <span>{{invoice_total_amount}}</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr class="footer">
+                <td colspan="2" style="text-align:center;">
+                    <p></p>
+                    <div class="bordertop"></div>
+                    <span><b>PAYMENT</b></span>
+                    <br />
+                    <span>Payment of this invoice is due by {{payment_due}}</span><p>
+                    </p>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <table style="width: 65%; border-collapse: collapse;">
+                        <tr>
+                            <td>
+                                <span>{{invoice_to}}</span>
+                            </td>
+                            <td>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <span>Invoice Date:</span>
+                            </td>
+                            <td style="text-align: right; width: 100px;">
+                                <span>{{invoice_date}}</span>
+                            </td>
+                        </tr>
+                    </table>
+                    <br />
+                </td>
+                <td>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="text-align:right;">
+                                <span>Payment of:</span>
+                            </td>
+                            <td style="text-align:right;">
+                                $
+                            </td>
+                            <td style="text-align:right;">
+                                <span>{{invoice_total_amount}}</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:right;">
+                                <span>Invoice Number:</span>
+                            </td>
+                            <td style="text-align:right;">
+                            </td>
+                            <td style="text-align:right;">
+                                <span>{{invoice_number}}</span>
+                            </td>
+                        </tr>
+                    </table>
+                    <br />
+                </td>
+            </tr>
+            <tr>
+                <td class="title" colspan="2">
+                    <div style="text-align:center;">
+                        <b>Electronic Funds Transfer</b>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td>
+                                <span>Account Name:Coengineer Pty Ltd</span><br />
+                                <span>BSB: 082 309 Account No: 740 698 555</span><br />
+                                <span>Bank: National Australia Bank</span>
+                            </td>
+                            <td style="width: 55%;">
+                                <span>Please quote</span>
+                                <span style="padding-left: 25px; padding-right: 25px;">{{invoice_number}}</span>
+                                <span>as your reference and email your remittance advice to accounts@coengineer.com.au</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+        <br />
     </div>
 </body>
 </html>

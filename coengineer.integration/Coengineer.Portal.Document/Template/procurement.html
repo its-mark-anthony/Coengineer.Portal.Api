@@ -4,24 +4,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <style>
+        @page {
+            margin: 25px;
+            size: letter;
+        }
+
         body, html {
             padding: 0;
             margin: 0;
             color: black;
+            font-family: arial;
+            line-height: 1.4;
         }
 
         p {
             font-size: 16px;
-            font-family: Arial, sans serif;
         }
 
         .bordertop {
             border-top: 2px dashed #333;
         }
 
-        td.logo {
-            text-align: center;
-            vertical-align: middle;
+        .logo {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
         }
 
         td.vendor {
@@ -44,11 +54,7 @@
         table.invoice {
             width: 100%;
             padding: 0px;
-            border-collapse: collapse
-        }
-
-        table.invoicedetail tr {
-            border-top: 3px solid;
+            border-collapse: collapse;
         }
 
         table.invoicedetail {
@@ -56,9 +62,25 @@
             margin-bottom: 20px;
         }
 
+            table.invoicedetail .description {
+                width: 50%;
+                text-align: left;
+            }
+
+            table.invoicedetail .quantity {
+                width: 10%;
+            }
+
+            table.invoicedetail .price {
+                width: 20%;
+            }
+
+            table.invoicedetail .amount {
+                width: 20%;
+            }
+
             table.invoicedetail thead {
                 font-size: 20px;
-                font-family: Georgia;
                 font-weight: bold;
                 background: #dba948;
             }
@@ -67,20 +89,31 @@
                 text-align: right;
             }
 
-            table.invoicedetail .description {
-                /*padding-left: 50px;*/
+            table.invoicedetail th {
+                text-align: left;
             }
 
             table.invoicedetail tbody td {
-                padding: 10px 15px;
-                font-family: arial;
+                padding-top: 10px;
+                padding-bottom: 10px;
                 border-bottom: 1px solid;
                 border-top: 1px solid;
             }
 
-            table.invoicedetail thead td {
-                padding: 15px;
+        table.total {
+            width: 100%;
+        }
+
+            table.total tbody td {
+                text-align: right;
+                padding: 5px 0px 5px 10px;
             }
+
+        table.footerdetail tbody td {
+            text-align: left;
+            vertical-align: text-top;
+        }
+
     </style>
     <title>Purchase Order</title>
 </head>
@@ -124,7 +157,6 @@
             </g>
             </svg>
     </div>
-
     <div class="content">
         <table class="invoice">
             <tr>
@@ -175,35 +207,63 @@
                 </td>
             </tr>
             <tr>
+                <td></td>
+                <td>
+                    <table class="total">
+                        <tr>
+                            <td>
+                                <span>Subtotal</span>
+                            </td>
+                            <td>
+                                <span>{{sub_total_amount}}</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border-bottom: 1px solid;">
+                                <span>Total GST {{gst_percent}}%</span>
+                            </td>
+                            <td style="border-bottom: 1px solid;">
+                                <span>{{total_gst_amount}}</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border-bottom: 1px solid;">
+                                <span><b>Order Total AUD</b></span>
+                            </td>
+                            <td style="border-bottom: 1px solid;">
+                                <span>{{order_total_amount}}%</span>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+            <tr>
                 <td colspan="2">
-                    <div style="text-align:right;">
-                        <div>
-                            <span><b>Subtotal</b></span>
-                            <span><br />{{sub_total_amount}}</span>
-                        </div>
-                        <div>
-                            <br />
-                            <span><b>Total GST {{gst_percent}}%</b></span>
-                            <span><br />{{total_gst_amount}}</span>
-                        </div>
-                        <div>
-                            <br />
-                            <span><b>Order Total AUD</b></span>
-                            <span><br />{{order_total_amount}}%</span>
-                        </div>
-
+                    <p></p>
+                    <div style="text-align:left;">
+                        <span><br />Please send consignment notes to purchaseorders@coengeer.com.au</span>
                         <span><br />Please send all invoices to invoices.payable@coengeer.com.au</span>
-                        <span><br />Please send all account enquirie to accounts@coengeer.com.au</span>
+                        <span><br />Please send all account enquiries to <a href="mailto:accounts@coengeer.com.au">accounts@coengeer.com.au</a></span>
                         <span><br />Please send all hard copies like receipts, to PO Box 6485, Rouse Hill, NSW 2155</span>
                         <span><br />All invoices should reference to a Coengineer purchase order number</span>
                     </div>
                 </td>
             </tr>
-            <tr class="footer">
+            <tr>
                 <td colspan="2">
+                    <p></p>
                     <div class="bordertop"></div>
-                    <p><b>Delivery Details</b></p>
-                    <table class="footerdetail">
+                    <p style="font-size: 20px; text-align:center;"><b>Delivery Details</b></p>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="background-color: #084c5c; height: 25px;">
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <div style="padding-top:10px"></div>
+                    <table class="footerdetail" style="width: 100%; border-collapse: collapse;">
                         <tr>
                             <td>
                                 <div>
@@ -216,28 +276,29 @@
                                     <span><br />{{delivery_to_postalcode}}</span>
                                     <span><br />{{delivery_to_country}}</span>
                                 </div>
-
-                                <div>
-                                    <span><b>Delivery Instructions:</b></span>
-                                    <span><br />{{delivery_instructions}}</span>
-                                </div>
-
+                            </td>
+                            <td>
                                 <div>
                                     <span><b>Delivery Contact:</b></span>
                                     <span><br />{{delivery_contact_name}}</span>
                                     <span><br />{{delivery_contact_number}}</span>
                                 </div>
                             </td>
-
                             <td>
-                                
-                            </td>
-                            <td>
-                                
+                                <div>
+                                    <span><b>Delivery Instructions:</b></span>
+                                    <span><br />{{delivery_instructions}}</span>
+                                </div>
                             </td>
                         </tr>
                     </table>
-                    <div>
+                </td>
+            </tr>
+
+            <tr>
+                <td colspan="2">
+                    <p></p>
+                    <div style="text-align:center;">
                         <span><b>Coengineer Pty Ltd</b> ABN 27 601 715 682</span>
                         <span><br />Level 15, 60 Station St E, Parramatta NSW 2150</span>
                         <span><br />PO Box 6485, Rouse Hill NSW 2155</span>
