@@ -54,7 +54,14 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var timeOffs = context.Timeoffs
                 .Include(timeoff => timeoff.TimeoffRange)
+                    .ThenInclude(timeoff => timeoff.ApprovalHistories)
                 .Where(timeoff => query.Any(timesheet => timesheet.UserId == timeoff.TimeoffRange.UserId))
+                .Where(timeoff => timeoff.TimeoffRange.ApprovalHistories
+                    .Where(history => history.BatchNumber == timeoff.TimeoffRange.ApprovalHistories.Max(approval => approval.BatchNumber))
+                    .OrderByDescending(history => history.CreatedOn)
+                    .Take(1)
+                    .Any(history => history.EntityStatus != ApprovalStatus.Cancelled &&
+                         history.EntityStatus != ApprovalStatus.Rejected))
                 .ToList();
 
             var currentUserApprover = context.Approvers
