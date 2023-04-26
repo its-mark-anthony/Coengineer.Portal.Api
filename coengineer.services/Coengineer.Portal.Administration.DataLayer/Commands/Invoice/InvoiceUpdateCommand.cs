@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -56,6 +57,38 @@ namespace Coengineer.Portal.Administration.DataLayer
                     };
             }
 
+            // Remove not existing
+            var removeLineItems = _invoice.LineItems
+                .Where(item => !_cmd.LineItems.Any(saveItem => item.Id.Equals(saveItem.Id)));
+
+            if (removeLineItems != null && removeLineItems.Any())
+            {
+                DbContext.RemoveRange(removeLineItems);
+            }
+
+            foreach (var saveItem in _cmd.LineItems)
+            {
+                // Skip existing
+                if (_invoice.LineItems.Any(item => item.Id == saveItem.Id))
+                {
+                    continue;
+                }
+
+                // Add new items
+                _invoice.LineItems.Add(new InvoiceLineItem
+                {
+                    InvoiceId = _invoice.Id,
+                    ItemId = saveItem.ItemId,
+                    ItemType = saveItem.ItemType,
+                    Item = saveItem.Item,
+                    Description = saveItem.Description,
+                    Quantity = saveItem.Quantity,
+                    UnitPrice = saveItem.UnitPrice,
+                    AccountAllocation = saveItem.AccountAllocation,
+                });
+            }
+
+
             await Task.Run(() => DbContext.UpdateRange(_invoice));
             _result.Id = _invoice.Id;
         }
@@ -64,6 +97,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             _invoice = context.Invoices
+                .Include(invoice => invoice.LineItems)
                 .SingleOrDefault(invoice => invoice.Id == _cmd.InvoiceId);
 
             return !Equals(_invoice, null) &&
@@ -78,5 +112,20 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string InvoiceTo { get; set; }
         public Guid? InvoiceToContactId { get; set; }
         public Instant? PaymentDate { get; set; }
+
+        public IEnumerable<InvoiceLineItemSaveModel> LineItems { get; set; }
+    }
+
+    public class InvoiceLineItemSaveModel
+    {
+        public Guid? Id { get; set; }
+
+        public string Item { get; set; }
+        public Guid? ItemId { get; set; }
+        public InvoiceItemType ItemType { get; set; }
+        public string Description { get; set; }
+        public int Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
+        public AllocationType AccountAllocation { get; set; }
     }
 }

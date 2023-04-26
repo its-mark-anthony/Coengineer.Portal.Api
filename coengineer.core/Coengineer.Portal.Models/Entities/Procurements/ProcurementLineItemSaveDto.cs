@@ -7,6 +7,8 @@ namespace Coengineer.Portal.Models
 {
     public class ProcurementLineItemSaveDto
     {
+        public Guid? Id { get; set; }
+
         public Guid ItemId { get; set; }
 
         [DefaultValue(null)]

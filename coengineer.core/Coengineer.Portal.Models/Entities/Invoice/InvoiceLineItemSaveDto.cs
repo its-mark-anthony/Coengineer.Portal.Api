@@ -6,6 +6,8 @@ namespace Coengineer.Portal.Models
 {
     public class InvoiceLineItemSaveDto
     {
+        public Guid? Id { get; set; }
+
         public string Item { get; set; }
 
         public Guid? ItemId { get; set; }
