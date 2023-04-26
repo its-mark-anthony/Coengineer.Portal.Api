@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
@@ -66,7 +68,38 @@ namespace Coengineer.Portal.Administration.DataLayer
                         .GenerateDisplayName();
             }
 
-            await Task.Run(() => { DbContext.Update(_procurement); });
+            // Remove not existing
+            var removeLineItems = _procurement.LineItems
+                .Where(item => !_cmd.LineItems.Any(saveItem => item.Id.Equals(saveItem.Id)));
+
+            if (removeLineItems != null && removeLineItems.Any())
+            {
+                DbContext.RemoveRange(removeLineItems);
+            }
+
+            foreach(var saveItem in _cmd.LineItems)
+            {
+                // Skip existing
+                if (_procurement.LineItems.Any(item => item.Id == saveItem.Id))
+                {
+                    continue;
+                }
+
+                // Add new items
+                _procurement.LineItems.Add(new ProcurementLineItem
+                {
+                    ProcurementId = _procurement.Id,
+                    ItemId = saveItem.ItemId,
+                    ItemType = saveItem.ItemType,
+                    Description = saveItem.Description,
+                    AccountAllocation = saveItem.AccountAllocation,
+                    Quantity = saveItem.Quantity,
+                    UnitPrice = saveItem.UnitPrice,
+                    Status = DeliveryStatus.Draft
+                });
+            }
+
+            await Task.Run(() => { DbContext.UpdateRange(_procurement); });
 
             _result = _procurement;
         }
@@ -75,10 +108,10 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             _procurement = context.Procurements
-                .AsNoTracking()
                 .Include(entity => entity.Delivery)
                 .Include(entity => entity.Vendor)
                     .ThenInclude(vendor => vendor.Attachments)
+                .Include(entity => entity.LineItems)
                 .Where(p => p.Id == _cmd.ProcurementId)
                 .FirstOrDefault();
 
@@ -95,5 +128,18 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string Description { get; set; }
         public DeliverySaveDto Delivery { get; set; }
         public VendorSaveDto Vendor { get; set; }
+        public IEnumerable<ProcurementLineItemSaveModel> LineItems { get; set; }
+    }
+
+    public class ProcurementLineItemSaveModel
+    {
+        public Guid? Id { get; set; }
+
+        public Guid ItemId { get; set; }
+        public ProcurementItemType ItemType { get; set; }
+        public string Description { get; set; }
+        public AllocationType AccountAllocation { get; set; }
+        public int Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
     }
 }

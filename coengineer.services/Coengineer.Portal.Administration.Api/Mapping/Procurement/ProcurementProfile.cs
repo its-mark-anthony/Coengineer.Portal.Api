@@ -11,6 +11,7 @@ namespace Coengineer.Portal.Administration.Api
         {
             CreateMap<ProcurementCreateDto, ProcurementCreateCommandModel>(MemberList.Destination);
             CreateMap<ProcurementUpdateDto, ProcurementUpdateCommandModel>(MemberList.Destination);
+            CreateMap<ProcurementLineItemSaveDto, ProcurementLineItemSaveModel>(MemberList.Destination);
 
             CreateMap<ProcurementsCriteriaDto, ProcurementListCriteria>(MemberList.Destination);
 
