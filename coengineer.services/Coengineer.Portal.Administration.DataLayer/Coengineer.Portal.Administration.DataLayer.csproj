@@ -92,6 +92,7 @@
     <EmbeddedResource Include="Scripts\Company\202212221645_Create-Company-Holiday-Table-and-Initial-Seed.sql" />
     <EmbeddedResource Include="Scripts\Timesheet\202302220811_Set-task-id-to-nullable.sql" />
     <EmbeddedResource Include="Scripts\Timesheet\202302220845_Update-timesheet-entries-task-id-to-null.sql" />
+    <EmbeddedResource Include="Scripts\202305010112_Departments-Table-Seed.sql" />
   </ItemGroup>
 
   <ItemGroup>
