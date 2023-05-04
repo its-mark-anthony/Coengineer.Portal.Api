@@ -32,6 +32,7 @@
             justify-content: center;
             align-items: center;
             flex-direction: column;
+            padding-bottom: 20px;
         }
 
         td.vendor {
@@ -42,6 +43,11 @@
         td.details {
             text-align: right;
             vertical-align: top;
+        }
+
+        td.note {
+            background-color: #084c5c;
+            color: #FFFFFF;
         }
 
         .content {
@@ -160,6 +166,13 @@
     <div class="content">
         <table class="invoice">
             <tr>
+                <td class="note" colspan="2">
+                    <div style="text-align:center;">
+                        <b>For Internal Use ONLY</b>
+                    </div>
+                </td>
+            </tr>
+            <tr>
                 <td colspan="2">
                     <div style="text-align:right;"><h1><b>Purchase Order</b></h1></div>
                 </td>
@@ -168,7 +181,6 @@
                 <td class="vendor">
                     <span><b>Vendor:</b></span>
                     <span><br />{{vendor_name}}</span>
-                    <span><br />{{vendor_supplier_reference}}</span>
                     <span><br />{{vendor_street}}</span>
                     <span><br />{{vendor_city}} {{vendor_state}} {{vendor_postalCode}}</span>
                     <span><br />{{vendor_country}}</span>
@@ -194,7 +206,7 @@
                     <div>
                         <br />
                         <span><b>Reference</b></span>
-                        <span><br />{{reference}}</span>
+                        <span><br />{{vendor_supplier_reference}}</span>
                     </div>
                 </td>
             </tr>
@@ -207,7 +219,7 @@
                 </td>
             </tr>
             <tr>
-                <td></td>
+                <td style="width: 60%;"></td>
                 <td>
                     <table class="total">
                         <tr>
@@ -231,7 +243,7 @@
                                 <span><b>Order Total AUD</b></span>
                             </td>
                             <td style="border-bottom: 1px solid;">
-                                <span>{{order_total_amount}}%</span>
+                                <span>{{order_total_amount}}</span>
                             </td>
                         </tr>
                     </table>
