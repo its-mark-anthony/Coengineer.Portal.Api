@@ -132,8 +132,7 @@ namespace Coengineer.Portal.ApiClient
                 GSTPercent = procurement.IsApplyGst ? procurement.TaxPercent : 0M,
                 LineItems = procurement.LineItems,
                 SubTotalAmount = procurement.TotalItemAmount,
-                TotalGSTAmount = procurement.IsApplyGst ?
-                    (procurement.TotalItemAmount - (procurement.TaxPercent / 100) * procurement.TotalItemAmount) : 0M,
+                TotalGSTAmount = procurement.TotalGST,
                 OrderTotalAmount = procurement.TotalAmount
             };
         }
