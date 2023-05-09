@@ -94,6 +94,7 @@
     <EmbeddedResource Include="Scripts\Timesheet\202302220845_Update-timesheet-entries-task-id-to-null.sql" />
     <EmbeddedResource Include="Scripts\202305010112_Departments-Table-Seed.sql" />
     <EmbeddedResource Include="Scripts\Project\202305010926_Set-values-cost-rate-and-sell-rate.sql" />
+    <EmbeddedResource Include="Scripts\Project\202305081706_Create-Default-Budget-Template.sql" />
   </ItemGroup>
 
   <ItemGroup>

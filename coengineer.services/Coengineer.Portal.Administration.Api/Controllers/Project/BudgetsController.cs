@@ -67,5 +67,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await budgetService.GetBudgetSummaryAsync(projectId);
             return Ok(response);
         }
+
+        [HttpPost]
+        [Route("{projectId}/budgets/import-default-items")]
+        public async Task<IActionResult> ImportDefaultItemsBudgetAsync(
+            Guid projectId,
+            [FromBody] BudgetImportDefaultItemRequestDto payload)
+        {
+            var response = await budgetService.ImportDefaultAsync(projectId, payload);
+            return Ok(response);
+        }
     }
 }

@@ -27,5 +27,9 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<JobSummaryDto>> ExportAsync(
             Guid projectId,
             ReportExportRequestDto payload);
+
+        Task<Response<IdResponseDto>> ImportDefaultAsync(
+            Guid projectId,
+            BudgetImportDefaultItemRequestDto payload);
     }
 }

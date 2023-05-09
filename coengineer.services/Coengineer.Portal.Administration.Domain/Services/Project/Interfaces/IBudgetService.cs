@@ -27,5 +27,9 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<IdsResponseDto>> CloneBudgetsByProjectIdAsync(
             Guid cloneProjectId,
             Guid newProjectId);
+
+        Task<Response<IdResponseDto>> ImportDefaultAsync(
+            Guid projectId,
+            BudgetImportDefaultItemRequestDto payload);
     }
 }

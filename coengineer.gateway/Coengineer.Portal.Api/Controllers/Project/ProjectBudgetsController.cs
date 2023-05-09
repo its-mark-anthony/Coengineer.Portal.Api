@@ -138,5 +138,22 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiProjectBudgetService.ExportAsync(projectId, payload);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Import Default Template of Budget items
+        /// </summary>
+        /// <param name="projectId">The unique id of the project</param>
+        /// <param name="payload">Import payload for filtering</param>
+        [HttpPost]
+        [Route("projects/{projectId}/budgets/import-default-items")]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> ImportDefaultItemsBudgetAsync(
+            Guid projectId,
+            [FromBody] BudgetImportDefaultItemRequestDto payload)
+        {
+            var response = await _apiProjectBudgetService.ImportDefaultAsync(projectId, payload);
+            return ApiResponse(response);
+        }
     }
 }
