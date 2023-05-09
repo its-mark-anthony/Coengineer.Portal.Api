@@ -86,7 +86,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     var splittedCode = task.Code?.Split("-");
                     return splittedCode?.Length > 1 ?
-                        int.Parse(splittedCode[1]) :
+                        int.Parse(splittedCode[splittedCode.Length - 1]) :
                         _project.Tasks.Count;
                 }).Max() : 0;
             var nextTargetNo = maximumCodeGenerated + 1;
