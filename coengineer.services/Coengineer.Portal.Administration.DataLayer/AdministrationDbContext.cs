@@ -50,6 +50,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ProjectClientEngagement> ProjectClientEngagements { get; set; }
         public DbSet<ProjectClientEngagementContract> ProjectClientEngagementContracts { get; set; }
         public DbSet<ProjectClientEngagementPurchaseOrder> ProjectClientEngagementPurchaseOrders { get; set; }
+        public DbSet<ProjectBudgetTemplate> ProjectBudgetTemplates { get; set; }
 
         public DbSet<Timesheet> Timesheets { get; set; }
         public DbSet<TimesheetDaily> TimesheetDailies { get; set; }

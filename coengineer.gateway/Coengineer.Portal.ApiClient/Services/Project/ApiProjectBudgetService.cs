@@ -174,5 +174,25 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<JobSummaryDto>(exception.Message);
             }
         }
+
+        public async Task<Response<IdResponseDto>> ImportDefaultAsync(
+            Guid projectId,
+            BudgetImportDefaultItemRequestDto payload)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{projectId}/budgets/import-default-items";
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
     }
 }

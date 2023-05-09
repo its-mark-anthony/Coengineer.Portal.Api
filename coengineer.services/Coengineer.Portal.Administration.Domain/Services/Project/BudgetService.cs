@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Caching;
 using Coengineer.Portal.Core;
@@ -11,7 +7,10 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 namespace Coengineer.Portal.Administration.Domain
 {
     public class BudgetService
@@ -20,6 +19,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly ICacheOperation _cacheOperation;
         private readonly IProjectBudgetListQuery _listQuery;
         private readonly IProjectBudgetSummaryQuery _summaryQuery;
+        private readonly IProjectBudgetTemplateQuery _templateQuery;
 
         private readonly IProjectBudgetCreateCommand _createCommand;
         private readonly IProjectBudgetUpdateCommand _updateCommand;
@@ -34,6 +34,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             IProjectBudgetListQuery listQuery,
             IProjectBudgetSummaryQuery summaryQuery,
+            IProjectBudgetTemplateQuery templateQuery,
 
             IProjectBudgetCreateCommand createCommand,
             IProjectBudgetUpdateCommand updateCommand,
@@ -45,13 +46,15 @@ namespace Coengineer.Portal.Administration.Domain
         {
             _listQuery = listQuery;
             _summaryQuery = summaryQuery;
-            _cacheOperation = cacheOperation;
+            _templateQuery = templateQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
             _deleteCommand = deleteCommand;
             _cloneCommand = cloneCommand;
             _sortCommand = sortCommand;
+
+            _cacheOperation = cacheOperation;
         }
 
         public async Task<Response<List<ProjectBudgetDto>>> GetBudgetsAsync(
@@ -209,6 +212,89 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<IdsResponseDto>.BadRequestError(
                     $"Error while creating project budgets.");
             }
+        }
+
+        public async Task<Response<IdResponseDto>> ImportDefaultAsync(
+            Guid projectId,
+            BudgetImportDefaultItemRequestDto payload)
+        {
+            try
+            {
+                // Get Default Project Budget Templates
+                var budgetTemplates = await _templateQuery
+                    .GetQuery(new ProjectBudgetTemplateCriteria
+                    {
+                        Type = payload.Type,
+                        CategoryType = CompanyCategoryType.TrafficTech
+                    })
+                    .ToListAsync();
+
+                // Create the tree structure of the budget templates obtained
+                var treeBuilder = new TreeBuilderCreator<ProjectBudgetTemplate, ProjectBudgetTemplate>(
+                    budgetTemplate => budgetTemplate,
+                    budgetTemplate => !budgetTemplate.ParentId.HasValue,
+                    (parent, target) => parent.Id == target.ParentId,
+                    (parent, child) =>
+                    {
+                        parent.BudgetTemplates ??= new List<ProjectBudgetTemplate>();
+                        parent.BudgetTemplates.Add(child);
+                    }, 
+                    (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
+
+                var budgetTemplatesTree = new TreeStructureDirector<ProjectBudgetTemplate, ProjectBudgetTemplate>(treeBuilder)
+                    .TransformTreeNodes(budgetTemplates)
+                    .ToList();
+
+                // Create Budgets on target ProjectId
+                foreach (var budgetTemplate in budgetTemplatesTree )
+                {
+                    var budgetId = await CreateProjectBudgetFromTemplate(projectId, null, budgetTemplate);
+                    if (budgetTemplate.BudgetTemplates.IsNullOrEmpty())
+                        continue;
+
+                    // Child
+                    foreach (var childBudgetTemplate in budgetTemplate.BudgetTemplates)
+                    {
+                        var childBudgetId = await CreateProjectBudgetFromTemplate(projectId, budgetId, childBudgetTemplate);
+                    }
+                }
+
+                // Sort
+                var result = _createCommand.GetResult();
+                var sortModel = new ProjectBudgetSortCommandModel() { BudgetId = result.Id };
+                await _sortCommand.ExecuteAsync(sortModel);
+                await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
+
+                return Response<IdResponseDto>.Success(new IdResponseDto { Id = Guid.NewGuid()});
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating the budget template.");
+            }
+        }
+
+        private async Task<Guid> CreateProjectBudgetFromTemplate(
+            Guid projectId,
+            Guid? parentBudgetId,
+            ProjectBudgetTemplate budgetTemplate)
+        {
+            await _createCommand.ExecuteAsync(new ProjectBudgetCreateCommandModel
+            {
+                Name = budgetTemplate.Name,
+                Type = budgetTemplate.Type,
+                DisplayOrder = budgetTemplate.DisplayOrder,
+                AllowTimeEntry = budgetTemplate.AllowTimeEntry,
+                Value = budgetTemplate.Value,
+                Forecast = budgetTemplate.Forecast,
+                CostRate = budgetTemplate.CostRate,
+                SellRate = budgetTemplate.SellRate,
+                ProjectId = projectId,
+                ParentBudgetId = parentBudgetId
+            });
+
+            return _createCommand.GetResult().Id;
         }
 
         private IList<string> ValidateUpdatePayload(Guid targetId, ProjectBudgetUpdateDto update)
