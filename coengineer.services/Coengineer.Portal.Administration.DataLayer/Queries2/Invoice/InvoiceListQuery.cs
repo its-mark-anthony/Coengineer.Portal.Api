@@ -102,6 +102,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                         .SingleOrDefault(settings => settings.CompanyId == UserContext.CompanyId &&
                             settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
 
+            if (string.IsNullOrWhiteSpace(taxPercentage))
+                taxPercentage = coreSetting.DefaultValue;
+
             decimal.TryParse(taxPercentage, out taxPercent);
             return taxPercent;
         }
