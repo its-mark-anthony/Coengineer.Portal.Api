@@ -65,8 +65,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
 
             // Update sell/cost rate including all the budgets (Labor only)
-            if (_cmd.SellRate == 0M && parentBudget.Type == Shared.BudgetType.Labor) _cmd.SellRate = 170M;
-            if (_cmd.CostRate == 0M && parentBudget.Type == Shared.BudgetType.Labor) _cmd.CostRate = 110M;
+            if (_cmd.SellRate == 0M && _budget.Type == Shared.BudgetType.Labor) _cmd.SellRate = 170M;
+            if (_cmd.CostRate == 0M && _budget.Type == Shared.BudgetType.Labor) _cmd.CostRate = 110M;
 
             if (_cmd.SellRate != _budget.SellRate || _cmd.CostRate != _budget.CostRate)
                 budgetsToUpdate?.ForEach(decendant => {
