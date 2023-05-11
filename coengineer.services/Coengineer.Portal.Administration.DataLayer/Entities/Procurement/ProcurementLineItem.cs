@@ -26,13 +26,12 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual Procurement Procurement { get; set; }
 
         [NotMapped]
-        public bool IsCompleted =>
-            (Procurement?.ApprovalStatus.Equals(ApprovalStatus.Approved) ?? false) &&
+        public bool IsPartialOrReceived =>
             (Status.Equals(DeliveryStatus.Received) || Status.Equals(DeliveryStatus.Partial));
 
         [NotMapped]
         public bool IsCommitted =>
-            (Procurement?.ApprovalStatus.Equals(ApprovalStatus.WaitingForApproval) ?? false) &&
-            (Status.Equals(DeliveryStatus.Received) || Status.Equals(DeliveryStatus.Partial));
+            ((Procurement?.ApprovalStatus.Equals(ApprovalStatus.Approved) ?? false) || 
+            (Procurement?.ApprovalStatus.Equals(ApprovalStatus.WaitingForApproval) ?? false));
     }
 }

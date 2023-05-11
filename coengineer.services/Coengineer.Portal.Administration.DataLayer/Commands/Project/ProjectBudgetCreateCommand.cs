@@ -36,8 +36,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 AllowTimeEntry = _cmd.AllowTimeEntry,
                 Value = _cmd.Value, // This is the budget value
                 Forecast = _cmd.Forecast,
-                CostRate = _cmd.CostRate == 0M ? 110M : _cmd.CostRate,
-                SellRate = _cmd.SellRate == 0M ? 170M : _cmd.SellRate,
+                CostRate = _cmd.Type == BudgetType.Labor ? _cmd.CostRate == 0M ? 110M : _cmd.CostRate : _cmd.CostRate,
+                SellRate = _cmd.Type == BudgetType.Labor ? _cmd.SellRate == 0M ? 170M : _cmd.SellRate : _cmd.SellRate,
                 ParentBudgetId = _cmd.ParentBudgetId,
                 Task = new ProjectTask()
                 {
