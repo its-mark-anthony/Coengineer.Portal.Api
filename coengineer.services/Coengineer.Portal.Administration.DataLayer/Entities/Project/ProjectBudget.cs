@@ -44,13 +44,13 @@ namespace Coengineer.Portal.Administration.DataLayer
         [NotMapped]
         public decimal ActualValue =>
             Type == BudgetType.Labor ? Task?.TimesheetEntries?.Sum(entry => entry.Hours) ?? 0M :
-            Type == BudgetType.Material ? ProcurementItems?.Sum(items => items.IsCompleted ? 
+            Type == BudgetType.Material ? ProcurementItems?.Sum(items => items.IsCommitted && items.IsPartialOrReceived ? 
                 (items.Quantity * items.UnitPrice) : 0) ?? 0M :
             0M;
 
         public decimal CommittedValue =>
             Type == BudgetType.Labor ? Task?.TimesheetEntries?.Sum(entry => entry.IsCommitted ? entry.Hours : 0M) ?? 0M :
-            Type == BudgetType.Material ? ProcurementItems?.Sum(items => items.IsCommitted ?
+            Type == BudgetType.Material ? ProcurementItems?.Sum(items => items.IsCommitted && !items.IsPartialOrReceived ?
                 (items.Quantity * items.UnitPrice) : 0) ?? 0M :
             0M;
     }

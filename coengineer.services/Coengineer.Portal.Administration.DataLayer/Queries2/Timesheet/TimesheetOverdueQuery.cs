@@ -172,6 +172,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                         .SingleOrDefault(settings => settings.CompanyId == UserContext.CompanyId &&
                             settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
 
+            if (string.IsNullOrWhiteSpace(overdueValue))
+                overdueValue = coreSetting.DefaultValue;
+
             int.TryParse(overdueValue, out overdueOffeset);
             return overdueOffeset;
         }
