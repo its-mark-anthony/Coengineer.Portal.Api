@@ -44,5 +44,9 @@ namespace Coengineer.Portal.Models
         public Guid? CreatorId { get; set; }
 
         public string ProjectCode { get; set; }
+
+        public decimal TotalGSTAmount => (TaxPercent / 100) * TotalAmount;
+
+        public decimal InvoiceTotalAmount => TotalAmount + TotalGSTAmount;
     }
 }

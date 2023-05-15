@@ -116,10 +116,10 @@ namespace Coengineer.Portal.ApiClient
                 InvoiceNumber = invoice.InvoiceNo,
                 OrderReference = invoice.OrderReference,
                 LineItems = invoice.LineItems,
-                SubTotalAmount = (invoice.TotalAmount - (invoice.TaxPercent / 100) * invoice.TotalAmount),
+                SubTotalAmount = invoice.TotalAmount,
                 GstPercent = invoice.TaxPercent,
-                TotalGSTAmount = (invoice.TaxPercent / 100) * invoice.TotalAmount,
-                InvoiceTotalAmount = invoice.TotalAmount,
+                TotalGSTAmount = invoice.TotalGSTAmount,
+                InvoiceTotalAmount = invoice.InvoiceTotalAmount,
             };
         }
 
