@@ -62,6 +62,35 @@ namespace Coengineer.Portal.Shared
         }
 
         /// <summary>
+        /// Returns the offset date
+        /// </summary>
+        /// <param name="date">Target Date Month</param>
+        /// <param name="offsetYear">Offset Year</param>
+        /// <param name="offsetMonth">Offset Month</param>
+        public static Instant GetOffset(
+            this Instant date, int offsetYear = 0, int offsetMonth = 0, int offsetDay = 0)
+        {
+            var year = date.InUtc().Year + offsetYear;
+            var month = date.InUtc().Month + offsetMonth;
+            var day = date.InUtc().Day;
+
+            // Adjust when date is past december.
+            if (month > 12)
+            {
+                var remainder = month % 12;
+                month -= (12 * remainder);
+                year += remainder;
+            }
+
+            return Instant.FromDateTimeOffset(
+                new DateTimeOffset(
+                    year,
+                    month,
+                    day,
+                    0, 0, 0, new TimeSpan(0, 0, 0)).AddDays(offsetDay));
+        }
+
+        /// <summary>
         /// Returns the Month-Year of the Date
         /// </summary>s
         /// <param name="date">Target Date Month</param>
