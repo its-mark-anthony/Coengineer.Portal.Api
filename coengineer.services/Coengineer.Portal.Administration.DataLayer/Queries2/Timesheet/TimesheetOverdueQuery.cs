@@ -1,192 +1,99 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using NodaTime;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public interface ITimesheetOverdueQuery :
-        IDbQuery2<TimesheetDto, TimesheetOverduesCriteria>
+        IDbQuery2<TimesheetOverdueSummaryDto, TimesheetOverdueCriteria>
     { }
 
     public class TimesheetOverdueQuery :
-        DbQueryBase2<TimesheetDto, TimesheetOverduesCriteria>,
+        DbQueryBase2<TimesheetOverdueSummaryDto, TimesheetOverdueCriteria>,
         ITimesheetOverdueQuery
     {
         public TimesheetOverdueQuery(AdministrationDbContext dbContext)
             : base(dbContext)
         { }
 
-        protected override IQueryable<TimesheetDto> BuildQuery()
+        protected override IQueryable<TimesheetOverdueSummaryDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
-
-            var overdueOffset = DateTimeOffset.Now.AddDays(GetOverdueOffset() * -1);
-            var dateToday = Instant.FromDateTimeOffset(overdueOffset);
-            var query = context.Timesheets
+            var query = context.Timesheets.AsNoTracking()
                 .Include(timesheet => timesheet.TimesheetDailies)
                     .ThenInclude(daily => daily.TimesheetEntries)
                 .Include(timesheet => timesheet.ApprovalHistories)
-                .AsNoTracking()
-                .Where(timesheet => timesheet.DateTo < dateToday ||
-                           (timesheet.DateFrom <= dateToday && dateToday <= timesheet.DateTo))
+                    .ThenInclude(history => history.Approver)
+                        .ThenInclude(approver => approver.User)
+                .AsSplitQuery()
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     timesheet => timesheet.Id == _criteria.Id)
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
                     timesheet => _criteria.Ids.Contains(timesheet.Id))
                 .ConditionalWhere(() => _criteria.UserId.HasValue,
                     timesheet => timesheet.UserId == _criteria.UserId)
-                .ConditionalWhere(() => _criteria.DateFrom.HasValue,
-                    timesheet => timesheet.DateFrom <= _criteria.DateFrom.Value)
-                .ConditionalWhere(() => _criteria.DateTo.HasValue,
-                    timesheet => timesheet.DateTo >= _criteria.DateTo.Value)
-                .AsEnumerable();
+                .ConditionalWhere(() => _criteria.WeekStartEntry.HasValue,
+                    timesheet => _criteria.WeekStartEntry.Value >= timesheet.DateFrom
+                        && _criteria.WeekStartEntry.Value <= timesheet.DateTo)
+                .ConditionalWhere(() => _criteria.DateFrom.HasValue && _criteria.DateTo.HasValue,
+                    timesheet => timesheet.TimesheetDailies
+                        .Any(daily => daily.DateEntry >= _criteria.DateFrom.Value
+                            && daily.DateEntry <= _criteria.DateTo.Value));
 
-            var timeOffs = context.Timeoffs
-                .AsNoTracking()
-                .Include(timeoff => timeoff.TimeoffRange)
-                .Where(timeoff => query.Any(timesheet => timesheet.UserId == timeoff.TimeoffRange.UserId))
-                .ToList();
-
-            var timesheets = query
-                .Select(timesheet => new TimesheetDto()
+            var unsubmittedStatuses = CommonUtility.GetUnsubmittedStatuses();
+            var overdues = new List<TimesheetOverdueSummaryDto>
+            {
+                new TimesheetOverdueSummaryDto
                 {
-                    Id = timesheet.Id,
-                    UserId = timesheet.UserId,
-                    DateFrom = timesheet.DateFrom,
-                    DateTo = timesheet.DateTo,
-                    BillableHours = timesheet.TimesheetDailies?.Sum(daily =>
-                                daily.TimesheetEntries.Where(entry =>
-                                    entry.BillingType == BillingType.Billable).Sum(entry => entry.Hours)) ?? 0M,
-                    NonBillableHours = timesheet.TimesheetDailies?.Sum(daily =>
-                                daily.TimesheetEntries.Where(entry =>
-                                    entry.BillingType == BillingType.NonBillable).Sum(entry => entry.Hours)) ?? 0M,
-                    CreatedOn = timesheet.CreatedOn,
-                    CreatorId = timesheet.CreatorId,
-                    CreatedBy = timesheet.CreatedBy,
-                    TimesheetDailies = timesheet.TimesheetDailies?.Select(daily => new TimesheetDailyDto()
+                    UserId = query.FirstOrDefault().UserId,
+                    TimesheetsDateFrom = query.OrderByDescending(entity => entity.DateTo).Select(timesheet => timesheet.DateFrom),
+                    UnsubmittedTimesheets = query
+                    .Where(timesheet => timesheet.ApprovalHistories
+                        .Where(history =>
+                            history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
+                        .OrderByDescending(history => history.CreatedOn)
+                        .Take(1)
+                        .Any(history => unsubmittedStatuses.Contains(history.EntityStatus)))
+                    .Select(timesheet => new TimesheetOverdueDto
                     {
-                        Id = daily.Id,
-                        DateEntry = daily.DateEntry,
-                        TimesheetEntries = daily.TimesheetEntries?.Select(entry => new TimesheetEntryDto()
+                        Id = timesheet.Id,
+                        DateFrom = timesheet.DateFrom,
+                        DateTo = timesheet.DateTo,
+                        TimesheetDailies = timesheet.TimesheetDailies.OrderByDescending(daily => daily.DateEntry).Select(daily => new TimesheetDailyDto()
                         {
-                            Id = entry.Id,
-                            TimeIn = entry.TimeIn,
-                            TimeOut = entry.TimeOut,
-                            BillingType = entry.BillingType,
-                            TaskId = entry.TaskId,
-                            Comment = entry.Comment,
-                            Hours = entry.Hours,
-                        })
-                        .OrderBy(entry => entry.TimeIn)
-                        .ToArray(),
-                    })
-                    .OrderByDescending(daily => daily.DateEntry)
-                    .ToArray(),
-                    ApprovalStatus = timesheet.Status,
-                    TimeoffHours = GetTimeoffHours(timeOffs, timesheet),
-                })
-            .ToList();
+                            Id = daily.Id,
+                            DateEntry = daily.DateEntry,
+                            TimesheetEntries = daily.TimesheetEntries.OrderBy(entry => entry.TimeIn).Select(entry => new TimesheetEntryDto()
+                            {
+                                Id = entry.Id,
+                                TimeIn = entry.TimeIn,
+                                TimeOut = entry.TimeOut,
+                                BillingType = entry.BillingType,
+                                TaskId = entry.TaskId,
+                                Comment = entry.Comment,
+                            })
+                        }),
+                    }),
+                }
+            };
 
-            // Get Unregistered Timesheet week
-            if (!timesheets.IsNullOrEmpty())
-            {
-                var data = timesheets.OrderBy(range => range.DateFrom).Take(1);
-                var date = NodatimeUtility.ConvertDateTimeToInstant(overdueOffset.DateTime);
-                var weekRange = NodatimeUtility.GetWeeksByDateRange(data.FirstOrDefault().DateFrom, date);
-                var unregisteredWeek = weekRange.Where(range =>
-                    !timesheets.Exists(timesheet => timesheet.DateFrom == range.StartDate)
-                    );
-
-                timesheets.AddRange(
-                    unregisteredWeek.Select(week =>
-                    {
-                        var timesheet = new Timesheet()
-                        {
-                            UserId = _criteria.UserId.Value,
-                            DateFrom = week.StartDate.Value,
-                            DateTo = week.EndDate.Value,
-                        };
-                        return new TimesheetDto()
-                        {
-                            UserId = _criteria.UserId.Value,
-                            DateFrom = week.StartDate.Value,
-                            DateTo = week.EndDate.Value,
-                            TimeoffHours = GetTimeoffHours(timeOffs, timesheet),
-                        };
-                    }).ToList()
-                );
-            }
-
-            return timesheets
-                .Where(entity => CommonUtility.GetUnsubmittedStatuses().Contains(entity.ApprovalStatus))
-                .Where(entity => entity.TotalHours.Equals(0))
-                .AsQueryable();
+            return overdues.AsQueryable();
         }
 
-        private static decimal GetTimeoffHours(List<Timeoff> timeOffs, Timesheet timesheet)
-        {
-            var timeoffList = timeOffs
-                        .Where(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
-                               timeoff.DateEntry <= timesheet.DateTo &&
-                               timeoff.TimeoffRange.UserId == timesheet.UserId);
-            return timeoffList?
-                .Select(timeoff => new TimeoffDto()
-                { 
-                        Id = timeoff.Id,
-                        DurationInHours = timeoff.DurationInHours,
-                })
-                .Sum(timeoff => timeoff.DurationInHours) ?? 0M;
-        }
-
-        private int GetOverdueOffset()
-        {
-            int overdueOffeset = 0;
-            var context = (DbContext as AdministrationDbContext);
-            var coreSettingsCategories = context.CoreSettingCategories
-                .Include(categories => categories.CoreSettings)
-                .Where(categories => categories.EntityType == EntityType.Company)
-                .AsEnumerable();
-            if (coreSettingsCategories.IsNullOrEmpty()) { return overdueOffeset; }
-
-            CoreSetting coreSetting = null;
-            foreach (var category in coreSettingsCategories)
-            {
-                coreSetting = category.CoreSettings.SingleOrDefault(coreSetting =>
-                    coreSetting.Code.Equals(SettingConstants.CompanyTimesheetOverdueDuration));
-                if (coreSetting != null)
-                    break;
-            }
-            if (coreSetting == null) { return overdueOffeset; }
-
-            string overdueValue = context.UserSettings
-                    .SingleOrDefault(settings => settings.UserId == UserContext.UserId &&
-                        settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
-
-            if (string.IsNullOrWhiteSpace(overdueValue))
-                overdueValue = context.CompanySettings
-                        .SingleOrDefault(settings => settings.CompanyId == UserContext.CompanyId &&
-                            settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
-
-            if (string.IsNullOrWhiteSpace(overdueValue))
-                overdueValue = coreSetting.DefaultValue;
-
-            int.TryParse(overdueValue, out overdueOffeset);
-            return overdueOffeset;
-        }
     }
 
-    public class TimesheetOverduesCriteria : BaseFilterCriteria
+    public class TimesheetOverdueCriteria : BaseFilterCriteria
     {
-        public Guid? UserId { get; set; }
-
         public Instant? DateFrom { get; set; }
 
         public Instant? DateTo { get; set; }
+
+        public Guid? UserId { get; set; }
 
         public Instant? WeekStartEntry { get; set; }
     }

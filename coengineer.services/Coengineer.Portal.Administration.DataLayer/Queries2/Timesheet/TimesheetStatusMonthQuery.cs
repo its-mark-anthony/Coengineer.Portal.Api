@@ -98,10 +98,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                         DateTo = weekRangeList.FirstOrDefault(week => week.StartDate <= source.DateFrom.GetOffset(0, 0, 1) && source.DateFrom.GetOffset(0, 0, 1) <= week.EndDate).EndDate.Value,
                         BillableHours = source.TimesheetDailies.Sum(daily =>
                                             daily.TimesheetEntries.Where(entry =>
-                                                entry.BillingType == BillingType.Billable).Sum(entry => entry.Hours)).RoundOff(2),
+                                                entry.BillingType == BillingType.Billable).Sum(entry => NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut))).RoundOff(2),
                         NonBillableHours = source.TimesheetDailies.Sum(daily =>
                                             daily.TimesheetEntries.Where(entry =>
-                                                entry.BillingType == BillingType.NonBillable).Sum(entry => entry.Hours)).RoundOff(2),
+                                                entry.BillingType == BillingType.NonBillable).Sum(entry => NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut))).RoundOff(2),
                         ApprovalStatus = source.Status,
                         ApprovalProcessor = new ApprovalProcessorDto()
                         {

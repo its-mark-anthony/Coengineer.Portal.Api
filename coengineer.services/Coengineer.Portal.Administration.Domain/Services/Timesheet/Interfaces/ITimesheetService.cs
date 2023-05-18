@@ -25,7 +25,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<TimesheetDto>> SaveTimesheetAsync(
             TimesheetSaveDto payload);
 
-        Task<Response<List<TimesheetDto>>> GetOverdueTimesheetAsync(
+        Task<Response<List<TimesheetOverdueDto>>> GetOverdueTimesheetAsync(
             TimesheetOverduesCriteriaDto criteria);
 
         Task<Response<List<TimesheetStatusDto>>> GetTimesheetStatusMonthAsync(

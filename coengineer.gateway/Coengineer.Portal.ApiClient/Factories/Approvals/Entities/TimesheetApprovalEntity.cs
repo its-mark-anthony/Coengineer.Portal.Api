@@ -41,7 +41,7 @@ namespace Coengineer.Portal.ApiClient
 
                 // Validate Entries and timeoffs
                 if (!timesheet.Data.TimesheetDailies.IsNullOrEmpty() ||
-                    !timesheet.Data.Timeoffs.IsNullOrEmpty())
+                    !timesheet.Data.TimeoffRangeDto.IsNullOrEmpty())
                     return true;
             }
             return false;

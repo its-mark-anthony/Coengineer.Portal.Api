@@ -97,7 +97,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     {
                         StartDate = source.StartDate,
                         EndDate = source.EndDate,
-                        DurationInHours = source.DurationInHours,
+                        DurationInHours = source.Timeoffs?.Sum(timeoff => timeoff.DurationInHours) ?? 0M,
                         Type = source.Timeoffs.FirstOrDefault().Type,
                         Range = source.Timeoffs.FirstOrDefault().Range,
                         ApprovalStatus = source.ApprovalStatus,

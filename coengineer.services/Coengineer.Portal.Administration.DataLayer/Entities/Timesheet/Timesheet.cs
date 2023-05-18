@@ -20,6 +20,9 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
 
+        public virtual ICollection<TimeoffRange> TimeoffRanges{ get; set; }
+
+
         [NotMapped]
         public ApprovalHistory LatestHistory => ApprovalHistories?
             .GroupBy(history => history.EntityId)

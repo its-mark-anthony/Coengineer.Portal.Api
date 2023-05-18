@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using NodaTime;
 
 namespace Coengineer.Portal.Models
@@ -14,7 +15,7 @@ namespace Coengineer.Portal.Models
 
         public Instant EndDate { get; set; }
 
-        public decimal DurationInHours { get; set; }
+        public decimal DurationInHours => Timeoffs?.Sum(timeoff => timeoff.DurationInHours) ?? 0M;
 
         public string Reference { get; set; }
 

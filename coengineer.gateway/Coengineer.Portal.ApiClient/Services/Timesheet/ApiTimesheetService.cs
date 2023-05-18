@@ -112,7 +112,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<TimesheetDto>>> GetAllTimesheetOverdueAsync(
+        public async Task<Response<List<TimesheetOverdueDto>>> GetAllTimesheetOverdueAsync(
             TimesheetOverduesCriteriaDto criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
@@ -127,12 +127,12 @@ namespace Coengineer.Portal.ApiClient
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
                 }
-                return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
+                return await MapApiCollectionResponseAsync<TimesheetOverdueDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<TimesheetDto>(exception.Message);
+                return MapApiErrorCollectionResponse<TimesheetOverdueDto>(exception.Message);
             }
         }
 

@@ -135,7 +135,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("timesheets/overdue")]
         [AuthorizePermission(PermissionCode.TimesheetView)]
-        [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimesheetOverdueDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllTimesheetOverdueAsync(
             [FromQuery] TimesheetOverduesCriteriaDto criteria)
         {
@@ -150,7 +150,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("timesheets/others-overdue")]
         [AuthorizePermission(PermissionCode.TimesheetManage)]
-        [ProducesResponseType(typeof(Response<List<TimesheetDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<TimesheetOverdueDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllOthersTimesheetOverdueAsync(
             [FromQuery] TimesheetOverduesCriteriaDto criteria)
         {

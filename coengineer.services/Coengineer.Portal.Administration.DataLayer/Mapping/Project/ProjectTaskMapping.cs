@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 AllowTimeEntry = task.AllowTimeEntry,
                 DisplayOrder = task.DisplayOrder,
                 Tasks = MapToProjectTaskDtoList(task.Tasks),
-                ActualHours = task.TimesheetEntries?.Sum(entry => entry.Hours),
+                ActualHours = task.TimesheetEntries?.Sum(entry => NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut)),
             };
         }
 

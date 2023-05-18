@@ -9,16 +9,19 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.DataLayer;
 using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class TimesheetService : EntityServiceBase<AdministrationDbContext>, ITimesheetService
     {
+        private readonly ITimeoffService _timeoffService;
         private readonly IApprovalService _approvalService;
         private readonly IProjectResourceService _projectResourceService;
 
         private readonly ITimesheetListQuery _listQuery;
         private readonly ITimesheetOverdueQuery _overdueQuery;
+        private readonly ITimesheetOverdueSettingQuery _overdueSettingQuery;
         private readonly ITimesheetEntrySaveCommand _saveCommand;
         private readonly ITimesheetStatusMonthQuery _statusMonthQuery;
 
@@ -28,20 +31,24 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper,
             ILogger<TimesheetService> logger,
 
+            ITimeoffService timeoffService,
             IApprovalService approvalService,
             IProjectResourceService projectResourceService,
 
             ITimesheetListQuery listQuery,
             ITimesheetOverdueQuery overdueQuery,
+            ITimesheetOverdueSettingQuery overdueSettingQuery,
             ITimesheetEntrySaveCommand saveCommand,
             ITimesheetStatusMonthQuery statusMonthQuery)
             : base(context, userContext, mapper, logger)
         {
+            _timeoffService = timeoffService;
             _approvalService = approvalService;
             _projectResourceService = projectResourceService;
 
             _listQuery = listQuery;
             _overdueQuery = overdueQuery;
+            _overdueSettingQuery = overdueSettingQuery;
             _saveCommand = saveCommand;
             _statusMonthQuery = statusMonthQuery;
         }
@@ -52,7 +59,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<TimesheetListCriteria>(criteria);
-                var timesheet = await Task.Run(() => _listQuery.GetQuery(listCriteria).ToList());
+                var timesheet = await _listQuery.GetQuery(listCriteria).ToListAsync();
                 var totalCount = _listQuery.GetTotalCount();
 
                 return Response<List<TimesheetDto>>.Success(timesheet, totalCount);
@@ -69,12 +76,12 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var timesheet = await Task.Run(() => _listQuery.GetQuery(
+                var timesheet = await _listQuery.GetQuery(
                     new TimesheetListCriteria()
                     { 
                         Id = id,
                         CanEditOthers = UserContext.IsManager()
-                    }).FirstOrDefault());
+                    }).FirstOrDefaultAsync();
 
                 return Response<TimesheetDto>.Success(timesheet);
             }
@@ -108,9 +115,9 @@ namespace Coengineer.Portal.Administration.Domain
                         entityResult.Id,
                         EntityType.Timesheet));
 
-                var timesheet = await Task.Run(() => _listQuery.GetQuery(
+                var timesheet = await _listQuery.GetQuery(
                     new TimesheetListCriteria() { Id = entityResult.Id })
-                .FirstOrDefault());
+                .FirstOrDefaultAsync();
 
                 await AssignProjectResource(timesheet);
 
@@ -129,19 +136,95 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<List<TimesheetDto>>> GetOverdueTimesheetAsync(
+        public async Task<Response<List<TimesheetOverdueDto>>> GetOverdueTimesheetAsync(
             TimesheetOverduesCriteriaDto criteria)
         {
             try
             {
-                var listing = Mapper.Map<TimesheetOverduesCriteria>(criteria);
-                var timesheet = await Task.Run(() => _overdueQuery.GetQuery(listing).ToList());
-                return Response<List<TimesheetDto>>.Success(timesheet, timesheet.Count);
+                criteria.UserId ??= UserContext.UserId;
+
+                // Get all timesheet
+                var timesheetOverdueSummary = await Task.Run(() => _overdueQuery
+                    .SkipPagination()
+                    .SkipCount()
+                    .GetQuery(new TimesheetOverdueCriteria
+                {
+                    UserId = criteria.UserId,
+                    DateFrom = criteria.DateFrom,
+                    DateTo = criteria.DateTo,
+                    WeekStartEntry = criteria.WeekStartEntry,
+                }).FirstOrDefault());
+
+                if (timesheetOverdueSummary != null)
+                {
+                    // Get Users Timeoffs
+                    var timeOffRanges = await _timeoffService.SearchTimeoffRangesAsync(new TimeoffRangesCriteriaDto
+                    {
+                        UserId = criteria.UserId,
+                    });
+
+                    foreach (var timesheet in timesheetOverdueSummary.UnsubmittedTimesheets)
+                    {
+                        timesheet.TimeoffHours = timeOffRanges.Data
+                        .Where(range => range.ApprovalStatus != ApprovalStatus.Cancelled &&
+                                        range.ApprovalStatus != ApprovalStatus.Rejected)
+                        .Where(range => range.Timeoffs.Any(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
+                                       timeoff.DateEntry <= timesheet.DateTo &&
+                                       timeoff.Type != TimeoffType.TimeOffInLieu))
+                        .Sum(ranges => ranges.Timeoffs.Where(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
+                                       timeoff.DateEntry <= timesheet.DateTo &&
+                                       timeoff.Type != TimeoffType.TimeOffInLieu).Sum(timeOff => timeOff.DurationInHours));
+                    }
+
+                    // Get overdue offset
+                    var overdueSetting = await _overdueSettingQuery.GetQuery(new TimesheetOverdueSettingCriteria
+                    {
+                        UserId = criteria.UserId ?? UserContext.UserId,
+                        CompanyId = UserContext.CompanyId,
+                    }).FirstOrDefaultAsync();
+
+                    int.TryParse(overdueSetting?.Value ?? "0", out var overdueOffsetValue);
+
+                    var overdueOffset = DateTimeOffset.Now.AddDays(overdueOffsetValue * -1);
+
+                    var dateFrom = timesheetOverdueSummary.TimesheetsDateFrom.OrderBy(dateFrom => dateFrom).FirstOrDefault();
+                    var date = NodatimeUtility.ConvertDateTimeToInstant(overdueOffset.DateTime);
+                    var weekRange = NodatimeUtility.GetWeeksByDateRange(dateFrom, date);
+                    var unregisteredWeek = weekRange.Where(range =>
+                        !timesheetOverdueSummary.TimesheetsDateFrom.Any(dateFrom => dateFrom == range.StartDate)
+                        );
+
+                    if (!unregisteredWeek.IsNullOrEmpty())
+                    {
+                        var timesheetOverdues = timesheetOverdueSummary.UnsubmittedTimesheets.ToList();
+
+                        timesheetOverdues.AddRange(unregisteredWeek.Select(week =>
+                            new TimesheetOverdueDto
+                            {
+                                DateFrom = week.StartDate.Value,
+                                DateTo = week.EndDate.Value,
+                                TimeoffHours = timeOffRanges.Data
+                                    .Where(ranges => ranges.Timeoffs.Any(timeoff =>
+                                        timeoff.DateEntry >= week.StartDate.Value &&
+                                        timeoff.DateEntry <= week.EndDate.Value))
+                                    .Sum(ranges => ranges.Timeoffs.Sum(timeoff => timeoff.DurationInHours))
+                            }));
+
+                        timesheetOverdueSummary.UnsubmittedTimesheets = timesheetOverdues;
+                    }
+                }
+
+                var unsubmittedStatuses = CommonUtility.GetUnsubmittedStatuses();
+                var timesheets = timesheetOverdueSummary.UnsubmittedTimesheets
+                    .Where(entity => entity.TotalHours.Equals(0))
+                    .ToList();
+
+                return Response<List<TimesheetOverdueDto>>.Success(timesheets, timesheets.Count);
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
-                return Response<List<TimesheetDto>>.BadRequestError(
+                return Response<List<TimesheetOverdueDto>>.BadRequestError(
                     $"Error while retrieving timesheet overdue.");
             }
         }
@@ -152,13 +235,13 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var timesheet = await Task.Run(() => _listQuery.GetQuery(
+                var timesheet = await _listQuery.GetQuery(
                     new TimesheetListCriteria() 
                     {
                         WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
                         UserId = userId ?? UserContext.UserId,
                         CanEditOthers = UserContext.IsManager()
-                    }).FirstOrDefault());
+                    }).FirstOrDefaultAsync();
 
                 if (timesheet != null && timesheet.TimesheetDailies.IsNullOrEmpty())
                     timesheet.TimesheetDailies = NodatimeUtility.GetDatesInBetween(timesheet.DateFrom, timesheet.DateTo, true)

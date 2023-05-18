@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Models
 
         public string Comment { get; set; }
 
-        public decimal Hours { get; set; }
+        public decimal Hours => NodatimeUtility.GetHoursDuration(TimeIn, TimeOut);
 
         public Instant CreatedOn { get; set; }
 

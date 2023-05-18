@@ -27,15 +27,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual User User { get; set; }
 
         [NotMapped]
-        public decimal DurationInHours
-        {
-            get
-            {
-                return Timeoffs?.Sum(timeoff => timeoff.DurationInHours) ?? 0M;
-            }
-        }
-
-        [NotMapped]
         public ApprovalHistory LatestHistory => ApprovalHistories?
             .GroupBy(history => history.EntityId)
             .Select(group => group.Where(items => group.Max(groupMax => groupMax.BatchNumber) == items.BatchNumber)

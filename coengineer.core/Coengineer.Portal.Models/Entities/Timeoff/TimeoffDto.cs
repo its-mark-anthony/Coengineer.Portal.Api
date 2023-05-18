@@ -8,6 +8,8 @@ namespace Coengineer.Portal.Models
     {
         public Guid UserId { get; set; }
 
+        public Guid TimeoffRangeId { get; set; }
+
         public TimeoffType Type { get; set; }
 
         public DayType Range { get; set; }

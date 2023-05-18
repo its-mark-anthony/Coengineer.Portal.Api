@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using NodaTime;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -86,7 +85,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     UserDisplayName = range.User?.GenerateDisplayName(),
                     StartDate = range.StartDate,
                     EndDate = range.EndDate,
-                    DurationInHours = range.DurationInHours,
                     Reference = range.Reference,
                     IncludeWeekend = range.IncludeWeekend,
                     Timeoffs = range.Timeoffs.Select(timeoff => new TimeoffDto

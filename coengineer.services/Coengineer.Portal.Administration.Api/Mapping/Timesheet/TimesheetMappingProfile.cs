@@ -29,9 +29,6 @@ namespace Coengineer.Portal.Administration.Api
                         source.TimeOut :
                         source.TimeOut.Value.PlusSeconds(-source.TimeOut.Value.Second)));
             CreateMap<TimesheetsCriteriaDto, TimesheetListCriteria>(MemberList.Destination);
-            CreateMap<TimesheetOverduesCriteriaDto, TimesheetOverduesCriteria>(MemberList.Destination);
-
-            CreateMap<TaskActualHours, TaskActualHoursDto>(MemberList.Destination).ReverseMap();
 
             CreateMap<TimesheetDto, TimesheetReportResponseDto>(MemberList.Destination).ReverseMap();
             CreateMap<TimesheetEntryDto, TimesheetReportResponseDto>(MemberList.Destination).ReverseMap();
