@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
+using System.Threading;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 
@@ -43,13 +44,13 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         [NotMapped]
         public decimal ActualValue =>
-            Type == BudgetType.Labor ? Task?.TimesheetEntries?.Sum(entry => entry.Hours) ?? 0M :
+            Type == BudgetType.Labor ? Task?.TimesheetEntries?.Sum(entry => NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut)) ?? 0M :
             Type == BudgetType.Material ? ProcurementItems?.Sum(items => items.IsCommitted && items.IsPartialOrReceived ? 
                 (items.Quantity * items.UnitPrice) : 0) ?? 0M :
             0M;
 
         public decimal CommittedValue =>
-            Type == BudgetType.Labor ? Task?.TimesheetEntries?.Sum(entry => entry.IsCommitted ? entry.Hours : 0M) ?? 0M :
+            Type == BudgetType.Labor ? Task?.TimesheetEntries?.Sum(entry => entry.IsCommitted ? NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut) : 0M) ?? 0M :
             Type == BudgetType.Material ? ProcurementItems?.Sum(items => items.IsCommitted && !items.IsPartialOrReceived ?
                 (items.Quantity * items.UnitPrice) : 0) ?? 0M :
             0M;

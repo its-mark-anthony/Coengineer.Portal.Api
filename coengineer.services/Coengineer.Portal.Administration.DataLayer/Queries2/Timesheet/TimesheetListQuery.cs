@@ -1,11 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using NodaTime;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -24,12 +24,18 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override IQueryable<TimesheetDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
-            var query = context.Timesheets
+            var query = context.Timesheets.AsNoTracking()
                 .Include(timesheet => timesheet.TimesheetDailies)
                     .ThenInclude(daily => daily.TimesheetEntries)
                 .Include(timesheet => timesheet.ApprovalHistories)
                     .ThenInclude(history => history.Approver)
                         .ThenInclude(approver => approver.User)
+                .Include(timesheet => timesheet.TimeoffRanges)
+                    .ThenInclude(range => range.Timeoffs
+                        .Where(timeoff => timeoff.Type != TimeoffType.TimeOffInLieu))
+                .Include(timesheet => timesheet.TimeoffRanges)
+                    .ThenInclude(range => range.ApprovalHistories
+                            .OrderByDescending(history => history.CreatedOn))
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     timesheet => timesheet.Id == _criteria.Id)
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
@@ -50,135 +56,134 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Any(timesheetDaily => timesheetDaily.TimesheetEntries
                         .Any(timesheetEntry => timesheetEntry.TaskId.HasValue && _criteria.TaskIds.Contains(timesheetEntry.TaskId.Value))
                     ))
-                .AsEnumerable();
+                .ConditionalWhere(() =>
+                    !_criteria.Statuses.IsNullOrEmpty(),
+                    timesheet => timesheet.ApprovalHistories
+                        .Where(history =>
+                            history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
+                        .OrderByDescending(history => history.CreatedOn)
+                        .Take(1)
+                        .Any(history => _criteria.Statuses.Contains(history.EntityStatus)))
+                .AsSplitQuery();
 
-            var timeOffs = context.Timeoffs
-                .Include(timeoff => timeoff.TimeoffRange)
-                    .ThenInclude(timeoff => timeoff.ApprovalHistories)
-                .Where(timeoff => query.Any(timesheet => timesheet.UserId == timeoff.TimeoffRange.UserId))
-                .Where(timeoff => timeoff.TimeoffRange.ApprovalHistories
-                    .Where(history => history.BatchNumber == timeoff.TimeoffRange.ApprovalHistories.Max(approval => approval.BatchNumber))
-                    .OrderByDescending(history => history.CreatedOn)
-                    .Take(1)
-                    .Any(history => history.EntityStatus != ApprovalStatus.Cancelled &&
-                         history.EntityStatus != ApprovalStatus.Rejected))
-                .ToList();
+            var currentUserApprover = context.Approvers.AsNoTracking()
+                .Where(entity => entity.UserId.Equals(UserContext.UserId))
+                .Select(entity => entity.Id);
 
-            var currentUserApprover = context.Approvers
-                .FirstOrDefault(entity => entity.UserId.Equals(UserContext.UserId));
-
-            var currentUserApprovalPath = context.ApprovalPaths
+            var currentUserApprovalPath = context.ApprovalPaths.AsNoTracking()
                 .Include(entity => entity.ApprovalPathItems)
                     .ThenInclude(approvalItem => approvalItem.Approver)
                 .Where(entity => entity.ApprovalPathItems
                     .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
-                .AsEnumerable();
+                .Select(entity => entity.Id);
 
-            var usersUnderOwnApprovalPath = currentUserApprovalPath != null ? context.Users
+            var usersUnderOwnApprovalPath = context.Users.AsNoTracking()
                 .Include(entity => entity.EntityModuleApprovalPaths)
                 .Where(entity => entity.EntityModuleApprovalPaths
                     .Any(entityPath => entityPath.TargetEntityType == EntityType.Timesheet &&
                         entityPath.EntityType == EntityType.User &&
-                        currentUserApprovalPath.Any(path => path.Id == entityPath.ApprovalPathId)) &&
+                        currentUserApprovalPath.Any(pathId => pathId == entityPath.ApprovalPathId)) &&
                         entity.IsActive)
-                .ToList() : new List<User>();
+                .Select(entity => entity.Id);
 
-            var approvalPaths = context.EntityModuleApprovalPaths
+            var approvalPaths = context.EntityModuleApprovalPaths.AsNoTracking()
                 .Where(entity => entity.TargetEntityType == EntityType.Timesheet &&
                     entity.EntityType == EntityType.User)
-                .ToList();
+                .Select(entity => entity.EntityId);
 
-            var timesheets = query
-                .Select(timesheet =>
-                {
-                    var timeoffList = GetTimeoffs(timeOffs, timesheet);
-                    return new TimesheetDto()
-                    {
-                        Id = timesheet.Id,
-                        UserId = timesheet.UserId,
-                        DateFrom = timesheet.DateFrom,
-                        DateTo = timesheet.DateTo,
-                        BillableHours = timesheet.TimesheetDailies.Sum(daily =>
-                                    daily.TimesheetEntries.Where(entry =>
-                                        entry.BillingType == BillingType.Billable).Sum(entry => entry.Hours)),
-                        NonBillableHours = timesheet.TimesheetDailies.Sum(daily =>
-                                    daily.TimesheetEntries.Where(entry =>
-                                        entry.BillingType == BillingType.NonBillable).Sum(entry => entry.Hours)),
-                        CreatedOn = timesheet.CreatedOn,
-                        CreatorId = timesheet.CreatorId,
-                        CreatedBy = timesheet.CreatedBy,
-                        TimesheetDailies = timesheet.TimesheetDailies.Select(daily => new TimesheetDailyDto()
-                        {
-                            Id = daily.Id,
-                            DateEntry = daily.DateEntry,
-                            TimesheetEntries = daily.TimesheetEntries.Select(entry => new TimesheetEntryDto()
-                            {
-                                Id = entry.Id,
-                                TimeIn = entry.TimeIn,
-                                TimeOut = entry.TimeOut,
-                                BillingType = entry.BillingType,
-                                TaskId = entry.TaskId,
-                                Comment = entry.Comment,
-                                Hours = entry.Hours,
-                                CreatedOn = entry.CreatedOn,
-                                CreatorId = entry.CreatorId,
-                                CreatedBy = entry.CreatedBy,
-                            })
-                            .OrderBy(entry => entry.TimeIn)
-                            .ToArray(),
-                        })
-                        .OrderByDescending(daily => daily.DateEntry)
-                        .ToArray(),
-                        ApprovalProcessor = new ApprovalProcessorDto()
-                        {
-                            PreviousApprover = timesheet.LatestHistory?.Approver?.GenerateDisplayName(),
-                            PreviousApproverId = timesheet.LatestHistory?.Approver?.Id,
-                            NextApprover = timesheet.LatestHistory?.NextApprover,
-                            NextApproverId = timesheet.LatestHistory?.NextApproverId,
-                            IsPendingOnOthers = timesheet.LatestHistory?.NextApproverId != null ?
-                                    currentUserApprover != null && currentUserApprover.Id != timesheet.LatestHistory?.NextApproverId :
-                                    timesheet.Status == ApprovalStatus.WaitingForApproval && currentUserApprover != null &&
-                                    currentUserApprover.Id != timesheet.LatestHistory?.Approver?.Id,
-                            IsUnderMyApproval = _criteria.CanEditOthers ?
-                                true : usersUnderOwnApprovalPath.Exists(path => path.Id.Equals(timesheet.UserId)),
-                            IsUserView = timesheet.UserId == UserContext.UserId
-                        },
-                        ApprovalStatus = timesheet.Status,
-                        HasApprovalPath = approvalPaths.Any(path => path.EntityId.Equals(timesheet.UserId)),
-                        Timeoffs = timeoffList,
-                        TimeoffHours = timeoffList.Sum(timeoff => timeoff.DurationInHours),
-                    };
-                });
-
-            // Filter by Statuses
-            if (!_criteria.Statuses.IsNullOrEmpty())
-                timesheets = timesheets.Where(entity => _criteria.Statuses.Contains(entity.ApprovalStatus));
-
-            return timesheets
+            return query
                 .OrderByDescending(entity => entity.DateTo)
-                .AsQueryable();
+                .Select(timesheet => new TimesheetDto
+                {
+                    Id = timesheet.Id,
+                    UserId = timesheet.UserId,
+                    DateFrom = timesheet.DateFrom,
+                    DateTo = timesheet.DateTo,
+                    CreatedOn = timesheet.CreatedOn,
+                    CreatorId = timesheet.CreatorId,
+                    CreatedBy = timesheet.CreatedBy,
+                    TimesheetDailies = timesheet.TimesheetDailies.OrderByDescending(daily => daily.DateEntry).Select(daily => new TimesheetDailyDto()
+                    {
+                        Id = daily.Id,
+                        DateEntry = daily.DateEntry,
+                        TimesheetEntries = daily.TimesheetEntries.OrderBy(entry => entry.TimeIn).Select(entry => new TimesheetEntryDto()
+                        {
+                            Id = entry.Id,
+                            TimeIn = entry.TimeIn,
+                            TimeOut = entry.TimeOut,
+                            BillingType = entry.BillingType,
+                            TaskId = entry.TaskId,
+                            Comment = entry.Comment,
+                            CreatedOn = entry.CreatedOn,
+                            CreatorId = entry.CreatorId,
+                            CreatedBy = entry.CreatedBy,
+                        })
+                    }),
+                    ApprovalProcessor = new ApprovalProcessorDto()
+                    {
+                        PreviousApprover = timesheet.ApprovalHistories
+                            .Where(history => history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
+                            .OrderByDescending(history => history.CreatedOn)
+                            .Take(1)
+                            .Where(history => history.ApproverId != null)
+                            .Select(history => $"{history.Approver.User.FirstName} {history.Approver.User.LastName}").FirstOrDefault(),
+                        PreviousApproverId = timesheet.ApprovalHistories
+                            .Where(history => history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
+                            .OrderByDescending(history => history.CreatedOn)
+                            .Take(1).FirstOrDefault().ApproverId,
+                        NextApprover = timesheet.ApprovalHistories
+                            .Where(history => history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
+                            .OrderByDescending(history => history.CreatedOn)
+                            .Take(1).FirstOrDefault().NextApprover,
+                        NextApproverId = timesheet.ApprovalHistories
+                            .Where(history => history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
+                            .OrderByDescending(history => history.CreatedOn)
+                            .Take(1).FirstOrDefault().NextApproverId,
+                        IsPendingOnOthers = timesheet.ApprovalHistories
+                            .Where(history => history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
+                            .OrderByDescending(history => history.CreatedOn)
+                            .Take(1).Any(history => (history.NextApproverId.HasValue || history.EntityStatus == ApprovalStatus.WaitingForApproval)
+                                && currentUserApprover.Any(userApprover => userApprover != history.NextApproverId)),
+                        IsUnderMyApproval = _criteria.CanEditOthers ? true : usersUnderOwnApprovalPath.Any(pathId => pathId.Equals(timesheet.UserId)),
+                        IsUserView = timesheet.UserId == UserContext.UserId
+                    },
+                    ApprovalStatus = timesheet.ApprovalHistories
+                        .Where(history => history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
+                        .OrderByDescending(history => history.CreatedOn)
+                        .Take(1).FirstOrDefault().EntityStatus,
+                    HasApprovalPath = approvalPaths.Any(pathId => pathId.Equals(timesheet.UserId)),
+                    TimeoffRangeDto = timesheet.TimeoffRanges
+                        .Where(range => range.ApprovalHistories
+                            .Where(history => history.BatchNumber == range.ApprovalHistories.Max(approval => approval.BatchNumber))
+                            .OrderByDescending(history => history.CreatedOn)
+                            .Take(1)
+                            .Any(history => history.EntityStatus != ApprovalStatus.Cancelled &&
+                                 history.EntityStatus != ApprovalStatus.Rejected))
+                        .Where(range => range.Timeoffs.Any(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
+                                       timeoff.DateEntry <= timesheet.DateTo &&
+                                       timeoff.Type != TimeoffType.TimeOffInLieu))
+                        .Select(ranges => new TimeoffRangeDto
+                        {
+                            Id = ranges.Id,
+                            UserId = ranges.UserId,
+                            Timeoffs = ranges.Timeoffs
+                            .Where(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
+                                       timeoff.DateEntry <= timesheet.DateTo &&
+                                       timeoff.Type != TimeoffType.TimeOffInLieu)
+                            .Select(timeoff => new TimeoffDto
+                            {
+                                Id = timeoff.Id,
+                                TimeoffRangeId = timeoff.TimeoffRangeId,
+                                Range = timeoff.Range,
+                                Comment = timeoff.Comment,
+                                DateEntry = timeoff.DateEntry,
+                                Type = timeoff.Type,
+                                DurationInHours = timeoff.DurationInHours,
+                            })
+                        })
+                });
         }
 
-        private static List<TimeoffDto> GetTimeoffs(List<Timeoff> timeOffs, Timesheet timesheet)
-        {
-            var timeoffList = timeOffs
-                        .Where(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
-                               timeoff.DateEntry <= timesheet.DateTo &&
-                               timeoff.TimeoffRange.UserId == timesheet.UserId &&
-                               timeoff.Type != TimeoffType.TimeOffInLieu);
-            return timeoffList?
-                .Select(timeoff => new TimeoffDto()
-                {
-                    Id = timeoff.Id,
-                    UserId = timeoff.TimeoffRange.UserId,
-                    Type = timeoff.Type,
-                    Range = timeoff.Range,
-                    DateEntry = timeoff.DateEntry,
-                    Comment = timeoff.Comment,
-                    DurationInHours = timeoff.DurationInHours,
-                })
-                .ToList() ?? new List<TimeoffDto>();
-        }
     }
 
     public class TimesheetListCriteria : BaseFilterCriteria

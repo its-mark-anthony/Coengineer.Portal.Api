@@ -93,15 +93,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                     MonthYear = _criteria.Date.GetMonthYearFormat(),
                     TimesheetWeeklyStatus = timesheet?.Select(source => new TimesheetWeeklyStatusDto()
                     {
-                        WeekNo = weekRangeList.FindIndex(week => week.StartDate == source.DateFrom && week.EndDate == source.DateTo) + 1,
-                        DateFrom = source.DateFrom,
-                        DateTo = source.DateTo,
+                        WeekNo = weekRangeList.FindIndex(week => week.StartDate <= source.DateFrom.GetOffset(0,0,1) && source.DateFrom.GetOffset(0, 0, 1) <= week.EndDate) + 1,
+                        DateFrom = weekRangeList.FirstOrDefault(week => week.StartDate <= source.DateFrom.GetOffset(0, 0, 1) && source.DateFrom.GetOffset(0, 0, 1) <= week.EndDate).StartDate.Value,
+                        DateTo = weekRangeList.FirstOrDefault(week => week.StartDate <= source.DateFrom.GetOffset(0, 0, 1) && source.DateFrom.GetOffset(0, 0, 1) <= week.EndDate).EndDate.Value,
                         BillableHours = source.TimesheetDailies.Sum(daily =>
                                             daily.TimesheetEntries.Where(entry =>
-                                                entry.BillingType == BillingType.Billable).Sum(entry => entry.Hours)).RoundOff(2),
+                                                entry.BillingType == BillingType.Billable).Sum(entry => NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut))).RoundOff(2),
                         NonBillableHours = source.TimesheetDailies.Sum(daily =>
                                             daily.TimesheetEntries.Where(entry =>
-                                                entry.BillingType == BillingType.NonBillable).Sum(entry => entry.Hours)).RoundOff(2),
+                                                entry.BillingType == BillingType.NonBillable).Sum(entry => NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut))).RoundOff(2),
                         ApprovalStatus = source.Status,
                         ApprovalProcessor = new ApprovalProcessorDto()
                         {

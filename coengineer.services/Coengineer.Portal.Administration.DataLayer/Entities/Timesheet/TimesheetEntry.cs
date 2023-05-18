@@ -1,8 +1,8 @@
-﻿using System;
-using System.ComponentModel.DataAnnotations.Schema;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using NodaTime;
+using System;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -20,8 +20,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string Comment { get; set; }
 
-        [NotMapped]
-        public decimal Hours => NodatimeUtility.GetHoursDuration(TimeIn, TimeOut);
+        //[NotMapped]
+        //public decimal Hours => NodatimeUtility.GetHoursDuration(TimeIn, TimeOut);
 
         public virtual TimesheetDaily TimesheetDaily { get; set; }
 
