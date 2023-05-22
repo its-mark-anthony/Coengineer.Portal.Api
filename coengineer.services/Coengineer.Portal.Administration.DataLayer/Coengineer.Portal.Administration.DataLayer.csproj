@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Scripts\Invoice\202305191107_Rename-item-field.sql" />
     <None Remove="Scripts\Migration\ManualExecution\202203091629-Export-data-of-project.sql" />
     <None Remove="Scripts\Migration\ManualExecution\202203101244-Export-data-of-timesheet.sql" />
     <None Remove="Scripts\Migration\ManualExecution\202203170905-Fix-duplicate-timesheet-entry-of-Ben.sql" />
@@ -41,6 +42,7 @@
     <EmbeddedResource Include="Scripts\202202221634_Fixed-company-id-of-users.sql" />
     <EmbeddedResource Include="Scripts\202202241350_Create-Procurement.sql" />
     <EmbeddedResource Include="Scripts\202202280954_Add-Entity-Parent-Id-on-approval-histories.sql" />
+    <EmbeddedResource Include="Scripts\Invoice\202305191107_Rename-item-field.sql" />
     <EmbeddedResource Include="Scripts\Migration\Project\202104291019_Create-Portal-Project.sql" />
     <EmbeddedResource Include="Scripts\Migration\Project\202108101512_Changed-some-project-column-name.sql" />
     <EmbeddedResource Include="Scripts\Migration\Project\202108131136_Correct-project-billing-types.sql" />

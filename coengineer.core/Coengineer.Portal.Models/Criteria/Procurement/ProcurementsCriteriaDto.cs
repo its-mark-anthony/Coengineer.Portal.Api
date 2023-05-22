@@ -10,6 +10,8 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
+        public string SupplierName { get; set; }
+
         public IEnumerable<ApprovalStatus> Statuses { get; set; }
 
         public Guid? EntityId { get; set; }

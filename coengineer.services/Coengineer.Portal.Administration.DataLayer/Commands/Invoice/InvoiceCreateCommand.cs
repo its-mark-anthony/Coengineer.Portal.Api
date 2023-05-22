@@ -115,7 +115,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Select(item => new InvoiceLineItem()
                 {
                     InvoiceId = Guid.Empty,
-                    Item = item.Item,
                     ItemId = item.ItemId,
                     ItemType = item.ItemType,
                     Description = item.Description,

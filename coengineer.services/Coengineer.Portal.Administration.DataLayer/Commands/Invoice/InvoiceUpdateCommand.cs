@@ -80,7 +80,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     InvoiceId = _invoice.Id,
                     ItemId = saveItem.ItemId,
                     ItemType = saveItem.ItemType,
-                    Item = saveItem.Item,
                     Description = saveItem.Description,
                     Quantity = saveItem.Quantity,
                     UnitPrice = saveItem.UnitPrice,

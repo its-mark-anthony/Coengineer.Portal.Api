@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using iText.Layout.Element;
 using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -26,6 +28,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
             var query = context.InvoiceLineItems
                 .Include(lineItem => lineItem.Invoice)
+                .Include(lineItem => lineItem.Item)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     lineItem => lineItem.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => _criteria.InvoiceId.HasValue,
@@ -35,7 +38,19 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .AsNoTracking();
 
             return query
-                .Select(entity => InvoiceMapping.MapToInvoiceLineItemDto(entity));
+                .Select(entity => new InvoiceLineItemDto
+                {
+                    Id = entity.Id,
+                    InvoiceId = entity.InvoiceId,
+                    Item = ProjectBudgetMapping.MapToProjectBudgetDto(entity.Item),
+                    ItemId = entity.ItemId,
+                    ItemType = entity.ItemType,
+                    Description = entity.Description,
+                    Quantity = entity.Quantity,
+                    UnitPrice = entity.UnitPrice,
+                    AccountAllocation = entity.AccountAllocation,
+                    OtherItem = entity.OtherItem
+                });
         }
     }
 

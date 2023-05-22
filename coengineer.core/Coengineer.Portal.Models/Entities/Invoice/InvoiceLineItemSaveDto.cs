@@ -8,9 +8,7 @@ namespace Coengineer.Portal.Models
     {
         public Guid? Id { get; set; }
 
-        public string Item { get; set; }
-
-        public Guid? ItemId { get; set; }
+        public Guid ItemId { get; set; }
 
         [DefaultValue(InvoiceItemType.None)]
         public InvoiceItemType? ItemType { get; set; }

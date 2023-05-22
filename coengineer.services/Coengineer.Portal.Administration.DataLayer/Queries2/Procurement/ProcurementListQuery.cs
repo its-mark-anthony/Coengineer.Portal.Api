@@ -28,17 +28,19 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(procurement => procurement.LineItems)
                 .Include(procurement => procurement.ApprovalHistories)
                 .Include(procurement => procurement.EntityModuleApprovalPaths)
+                .Include(procurement => procurement.Vendor)
+                    .ThenInclude(vendor => vendor.Attachments)
                 .ConditionalInclude(() => _criteria.IncludeDetails,
                     procurement => procurement.Delivery)
-                .ConditionalInclude(() => _criteria.IncludeDetails,
-                    procurement => procurement.Vendor, vendor => vendor.Attachments)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     procurement => procurement.Id.Equals(_criteria.Id.Value))
-                .ConditionalWhereContains(() =>
+                .ConditionalWhere(() =>
                     !string.IsNullOrWhiteSpace(_criteria.OrderNo) ||
-                    !string.IsNullOrWhiteSpace(_criteria.Description),
-                    (_criteria.OrderNo, procurement => procurement.OrderNo),
-                    (_criteria.Description, procurement => procurement.Description))
+                    !string.IsNullOrWhiteSpace(_criteria.Description) ||
+                    !string.IsNullOrWhiteSpace(_criteria.SupplierName),
+                    procurement => procurement.OrderNo.Contains(_criteria.OrderNo) ||
+                    procurement.Description.Contains(_criteria.Description) ||
+                    (procurement.Vendor != null && procurement.Vendor.Name.Contains(_criteria.SupplierName)))
                 .ConditionalWhere(() => _criteria.EntityId.HasValue,
                     procurement => procurement.EntityId.Equals(_criteria.EntityId.Value))
                 .ConditionalWhere(() => _criteria.EntityType.HasValue,
@@ -217,6 +219,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string OrderNo { get; set; }
 
         public string Description { get; set; }
+
+        public string SupplierName { get; set; }
 
         public IEnumerable<ApprovalStatus> Statuses { get; set; }
 

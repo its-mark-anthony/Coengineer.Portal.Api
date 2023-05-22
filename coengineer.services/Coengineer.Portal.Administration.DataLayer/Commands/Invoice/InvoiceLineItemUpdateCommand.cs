@@ -53,6 +53,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid ItemId { get; set; }
         public InvoiceItemType ItemType { get; set; }
         public string Description { get; set; }
+        public string Item { get; set; }
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }
         public AllocationType AccountAllocation { get; set; }
