@@ -9,6 +9,8 @@ namespace Coengineer.Portal.Administration.Domain
 {
     public interface IApprovalService : IEntityServiceBase
     {
+        Task<Response<ApprovalHistoryDto>> DispatchApprovalActionByUserAsync(ApprovalActionRequestDto request);
+
         Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(
             ApprovalActionRequestDto request, 
             ApprovalActionOptionDto options = null);

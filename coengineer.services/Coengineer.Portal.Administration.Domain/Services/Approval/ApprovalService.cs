@@ -62,7 +62,7 @@ namespace Coengineer.Portal.Administration.Domain
         {
             var eventPayload = new ExecuteApprovalActionEvent()
             {
-                ExecutorUserId = UserContext.UserId,
+                ExecutorEmail = UserContext.Email,
                 Requests = request.Data,
                 JobDataSummary = new JobSummaryDto()
                 {
@@ -74,6 +74,18 @@ namespace Coengineer.Portal.Administration.Domain
             _eventBus.Publish(eventPayload);
 
             return await Task.Run(() => Response<JobSummaryDto>.Success(eventPayload.JobDataSummary));
+        }
+
+        public async Task<Response<ApprovalHistoryDto>> DispatchApprovalActionByUserAsync(
+            ApprovalActionRequestDto request)
+        {
+            var creatorInfo = await GetUserAsync(null, UserContext.Email);
+
+            return await DispatchApprovalActionAsync(request, new ApprovalActionOptionDto
+            {
+                ExecutorUserId = creatorInfo?.Id ?? UserContext.UserId,
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+            });
         }
 
         public async Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(
@@ -149,7 +161,7 @@ namespace Coengineer.Portal.Administration.Domain
             // Assign creation information
             requestModel.CreatorId = request.EntityUserId.HasValue ? request.EntityUserId : executorUserId;
             requestModel.CreatedOn = creationDate;
-            var creatorInfo = await GetUserAsync(requestModel.CreatorId);
+            var creatorInfo = await GetUserAsync(requestModel.CreatorId, null);
             requestModel.CreatedBy = creatorInfo?.FullName;
 
             // Assign approver information in case the user is approver
@@ -444,13 +456,13 @@ namespace Coengineer.Portal.Administration.Domain
             return approvalState;
         }
         
-        private async Task<UserDto> GetUserAsync(Guid? userId)
+        private async Task<UserDto> GetUserAsync(Guid? userId, string email)
         {
             try
             {
-                if (!userId.HasValue) { return null; }
+                if (!userId.HasValue && string.IsNullOrEmpty(email)) { return null; }
                 var userResult = await Task.Run(() => _userQuery
-                    .GetQuery(new UserListCriteria() { Id = userId }).FirstOrDefault());
+                    .GetQuery(new UserListCriteria() { Id = userId, Email = email }).FirstOrDefault());
 
                 return userResult;
             }

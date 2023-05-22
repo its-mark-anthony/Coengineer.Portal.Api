@@ -7,7 +7,7 @@ namespace Coengineer.Portal.Core
 {
     public class ExecuteApprovalActionEvent : IntegrationEvent
     {
-        public Guid? ExecutorUserId { get; set; }
+        public string ExecutorEmail { get; set; }
 
         public JobSummaryDto JobDataSummary { get; set; }
 

@@ -43,18 +43,10 @@ namespace Coengineer.Portal.Administration.Domain
         public async Task Handle(ExecuteApprovalActionEvent @event)
         {
             // Get Executor user information
-            var userExecutor = await GetUserAsync(@event.ExecutorUserId);
+            var userExecutor = await GetUserByEmailAsync(@event.ExecutorEmail);
             if (Equals(userExecutor, null))
                 return;
 
-            //var userCriteria = new UsersCriteria() { Id = @event.ExecutorUserId };
-            //var userQuery = new GetUsersQuery(_context, new Request<UsersCriteria>(userCriteria));
-            //var userResult = await userQuery.ExecuteQueryAsync();
-            //if (userResult.Failed || userResult.Data.IsNullOrEmpty())
-            //{
-            //    return;
-            //}
-            //var userExecutor = userResult.Data.FirstOrDefault();
             var requestList = @event.Requests.ToList();
 
             // Execute Corresponding Job
@@ -79,7 +71,7 @@ namespace Coengineer.Portal.Administration.Domain
 
                 var approvalOption = new ApprovalActionOptionDto()
                 {
-                    ExecutorUserId = @event.ExecutorUserId.Value,
+                    ExecutorUserId = userExecutor.Id,
                     CreatedOn = @event.CreationDate.Plus(Duration.FromSeconds(requestOffsetInSeconds++))
                 };
                 var approvalHistory = await _approvalService.DispatchApprovalActionAsync(
@@ -102,15 +94,15 @@ namespace Coengineer.Portal.Administration.Domain
             jobProcess.NotifyJobEnd();
         }
 
-        public async Task<UserDto> GetUserAsync(Guid? userId)
+        public async Task<UserDto> GetUserByEmailAsync(string email)
         {
             try
             {
-                if (!userId.HasValue)
+                if (string.IsNullOrEmpty(email))
                     return null;
 
                 var userQueryCommand = await Task.Run(() => _userQuery
-                    .GetQuery(new UserListCriteria() { Id = userId }).FirstOrDefault());
+                    .GetQuery(new UserListCriteria() { Email = email }).FirstOrDefault());
 
                 if (Equals(userQueryCommand, null))
                     return null;
