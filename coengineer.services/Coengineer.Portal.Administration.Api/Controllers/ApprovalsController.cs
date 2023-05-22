@@ -23,7 +23,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("action")]
         public async Task<IActionResult> DispatchApprovalActionAsync([FromBody] ApprovalActionRequestDto request)
         {
-            var status = await _approvalService.DispatchApprovalActionAsync(request);
+            var status = await _approvalService.DispatchApprovalActionByUserAsync(request);
             return Ok(status);
         }
 
