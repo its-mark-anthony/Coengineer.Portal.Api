@@ -58,7 +58,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = lineItem.Id,
                 InvoiceId = lineItem.InvoiceId,
-                Item = lineItem.Item,
                 ItemId = lineItem.ItemId,
                 ItemType = lineItem.ItemType,
                 Description = lineItem.Description,

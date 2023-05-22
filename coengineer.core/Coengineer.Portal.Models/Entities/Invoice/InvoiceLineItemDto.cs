@@ -7,11 +7,11 @@ namespace Coengineer.Portal.Models
     {
         public Guid InvoiceId { get; set; }
 
-        public string Item { get; set; }
-
         public Guid? ItemId { get; set; }
 
         public InvoiceItemType ItemType { get; set; }
+
+        public string OtherItem { get; set; }
 
         public string Description { get; set; }
 
@@ -20,6 +20,8 @@ namespace Coengineer.Portal.Models
         public decimal UnitPrice { get; set; }
 
         public AllocationType AccountAllocation { get; set; }
+
+        public ProjectBudgetDto Item { get; set; }
 
         public decimal Amount => UnitPrice * Quantity;
     }

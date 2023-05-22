@@ -8,13 +8,13 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid InvoiceId { get; set; }
 
-        public string Item { get; set; }
-
         public Guid? ItemId { get; set; }
 
         public InvoiceItemType ItemType { get; set; }
 
         public string Description { get; set; }
+
+        public string OtherItem { get; set; }
 
         public int Quantity { get; set; }
 
@@ -23,5 +23,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public AllocationType AccountAllocation { get; set; }
 
         public virtual Invoice Invoice { get; set; }
+
+        public virtual ProjectBudget Item { get; set; }
     }
 }
