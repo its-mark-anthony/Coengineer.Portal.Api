@@ -29,6 +29,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = context.Invoices.AsNoTracking()
                 .Include(invoice => invoice.Project)
                 .Include(invoice => invoice.LineItems)
+                    .ThenInclude(invoice => invoice.Item)
                 .Include(invoice => invoice.ApprovalHistories)
                 .Include(invoice => invoice.EntityModuleApprovalPaths)
                 .Include(invoice => invoice.Contact)

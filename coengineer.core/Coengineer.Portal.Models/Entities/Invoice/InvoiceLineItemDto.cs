@@ -24,5 +24,7 @@ namespace Coengineer.Portal.Models
         public ProjectBudgetDto Item { get; set; }
 
         public decimal Amount => UnitPrice * Quantity;
+
+        public string DisplayedItem => ItemId.HasValue ? $"{Item?.Code}: {Item?.Name}" : OtherItem;
     }
 }

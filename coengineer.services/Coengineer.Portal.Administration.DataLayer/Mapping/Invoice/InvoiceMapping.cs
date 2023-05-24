@@ -52,12 +52,15 @@ namespace Coengineer.Portal.Administration.DataLayer
             };
         }
 
-        public static InvoiceLineItemDto MapToInvoiceLineItemDto(InvoiceLineItem lineItem)
+        public static InvoiceLineItemDto MapToInvoiceLineItemDto(
+            InvoiceLineItem lineItem)
         {
             return new InvoiceLineItemDto
             {
                 Id = lineItem.Id,
                 InvoiceId = lineItem.InvoiceId,
+                OtherItem = lineItem.OtherItem,
+                Item = ProjectBudgetMapping.MapToProjectBudgetDto(lineItem.Item),
                 ItemId = lineItem.ItemId,
                 ItemType = lineItem.ItemType,
                 Description = lineItem.Description,
