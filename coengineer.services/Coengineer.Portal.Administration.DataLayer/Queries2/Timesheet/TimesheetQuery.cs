@@ -30,6 +30,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(timesheet => timesheet.TimeoffRanges)
                     .ThenInclude(range => range.Timeoffs
                         .Where(timeoff => timeoff.Type != TimeoffType.TimeOffInLieu))
+                .AsSplitQuery()
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     timesheet => timesheet.Id == _criteria.Id)
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),

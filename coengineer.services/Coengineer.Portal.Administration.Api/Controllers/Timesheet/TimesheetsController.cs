@@ -10,7 +10,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 {
     [Authorize]
     [ApiController]
-    [Route("timesheets")]
     public class TimesheetsController : ControllerBase
     { 
         private readonly ITimesheetService _timesheetService;
@@ -21,8 +20,17 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _timesheetService = timesheetService;
         }
 
+        [HttpGet]
+        [Route("timesheets")]
+        public async Task<IActionResult> GetUserTimesheetsAsync(
+            [FromQuery] TimesheetsCriteriaDto criteria)
+        {
+            var timesheets = await _timesheetService.GetUserTimesheetsAsync(criteria);
+            return Ok(timesheets);
+        }
+
         [HttpPost]
-        [Route("search")]
+        [Route("timesheets/search")]
         public async Task<IActionResult> SearchTimesheetsAsync(
             [FromBody] TimesheetsCriteriaDto criteria)
         {
@@ -31,7 +39,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{id}")]
+        [Route("timesheets/{id}")]
         public async Task<IActionResult> GetTimesheetAsync(Guid id)
         {
             var timesheet = await _timesheetService.GetTimesheetAsync(id);
@@ -39,7 +47,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("week-range/{date}")]
+        [Route("timesheets/week-range/{date}")]
         public async Task<IActionResult> GetWeekRangeAsync(string date)
         {
             var timesheets = await _timesheetService.GetUserTimesheetByDateAsync(date);
@@ -47,24 +55,24 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        [Route("save")]
+        [Route("timesheets/save")]
         public async Task<IActionResult> SaveAsync([FromBody] TimesheetSaveDto payload)
         {
             var entity = await _timesheetService.SaveTimesheetAsync(payload);
             return Ok(entity);
         }
 
-        [HttpPost]
-        [Route("overdue")]
+        [HttpGet]
+        [Route("timesheets/overdue")]
         public async Task<IActionResult> SearchTimesheetOverdueAsync(
-            [FromBody] TimesheetOverduesCriteriaDto criteria)
+            [FromQuery] TimesheetOverduesCriteriaDto criteria)
         {
             var response = await _timesheetService.GetOverdueTimesheetAsync(criteria);
             return Ok(response);
         }
 
         [HttpGet]
-        [Route("week-range/{date}/users/{userId}")]
+        [Route("timesheets/week-range/{date}/users/{userId}")]
         public async Task<IActionResult> GetUserWeekRangeAsync(Guid userId, string date)
         {
             var timesheets = await _timesheetService.GetUserTimesheetByDateAsync(date, userId);
@@ -72,7 +80,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        [Route("clone/{id}/week-range/{dateString}")]
+        [Route("timesheets/clone/{id}/week-range/{dateString}")]
         public async Task<IActionResult> CloneTimeshetAsync(Guid id, string dateString)
         {
             var timesheet = await _timesheetService.CloneTimesheetAsync(id, dateString);
@@ -80,7 +88,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("status/month")]
+        [Route("timesheets/status/month")]
         public async Task<IActionResult> GetTimesheetStatusMonthAsync(
             [FromQuery] TimesheetStatusCriteriaDto criteria)
         {
