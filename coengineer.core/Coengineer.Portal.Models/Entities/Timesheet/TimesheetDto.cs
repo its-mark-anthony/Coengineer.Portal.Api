@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Shared;
 using NodaTime;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Coengineer.Portal.Models
 {
@@ -31,7 +30,6 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<TimesheetDailyDto> TimesheetDailies { get; set; }
 
-        [NotMapped]
         public IEnumerable<TimeoffRangeDto> TimeoffRangeDto { get; set; }
 
         public decimal TimeoffHours => TimeoffRangeDto?

@@ -10,9 +10,9 @@ namespace Coengineer.Portal.Models
     {
         public Guid UserId { get; set; }
 
-        public IEnumerable<TimesheetOverdueDto> UnsubmittedTimesheets { get; set; }
+        public List<TimesheetOverdueDto> UnsubmittedTimesheets { get; set; }
 
-        public IEnumerable<Instant> TimesheetsDateFrom { get; set; }
+        public List<Instant> TimesheetsDateFrom { get; set; }
     }
 
     public class TimesheetOverdueDto

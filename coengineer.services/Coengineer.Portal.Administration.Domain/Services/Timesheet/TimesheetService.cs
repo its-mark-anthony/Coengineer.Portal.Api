@@ -19,7 +19,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IApprovalService _approvalService;
         private readonly IProjectResourceService _projectResourceService;
 
-        private readonly ITimesheetListQuery _listQuery;
+        private readonly ITimesheetQuery _query;
         private readonly ITimesheetOverdueQuery _overdueQuery;
         private readonly ITimesheetOverdueSettingQuery _overdueSettingQuery;
         private readonly ITimesheetEntrySaveCommand _saveCommand;
@@ -35,7 +35,7 @@ namespace Coengineer.Portal.Administration.Domain
             IApprovalService approvalService,
             IProjectResourceService projectResourceService,
 
-            ITimesheetListQuery listQuery,
+            ITimesheetQuery query,
             ITimesheetOverdueQuery overdueQuery,
             ITimesheetOverdueSettingQuery overdueSettingQuery,
             ITimesheetEntrySaveCommand saveCommand,
@@ -46,7 +46,7 @@ namespace Coengineer.Portal.Administration.Domain
             _approvalService = approvalService;
             _projectResourceService = projectResourceService;
 
-            _listQuery = listQuery;
+            _query = query;
             _overdueQuery = overdueQuery;
             _overdueSettingQuery = overdueSettingQuery;
             _saveCommand = saveCommand;
@@ -58,9 +58,9 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var listCriteria = Mapper.Map<TimesheetListCriteria>(criteria);
-                var timesheet = await _listQuery.GetQuery(listCriteria).ToListAsync();
-                var totalCount = _listQuery.GetTotalCount();
+                var listCriteria = Mapper.Map<TimesheetCriteria>(criteria);
+                var timesheet = await _query.GetQuery(listCriteria).ToListAsync();
+                var totalCount = _query.GetTotalCount();
 
                 return Response<List<TimesheetDto>>.Success(timesheet, totalCount);
             }
@@ -76,8 +76,8 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var timesheet = await _listQuery.GetQuery(
-                    new TimesheetListCriteria()
+                var timesheet = await _query.GetQuery(
+                    new TimesheetCriteria()
                     { 
                         Id = id,
                         CanEditOthers = UserContext.IsManager()
@@ -115,8 +115,8 @@ namespace Coengineer.Portal.Administration.Domain
                         entityResult.Id,
                         EntityType.Timesheet));
 
-                var timesheet = await _listQuery.GetQuery(
-                    new TimesheetListCriteria() { Id = entityResult.Id })
+                var timesheet = await _query.GetQuery(
+                    new TimesheetCriteria() { Id = entityResult.Id })
                 .FirstOrDefaultAsync();
 
                 await AssignProjectResource(timesheet);
@@ -194,11 +194,9 @@ namespace Coengineer.Portal.Administration.Domain
                         !timesheetOverdueSummary.TimesheetsDateFrom.Any(dateFrom => dateFrom == range.StartDate)
                         );
 
-                    if (!unregisteredWeek.IsNullOrEmpty())
+                    if (unregisteredWeek.Any())
                     {
-                        var timesheetOverdues = timesheetOverdueSummary.UnsubmittedTimesheets.ToList();
-
-                        timesheetOverdues.AddRange(unregisteredWeek.Select(week =>
+                        var noTimesheet = unregisteredWeek.Select(week =>
                             new TimesheetOverdueDto
                             {
                                 DateFrom = week.StartDate.Value,
@@ -208,13 +206,16 @@ namespace Coengineer.Portal.Administration.Domain
                                         timeoff.DateEntry >= week.StartDate.Value &&
                                         timeoff.DateEntry <= week.EndDate.Value))
                                     .Sum(ranges => ranges.Timeoffs.Sum(timeoff => timeoff.DurationInHours))
-                            }));
+                            })
+                            .Where(entity => entity.TotalHours.Equals(0));
 
-                        timesheetOverdueSummary.UnsubmittedTimesheets = timesheetOverdues;
+                        if (noTimesheet.Any())
+                        {
+                            timesheetOverdueSummary.UnsubmittedTimesheets.AddRange(noTimesheet);
+                        }
                     }
                 }
 
-                var unsubmittedStatuses = CommonUtility.GetUnsubmittedStatuses();
                 var timesheets = timesheetOverdueSummary.UnsubmittedTimesheets
                     .Where(entity => entity.TotalHours.Equals(0))
                     .ToList();
@@ -235,8 +236,8 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var timesheet = await _listQuery.GetQuery(
-                    new TimesheetListCriteria() 
+                var timesheet = await _query.GetQuery(
+                    new TimesheetCriteria() 
                     {
                         WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
                         UserId = userId ?? UserContext.UserId,
@@ -267,8 +268,8 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var timesheet = await Task.Run(() => _listQuery.GetQuery(
-                    new TimesheetListCriteria() { Id = id }).FirstOrDefault());
+                var timesheet = await Task.Run(() => _query.GetQuery(
+                    new TimesheetCriteria() { Id = id }).FirstOrDefault());
                 if (timesheet == null)
                     return Response<TimesheetDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.EntityNotFound, id));

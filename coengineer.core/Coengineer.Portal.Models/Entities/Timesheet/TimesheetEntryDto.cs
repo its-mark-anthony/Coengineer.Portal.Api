@@ -4,7 +4,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
-    public class TimesheetEntryDto : EntityBaseDto, IAuditableCreate
+    public class TimesheetEntryDto : EntityBaseDto
     {
         public LocalTime TimeIn { get; set; }
 
@@ -17,11 +17,5 @@ namespace Coengineer.Portal.Models
         public string Comment { get; set; }
 
         public decimal Hours => NodatimeUtility.GetHoursDuration(TimeIn, TimeOut);
-
-        public Instant CreatedOn { get; set; }
-
-        public Guid? CreatorId { get; set; }
-
-        public string CreatedBy { get; set; }
     }
 }
