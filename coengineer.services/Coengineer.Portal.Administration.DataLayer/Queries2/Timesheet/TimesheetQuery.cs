@@ -27,15 +27,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = context.Timesheets.AsNoTracking()
                 .Include(timesheet => timesheet.TimesheetDailies)
                     .ThenInclude(daily => daily.TimesheetEntries)
-                .Include(timesheet => timesheet.ApprovalHistories)
-                    .ThenInclude(history => history.Approver)
-                        .ThenInclude(approver => approver.User)
                 .Include(timesheet => timesheet.TimeoffRanges)
                     .ThenInclude(range => range.Timeoffs
                         .Where(timeoff => timeoff.Type != TimeoffType.TimeOffInLieu))
-                .Include(timesheet => timesheet.TimeoffRanges)
-                    .ThenInclude(range => range.ApprovalHistories
-                            .OrderByDescending(history => history.CreatedOn))
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     timesheet => timesheet.Id == _criteria.Id)
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
@@ -63,8 +57,16 @@ namespace Coengineer.Portal.Administration.DataLayer
                             history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
                         .OrderByDescending(history => history.CreatedOn)
                         .Take(1)
-                        .Any(history => _criteria.Statuses.Contains(history.EntityStatus)))
-                .AsSplitQuery();
+                        .Any(history => _criteria.Statuses.Contains(history.EntityStatus)));
+
+            var timesheetIds = query.Select(timesheet => timesheet.Id);
+            var timeOffRangesIds = query.SelectMany(timesheet => timesheet.TimeoffRanges.Select(ranges => ranges.Id));
+
+            var timesheetApprovalHistories = context.ApprovalHistories.AsNoTracking()
+                .Where(entity => timesheetIds.Contains(entity.EntityId));
+
+            var timeOffRangesHistories = context.ApprovalHistories.AsNoTracking()
+                .Where(entity => timeOffRangesIds.Contains(entity.EntityId));
 
             var currentUserApprover = context.Approvers.AsNoTracking()
                 .Where(entity => entity.UserId.Equals(UserContext.UserId))
@@ -118,25 +120,30 @@ namespace Coengineer.Portal.Administration.DataLayer
                     }),
                     ApprovalProcessor = new ApprovalProcessorDto()
                     {
-                        PreviousApprover = timesheet.ApprovalHistories
+                        PreviousApprover = timesheetApprovalHistories
+                            .Where(history => history.EntityId == timesheet.Id)
                             .Where(history => history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
                             .OrderByDescending(history => history.CreatedOn)
                             .Take(1)
                             .Where(history => history.ApproverId != null)
                             .Select(history => $"{history.Approver.User.FirstName} {history.Approver.User.LastName}").FirstOrDefault(),
-                        PreviousApproverId = timesheet.ApprovalHistories
+                        PreviousApproverId = timesheetApprovalHistories
+                            .Where(history => history.EntityId == timesheet.Id)
                             .Where(history => history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
                             .OrderByDescending(history => history.CreatedOn)
                             .Take(1).FirstOrDefault().ApproverId,
-                        NextApprover = timesheet.ApprovalHistories
+                        NextApprover = timesheetApprovalHistories
+                            .Where(history => history.EntityId == timesheet.Id)
                             .Where(history => history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
                             .OrderByDescending(history => history.CreatedOn)
                             .Take(1).FirstOrDefault().NextApprover,
-                        NextApproverId = timesheet.ApprovalHistories
+                        NextApproverId = timesheetApprovalHistories
+                            .Where(history => history.EntityId == timesheet.Id)
                             .Where(history => history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
                             .OrderByDescending(history => history.CreatedOn)
                             .Take(1).FirstOrDefault().NextApproverId,
-                        IsPendingOnOthers = timesheet.ApprovalHistories
+                        IsPendingOnOthers = timesheetApprovalHistories
+                            .Where(history => history.EntityId == timesheet.Id)
                             .Where(history => history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
                             .OrderByDescending(history => history.CreatedOn)
                             .Take(1).Any(history => (history.NextApproverId.HasValue || history.EntityStatus == ApprovalStatus.WaitingForApproval)
@@ -144,13 +151,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                         IsUnderMyApproval = _criteria.CanEditOthers ? true : usersUnderOwnApprovalPath.Any(pathId => pathId.Equals(timesheet.UserId)),
                         IsUserView = timesheet.UserId == UserContext.UserId
                     },
-                    ApprovalStatus = timesheet.ApprovalHistories
+                    ApprovalStatus = timesheetApprovalHistories
+                        .Where(history => history.EntityId == timesheet.Id)
                         .Where(history => history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
                         .OrderByDescending(history => history.CreatedOn)
                         .Take(1).FirstOrDefault().EntityStatus,
                     HasApprovalPath = approvalPaths.Any(pathId => pathId.Equals(timesheet.UserId)),
                     TimeoffRangeDto = timesheet.TimeoffRanges
-                        .Where(range => range.ApprovalHistories
+                        .Where(range => timeOffRangesHistories
+                            .Where(history => history.EntityId == range.Id)
                             .Where(history => history.BatchNumber == range.ApprovalHistories.Max(approval => approval.BatchNumber))
                             .OrderByDescending(history => history.CreatedOn)
                             .Take(1)
