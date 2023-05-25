@@ -8,6 +8,8 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiTimesheetService : IApiClientBase
     {
+        Task<Response<List<TimesheetDto>>> GetUserTimesheetsAsync(TimesheetsCriteriaDto criteria);
+
         Task<Response<List<TimesheetDto>>> GetAllTimesheetsAsync(
             TimesheetsCriteriaDto request,
             ApiRequester requester = ApiRequester.Secured);

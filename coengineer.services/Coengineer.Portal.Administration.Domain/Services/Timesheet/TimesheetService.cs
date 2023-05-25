@@ -53,6 +53,26 @@ namespace Coengineer.Portal.Administration.Domain
             _statusMonthQuery = statusMonthQuery;
         }
 
+        public async Task<Response<List<TimesheetDto>>> GetUserTimesheetsAsync(TimesheetsCriteriaDto criteria)
+        {
+            try
+            {
+                var listCriteria = Mapper.Map<TimesheetCriteria>(criteria);
+                listCriteria.UserId = UserContext.UserId;
+
+                var timesheet = await _query.GetQuery(listCriteria).ToListAsync();
+                var totalCount = _query.GetTotalCount();
+
+                return Response<List<TimesheetDto>>.Success(timesheet, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<TimesheetDto>>.BadRequestError(
+                    $"Error while retrieving timesheets.");
+            }
+        }
+
         public async Task<Response<List<TimesheetDto>>> GetTimesheetsAsync(
             TimesheetsCriteriaDto criteria)
         {

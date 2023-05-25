@@ -29,6 +29,23 @@ namespace Coengineer.Portal.ApiClient
             _apiApprovalService = apiApprovalService;
         }
 
+        public async Task<Response<List<TimesheetDto>>> GetUserTimesheetsAsync(TimesheetsCriteriaDto criteria)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient().GetAsync($"/{ApiRoute}{ criteria.ToQueryParameter() }");
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));
+
+                return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<TimesheetDto>(exception.Message);
+            }
+        }
+
         public async Task<Response<List<TimesheetDto>>> GetAllTimesheetsAsync(
             TimesheetsCriteriaDto criteria,
             ApiRequester requester = ApiRequester.Secured)
@@ -122,7 +139,7 @@ namespace Coengineer.Portal.ApiClient
                         UserContext.UserId :
                         criteria.UserId;
 
-                var apiResponse = await ApiHttpClient(requester).PostAsync($"/{ApiRoute}/overdue", SerializeRequestPayload(criteria));
+                var apiResponse = await ApiHttpClient(requester).GetAsync($"/{ApiRoute}/overdue{ criteria.ToQueryParameter() }");
                 if (!apiResponse.IsSuccessStatusCode)
                 {
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, "timesheets"));

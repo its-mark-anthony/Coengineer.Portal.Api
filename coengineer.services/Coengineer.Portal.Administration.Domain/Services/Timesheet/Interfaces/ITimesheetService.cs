@@ -9,6 +9,8 @@ namespace Coengineer.Portal.Administration.Domain
 {
     public interface ITimesheetService : IEntityServiceBase
     {
+        Task<Response<List<TimesheetDto>>> GetUserTimesheetsAsync(TimesheetsCriteriaDto criteria);
+
         Task<Response<TimesheetDto>> GetTimesheetAsync(Guid id);
 
         Task<Response<List<TimesheetDto>>> GetTimesheetsAsync(

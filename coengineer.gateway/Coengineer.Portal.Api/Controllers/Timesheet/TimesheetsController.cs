@@ -56,7 +56,7 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetAllTimesheetsAsync(
             [FromQuery] TimesheetsCriteriaDto criteria)
         {
-            var response = await _apiTimesheetService.GetAllTimesheetsAsync(criteria);
+            var response = await _apiTimesheetService.GetUserTimesheetsAsync(criteria);
             return ApiResponse(response);
         }
 
