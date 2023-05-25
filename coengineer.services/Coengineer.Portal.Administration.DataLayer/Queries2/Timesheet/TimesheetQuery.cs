@@ -9,15 +9,15 @@ using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public interface ITimesheetListQuery :
-        IDbQuery2<TimesheetDto, TimesheetListCriteria>
+    public interface ITimesheetQuery :
+        IDbQuery2<TimesheetDto, TimesheetCriteria>
     { }
 
-    public class TimesheetListQuery :
-        DbQueryBase2<TimesheetDto, TimesheetListCriteria>,
-        ITimesheetListQuery
+    public class TimesheetQuery :
+        DbQueryBase2<TimesheetDto, TimesheetCriteria>,
+        ITimesheetQuery
     {
-        public TimesheetListQuery(AdministrationDbContext dbContext)
+        public TimesheetQuery(AdministrationDbContext dbContext)
             : base(dbContext)
         { }
 
@@ -114,9 +114,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                             BillingType = entry.BillingType,
                             TaskId = entry.TaskId,
                             Comment = entry.Comment,
-                            CreatedOn = entry.CreatedOn,
-                            CreatorId = entry.CreatorId,
-                            CreatedBy = entry.CreatedBy,
                         })
                     }),
                     ApprovalProcessor = new ApprovalProcessorDto()
@@ -186,7 +183,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
     }
 
-    public class TimesheetListCriteria : BaseFilterCriteria
+    public class TimesheetCriteria : BaseFilterCriteria
     {
         public Instant? DateFrom { get; set; }
 

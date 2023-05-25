@@ -51,7 +51,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 new TimesheetOverdueSummaryDto
                 {
                     UserId = query.FirstOrDefault().UserId,
-                    TimesheetsDateFrom = query.OrderByDescending(entity => entity.DateTo).Select(timesheet => timesheet.DateFrom),
+                    TimesheetsDateFrom = query.OrderByDescending(entity => entity.DateTo)
+                        .Select(timesheet => timesheet.DateFrom).ToList(),
                     UnsubmittedTimesheets = query
                     .Where(timesheet => timesheet.ApprovalHistories
                         .Where(history =>
@@ -64,11 +65,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                         Id = timesheet.Id,
                         DateFrom = timesheet.DateFrom,
                         DateTo = timesheet.DateTo,
-                        TimesheetDailies = timesheet.TimesheetDailies.OrderByDescending(daily => daily.DateEntry).Select(daily => new TimesheetDailyDto()
+                        TimesheetDailies = timesheet.TimesheetDailies
+                            .OrderByDescending(daily => daily.DateEntry).Select(daily => new TimesheetDailyDto()
                         {
                             Id = daily.Id,
                             DateEntry = daily.DateEntry,
-                            TimesheetEntries = daily.TimesheetEntries.OrderBy(entry => entry.TimeIn).Select(entry => new TimesheetEntryDto()
+                            TimesheetEntries = daily.TimesheetEntries
+                            .OrderBy(entry => entry.TimeIn).Select(entry => new TimesheetEntryDto()
                             {
                                 Id = entry.Id,
                                 TimeIn = entry.TimeIn,
@@ -78,7 +81,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                                 Comment = entry.Comment,
                             })
                         }),
-                    }),
+                    }).ToList(),
                 }
             };
 

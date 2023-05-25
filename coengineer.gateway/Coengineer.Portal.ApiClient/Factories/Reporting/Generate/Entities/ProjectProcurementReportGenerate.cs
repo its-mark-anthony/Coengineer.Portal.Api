@@ -104,8 +104,6 @@ namespace Coengineer.Portal.ApiClient
                 htmlContent = htmlContent.Replace("{{gst_percent}}", procurements.GSTPercent.ToString("0.##"));
                 htmlContent = htmlContent.Replace("{{total_gst_amount}}", procurements.TotalGSTAmount.ToString("#,##0.00"));
                 htmlContent = htmlContent.Replace("{{order_total_amount}}", procurements.OrderTotalAmount.ToString("#,##0.00"));
-                htmlContent = htmlContent.Replace("{{delivery_to_name}}", procurements.Delivery.ContactUserName);
-                htmlContent = htmlContent.Replace("{{delivery_to_company}}", procurements.Delivery.ContactUserName);
                 htmlContent = htmlContent.Replace("{{delivery_to_street}}", procurements.Delivery.Address.Street);
                 htmlContent = htmlContent.Replace("{{delivery_to_city}}", procurements.Delivery.Address.City);
                 htmlContent = htmlContent.Replace("{{delivery_to_state}}", procurements.Delivery.Address.State);

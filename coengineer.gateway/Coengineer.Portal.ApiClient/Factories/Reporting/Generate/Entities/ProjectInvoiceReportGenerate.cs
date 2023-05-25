@@ -105,7 +105,7 @@ namespace Coengineer.Portal.ApiClient
         }
 
 
-        private ReportProjectInvoiceResponseDto GenerateReportResponse(InvoiceDto invoice)
+        private static ReportProjectInvoiceResponseDto GenerateReportResponse(InvoiceDto invoice)
         {
             return new ReportProjectInvoiceResponseDto
             {
@@ -136,7 +136,7 @@ namespace Coengineer.Portal.ApiClient
             // Table row items
             foreach (InvoiceLineItemDto item in lineItems)
                 content.AppendFormat("<tr><td class=\"description\">{0}</td><td class=\"quantity\">{1}</td><td class=\"price\">{2}</td><td class=\"amount\">{3}</td></tr>",
-                    item.Description,
+                    item.DisplayedItem,
                     item.Quantity.ToString("0.00"),
                     "$ " + item.UnitPrice.ToString("#,##0.00"),
                     "$ " + item.Amount.ToString("#,##0.00"));
