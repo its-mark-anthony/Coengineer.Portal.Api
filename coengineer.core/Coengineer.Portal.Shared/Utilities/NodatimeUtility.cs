@@ -366,7 +366,7 @@ namespace Coengineer.Portal.Shared
                     // End the week range.
                     // Extend it if week is less than 3 days.
                     if (date >= endDateNoTime &&
-                        date.Minus(endDateNoTime).Days > 3)
+                        weekRange.EndDate.Value.Minus(weekRange.StartDate.Value).Days > 3)
                     {
                         monthlyWeekRange.Add(dateKey, weekRanges);
                         break;
