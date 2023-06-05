@@ -11,18 +11,30 @@ namespace Coengineer.Portal.Models
         public string CostCode { get; set; }
 
         [DisplayName("Budget Hours")]
-        public decimal? BudgetHours { get; set; }
+        public string BudgetHours { get; set; }
 
-        [DisplayName("Forecast Hours")]
-        public decimal? ForecastHours { get; set; }
+        [DisplayName("Budget Cost")]
+        public string BudgetCost { get; set; }
+
+        [DisplayName("Budget Sell")]
+        public string BudgetSell { get; set; }
 
         [DisplayName("Actual Hours")]
-        public decimal? ActualHours { get; set; }
+        public string ActualHours { get; set; }
 
-        [DisplayName("Total Hours")]
-        public decimal? TotalHours { get; set; }
+        [DisplayName("Forecast Hours")]
+        public string ForecastHours { get; set; }
 
-        [DisplayName("Variant")]
-        public decimal? Variant { get; set; }
+        [DisplayName("Actual Cost")]
+        public string ActualCost { get; set; }
+
+        [DisplayName("Actual Sell")]
+        public string ActualSell { get; set; }
+
+        [DisplayName("Hours To Complete")]
+        public string HoursToComplete { get; set; }
+
+        [DisplayName("GP %")]
+        public string GrossProfitPercentage { get; set; }
     }
 }

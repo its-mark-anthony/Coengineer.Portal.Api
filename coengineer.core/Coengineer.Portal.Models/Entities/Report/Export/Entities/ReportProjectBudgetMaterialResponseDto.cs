@@ -11,18 +11,24 @@ namespace Coengineer.Portal.Models
         public string CostCode { get; set; }
 
         [DisplayName("Budget Cost")]
-        public decimal? BudgetCost { get; set; }
+        public string BudgetCost { get; set; }
 
-        [DisplayName("Forecast Cost")]
-        public decimal? ForecastCost { get; set; }
+        [DisplayName("Budget Sell")]
+        public string BudgetSell { get; set; }
 
         [DisplayName("Actual Cost")]
-        public decimal? ActualCost { get; set; }
+        public string ActualCost { get; set; }
 
-        [DisplayName("Total Cost")]
-        public decimal? TotalCost { get; set; }
+        [DisplayName("Committed Cost")]
+        public string CommittedCost { get; set; }
 
-        [DisplayName("Sell")]
-        public decimal? Sell { get; set; }
+        [DisplayName("Actual Sell")]
+        public string ActualSell { get; set; }
+
+        [DisplayName("Cost to Complete")]
+        public string CostToComplete { get; set; }
+
+        [DisplayName("GP %")]
+        public string GrossProfitPercentage { get; set; }
     }
 }
