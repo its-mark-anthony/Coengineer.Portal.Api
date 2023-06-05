@@ -24,5 +24,13 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<IdResponseDto>> AssignUserOnProjectResourceByTaskIdsAsync(
             Guid userId,
             IEnumerable<Guid> taskIds);
+
+        Task<Response<List<ProjectUserBillingDto>>> SearchProjectUserBillingsAsync(
+            Guid id,
+            ProjectUserBillingCriteriaDto criteria);
+
+        Task<Response<ProjectUserBillingDto>> GetProjectUserBillingAsync(
+            Guid id,
+            Guid userId);
     }
 }

@@ -10,6 +10,7 @@ namespace Coengineer.Portal.Administration.Api
         public ProjectResourceProfile()
         {
             CreateMap<ProjectResourceCriteriaDto, ProjectResourceCriteria>(MemberList.Destination);
+            CreateMap<ProjectUserBillingCriteriaDto, ProjectUserBillingCriteria>(MemberList.Destination);
         }
     }
 }

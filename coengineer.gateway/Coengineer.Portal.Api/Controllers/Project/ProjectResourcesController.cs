@@ -93,5 +93,36 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiProjectResourceService.RemoveProjectResourceAsync(id, projectId);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Search the billing summary of the multiple users assigned in project
+        /// </summary>
+        /// <param name="id">The unique id of the project</param>
+        /// <param name="criteria">Search criteria</param>
+        [HttpPost]
+        [Route("projects/{id}/users/billings")]
+        [AuthorizePermission(
+            PermissionCode.ProjectResourceView,
+            PermissionCode.ProjectView
+        )]
+        [ProducesResponseType(typeof(Response<List<ProjectUserBillingDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchProjectUserBillingsAsync(Guid id, [FromBody] ProjectUserBillingCriteriaDto criteria)
+            => ApiResponse(await _apiProjectResourceService.SearchProjectUserBillingsAsync(id, criteria));
+
+        /// <summary>
+        /// Get the billing summary of the user assigned in project
+        /// </summary>
+        /// <param name="id">The unique id of the project</param>
+        /// <param name="userId">The unique id of the user</param>
+        [HttpGet]
+        [Route("projects/{id}/users/{userId}/billing")]
+        [AuthorizePermission(
+            PermissionCode.ProjectResourceView,
+            PermissionCode.ProjectView
+        )]
+        [ProducesResponseType(typeof(Response<ProjectUserBillingDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetProjectUserBillingAsync(Guid id, Guid userId)
+            => ApiResponse(await _apiProjectResourceService.GetProjectUserBillingAsync(id, userId));
+
     }
 }

@@ -19,5 +19,13 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<bool>> RemoveProjectResourceAsync(
             Guid id,
             Guid projectId);
+
+        Task<Response<List<ProjectUserBillingDto>>> SearchProjectUserBillingsAsync(
+            Guid id,
+            ProjectUserBillingCriteriaDto criteria);
+
+        Task<Response<ProjectUserBillingDto>> GetProjectUserBillingAsync(
+            Guid id,
+            Guid userId);
     }
 }

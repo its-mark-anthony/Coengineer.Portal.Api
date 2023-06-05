@@ -1316,6 +1316,20 @@
             <param name="projectId">The unique id of the project</param>
             <param name="id">The unique id of the project resource to be removed</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectResourcesController.SearchProjectUserBillingsAsync(System.Guid,Coengineer.Portal.Models.ProjectUserBillingCriteriaDto)">
+            <summary>
+            Search the billing summary of the multiple users assigned in project
+            </summary>
+            <param name="id">The unique id of the project</param>
+            <param name="criteria">Search criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectResourcesController.GetProjectUserBillingAsync(System.Guid,System.Guid)">
+            <summary>
+            Get the billing summary of the user assigned in project
+            </summary>
+            <param name="id">The unique id of the project</param>
+            <param name="userId">The unique id of the user</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectsController">
             <summary>
             Project controller class

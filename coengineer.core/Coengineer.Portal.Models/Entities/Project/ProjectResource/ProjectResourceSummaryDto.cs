@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace Coengineer.Portal.Models
 {
@@ -9,7 +10,7 @@ namespace Coengineer.Portal.Models
 
         public string TaskName { get; set; }
 
-        public ICollection<ProjectResourceDto> ProjectResources { get; set; }
+        public List<ProjectResourceDto> ProjectResources { get; set; }
 
     }
 
@@ -22,5 +23,12 @@ namespace Coengineer.Portal.Models
         public string Title { get; set; }
 
         public string YearsOfExperience { get; set; }
+
+        public decimal BillableHours { get; set; }
+
+        public decimal NonBillableHours { get; set; }
+
+        public decimal Utilisation => NonBillableHours != 0 && BillableHours != 0 ?
+            NonBillableHours / BillableHours * 100 : 0M;
     }
 }
