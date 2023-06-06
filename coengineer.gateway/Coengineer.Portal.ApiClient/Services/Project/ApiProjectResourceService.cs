@@ -81,5 +81,46 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<bool>(exception.Message);
             }
         }
+
+        public async Task<Response<List<ProjectUserBillingDto>>> SearchProjectUserBillingsAsync(
+            Guid id,
+            ProjectUserBillingCriteriaDto criteria)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/users/billings";
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(criteria));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<List<ProjectUserBillingDto>>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<List<ProjectUserBillingDto>>(exception.Message);
+            }
+        }
+
+
+        public async Task<Response<ProjectUserBillingDto>> GetProjectUserBillingAsync(
+            Guid id,
+            Guid userId)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/{id}/users/{userId}/billing";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
+
+                return await MapApiEntityResponseAsync<ProjectUserBillingDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectUserBillingDto>(exception.Message);
+            }
+        }
     }
 }

@@ -47,5 +47,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var projects = await _projectResourceService.RemoveProjectResourceAsync(id, projectId);
             return Ok(projects);
         }
+
+        [HttpPost]
+        [Route("projects/{id}/users/billings")]
+        public async Task<IActionResult> SearchProjectUserBillingsAsync(Guid id, [FromBody] ProjectUserBillingCriteriaDto criteria)
+            => Ok(await _projectResourceService.SearchProjectUserBillingsAsync(id, criteria));
+
+        [HttpGet]
+        [Route("projects/{id}/users/{userId}/billing")]
+        public async Task<IActionResult> GetProjectUserBillingAsync(Guid id, Guid userId)
+            => Ok(await _projectResourceService.GetProjectUserBillingAsync(id, userId));
     }
 }

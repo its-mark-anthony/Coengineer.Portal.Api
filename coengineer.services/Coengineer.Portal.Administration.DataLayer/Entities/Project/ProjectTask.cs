@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -29,5 +31,21 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual ICollection<ProjectTask> Tasks { get; set; }
 
         public virtual ICollection<TimesheetEntry> TimesheetEntries { get; set; }
+
+        [NotMapped]
+        public List<TimesheetEntry> AllTimesheetEntries
+        {
+            get
+            {
+                var entries = new List<TimesheetEntry>();
+                entries.AddRange(TimesheetEntries);
+
+                if (!Tasks.IsNullOrEmpty())
+                    foreach (var task in Tasks)
+                        entries.AddRange(task.AllTimesheetEntries);
+
+                return entries;
+            }
+        }
     }
 }

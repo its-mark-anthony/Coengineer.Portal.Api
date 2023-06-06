@@ -4,8 +4,10 @@ using System.Data;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Azure;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -144,11 +146,21 @@ namespace Coengineer.Portal.ApiClient
                 {
                     ProjectName = budget.Name,
                     CostCode = budget.Code,
-                    BudgetHours = budget.Value,
-                    ForecastHours = budget.Forecast,
-                    ActualHours = budget.TotalActual,
-                    TotalHours = budget.TotalValue,
-                    Variant = budget.Variants,
+                    BudgetHours = budget.TotalValue.ToString(ApiConstants.DefaultStringDecimalFormat),
+                    BudgetCost = budget.IsParent 
+                        ? budget.TotalCost.ToCurrencyString()
+                        : budget.Cost.ToCurrencyString(),
+                    BudgetSell = budget.IsParent 
+                        ? budget.TotalSell.ToCurrencyString()
+                        : budget.Sell.ToCurrencyString(),
+                    ActualHours = budget.IsParent 
+                        ? budget.TotalActual.ToString(ApiConstants.DefaultStringDecimalFormat) 
+                        : budget.ActualValue.ToString(ApiConstants.DefaultStringDecimalFormat),
+                    ForecastHours = budget.TotalForeCast.ToString(ApiConstants.DefaultStringDecimalFormat),
+                    ActualCost = budget.TotalCostToDate.ToCurrencyString(),
+                    ActualSell = budget.TotalSellToDate.ToCurrencyString(),
+                    HoursToComplete = budget.TotalValueToComplete.ToString(ApiConstants.DefaultStringDecimalFormat),
+                    GrossProfitPercentage = budget.GrossProfitPercentage.ToPercentageString()
                 });
 
                 if (!budget.Budgets.IsNullOrEmpty())
@@ -169,11 +181,14 @@ namespace Coengineer.Portal.ApiClient
                 {
                     ProjectName = budget.Name,
                     CostCode = budget.Code,
-                    BudgetCost = budget.Value,
-                    ForecastCost = budget.Forecast,
-                    ActualCost = budget.TotalActual,
-                    TotalCost = budget.TotalValue,
-                    Sell = budget.TotalSell,
+                    BudgetCost = budget.TotalCost.ToCurrencyString(),
+                    BudgetSell = budget.IsParent ? budget.TotalSell.ToCurrencyString()
+                        : budget.Sell.ToCurrencyString(),
+                    ActualCost = budget.TotalActual.ToCurrencyString(),
+                    CommittedCost = budget.TotalCommitted.ToCurrencyString(),
+                    ActualSell = budget.TotalSellToDate.ToCurrencyString(),
+                    CostToComplete = budget.TotalValueToComplete.ToCurrencyString(),
+                    GrossProfitPercentage = budget.GrossProfitPercentage.ToPercentageString(),
                 });
 
                 if (!budget.Budgets.IsNullOrEmpty())

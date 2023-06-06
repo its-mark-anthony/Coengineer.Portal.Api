@@ -1,9 +1,7 @@
 ﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -28,6 +26,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = context.Projects
                 .AsNoTracking()
                 .Include(project => project.Tasks)
+                    .ThenInclude(task => task.TimesheetEntries)
+                        .ThenInclude(entry => entry.TimesheetDaily)
+                            .ThenInclude(daily => daily.Timesheet)
                 .Include(project => project.ProjectResources)
                     .ThenInclude(resource => resource.User)
                 .ConditionalWhere(() => _criteria.ProjectId.HasValue,
@@ -52,10 +53,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                     {
                         Id = resource.Id,
                         UserId = resource.UserId,
-                        FullName = $"{resource.User.FirstName} {resource.User.LastName}"
+                        FullName = $"{resource.User.FirstName} {resource.User.LastName}",
                         //Title = resource.User.Position.Name,
                         //YearsOfExperience = resource.User.YearsOfExperience
-                    }).ToArray()
+                    }).ToList()
                 });
         }
     }

@@ -201,5 +201,13 @@
         public const string JobSalt = "coengineer.job.salt";
         public const string JobDefaultTopic = "amq.topic";
         #endregion
+
+        #region Currency Format
+        public const string DefaultStringCurrencyFormat = "#,##0.00";
+        #endregion
+
+        #region Decimal Format
+        public const string DefaultStringDecimalFormat = "#,##0.0";
+        #endregion
     }
 }

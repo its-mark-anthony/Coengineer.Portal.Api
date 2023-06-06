@@ -24,12 +24,15 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
             // Note: Project Id exist on each Task, therefore all task related to the Project can be obtained.
             // Best to use RetrieveTaskTreeByProjectId instead of calling the GetTasksQuery directly.
-            var query = context.ProjectTasks
+            var query = context.ProjectTasks.AsNoTracking()
+                .Include(task => task.ParentTask)
+                .Include(task => task.TimesheetEntries)
+                        .ThenInclude(entry => entry.TimesheetDaily)
+                            .ThenInclude(daily => daily.Timesheet)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     task => task.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => _criteria.ProjectId.HasValue,
-                    task => task.ProjectId.Equals(_criteria.ProjectId.Value))
-                .AsNoTracking();
+                    task => task.ProjectId.Equals(_criteria.ProjectId.Value));
 
             return query;
         }
