@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Scripts\Seeds\202208311107_Seed-applications.sql" />
+    <EmbeddedResource Include="Scripts\Seeds\202208311108_Seed-tenants.sql" />
+    <EmbeddedResource Include="Scripts\Seeds\202208311109_Seed-engineering-role.sql" />
+    <EmbeddedResource Include="Scripts\Seeds\202208411110_Seed-role-claims.sql" />
+    <EmbeddedResource Include="Scripts\202104291019_Create-Portal-Authentication.sql" />
+    <EmbeddedResource Include="Scripts\202107141625_Update-User-Roles.sql" />
+    <EmbeddedResource Include="Scripts\202108040940_Adjust-id-sequence.sql" />
+    <EmbeddedResource Include="Scripts\202208311105_Create-applications-table.sql" />
+    <EmbeddedResource Include="Scripts\202208311106_Create-tenants-table.sql" />
+    <EmbeddedResource Include="Scripts\202208311111_Optimize-user-role-claims.sql" />
+    <EmbeddedResource Include="Scripts\202208311112_Update-engineering-user-role.sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="dbup-postgresql" Version="4.5.0" />
+    <PackageReference Include="EFCore.NamingConventions" Version="6.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="6.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="6.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="6.0.4">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="6.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Coengineer.Portal.Idp.Shared\Coengineer.Portal.Idp.Shared.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AutoMapper" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity" Version="2.2.0" />
+    <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="6.12.0" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="6.12.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Coengineer.Portal.Idp.DataLayer\Coengineer.Portal.Idp.DataLayer.csproj" />
+    <ProjectReference Include="..\Coengineer.Portal.Idp.Infrastructure\Coengineer.Portal.Idp.Infrastructure.csproj" />
+    <ProjectReference Include="..\Coengineer.Portal.Idp.Models\Coengineer.Portal.Idp.Models.csproj" />
+  </ItemGroup>
+
+</Project>

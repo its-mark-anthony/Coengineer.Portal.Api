@@ -1,22 +1,21 @@
 ﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Config;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Administration.Api
 {
     public static class AuthenticationConfiguration
     {
-        public static IServiceCollection ConfigureAuthentication(this IServiceCollection services)
+        public static IServiceCollection ConfigureAuthentication(this IServiceCollection services, IMicroserviceSecrets secretsConfig)
         {
-            var environmentSettings = services.BuildServiceProvider().GetService<IEnvironmentSettingsBase>();
-
             services.ConfigureCoreAuthentication(() =>
             {
                 return new CoreAuthenticationOptions()
                 {
-                    JwtPublicKey = environmentSettings.JwtPublicKey,
-                    JwtValidAudience = environmentSettings.JwtValidAudience,
-                    JwtValidIssuer = environmentSettings.JwtValidIssuer,
-                    JwtCookieName = environmentSettings.JwtCookieName
+                    JwtPublicKey = secretsConfig.JwtPublicKey,
+                    JwtValidAudience = secretsConfig.JwtValidAudience,
+                    JwtValidIssuer = secretsConfig.JwtValidIssuer,
+                    JwtCookieName = secretsConfig.JwtCookieName
                 };
             });
             return services;
