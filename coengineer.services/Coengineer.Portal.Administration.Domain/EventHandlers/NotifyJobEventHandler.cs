@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Config;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -14,12 +15,12 @@ namespace Coengineer.Portal.Administration.Domain
         IIntegrationEventHandler<NotifyJobEvent>
     {
         private readonly IEventBusJob _eventBusJob;
-        private readonly IEnvironmentSettingsBase _environmentSettings;
+        private readonly IMicroserviceSecrets _environmentSettings;
         private readonly IJobService _jobService;
         public NotifyJobEventHandler(
             IServiceProvider serviceProvider,
 
-            IEnvironmentSettingsBase environmentSettings,
+            IMicroserviceSecrets environmentSettings,
             IEventBusJob eventBusJob,
 
             IJobService jobService)

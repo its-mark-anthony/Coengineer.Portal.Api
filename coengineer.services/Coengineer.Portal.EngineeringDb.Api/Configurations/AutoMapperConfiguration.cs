@@ -6,7 +6,7 @@ namespace Coengineer.Portal.EngineeringDb.Api
     {
         public static IServiceCollection ConfigureAutoMapper(this IServiceCollection services)
         {
-            services.AddAutoMapper(typeof(Startup));
+            services.AddAutoMapper(typeof(Program));
             return services;
         }
     }

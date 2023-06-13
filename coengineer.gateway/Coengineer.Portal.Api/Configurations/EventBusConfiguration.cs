@@ -1,26 +1,23 @@
 ﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Config;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Coengineer.Portal.Api
 {
     public static class EventBusConfiguration
     {
-        public static IServiceCollection ConfigureEventBus(this IServiceCollection services)
+        public static IServiceCollection ConfigureEventBus(this IServiceCollection services, IMicroserviceSecrets secretsConfig)
         {
-            var environmentSettings = services
-                .BuildServiceProvider()
-                .GetRequiredService<IEnvironmentSettings>();
-
             services.ConfigureBaseEventBus(() =>
             {
                 return new CoreEventbusOptions()
                 {
-                    RabbitMqHost = environmentSettings.RabbitMqHost,
-                    RabbitMqUser = environmentSettings.RabbitMqUser,
-                    RabbitMqPassword = environmentSettings.RabbitMqPassword,
-                    RabbitMqQueueName = environmentSettings.RabbitMqQueueName,
-                    RabbitMqRetryCount = environmentSettings.RabbitMqRetryCount,
-                    RabbitMqExchange = environmentSettings.RabbitMqExchange
+                    RabbitMqHost = secretsConfig.RabbitMqHost,
+                    RabbitMqUser = secretsConfig.RabbitMqUser,
+                    RabbitMqPassword = secretsConfig.RabbitMqPassword,
+                    RabbitMqQueueName = $"{secretsConfig.RabbitMqQueueName}-gateway",
+                    RabbitMqRetryCount = secretsConfig.RabbitMqRetryCount,
+                    RabbitMqExchange = secretsConfig.RabbitMqExchange
                 };
             });
             return services;
