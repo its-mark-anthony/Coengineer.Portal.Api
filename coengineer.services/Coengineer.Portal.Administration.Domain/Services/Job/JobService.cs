@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Config;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
@@ -15,7 +16,7 @@ namespace Coengineer.Portal.Administration.Domain
     public class JobService
         : EntityServiceBase<AdministrationDbContext>, IJobService
     {
-        private readonly IEnvironmentSettingsBase _environmentSettings;
+        private readonly IMicroserviceSecrets _environmentSettings;
         private readonly IJobListQuery _jobsQuery;
         private readonly IJobSaveCommand _jobSaveCommand;
 
@@ -23,7 +24,7 @@ namespace Coengineer.Portal.Administration.Domain
             AdministrationDbContext context,
             ILogger<JobService> logger,
             IMapper mapper,
-            IEnvironmentSettingsBase environmentSettings,
+            IMicroserviceSecrets environmentSettings,
 
             IJobListQuery jobsQuery,
             IJobSaveCommand jobSaveCommand)

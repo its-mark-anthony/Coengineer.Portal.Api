@@ -1,9 +1,11 @@
 // Validate the required environment variables
 if (!env.DOCKER_HUB_REGISTRY ||
     !env.DOCKER_HUB_CREDENTIALS_ID ||
-    !env.DATABASE_HOST ||
-    !env.REDIS_CREDENTIALS_ID ||
-    !env.GROWTHBOOK_URL_ID ||
+    !env.AZURE_KEYVAULT_ID ||
+    !env.AZURE_APP_CLIENT_ID ||
+    !env.HELM_CHART_NAMESPACE ||
+    !env.HELM_CHART_VERSION ||
+    !env.HELM_CHART_LOCAL_PATH ||
     !params.TARGET_BRANCH) {
   error("You must provide all build parameters to run this job.")
 }
@@ -11,29 +13,17 @@ if (!env.DOCKER_HUB_REGISTRY ||
 // Environment Variables
 def docker_hub_registry = env.DOCKER_HUB_REGISTRY;
 def docker_hub_credentials_id = env.DOCKER_HUB_CREDENTIALS_ID;
-def database_credentials_id = env.DATABASE_CREDENTIALS_ID;
-def database_host = env.DATABASE_HOST;
-def public_token_credentials_id = env.PUBLIC_TOKEN_CREDENTIALS_ID;
-def private_token_credentials_id = env.PRIVATE_TOKEN_CREDENTIALS_ID;
+def azure_key_vault_id = env.AZURE_KEYVAULT_ID;
+def azure_app_client_id = env.AZURE_APP_CLIENT_ID;
 def git_credentials_id = env.GIT_CREDENTIALS_ID;
-def storage_credentials_id = env.STORAGE_CREDENTIALS_ID;
-def storage_endpoint_suffix = env.STORAGE_ENDPOINT_SUFFIX;
-def storage_cdn_host = env.STORAGE_CDN_HOST;
-def rabbitmq_credentials_id = env.RABBITMQ_CREDENTIALS_ID;
-def rabbitmq_webstomp_salt_id = env.RABBITMQ_WEBSTOMP_SALT_ID;
-def rabbitmq_webstomp_host = env.RABBITMQ_WEBSTOMP_HOST;
-def rabbitmq_webstomp_topic = env.RABBITMQ_WEBSTOMP_TOPIC;
-def rabbitmq_webstomp_route_prefix = env.RABBITMQ_WEBSTOMP_ROUTE_PREFIX;
-def hash_id_salt_id = env.HASH_ID_SALT_ID;
-def redis_credentials_id = env.REDIS_CREDENTIALS_ID;
-def growthbook_url_id = env.GROWTHBOOK_URL_ID;
+def helm_chart_namespace = env.HELM_CHART_NAMESPACE;
+def helm_chart_version = env.HELM_CHART_VERSION;
+def helm_chart_local_path = env.HELM_CHART_LOCAL_PATH;
 
 // Parameters
 def target_branch = params.TARGET_BRANCH;
 def target_version = params.TARGET_VERSION;
-def helm_chart_namespace = params.HELM_CHART_NAMESPACE;
-def helm_chart_version = params.HELM_CHART_VERSION;
-def helm_chart_local_path = params.HELM_CHART_LOCAL_PATH;
+def target_host = params.TARGET_HOST;
 def enable_debugging = params.DEBUG_MODE;
 
 // Assign local variables
@@ -54,6 +44,7 @@ def getImageDefinitions() {
     return [
         "portal-administration-api: coengineer.services/Coengineer.Portal.Administration.Api",
         "portal-engineeringdb-api: coengineer.services/Coengineer.Portal.EngineeringDb.Api",
+        "portal-auth-api: coengineer.services/Coengineer.Portal.Idp.Api",
         "portal-api: coengineer.gateway/Coengineer.Portal.Api"
     ];
 }
@@ -181,44 +172,14 @@ podTemplate(
                         passwordVariable: 'PASSWORD'
                     ),
                     usernamePassword(
-                        credentialsId: database_credentials_id,
-                        usernameVariable: 'DB_USERNAME',
-                        passwordVariable: 'DB_PASSWORD'
+                        credentialsId: azure_key_vault_id,
+                        usernameVariable: 'AZURE_KEYVAULT_URL',
+                        passwordVariable: 'AZURE_KEYVAULT_TENANT'
                     ),
                     usernamePassword(
-                        credentialsId: rabbitmq_credentials_id,
-                        usernameVariable: 'RABBITMQ_USERNAME',
-                        passwordVariable: 'RABBITMQ_PASSWORD'
-                    ),
-                    usernamePassword(
-                        credentialsId: storage_credentials_id,
-                        usernameVariable: 'STORAGE_USERNAME',
-                        passwordVariable: 'STORAGE_PASSWORD'
-                    ),
-                    usernamePassword(
-                        credentialsId: redis_credentials_id,
-                        usernameVariable: 'REDIS_USERNAME',
-                        passwordVariable: 'REDIS_PASSWORD'
-                    ),
-                    string(
-                        credentialsId: public_token_credentials_id,
-                        variable: 'PUBLIC_TOKEN'
-                    ),
-                    string(
-                        credentialsId: private_token_credentials_id,
-                        variable: 'PRIVATE_TOKEN'
-                    ),
-                    string(
-                        credentialsId: rabbitmq_webstomp_salt_id,
-                        variable: 'RABBITMQ_WEBSTOMP_SALT'
-                    ),
-                    string(
-                        credentialsId: hash_id_salt_id,
-                        variable: 'HASH_ID_SALT'
-                    ),
-                    string(
-                        credentialsId: growthbook_url_id,
-                        variable: 'GROWTHBOOK_URL'
+                        credentialsId: azure_app_client_id,
+                        usernameVariable: 'AZURE_APP_CLIENT',
+                        passwordVariable: 'AZURE_APP_SECRET'
                     )
                 ]) {
 
@@ -229,25 +190,11 @@ podTemplate(
                         sh("helm upgrade ${helm_chart_name} ./${helm_chart_local_path}/${helm_chart_name} --install --force --wait \
                             --set replicaCount=1 \
                             --set image.tag=${image_version} \
-                            --set configmap.dbHost='${database_host}' \
-                            --set configmap.rabbitMqWebstompHost='${rabbitmq_webstomp_host}' \
-                            --set configmap.rabbitMqWebstompTopic='${rabbitmq_webstomp_topic}' \
-                            --set configmap.rabbitMqWebstompRoutePrefix='${rabbitmq_webstomp_route_prefix}' \
-                            --set configmap.storageEndpointSuffix='${storage_endpoint_suffix}' \
-                            --set configmap.storageCdnHost='${storage_cdn_host}' \
-                            --set secret.rabbitMqUser='$RABBITMQ_USERNAME' \
-                            --set secret.rabbitMqPassword='$RABBITMQ_PASSWORD' \
-                            --set secret.rabbitMqWebstompSalt='$RABBITMQ_WEBSTOMP_SALT' \
-                            --set secret.storageAccountName='$STORAGE_USERNAME' \
-                            --set secret.storageAccountKey='$STORAGE_PASSWORD' \
-                            --set secret.dbUser='$DB_USERNAME' \
-                            --set secret.dbPassword='$DB_PASSWORD' \
-                            --set secret.jwtPublicKey='$PUBLIC_TOKEN' \
-                            --set secret.jwtPrivateKey='$PRIVATE_TOKEN' \
-                            --set secret.hashIdSalt='$HASH_ID_SALT' \
-                            --set secret.redisUser='$REDIS_USERNAME' \
-                            --set secret.redisPassword='$REDIS_PASSWORD' \
-                            --set secret.growthbookUrl='$GROWTHBOOK_URL'")
+                            --set ingress.host='${target_host}' \
+                            --set configmap.azureKeyVaultUrl='$AZURE_KEYVAULT_URL' \
+                            --set configmap.azureTenantId='$AZURE_KEYVAULT_TENANT' \
+                            --set configmap.azureClientId='$AZURE_APP_CLIENT' \
+                            --set configmap.azureClientSecret='$AZURE_APP_SECRET'")
                     }
                 }
             }

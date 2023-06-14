@@ -1,25 +1,24 @@
-﻿using System;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Config;
 using Coengineer.Portal.EngineeringDb.DataLayer;
-using Microsoft.Extensions.DependencyInjection;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.DependencyInjection;
+using System;
 
 namespace Coengineer.Portal.EngineeringDb.Api
 {
     public static class DatabaseConfiguration
     {
-        public static IServiceCollection ConfigureDatabase(this IServiceCollection services)
+        public static IServiceCollection ConfigureDatabase(this IServiceCollection services, IMicroserviceSecrets secretsConfig)
         {
-            var environmentSettings = services.BuildServiceProvider().GetService<IEnvironmentSettingsBase>();
-
             services.AddSingleton<IDbConfig, DbConfigBase>(
                 config => new DbConfigBase()
                 {
-                    Host = environmentSettings.DbHost,
-                    Port = Convert.ToUInt16(environmentSettings.DbPort),
-                    Database = environmentSettings.DbName,
-                    User = environmentSettings.DbUser,
-                    Password = environmentSettings.DbPassword
+                    Host = secretsConfig.DbHost,
+                    Port = Convert.ToUInt16(secretsConfig.DbPort),
+                    Database = "portal-engineeringdb",
+                    User = secretsConfig.DbUser,
+                    Password = secretsConfig.DbPassword
                 }
             );
 

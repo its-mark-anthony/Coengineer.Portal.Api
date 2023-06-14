@@ -1,4 +1,5 @@
 ﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Config;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 
@@ -6,20 +7,16 @@ namespace Coengineer.Portal.EngineeringDb.Api
 {
     public static class CacheConfiguration
     {
-        public static IServiceCollection ConfigureCache(this IServiceCollection services)
+        public static IServiceCollection ConfigureCache(this IServiceCollection services, IMicroserviceSecrets secretsConfig)
         {
-            var environment = services
-                .BuildServiceProvider()
-                .GetRequiredService<IEnvironmentSettingsBase>();
-
             services.ConfigureCoreCache(() =>
             {
                 return new CoreCacheOptions()
                 {
-                    Host = environment.RedisHost,
-                    Port = Convert.ToUInt16(environment.RedisPort),
-                    User = environment.RedisUser,
-                    Password = environment.RedisPassword,
+                    Host = secretsConfig.RedisHost,
+                    Port = Convert.ToUInt16(secretsConfig.RedisPort),
+                    User = secretsConfig.RedisUser,
+                    Password = secretsConfig.RedisPassword,
                     MaxStoreTimeInHour = 24
                 };
             });

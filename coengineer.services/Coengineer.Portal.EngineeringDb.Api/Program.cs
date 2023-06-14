@@ -1,20 +1,56 @@
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Config;
+using Coengineer.Portal.EngineeringDb.Api;
+using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace Coengineer.Portal.EngineeringDb.Api
-{
-    public class Program
-    {
-        public static void Main(string[] args)
-        {
-            CreateHostBuilder(args).Build().Run();
-        }
+var builder = WebApplication.CreateBuilder(args);
 
-        public static IHostBuilder CreateHostBuilder(string[] args) =>
-            Host.CreateDefaultBuilder(args)
-                .ConfigureWebHostDefaults(webBuilder =>
-                {
-                    webBuilder.UseStartup<Startup>();
-                });
-    }
+// Setup environment variables initially
+builder.AddSecretsManager<Program>();
+var secretsConfig = builder.Configuration.GetSection("Coengineer")
+    .Get<MicroserviceSecrets>(c => c.BindNonPublicProperties = true);
+builder.Services.AddSingleton<IMicroserviceSecrets, MicroserviceSecrets>(service => secretsConfig);
+
+// Setup core configurations and services.
+builder.Services.ConfigureControllers();
+builder.Services.ConfigureLogging();
+builder.Services.ConfigureAutoMapper();
+builder.Services.ConfigureCorsPolicy();
+builder.Services.ConfigureAuthentication(secretsConfig);
+builder.Services.ConfigureDatabase(secretsConfig);
+builder.Services.ConfigureResponseCompression();
+builder.Services.ConfigureCoreServices<IEntityServiceBase>("Coengineer.Portal.EngineeringDb.Domain");
+builder.Services.ConfigureEventBus(secretsConfig);
+builder.Services.ConfigureEventHandlers();
+builder.Services.ConfigureEventSubscribers();
+builder.Services.ConfigureStorage(secretsConfig);
+builder.Services.ConfigureCache(secretsConfig);
+builder.Services.ConfigureFeatureManagement(secretsConfig);
+
+// Setup application builder
+var app = builder.Build();
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
 }
+
+app.UseCors(ApiConstants.UserCorsPolicyName);
+app.UseRouting();
+
+// Use the authentication
+app.UseCoreAuthentication(secretsConfig.JwtCookieName);
+
+app.UseEndpoints(endpoints =>
+{
+    endpoints.MapControllerRoute(
+        name: "default",
+        pattern: "{controller}/{action}/{id?}",
+        defaults: new { controller = "Home", action = "Index" });
+});
+
+app.Run();

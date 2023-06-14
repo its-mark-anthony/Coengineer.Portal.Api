@@ -34,7 +34,8 @@ namespace Coengineer.Portal.BackgroundJob
 
             _scopeFactory = scopeFactory;
 
-            InitializeHangfireSetup(serviceCollection, backgroundJobConfig);
+            // TODO: We dont use hangfire for now
+            //InitializeHangfireSetup(serviceCollection, backgroundJobConfig);
             BackgroundJobPublished += OnBackgroundJobReceived;
         }
 
