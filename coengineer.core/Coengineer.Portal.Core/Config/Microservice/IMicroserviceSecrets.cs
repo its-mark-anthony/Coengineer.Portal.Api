@@ -81,6 +81,8 @@
         #endregion
 
         #region ApiUrls
+        string ApiAuthUrl { get; }
+
         string ApiAdminUrl { get; }
 
         string ApiEngineeringDbUrl { get; }

@@ -66,6 +66,8 @@
 
         public string GrowthBookUrl { get; set; }
 
+        public string ApiAuthUrl { get; set; }
+
         public string ApiAdminUrl { get; set; }
 
         public string ApiEngineeringDbUrl { get; set; }
