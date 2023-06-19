@@ -33,8 +33,8 @@ namespace Coengineer.Portal.Models
     {
         public ProcurementLineItemSaveDtoValidator()
         {
-            RuleFor(x => x.ItemId).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.ItemType).NotEmpty().WithMessage("Line item type must be assigned.");
+            RuleFor(x => x.ItemId).NotEmpty();
+            RuleFor(x => x.ItemType).NotEmpty();
             RuleFor(x => x.AccountAllocation).NotEmpty().WithMessage("Account allocation must be assigned.");
         }
     }

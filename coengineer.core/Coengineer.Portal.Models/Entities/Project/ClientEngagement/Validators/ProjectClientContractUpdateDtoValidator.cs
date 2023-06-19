@@ -6,11 +6,11 @@ namespace Coengineer.Portal.Models
     {
         public ProjectClientContractUpdateDtoValidator()
         {
-            RuleFor(x => x.ReferenceNo).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.ContractDate).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.Status).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.RetentionType).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.LiquidatedDamages).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.ReferenceNo).NotEmpty();
+            RuleFor(x => x.ContractDate).NotEmpty();
+            RuleFor(x => x.Status).NotEmpty();
+            RuleFor(x => x.RetentionType).NotEmpty();
+            RuleFor(x => x.LiquidatedDamages).NotEmpty();
         }
     }
 }

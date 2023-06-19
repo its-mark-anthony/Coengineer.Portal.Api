@@ -19,10 +19,9 @@ namespace Coengineer.Portal.Models
     {
         public AddressSaveDtoValidator()
         {
-            RuleFor(x => x.Street).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.City).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.State).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.Country).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.Street).NotEmpty();
+            RuleFor(x => x.City).NotEmpty();
+            RuleFor(x => x.Country).NotEmpty();
         }
     }
 }

@@ -25,8 +25,8 @@ namespace Coengineer.Portal.Models
     {
         public ProcurementUpdateDtoValidator()
         {
-            RuleFor(x => x.OrderDate).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.DeliveryDate).NotEmpty().WithMessage("Cannot be blank.")
+            RuleFor(x => x.OrderDate).NotEmpty();
+            RuleFor(x => x.DeliveryDate).NotEmpty()
                 .GreaterThanOrEqualTo(x => x.OrderDate).WithMessage("Delivery Date must be after Order Date.");
             RuleFor(x => x.Vendor).SetValidator(new VendorSaveDtoValidator());
             RuleFor(x => x.Delivery).SetValidator(new DeliverySaveDtoValidator());

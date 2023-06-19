@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
     {
         public InvoiceUpdateDtoValidator()
         {
-            RuleFor(x => x.Title).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.Title).NotEmpty();
         }
     }
 }

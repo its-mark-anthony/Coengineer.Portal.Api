@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
     {
         public ProjectBudgetUpdateDtoValidator()
         {
-            RuleFor(x => x.Name).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.Name).NotEmpty();
         }
     }
 }

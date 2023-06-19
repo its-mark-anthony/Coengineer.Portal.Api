@@ -1,5 +1,8 @@
 ﻿using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using System.Linq;
+using System.Net;
 
 namespace Coengineer.Portal.Core
 {
@@ -9,7 +12,33 @@ namespace Coengineer.Portal.Core
         {
             services.AddControllers()
                     .AddJsonOptions(options =>
-                        SerializerUtility.GetJsonSerializerOptions(options.JsonSerializerOptions));
+                    {
+                        var jsonOptions = SerializerUtility.GetJsonSerializerOptions(options.JsonSerializerOptions);
+
+                    }).ConfigureApiBehaviorOptions(options =>
+                    {
+                        options.InvalidModelStateResponseFactory = c =>
+                        {
+                            var errors = c.ModelState.Values.Where(v => v.Errors.Count > 0)
+                                .SelectMany(v => v.Errors)
+                                .Select(v =>
+                                {
+                                    return new Error()
+                                    {
+                                        Code = ErrorCode.ValidationError,
+                                        Message = v.ErrorMessage,
+                                    };
+                                }).ToList();
+
+                            return new BadRequestObjectResult(new
+                            {
+                                Errors = errors,
+                                Code = HttpStatusCode.BadRequest,
+                                Succeeded = false
+                            });
+                        };
+                    });
+
             return services;
         }
     }

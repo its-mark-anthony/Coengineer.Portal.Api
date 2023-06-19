@@ -6,10 +6,10 @@ namespace Coengineer.Portal.Models
     {
         public EntityModuleApprovalPathSaveDtoValidator()
         {
-            RuleFor(x => x.EntityId).NotNull().WithMessage("Cannot be blank.");
-            RuleFor(x => x.EntityType).NotNull().WithMessage("Cannot be blank.");
-            RuleFor(x => x.ApprovalPathId).NotNull().WithMessage("Cannot be blank.");
-            RuleFor(x => x.TargetEntityType).NotNull().WithMessage("Cannot be blank.");
+            RuleFor(x => x.EntityId).NotNull();
+            RuleFor(x => x.EntityType).NotNull();
+            RuleFor(x => x.ApprovalPathId).NotNull();
+            RuleFor(x => x.TargetEntityType).NotNull();
         }
     }
 }

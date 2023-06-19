@@ -6,7 +6,8 @@ if (!env.DOCKER_HUB_REGISTRY ||
     !env.HELM_CHART_NAMESPACE ||
     !env.HELM_CHART_VERSION ||
     !env.HELM_CHART_LOCAL_PATH ||
-    !params.TARGET_BRANCH) {
+    !params.TARGET_BRANCH ||
+    !params.TARGET_HOST) {
   error("You must provide all build parameters to run this job.")
 }
 
@@ -187,14 +188,18 @@ podTemplate(
                         sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
                         sh("helm chart pull ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}:${helm_chart_version}")
                         sh("helm chart export ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}:${helm_chart_version} --destination ./${helm_chart_local_path}")
-                        sh("helm upgrade ${helm_chart_name} ./${helm_chart_local_path}/${helm_chart_name} --install --force --wait \
-                            --set replicaCount=1 \
-                            --set image.tag=${image_version} \
-                            --set ingress.host='${target_host}' \
-                            --set configmap.azureKeyVaultUrl='$AZURE_KEYVAULT_URL' \
-                            --set configmap.azureTenantId='$AZURE_KEYVAULT_TENANT' \
-                            --set configmap.azureClientId='$AZURE_APP_CLIENT' \
-                            --set configmap.azureClientSecret='$AZURE_APP_SECRET'")
+
+                        // Lets only push the changes to staging once we are not tagging.
+                        if (!target_version) {
+                          sh("helm upgrade ${helm_chart_name} ./${helm_chart_local_path}/${helm_chart_name} --install --force --wait \
+                              --set replicaCount=1 \
+                              --set image.tag=${image_version} \
+                              --set ingress.host='${target_host}' \
+                              --set configmap.azureKeyVaultUrl='$AZURE_KEYVAULT_URL' \
+                              --set configmap.azureTenantId='$AZURE_KEYVAULT_TENANT' \
+                              --set configmap.azureClientId='$AZURE_APP_CLIENT' \
+                              --set configmap.azureClientSecret='$AZURE_APP_SECRET'")
+                        }
                     }
                 }
             }

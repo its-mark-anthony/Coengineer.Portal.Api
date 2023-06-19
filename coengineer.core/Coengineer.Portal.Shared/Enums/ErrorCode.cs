@@ -24,6 +24,8 @@ namespace Coengineer.Portal.Shared
         NotExisting,
         HasDuplicateItemsInList,
         HasEmptyList,
-        InvalidRequest
+        InvalidRequest,
+
+        ValidationError,
     }
 }

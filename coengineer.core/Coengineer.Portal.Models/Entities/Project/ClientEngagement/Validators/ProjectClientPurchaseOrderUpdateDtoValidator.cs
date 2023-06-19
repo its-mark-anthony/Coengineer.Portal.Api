@@ -6,9 +6,9 @@ namespace Coengineer.Portal.Models
     {
         public ProjectClientPurchaseOrderUpdateDtoValidator()
         {
-            RuleFor(x => x.PurchaseOrderNo).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.OrderDate).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.Status).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.PurchaseOrderNo).NotEmpty();
+            RuleFor(x => x.OrderDate).NotEmpty();
+            RuleFor(x => x.Status).NotEmpty();
         }
     }
 }
