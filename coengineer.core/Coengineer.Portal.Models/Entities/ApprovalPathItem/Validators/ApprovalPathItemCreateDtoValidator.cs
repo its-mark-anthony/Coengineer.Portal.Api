@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
     {
         public ApprovalPathItemCreateDtoValidator()
         {
-            RuleFor(x => x.ApproverId).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.ApproverId).NotEmpty();
         }
     }
 }

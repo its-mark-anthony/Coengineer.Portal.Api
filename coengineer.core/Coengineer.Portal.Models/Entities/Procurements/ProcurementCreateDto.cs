@@ -17,11 +17,11 @@ namespace Coengineer.Portal.Models
     {
         public ProcurementCreateDtoValidator()
         {
-            RuleFor(x => x.OrderNo).NotEmpty().WithMessage("Order No. Cannot be blank.");
-            RuleFor(x => x.EntityId).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.EntityType).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.OrderDate).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.DeliveryDate).NotEmpty().WithMessage("Cannot be blank.")
+            RuleFor(x => x.OrderNo).NotEmpty();
+            RuleFor(x => x.EntityId).NotEmpty();
+            RuleFor(x => x.EntityType).NotEmpty();
+            RuleFor(x => x.OrderDate).NotEmpty();
+            RuleFor(x => x.DeliveryDate).NotEmpty()
                 .GreaterThanOrEqualTo(x => x.OrderDate).WithMessage("Delivery Date must be after Order Date");
             RuleFor(x => x.Vendor).SetValidator(x => new VendorSaveDtoValidator());
             RuleFor(x => x.Delivery).SetValidator(x => new DeliverySaveDtoValidator());

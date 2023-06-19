@@ -6,8 +6,8 @@ namespace Coengineer.Portal.Models
     {
         public ProjectResourceAssignDtoValidator()
         {
-            RuleFor(x => x.TaskId).NotEmpty().WithMessage("Task is Required.");
-            RuleFor(x => x.UserIds).NotEmpty().WithMessage("User is Required.");
+            RuleFor(x => x.TaskId).NotEmpty();
+            RuleFor(x => x.UserIds).NotEmpty();
         }
     }
 }

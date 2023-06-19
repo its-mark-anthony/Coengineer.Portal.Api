@@ -1,13 +1,7 @@
-﻿using System;
-using System.IO;
-using System.Reflection;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Models;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.OpenApi.Models;
 
 namespace Coengineer.Portal.Api
 {

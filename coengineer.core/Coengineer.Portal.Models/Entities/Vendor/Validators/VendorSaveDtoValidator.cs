@@ -6,8 +6,8 @@ namespace Coengineer.Portal.Models
     {
         public VendorSaveDtoValidator()
         {
-            RuleFor(x => x.Name).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.SupplierReference).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.SupplierReference).NotEmpty();
             RuleFor(x => x.Address).SetValidator(x => new AddressSaveDtoValidator());
         }
     }

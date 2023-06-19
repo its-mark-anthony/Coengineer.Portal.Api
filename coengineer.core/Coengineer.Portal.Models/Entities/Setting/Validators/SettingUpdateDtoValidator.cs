@@ -6,7 +6,7 @@ namespace Coengineer.Portal.Models
     {
         public SettingUpdateDtoValidator()
         {
-            RuleFor(x => x.Value).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.Value).NotEmpty();
         }
     }
 }

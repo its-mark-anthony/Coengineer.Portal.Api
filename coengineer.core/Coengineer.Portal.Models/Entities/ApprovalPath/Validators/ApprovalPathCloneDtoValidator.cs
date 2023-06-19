@@ -6,8 +6,8 @@ namespace Coengineer.Portal.Models
     {
         public ApprovalPathCloneDtoValidator()
         {
-            RuleFor(x => x.Name).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.Description).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.Description).NotEmpty();
         }
     }
 }

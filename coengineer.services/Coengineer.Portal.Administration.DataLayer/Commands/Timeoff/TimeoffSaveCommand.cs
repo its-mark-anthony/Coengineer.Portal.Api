@@ -33,7 +33,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 DbContext.RemoveRange(_timeoffRange.Timeoffs);
 
             // Add new timeoffs
-            var betweenDates = NodatimeUtility.GetDatesInBetween(_cmd.StartDate, _cmd.EndDate, _cmd.includeWeekend);
+            var betweenDates = NodatimeUtility.GetDatesInBetween(_cmd.StartDate, _cmd.EndDate, _cmd.IncludeWeekend);
             _timeoffRange.Timeoffs = betweenDates.Select(date => new Timeoff()
             {
                 TimeoffRangeId = _timeoffRange.Id,
@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             _timeoffRange.StartDate = _cmd.StartDate;
             _timeoffRange.EndDate = _cmd.EndDate;
-            _timeoffRange.IncludeWeekend = _cmd.includeWeekend;
+            _timeoffRange.IncludeWeekend = _cmd.IncludeWeekend;
 
             if (_timeoffRange.Id != Guid.Empty)
                 await Task.Run(() => { DbContext.Update(_timeoffRange); });
@@ -97,7 +97,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
 
             // Validate Timeoffs to assign (throw error when no timeoff is to be saved)
-            var betweenDates = NodatimeUtility.GetDatesInBetween(_cmd.StartDate, _cmd.EndDate, _cmd.includeWeekend);
+            var betweenDates = NodatimeUtility.GetDatesInBetween(_cmd.StartDate, _cmd.EndDate, _cmd.IncludeWeekend);
             if (!betweenDates.Any())
             {
                 _errorMessages.Add(Resource.GetString(CoreResource.SaveEntityError));
@@ -149,7 +149,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public DayType Range { get; set; }
 
-        public bool includeWeekend { get; set; }
+        public bool IncludeWeekend { get; set; }
 
         public string Comment { get; set; }
     }

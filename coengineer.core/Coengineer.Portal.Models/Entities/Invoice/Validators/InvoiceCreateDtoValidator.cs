@@ -6,9 +6,9 @@ namespace Coengineer.Portal.Models
     {
         public InvoiceCreateDtoValidator()
         {
-            RuleFor(x => x.EntityId).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.EntityType).NotEmpty().WithMessage("Cannot be blank.");
-            RuleFor(x => x.Title).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.EntityId).NotEmpty();
+            RuleFor(x => x.EntityType).NotEmpty();
+            RuleFor(x => x.Title).NotEmpty();
             RuleForEach(x => x.LineItems).SetValidator(new InvoiceLineItemSaveDtoValidator());
         }
     }

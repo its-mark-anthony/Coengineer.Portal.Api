@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
     {
         public BudgetImportDefaultItemRequestDtoValidator()
         {
-            RuleFor(x => x.Type).NotEmpty().WithMessage("Cannot be blank.");
+            RuleFor(x => x.Type).NotEmpty();
         }
     }
 }
