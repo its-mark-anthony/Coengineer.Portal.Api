@@ -1,7 +1,8 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Coengineer.Portal.Core.Config;
 using Coengineer.Portal.Idp.Infrastructure;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Idp.Domain
 {
@@ -12,16 +13,16 @@ namespace Coengineer.Portal.Idp.Domain
 
         public EmailService(
             ILogger<EmailService> logger,
-            IEnvironmentService environmentService)
+            IMicroserviceSecrets secretsConfig)
         {
             _logger = logger;
             _emailSender = new EmailSender(new EmailConfig()
             {
-                SmtpServer = environmentService.SmtpServer,
-                SmtpPort = environmentService.SmtpPort,
-                SmtpFrom = environmentService.SmtpFrom,
-                SmtpUser = environmentService.SmtpUser,
-                SmtpPassword = environmentService.SmtpPassword
+                SmtpServer = secretsConfig.SmtpServer,
+                SmtpPort = secretsConfig.SmtpPort,
+                SmtpFrom = secretsConfig.SmtpFrom,
+                SmtpUser = secretsConfig.SmtpUser,
+                SmtpPassword = secretsConfig.SmtpPassword
             });
         }
 
