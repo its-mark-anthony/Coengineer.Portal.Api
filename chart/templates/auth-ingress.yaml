@@ -1,0 +1,43 @@
+{{- if .Values.ingress.enabled -}}
+{{- $fullName := .Values.auth.name -}}
+{{- $svcPort := .Values.auth.clusterPort -}}
+{{- $hostPath := .Values.auth.ingress.hostPath -}}
+{{- if semverCompare ">=1.14-0" .Capabilities.KubeVersion.GitVersion -}}
+apiVersion: networking.k8s.io/v1
+{{- else -}}
+apiVersion: extensions/v1
+{{- end }}
+kind: Ingress
+metadata:
+  name: {{ $fullName }}
+  labels:
+    app: {{ $fullName }}
+    chart: {{ include "portal-api.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+
+  {{- with .Values.auth.ingress.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+
+spec:
+  {{- if .Values.auth.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ .Values.auth.ingress.host }}
+      secretName: {{ .Values.auth.ingress.tls.secretName }}
+  {{- end }}
+
+  rules:
+    - host: {{ .Values.auth.ingress.host }}
+      http:
+        paths:
+        - path: {{ .Values.auth.ingress.hostPath }}
+          pathType: Prefix
+          backend:
+            service:
+              name: {{ $fullName }}
+              port:
+                number: {{ $svcPort }}
+{{- end }}

@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.administration.name }}
+  labels:
+    app: {{ .Values.administration.name }}
+    chart: {{ include "portal-api.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+spec:
+  type: {{ .Values.service.type }} # Force this to use cluster-ip so that it is not expose outside of the cluster
+  ports:
+    - port: {{ .Values.administration.clusterPort }}
+      targetPort: {{ .Values.administration.containerPort }}
+      protocol: TCP
+  selector:
+    app: {{ .Values.administration.name }}
+    release: {{ .Release.Name }}
