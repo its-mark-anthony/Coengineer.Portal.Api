@@ -49,8 +49,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         entity => entity.EntityId == _criteria.UserId.Value)
                     .Select(entity => entity.ApprovalPathId);
 
-                query = query.ConditionalWhere(() => !approvalPathIds.IsNullOrEmpty(),
-                    entity => approvalPathIds.Contains(entity.Id));
+                query = query.Where(entity => approvalPathIds.Contains(entity.Id));
             }
 
             return query
