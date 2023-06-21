@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "portal-api.configmap" . }}
+  labels:
+    app: {{ include "portal-api.name" . }}
+    chart: {{ include "portal-api.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+data:
+  ASPNETCORE_ENVIRONMENT: {{ .Values.configmap.environment | quote }}
+  AZURE_KEY_VAULT_URL: {{ .Values.configmap.azureKeyVaultUrl | quote }}
+  AZURE_TENANT_ID: {{ .Values.configmap.azureTenantId | quote }}
+  AZURE_CLIENT_ID: {{ .Values.configmap.azureClientId | quote }}
+  AZURE_CLIENT_SECRET: {{ .Values.configmap.azureClientSecret | quote }}
