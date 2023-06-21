@@ -194,7 +194,7 @@ podTemplate(
 
                         // Lets only push the changes to staging once we are not tagging.
                         if (!target_version) {
-                          sh("helm upgrade ${helm_chart_name} ./${helm_chart_path}/${helm_chart_name} --install --force --wait \
+                          sh("helm upgrade ${helm_chart_name} ${helm_chart_path}/${helm_chart_name} --install --force --wait \
                               --set replicaCount=1 \
                               --set image.tag=${image_version} \
                               --set ingress.host='${target_host}' \
