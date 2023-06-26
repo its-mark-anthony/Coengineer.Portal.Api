@@ -5,7 +5,6 @@ if (!env.DOCKER_HUB_REGISTRY ||
     !env.AZURE_APP_CLIENT_ID ||
     !env.HELM_CHART_NAMESPACE ||
     !env.HELM_CHART_VERSION ||
-    !params.TARGET_BRANCH ||
     !params.TARGET_HOST) {
   error("You must provide all build parameters to run this job.")
 }
