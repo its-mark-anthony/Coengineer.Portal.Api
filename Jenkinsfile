@@ -5,7 +5,6 @@ if (!env.DOCKER_HUB_REGISTRY ||
     !env.AZURE_APP_CLIENT_ID ||
     !env.HELM_CHART_NAMESPACE ||
     !env.HELM_CHART_VERSION ||
-    !env.HELM_CHART_LOCAL_PATH ||
     !params.TARGET_BRANCH ||
     !params.TARGET_HOST) {
   error("You must provide all build parameters to run this job.")
@@ -19,7 +18,6 @@ def azure_app_client_id = env.AZURE_APP_CLIENT_ID;
 def git_credentials_id = env.GIT_CREDENTIALS_ID;
 def helm_chart_namespace = env.HELM_CHART_NAMESPACE;
 def helm_chart_version = env.HELM_CHART_VERSION;
-def helm_chart_local_path = env.HELM_CHART_LOCAL_PATH;
 
 // Parameters
 def target_branch = params.TARGET_BRANCH;
