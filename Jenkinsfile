@@ -190,11 +190,11 @@ podTemplate(
                         // sh("helm chart pull ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}:${helm_chart_version}")
                         // sh("helm chart export ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}:${helm_chart_version} --destination ./${helm_chart_local_path}")
                         sh("helm lint ${helm_chart_path}")
-                        sh("helm chart save ${helm_chart_path} ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}")
+                        // sh("helm chart save ${helm_chart_path} ${docker_hub_registry}/${helm_chart_namespace}/${helm_chart_name}")
 
                         // Lets only push the changes to staging once we are not tagging.
                         if (!target_version) {
-                          sh("helm upgrade ${helm_chart_name} ${helm_chart_path}/${helm_chart_name} --install --force --wait \
+                          sh("helm upgrade ${helm_chart_name} ${helm_chart_path} --install --force --wait \
                               --set replicaCount=1 \
                               --set image.tag=${image_version} \
                               --set ingress.host='${target_host}' \
