@@ -53,6 +53,37 @@ podTemplate(
 
     node (pod_template_label) {
       try {
+            // Retrieve git repository data
+            stage('Checkout code') {
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: "refs/tags/${target_version}"]],
+                    doGenerateSubmoduleConfigurations: false,
+                    extensions: [],
+                    submoduleCfg: [],
+                    userRemoteConfigs: [
+                        [
+                            credentialsId: git_credentials_id,
+                            url: "https://${git_repository}"
+                        ]
+                    ]
+                ])
+
+                commitSHA = sh(
+                        returnStdout: true,
+                        script: 'git rev-parse HEAD'
+                    ).trim()
+                commitSHAShort = commitSHA.take(6)
+                commitMsg = sh(
+                        returnStdout: true,
+                        script: "git --no-pager show HEAD --pretty=%B -q"
+                    ).trim()
+                commitAuthor = sh(
+                        returnStdout: true,
+                        script: "git --no-pager show -s --format='%an <%ae>' HEAD"
+                    ).trim()
+            }
+
             // Deploy image to k8s cluster using Helm
             stage('Deploy image to k8s cluster') {
                 echo "Deploying ${docker_hub_registry}/${helm_chart_namespace}/${image_name}:${helm_chart_version} to k8s cluster."
