@@ -87,11 +87,10 @@ podTemplate(
 
             // Deploy image to k8s cluster using Helm
             stage('Deploy image to k8s cluster') {
-                echo "Deploying ${docker_hub_registry}/${helm_chart_namespace}/${image_name}:${helm_chart_version} to k8s cluster."
-                echo "Deploying tag ${target_version}"
+                echo "Deploying tag ${target_version} to k8s cluster."
 
                 withCredentials([
-                    usernamePassword(
+                     usernamePassword(
                         credentialsId: docker_hub_credentials_id,
                         usernameVariable: 'USERNAME',
                         passwordVariable: 'PASSWORD'
@@ -108,6 +107,7 @@ podTemplate(
                     )
                 ]) {
 
+                    echo "Deploying helm environments"
                     withEnv(["HELM_EXPERIMENTAL_OCI=1"]) {
                         sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
                         sh("helm lint ${helm_chart_path}")
