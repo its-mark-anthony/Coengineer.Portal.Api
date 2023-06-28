@@ -6,7 +6,8 @@ if (!env.DOCKER_HUB_REGISTRY ||
     !env.HELM_CHART_NAMESPACE ||
     !env.HELM_CHART_VERSION ||
     !params.TARGET_BRANCH ||
-    !params.TARGET_HOST) {
+    !params.TARGET_HOST ||
+    !params.AUTH_HOST) {
   error("You must provide all build parameters to run this job.")
 }
 
@@ -23,6 +24,7 @@ def helm_chart_version = env.HELM_CHART_VERSION;
 def target_branch = params.TARGET_BRANCH;
 def target_version = params.TARGET_VERSION;
 def target_host = params.TARGET_HOST;
+def auth_host = params.AUTH_HOST;
 def enable_debugging = params.DEBUG_MODE;
 
 // Assign local variables
@@ -193,6 +195,7 @@ podTemplate(
                               --set replicaCount=1 \
                               --set image.tag=${image_version} \
                               --set ingress.host='${target_host}' \
+                              --set auth.ingress.host='${auth_host}' \
                               --set configmap.azureKeyVaultUrl='$AZURE_KEYVAULT_URL' \
                               --set configmap.azureTenantId='$AZURE_KEYVAULT_TENANT' \
                               --set configmap.azureClientId='$AZURE_APP_CLIENT' \
