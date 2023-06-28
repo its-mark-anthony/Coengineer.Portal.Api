@@ -113,16 +113,14 @@ podTemplate(
                         sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
                         sh("helm lint ${helm_chart_path}")
 
-                        if (!target_version) {
-                          sh("helm upgrade ${helm_chart_name} ${helm_chart_path} --install --force --wait \
-                              --set replicaCount=1 \
-                              --set image.tag=${target_version} \
-                              --set ingress.host='${target_host}' \
-                              --set configmap.azureKeyVaultUrl='$AZURE_KEYVAULT_URL' \
-                              --set configmap.azureTenantId='$AZURE_KEYVAULT_TENANT' \
-                              --set configmap.azureClientId='$AZURE_APP_CLIENT' \
-                              --set configmap.azureClientSecret='$AZURE_APP_SECRET'")
-                        }
+                        sh("helm upgrade ${helm_chart_name} ${helm_chart_path} --install --force --wait \
+                            --set replicaCount=1 \
+                            --set image.tag=${target_version} \
+                            --set ingress.host='${target_host}' \
+                            --set configmap.azureKeyVaultUrl='$AZURE_KEYVAULT_URL' \
+                            --set configmap.azureTenantId='$AZURE_KEYVAULT_TENANT' \
+                            --set configmap.azureClientId='$AZURE_APP_CLIENT' \
+                            --set configmap.azureClientSecret='$AZURE_APP_SECRET'")
                     }
                 }
             }
