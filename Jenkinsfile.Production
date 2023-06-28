@@ -24,6 +24,7 @@ def target_host = params.TARGET_HOST;
 def enable_debugging = params.DEBUG_MODE;
 
 // Assign local variables
+def git_repository = "github.com/Coengineeer-Pty-Ltd/Coengineer.Portal.Api.git";
 def build_slave_image_name = "coengineer/jnlp-slave-api";
 def jenkins_slave_image_name = "${docker_hub_registry}/${build_slave_image_name}:latest"; // NB: Image must be built manually before first jenkins run
 def image_namespace = "coengineer";
