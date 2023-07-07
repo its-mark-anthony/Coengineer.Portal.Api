@@ -1,4 +1,5 @@
-﻿using NodaTime;
+﻿using Coengineer.Portal.Shared;
+using NodaTime;
 using System;
 
 namespace Coengineer.Portal.Models
@@ -6,6 +7,8 @@ namespace Coengineer.Portal.Models
     public class UserDto : EntityBaseDto
     {
         public string EmployeeId { get; set; }
+
+        public EmploymentType EmploymentType { get; set; }
 
         public string FirstName { get; set; }
 

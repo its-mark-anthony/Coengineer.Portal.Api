@@ -98,6 +98,8 @@
     <EmbeddedResource Include="Scripts\Project\202305010926_Set-values-cost-rate-and-sell-rate.sql" />
     <EmbeddedResource Include="Scripts\Project\202305081706_Create-Default-Budget-Template.sql" />
     <EmbeddedResource Include="Scripts\DataCleansing\202306021147_Fix-geoff-timesheet-start-and-end-date.sql" />
+    <EmbeddedResource Include="Scripts\Setting\202306260911_Create-General-Settings.sql" />
+    <EmbeddedResource Include="Scripts\Employment\202307050853_Create-Employment-table.sql" />
   </ItemGroup>
 
   <ItemGroup>

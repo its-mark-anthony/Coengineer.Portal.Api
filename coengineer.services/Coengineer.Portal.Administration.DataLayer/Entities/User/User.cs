@@ -38,6 +38,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual Position Position { get; set; }
 
+        public virtual Employment Employment { get; set; }
+
         public virtual ICollection<UserProject> UserProjects { get; set; }
 
         public virtual ICollection<UserSetting> UserSettings { get; set; }

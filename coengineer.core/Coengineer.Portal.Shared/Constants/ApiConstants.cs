@@ -73,6 +73,9 @@
 
         public const string ApiRouteInformations = "informations";
 
+        public const string ApiRouteSettings = "settings";
+
+
         public const string ApiRouteAdministrationLookup = "lookup";
 
         public const string ApiRouteEngineeringDbAssets = "assets";
@@ -209,5 +212,11 @@
         #region Decimal Format
         public const string DefaultStringDecimalFormat = "#,##0.0";
         #endregion
+
+        #region Settings
+        public const string SettingCompanyGeneral = "company.general.settings";
+        public const string SettingUserGeneral = "user.general.settings";
+        #endregion
+
     }
 }

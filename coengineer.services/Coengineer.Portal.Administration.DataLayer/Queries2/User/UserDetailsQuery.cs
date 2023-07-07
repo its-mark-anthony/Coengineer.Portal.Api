@@ -33,6 +33,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(user => user.Position)
                 .Include(user => user.UserProjects)
                     .ThenInclude(userProject => userProject.Project)
+                .Include(user => user.Employment)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     user => user.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
@@ -68,6 +69,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = user.Id,
                 EmployeeId = user.EmployeeId,
+                EmploymentType = user.Employment.Type,
                 FirstName = user.FirstName,
                 MiddleName = user.MiddleName,
                 LastName = user.LastName,

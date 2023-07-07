@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Reflection;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -34,11 +35,29 @@ namespace Coengineer.Portal.Core
         protected async Task<Response<IdResponseDto>> ApplyPatchAsync<TEntity>(Guid id, IPatchable patch)
             where TEntity : DbEntityIdBase
         {
+            return await ApplyPatchAsync<TEntity>(id, patch, null);
+        }
+
+        protected async Task<Response<IdResponseDto>> ApplyPatchAsync<TEntity>(
+            Expression<Func<TEntity, bool>> predicate, IPatchable patch)
+            where TEntity : DbEntityIdBase
+        {
+            return await ApplyPatchAsync(Guid.Empty, patch, predicate);
+        }
+
+        protected async Task<Response<IdResponseDto>> ApplyPatchAsync<TEntity>(
+            Guid id,
+            IPatchable patch,
+            Expression<Func<TEntity, bool>> predicate = null)
+            where TEntity : DbEntityIdBase
+        {
             try
             {
                 // Get the entity details first
                 var entityTable = DbContext.Set<TEntity>();
-                var existingRecord = entityTable.FirstOrDefault(entity => entity.Id == id);
+                var existingRecord = predicate == null ?
+                    entityTable.FirstOrDefault(entity => entity.Id == id) :
+                    entityTable.FirstOrDefault(predicate);
                 if (existingRecord == null)
                 {
                     var error = $"Cannot find record {id}.";

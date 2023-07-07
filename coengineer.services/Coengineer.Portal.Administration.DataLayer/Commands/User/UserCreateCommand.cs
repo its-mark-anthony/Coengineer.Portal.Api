@@ -37,6 +37,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 CompanyId = _cmd.CompanyId,
                 DepartmentId = _cmd.DepartmentId,
                 PositionId = _cmd.PositionId,
+                Employment = new Employment() { Type = _cmd.EmploymentType },
                 IsActive = false,
             };
 
@@ -92,6 +93,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string MobilePhone { get; set; }
 
         public string TimeZone { get; set; }
+
+        public EmploymentType EmploymentType { get; set; } = EmploymentType.FullTime;
 
         public Guid CompanyId { get; set; }
 

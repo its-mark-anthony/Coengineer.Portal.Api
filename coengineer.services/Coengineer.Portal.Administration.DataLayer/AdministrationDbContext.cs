@@ -8,6 +8,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public DbSet<User> Users { get; set; }
         public DbSet<UserProject> UserProjects { get; set; }
+        public DbSet<Employment> Employments { get; set; }
 
         public DbSet<Job> Jobs { get; set; }
         public DbSet<JobTask> JobTasks { get; set; }
@@ -36,6 +37,10 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ApprovalHistory> ApprovalHistories { get; set; }
         public DbSet<CoreSettingCategory> CoreSettingCategories { get; set; }
         public DbSet<CoreSetting> CoreSettings { get; set; }
+
+        // Setting (general)
+        public DbSet<SettingCompany> SettingCompanies { get; set; }
+        public DbSet<SettingUser> SettingUsers { get; set; }
 
         public DbSet<Attachment> Attachments { get; set; }
 

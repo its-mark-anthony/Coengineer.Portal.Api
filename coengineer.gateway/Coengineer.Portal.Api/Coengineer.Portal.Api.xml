@@ -1471,6 +1471,41 @@
             Gets the list of report templates
             </summary>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.SettingsController">
+            <summary>
+            Settings controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.SettingsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.SettingsController},Coengineer.Portal.ApiClient.IApiSettingService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiSettingService">API Settings Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.SettingsController.GetUserSettingAsync">
+            <summary>
+            Gets the user settings
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.SettingsController.PatchUserSettingAsync(Coengineer.Portal.Models.SettingUserPatchDto)">
+            <summary>
+            Create/Save the User settings
+            </summary>
+            <param name="payload">User Settings Reference</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.SettingsController.GetCompanySettingAsync">
+            <summary>
+            Gets the company settings
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.SettingsController.PatchCompanySettingAsync(Coengineer.Portal.Models.SettingCompanyPatchDto)">
+            <summary>
+            Create/Save the Comapny settings
+            </summary>
+            <param name="payload">User Settings Reference</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.TimeoffsController">
             <summary>
             Timeoff controller class

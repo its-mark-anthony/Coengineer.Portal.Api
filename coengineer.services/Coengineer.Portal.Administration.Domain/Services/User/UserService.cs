@@ -39,6 +39,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IUserModuleApprovalPathAssignCommand _userModuleApprovalPathAssignCommand;
         private readonly IUserModuleApprovalPathDeleteCommand _userModuleApprovalPathDeleteCommand;
         private readonly IUserSettingUpdateCommand _userSettingUpdateCommand;
+        private readonly ISettingUserSaveCommand _settingUserSaveCommand;
 
         private readonly IApprovalService _approvalService;
 
@@ -66,6 +67,7 @@ namespace Coengineer.Portal.Administration.Domain
             IUserModuleApprovalPathAssignCommand userModuleApprovalPathAssignCommand,
             IUserModuleApprovalPathDeleteCommand userModuleApprovalPathDeleteCommand,
             IUserSettingUpdateCommand userSettingUpdateCommand,
+            ISettingUserSaveCommand settingUserSaveCommand,
 
             IApprovalService approvalService,
 
@@ -92,6 +94,7 @@ namespace Coengineer.Portal.Administration.Domain
             _userModuleApprovalPathAssignCommand = userModuleApprovalPathAssignCommand;
             _userModuleApprovalPathDeleteCommand = userModuleApprovalPathDeleteCommand;
             _userSettingUpdateCommand = userSettingUpdateCommand;
+            _settingUserSaveCommand = settingUserSaveCommand;
 
             _approvalService = approvalService;
 
@@ -152,6 +155,15 @@ namespace Coengineer.Portal.Administration.Domain
                 await _userCreateCommand.ExecuteAsync(commandModel);
 
                 var entityResult = _userCreateCommand.GetResult();
+
+                // Create User Settings
+                var settingCommandModel = new SettingUserSaveCommandModel
+                {
+                    UserId = entityResult.Id,
+                    Key = ApiConstants.SettingUserGeneral,
+                    Value = SettingUserRefDto.Default
+                };
+                await _settingUserSaveCommand.ExecuteAsync(settingCommandModel);
 
                 return await GetUserAsync(entityResult.Id);
             }
