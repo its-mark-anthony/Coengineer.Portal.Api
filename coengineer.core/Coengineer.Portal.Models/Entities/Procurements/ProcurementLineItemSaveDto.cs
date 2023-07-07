@@ -20,7 +20,7 @@ namespace Coengineer.Portal.Models
         public AllocationType? AccountAllocation { get; set; }
 
         [DefaultValue(0)]
-        public int Quantity { get; set; }
+        public decimal Quantity { get; set; }
 
         [DefaultValue(0)]
         public decimal UnitPrice { get; set; }

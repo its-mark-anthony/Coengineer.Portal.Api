@@ -58,7 +58,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public ProcurementItemType ItemType { get; set; }
         public string Description { get; set; }
         public AllocationType AccountAllocation { get; set; }
-        public int Quantity { get; set; }
+        public decimal Quantity { get; set; }
         public decimal UnitPrice { get; set; }
     }
 }
