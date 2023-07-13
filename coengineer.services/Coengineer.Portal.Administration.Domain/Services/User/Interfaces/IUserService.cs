@@ -21,6 +21,10 @@ namespace Coengineer.Portal.Administration.Domain
             Guid id,
             UserUpdateDto updatePayload);
 
+        Task<Response<IdResponseDto>> PatchUserAsync(
+            Guid id,
+            UserPatchDto payload);
+
         Task<Response<bool>> DeleteEntityAsync(Guid id);
 
         Task<Response<UserIdentityDto>> GetUserIdentityAsync();
@@ -59,12 +63,6 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<List<SettingCategoryDto>>> UpdateUserSettingsAsync(
             Guid settingId,
             SettingUpdateDto payload);
-
-        Task<Response<IdResponseDto>> ActivateUserAsync(
-            Guid id);
-
-        Task<Response<IdResponseDto>> DeactivateUserAsync(
-            Guid id);
 
         Task<Response<UserStatusDto>> GetUserStatusAsync(Guid id);
 

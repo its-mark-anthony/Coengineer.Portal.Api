@@ -1,34 +1,32 @@
-﻿using System;
-using System.Linq;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public interface IUserDeactivateCommand : 
+    public interface IUserRemoveApprovalPathCommand : 
         IDbCommand2<BaseCriteria, IdResponseDto> { }
 
-    public class UserDeactivateCommand : 
+    public class UserRemoveApprovalPathCommand : 
         DbCommandBase2<BaseCriteria, IdResponseDto>,
-        IUserDeactivateCommand
+        IUserRemoveApprovalPathCommand
     {
         private User _user;
 
-        public UserDeactivateCommand(AdministrationDbContext dbContext)
+        public UserRemoveApprovalPathCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
         { }
 
         protected override async Task BuildCommandAsync()
         {
-            _user.IsActive = false;
-
             var context = (DbContext as AdministrationDbContext);
             var approver = context.Approvers
                 .SingleOrDefault(approver => approver.UserId.Equals(_user.Id));
 
-            // Deactivate ApprovalPath assigned to User
+            // Remove user from approval path if it is an approver
             if (approver != null)
             {
                 var approvalPaths = await context.ApprovalPaths
@@ -53,9 +51,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     await Task.Run(() => DbContext.UpdateRange(approvalPathItems));
                 }
             }
-
-            await Task.Run(() => DbContext.UpdateRange(_user));
-
             _result.Id = _user.Id;
         }
 

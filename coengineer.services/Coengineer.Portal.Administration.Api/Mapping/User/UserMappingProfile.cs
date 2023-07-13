@@ -1,6 +1,6 @@
-﻿using System.Linq;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 
@@ -27,6 +27,8 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<UsersCriteriaDto, UserListCriteria>(MemberList.Destination);
             CreateMap<UserCreateDto, UserCreateCommandModel>(MemberList.Destination);
             CreateMap<UserUpdateDto, UserUpdateCommandModel>(MemberList.Destination);
+            CreateMap<UserPatchDto, User>(MemberList.Destination).ForPatchableMembers();
+
             CreateMap<UserProjectsCriteriaDto, UserProjectCriteria>(MemberList.Destination);
             CreateMap<UserModuleApprovalPathsCriteriaDto, UserModuleApprovalPathCriteria>(MemberList.Destination);
 

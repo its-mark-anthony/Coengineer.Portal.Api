@@ -32,8 +32,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IUserCreateCommand _userCreateCommand;
         private readonly IUserUpdateCommand _userUpdateCommand;
         private readonly IUserDeleteCommand _userDeleteCommand;
-        private readonly IUserActivateCommand _userActiveUpdateCommand;
-        private readonly IUserDeactivateCommand _userDeactivateCommand;
+        private readonly IUserRemoveApprovalPathCommand _userRemoveApprovalPathCommand;
         private readonly IUserProjectAssignCommand _userProjectAssignCommand;
         private readonly IUserProjectDeleteCommand _userProjectDeleteCommand;
         private readonly IUserModuleApprovalPathAssignCommand _userModuleApprovalPathAssignCommand;
@@ -60,8 +59,7 @@ namespace Coengineer.Portal.Administration.Domain
             IUserCreateCommand userCreateCommand,
             IUserUpdateCommand userUpdateCommand,
             IUserDeleteCommand userDeleteCommand,
-            IUserActivateCommand userActiveUpdateCommand,
-            IUserDeactivateCommand userDeactivateCommand,
+            IUserRemoveApprovalPathCommand userRemoveApprovalPathCommand,
             IUserProjectAssignCommand userProjectAssignCommand,
             IUserProjectDeleteCommand userProjectDeleteCommand,
             IUserModuleApprovalPathAssignCommand userModuleApprovalPathAssignCommand,
@@ -87,8 +85,7 @@ namespace Coengineer.Portal.Administration.Domain
             _userCreateCommand = userCreateCommand;
             _userUpdateCommand = userUpdateCommand;
             _userDeleteCommand = userDeleteCommand;
-            _userActiveUpdateCommand = userActiveUpdateCommand;
-            _userDeactivateCommand = userDeactivateCommand;
+            _userRemoveApprovalPathCommand = userRemoveApprovalPathCommand;
             _userProjectAssignCommand = userProjectAssignCommand;
             _userProjectDeleteCommand = userProjectDeleteCommand;
             _userModuleApprovalPathAssignCommand = userModuleApprovalPathAssignCommand;
@@ -198,6 +195,31 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while updating user with id {id}.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> PatchUserAsync(
+            Guid id,
+            UserPatchDto payload)
+        {
+            try
+            {
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<IdResponseDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.UnprocessableEntityError));
+
+                // Remove users assigned approval path if approver
+                if (payload.IsActive.HasValue && payload.IsActive == false)
+                    await _userRemoveApprovalPathCommand.ExecuteAsync(new BaseCriteria { Id = id });
+
+                return await ApplyPatchAsync<User>(id, payload);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while patching user with id {id}.");
             }
         }
 
@@ -491,44 +513,6 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<List<SettingCategoryDto>>.BadRequestError(
                     $"Error while updating user Setting with id: {settingId}.");
-            }
-        }
-
-        public async Task<Response<IdResponseDto>> ActivateUserAsync(
-            Guid id)
-        {
-            try
-            {
-                await _userActiveUpdateCommand.ExecuteAsync(new BaseCriteria() { Id = id });
-
-                var entityResult = _userActiveUpdateCommand.GetResult();
-
-                return Response<IdResponseDto>.Success(entityResult);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex.Message);
-                return Response<IdResponseDto>.BadRequestError(
-                    $"Error while updating active status of user with id: {id}.");
-            }
-        }
-
-        public async Task<Response<IdResponseDto>> DeactivateUserAsync(
-            Guid id)
-        {
-            try
-            {
-                await _userDeactivateCommand.ExecuteAsync(new BaseCriteria() { Id = id });
-
-                var entityResult = _userDeactivateCommand.GetResult();
-
-                return Response<IdResponseDto>.Success(entityResult);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex.Message);
-                return Response<IdResponseDto>.BadRequestError(
-                    $"Error while updating active status of user with id: {id}.");
             }
         }
 

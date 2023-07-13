@@ -50,6 +50,14 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(updatedEntity);
         }
 
+        [HttpPatch]
+        [Route("users/{id}")]
+        public async Task<IActionResult> PatchUserAsync(Guid id, [FromBody] UserPatchDto payload)
+        {
+            var entity = await _userService.PatchUserAsync(id, payload);
+            return Ok(entity);
+        }
+
         [HttpDelete]
         [Route("users/{id}")]
         public async Task<IActionResult> DeleteAsync(Guid id)
@@ -136,24 +144,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entities);
         }
 
-        [HttpPut]
-        [Route("users/{id}/activate")]
-        public async Task<IActionResult> ActivateUserAsync(
-            Guid id)
-        {
-            var entity = await _userService.ActivateUserAsync(id);
-            return Ok(entity);
-        }
-
-        [HttpPut]
-        [Route("users/{id}/deactivate")]
-        public async Task<IActionResult> DeactivateUserAsync(
-            Guid id)
-        {
-            var entity = await _userService.DeactivateUserAsync(id);
-            return Ok(entity);
-        }
-
         [HttpGet]
         [Route("users/{id}/status")]
         public async Task<IActionResult> GetUserStatusAsync(Guid id)
@@ -162,7 +152,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(entity);
         }
 
-        [HttpGet]
+        [HttpPost]
         [Route("users/{id}/close-pending-approvals")]
         public async Task<IActionResult> CloseUserPendingApprovalsAsync(Guid id)
         {

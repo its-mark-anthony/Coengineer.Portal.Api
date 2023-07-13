@@ -1673,6 +1673,13 @@
             <param name="id">Id of the target entity to be updated.</param>
             <param name="payload">Payload to update the entity.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.PatchUserAsync(System.Guid,Coengineer.Portal.Models.UserPatchDto)">
+            <summary>
+            Patch User items
+            </summary>
+            <param name="id">User id to patch</param>
+            <param name="payload">Payload to patch the entity.</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.DeleteAsync(System.Guid)">
             <summary>
             Deletes the user by id
@@ -1734,18 +1741,6 @@
             </summary>
             <param name="settingId">ID of the settings to update</param>
             <param name="payload">Setting update payload</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.ActivateUserAsync(System.Guid)">
-            <summary>
-            Activate user
-            </summary>
-            <param name="id">User id to activate</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.UsersController.DeactivateUserAsync(System.Guid)">
-            <summary>
-            Deactivate user
-            </summary>
-            <param name="id">User id to deactivate</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersController.GetUserStatusAsync(System.Guid)">
             <summary>

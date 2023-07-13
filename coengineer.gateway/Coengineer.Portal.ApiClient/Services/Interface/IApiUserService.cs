@@ -45,10 +45,6 @@ namespace Coengineer.Portal.ApiClient
             Guid settingId,
             SettingUpdateDto payload);
 
-        Task<Response<IdResponseDto>> ActivateUserAsync(Guid id);
-
-        Task<Response<IdResponseDto>> DeactivateUserAsync(Guid id);
-
         Task<Response<List<UserDto>>> SearchUsersAsync(
             UsersCriteriaDto criteria,
             ApiRequester requester);
@@ -58,6 +54,8 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<IdResponseDto>> UpdateUserAsync(
             Guid id,
             UserUpdateDto payload);
+
+        Task<Response<IdResponseDto>> PatchUserAsync(Guid id, UserPatchDto payload);
 
         Task<Response<bool>> DeleteUserAsync(Guid id);
 

@@ -214,28 +214,6 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<IdResponseDto>> ActivateUserAsync(
-            Guid id)
-        {
-            var apiEndpoint = $"/{ApiRoute}/{id}/activate";
-            var apiResponse = await ApiHttpClient().PutAsync(apiEndpoint, null);
-
-            return apiResponse.IsSuccessStatusCode ?
-                await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content) :
-                MapApiErrorEntityResponse<IdResponseDto>(apiResponse.ReasonPhrase);
-        }
-
-        public async Task<Response<IdResponseDto>> DeactivateUserAsync(
-            Guid id)
-        {
-            var apiEndpoint = $"/{ApiRoute}/{id}/deactivate";
-            var apiResponse = await ApiHttpClient().PutAsync(apiEndpoint, null);
-
-            return apiResponse.IsSuccessStatusCode ?
-                await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content) :
-                MapApiErrorEntityResponse<IdResponseDto>(apiResponse.ReasonPhrase);
-        }
-
         public async Task<Response<List<UserDto>>> SearchUsersAsync(
             UsersCriteriaDto criteria,
             ApiRequester requester)
@@ -262,6 +240,11 @@ namespace Coengineer.Portal.ApiClient
             UserUpdateDto payload)
         {
             return await UpdateEntityAsync<IdResponseDto, UserUpdateDto>(id, payload);
+        }
+
+        public async Task<Response<IdResponseDto>> PatchUserAsync(Guid id, UserPatchDto payload)
+        {
+            return await PatchEntityAsync<IdResponseDto, UserPatchDto> (id, payload);
         }
 
         public async Task<Response<bool>> DeleteUserAsync(
@@ -293,7 +276,7 @@ namespace Coengineer.Portal.ApiClient
             try
             {
                 var apiEndpoint = $"/{ApiRoute}/{id}/close-pending-approvals";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, null);
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiEntityResponseAsync<bool>(apiResponse.Content) :

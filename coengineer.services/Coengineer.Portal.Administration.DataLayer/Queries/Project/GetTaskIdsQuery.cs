@@ -38,23 +38,5 @@ namespace Coengineer.Portal.Administration.DataLayer
             }.AsQueryable();
             return query;
         }
-
-        private async Task<IList<Guid>> SearchTaskIdsTree(List<Guid> taskIds)
-        {
-            var allSubTaskIds = new List<Guid>();
-            var subTaskIds = await _context.ProjectTasks
-                .WherePropertyExists(taskIds,
-                    (source => source.ParentTaskId, targetId => targetId))
-                .Select(entity => entity.Id)
-                .ToListAsync();
-            allSubTaskIds.AddRange(subTaskIds);
-
-            if (!subTaskIds.IsNullOrEmpty())
-            {
-                var nextSubTaskIds = await SearchTaskIdsTree(subTaskIds);
-                allSubTaskIds.AddRange(nextSubTaskIds);
-            }
-            return allSubTaskIds;
-        }
     }
 }

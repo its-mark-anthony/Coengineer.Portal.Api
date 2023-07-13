@@ -87,6 +87,21 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Patch User items
+        /// </summary>
+        /// <param name="id">User id to patch</param>
+        /// <param name="payload">Payload to patch the entity.</param>
+        [HttpPatch]
+        [Route("users/{id}")]
+        [AuthorizePermission(PermissionCode.UserManage)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> PatchUserAsync(Guid id, [FromBody] UserPatchDto payload)
+        {
+            var response = await _apiUserService.PatchUserAsync(id, payload);
+            return ApiResponse(response);
+        }
+
+        /// <summary>
         /// Deletes the user by id
         /// </summary>
         /// <param name="id">Id of the target entity to be deleted.</param>
@@ -236,34 +251,6 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Activate user
-        /// </summary>
-        /// <param name="id">User id to activate</param>
-        [HttpPut]
-        [Route("users/{id}/activate")]
-        [AuthorizePermission(PermissionCode.UserManage)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> ActivateUserAsync(Guid id)
-        {
-            var response = await _apiUserService.ActivateUserAsync(id);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Deactivate user
-        /// </summary>
-        /// <param name="id">User id to deactivate</param>
-        [HttpPut]
-        [Route("users/{id}/deactivate")]
-        [AuthorizePermission(PermissionCode.UserManage)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> DeactivateUserAsync(Guid id)
-        {
-            var response = await _apiUserService.DeactivateUserAsync(id);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
         /// Gets the user status (pending approvals)
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
@@ -282,11 +269,11 @@ namespace Coengineer.Portal.Api.Controllers
         /// Close Pending Approvals of User
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
-        [HttpGet]
+        [HttpPost]
         [Route("users/{id}/close-pending-approvals")]
         [ProducesResponseType(typeof(Response<UserStatusDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<UserStatusDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.UserView)]
+        [AuthorizePermission(PermissionCode.UserManage)]
         public async Task<IActionResult> CloseUserPendingApprovalAsync(Guid id)
         {
             var response = await _apiUserService.CloseUserPendingApprovalAsync(id);
