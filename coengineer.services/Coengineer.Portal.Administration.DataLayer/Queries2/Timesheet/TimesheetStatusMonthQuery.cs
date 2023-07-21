@@ -84,7 +84,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var weekRangeList = NodatimeUtility.GetWeeksInMonthByDate(_criteria.Date);
             var summary = usersAssigned.Select(user =>
             {
-                var timesheet = query.Where(entity => entity.UserId == user.Id);
+                var timesheet = query.Where(entity => entity.UserId == user.Id && entity.Status != ApprovalStatus.Cancelled);
 
                 return new TimesheetStatusDto()
                 {
