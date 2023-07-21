@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
@@ -16,6 +17,10 @@ namespace Coengineer.Portal.Administration.Domain
     public class InvoiceService
         : EntityServiceBase<AdministrationDbContext>, IInvoiceService
     {
+        private readonly IServiceProvider _serviceProvider;
+        private readonly IReportGenerateDirector _reportGenerateDirector;
+        private readonly IBackgroundJobEventBus _backgroundJobService;
+
         private readonly IApprovalService _approvalService;
 
         private readonly IInvoiceListQuery _invoicelistQuery;
@@ -33,6 +38,10 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper,
             ILogger<InvoiceService> logger,
 
+            IServiceProvider serviceProvider,
+            IReportGenerateDirector reportGenerateDirector,
+            IBackgroundJobEventBus backgroundJobService,
+
             IApprovalService approvalService,
 
             IInvoiceListQuery invoicelistQuery,
@@ -46,6 +55,10 @@ namespace Coengineer.Portal.Administration.Domain
             IInvoiceLineItemDeleteCommand lineItemDeleteCommand)
             : base(context, context.UserContext, mapper, logger)
         {
+            _serviceProvider = serviceProvider;
+            _reportGenerateDirector = reportGenerateDirector;
+            _backgroundJobService = backgroundJobService;
+
             _approvalService = approvalService; 
 
             _invoicelistQuery = invoicelistQuery;
@@ -341,6 +354,50 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<bool>.BadRequestError(
                     $"Error while deleting invoice line item with id: {id}.");
+            }
+        }
+
+        public async Task<Response<JobSummaryDto>> ExportAsync(ReportExportRequestDto payload)
+        {
+            try
+            {
+                var reportDetails = new ReportDetailsDto()
+                {
+                    EntityType = EntityType.Invoice,
+                };
+                var reportGenerateRequest = new ReportGenerateRequestDto()
+                {
+                    FilterRequest = payload.FilterRequest
+                };
+
+                var reportGenerate = ReportGenerateFactory
+                    .InitializeFactories(_serviceProvider, reportDetails, reportGenerateRequest)
+                    .GetReportGenerateFactory();
+
+                var jobSummary = new JobSummaryDto()
+                {
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.ReportAttachment,
+                    ReferenceObject = payload.ReferenceObject
+                };
+
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+
+                var backgroundJobRequest = new ExportReportBackgroundJob()
+                {
+                    ReportId = Guid.NewGuid(),
+                    FileType = payload.FileType,
+                    JobSummary = jobSummary
+                };
+                _backgroundJobService.Publish(backgroundJobRequest);
+
+                return Response<JobSummaryDto>.Success(jobSummary);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return Response<JobSummaryDto>.BadRequestError(
+                    $"Error while exporting invoice report.");
             }
         }
 

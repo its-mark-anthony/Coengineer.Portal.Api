@@ -30,8 +30,5 @@ namespace Coengineer.Portal.ApiClient
             ApprovalHistoriesCriteria request);
 
         Task ValidateUserApprovalPath(Guid? userId, EntityType entityType);
-
-        Task ValidateEntityApprovalPath(Guid? entityId, EntityType entityType);
-
     }
 }

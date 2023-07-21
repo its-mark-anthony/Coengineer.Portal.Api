@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Net;
 using System.Threading.Tasks;
 using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Models;
@@ -10,7 +11,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 {
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteProjects)]
     public class BudgetsController : ControllerBase
     {
         private readonly IBudgetService budgetService;
@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{projectId}/budgets")]
+        [Route("projects/{projectId}/budgets")]
         public async Task<IActionResult> GetBudgetsAsync(
             Guid projectId,
             [FromQuery] ProjectBudgetCriteriaDto criteria)
@@ -33,7 +33,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        [Route("{projectId}/budgets")]
+        [Route("projects/{projectId}/budgets")]
         public async Task<IActionResult> CreateBudgetAsync(
             Guid projectId,
             ProjectBudgetCreateDto payload)
@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPut]
-        [Route("budgets/{id}")]
+        [Route("projects/budgets/{id}")]
         public async Task<IActionResult> UpdateBudgetAsync(
             Guid id,
             ProjectBudgetUpdateDto payload)
@@ -53,7 +53,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpDelete]
-        [Route("budgets/{id}")]
+        [Route("projects/budgets/{id}")]
         public async Task<IActionResult> DeleteBudgetAsync(Guid id)
         {
             var response = await budgetService.DeleteBudgetAsync(id);
@@ -61,7 +61,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("{projectId}/budgets/summary")]
+        [Route("projects/{projectId}/budgets/summary")]
         public async Task<IActionResult> GetBudgetSummaryAsync(Guid projectId)
         {
             var response = await budgetService.GetBudgetSummaryAsync(projectId);
@@ -69,7 +69,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpPost]
-        [Route("{projectId}/budgets/import-default-items")]
+        [Route("projects/{projectId}/budgets/import-default-items")]
         public async Task<IActionResult> ImportDefaultItemsBudgetAsync(
             Guid projectId,
             [FromBody] BudgetImportDefaultItemRequestDto payload)
@@ -77,5 +77,11 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await budgetService.ImportDefaultAsync(projectId, payload);
             return Ok(response);
         }
+
+        [HttpPost]
+        [Route("projects/{projectId}/budgets/export")]
+        [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> ExportBudgetsAsync(Guid projectId, [FromBody] ReportExportRequestDto payload)
+            => Ok(await budgetService.ExportAsync(projectId, payload));
     }
 }

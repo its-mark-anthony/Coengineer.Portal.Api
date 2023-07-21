@@ -1,24 +1,38 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class ReportsService
         : EntityServiceBase<AdministrationDbContext>, IReportsService
     {
+        private readonly IServiceProvider _serviceProvider;
+        private readonly IReportGenerateDirector _reportGenerateDirector;
+        private readonly IBackgroundJobEventBus _backgroundJobService;
+
         public ReportsService(
             AdministrationDbContext context,
-            IMapper mapper)
-            : base(context, context.UserContext, mapper)
+            IMapper mapper,
+            ILogger<ReportsService> logger,
+
+            IServiceProvider serviceProvider,
+            IReportGenerateDirector reportGenerateDirector,
+            IBackgroundJobEventBus backgroundJobService)
+            : base(context, context.UserContext, mapper, logger)
         {
+            _serviceProvider = serviceProvider;
+            _reportGenerateDirector = reportGenerateDirector;
+            _backgroundJobService = backgroundJobService;
         }
 
         public async Task<Response<List<ReportDto>>> GetReportsAsync(
@@ -45,9 +59,19 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 return Response<ReportDetailsDto>.NotFoundError(queryResult.ErrorMessage);
             }
-
             var report = queryResult.Data.FirstOrDefault();
-            return Response<ReportDetailsDto>.Success(Mapper.Map<ReportDetailsDto>(report));
+            var reportDetails = Mapper.Map<ReportDetailsDto>(report);
+
+            // Execute the population of filter options
+            var optionFactory = ReportOptionFactory
+                .InitializeFactories(_serviceProvider)
+                .GetReportOptionFactory(reportDetails?.EntityType ?? EntityType.None);
+            if (optionFactory != null)
+            {
+                await optionFactory.ExecuteFilterGroupOptionUpdateAsync(reportDetails?.ReportFilters);
+            }
+
+            return Response<ReportDetailsDto>.Success(reportDetails);
         }
 
         public async Task<Response<ReportDetailsDto>> CreateReportAsync(ReportCreateDto payload)
@@ -170,6 +194,117 @@ namespace Coengineer.Portal.Administration.Domain
                 ReportDetailsDto>(id);
         }
 
+        public async Task<Response<List<ReportTemplateDto>>> GetReportTemplatesAsync()
+        {
+            try
+            {
+                var reportTemplates = new List<ReportTemplateDto>();
+                var reportTemplateInstances = ReportTemplateFactory.GetReportTemplateInstances();
+
+                reportTemplateInstances?.ForEach(reportTemplateInstance =>
+                {
+                    var reportTemplateDirector = new ReportTemplateDirector(reportTemplateInstance);
+                    var reportTemplate = reportTemplateDirector.GenerateTemplate();
+                    reportTemplates.Add(reportTemplate.GetReportTemplate());
+                });
+
+                var response = Response<List<ReportTemplateDto>>.Success(reportTemplates);
+                return await Task.Run(() => response);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ReportTemplateDto>>.BadRequestError(
+                    $"Error while retrieving report templates.");
+            }
+        }
+
+        public async Task<Response<ReportGenerateResponseDto>> GenerateAsync(
+            Guid id,
+            ReportGenerateRequestDto payload)
+        {
+            try
+            {
+                // Get report details
+                var reportResponse = await GetReportAsync(id);
+                if (!reportResponse.Succeeded)
+                    Response<List<ReportTemplateDto>>.BadRequestError(reportResponse.Errors.ToArray());
+
+                // Get the associated factory to be converted based on provided report details
+                var reportDetails = reportResponse.Data;
+                var reportGenerate = ReportGenerateFactory
+                    .InitializeFactories(_serviceProvider, reportDetails, payload)
+                    .GetReportGenerateFactory();
+
+                // Execute the generate on director
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+                var generatedReportViewTable = await _reportGenerateDirector.GenerateViewTableAsync();
+
+                var generatedReportResponse = new ReportGenerateResponseDto() { Entities = generatedReportViewTable.DataRecords };
+                return Response<ReportGenerateResponseDto>.Success(generatedReportResponse, generatedReportViewTable.TotalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ReportGenerateResponseDto>.BadRequestError(
+                    $"Error while generating report.");
+            }
+        }
+
+        public async Task<Response<JobSummaryDto>> ExportAsync(Guid id, ReportExportRequestDto payload)
+        {
+            try
+            {
+                // Validate File Type to be outputted
+                if (payload.FileType == FileType.None)
+                {
+                    return Response<JobSummaryDto>.Success(new JobSummaryDto());
+                }
+
+                // Get report details
+                var reportResponse = await GetReportAsync(id);
+                if (!reportResponse.Succeeded)
+                    Response<List<ReportTemplateDto>>.BadRequestError(reportResponse.Errors.ToArray());
+
+                // Get the associated factory to be converted based on provided report details
+                var reportGenerateRequest = new ReportGenerateRequestDto()
+                {
+                    FilterRequest = payload.FilterRequest
+                };
+                var reportDetails = reportResponse.Data;
+                var reportGenerate = ReportGenerateFactory
+                    .InitializeFactories(_serviceProvider, reportDetails, reportGenerateRequest)
+                    .GetReportGenerateFactory();
+
+                // Execute export generate on director
+                var jobSummary = new JobSummaryDto()
+                {
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.ReportAttachment,
+                    ReferenceObject = payload.ReferenceObject
+                };
+
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+
+                var backgroundJobRequest = new ExportReportBackgroundJob()
+                {
+                    ReportId = reportDetails.Id,
+                    FileType = payload.FileType,
+                    JobSummary = jobSummary
+                };
+                _backgroundJobService.Publish(backgroundJobRequest);
+
+                return Response<JobSummaryDto>.Success(jobSummary);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<JobSummaryDto>.BadRequestError(
+                    $"Error while exporting report.");
+            }
+        }
+
+        #region Private Methods
         private async Task<ICollection<ReportRowGroupDto>> CreateRowGroupsAsync(
             Guid reportId,
             ICollection<ReportColumnDto> sourceColumns,
@@ -194,5 +329,6 @@ namespace Coengineer.Portal.Administration.Domain
             }
             return Mapper.Map<ICollection<ReportRowGroupDto>>(createRowResult.Data);
         }
+        #endregion
     }
 }

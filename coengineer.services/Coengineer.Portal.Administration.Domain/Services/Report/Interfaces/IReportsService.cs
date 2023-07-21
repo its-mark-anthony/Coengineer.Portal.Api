@@ -22,5 +22,9 @@ namespace Coengineer.Portal.Administration.Domain
             ReportUpdateDto payload);
 
         Task<Response<ReportDetailsDto>> DeleteReportAsync(Guid id);
+
+        Task<Response<ReportGenerateResponseDto>> GenerateAsync(Guid id, ReportGenerateRequestDto payload);
+        Task<Response<JobSummaryDto>> ExportAsync(Guid id, ReportExportRequestDto payload);
+        Task<Response<List<ReportTemplateDto>>> GetReportTemplatesAsync();
     }
 }

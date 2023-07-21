@@ -1,0 +1,42 @@
+﻿using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Coengineer.Portal.Administration.Domain
+{
+    internal class TimeoffRangeApprovalEntity : IApprovalEntity
+    {
+        private readonly ITimeoffService _timeoffService;
+
+        public TimeoffRangeApprovalEntity(ITimeoffService timeoffService)
+        {
+            _timeoffService = timeoffService;
+        }
+
+        public async Task<IEnumerable<TEntity>> GetEntitiesAsync<TEntity>(IList<Guid> entityIds)
+            where TEntity : EntityBaseDto
+        {
+            var entityRequest = new TimeoffRangesCriteriaDto { Ids = new List<Guid>(entityIds) };
+            var searchResults = await _timeoffService.SearchTimeoffRangesAsync(entityRequest);
+            return searchResults?.Data as IEnumerable<TEntity>;
+        }
+
+        public async Task<bool> ValidateEntryAsync(Guid entityId)
+        {
+            var timeoff = await _timeoffService.GetTimeoffRangeAsync(entityId);
+
+            if (timeoff.Data != null &&
+                !timeoff.Data.Timeoffs.IsNullOrEmpty()) return true;
+
+            return false;
+        }
+
+        public async Task<Guid> GetEntityReferenceId(Guid entityId)
+        {
+            var timeoff = await _timeoffService.GetTimeoffRangeAsync(entityId);
+            return timeoff?.Data?.UserId ?? Guid.Empty;
+        }
+    }
+}

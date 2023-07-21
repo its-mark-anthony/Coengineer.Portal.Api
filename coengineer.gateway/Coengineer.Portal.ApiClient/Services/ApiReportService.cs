@@ -1,62 +1,43 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net.Http;
-using System.Threading.Tasks;
-using Coengineer.Portal.BackgroundJob;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.ApiClient
 {
     public class ApiReportService : ApiClientBase, IApiReportService
     {
-        private readonly IServiceProvider _serviceProvider;
-        private readonly IBackgroundJobEventBus _backgroundJobService;
-        private readonly IReportGenerateDirector _reportGenerateDirector;
-
         public ApiReportService(
             HttpClient httpClient,
             IServiceProvider serviceProvider,
-            IApiClientConfig apiConfig,
-            IServiceScopeFactory serviceScopeFactory,
-
-            IBackgroundJobEventBus backgroundJobService,
-            IReportGenerateDirector reportGenerateDirector)
+            IApiClientConfig apiConfig)
             : base(apiConfig.AdministrationUrl,
                 ApiConstants.ApiRouteReports,
                 httpClient, 
                 serviceProvider)
-        {
-            _serviceProvider = serviceProvider;
-            _backgroundJobService = backgroundJobService;
-            _reportGenerateDirector = reportGenerateDirector;
-        }
+        { }
 
         public async Task<Response<List<ReportTemplateDto>>> GetReportTemplatesAsync()
         {
             try
             {
-                var reportTemplates = new List<ReportTemplateDto>();
-                var reportTemplateInstances = ReportTemplateFactory.GetReportTemplateInstances();
+                var apiEndPoint = $"/{ApiRoute}/templates";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
 
-                reportTemplateInstances?.ForEach(reportTemplateInstance =>
-                {
-                    var reportTemplateDirector = new ReportTemplateDirector(reportTemplateInstance);
-                    var reportTemplate = reportTemplateDirector.GenerateTemplate();
-                    reportTemplates.Add(reportTemplate.GetReportTemplate());
-                });
-
-                var response = Response<List<ReportTemplateDto>>.Success(reportTemplates);
-                return await Task.Run(() => response);
+                return await MapApiCollectionResponseAsync<ReportTemplateDto>(apiResponse.Content);
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
-                Logger.LogError(ex.Message);
-                return MapApiErrorCollectionResponse<ReportTemplateDto>(ex.Message);
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ReportTemplateDto>(exception.Message);
             }
         }
 
@@ -87,20 +68,9 @@ namespace Coengineer.Portal.ApiClient
                 var apiEndpoint = $"/{ApiRoute}/{id}";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
-                {
                     return MapApiErrorEntityResponse<ReportDetailsDto>(apiResponse.ReasonPhrase);
-                }
 
-                // Execute the population of filter options
-                var reportDetails = await MapApiEntityResponseAsync<ReportDetailsDto>(apiResponse.Content);
-                var optionFactory = ReportOptionFactory
-                    .InitializeFactories(_serviceProvider)
-                    .GetReportOptionFactory(reportDetails.Data?.EntityType ?? EntityType.None);
-                if (optionFactory != null)
-                {
-                    await optionFactory.ExecuteFilterGroupOptionUpdateAsync(reportDetails.Data?.ReportFilters);
-                }
-                return reportDetails;
+                return await MapApiEntityResponseAsync<ReportDetailsDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
@@ -115,26 +85,12 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                // Get report details
-                var reportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
-                if (!reportResponse.IsSuccessStatusCode)
-                {
-                    return MapApiErrorEntityResponse<ReportGenerateResponseDto>(reportResponse.ReasonPhrase);
-                }
+                var apiEndpoint = $"/{ApiRoute}/{id}/generate";
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndpoint, SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    return MapApiErrorEntityResponse<ReportGenerateResponseDto>(apiResponse.ReasonPhrase);
 
-                // Get the associated factory to be converted based on provided report details
-                var reportDetails = await MapApiEntityResponseAsync<ReportDetailsDto>(reportResponse.Content);
-                var reportGenerate = ReportGenerateFactory
-                    .InitializeFactories(_serviceProvider, reportDetails.Data, payload)
-                    .GetReportGenerateFactory();
-
-                // Execute the generate on director
-                //var reportDirector = new ReportGenerateDirector(reportGenerate);
-                _reportGenerateDirector.SetReportGenerate(reportGenerate);
-                var generatedReportViewTable = await _reportGenerateDirector.GenerateViewTableAsync();
-
-                var generatedReportResponse = new ReportGenerateResponseDto() { Entities = generatedReportViewTable.DataRecords };
-                return Response<ReportGenerateResponseDto>.Success(generatedReportResponse, generatedReportViewTable.TotalCount);
+                return await MapApiEntityResponseAsync<ReportGenerateResponseDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
@@ -149,53 +105,18 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                // Validate File Type to be outputted
-                if (payload.FileType == FileType.None)
-                {
-                    return Response<JobSummaryDto>.Success(new JobSummaryDto());
-                }
+                var apiEndPoint = $"/{ApiRoute}/{id}/export";
+                var apiResponse = await ApiHttpClient(ApiRequester.Admin).PostAsync(apiEndPoint,
+                    SerializeRequestPayload(payload));
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, apiEndPoint));
 
-                // Get report details
-                var reportResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync($"/{ ApiRoute }/{ id }");
-                if (!reportResponse.IsSuccessStatusCode)
-                {
-                    return MapApiErrorEntityResponse<JobSummaryDto>(reportResponse.ReasonPhrase);
-                }
-
-                // Get the associated factory to be converted based on provided report details
-                var reportGenerateRequest = new ReportGenerateRequestDto()
-                {
-                    FilterRequest = payload.FilterRequest
-                };
-                var reportDetails = await MapApiEntityResponseAsync<ReportDetailsDto>(reportResponse.Content);
-                var reportGenerate = ReportGenerateFactory
-                    .InitializeFactories(_serviceProvider, reportDetails.Data, reportGenerateRequest)
-                    .GetReportGenerateFactory();
-
-                // Execute export generate on director
-                var jobSummary = new JobSummaryDto()
-                {
-                    JobId = Guid.NewGuid(),
-                    JobType = JobType.ReportAttachment,
-                    ReferenceObject = payload.ReferenceObject
-                };
-
-                _reportGenerateDirector.SetReportGenerate(reportGenerate);
-
-                var backgroundJobRequest = new ExportReportBackgroundJob()
-                {
-                    ReportId = reportDetails.Data.Id,
-                    FileType = payload.FileType,
-                    JobSummary = jobSummary
-                };
-                _backgroundJobService.Publish(backgroundJobRequest);
-
-                return Response<JobSummaryDto>.Success(jobSummary);
+                return await MapApiEntityResponseAsync<JobSummaryDto>(apiResponse.Content);
             }
-            catch (Exception ex)
+            catch (Exception exception)
             {
-                Logger.LogError(ex.Message);
-                return MapApiErrorEntityResponse<JobSummaryDto>(ex.Message);
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<JobSummaryDto>(exception.Message);
             }
         }
 

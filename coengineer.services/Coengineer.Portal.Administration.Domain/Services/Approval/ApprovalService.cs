@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
@@ -12,13 +8,20 @@ using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using NodaTime;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class ApprovalService : EntityServiceBase<AdministrationDbContext>, IApprovalService
     {
+        private readonly IServiceProvider _serviceProvider;
         private readonly IEventBus _eventBus;
         private readonly IDictionary<ApprovalAction, ApprovalStatus> _approvalActionStateMap;
+
+        private readonly IApprovalPathService _approvalPathService;
 
         private readonly IUserListQuery _userQuery;
         private readonly IApproverListQuery _approverListQuery;
@@ -29,8 +32,12 @@ namespace Coengineer.Portal.Administration.Domain
 
         public ApprovalService(
             AdministrationDbContext context,
+            IServiceProvider serviceProvider,
             IMapper mapper,
             IEventBus eventBus,
+
+            IApprovalPathService approvalPathService,
+
             IUserListQuery userQuery,
             IApproverListQuery approverListQuery,
             IEntityModuleApprovalPathListQuery entityModuleApprovalPathQuery,
@@ -38,7 +45,10 @@ namespace Coengineer.Portal.Administration.Domain
             IApprovalHistoryPendingCloseCommand approvalHistoryPendingCloseCommand)
             : base(context, context.UserContext, mapper)
         {
+            _serviceProvider = serviceProvider;
             _eventBus = eventBus;
+
+            _approvalPathService = approvalPathService;
 
             _userQuery = userQuery;
             _approverListQuery = approverListQuery;
@@ -60,32 +70,63 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Response<JobSummaryDto>> DispatchApprovalActionsAsync(ApprovalActionRequestsDto request)
         {
-            var eventPayload = new ExecuteApprovalActionEvent()
+            try
             {
-                ExecutorEmail = UserContext.Email,
-                Requests = request.Data,
-                JobDataSummary = new JobSummaryDto()
-                {
-                    JobId = Guid.NewGuid(),
-                    JobType = JobType.Approval,
-                    ReferenceObject = request.ReferenceObject
-                }
-            };
-            _eventBus.Publish(eventPayload);
+                // Validate Action of Approval Path
+                request.Data.ToList()
+                    .ForEach(data => ValidateActionByEntity(data.EntityType, data.Action));
 
-            return await Task.Run(() => Response<JobSummaryDto>.Success(eventPayload.JobDataSummary));
+                var eventPayload = new ExecuteApprovalActionEvent()
+                {
+                    ExecutorEmail = UserContext.Email,
+                    Requests = request.Data,
+                    JobDataSummary = new JobSummaryDto()
+                    {
+                        JobId = Guid.NewGuid(),
+                        JobType = JobType.Approval,
+                        ReferenceObject = request.ReferenceObject
+                    }
+                };
+                _eventBus.Publish(eventPayload);
+
+                return await Task.Run(() => Response<JobSummaryDto>.Success(eventPayload.JobDataSummary));
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return Response<JobSummaryDto>.BadRequestError(exception.Message);
+            }
         }
 
         public async Task<Response<ApprovalHistoryDto>> DispatchApprovalActionByUserAsync(
             ApprovalActionRequestDto request)
         {
-            var creatorInfo = await GetUserAsync(null, UserContext.Email);
-
-            return await DispatchApprovalActionAsync(request, new ApprovalActionOptionDto
+            try
             {
-                ExecutorUserId = creatorInfo?.Id ?? UserContext.UserId,
-                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
-            });
+                // Validate Action of Approval Path
+                ValidateActionByEntity(request.EntityType, request.Action);
+
+                // Validate Entity Data
+                if (request.Action.Equals(ApprovalAction.Submit))
+                    await ValidateEntityData(request.EntityId, request.EntityType);
+
+                // Get Reference Id
+                request.EntityReferenceId = await GetEntityReferenceId(request.EntityId, request.EntityType);
+                await ValidateEntityApprovalPath(request.EntityReferenceId, request.EntityType);
+
+                var creatorInfo = await GetUserAsync(null, UserContext.Email);
+
+                return await DispatchApprovalActionAsync(request, new ApprovalActionOptionDto
+                {
+                    ExecutorUserId = creatorInfo?.Id ?? UserContext.UserId,
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow)
+                });
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return Response<ApprovalHistoryDto>.BadRequestError(exception.Message);
+            }
         }
 
         public async Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(
@@ -310,8 +351,33 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<List<ApprovalQueueDto>>.BadRequestError(error);
             }
 
-            var mappedResult = Mapper.Map<List<ApprovalQueueDto>>(queryResult.Data);
-            return Response<List<ApprovalQueueDto>>.Success(mappedResult, queryResult.TotalCount);
+            var approvalQueues = Mapper.Map<List<ApprovalQueueDto>>(queryResult.Data);
+            // Group records to get the benefit of its performance
+            var approvalResources = new List<EntityBaseDto>();
+            var entityRecordGroups = approvalQueues
+                ?.GroupBy(entity => entity.EntityType)
+                ?.ToList();
+
+            entityRecordGroups?.ForEach(group =>
+            {
+                var entityRecordIds = group.Select(entity => entity.EntityId).ToList();
+                var approvalFactory = ApprovalEntityCreator
+                    .InitializeFactories(_serviceProvider)
+                    .GetApprovalEntity(group.Key);
+                var obtainedRecords = approvalFactory.GetEntitiesAsync<EntityBaseDto>(entityRecordIds).Result;
+                approvalResources.AddRange(obtainedRecords);
+            });
+
+            // Update the corresponding reference of the approval queue object
+            if (!approvalResources.IsNullOrEmpty())
+            {
+                approvalQueues.ForEach(dataRecord =>
+                {
+                    dataRecord.EntityObject = approvalResources.Find(entity => entity.Id == dataRecord.EntityId);
+                });
+            }
+
+            return Response<List<ApprovalQueueDto>>.Success(approvalQueues, queryResult.TotalCount);
         }
 
         public async Task<Response<ApprovalStatisticsDto>> GetApprovalStatistics(ApprovalStatisticsRequestDto request)
@@ -612,6 +678,63 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 return Response<ApprovalHistoryDto>.DatabaseRequestError(ex.Message);
             }
+        }
+
+        private async Task ValidateEntityApprovalPath(Guid? entityId, EntityType entityType)
+        {
+            if (!entityId.HasValue)
+                throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestActionOnSubmit));
+
+            var criteria = new EntityModuleApprovalPathsCriteriaDto()
+            {
+                EntityId = entityId,
+                TargetEntityType = entityType
+            };
+            var response = await _approvalPathService.GetEntityApprovalPathsAsync(criteria);
+            if (response.Failed || response.Data.IsNullOrEmpty())
+                throw new Exception(Resource.GetString(CoreResource.InvalidRequestOnNoApprovalPath));
+        }
+
+        private void ValidateActionByEntity(EntityType entityType, ApprovalAction action)
+        {
+            var permissions = ApprovalActionPermissionFactory
+                .InitializeFactories()
+                .GetFactory(entityType)
+                .GetApprovalActionPermissions();
+
+            if (!permissions.Contains(action))
+                throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestActionPermission));
+        }
+
+        private async Task<Guid> GetEntityReferenceId(Guid? entityId, EntityType entityType)
+        {
+            if (!entityId.HasValue)
+                throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestActionOnSubmit));
+
+            var approvalFactory = ApprovalEntityCreator
+                .InitializeFactories(_serviceProvider)
+                .GetApprovalEntity(entityType);
+            return await approvalFactory.GetEntityReferenceId(entityId.Value);
+        }
+
+        private async Task ValidateEntityData(Guid? entityId, EntityType entityType)
+        {
+            if (!entityId.HasValue)
+                throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestActionOnSubmit));
+
+            var approvalFactory = ApprovalEntityCreator
+                .InitializeFactories(_serviceProvider)
+                .GetApprovalEntity(entityType);
+            var canBeSubmitted = await approvalFactory.ValidateEntryAsync(entityId.Value);
+
+            if (!canBeSubmitted)
+                switch (entityType)
+                {
+                    case EntityType.Timesheet:
+                        throw new Exception(Resource.GetString(CoreResource.InvalidTimesheetSubmitRequest));
+                    default:
+                        throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestInvalidEntry));
+                }
         }
     }
 }

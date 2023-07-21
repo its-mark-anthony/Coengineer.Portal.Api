@@ -29,7 +29,7 @@ builder.Services.ConfigureApiClient(secretsConfig);
 builder.Services.ConfigureEventBus(secretsConfig);
 builder.Services.ConfigureEventHandlers();
 builder.Services.ConfigureEventSubscribers();
-builder.Services.ConfigureBackgroundJob(secretsConfig);
+//builder.Services.ConfigureBackgroundJob(secretsConfig);
 builder.Services.ConfigureSwaggerDocumentation();
 builder.Services.ConfigureDocument();
 
@@ -47,7 +47,6 @@ app.UseSwaggerUI(action =>
     action.SwaggerEndpoint($"/docs/{ApiConstants.DocumentVersion}/swagger.json", ApiConstants.DocumentVersion);
 });
 
-app.UseBackgroundJobs();
 app.UseRouting();
 app.UseCors(ApiConstants.CoengineerPolicyName);
 app.UseCoreAuthentication(secretsConfig.JwtCookieName);

@@ -1,4 +1,5 @@
 using Coengineer.Portal.Administration.Api;
+using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Config;
 using Coengineer.Portal.Shared;
@@ -31,6 +32,9 @@ builder.Services.ConfigureEventBus(secretsConfig);
 builder.Services.ConfigureEventHandlers();
 builder.Services.ConfigureEventSubscribers();
 builder.Services.ConfigureCache(secretsConfig);
+builder.Services.ConfigureBackgroundJobs(secretsConfig);
+builder.Services.ConfigureDocument();
+builder.Services.AddSingleton<IReportGenerateDirector, ReportGenerateDirector>();
 
 // Setup application builder
 var app = builder.Build();
@@ -39,6 +43,7 @@ if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
 }
 
+app.UseBackgroundJobs();
 app.UseCors(ApiConstants.UserCorsPolicyName);
 app.UseRouting();
 

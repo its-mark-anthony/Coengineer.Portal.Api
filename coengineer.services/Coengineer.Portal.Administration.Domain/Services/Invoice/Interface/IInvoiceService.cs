@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -46,7 +46,8 @@ namespace Coengineer.Portal.Administration.Domain
             Guid lineItemId,
             InvoiceLineItemPatchDto payload);
 
-
         Task<Response<bool>> DeleteInvoiceLineItemAsync(Guid id);
+
+        Task<Response<JobSummaryDto>> ExportAsync(ReportExportRequestDto payload);
     }
 }

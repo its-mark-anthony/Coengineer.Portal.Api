@@ -1,21 +1,27 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
+using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
-using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
     public class ProcurementService
         : EntityServiceBase<AdministrationDbContext>, IProcurementService
     {
+        private readonly IServiceProvider _serviceProvider;
+        private readonly IReportGenerateDirector _reportGenerateDirector;
+        private readonly IBackgroundJobEventBus _backgroundJobService;
+
         private readonly IApprovalService _approvalService;
         private readonly IAttachmentService _attachmentService;
 
@@ -35,6 +41,10 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper,
             ILogger<ProcurementService> logger,
 
+            IServiceProvider serviceProvider,
+            IReportGenerateDirector reportGenerateDirector,
+            IBackgroundJobEventBus backgroundJobService,
+
             IApprovalService approvalService,
             IAttachmentService attachmentService,
 
@@ -49,6 +59,10 @@ namespace Coengineer.Portal.Administration.Domain
             IProcurementLineItemDeleteCommand lineItemDeleteCommand)
             : base(context, context.UserContext, mapper, logger)
         {
+            _serviceProvider = serviceProvider;
+            _reportGenerateDirector = reportGenerateDirector;
+            _backgroundJobService = backgroundJobService;
+
             _approvalService = approvalService;
             _attachmentService = attachmentService;
 
@@ -380,6 +394,49 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        public async Task<Response<JobSummaryDto>> ExportAsync(ReportExportRequestDto payload)
+        {
+            try
+            {
+                var reportDetails = new ReportDetailsDto()
+                {
+                    EntityType = EntityType.Procurement,
+                };
+                var reportGenerateRequest = new ReportGenerateRequestDto()
+                {
+                    FilterRequest = payload.FilterRequest
+                };
+
+                var reportGenerate = ReportGenerateFactory
+                    .InitializeFactories(_serviceProvider, reportDetails, reportGenerateRequest)
+                    .GetReportGenerateFactory();
+
+                var jobSummary = new JobSummaryDto()
+                {
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.ReportAttachment,
+                    ReferenceObject = payload.ReferenceObject
+                };
+
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+
+                var backgroundJobRequest = new ExportReportBackgroundJob()
+                {
+                    ReportId = Guid.NewGuid(),
+                    FileType = payload.FileType,
+                    JobSummary = jobSummary
+                };
+                _backgroundJobService.Publish(backgroundJobRequest);
+
+                return Response<JobSummaryDto>.Success(jobSummary);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return Response<JobSummaryDto>.BadRequestError(
+                    $"Error while exporting procurement.");
+            }
+        }
         #endregion
 
         #region Helpers

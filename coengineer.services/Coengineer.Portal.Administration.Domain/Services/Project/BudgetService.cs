@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Caching;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
@@ -11,12 +12,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+
 namespace Coengineer.Portal.Administration.Domain
 {
     public class BudgetService
         : EntityServiceBase<AdministrationDbContext>, IBudgetService
     {
+        private readonly IServiceProvider _serviceProvider;
         private readonly ICacheOperation _cacheOperation;
+        private readonly IReportGenerateDirector _reportGenerateDirector;
+        private readonly IBackgroundJobEventBus _backgroundJobService;
+
         private readonly IProjectBudgetListQuery _listQuery;
         private readonly IProjectBudgetSummaryQuery _summaryQuery;
         private readonly IProjectBudgetTemplateQuery _templateQuery;
@@ -41,7 +47,11 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectBudgetDeleteCommand deleteCommand,
             IProjectBudgetCloneCommand cloneCommand,
             IProjectBudgetSortCommand sortCommand,
-            ICacheOperation cacheOperation)
+
+            IServiceProvider serviceProvider,
+            ICacheOperation cacheOperation,
+            IReportGenerateDirector reportGenerateDirector,
+            IBackgroundJobEventBus backgroundJobService)
             : base(context, context.UserContext, mapper, logger)
         {
             _listQuery = listQuery;
@@ -54,7 +64,10 @@ namespace Coengineer.Portal.Administration.Domain
             _cloneCommand = cloneCommand;
             _sortCommand = sortCommand;
 
+            _serviceProvider = serviceProvider;
             _cacheOperation = cacheOperation;
+            _reportGenerateDirector = reportGenerateDirector;
+            _backgroundJobService = backgroundJobService;
         }
 
         public async Task<Response<List<ProjectBudgetDto>>> GetBudgetsAsync(
@@ -272,6 +285,52 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while creating the budget template.");
+            }
+        }
+
+        public async Task<Response<JobSummaryDto>> ExportAsync(
+            Guid projectId,
+            ReportExportRequestDto payload)
+        {
+            try
+            {
+                var reportDetails = new ReportDetailsDto()
+                {
+                    EntityType = EntityType.Task,
+                };
+                var reportGenerateRequest = new ReportGenerateRequestDto()
+                {
+                    FilterRequest = payload.FilterRequest
+                };
+
+                var reportGenerate = ReportGenerateFactory
+                    .InitializeFactories(_serviceProvider, reportDetails, reportGenerateRequest)
+                    .GetReportGenerateFactory();
+
+                var jobSummary = new JobSummaryDto()
+                {
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.ReportAttachment,
+                    ReferenceObject = payload.ReferenceObject
+                };
+
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+
+                var backgroundJobRequest = new ExportReportBackgroundJob()
+                {
+                    ReportId = Guid.NewGuid(),
+                    FileType = payload.FileType,
+                    JobSummary = jobSummary
+                };
+                _backgroundJobService.Publish(backgroundJobRequest);
+
+                return Response<JobSummaryDto>.Success(jobSummary);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return Response<JobSummaryDto>.BadRequestError(
+                    $"Error while exporting the budget.");
             }
         }
 

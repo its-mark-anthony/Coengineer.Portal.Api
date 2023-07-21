@@ -4,6 +4,8 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.Domain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Coengineer.Portal.Shared;
+using System.Net;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
@@ -132,5 +134,11 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await _procurementService.DeleteProcurementLineItemAsync(id, lineItemId);
             return Ok(response);
         }
+
+        [HttpPost]
+        [Route("procurements/export")]
+        [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> ExportAsync([FromBody] ReportExportRequestDto payload)
+            => Ok(await _procurementService.ExportAsync(payload));
     }
 }
