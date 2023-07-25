@@ -1087,6 +1087,31 @@
             </summary>
             <param name="payload">Export payload for filtering and exporting information</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.UsersProfileController">
+            <summary>
+            Users controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersProfileController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.IdentityController},Coengineer.Portal.ApiClient.IApiUserProfileService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiUserProfileService">API Users Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersProfileController.GetUserProfileAsync">
+            <summary>
+            Gets the user details by id
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.UsersProfileController.PatchUserProfileAsync(Coengineer.Portal.Models.UserPatchDto)">
+            <summary>
+            Patch User items
+            </summary>
+            <param name="id">User id to patch</param>
+            <param name="payload">Payload to patch the entity.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectBudgetsController">
             <summary>
             Project budgets controller class
