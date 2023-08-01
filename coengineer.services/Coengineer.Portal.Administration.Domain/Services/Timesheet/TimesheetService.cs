@@ -389,6 +389,26 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        public async Task<Response<WeekRangeDateDto>> GetWeekDateCoverage(string date)
+        {
+            try
+            {
+                var weekRange = DateOnlyUtility.GetWeekRangeDateOnlyByDate(date);
+
+                return Response<WeekRangeDateDto>.Success(new WeekRangeDateDto
+                {
+                    StartDate = weekRange.StartDate.Value,
+                    EndDate = weekRange.EndDate.Value
+                });
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return Response<WeekRangeDateDto>.BadRequestError(
+                    $"Error while getting the week coverage.");
+            }
+        }
+
         private static void ValidateTimesheetEntities(TimesheetSaveDto payload)
         {
             if (payload.TimesheetDailies.IsNullOrEmpty()) { return; }

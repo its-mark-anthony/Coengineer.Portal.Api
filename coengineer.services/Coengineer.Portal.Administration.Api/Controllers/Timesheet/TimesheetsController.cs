@@ -5,6 +5,8 @@ using Coengineer.Portal.Shared;
 using Coengineer.Portal.Administration.Domain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
+using System.Net;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
@@ -95,5 +97,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var timesheet = await _timesheetService.GetTimesheetStatusMonthAsync(criteria);
             return Ok(timesheet);
         }
+
+        /// <summary>
+        /// Gets timesheet week coverage of a specific date
+        /// </summary>
+        /// <param name="date">Specific date for the current week covered.</param>
+        [HttpGet]
+        [Route("timesheets/{date}/coverage")]
+        [ProducesResponseType(typeof(Response<WeekRangeDateDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetTimesheetWeekDateCoverage([Required] string date)
+            => Ok(await _timesheetService.GetWeekDateCoverage(date));
     }
 }

@@ -29,6 +29,7 @@ namespace Coengineer.Portal.Shared
             options.Converters.Add(new ObjectConverter());
             options.Converters.Add(new ListKeyValuePairConverter());
             options.Converters.Add(new PagingConverter());
+            options.Converters.Add(new DateOnlyJsonConverter());
             return options;
         }
     }

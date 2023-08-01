@@ -1,11 +1,12 @@
 ﻿using NodaTime;
+using System;
 
 namespace Coengineer.Portal.Models
 {
     public class WeekRangeDateDto
     {
-        public Instant StartDate { get; set; }
+        public DateOnly StartDate { get; set; }
 
-        public Instant EndDate { get; set; }
+        public DateOnly EndDate { get; set; }
     }
 }

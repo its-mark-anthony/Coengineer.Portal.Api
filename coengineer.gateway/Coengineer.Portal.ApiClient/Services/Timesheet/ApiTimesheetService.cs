@@ -234,13 +234,12 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var weekRange = NodatimeUtility.GetWeekRangeByDate(date);
+                var apiEndpoint = $"/{ApiRoute}/{date}/coverage";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
 
-                return Response<WeekRangeDateDto>.Success(new WeekRangeDateDto
-                { 
-                    StartDate = weekRange.StartDate.Value,
-                    EndDate = weekRange.EndDate.Value
-                });
+                return await MapApiEntityResponseAsync<WeekRangeDateDto>(apiResponse.Content);
             }
             catch (Exception exception)
             {
