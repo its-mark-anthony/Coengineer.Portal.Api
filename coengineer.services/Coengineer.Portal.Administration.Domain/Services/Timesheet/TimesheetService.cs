@@ -102,6 +102,12 @@ namespace Coengineer.Portal.Administration.Domain
                         Id = id,
                         CanEditOthers = UserContext.IsManager()
                     }).FirstOrDefaultAsync();
+                if (timesheet == null)
+                {
+                    Logger.LogError("Cannot find timesheet with ID: {id}. Please try again.", id);
+                    return Response<TimesheetDto>.NotFoundError(
+                        $"Timesheet with id {id} is not found.");
+                }
 
                 return Response<TimesheetDto>.Success(timesheet);
             }
@@ -120,9 +126,11 @@ namespace Coengineer.Portal.Administration.Domain
                 var validationErrors = ValidateProperties(payload);
                 if (!validationErrors.IsNullOrEmpty())
                     return Response<TimesheetDto>.UnprocessableEntityError(
-                        Resource.GetString(CoreResource.UnprocessableEntityError));
+                        $"Unable to process provided payload.");
 
-                ValidateTimesheetEntities(payload);
+                var response = ValidateTimesheetEntities(payload);
+                if (!response.Succeeded)
+                    return Response<TimesheetDto>.UnprocessableEntityError(response.Errors.ToArray());
 
                 var commandModel = Mapper.Map<TimesheetSaveCommandModel>(payload);
                 await _saveCommand.ExecuteAsync(commandModel);
@@ -409,13 +417,34 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        private static void ValidateTimesheetEntities(TimesheetSaveDto payload)
+        private Response<bool> ValidateTimesheetEntities(TimesheetSaveDto payload)
         {
-            if (payload.TimesheetDailies.IsNullOrEmpty()) { return; }
+            if (payload.TimesheetDailies.IsNullOrEmpty())
+            {
+                return Response<bool>.UnprocessableEntityError(
+                    $"Timesheet dailies is empty.");
+            }
 
             foreach (var timesheetDaily in payload.TimesheetDailies)
                 if (timesheetDaily.TimesheetEntries.IsNullOrEmpty())
                     timesheetDaily.TimesheetEntries = new List<TimesheetSaveEntryDto>();
+
+            // Check Coverage
+            var weekRange = DateOnlyUtility.GetWeekRangeByDate(
+                payload.TimesheetDailies.FirstOrDefault()
+                .DateEntry.ToDateOnly());
+
+            var startDate = payload.TimesheetDailies.Min(t => t.DateEntry).ToDateOnly();
+            var endDate = payload.TimesheetDailies.Max(t => t.DateEntry).ToDateOnly();
+
+            if (startDate != weekRange.StartDate && endDate != weekRange.EndDate)
+            {
+                Logger.LogError("Coverage of start and end date is not correct. {StartDate}-{EndDate}", startDate, endDate);
+                return Response<bool>.UnprocessableEntityError(
+                    $"Timesheet coverage is incorrect. {startDate}-{endDate}. Please try again.");
+            }
+
+            return Response<bool>.Success(true);
         }
 
         private async Task AssignProjectResource(TimesheetDto timesheet)

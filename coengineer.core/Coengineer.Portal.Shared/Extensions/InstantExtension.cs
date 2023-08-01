@@ -107,5 +107,19 @@ namespace Coengineer.Portal.Shared
         {
             return String.Format(dateFormat, date);
         }
+
+        /// <summary>
+        /// Returns the Date
+        /// </summary>s
+        /// <param name="date">Target Date Month</param>
+        public static DateOnly ToDateOnly(this Instant date)
+        {
+            return DateOnly.FromDateTime(
+                new DateTimeOffset(
+                    date.InUtc().Year,
+                    date.InUtc().Month,
+                    date.InUtc().Day,
+                    0, 0, 0, new TimeSpan(0, 0, 0)).Date);
+        }
     }
 }
