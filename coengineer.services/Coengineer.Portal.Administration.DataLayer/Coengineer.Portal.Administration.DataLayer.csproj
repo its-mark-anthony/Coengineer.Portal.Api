@@ -102,6 +102,7 @@
     <EmbeddedResource Include="Scripts\Employment\202307050853_Create-Employment-table.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202311070859_Update-procurement-item-quantity.sql" />
     <EmbeddedResource Include="Scripts\DataCleansing\202307210152_Fix-geoff-timesheet-data.sql" />
+    <EmbeddedResource Include="Scripts\Project\202308181419_Apply-Coengineer-to-Projects.sql" />
   </ItemGroup>
 
   <ItemGroup>
