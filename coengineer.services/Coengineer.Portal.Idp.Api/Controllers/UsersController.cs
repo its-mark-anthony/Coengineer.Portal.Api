@@ -1,0 +1,40 @@
+﻿using Coengineer.Portal.Idp.Domain;
+using Coengineer.Portal.Idp.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Threading.Tasks;
+
+namespace Coengineer.Portal.Idp.Api.Controllers
+{
+    [Authorize]
+    [ApiController]
+    public class UsersController : ApiControllerBase
+    {
+        private readonly IUserService userService;
+
+        public UsersController(
+            ILogger<UsersController> logger,
+            IUserService userService)
+            : base(logger)
+        {
+            this.userService = userService;
+        }
+
+        [HttpGet]
+        [Route("users/{id}/roles")]
+        public async Task<IActionResult> GetUserRolesAsync(Guid id)
+            => ApiResponse(await userService.GetUserRolesAsync(id));
+
+        [HttpPost]
+        [Route("users/{id}/roles")]
+        public async Task<IActionResult> CreateUserRolesAsync(Guid id, AuthUserRoleCreateDto payload)
+            => ApiResponse(await userService.CreateUserRolesAsync(id, payload));
+
+        [HttpDelete]
+        [Route("users/{id}/roles")]
+        public async Task<IActionResult> DeleteUserRolesAsync(Guid id, AuthUserRoleDeleteDto payload)
+            => ApiResponse(await userService.DeleteUserRolesAsync(id, payload));
+    }
+}
