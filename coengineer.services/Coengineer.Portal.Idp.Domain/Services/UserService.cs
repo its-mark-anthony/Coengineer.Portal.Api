@@ -68,7 +68,7 @@ namespace Coengineer.Portal.Idp.Domain
             }
         }
 
-        public async Task<Response<IList<string>>> GetUserRolesAsync(Guid id)
+        public async Task<Response<AuthRoleDto>> GetUserRolesAsync(Guid id)
         {
             try
             {
@@ -83,23 +83,23 @@ namespace Coengineer.Portal.Idp.Domain
 
                 // Obtain roles of user.
                 var userRoles = await userManager.GetRolesAsync(userInfo);
-                return Response<IList<string>>.Success(userRoles);
+                return Response<AuthRoleDto>.Success(new AuthRoleDto { Roles = userRoles });
             }
             catch (RequestException ex)
             {
                 var errors = ex.Messages?
                     .Select(errorMessage => new Error(ex.Code, errorMessage))
                     .ToArray();
-                return Response<IList<string>>.BadRequestError(errors);
+                return Response<AuthRoleDto>.BadRequestError(errors);
             }
             catch (Exception ex)
             {
-                return Response<IList<string>>.BadRequestError(
+                return Response<AuthRoleDto>.BadRequestError(
                     new Error(ErrorCode.BadRequest, ex.Message));
             }
         }
 
-        public async Task<Response<IList<string>>> CreateUserRolesAsync(Guid id, AuthUserRoleCreateDto payload)
+        public async Task<Response<AuthRoleDto>> CreateUserRolesAsync(Guid id, AuthUserRoleCreateDto payload)
         {
             try
             {
@@ -132,23 +132,25 @@ namespace Coengineer.Portal.Idp.Domain
                     throw new RequestException(dbResult.Errors);
                 }
 
-                return Response<IList<string>>.Success(await userManager.GetRolesAsync(userInfo));
+                // Obtain roles of user.
+                var userRoles = await userManager.GetRolesAsync(userInfo);
+                return Response<AuthRoleDto>.Success(new AuthRoleDto { Roles = userRoles });
             }
             catch (RequestException ex)
             {
                 var errors = ex.Messages?
                     .Select(errorMessage => new Error(ex.Code, errorMessage))
                     .ToArray();
-                return Response<IList<string>>.BadRequestError(errors);
+                return Response<AuthRoleDto>.BadRequestError(errors);
             }
             catch (Exception ex)
             {
-                return Response<IList<string>>.BadRequestError(
+                return Response<AuthRoleDto>.BadRequestError(
                     new Error(ErrorCode.BadRequest, ex.Message));
             }
         }
 
-        public async Task<Response<IList<string>>> SaveUserRolesAsync(Guid id, AuthUserRoleSaveDto payload)
+        public async Task<Response<AuthRoleDto>> SaveUserRolesAsync(Guid id, AuthUserRoleSaveDto payload)
         {
             try
             {
@@ -188,23 +190,25 @@ namespace Coengineer.Portal.Idp.Domain
                     throw new RequestException(dbResult.Errors);
                 }
 
-                return Response<IList<string>>.Success(await userManager.GetRolesAsync(userInfo));
+                // Obtain roles of user.
+                var userRoles = await userManager.GetRolesAsync(userInfo);
+                return Response<AuthRoleDto>.Success(new AuthRoleDto { Roles = userRoles });
             }
             catch (RequestException ex)
             {
                 var errors = ex.Messages?
                     .Select(errorMessage => new Error(ex.Code, errorMessage))
                     .ToArray();
-                return Response<IList<string>>.BadRequestError(errors);
+                return Response<AuthRoleDto>.BadRequestError(errors);
             }
             catch (Exception ex)
             {
-                return Response<IList<string>>.BadRequestError(
+                return Response<AuthRoleDto>.BadRequestError(
                     new Error(ErrorCode.BadRequest, ex.Message));
             }
         }
 
-        public async Task<Response<IList<string>>> DeleteUserRolesAsync(Guid id, string role)
+        public async Task<Response<AuthRoleDto>> DeleteUserRolesAsync(Guid id, string role)
         {
             try
             {
@@ -236,18 +240,19 @@ namespace Coengineer.Portal.Idp.Domain
                 }
 
                 // Obtain roles of user.
-                return Response<IList<string>>.Success(await userManager.GetRolesAsync(userInfo));
+                var userRoles = await userManager.GetRolesAsync(userInfo);
+                return Response<AuthRoleDto>.Success(new AuthRoleDto { Roles = userRoles });
             }
             catch (RequestException ex)
             {
                 var errors = ex.Messages?
                     .Select(errorMessage => new Error(ex.Code, errorMessage))
                     .ToArray();
-                return Response<IList<string>>.BadRequestError(errors);
+                return Response<AuthRoleDto>.BadRequestError(errors);
             }
             catch (Exception ex)
             {
-                return Response<IList<string>>.BadRequestError(
+                return Response<AuthRoleDto>.BadRequestError(
                     new Error(ErrorCode.BadRequest, ex.Message));
             }
         }

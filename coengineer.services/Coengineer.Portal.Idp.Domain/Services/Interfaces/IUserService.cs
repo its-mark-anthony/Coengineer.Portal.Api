@@ -10,9 +10,9 @@ namespace Coengineer.Portal.Idp.Domain
     {
         Task<Response<AuthUserDto>> GetUserInformationAsync(AuthUserCriteriaDto criteria);
 
-        Task<Response<IList<string>>> GetUserRolesAsync(Guid id);
-        Task<Response<IList<string>>> CreateUserRolesAsync(Guid id, AuthUserRoleCreateDto payload);
-        Task<Response<IList<string>>> SaveUserRolesAsync(Guid id, AuthUserRoleSaveDto payload);
-        Task<Response<IList<string>>> DeleteUserRolesAsync(Guid id, string role);
+        Task<Response<AuthRoleDto>> GetUserRolesAsync(Guid id);
+        Task<Response<AuthRoleDto>> CreateUserRolesAsync(Guid id, AuthUserRoleCreateDto payload);
+        Task<Response<AuthRoleDto>> SaveUserRolesAsync(Guid id, AuthUserRoleSaveDto payload);
+        Task<Response<AuthRoleDto>> DeleteUserRolesAsync(Guid id, string role);
     }
 }
