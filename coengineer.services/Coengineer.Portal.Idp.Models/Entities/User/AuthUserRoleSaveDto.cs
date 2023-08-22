@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Idp.Models
 {
-    public class AuthUserRoleDeleteDto
+    public class AuthUserRoleSaveDto
     {
         public IEnumerable<string> Roles { get; set; }
     }

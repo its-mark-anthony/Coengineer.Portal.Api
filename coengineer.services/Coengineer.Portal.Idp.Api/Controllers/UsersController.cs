@@ -23,6 +23,11 @@ namespace Coengineer.Portal.Idp.Api.Controllers
         }
 
         [HttpGet]
+        [Route("users/information")]
+        public async Task<IActionResult> GetUserInformationAsync([FromQuery] AuthUserCriteriaDto criteria)
+            => ApiResponse(await userService.GetUserInformationAsync(criteria));
+
+        [HttpGet]
         [Route("users/{id}/roles")]
         public async Task<IActionResult> GetUserRolesAsync(Guid id)
             => ApiResponse(await userService.GetUserRolesAsync(id));
@@ -32,9 +37,14 @@ namespace Coengineer.Portal.Idp.Api.Controllers
         public async Task<IActionResult> CreateUserRolesAsync(Guid id, AuthUserRoleCreateDto payload)
             => ApiResponse(await userService.CreateUserRolesAsync(id, payload));
 
-        [HttpDelete]
+        [HttpPut]
         [Route("users/{id}/roles")]
-        public async Task<IActionResult> DeleteUserRolesAsync(Guid id, AuthUserRoleDeleteDto payload)
-            => ApiResponse(await userService.DeleteUserRolesAsync(id, payload));
+        public async Task<IActionResult> SaveUserRolesAsync(Guid id, AuthUserRoleSaveDto payload)
+            => ApiResponse(await userService.SaveUserRolesAsync(id, payload));
+
+        [HttpDelete]
+        [Route("users/{id}/roles/{role}")]
+        public async Task<IActionResult> DeleteUserRolesAsync(Guid id, string role)
+            => ApiResponse(await userService.DeleteUserRolesAsync(id, role));
     }
 }
