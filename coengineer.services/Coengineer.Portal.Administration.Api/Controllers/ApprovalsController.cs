@@ -2,7 +2,6 @@
 using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
