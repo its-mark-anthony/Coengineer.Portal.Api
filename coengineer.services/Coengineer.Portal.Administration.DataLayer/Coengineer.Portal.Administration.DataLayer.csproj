@@ -105,6 +105,7 @@
     <EmbeddedResource Include="Scripts\Project\202308181419_Apply-Coengineer-to-Projects.sql" />
     <EmbeddedResource Include="Scripts\User\202308181350_Apply-Coengineer-to-Users.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202311081500_Update-procurement-order-no.sql" />
+    <EmbeddedResource Include="Scripts\Project\202308301620_Supplement-project-codes.sql" />
   </ItemGroup>
 
   <ItemGroup>
