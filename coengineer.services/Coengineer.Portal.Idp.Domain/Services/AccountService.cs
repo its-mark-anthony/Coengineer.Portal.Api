@@ -23,6 +23,7 @@ namespace Coengineer.Portal.Idp.Domain
     {
         private readonly IEmailService _emailService;
         private readonly ITokenService _tokenService;
+        private readonly IRoleService _roleService;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<ApplicationRole> _roleManager;
@@ -32,6 +33,7 @@ namespace Coengineer.Portal.Idp.Domain
             IMapper mapper,
             ITokenService tokenService,
             IEmailService emailService,
+            IRoleService roleService,
             AuthDbContext context,
             SignInManager<ApplicationUser> signInManager,
             UserManager<ApplicationUser> userManager,
@@ -40,6 +42,7 @@ namespace Coengineer.Portal.Idp.Domain
         {
             _emailService = emailService;
             _tokenService = tokenService;
+            _roleService = roleService;
             _signInManager = signInManager;
             _userManager = userManager;
             _roleManager = roleManager;
@@ -142,7 +145,7 @@ namespace Coengineer.Portal.Idp.Domain
                 }
 
                 // Generate token when sign in was successfull
-                var userClaims = await _userManager.GetClaimsAsync(userInfo);
+                var userClaims = await GetUserClaimsAsync(userInfo);
                 var generatedToken = GenerateTokenByUserInfo(userInfo, userClaims);
 
                 var resultDto = Mapper.Map<SignInResult, LoginDto>(result);
@@ -469,6 +472,7 @@ namespace Coengineer.Portal.Idp.Domain
             }
         }
 
+        #region
         private object GenerateTokenByUserInfo(ApplicationUser userInfo, IList<Claim> userClaims)
         {
             if (Equals(userInfo, null))
@@ -489,5 +493,22 @@ namespace Coengineer.Portal.Idp.Domain
             );
             return new JwtSecurityTokenHandler().WriteToken(generatedToken);
         }
+
+        private async Task<IList<Claim>> GetUserClaimsAsync(ApplicationUser userInfo)
+        {
+            var userClaims = await _userManager.GetClaimsAsync(userInfo);
+            if (userClaims == null)
+                userClaims = new List<Claim>();
+
+            var roleNames = await _userManager.GetRolesAsync(userInfo);
+            foreach (var roleName in roleNames)
+            {
+                var roleClaims = await _roleService.GetClaimsAsync(roleName);
+                if (roleClaims.Succeeded)
+                    roleClaims.Data?.ForEach(claim => userClaims.Add(claim));
+            }
+            return userClaims;
+        }
+        #endregion
     }
 }

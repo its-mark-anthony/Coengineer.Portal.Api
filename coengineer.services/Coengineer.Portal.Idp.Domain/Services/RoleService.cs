@@ -1,14 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.Idp.DataLayer;
 using Coengineer.Portal.Idp.Models;
 using Coengineer.Portal.Idp.Shared;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Idp.Domain
 {
@@ -41,7 +42,30 @@ namespace Coengineer.Portal.Idp.Domain
             }
             catch (Exception ex)
             {
+                Logger.LogError(ex, "Role Service error: Unable to obtain roles.");
                 return Response<List<RoleDto>>.BadRequestError(
+                    new Error(ErrorCode.BadRequest, ex.Message));
+            }
+        }
+
+        public async Task<Response<List<Claim>>> GetClaimsAsync(string roleName)
+        {
+            try
+            {
+                // Find role associated with the id
+                var identityRole = await _roleManager.FindByNameAsync(roleName);
+                if (identityRole == null)
+                {
+                    throw new RequestException($"Cannot find role with id {roleName}");
+                }
+
+                var claims = await _roleManager.GetClaimsAsync(identityRole);
+                return Response<List<Claim>>.Success(claims.ToList());
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Role Service error: Unable to obtain role claim for {roleName}", roleName);
+                return Response<List<Claim>>.BadRequestError(
                     new Error(ErrorCode.BadRequest, ex.Message));
             }
         }
@@ -69,6 +93,7 @@ namespace Coengineer.Portal.Idp.Domain
             }
             catch (Exception ex)
             {
+                Logger.LogError(ex, "Role Service error: Unable to create role.");
                 return Response<RoleDto>.BadRequestError(
                     new Error(ErrorCode.BadRequest, ex.Message));
             }
@@ -102,6 +127,7 @@ namespace Coengineer.Portal.Idp.Domain
             }
             catch (Exception ex)
             {
+                Logger.LogError(ex, "Role Service error: Unable to delete role: {id}", id);
                 return Response<IdentityResult>.BadRequestError(
                     new Error(ErrorCode.BadRequest, ex.Message));
             }

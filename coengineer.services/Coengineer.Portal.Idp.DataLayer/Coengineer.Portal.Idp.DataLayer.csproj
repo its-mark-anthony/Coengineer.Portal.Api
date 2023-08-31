@@ -16,6 +16,7 @@
     <EmbeddedResource Include="Scripts\202208311106_Create-tenants-table.sql" />
     <EmbeddedResource Include="Scripts\202208311111_Optimize-user-role-claims.sql" />
     <EmbeddedResource Include="Scripts\202208311112_Update-engineering-user-role.sql" />
+    <EmbeddedResource Include="Scripts\202308301729_Update-user-roles.sql" />
   </ItemGroup>
 
   <ItemGroup>
