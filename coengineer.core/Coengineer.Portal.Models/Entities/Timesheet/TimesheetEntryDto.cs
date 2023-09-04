@@ -6,9 +6,9 @@ namespace Coengineer.Portal.Models
 {
     public class TimesheetEntryDto : EntityBaseDto
     {
-        public LocalTime TimeIn { get; set; }
+        public LocalTime? TimeIn { get; set; }
 
-        public LocalTime TimeOut { get; set; }
+        public LocalTime? TimeOut { get; set; }
 
         public BillingType BillingType { get; set; }
 

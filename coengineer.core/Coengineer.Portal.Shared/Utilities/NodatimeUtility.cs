@@ -147,9 +147,12 @@ namespace Coengineer.Portal.Shared
         /// </summary>
         /// <param name="timeIn">Time In</param>
         /// <param name="timeOut">Time Out</param>
-        public static decimal GetHoursDuration(LocalTime timeIn, LocalTime timeOut)
+        public static decimal GetHoursDuration(LocalTime? timeIn, LocalTime? timeOut)
         {
-            var timeDiff = timeOut - timeIn;
+            if (timeIn == null || timeOut == null)
+                return 0M;
+
+            var timeDiff = timeOut.Value - timeIn.Value;
             var hours = Math.Abs((decimal)timeDiff.Hours);
             var minutes = Math.Abs((decimal)timeDiff.Minutes);
             var seconds = Math.Abs((decimal)timeDiff.Seconds);

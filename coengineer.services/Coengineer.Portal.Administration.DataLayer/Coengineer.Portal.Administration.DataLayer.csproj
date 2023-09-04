@@ -5,7 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Scripts\Invoice\202305191107_Rename-item-field.sql" />
     <None Remove="Scripts\Migration\ManualExecution\202203091629-Export-data-of-project.sql" />
     <None Remove="Scripts\Migration\ManualExecution\202203101244-Export-data-of-timesheet.sql" />
     <None Remove="Scripts\Migration\ManualExecution\202203170905-Fix-duplicate-timesheet-entry-of-Ben.sql" />
@@ -106,6 +105,7 @@
     <EmbeddedResource Include="Scripts\User\202308181350_Apply-Coengineer-to-Users.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202311081500_Update-procurement-order-no.sql" />
     <EmbeddedResource Include="Scripts\Project\202308301620_Supplement-project-codes.sql" />
+    <EmbeddedResource Include="Scripts\Timesheet\202309040933_Set-timesheet-entries-time-to-nullable.sql" />
   </ItemGroup>
 
   <ItemGroup>

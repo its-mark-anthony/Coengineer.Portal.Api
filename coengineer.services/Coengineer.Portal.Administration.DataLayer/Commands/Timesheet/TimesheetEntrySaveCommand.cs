@@ -195,9 +195,9 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public Guid? Id { get; set; }
 
-        public LocalTime TimeIn { get; set; }
+        public LocalTime? TimeIn { get; set; }
 
-        public LocalTime TimeOut { get; set; }
+        public LocalTime? TimeOut { get; set; }
 
         public Guid? TaskId { get; set; }
 
