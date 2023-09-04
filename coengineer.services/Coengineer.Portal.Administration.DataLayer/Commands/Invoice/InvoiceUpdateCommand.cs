@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
-using NodaTime;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -110,7 +109,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string Title { get; set; }
         public string InvoiceTo { get; set; }
         public Guid? InvoiceToContactId { get; set; }
-        public Instant? PaymentDate { get; set; }
+        public DateOnly? PaymentDate { get; set; }
 
         public IEnumerable<InvoiceLineItemSaveModel> LineItems { get; set; }
     }

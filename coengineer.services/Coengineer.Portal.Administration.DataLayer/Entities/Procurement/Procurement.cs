@@ -1,10 +1,9 @@
-﻿using System;
+﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
-using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -14,9 +13,9 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public bool IsApplyGst { get; set; }
 
-        public Instant OrderDate { get; set; }
+        public DateOnly OrderDate { get; set; }
 
-        public Instant DeliveryDate { get; set; }
+        public DateOnly DeliveryDate { get; set; }
 
         public string Description { get; set; }
 

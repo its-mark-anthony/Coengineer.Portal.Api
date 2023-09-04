@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
-using Coengineer.Portal.Shared;
-using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
@@ -11,10 +10,10 @@ namespace Coengineer.Portal.Models
         public string OrderNo { get; set; }
 
         [DisplayName("Order Date")]
-        public Instant? OrderDate { get; set; }
+        public DateOnly? OrderDate { get; set; }
 
         [DisplayName("Delivery Date")]
-        public Instant? DeliveryDate { get; set; }
+        public DateOnly? DeliveryDate { get; set; }
 
         [DisplayName("Description")]
         public string Description { get; set; }

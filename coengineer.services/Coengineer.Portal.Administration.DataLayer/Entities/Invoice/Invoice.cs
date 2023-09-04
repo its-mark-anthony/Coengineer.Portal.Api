@@ -1,10 +1,9 @@
-﻿using System;
+﻿using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
-using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -20,9 +19,9 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string OrderReference { get; set; }
 
-        public Instant? InvoiceDate { get; set; }
+        public DateOnly? InvoiceDate { get; set; }
 
-        public Instant? PaymentDate { get; set; }
+        public DateOnly? PaymentDate { get; set; }
 
         public InvoiceStatus Status { get; set; }
 

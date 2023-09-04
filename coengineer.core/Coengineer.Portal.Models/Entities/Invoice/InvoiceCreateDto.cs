@@ -1,5 +1,4 @@
 ﻿using Coengineer.Portal.Shared;
-using NodaTime;
 using System;
 
 namespace Coengineer.Portal.Models
@@ -14,6 +13,6 @@ namespace Coengineer.Portal.Models
 
         public string OrderReference { get; set; }
 
-        public Instant? InvoiceDate { get; set; }
+        public DateOnly? InvoiceDate { get; set; }
     }
 }

@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
-using NodaTime;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -167,8 +166,8 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public string OrderNo { get; set; }
         public bool IsApplyGst { get; set; }
-        public Instant OrderDate { get; set; }
-        public Instant DeliveryDate { get; set; }
+        public DateOnly OrderDate { get; set; }
+        public DateOnly DeliveryDate { get; set; }
         public string Description { get; set; }
         public Guid EntityId { get; set; }
         public EntityType EntityType { get; set; }

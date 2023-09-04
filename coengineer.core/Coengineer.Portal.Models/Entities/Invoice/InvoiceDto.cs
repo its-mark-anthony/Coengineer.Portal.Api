@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Coengineer.Portal.Shared;
+using NodaTime;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using Coengineer.Portal.Shared;
-using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public string InvoiceNo { get; set; }
 
-        public Instant? PaymentDate { get; set; }
+        public DateOnly? PaymentDate { get; set; }
 
         public string InvoiceTo { get; set; }
 
@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Models
 
         public EntityType EntityType { get; set; }
 
-        public Instant? InvoiceDate { get; set; }
+        public DateOnly? InvoiceDate { get; set; }
 
         public decimal TaxPercent { get; set; }
 

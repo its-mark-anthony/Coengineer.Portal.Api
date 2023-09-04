@@ -123,7 +123,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string InvoiceTo { get; set; }
 
-        public Instant? PaymentDate { get; set; }
+        public DateOnly? PaymentDate { get; set; }
 
         public Guid? EntityId { get; set; }
 

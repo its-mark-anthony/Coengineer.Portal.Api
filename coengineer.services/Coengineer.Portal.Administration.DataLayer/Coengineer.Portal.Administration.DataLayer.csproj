@@ -106,6 +106,9 @@
     <EmbeddedResource Include="Scripts\Procurement\202311081500_Update-procurement-order-no.sql" />
     <EmbeddedResource Include="Scripts\Project\202308301620_Supplement-project-codes.sql" />
     <EmbeddedResource Include="Scripts\Timesheet\202309040933_Set-timesheet-entries-time-to-nullable.sql" />
+    <EmbeddedResource Include="Scripts\Invoice\202309041506_Update-invoice-invoice-no.sql" />
+    <EmbeddedResource Include="Scripts\Procurement\202309041445_Change-procurement-instant-to-date-only.sql" />
+    <EmbeddedResource Include="Scripts\Invoice\202309041446_Change-invoice-instant-to-date-only.sql" />
   </ItemGroup>
 
   <ItemGroup>

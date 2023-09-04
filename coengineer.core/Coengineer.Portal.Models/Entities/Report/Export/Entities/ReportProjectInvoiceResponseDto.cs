@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
-using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
@@ -13,10 +13,10 @@ namespace Coengineer.Portal.Models
         public string InvoiceNumber { get; set; }
 
         [DisplayName("Payment Due")]
-        public Instant? PaymentDue { get; set; }
+        public DateOnly? PaymentDue { get; set; }
 
         [DisplayName("Invoice Date")]
-        public Instant? InvoiceDate{ get; set; }
+        public DateOnly? InvoiceDate{ get; set; }
 
         [DisplayName("Invoice To")]
         public string InvoiceTo { get; set; }

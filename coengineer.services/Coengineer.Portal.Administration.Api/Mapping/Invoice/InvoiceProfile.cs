@@ -1,8 +1,7 @@
 ﻿using AutoMapper;
-using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
-using NodaTime;
+using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -20,8 +19,8 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<InvoiceLineItemSaveDto, InvoiceLineItemUpdateCommandModel>(MemberList.Destination);
 
             CreateMap<InvoicePatchDto, Invoice>(MemberList.Destination).ForPath(
-                destination => destination.PaymentDate,
-                opt => opt.MapFrom(source => source.InvoiceDate.Value.Plus(Duration.FromDays(30)))
+                    destination => destination.PaymentDate,
+                    opt => opt.MapFrom(source => source.InvoiceDate.Value.AddDays(30))
                 ).ForPatchableMembers();
             CreateMap<InvoiceLineItemPatchDto, InvoiceLineItem>(MemberList.Destination).ForPatchableMembers();
         }

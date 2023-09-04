@@ -1,9 +1,9 @@
-﻿using System;
+﻿using Coengineer.Portal.Shared;
+using NodaTime;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
-using Coengineer.Portal.Shared;
-using NodaTime;
 
 namespace Coengineer.Portal.Models
 {
@@ -13,9 +13,9 @@ namespace Coengineer.Portal.Models
 
         public bool IsApplyGst { get; set; }
 
-        public Instant OrderDate { get; set; }
+        public DateOnly OrderDate { get; set; }
 
-        public Instant DeliveryDate { get; set; }
+        public DateOnly DeliveryDate { get; set; }
 
         public string Description { get; set; }
 
