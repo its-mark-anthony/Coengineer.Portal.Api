@@ -46,8 +46,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiCriteria = Mapper.Map<ReportsCriteria>(criteria);
-                var apiEndPoint = $"/{ ApiRoute }{ apiCriteria.ToQueryParameter() }";
+                var apiEndPoint = $"/{ ApiRoute }{criteria.ToQueryParameter() }";
                 var apiResponse = await ApiHttpClient(ApiRequester.Admin).GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
@@ -134,10 +133,10 @@ namespace Coengineer.Portal.ApiClient
             return await UpdateEntityAsync<ReportDetailsDto, ReportUpdateDto>(id, payload, ApiRequester.Admin);
         }
 
-        public async Task<Response<ReportDetailsDto>> DeleteReportAsync(
+        public async Task<Response<bool>> DeleteReportAsync(
             Guid id)
         {
-            return await DeleteEntityAsync<ReportDetailsDto>(id);
+            return await DeleteEntityAsync<bool>(id);
         }
     }
 }

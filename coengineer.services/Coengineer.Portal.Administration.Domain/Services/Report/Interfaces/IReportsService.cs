@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<ReportDetailsDto>> GetReportAsync(Guid id);
         
         Task<Response<List<ReportDto>>> GetReportsAsync(
-            Request<ReportsCriteria> request);
+            ReportsCriteriaDto request);
 
         Task<Response<ReportDetailsDto>> CreateReportAsync(
             ReportCreateDto payload);
@@ -21,7 +21,7 @@ namespace Coengineer.Portal.Administration.Domain
             Guid id,
             ReportUpdateDto payload);
 
-        Task<Response<ReportDetailsDto>> DeleteReportAsync(Guid id);
+        Task<Response<bool>> DeleteReportAsync(Guid id);
 
         Task<Response<ReportGenerateResponseDto>> GenerateAsync(Guid id, ReportGenerateRequestDto payload);
         Task<Response<JobSummaryDto>> ExportAsync(Guid id, ReportExportRequestDto payload);

@@ -1,6 +1,11 @@
-﻿using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -11,11 +16,12 @@ namespace Coengineer.Portal.Administration.Domain
 {
     public class TimesheetReportGenerate : ReportGenerateBase<ReportTimesheetRequestDto, ReportTimesheetResponseDto>, IReportGenerate
     {
+        private readonly AdministrationDbContext dbContext;
+        private readonly IReportGenerateTimesheetQuery reportGenerateTimesheetQuery;
+        
         private readonly IUserService _usersService;
         private readonly IProjectService _projectService;
-        private readonly ITaskService _taskService;
         private readonly ITimeoffService _timeoffService;
-        private readonly ITimesheetService _timesheetService;
 
         private readonly ReportGenerateModel _timesheetReportModel;
 
@@ -27,11 +33,12 @@ namespace Coengineer.Portal.Administration.Domain
         {
             _timesheetReportModel = new ReportGenerateModel();
 
+            reportGenerateTimesheetQuery = serviceProvider.GetService(typeof(IReportGenerateTimesheetQuery)) as IReportGenerateTimesheetQuery;
+            dbContext = serviceProvider.GetService(typeof(AdministrationDbContext)) as AdministrationDbContext;
+
             _usersService = serviceProvider.GetService(typeof(IUserService)) as IUserService;
             _projectService = serviceProvider.GetService(typeof(IProjectService)) as IProjectService;
-            _taskService = serviceProvider.GetService(typeof(ITaskService)) as ITaskService;
             _timeoffService = serviceProvider.GetService(typeof(ITimeoffService)) as ITimeoffService;
-            _timesheetService = serviceProvider.GetService(typeof(ITimesheetService)) as ITimesheetService;
         }
 
         public async Task BuildHeaderAsync()
@@ -43,40 +50,26 @@ namespace Coengineer.Portal.Administration.Domain
         {
             await Task.Run(() =>
             {
-                // Get all taskids if project is provided
-                var taskIds = new List<Guid>();
-                if (!ReportRequest.ProjectIds.IsNullOrEmpty())
-                {
-                    var taskIdRequest = new ProjectTaskIdRequestDto() { ProjectIds = ReportRequest.ProjectIds.ToList() };
-                    var tasksResponse = _taskService.GetTaskIdsByProjects(taskIdRequest);
-                    taskIds = tasksResponse.Result.Data?.Ids;
-                }
-
                 // Get timesheets based on provided criteria
-                var timesheetCriteria = new TimesheetsCriteriaDto()
-                {
-                    DateFrom = ReportRequest.DateRange?.StartDate,
-                    DateTo = ReportRequest.DateRange?.EndDate,
-                    UserIds = ReportRequest.UserIds,
-                    TaskIds = taskIds,
-                    Statuses = new List<ApprovalStatus>() { ApprovalStatus.Approved, ApprovalStatus.Drafted,
+                var timesheetResults = reportGenerateTimesheetQuery
+                    .GetQuery(new ReportGenerateTimesheetCriteria
+                    {
+                        ProjectIds = ReportRequest.ProjectIds,
+                        DateFrom = ReportRequest.DateRange?.StartDate,
+                        DateTo = ReportRequest.DateRange?.EndDate,
+                        UserIds = ReportRequest.UserIds,
+                        Statuses = new List<ApprovalStatus>() { ApprovalStatus.Approved, ApprovalStatus.Drafted,
                         ApprovalStatus.WaitingForApproval, ApprovalStatus.Reopened }
-                    //Paging = ReportPaging
-                };
-                var timesheetQuery = _timesheetService.GetTimesheetsAsync(timesheetCriteria);
-                var timesheetResults = timesheetQuery.Result.Data;
+                    }).ToList();
 
                 // Get project details of obtained timesheets
-                var entryTaskIds = taskIds;
-                if (ReportRequest.ProjectIds.IsNullOrEmpty())
-                {
-                    entryTaskIds = timesheetResults
+                var entryTaskIds = timesheetResults
                         ?.SelectMany(timesheet =>
                             timesheet.TimesheetDailies?.SelectMany(daily =>
                                 daily.TimesheetEntries?.Where(entry => entry.TaskId.HasValue)?.Select(entry => entry.TaskId.Value)))
                         ?.Distinct()
                         .ToList();
-                }
+
                 var projectCriteria = new ProjectsCriteriaDto()
                 {
                     Ids = ReportRequest.ProjectIds.IsNullOrEmpty() ? null : ReportRequest.ProjectIds.ToList(),
@@ -110,7 +103,7 @@ namespace Coengineer.Portal.Administration.Domain
                 // Build data information based on given query
                 var flatReportRecords = GenerateReportResponse(userResults, projectResults, timeoffResults, timesheetResults);
                 var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
-                _timesheetReportModel.UpdateDataRecords(groupedReportRecords, timesheetQuery.Result.TotalCount);
+                _timesheetReportModel.UpdateDataRecords(groupedReportRecords, reportGenerateTimesheetQuery.GetTotalCount());
             });
         }
 

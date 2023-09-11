@@ -5,6 +5,7 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -20,6 +21,12 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IReportGenerateDirector _reportGenerateDirector;
         private readonly IBackgroundJobEventBus _backgroundJobService;
 
+        private readonly IReportQuery _reportQuery;
+        private readonly IReportCreateCommand _reportCreateCommand;
+        private readonly IReportUpdateCommand _reportUpdateCommand;
+        private readonly IReportDeleteCommand _reportDeleteCommand;
+        private readonly IReportRowGroupCreateCommand _reportRowGroupCreateCommand;
+
         public ReportsService(
             AdministrationDbContext context,
             IMapper mapper,
@@ -27,171 +34,166 @@ namespace Coengineer.Portal.Administration.Domain
 
             IServiceProvider serviceProvider,
             IReportGenerateDirector reportGenerateDirector,
-            IBackgroundJobEventBus backgroundJobService)
+            IBackgroundJobEventBus backgroundJobService,
+
+            IReportQuery reportQuery,
+            IReportCreateCommand reportCreateCommand,
+            IReportUpdateCommand reportUpdateCommand,
+            IReportDeleteCommand reportDeleteCommand,
+            IReportRowGroupCreateCommand reportRowGroupCreateCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _serviceProvider = serviceProvider;
             _reportGenerateDirector = reportGenerateDirector;
             _backgroundJobService = backgroundJobService;
+
+            _reportQuery = reportQuery;
+            _reportCreateCommand = reportCreateCommand;
+            _reportUpdateCommand = reportUpdateCommand;
+            _reportDeleteCommand = reportDeleteCommand;
+            _reportRowGroupCreateCommand = reportRowGroupCreateCommand;
         }
 
-        public async Task<Response<List<ReportDto>>> GetReportsAsync(
-            Request<ReportsCriteria> request)
+        public async Task<Response<List<ReportDto>>> GetReportsAsync(ReportsCriteriaDto criteria)
         {
-            var queryRequest = new GetReportsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed)
+            try
             {
-                return Response<List<ReportDto>>.DatabaseRequestError(queryResult.ErrorMessage);
-            }
+                var listCriteria = Mapper.Map<ReportCriteria>(criteria);
+                var reports = await _reportQuery
+                    .GetQuery(listCriteria)
+                    .Cast<ReportDto>()
+                    .ToListAsync();
 
-            return Response<List<ReportDto>>.Success(
-                Mapper.Map<List<ReportDto>>(queryResult.Data), queryResult.TotalCount);
+                return Response<List<ReportDto>>.Success(reports, _reportQuery.GetTotalCount());
+
+            }
+            catch(Exception ex)
+            {
+                Logger.LogError(ex, $"Error while getting reports.");
+                return Response<List<ReportDto>>.BadRequestError(
+                    $"Error while getting reports..");
+            }
         }
 
         public async Task<Response<ReportDetailsDto>> GetReportAsync(Guid id)
         {
-            var criteria = new ReportsCriteria() { Id = id };
-            var request = new Request<ReportsCriteria>(criteria);
-            var queryRequest = new GetReportsQuery(DbContext, request);
-            var queryResult = await queryRequest.ExecuteQueryAsync();
-            if (queryResult.Failed || queryResult.Data.IsNullOrEmpty())
+            try
             {
-                return Response<ReportDetailsDto>.NotFoundError(queryResult.ErrorMessage);
-            }
-            var report = queryResult.Data.FirstOrDefault();
-            var reportDetails = Mapper.Map<ReportDetailsDto>(report);
+                var report = await _reportQuery
+                    .GetQuery(new ReportCriteria { Id = id})
+                    .FirstOrDefaultAsync();
+                if (report == null)
+                {
+                    return Response<ReportDetailsDto>.NotFoundError(
+                        $"Report with id: {id} is not found.");
+                }
 
-            // Execute the population of filter options
-            var optionFactory = ReportOptionFactory
-                .InitializeFactories(_serviceProvider)
-                .GetReportOptionFactory(reportDetails?.EntityType ?? EntityType.None);
-            if (optionFactory != null)
+                // Execute the population of filter options
+                var optionFactory = ReportOptionFactory
+                    .InitializeFactories(_serviceProvider)
+                    .GetReportOptionFactory(report?.EntityType ?? EntityType.None);
+                if (optionFactory != null)
+                {
+                    await optionFactory.ExecuteFilterGroupOptionUpdateAsync(report?.ReportFilters);
+                }
+
+                return Response<ReportDetailsDto>.Success(report);
+            }
+            catch (Exception ex)
             {
-                await optionFactory.ExecuteFilterGroupOptionUpdateAsync(reportDetails?.ReportFilters);
+                Logger.LogError(ex, "Error while getting report details with id: {id}", id);
+                return Response<ReportDetailsDto>.BadRequestError(
+                    $"Error while getting report details with id: {id}");
             }
-
-            return Response<ReportDetailsDto>.Success(reportDetails);
         }
 
         public async Task<Response<ReportDetailsDto>> CreateReportAsync(ReportCreateDto payload)
         {
-            // Validates all fields in the payload
-            var validationErrors = ValidateProperties(payload);
-            if (!validationErrors.IsNullOrEmpty())
+            try
             {
-                return Response<ReportDetailsDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.DatabaseIssue));
-            }
+                // Validates all fields in the payload
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<ReportDetailsDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.DatabaseIssue));
 
-            // Assign and create the report based on the payload provided
-            var reportCreate = Mapper.Map<Report>(payload);
-            var createRequest = new CreateEntitiesCommand<Report>(
-                DbContext, reportCreate);
-            var createResult = await createRequest.ExecuteAsync();
-            if (createResult.Failed)
+                // Assign and create the report based on the payload provided
+                var commandModel = Mapper.Map<ReportCreateCommandModel>(payload);
+                await _reportCreateCommand.ExecuteAsync(commandModel);
+                var result = _reportCreateCommand.GetResult();
+
+                // Create the associated report row groups
+                var rowGroupCommandModel = Mapper.Map<ReportRowGroupCreateCommandModel>(payload);
+                rowGroupCommandModel.ReportId = result.Id;
+                await _reportRowGroupCreateCommand.ExecuteAsync(rowGroupCommandModel);
+                var rowGroupResult = _reportRowGroupCreateCommand.GetResult();
+
+                return await GetReportAsync(result.Id);
+            }
+            catch (Exception ex)
             {
-                return Response<ReportDetailsDto>.DatabaseRequestError(createResult.ErrorMessage);
+                Logger.LogError(ex, "Error while creating report.");
+                return Response<ReportDetailsDto>.BadRequestError(
+                    $"Error while creating report.");
             }
-            var createdReport = createResult.Data?.FirstOrDefault();
-
-            // Create the associated report row groups
-            var createdRowGroups = await CreateRowGroupsAsync(createdReport.Id,
-                Mapper.Map<ICollection<ReportColumnDto>>(createdReport.ReportColumns), 
-                payload.ReportRowGroups);
-
-            // Assign entity mapping
-            var mappedEntity = Mapper.Map<ReportDetailsDto>(createdReport);
-            mappedEntity.ReportRowGroups = Mapper.Map<ICollection<ReportRowGroupDto>>(createdRowGroups);
-            return Response<ReportDetailsDto>.Success(mappedEntity);
         }
 
         public async Task<Response<ReportDetailsDto>> UpdateReportAsync(Guid id, ReportUpdateDto payload)
         {
-            // Validates all fields in the payload
-            var validationErrors = ValidateProperties(payload);
-            if (!validationErrors.IsNullOrEmpty())
+            try
             {
-                return Response<ReportDetailsDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.DatabaseIssue));
-            }
+                // Validates all fields in the payload
+                var validationErrors = ValidateProperties(payload);
+                if (!validationErrors.IsNullOrEmpty())
+                    return Response<ReportDetailsDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.DatabaseIssue));
 
-            // Validate duplicate records on payload
-            if (payload.ReportFilters.HasDuplicate(item => item.FieldName) ||
-                payload.ReportColumns.HasDuplicate(item => item.FieldName) ||
-                payload.ReportRowGroups.HasDuplicate(item => item.ReportColumnFieldName))
-            {
-                return Response<ReportDetailsDto>.UnprocessableEntityError(
-                    Resource.GetString(CoreResource.DuplicateError));
-            }
+                // Validate duplicate records on payload
+                if (payload.ReportFilters.HasDuplicate(item => item.FieldName) ||
+                    payload.ReportColumns.HasDuplicate(item => item.FieldName) ||
+                    payload.ReportRowGroups.HasDuplicate(item => item.ReportColumnFieldName))
+                {
+                    return Response<ReportDetailsDto>.UnprocessableEntityError(
+                        Resource.GetString(CoreResource.DuplicateError));
+                }
 
-            // Delete the associated ReportFilter
-            var filtersQuery = new GetReportFiltersQuery(DbContext, id);
-            var filtersResult = await filtersQuery.ExecuteQueryAsync();
-            if (filtersResult.Failed)
-            {
-                return Response<ReportDetailsDto>.DatabaseRequestError(
-                    filtersResult.ErrorMessage);
-            }
-            if (!filtersResult.Data.IsNullOrEmpty())
-            {
-                var filterGroupDeleteQuery = new DeleteEntitiesCommand<ReportFilter>(
-                    DbContext, filtersResult.Data.ToArray());
-                await filterGroupDeleteQuery.ExecuteAsync();
-            }
+                // Assign and create the report based on the payload provided
+                var commandModel = Mapper.Map<ReportUpdateCommandModel>(payload);
+                commandModel.ReportId = id;
+                await _reportUpdateCommand.ExecuteAsync(commandModel);
+                var result = _reportUpdateCommand.GetResult();
 
-            // Delete the associated ReportRowGroups
-            var rowGroupQuery = new GetReportRowGroupsQuery(DbContext, id);
-            var rowGroupResult = await rowGroupQuery.ExecuteQueryAsync();
-            if (rowGroupResult.Failed)
-            {
-                return Response<ReportDetailsDto>.DatabaseRequestError(
-                    rowGroupResult.ErrorMessage);
-            }
-            if (!rowGroupResult.Data.IsNullOrEmpty())
-            {
-                var rowGroupDeleteQuery = new DeleteEntitiesCommand<ReportRowGroup>(
-                    DbContext, rowGroupResult.Data.ToArray());
-                await rowGroupDeleteQuery.ExecuteAsync();
-            }
+                // Create the associated report row groups
+                var rowGroupCommandModel = Mapper.Map<ReportRowGroupCreateCommandModel>(payload);
+                rowGroupCommandModel.ReportId = id;
+                await _reportRowGroupCreateCommand.ExecuteAsync(rowGroupCommandModel);
+                var rowGroupResult = _reportRowGroupCreateCommand.GetResult();
 
-            // Delete the associated ReportColumns
-            var columnQuery = new GetReportColumnsQuery(DbContext, id);
-            var columnResult = await columnQuery.ExecuteQueryAsync();
-            if (columnResult.Failed)
-            {
-                return Response<ReportDetailsDto>.DatabaseRequestError(
-                    columnResult.ErrorMessage);
+                return await GetReportAsync(result.Id);
             }
-            if (!columnResult.Data.IsNullOrEmpty())
+            catch (Exception ex)
             {
-                var rowColumnDeleteQuery = new DeleteEntitiesCommand<ReportColumn>(
-                    DbContext, columnResult.Data.ToArray());
-                await rowColumnDeleteQuery.ExecuteAsync();
+                Logger.LogError(ex, "Error while updating report with report id: {id}", id);
+                return Response<ReportDetailsDto>.BadRequestError(
+                    $"Error while updating report with report id: {id}.");
             }
-
-            var updatedReportResponse = await UpdateEntityAsync<Report, ReportUpdateDto, 
-                ReportsCriteria, ReportDetailsDto>(id, payload);
-            if (updatedReportResponse.Failed)
-            {
-                return Response<ReportDetailsDto>.DatabaseRequestError(
-                    columnResult.ErrorMessage);
-            }
-            var updatedReport = updatedReportResponse.Data;
-
-            // Create the associated report row groups
-            var createdRowGroups = await CreateRowGroupsAsync(updatedReport.Id, 
-                updatedReport.ReportColumns, payload.ReportRowGroups);
-
-            updatedReportResponse.Data.ReportRowGroups = Mapper.Map<ICollection<ReportRowGroupDto>>(createdRowGroups);
-            return updatedReportResponse;
         }
 
-        public async Task<Response<ReportDetailsDto>> DeleteReportAsync(Guid id)
+        public async Task<Response<bool>> DeleteReportAsync(Guid id)
         {
-            return await DeleteEntityAsync<
-                Report,
-                ReportDetailsDto>(id);
+            try
+            {
+                await _reportDeleteCommand.ExecuteAsync(new ReportDeleteCommandModel {  ReportId = id });
+                var result = _reportDeleteCommand.GetResult();
+
+                return Response<bool>.Success(true);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Error on deleting report with id: {id}", id);
+                return Response<bool>.BadRequestError(
+                    $"Error while deleting report with id: {id}.");
+            }
         }
 
         public async Task<Response<List<ReportTemplateDto>>> GetReportTemplatesAsync()

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class ReportsCriteriaDto : EntityBaseCriteria
+    public class ReportsCriteriaDto : BaseFilterCriteria
     {
         public string Name { get; set; }
 

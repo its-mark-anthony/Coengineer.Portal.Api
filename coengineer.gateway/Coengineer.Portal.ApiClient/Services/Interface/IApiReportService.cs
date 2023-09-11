@@ -28,7 +28,7 @@ namespace Coengineer.Portal.ApiClient
             Guid id,
             ReportUpdateDto payload);
 
-        Task<Response<ReportDetailsDto>> DeleteReportAsync(
+        Task<Response<bool>> DeleteReportAsync(
             Guid id);
     }
 }

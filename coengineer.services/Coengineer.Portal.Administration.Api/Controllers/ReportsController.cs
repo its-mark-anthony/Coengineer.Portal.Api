@@ -1,4 +1,5 @@
-﻿using Coengineer.Portal.Administration.Domain;
+﻿using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
@@ -22,10 +23,9 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpGet]
         [Route("reports")]
         public async Task<IActionResult> GetAllAsync(
-            [FromQuery] ReportsCriteria criteria)
+            [FromQuery] ReportsCriteriaDto criteria)
         {
-            var dbRequest = new Request<ReportsCriteria>(criteria);
-            var approvers = await _reportsService.GetReportsAsync(dbRequest);
+            var approvers = await _reportsService.GetReportsAsync(criteria);
             return Ok(approvers);
         }
 

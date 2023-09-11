@@ -105,7 +105,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpDelete]
         [Route("{id}")]
         [AuthorizePermission(PermissionCode.ReportEdit)]
-        [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             var response = await _apiReportService.DeleteReportAsync(id);

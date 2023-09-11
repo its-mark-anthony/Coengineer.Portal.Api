@@ -1,4 +1,6 @@
-﻿using Coengineer.Portal.Models;
+﻿using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Models;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,15 +10,15 @@ namespace Coengineer.Portal.Administration.Domain
 {
     public class TimesheetReportOption : ReportOptionBase<ReportTimesheetRequestDto>, IReportOption
     {
-        private readonly IUserService _userService;
-        private readonly IProjectService _projectService;
+        private readonly IReportOptionUserQuery reportOptionUserQuery;
+        private readonly IReportOptionProjectQuery reportOptionProjectQuery;
 
         private readonly Dictionary<string, Func<Task<List<OptionItemDto>>>> _filterOptionsMap;
 
         public TimesheetReportOption(IServiceProvider serviceProvider)
         {
-            _userService = serviceProvider.GetService(typeof(IUserService)) as IUserService;
-            _projectService = serviceProvider.GetService(typeof(IProjectService)) as IProjectService;
+            this.reportOptionUserQuery = serviceProvider.GetService(typeof(IReportOptionUserQuery)) as IReportOptionUserQuery;
+            this.reportOptionProjectQuery = serviceProvider.GetService(typeof(IReportOptionProjectQuery)) as IReportOptionProjectQuery;
 
             _filterOptionsMap = new Dictionary<string, Func<Task<List<OptionItemDto>>>>
             {
@@ -37,9 +39,11 @@ namespace Coengineer.Portal.Administration.Domain
 
         private async Task<List<OptionItemDto>> GetUserOptionsAsync()
         {
-            var users = await _userService.GetUsersAsync(new UsersCriteriaDto());
+            var users = await reportOptionUserQuery
+                    .GetQuery(new ReportOptionUserCriteria())
+                    .ToListAsync();
 
-            return users?.Data?.Select(user => new OptionItemDto()
+            return users.Select(user => new OptionItemDto()
             {
                 Text = user.FullName,
                 Value = user.Id
@@ -48,9 +52,11 @@ namespace Coengineer.Portal.Administration.Domain
 
         private async Task<List<OptionItemDto>> GetProjectOptionsAsync()
         {
-            var projects = await _projectService.GetProjectsAsync(new ProjectsCriteriaDto() { ShowAllProjects = true });
+            var projects = await reportOptionProjectQuery
+                .GetQuery(new ReportOptionProjectCriteria())
+                .ToListAsync();
 
-            return projects?.Data?.Select(project => new OptionItemDto()
+            return projects.Select(project => new OptionItemDto()
             {
                 Text = project.Name,
                 Value = project.Id
