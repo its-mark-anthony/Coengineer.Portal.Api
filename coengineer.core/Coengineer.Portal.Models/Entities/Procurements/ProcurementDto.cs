@@ -43,5 +43,7 @@ namespace Coengineer.Portal.Models
         public Guid? CreatorId { get; set; }
 
         public string ProjectCode { get; set; }
+
+        public string CreatedBy { get; set; }
     }
 }

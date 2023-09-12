@@ -48,7 +48,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Any(path => path.TargetEntityType == EntityType.Invoice) ?? false,
                 CreatedOn = entity.CreatedOn,
                 CreatorId = entity.CreatorId,
-                ProjectCode = entity.Project.Code
+                ProjectCode = entity.Project.Code,
+                CreatedBy = entity.CreatedBy
             };
         }
 
