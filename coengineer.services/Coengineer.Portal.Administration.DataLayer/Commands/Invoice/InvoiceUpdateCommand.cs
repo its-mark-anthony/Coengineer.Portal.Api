@@ -25,36 +25,10 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override async Task BuildCommandAsync()
         {
             _invoice.Title = _cmd.Title;
-            _invoice.InvoiceTo = _cmd.InvoiceTo;
             _invoice.PaymentDate = _cmd.PaymentDate;
-            _invoice.InvoiceToContactId = _cmd.InvoiceToContactId;
 
-            // Create/Update InvoiceTo based on selected ContactId
-             var context = (DbContext as AdministrationDbContext);
-            if (!Equals(_invoice.InvoiceToContactId, null))
-            {
-                var contact = context.Contacts
-                    .AsNoTracking()
-                    .SingleOrDefault(contact => contact.Id == _cmd.InvoiceToContactId);
-                if (contact != null)
-                    _invoice.InvoiceTo = contact.Name;
-            }
-            else if(!string.IsNullOrEmpty(_invoice.InvoiceTo))
-            {
-                var contact = context.Contacts
-                    .AsNoTracking()
-                    .SingleOrDefault(contact => contact.Name == _cmd.InvoiceTo &&
-                                     contact.Type == ContactOrigin.Invoice);
-                if (contact != null)
-                    _invoice.InvoiceToContactId = contact.Id;
-                else
-                    _invoice.Contact = new Contact
-                    {
-                        Name = _cmd.InvoiceTo,
-                        Type = ContactOrigin.Invoice,
-                        CompanyId = UserContext.CompanyId
-                    };
-            }
+            _invoice.VendorId = _cmd.Vendor.Id ?? null;
+            _invoice.Vendor = !_cmd.Vendor.Id.HasValue ? VendorMapping.MapVendorSaveDtoToVendor(_cmd.Vendor) : null;
 
             // Remove not existing
             var removeLineItems = _invoice.LineItems
@@ -86,7 +60,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 });
             }
 
-
             await Task.Run(() => DbContext.UpdateRange(_invoice));
             _result.Id = _invoice.Id;
         }
@@ -98,19 +71,30 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(invoice => invoice.LineItems)
                 .SingleOrDefault(invoice => invoice.Id == _cmd.InvoiceId);
 
+            if (_cmd.Vendor.Id.HasValue)
+            {
+                // Check Vendor Id
+                var vendorExist = context.Vendors.AsNoTracking()
+                    .Any(v => v.Id == _cmd.Vendor.Id);
+
+                if (!vendorExist)
+                {
+                    _errorMessages.Add($"Assigned vendor Id {_cmd.Vendor.Id} does not exist.");
+                    return false;
+                }
+            }
+
             return !Equals(_invoice, null) &&
                 !Equals(_cmd.InvoiceId, Guid.Empty);
         }
     }
 
     public class InvoiceUpdateCommandModel
-    { 
+    {
         public Guid InvoiceId { get; set; }
         public string Title { get; set; }
-        public string InvoiceTo { get; set; }
-        public Guid? InvoiceToContactId { get; set; }
         public DateOnly? PaymentDate { get; set; }
-
+        public VendorSaveDto Vendor { get; set; }
         public IEnumerable<InvoiceLineItemSaveModel> LineItems { get; set; }
     }
 

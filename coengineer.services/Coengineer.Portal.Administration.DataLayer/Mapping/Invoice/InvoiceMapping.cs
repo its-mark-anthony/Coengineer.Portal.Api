@@ -49,7 +49,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 CreatedOn = entity.CreatedOn,
                 CreatorId = entity.CreatorId,
                 ProjectCode = entity.Project.Code,
-                CreatedBy = entity.CreatedBy
+                CreatedBy = entity.CreatedBy,
+                Vendor = VendorMapping.MapToVendorDto(entity.Vendor),
             };
         }
 

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 
@@ -37,6 +38,28 @@ namespace Coengineer.Portal.Api.Controllers
         {
             _apiVendorService = apiVendorService;
         }
+
+        /// <summary>
+        /// Get the list of vendors
+        /// </summary>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("vendors")]
+        [AuthorizePermission(PermissionCode.VendorView)]
+        [ProducesResponseType(typeof(Response<List<VendorDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetVendorsAsync([FromQuery] VendorCriteriaDto criteria)
+            => ApiResponse(await _apiVendorService.GetVendorsAsync(criteria));
+
+        /// <summary>
+        /// Gets the vendor details by id
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        [HttpGet]
+        [Route("vendors/{id}")]
+        [AuthorizePermission(PermissionCode.VendorView)]
+        [ProducesResponseType(typeof(Response<VendorDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetVendorAsync(Guid id)
+            => ApiResponse(await _apiVendorService.GetVendorAsync(id));
 
         /// <summary>
         /// Patches the Vendor by id

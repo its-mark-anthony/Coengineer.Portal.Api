@@ -1,18 +1,28 @@
-﻿using System;
+﻿using FluentValidation;
+using System;
 using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class InvoiceUpdateDto
+    public class InvoiceUpdateDto   
     {
         public string Title { get; set; }
 
-        public string InvoiceTo { get; set; }
-
         public DateOnly? PaymentDate { get; set; }
 
-        public Guid? InvoiceToContactId { get; set; }
-
         public IEnumerable<InvoiceLineItemSaveDto> LineItems { get; set; }
+
+        public VendorSaveDto Vendor { get; set; }
     }
+
+    public class InvoiceUpdateDtoValidator : AbstractValidator<InvoiceUpdateDto>
+    {
+        public InvoiceUpdateDtoValidator()
+        {
+            RuleFor(x => x.Title).NotEmpty();
+            RuleForEach(x => x.LineItems).SetValidator(new InvoiceLineItemSaveDtoValidator());
+            RuleFor(x => x.Vendor).SetValidator(x => new VendorSaveDtoValidator());
+        }
+    }
+
 }

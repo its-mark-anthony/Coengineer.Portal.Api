@@ -1,4 +1,5 @@
-﻿using Coengineer.Portal.Document;
+﻿using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Document;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using System;
@@ -41,16 +42,16 @@ namespace Coengineer.Portal.Administration.Domain
             ReportDetails.ReportFilters ??= new List<ReportFilterDto>();
             ReportDetails.ReportColumns ??= new List<ReportColumnDto>();
 
-            // Get ProjectBudget data
-            var procurementResponse = _invoiceService.GetInvoiceAsync(ReportRequest.InvoiceId);
+            // Get Invoice data
+            var invoiceResponse = _invoiceService.GetInvoiceAsync(ReportRequest.InvoiceId);
 
             // Build data information based on given query
             var flatReportRecords = new List<ReportProjectInvoiceResponseDto>
             {
-                GenerateReportResponse(procurementResponse.Result.Data)
+                GenerateReportResponse(invoiceResponse.Result.Data)
             };
             var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
-            _reportModel.UpdateDataRecords(groupedReportRecords, procurementResponse.Result.TotalCount);
+            _reportModel.UpdateDataRecords(groupedReportRecords, invoiceResponse.Result.TotalCount);
         }
 
         public async Task BuildFooterAsync()
@@ -88,8 +89,6 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var invoice = _reportModel.DataRecords.FirstOrDefault() as ReportProjectInvoiceResponseDto;
                 htmlContent = builder.ReadToEnd();
-                htmlContent = htmlContent.Replace("{{invoice_to}}", invoice.InvoiceTo);
-                htmlContent = htmlContent.Replace("{{invoice_to_address}}", invoice.InvoiceToAddress);
                 htmlContent = htmlContent.Replace("{{invoice_date}}", invoice.InvoiceDate?.GetDateStringByFormat("{0:dd MMM yyyy}"));
                 htmlContent = htmlContent.Replace("{{payment_due}}", invoice.PaymentDue?.GetDateStringByFormat("{0:dd MMM yyyy}"));
                 htmlContent = htmlContent.Replace("{{invoice_number}}", invoice.InvoiceNumber);
@@ -99,6 +98,25 @@ namespace Coengineer.Portal.Administration.Domain
                 htmlContent = htmlContent.Replace("{{gst_percent}}", invoice.GstPercent.ToString("0.##"));
                 htmlContent = htmlContent.Replace("{{total_gst_amount}}", invoice.TotalGSTAmount.ToString("#,##0.00"));
                 htmlContent = htmlContent.Replace("{{invoice_total_amount}}", invoice.InvoiceTotalAmount.ToString("#,##0.00"));
+
+                var invoiceTo = $"<p>{invoice.InvoiceTo}</p>";
+                if (invoice.Vendor != null)
+                {
+                    invoiceTo = $"<span><br />{invoice.Vendor?.Name}</span>" +
+                        $"<span><br />{invoice.Vendor?.Address?.Street}</span>" +
+                        $"<span><br />{invoice.Vendor?.Address?.City} {invoice.Vendor?.Address?.State} </span>" +
+                        $"<span><br />{invoice.Vendor?.Address?.Country} {invoice.Vendor?.Address?.PostalCode}</span>";
+                }
+                htmlContent = htmlContent.Replace("{{invoice_to}}", invoiceTo);
+
+                var paymentTo = $"{invoice.InvoiceTo}";
+                if (invoice.Vendor != null)
+                {
+                    paymentTo = $"<span>{invoice.Vendor?.Name}</span>" +
+                        $"<span><br />{invoice.Vendor?.Address?.Street} {invoice.Vendor?.Address?.City} {invoice.Vendor?.Address?.State}</span>" +
+                        $"<span><br />{invoice.Vendor?.Address?.Country} {invoice.Vendor?.Address?.PostalCode}</span>";
+                }
+                htmlContent = htmlContent.Replace("{{payment_to}}", paymentTo);
             }
 
             return htmlContent;
@@ -110,7 +128,6 @@ namespace Coengineer.Portal.Administration.Domain
             return new ReportProjectInvoiceResponseDto
             {
                 InvoiceTo = invoice.InvoiceTo,
-                InvoiceToAddress = invoice.InvoiceTo,
                 InvoiceDate = invoice.InvoiceDate,
                 PaymentDue = invoice.PaymentDate,
                 InvoiceNumber = invoice.InvoiceNo,
@@ -120,6 +137,7 @@ namespace Coengineer.Portal.Administration.Domain
                 GstPercent = invoice.TaxPercent,
                 TotalGSTAmount = invoice.TotalGSTAmount,
                 InvoiceTotalAmount = invoice.InvoiceTotalAmount,
+                Vendor = invoice.Vendor,
             };
         }
 

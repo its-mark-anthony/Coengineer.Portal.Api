@@ -931,6 +931,11 @@
             <param name="criteria">Search Criteria</param>
             </summary>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetVendorsAsync(Coengineer.Portal.Models.VendorCriteriaDto)">
+            <summary>
+            Gets the list of Vendors
+            </summary>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.PositionsController">
             <summary>
             Position controller class
@@ -1791,6 +1796,18 @@
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiVendorService">API Vendors Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.GetVendorsAsync(Coengineer.Portal.Models.VendorCriteriaDto)">
+            <summary>
+            Get the list of vendors
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.GetVendorAsync(System.Guid)">
+            <summary>
+            Gets the vendor details by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.PatchAsync(System.Guid,Coengineer.Portal.Models.VendorPatchDto)">
             <summary>

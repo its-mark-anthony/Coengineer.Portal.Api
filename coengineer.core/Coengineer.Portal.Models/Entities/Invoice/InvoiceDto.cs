@@ -50,5 +50,7 @@ namespace Coengineer.Portal.Models
         public decimal TotalGSTAmount => (TaxPercent / 100) * TotalAmount;
 
         public decimal InvoiceTotalAmount => TotalAmount + TotalGSTAmount;
+
+        public VendorDto Vendor { get; set; }
     }
 }

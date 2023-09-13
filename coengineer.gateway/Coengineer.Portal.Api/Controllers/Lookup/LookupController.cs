@@ -187,5 +187,15 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _lookupService.GetContactsAsync(criteria);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Gets the list of Vendors
+        /// </summary>
+        [HttpGet]
+        [Route("lookup/vendors")]
+        [ProducesResponseType(typeof(Response<List<VendorDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.VendorView)]
+        public async Task<IActionResult> GetVendorsAsync([FromQuery] VendorCriteriaDto criteria)
+            => ApiResponse(await _lookupService.GetVendorsAsync(criteria));
     }
 }

@@ -26,43 +26,16 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Title = _cmd.Title,
                 InvoiceNo = _cmd.InvoiceNo, //GenerateOrderNo(),
-                InvoiceTo = _cmd.InvoiceTo,
-                InvoiceToContactId = _cmd.InvoiceToContactId,
                 OrderReference = _cmd.OrderReference,
                 InvoiceDate = _cmd.InvoiceDate,
                 PaymentDate = _cmd.PaymentDate ?? _cmd.InvoiceDate?.AddDays(30),
                 EntityId = _cmd.EntityId,
                 EntityType = _cmd.EntityType,
                 Status = InvoiceStatus.Draft,
+                VendorId = _cmd.Vendor.Id.HasValue ?_cmd.Vendor.Id.Value : null,
+                Vendor = !_cmd.Vendor.Id.HasValue ? VendorMapping.MapVendorSaveDtoToVendor(_cmd.Vendor) : null,
                 LineItems = CreateLineItems()
             };
-
-            // Create/Update InvoiceTo based on selected ContactId
-            var context = (DbContext as AdministrationDbContext);
-            if (!Equals(_createEntityRef.InvoiceToContactId, null))
-            {
-                var contact = context.Contacts
-                    .AsNoTracking()
-                    .SingleOrDefault(contact => contact.Id == _cmd.InvoiceToContactId);
-                if (contact != null)
-                    _createEntityRef.InvoiceTo = contact.Name;
-            }
-            else if(!string.IsNullOrEmpty(_createEntityRef.InvoiceTo))
-            {
-                var contact = context.Contacts
-                    .AsNoTracking()
-                    .SingleOrDefault(contact => contact.Name == _cmd.InvoiceTo &&
-                                     contact.Type == ContactOrigin.Invoice);
-                if (contact != null)
-                    _createEntityRef.InvoiceToContactId = contact.Id;
-                else
-                    _createEntityRef.Contact = new Contact
-                    {
-                        Name = _cmd.InvoiceTo,
-                        Type = ContactOrigin.Invoice,
-                        CompanyId = UserContext.CompanyId
-                    };
-            }
 
             await DbContext.AddAsync(_createEntityRef);
 
@@ -79,6 +52,19 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 _errorMessages.Add($"Invoice No: {_cmd.InvoiceNo}, already exist. Please set a different name.");
                 return false;
+            }
+
+            if (_cmd.Vendor.Id.HasValue)
+            {
+                // Check Vendor Id
+                var vendorExist = context.Vendors.AsNoTracking()
+                    .Any(v => v.Id == _cmd.Vendor.Id);
+
+                if (!vendorExist)
+                {
+                    _errorMessages.Add($"Assigned vendor Id {_cmd.Vendor.Id} does not exist.");
+                    return false;
+                }
             }
 
             if (_cmd.EntityType == EntityType.Project)
@@ -128,13 +114,12 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public string InvoiceNo { get; set; }
         public string Title { get; set; }
-        public string InvoiceTo { get; set; }
-        public Guid? InvoiceToContactId { get; set; }
         public string OrderReference { get; set; }
         public DateOnly? InvoiceDate { get; set; }
         public DateOnly? PaymentDate { get; set; }
         public Guid EntityId { get; set; }
         public EntityType EntityType { get; set; }
+        public VendorSaveDto Vendor { get; set; }
         public IEnumerable<InvoiceLineItemCreateCommandModel> LineItems { get; set; }
     }
 }

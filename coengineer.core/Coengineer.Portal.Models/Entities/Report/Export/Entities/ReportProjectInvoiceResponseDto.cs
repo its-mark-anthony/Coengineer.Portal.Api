@@ -21,9 +21,6 @@ namespace Coengineer.Portal.Models
         [DisplayName("Invoice To")]
         public string InvoiceTo { get; set; }
 
-        [DisplayName("Invoice To Address")]
-        public string InvoiceToAddress { get; set; }
-
         [DisplayName("Payment")]
         public decimal Payment { get; set; }
 
@@ -41,5 +38,8 @@ namespace Coengineer.Portal.Models
 
         [DisplayName("Invoice Total")]
         public decimal InvoiceTotalAmount { get; set; }
+
+        [DisplayName("Vendor")]
+        public VendorDto Vendor { get; set; }
     }
 }

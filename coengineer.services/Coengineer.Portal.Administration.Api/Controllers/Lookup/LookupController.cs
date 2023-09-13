@@ -111,5 +111,10 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await _lookupService.GetContactsAsync(criteria);
             return Ok(response);
         }
+
+        [HttpGet]
+        [Route("lookup/vendors")]
+        public async Task<IActionResult> GetVendorsAsync([FromQuery] VendorCriteriaDto criteria)
+            => Ok(await _lookupService.GetVendorsAsync(criteria));
     }
 }

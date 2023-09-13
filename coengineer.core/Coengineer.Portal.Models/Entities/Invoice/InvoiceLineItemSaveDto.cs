@@ -1,6 +1,6 @@
 ﻿using Coengineer.Portal.Shared;
+using FluentValidation;
 using System;
-using System.ComponentModel;
 
 namespace Coengineer.Portal.Models
 {
@@ -10,18 +10,22 @@ namespace Coengineer.Portal.Models
 
         public Guid ItemId { get; set; }
 
-        [DefaultValue(InvoiceItemType.None)]
         public InvoiceItemType? ItemType { get; set; }
 
         public string Description { get; set; }
 
-        [DefaultValue(0)]
         public int Quantity { get; set; }
 
-        [DefaultValue(0)]
         public decimal UnitPrice { get; set; }
 
-        [DefaultValue(AllocationType.None)]
         public AllocationType AccountAllocation { get; set; }
+    }
+
+    public class InvoiceLineItemSaveDtoValidator : AbstractValidator<InvoiceLineItemSaveDto>
+    {
+        public InvoiceLineItemSaveDtoValidator()
+        {
+            RuleFor(x => x.ItemId).NotEmpty();
+        }
     }
 }

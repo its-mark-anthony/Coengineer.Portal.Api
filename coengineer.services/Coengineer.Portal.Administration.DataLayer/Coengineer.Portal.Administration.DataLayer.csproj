@@ -109,6 +109,7 @@
     <EmbeddedResource Include="Scripts\Invoice\202309041506_Update-invoice-invoice-no.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202309041445_Change-procurement-instant-to-date-only.sql" />
     <EmbeddedResource Include="Scripts\Invoice\202309041446_Change-invoice-instant-to-date-only.sql" />
+    <EmbeddedResource Include="Scripts\Invoice\2023091310053_Add-vendor-in-invoice.sql" />
   </ItemGroup>
 
   <ItemGroup>

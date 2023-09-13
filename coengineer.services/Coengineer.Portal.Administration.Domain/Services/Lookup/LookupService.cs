@@ -29,6 +29,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProjectClientPurchaseOrderListQuery _purchaseOrderQuery;
         private readonly IUserListQuery _userQuery;
         private readonly IContactListQuery _contactQuery;
+        private readonly IVendorQuery _vendorQuery;
 
         public LookupService(
             AdministrationDbContext context,
@@ -45,7 +46,8 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectTaskListQuery projectTaskQuery,
             IProjectClientPurchaseOrderListQuery purchaseOrderQuery,
             IUserListQuery userQuery,
-            IContactListQuery contactQuery)
+            IContactListQuery contactQuery,
+            IVendorQuery vendorQuery)
             : base(context, context.UserContext, mapper, logger)
         {
             _cacheOperation = cacheOperation;
@@ -60,6 +62,7 @@ namespace Coengineer.Portal.Administration.Domain
             _purchaseOrderQuery = purchaseOrderQuery;
             _userQuery = userQuery;
             _contactQuery = contactQuery;
+            _vendorQuery = vendorQuery;
         }
 
         public async Task<Response<List<ApprovalPathDto>>> GetApprovalPathsAsync()
@@ -303,6 +306,26 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<List<ContactDto>>.BadRequestError(
                     $"Error while retrieving contacts.");
+            }
+        }
+
+        public async Task<Response<List<VendorDto>>> GetVendorsAsync(VendorCriteriaDto criteria)
+        {
+            try
+            {
+                var listCriteria = Mapper.Map<VendorQueryCriteria>(criteria);
+                var vendors = await _vendorQuery
+                    .GetQuery(listCriteria)
+                    .ToListAsync();
+                var totalCount = _vendorQuery.GetTotalCount();
+
+                return Response<List<VendorDto>>.Success(vendors, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<VendorDto>>.BadRequestError(
+                    $"Error while retrieving vendors.");
             }
         }
     }

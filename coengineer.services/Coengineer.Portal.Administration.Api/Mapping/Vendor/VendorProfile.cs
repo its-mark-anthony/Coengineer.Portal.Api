@@ -43,6 +43,8 @@ namespace Coengineer.Portal.Administration.Api
                 .ForPath(
                     destination => destination.AddressPostalCode,
                     opt => opt.MapFrom(source => source.Address.PostalCode)).ForPatchableMembers();
+
+            CreateMap<VendorCriteriaDto, VendorQueryCriteria>(MemberList.Destination);
         }
     }
 }

@@ -29,8 +29,24 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public EntityType EntityType { get; set; }
 
+        public Guid? VendorId { get; set; }
+
+
+        /* Navigations */
         public virtual ICollection<InvoiceLineItem> LineItems { get; set; }
 
+        public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
+
+        public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
+
+        public virtual Contact Contact { get; set; }
+
+        public virtual Project Project { get; set; }
+
+        public virtual Vendor Vendor { get; set; }
+
+
+        /* NotMapped Properties */
         [NotMapped]
         public ApprovalHistory LatestHistory => ApprovalHistories?
             .GroupBy(history => history.EntityId)
@@ -42,12 +58,5 @@ namespace Coengineer.Portal.Administration.DataLayer
         [NotMapped]
         public ApprovalStatus ApprovalStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
 
-        public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
-
-        public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
-
-        public virtual Contact Contact { get; set; }
-
-        public virtual Project Project { get; set; }
     }
 }

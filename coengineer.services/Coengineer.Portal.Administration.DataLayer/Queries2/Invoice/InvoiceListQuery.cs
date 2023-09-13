@@ -33,6 +33,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(invoice => invoice.ApprovalHistories)
                 .Include(invoice => invoice.EntityModuleApprovalPaths)
                 .Include(invoice => invoice.Contact)
+                .Include(invoice => invoice.Vendor)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     invoice => invoice.Id.Equals(_criteria.Id))
                 .ConditionalWhereContains(() =>

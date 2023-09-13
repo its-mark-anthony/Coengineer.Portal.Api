@@ -4,8 +4,10 @@ using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
@@ -13,14 +15,61 @@ namespace Coengineer.Portal.Administration.Domain
     public class VendorService
         : EntityServiceBase<AdministrationDbContext>, IVendorService
     {
+        private readonly IVendorQuery _vendorQuery;
 
         public VendorService(
             AdministrationDbContext context,
             IMapper mapper,
-            ILogger<VendorService> logger)
+            ILogger<VendorService> logger,
+
+            IVendorQuery vendorQuery)
             : base(context, context.UserContext, mapper, logger)
         {
+            _vendorQuery = vendorQuery;
         }
+
+        public async Task<Response<List<VendorDto>>> GetVendorsAsync(VendorCriteriaDto criteria)
+        {
+            try
+            {
+                var listingCriteria = Mapper.Map<VendorQueryCriteria>(criteria);
+                var vendors = await _vendorQuery
+                    .GetQuery(listingCriteria)
+                    .ToListAsync();
+                var totalCount = _vendorQuery.GetTotalCount();
+
+                return Response<List<VendorDto>>.Success(vendors, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Error while retrieving vendors.");
+                return Response<List<VendorDto>>.BadRequestError(
+                    $"Error while retrieving vendors.");
+            }
+        }
+
+        public async Task<Response<VendorDto>> GetVendorAsync(Guid id)
+        {
+            try
+            {
+                var vendor = await _vendorQuery
+                    .GetQuery(new VendorQueryCriteria() { Id = id })
+                    .FirstOrDefaultAsync();
+                if (vendor == null)
+                {
+                    return Response<VendorDto>.NotFoundError($"Vendor with id {id} does not exist.");
+                }
+
+                return Response<VendorDto>.Success(vendor);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Error while retrieving vendor with id {id}.", id);
+                return Response<VendorDto>.BadRequestError(
+                    $"Error while retrieving vendor with id {id}.");
+            }
+        }
+
 
         public async Task<Response<IdResponseDto>> PatchVendorAsync(Guid id, VendorPatchDto patch)
         {
@@ -35,7 +84,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex.Message);
+                Logger.LogError(ex, "Error while patching invoice with id: {id}.", id);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while patching invoice with id: {id}.");
             }

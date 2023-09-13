@@ -30,5 +30,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<List<UserDto>>> GetUsersAsync();
 
         Task<Response<List<ContactDto>>> GetContactsAsync(ContactCriteriaDto criteria);
+
+        Task<Response<List<VendorDto>>> GetVendorsAsync(VendorCriteriaDto criteria);
     }
 }

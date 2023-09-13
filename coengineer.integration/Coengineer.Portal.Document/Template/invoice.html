@@ -45,7 +45,7 @@
             color: #FFFFFF;
         }
 
-        td.invoice_to {
+        td.vendor {
             text-align: left;
             vertical-align: top;
             width: 55%;
@@ -192,12 +192,10 @@
                 </td>
             </tr>
             <tr>
-                <td class="invoice_to" style="width:60%;">
+                <td class="vendor" style="width:60%;">
                     <p></p>
-                    <span><b>Invoice To:</b></span>
-                    <p>{{invoice_to}}</p>
-                    <!--<p>{{invoice_to_address}}</p>-->
-                    <p></p>
+                    <span><b>Vendor:</b></span>
+                    {{invoice_to}}
                 </td>
                 <td>
                     <table class="text_details">
@@ -288,20 +286,24 @@
             </tr>
             <tr>
                 <td>
-                    <table style="width: 65%; border-collapse: collapse;">
+                    <table style="width: 75%; border-collapse: collapse;">
                         <tr>
                             <td>
-                                <span>{{invoice_to}}</span>
-                            </td>
-                            <td>
+                                <span>{{payment_to}}</span>
                             </td>
                         </tr>
                         <tr>
                             <td>
-                                <span>Invoice Date:</span>
-                            </td>
-                            <td style="text-align: right; width: 100px;">
-                                <span>{{invoice_date}}</span>
+                                <table style="border-collapse: collapse;">
+                                    <tr>
+                                        <td>
+                                            <span>Invoice Date:</span>
+                                        </td>
+                                        <td style="text-align: right; width: 100px;">
+                                            <span>{{invoice_date}}</span>
+                                        </td>
+                                    </tr>
+                                </table>
                             </td>
                         </tr>
                     </table>

@@ -16,6 +16,16 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             _vendorService = vendorService;
         }
 
+        [HttpGet]
+        [Route("vendors")]
+        public async Task<IActionResult> GetVendorsAsync([FromQuery] VendorCriteriaDto criteria)
+            => Ok(await _vendorService.GetVendorsAsync(criteria));
+
+        [HttpGet]
+        [Route("vendors/{id}")]
+        public async Task<IActionResult> GetVendorAsync(Guid id)
+            => Ok(await _vendorService.GetVendorAsync(id));
+
         [HttpPatch]
         [Route("vendors/{id}")]
         public async Task<IActionResult> PatchAsync(
