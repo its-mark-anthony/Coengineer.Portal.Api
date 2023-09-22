@@ -23,11 +23,7 @@ namespace Coengineer.Portal.Core
                                 .SelectMany(v => v.Errors)
                                 .Select(v =>
                                 {
-                                    return new Error()
-                                    {
-                                        Code = ErrorCode.ValidationError,
-                                        Message = v.ErrorMessage,
-                                    };
+                                    return new Error(ErrorCode.ValidationError, v.ErrorMessage);
                                 }).ToList();
 
                             return new BadRequestObjectResult(new

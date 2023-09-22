@@ -9,6 +9,9 @@
     <EmbeddedResource Remove="Events\Project\**" />
     <EntityDeploy Remove="Events\Project\**" />
     <None Remove="Events\Project\**" />
+    <None Remove="Configurations\Logging\" />
+    <None Remove="Configurations\Logging\Options\" />
+    <None Remove="Database\Filters\" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,6 +27,8 @@
     <PackageReference Include="Microsoft.AspNet.WebApi.Core" Version="5.2.9" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="6.0.4" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="6.0.4" />
+    <PackageReference Include="Sentry" Version="3.36.0" />
+    <PackageReference Include="Sentry.Extensions.Logging" Version="3.36.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -89,4 +94,9 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Configurations\Logging\" />
+    <Folder Include="Configurations\Logging\Options\" />
+    <Folder Include="Database\Filters\" />
+  </ItemGroup>
 </Project>

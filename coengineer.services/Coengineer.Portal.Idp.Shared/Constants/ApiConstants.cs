@@ -1,6 +1,6 @@
 ﻿namespace Coengineer.Portal.Idp.Shared
 {
-    public class ApiConstants
+    public class AuthConstants
     {
         #region CorsPolicy
         public const string CorsPolicyName = "IdpCorsPolicy";

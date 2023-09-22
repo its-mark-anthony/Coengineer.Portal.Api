@@ -5,21 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Scripts\Seeds\202208311107_Seed-applications.sql" />
-    <EmbeddedResource Include="Scripts\Seeds\202208311108_Seed-tenants.sql" />
-    <EmbeddedResource Include="Scripts\Seeds\202208311109_Seed-engineering-role.sql" />
-    <EmbeddedResource Include="Scripts\Seeds\202208411110_Seed-role-claims.sql" />
-    <EmbeddedResource Include="Scripts\202104291019_Create-Portal-Authentication.sql" />
-    <EmbeddedResource Include="Scripts\202107141625_Update-User-Roles.sql" />
-    <EmbeddedResource Include="Scripts\202108040940_Adjust-id-sequence.sql" />
-    <EmbeddedResource Include="Scripts\202208311105_Create-applications-table.sql" />
-    <EmbeddedResource Include="Scripts\202208311106_Create-tenants-table.sql" />
-    <EmbeddedResource Include="Scripts\202208311111_Optimize-user-role-claims.sql" />
-    <EmbeddedResource Include="Scripts\202208311112_Update-engineering-user-role.sql" />
-    <EmbeddedResource Include="Scripts\202308301729_Update-user-roles.sql" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="dbup-postgresql" Version="4.5.0" />
     <PackageReference Include="EFCore.NamingConventions" Version="6.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="6.0.0" />
@@ -33,6 +18,31 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Coengineer.Portal.Idp.Shared\Coengineer.Portal.Idp.Shared.csproj" />
+    <ProjectReference Include="..\..\coengineer.core\Coengineer.Portal.Core\Coengineer.Portal.Core.csproj" />
+    <ProjectReference Include="..\Coengineer.Portal.Idp.Models\Coengineer.Portal.Idp.Models.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Scripts\AlwaysRun\MasterData\0001-tenants-data.sql" />
+    <EmbeddedResource Include="Scripts\AlwaysRun\MasterData\0002-companies-data.sql" />
+    <EmbeddedResource Include="Scripts\AlwaysRun\MasterData\0003-applications-data.sql" />
+
+    <EmbeddedResource Include="Scripts\Seeds\202208311107_Seed-applications.sql" />
+    <EmbeddedResource Include="Scripts\Seeds\202208311108_Seed-tenants.sql" />
+    <EmbeddedResource Include="Scripts\Seeds\202208311109_Seed-engineering-role.sql" />
+    <EmbeddedResource Include="Scripts\Seeds\202208411110_Seed-role-claims.sql" />
+
+    <EmbeddedResource Include="Scripts\202104291019_Create-Portal-Authentication.sql" />
+    <EmbeddedResource Include="Scripts\202107141625_Update-User-Roles.sql" />
+    <EmbeddedResource Include="Scripts\202108040940_Adjust-id-sequence.sql" />
+    <EmbeddedResource Include="Scripts\202208311105_Create-applications-table.sql" />
+    <EmbeddedResource Include="Scripts\202208311106_Create-tenants-table.sql" />
+    <EmbeddedResource Include="Scripts\202208311111_Optimize-user-role-claims.sql" />
+    <EmbeddedResource Include="Scripts\202208311112_Update-engineering-user-role.sql" />
+    <EmbeddedResource Include="Scripts\202308301729_Update-user-roles.sql" />
+    <EmbeddedResource Include="Scripts\202309141602_update-applications-table.sql" />
+    <EmbeddedResource Include="Scripts\202309211830_create-companies-table.sql" />
+
+    <EmbeddedResource Include="Scripts\LastRun\202309211831_assign-user-to-tenant.sql" />
+  </ItemGroup>
 </Project>

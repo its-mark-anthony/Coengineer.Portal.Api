@@ -99,5 +99,13 @@
 
         string SmtpPassword { get; }
         #endregion
+
+        #region Sentry
+        string SentryAuthDsn { get; }
+
+        string SentryAdminDsn { get; }
+
+        string SentryEngineeringDsn { get; }
+        #endregion
     }
 }

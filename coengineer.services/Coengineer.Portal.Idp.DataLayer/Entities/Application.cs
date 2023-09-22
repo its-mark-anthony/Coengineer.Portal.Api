@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Coengineer.Portal.Idp.Models.Enums;
 
 namespace Coengineer.Portal.Idp.DataLayer
 {
@@ -8,7 +9,7 @@ namespace Coengineer.Portal.Idp.DataLayer
 
         public string NormalizedName { get; set; }
 
-        public string Code { get; set; }
+        public ApplicationBit Code { get; set; }
 
         public ICollection<ApplicationEnvironment> Environments { get; set; }
     }

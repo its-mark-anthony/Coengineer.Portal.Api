@@ -155,22 +155,6 @@
 
         #endregion
 
-        #region Authentication
-
-        public const string ClaimUserId = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier";
-
-        public const string ClaimGivenName = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname";
-
-        public const string ClaimSurname = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname";
-
-        public const string ClaimEmail = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress";
-
-        public const string ClaimMobilePhone = "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/mobilephone";
-
-        public const string ClaimRole = "http://schemas.microsoft.com/ws/2008/06/identity/claims/role";
-
-        #endregion
-
         #region Documentation
         public const string DocumentVersion = "v1";
 

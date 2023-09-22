@@ -2,6 +2,6 @@
 {
     public interface IDbMigration
     {
-        void StartDbMigration();
+        void ExecuteMigration();
     }
 }

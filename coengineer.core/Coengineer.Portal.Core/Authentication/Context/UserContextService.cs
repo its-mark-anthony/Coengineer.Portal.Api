@@ -23,12 +23,19 @@ namespace Coengineer.Portal.Core
 
             var claimsIdentity = (ClaimsIdentity)httpContextAccessor.HttpContext.User.Identity;
 
-            FirstName = GetClaimValue(claimsIdentity, ApiConstants.ClaimGivenName);
-            LastName = GetClaimValue(claimsIdentity, ApiConstants.ClaimSurname);
-            Email = GetClaimValue(claimsIdentity, ApiConstants.ClaimEmail);
-            MobilePhone = GetClaimValue(claimsIdentity, ApiConstants.ClaimMobilePhone);
+            var userIdString = GetClaimValue(claimsIdentity, AuthClaims.UserId);
+            if (!string.IsNullOrEmpty(userIdString))
+            {
+                Guid.TryParse(userIdString, out var userId);
+                UserId = userId;
+            }
 
-            claimsIdentity.TryGetClaimsValue(ApiConstants.ClaimRole, out var roleClaims);
+            FirstName = GetClaimValue(claimsIdentity, AuthClaims.GivenName);
+            LastName = GetClaimValue(claimsIdentity, AuthClaims.Surname);
+            Email = GetClaimValue(claimsIdentity, AuthClaims.Email);
+            MobilePhone = GetClaimValue(claimsIdentity, AuthClaims.MobilePhone);
+
+            claimsIdentity.TryGetClaimsValue(AuthClaims.Role, out var roleClaims);
             Roles = roleClaims ?? new List<string>();
 
             Permissions = Roles

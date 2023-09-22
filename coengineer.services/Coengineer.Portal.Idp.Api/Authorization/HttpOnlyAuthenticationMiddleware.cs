@@ -29,14 +29,14 @@ namespace Coengineer.Portal.Idp.Api
         private void UpdateAuthenticationContext(HttpContext context)
         {
             var jwtCookie = context.Request.Cookies[_jwtCookieName];
-            bool jwtHeaderIsNotPresent = !context.Request.Headers.ContainsKey(ApiConstants.HttpHeaderAuthorization);
+            bool jwtHeaderIsNotPresent = !context.Request.Headers.ContainsKey(AuthConstants.HttpHeaderAuthorization);
             bool jwtCookieIsExisting = !string.IsNullOrEmpty(jwtCookie);
 
             if (jwtHeaderIsNotPresent && jwtCookieIsExisting)
             {
                 // This would pass the bearer from cookie to gateway, 
                 // and pass through the header of ApiClientBase to go through microservices authentication.
-                context.Request.Headers.Append(ApiConstants.HttpHeaderAuthorization, $"Bearer {jwtCookie}");
+                context.Request.Headers.Append(AuthConstants.HttpHeaderAuthorization, $"Bearer {jwtCookie}");
             }
         }
     }

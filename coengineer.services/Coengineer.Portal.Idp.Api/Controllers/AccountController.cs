@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 namespace Coengineer.Portal.Idp.Api.Controllers
 {
     [ApiController]
-    [Route(ApiConstants.ApiRouteAccount)]
+    [Route(AuthConstants.ApiRouteAccount)]
     public class AccountController : ApiControllerBase
     {
         private readonly IMicroserviceSecrets secretsConfig;
@@ -29,7 +29,7 @@ namespace Coengineer.Portal.Idp.Api.Controllers
 
         [HttpPost]
         [Route("create")]
-        public async Task<IActionResult> CreateUserAsync([FromBody] UserRequestDto entity)
+        public async Task<IActionResult> CreateUserAsync([FromBody] AuthUserRequestDto entity)
         {
             var response = await accountService.CreateUserAsync(entity);
             return ApiResponse(response);

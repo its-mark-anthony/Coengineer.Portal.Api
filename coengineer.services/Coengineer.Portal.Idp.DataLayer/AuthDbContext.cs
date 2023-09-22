@@ -1,26 +1,35 @@
-﻿using Coengineer.Portal.Idp.Shared;
-using Microsoft.AspNetCore.Identity;
+﻿using System.Reflection;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
-using System.Reflection;
 
 namespace Coengineer.Portal.Idp.DataLayer
 {
-    public class AuthDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, string>
+    public class AuthDbContext : IdentityDbContext<AuthUser, AuthRole, string>, IDbContext
     {
+        public DbSet<Application> Applications { get; set; }
+        public DbSet<AuthTenant> Tenants { get; set; }
+        public DbSet<AuthCompany> Companies { get; set; }
+
+        private readonly IUserContext _userContext;
+
         public AuthDbContext(DbContextOptions<AuthDbContext> options)
             : base(options)
         {
         }
 
-        public AuthDbContext(IDbConnectionService dbSettings)
+        public AuthDbContext(IDbConfig dbConfig, IUserContext userContext)
             : base(new DbContextOptionsBuilder<DbContext>().UseNpgsql(
-                dbSettings.ConnectionString,
+                dbConfig.ConnectionString,
                 opt => opt.MigrationsHistoryTable("EfMigrationHistory".ToSnakeCase()))
                   .UseSnakeCaseNamingConvention().Options)
         {
+            _userContext = userContext;
         }
+
+        public IUserContext UserContext => _userContext;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

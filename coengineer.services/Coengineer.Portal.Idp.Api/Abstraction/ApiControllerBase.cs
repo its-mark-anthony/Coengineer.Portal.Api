@@ -1,4 +1,4 @@
-﻿using Coengineer.Portal.Idp.Models;
+﻿using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 

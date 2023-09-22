@@ -32,7 +32,7 @@ if (app.Environment.IsDevelopment())
     app.UseDeveloperExceptionPage();
 }
 
-app.UseCors(ApiConstants.CorsPolicyName);
+app.UseCors(AuthConstants.CorsPolicyName);
 app.UseRouting();
 
 // Use the authentication
