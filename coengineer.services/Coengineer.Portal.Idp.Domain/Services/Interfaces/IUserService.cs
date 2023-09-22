@@ -1,8 +1,10 @@
-﻿using Coengineer.Portal.Idp.Models;
-using Coengineer.Portal.Idp.Shared;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Coengineer.Portal.Idp.Models;
+using Coengineer.Portal.Idp.Shared;
+using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Idp.Domain
 {
@@ -10,9 +12,9 @@ namespace Coengineer.Portal.Idp.Domain
     {
         Task<Response<AuthUserDto>> GetUserInformationAsync(AuthUserCriteriaDto criteria);
 
-        Task<Response<AuthRoleDto>> GetUserRolesAsync(Guid id);
-        Task<Response<AuthRoleDto>> CreateUserRolesAsync(Guid id, AuthUserRoleCreateDto payload);
-        Task<Response<AuthRoleDto>> SaveUserRolesAsync(Guid id, AuthUserRoleSaveDto payload);
-        Task<Response<AuthRoleDto>> DeleteUserRolesAsync(Guid id, string role);
+        Task<Response<List<AuthRoleDto>>> GetUserRolesAsync(Guid id);
+        Task<Response<IdResponseDto>> CreateUserRolesAsync(Guid id, AuthUserRoleCreateDto payload);
+        Task<Response<IdResponseDto>> SaveUserRolesAsync(Guid id, AuthUserRoleSaveDto payload);
+        Task<Response<IdResponseDto>> DeleteUserRolesAsync(Guid id, string role);
     }
 }

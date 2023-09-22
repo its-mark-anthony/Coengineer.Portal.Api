@@ -50,11 +50,7 @@ namespace Coengineer.Portal.Shared
             var errors = new List<Error>();
             Array.ForEach(messages, message =>
             {
-                errors.Add(new Error()
-                {
-                    Code = ErrorCode.BadRequest,
-                    Message = message
-                });
+                errors.Add(new Error(ErrorCode.BadRequest, message));
             });
             return Error(HttpStatusCode.BadRequest, errors.ToArray());
         }
@@ -64,11 +60,7 @@ namespace Coengineer.Portal.Shared
             var errors = new List<Error>();
             Array.ForEach(messages, message =>
             {
-                errors.Add(new Error()
-                {
-                    Code = ErrorCode.DatabaseError,
-                    Message = message
-                });
+                errors.Add(new Error(ErrorCode.DatabaseError, message));
             });
             return Error(HttpStatusCode.BadRequest, errors.ToArray());
         }
@@ -78,11 +70,7 @@ namespace Coengineer.Portal.Shared
             var errors = new List<Error>();
             Array.ForEach(messages, message =>
             {
-                errors.Add(new Error()
-                {
-                    Code = ErrorCode.NotFound,
-                    Message = message
-                });
+                errors.Add(new Error(ErrorCode.NotFound, message));
             });
             return Error(HttpStatusCode.BadRequest, errors.ToArray());
         }
@@ -102,11 +90,7 @@ namespace Coengineer.Portal.Shared
             var errors = new List<Error>();
             Array.ForEach(messages, message =>
             {
-                errors.Add(new Error()
-                {
-                    Code = ErrorCode.UnprocessableEntity,
-                    Message = message
-                });
+                errors.Add(new Error(ErrorCode.UnprocessableEntity, message));
             });
             return Error(HttpStatusCode.UnprocessableEntity, errors.ToArray());
         }
@@ -121,11 +105,7 @@ namespace Coengineer.Portal.Shared
             var errors = new List<Error>();
             Array.ForEach(messages, message =>
             {
-                errors.Add(new Error()
-                {
-                    Code = ErrorCode.Forbidden,
-                    Message = message
-                });
+                errors.Add(new Error(ErrorCode.Forbidden, message));
             });
             return Error(HttpStatusCode.Forbidden, errors.ToArray());
         }

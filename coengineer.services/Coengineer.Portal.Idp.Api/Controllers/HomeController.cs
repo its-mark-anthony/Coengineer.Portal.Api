@@ -5,7 +5,7 @@ namespace Coengineer.Portal.Idp.Api.Controllers
 {
     [ApiController]
     [Route("")]
-    [Route(ApiConstants.ApiRouteHome)]
+    [Route(AuthConstants.ApiRouteHome)]
     public class HomeController : ControllerBase
     {
         public IActionResult Index()

@@ -29,9 +29,8 @@ namespace Coengineer.Portal.Administration.Api
                 return new AdministrationDbContext(dbConnectionService, userContext);
             });
 
-            services.BuildServiceProvider()
-                .GetService<AdministrationDbContext>()
-                .UpdateDatabaseMigration();
+            services.AddTransient<IDbMigration, AdministrationDbMigration>();
+            services.BuildServiceProvider().GetService<IDbMigration>().ExecuteMigration();
 
             services.ConfigureQueryDatabase("Coengineer.Portal.Administration.DataLayer");
             services.ConfigureCommandDatabase("Coengineer.Portal.Administration.DataLayer");

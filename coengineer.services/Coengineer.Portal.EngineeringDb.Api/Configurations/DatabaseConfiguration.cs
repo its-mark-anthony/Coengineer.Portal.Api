@@ -29,9 +29,8 @@ namespace Coengineer.Portal.EngineeringDb.Api
                 return new EngineeringDbContext(dbConnectionService, userContext);
             });
 
-            services.BuildServiceProvider()
-                .GetService<EngineeringDbContext>()
-                .UpdateDatabaseMigration();
+            services.AddTransient<IDbMigration, EngineeringDbMigration>();
+            services.BuildServiceProvider().GetService<IDbMigration>().ExecuteMigration();
 
             services.ConfigureQueryDatabase("Coengineer.Portal.EngineeringDb.DataLayer");
             services.ConfigureCommandDatabase("Coengineer.Portal.EngineeringDb.DataLayer");

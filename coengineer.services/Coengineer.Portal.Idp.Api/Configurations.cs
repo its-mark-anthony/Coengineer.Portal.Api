@@ -1,7 +1,11 @@
-﻿using Coengineer.Portal.Core.Config;
+﻿using System;
+using System.Text;
+using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Config;
 using Coengineer.Portal.Idp.DataLayer;
 using Coengineer.Portal.Idp.Domain;
 using Coengineer.Portal.Idp.Shared;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
@@ -9,8 +13,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Text;
 
 namespace Coengineer.Portal.Idp.Api
 {
@@ -47,7 +49,7 @@ namespace Coengineer.Portal.Idp.Api
             services.AddCors(options =>
             {
                 options.AddPolicy(
-                    ApiConstants.CorsPolicyName,
+                    AuthConstants.CorsPolicyName,
                     builder =>
                     {
                         builder.SetIsOriginAllowed((origin) => { return true; });
@@ -61,8 +63,11 @@ namespace Coengineer.Portal.Idp.Api
 
         public static IServiceCollection ConfigureDatabase(this IServiceCollection services, IMicroserviceSecrets secretsConfig)
         {
-            services.AddSingleton<IDbConnectionService, DbConnectionService>(
-                config => new DbConnectionService()
+            services.AddHttpContextAccessor();
+            services.AddScoped<IUserContext, UserContextService>();
+
+            services.AddSingleton<IDbConfig, DbConfigBase>(
+                config => new DbConfigBase()
                 {
                     Host = secretsConfig.DbHost,
                     Port = Convert.ToUInt16(secretsConfig.DbPort),
@@ -71,14 +76,19 @@ namespace Coengineer.Portal.Idp.Api
                     Password = secretsConfig.DbPassword
                 }
             );
+
             services.AddTransient(provider =>
             {
-                var dbConnectionService = provider.GetRequiredService<IDbConnectionService>();
-                return new AuthDbContext(dbConnectionService);
+                var dbConfig = provider.GetRequiredService<IDbConfig>();
+                var userContext = provider.GetRequiredService<IUserContext>();
+                return new AuthDbContext(dbConfig, userContext);
             });
 
-            services.AddScoped<IMigrationService, MigrationService>();
-            services.BuildServiceProvider().GetService<IMigrationService>().StartDatabaseMigration();
+            services.AddTransient<IDbMigration, AuthDbMigration>();
+            services.BuildServiceProvider().GetService<IDbMigration>().ExecuteMigration();
+
+            services.ConfigureQueryDatabase("Coengineer.Portal.Idp.DataLayer");
+            services.ConfigureCommandDatabase("Coengineer.Portal.Idp.DataLayer");
             return services;
         }
 
@@ -131,7 +141,7 @@ namespace Coengineer.Portal.Idp.Api
 
             // Setting up identity for the Identity Library
             // For Reference: https://stackoverflow.com/questions/55361533/addidentity-vs-addidentitycore
-            services.AddIdentityCore<ApplicationUser>(setup =>
+            services.AddIdentityCore<AuthUser>(setup =>
             {
                 setup.Password.RequiredLength = 8;
                 setup.Password.RequireDigit = true;
@@ -142,10 +152,10 @@ namespace Coengineer.Portal.Idp.Api
                 setup.SignIn.RequireConfirmedEmail = true;
                 setup.SignIn.RequireConfirmedPhoneNumber = false;
             })
-            .AddRoles<ApplicationRole>()
-            .AddSignInManager<SignInManager<ApplicationUser>>()
-            .AddUserManager<UserManager<ApplicationUser>>()
-            .AddClaimsPrincipalFactory<UserClaimsPrincipalFactory<ApplicationUser, ApplicationRole>>()
+            .AddRoles<AuthRole>()
+            .AddSignInManager<SignInManager<AuthUser>>()
+            .AddUserManager<UserManager<AuthUser>>()
+            .AddClaimsPrincipalFactory<UserClaimsPrincipalFactory<AuthUser, AuthRole>>()
             .AddEntityFrameworkStores<AuthDbContext>()
             .AddDefaultTokenProviders();
 

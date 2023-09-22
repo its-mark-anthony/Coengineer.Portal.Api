@@ -79,11 +79,7 @@ namespace Coengineer.Portal.Core
             }
             catch (Exception ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.GatewayTimeout,
-                    Message = ex.Message
-                };
+                var error = new Error(ErrorCode.GatewayTimeout, ex.Message);
                 return Response<IdResponseDto>.GatewayTimeoutError(error);
             }
         }
@@ -101,11 +97,7 @@ namespace Coengineer.Portal.Core
                 var createResult = await createRequest.ExecuteAsync();
                 if (createResult.Failed)
                 {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = createResult.ErrorMessage
-                    };
+                    var error = new Error(ErrorCode.DatabaseError, createResult.ErrorMessage);
                     return Response<TDetailsDto>.BadRequestError(error);
                 }
 
@@ -116,11 +108,7 @@ namespace Coengineer.Portal.Core
             }
             catch (Exception ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.GatewayTimeout,
-                    Message = ex.Message
-                };
+                var error = new Error(ErrorCode.GatewayTimeout, ex.Message);
                 return Response<TDetailsDto>.GatewayTimeoutError(error);
             }
         }
@@ -144,11 +132,7 @@ namespace Coengineer.Portal.Core
                 var obtainedEntity = queryResult.Data?.FirstOrDefault();
                 if (queryResult.Failed || Equals(obtainedEntity, null))
                 {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.NotFound,
-                        Message = queryResult.ErrorMessage
-                    };
+                    var error = new Error(ErrorCode.NotFound, queryResult.ErrorMessage);
                     return Response<TDetailsDto>.UnprocessableEntityError(error);
                 }
 
@@ -158,11 +142,7 @@ namespace Coengineer.Portal.Core
                 var updateResult = await updateRequest.ExecuteAsync();
                 if (updateResult.Failed)
                 {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.DatabaseError,
-                        Message = updateResult.ErrorMessage
-                    };
+                    var error = new Error(ErrorCode.DatabaseError, updateResult.ErrorMessage);
                     return Response<TDetailsDto>.UnprocessableEntityError(error);
                 }
 
@@ -173,11 +153,7 @@ namespace Coengineer.Portal.Core
             }
             catch (Exception ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.GatewayTimeout,
-                    Message = ex.Message
-                };
+                var error = new Error(ErrorCode.GatewayTimeout, ex.Message);
                 return Response<TDetailsDto>.GatewayTimeoutError(error);
             }
         }
@@ -192,11 +168,7 @@ namespace Coengineer.Portal.Core
                 var obtainedEntity = DbContext.Set<TEntity>().FirstOrDefault(entity => entity.Id == id);
                 if (Equals(obtainedEntity, null))
                 {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.NotFound,
-                        Message = Resource.GetString(CoreResource.EntityNotFound, id)
-                    };
+                    var error = new Error(ErrorCode.NotFound, Resource.GetString(CoreResource.EntityNotFound, id));
                     return Response<TDetailsDto>.UnprocessableEntityError(error);
                 }
 
@@ -205,11 +177,7 @@ namespace Coengineer.Portal.Core
                 var deleteResult = await deleteRequest.ExecuteAsync();
                 if (deleteResult.Failed)
                 {
-                    var error = new Error()
-                    {
-                        Code = ErrorCode.NotFound,
-                        Message = deleteResult.ErrorMessage
-                    };
+                    var error = new Error(ErrorCode.NotFound, deleteResult.ErrorMessage);
                     return Response<TDetailsDto>.UnprocessableEntityError(error);
                 }
 
@@ -220,11 +188,7 @@ namespace Coengineer.Portal.Core
             }
             catch (Exception ex)
             {
-                var error = new Error()
-                {
-                    Code = ErrorCode.GatewayTimeout,
-                    Message = ex.Message
-                };
+                var error = new Error(ErrorCode.GatewayTimeout, ex.Message);
                 return Response<TDetailsDto>.GatewayTimeoutError(error);
             }
         }

@@ -27,5 +27,15 @@ namespace Coengineer.Portal.Shared
         InvalidRequest,
 
         ValidationError,
+
+        // For Auth
+        UserNotFound,
+        EmailNotConfirmed,
+        InvalidUserAccount,
+        InvalidPasswordFormat,
+        InvalidConfirmEmailToken,
+        InvalidTokenProvided,
+        RoleNotFound,
+        CompanyNotFound
     }
 }

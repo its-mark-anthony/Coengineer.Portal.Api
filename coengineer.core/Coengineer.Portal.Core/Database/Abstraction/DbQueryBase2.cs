@@ -30,7 +30,7 @@ namespace Coengineer.Portal.Core
     public abstract class DbQueryBase2<TEntity, TCriteria> : IDbQuery2<TEntity, TCriteria>
         where TEntity : class, new()
     {
-        protected DbContextBase DbContext { get; }
+        protected IDbContext DbContext { get; }
         protected IUserContext UserContext { get; }
 
         protected Expression<Func<TEntity, object>> _orderBy = null;
@@ -41,7 +41,7 @@ namespace Coengineer.Portal.Core
         private bool _skipPagination;
         private bool _skipCount;
 
-        public DbQueryBase2(DbContextBase dbContext)
+        public DbQueryBase2(IDbContext dbContext)
         {
             DbContext = dbContext;
             UserContext = dbContext.UserContext;

@@ -81,5 +81,11 @@
         public string SmtpUser { get; set; }
 
         public string SmtpPassword { get; set; }
+
+        public string SentryAuthDsn { get; set; }
+
+        public string SentryAdminDsn { get; set; }
+
+        public string SentryEngineeringDsn { get; set; }
     }
 }

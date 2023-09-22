@@ -6,6 +6,17 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Coengineer.Portal.Idp.Shared\Coengineer.Portal.Idp.Shared.csproj" />
+    <ProjectReference Include="..\..\coengineer.core\Coengineer.Portal.Models\Coengineer.Portal.Models.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Remove="Entities\Application\" />
+    <None Remove="Enums\" />
+    <None Remove="Entities\Company\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Entities\Application\" />
+    <Folder Include="Enums\" />
+    <Folder Include="Entities\Company\" />
+  </ItemGroup>
 </Project>

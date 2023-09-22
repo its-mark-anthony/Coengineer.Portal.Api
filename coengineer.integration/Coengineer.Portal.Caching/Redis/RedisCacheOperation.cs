@@ -123,9 +123,10 @@ namespace Coengineer.Portal.Caching.Redis
 
         private string GetConnectionString()
         {
-            if (_config.Host.Equals("localhost"))
+            // Check localhost or docker default ip.
+            if (_config.Host.Equals("localhost") || _config.Host.Equals("172.17.0.1"))
             {
-                return $"{_config.Host},allowAdmin=true";
+                return $"{_config.Host}:{_config.Port},allowAdmin=true";
             }
 
             return $"{_config.Host}:{_config.Port}," +

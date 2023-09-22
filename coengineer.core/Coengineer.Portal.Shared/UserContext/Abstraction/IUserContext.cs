@@ -7,6 +7,8 @@ namespace Coengineer.Portal.Shared
     {
         public Guid UserId { get; set; }
 
+        public Guid TenantId { get; set; }
+
         public Guid CompanyId { get; set; }
 
         bool BypassSecurity { get; set; }

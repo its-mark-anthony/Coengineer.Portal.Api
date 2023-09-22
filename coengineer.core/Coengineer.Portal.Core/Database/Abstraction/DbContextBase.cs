@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Coengineer.Portal.Shared;
@@ -9,7 +7,7 @@ using NodaTime;
 
 namespace Coengineer.Portal.Core
 {
-    public class DbContextBase : DbContext
+    public class DbContextBase : DbContext, IDbContext
     {
         private readonly IDbConfig _dbConfig;
         private readonly IUserContext _userContext;
@@ -72,42 +70,6 @@ namespace Coengineer.Portal.Core
             {
                 entry.State = EntityState.Detached;
             }
-        }
-
-        /// <summary>
-        /// Updates any pending migration to database
-        /// </summary>
-        public void UpdateDatabaseMigration()
-        {
-            try
-            {
-                if (Database.GetPendingMigrations().Any())
-                {
-                    Database.Migrate();
-                    Debug.WriteLine($"{GetType().Name} Successfully migrated the database.");
-                }
-                else
-                {
-                    Debug.WriteLine($"{GetType().Name} Database is up to date.");
-                }
-
-                StartDbUpMigration();
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine(ex.Message);
-            }
-        }
-
-        /// <summary>
-        /// Start DbUp Migrations
-        /// </summary>
-        private void StartDbUpMigration()
-        {
-            var connectionString = _dbConfig.ConnectionString;
-            var assembly = GetType().Assembly;
-
-            DbUpMigration.Start(connectionString, assembly);
         }
 
         private void UpdateEntityBaseInfo<TEntity>(TEntity entity, EntityState entityState)

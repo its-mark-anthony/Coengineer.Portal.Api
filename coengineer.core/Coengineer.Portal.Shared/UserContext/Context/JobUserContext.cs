@@ -10,6 +10,7 @@ namespace Coengineer.Portal.Shared
             if (contextModel == null) return;
 
             UserId = contextModel.UserId;
+            TenantId = contextModel.TenantId;
             CompanyId = contextModel.CompanyId;
 
             var listNames = contextModel.FullName
@@ -26,6 +27,7 @@ namespace Coengineer.Portal.Shared
     public class JobUserContextModel
     {
         public Guid UserId { get; set; }
+        public Guid TenantId { get; set; }
         public Guid CompanyId { get; set; }
         public string FullName { get; set; }
     }
