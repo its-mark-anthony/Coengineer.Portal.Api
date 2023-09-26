@@ -1,14 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Security.Claims;
 using System.Threading.Tasks;
 using AutoMapper;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Idp.DataLayer;
 using Coengineer.Portal.Idp.DataLayer.Queries;
-using Coengineer.Portal.Idp.Infrastructure.Properties;
 using Coengineer.Portal.Idp.Models;
-using Coengineer.Portal.Idp.Shared;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -73,7 +69,7 @@ namespace Coengineer.Portal.Idp.Domain
                 }
 
                 // Get User Information
-                var userInfo = await userManager.FindByIdAsync(userContext.UserId.ToString());
+                var userInfo = await userManager.FindByEmailAsync(userContext.Email);
                 if (Equals(userInfo, null))
                 {
                     throw new RequestException(

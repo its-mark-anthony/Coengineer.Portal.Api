@@ -9,10 +9,11 @@ begin
 
     insert into companies (id, tenant_id, name, code, is_active)
     values (coengineer_id, 'da77a745-2dcf-418b-add5-c375717e51ce', 'Coengineer Pty Ltd', 'CE-INTERNAL', true),
-      (traffictech_id, 'ecbad717-f346-4cdf-85f3-60f5474dbdbd', 'Traffic Tech Pty Ltd', 'TT-INTERNAL', true),
-      (traffictech_llc_id, 'fc4e90ec-7039-4db9-99bd-1a1fff061dfc', 'Traffic Tech LLC Pty Ltd', 'TTLLC-INTERNAL', true)
+      (traffictech_id, 'da77a745-2dcf-418b-add5-c375717e51ce', 'Traffic Tech Pty Ltd', 'TT-INTERNAL', true),
+      (traffictech_llc_id, 'da77a745-2dcf-418b-add5-c375717e51ce', 'Traffic Tech LLC Pty Ltd', 'TTLLC-INTERNAL', true)
     on conflict (id) do update
     set name = excluded.name,
+      tenant_id = excluded.tenant_id,
       code = excluded.code;
 
   end if;

@@ -38,7 +38,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             return query.Select(user => new UserIdentityDto
             {
                 UserId = user.Id,
-                CompanyId = user.CompanyId.HasValue ? user.CompanyId.Value : System.Guid.Empty,
+                TenantId = UserContext.TenantId,
+                CompanyId = UserContext.CompanyId,
                 DepartmentId = user.DepartmentId.HasValue ? user.DepartmentId.Value : System.Guid.Empty,
                 FirstName = user.FirstName,
                 LastName = user.LastName,
