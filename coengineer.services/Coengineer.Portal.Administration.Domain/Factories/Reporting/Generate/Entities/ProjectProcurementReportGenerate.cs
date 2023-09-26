@@ -148,7 +148,7 @@ namespace Coengineer.Portal.Administration.Domain
             // Table row items
             foreach (ProcurementLineItemDto item in lineItems)
                 content.AppendFormat("<tr><td class=\"description\">{0}</td><td class=\"quantity\">{1}</td><td class=\"price\">{2}</td><td class=\"amount\">{3}</td></tr>",
-                    item.Description,
+                    item.DisplayedItem,
                     item.Quantity.ToString("0.00"),
                     item.UnitPrice.ToString("#,##0.00"),
                     item.TotalAmount.ToString("#,##0.00"));

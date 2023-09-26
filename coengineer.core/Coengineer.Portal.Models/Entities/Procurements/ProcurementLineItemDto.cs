@@ -24,5 +24,7 @@ namespace Coengineer.Portal.Models
         public DeliveryStatus Status { get; set; }
 
         public decimal TotalAmount => UnitPrice * Quantity;
+
+        public string DisplayedItem => !string.IsNullOrEmpty(Description) ? Description : Code;
     }
 }

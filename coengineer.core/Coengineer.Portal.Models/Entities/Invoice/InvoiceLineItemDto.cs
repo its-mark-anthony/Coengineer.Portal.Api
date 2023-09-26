@@ -25,6 +25,7 @@ namespace Coengineer.Portal.Models
 
         public decimal Amount => UnitPrice * Quantity;
 
-        public string DisplayedItem => ItemId.HasValue ? $"{Item?.Code}: {Item?.Name}" : OtherItem;
+        public string DisplayedItem => !string.IsNullOrEmpty(Description) ? Description :
+            ItemId.HasValue ? $"{Item?.Code}: {Item?.Name}" : OtherItem;
     }
 }
