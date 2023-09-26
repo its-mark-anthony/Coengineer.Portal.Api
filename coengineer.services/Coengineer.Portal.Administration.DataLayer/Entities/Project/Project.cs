@@ -1,16 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class Project : DbEntityBase
+    public class Project : DbEntityBase, IDbTenant, IDbCompany
     {
-        public Guid? CompanyId { get; set; }
-
         public string Name { get; set; }
 
         public string Description { get; set; }
@@ -31,6 +28,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public decimal? TotalContractValue { get; set; }
 
+        public Guid? ClientId { get; set; }
+
         public Guid? ProjectManagerId { get; set; }
 
         public decimal? Cost { get; set; }
@@ -48,5 +47,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual ICollection<UserProject> UserProjects { get; set; }
 
         public virtual IEnumerable<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
+
+        /* Multi-Tenancy */ 
+        public Guid TenantId { get; set; }
+        public Guid CompanyId { get; set; }
     }
 }

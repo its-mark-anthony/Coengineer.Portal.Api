@@ -30,6 +30,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(report => report.ReportRowGroups)
                     .ThenInclude(group => group.ReportColumn)
 
+                // Filter by Tenant and Company
+                .Where(report => report.TenantId == UserContext.TenantId &&
+                    report.CompanyId == UserContext.CompanyId)
                 .WherePropertyExists(_criteria.EntityTypes,
                     (source => source.EntityType, targetType => targetType))
                 .ConditionalWhere(() => _criteria.Id.HasValue,

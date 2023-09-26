@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override async Task BuildCommandAsync()
         {
-            _project.CompanyId = _cmd.CompanyId;
+            _project.ClientId = _cmd.ClientId;
             _project.Name = _cmd.Name;
             _project.Description = _cmd.Description;
             _project.Code = _cmd.Code;
@@ -98,7 +98,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public ProjectStatus Status { get; set; }
 
-        public Guid CompanyId { get; set; }
+        public Guid ClientId { get; set; }
 
         public ContractModal ContractModal { get; set; }
 

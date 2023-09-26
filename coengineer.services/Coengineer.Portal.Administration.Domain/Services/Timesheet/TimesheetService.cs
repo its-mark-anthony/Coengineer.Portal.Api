@@ -242,13 +242,15 @@ namespace Coengineer.Portal.Administration.Domain
                             timesheetOverdueSummary.UnsubmittedTimesheets.AddRange(noTimesheet);
                         }
                     }
+
+                    var timesheets = timesheetOverdueSummary.UnsubmittedTimesheets
+                        .Where(entity => entity.TotalHours.Equals(0))
+                        .ToList();
+
+                    return Response<List<TimesheetOverdueDto>>.Success(timesheets, timesheets.Count);
                 }
 
-                var timesheets = timesheetOverdueSummary.UnsubmittedTimesheets
-                    .Where(entity => entity.TotalHours.Equals(0))
-                    .ToList();
-
-                return Response<List<TimesheetOverdueDto>>.Success(timesheets, timesheets.Count);
+                return Response<List<TimesheetOverdueDto>>.Success(new List<TimesheetOverdueDto>());
             }
             catch (Exception ex)
             {

@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Core
         {
             SetUserIdentity(httpContextAccessor);
             SetUserId(httpContextAccessor);
-            SetCompanyId(httpContextAccessor);
+            //SetCompanyId(httpContextAccessor);
             SetBypassSecurityFlag(httpContextAccessor);
         }
 
@@ -23,6 +23,7 @@ namespace Coengineer.Portal.Core
 
             var claimsIdentity = (ClaimsIdentity)httpContextAccessor.HttpContext.User.Identity;
 
+            // Note: User Id of Auth is different to user id on portal. As of current overwritten on identity
             var userIdString = GetClaimValue(claimsIdentity, AuthClaims.UserId);
             if (!string.IsNullOrEmpty(userIdString))
             {

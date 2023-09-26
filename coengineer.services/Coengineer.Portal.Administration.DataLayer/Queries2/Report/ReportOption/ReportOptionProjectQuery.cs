@@ -27,7 +27,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     project => project.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
-                    project => _criteria.Ids.Contains(project.Id));
+                    project => _criteria.Ids.Contains(project.Id))
+                // Filter by Tenant and Company
+                .Where(project => project.TenantId == UserContext.TenantId &&
+                    project.CompanyId == UserContext.CompanyId);
 
             return query
                 .OrderBy(entity => entity.Status)

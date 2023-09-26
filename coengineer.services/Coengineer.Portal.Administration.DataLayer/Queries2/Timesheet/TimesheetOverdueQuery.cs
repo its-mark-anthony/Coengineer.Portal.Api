@@ -31,6 +31,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(history => history.Approver)
                         .ThenInclude(approver => approver.User)
                 .AsSplitQuery()
+                // Filter by Tenant and Company
+                .Where(timesheet => timesheet.TenantId == UserContext.TenantId &&
+                    timesheet.CompanyId == UserContext.CompanyId)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     timesheet => timesheet.Id == _criteria.Id)
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
@@ -44,6 +47,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                     timesheet => timesheet.TimesheetDailies
                         .Any(daily => daily.DateEntry >= _criteria.DateFrom.Value
                             && daily.DateEntry <= _criteria.DateTo.Value));
+
+            if (!query.Any())
+            {
+                return new List<TimesheetOverdueSummaryDto>().AsQueryable();
+            }
 
             var unsubmittedStatuses = CommonUtility.GetUnsubmittedStatuses();
             var overdues = new List<TimesheetOverdueSummaryDto>

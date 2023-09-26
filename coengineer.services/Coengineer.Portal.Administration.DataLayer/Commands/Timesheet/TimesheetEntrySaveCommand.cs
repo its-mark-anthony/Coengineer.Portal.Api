@@ -32,7 +32,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             _timesheet.TimesheetDailies ??= new List<TimesheetDaily>();
 
             if (_timesheet.Id == Guid.Empty)
+            {
                 _timesheet.UserId = UserContext.UserId;
+                _timesheet.TenantId = UserContext.TenantId;
+                _timesheet.CompanyId = UserContext.CompanyId;
+            }
 
             _timesheet.DateFrom = _cmd.DateFrom;
             _timesheet.DateTo = _cmd.DateTo;

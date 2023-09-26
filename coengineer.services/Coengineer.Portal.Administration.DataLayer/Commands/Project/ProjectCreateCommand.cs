@@ -27,7 +27,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             _createEntityRef = new Project()
             {
-                CompanyId = _cmd.CompanyId,
+                ClientId = _cmd.ClientId,
                 Name = _cmd.Name,
                 Description = _cmd.Description,
                 Code = _cmd.Code,
@@ -85,7 +85,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public ProjectStatus Status { get; set; }
 
-        public Guid? CompanyId { get; set; }
+        public Guid? ClientId { get; set; }
 
         public ContractModal ContractModal { get; set; }
 

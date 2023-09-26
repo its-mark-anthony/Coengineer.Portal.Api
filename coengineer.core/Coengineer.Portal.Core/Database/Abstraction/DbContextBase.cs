@@ -102,6 +102,23 @@ namespace Coengineer.Portal.Core
                     var authorizedCompanyEntity = (IEntityCompanyAuthorized)entity;
                     authorizedCompanyEntity.CompanyId = UserContext.CompanyId;
                 }
+
+                // Set Tenant information
+                var tenantEntity = entity.GetType().GetInterface(nameof(IDbTenant));
+                if (tenantEntity != null)
+                {
+                    var tenantRef = (IDbTenant)entity;
+                    if (tenantRef.TenantId.Equals(Guid.Empty)) { tenantRef.TenantId = UserContext.TenantId; }
+                }
+
+                // Set Company information
+                var companyEntity = entity.GetType().GetInterface(nameof(IDbCompany));
+                if (companyEntity != null)
+                {
+                    var companyRef = (IDbCompany)entity;
+                    if (companyRef.CompanyId.Equals(Guid.Empty)) { companyRef.CompanyId = UserContext.CompanyId; }
+
+                }
             }
             else if (entityState == EntityState.Modified)
             {

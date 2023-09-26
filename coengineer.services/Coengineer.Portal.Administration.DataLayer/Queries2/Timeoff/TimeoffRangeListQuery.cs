@@ -35,6 +35,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(range => range.ApprovalHistories)
                     .ThenInclude(history => history.Approver)
                         .ThenInclude(approver => approver.User)
+                // Filter by Tenant and Company
+                .Where(range => range.TenantId == UserContext.TenantId &&
+                    range.CompanyId == UserContext.CompanyId)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     range => range.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => _criteria.UserId.HasValue,

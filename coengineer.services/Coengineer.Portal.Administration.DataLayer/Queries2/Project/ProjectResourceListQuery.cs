@@ -31,6 +31,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                             .ThenInclude(daily => daily.Timesheet)
                 .Include(project => project.ProjectResources)
                     .ThenInclude(resource => resource.User)
+                // Filter by Tenant and Company
+                .Where(project => project.TenantId == UserContext.TenantId &&
+                    project.CompanyId == UserContext.CompanyId)
                 .ConditionalWhere(() => _criteria.ProjectId.HasValue,
                     project => project.Id.Equals(_criteria.ProjectId.Value));
 

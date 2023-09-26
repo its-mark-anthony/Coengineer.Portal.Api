@@ -41,7 +41,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             _cloneEntityRef.EndDate = _cmd.EndDate;
             _cloneEntityRef.Status = _cmd.Status;
             _cloneEntityRef.ContractModal = _cmd.ContractModal;
-            _cloneEntityRef.CompanyId = _cmd.CompanyId;
+            _cloneEntityRef.ClientId = _cmd.ClientId;
             _cloneEntityRef.BillingRate = _cmd.BillingRate;
 
             await DbContext.AddAsync(_cloneEntityRef);
@@ -100,7 +100,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public ContractModal ContractModal { get; set; }
 
-        public Guid? CompanyId { get; set; }
+        public Guid? ClientId { get; set; }
 
         public BillingRate? BillingRate { get; set; }
     }

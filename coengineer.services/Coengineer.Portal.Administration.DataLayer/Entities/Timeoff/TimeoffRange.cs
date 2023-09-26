@@ -8,7 +8,7 @@ using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public class TimeoffRange : DbEntityBase, IEntityUserAuthorized
+    public class TimeoffRange : DbEntityBase, IEntityUserAuthorized, IDbTenant, IDbCompany
     {
         public Guid UserId { get; set; }
 
@@ -44,5 +44,9 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         [NotMapped]
         public virtual ICollection<Attachment> Attachments { get; set; }
+
+         /* Multi-Tenancy */
+        public Guid TenantId { get; set; }
+        public Guid CompanyId { get; set; }
     }
 }

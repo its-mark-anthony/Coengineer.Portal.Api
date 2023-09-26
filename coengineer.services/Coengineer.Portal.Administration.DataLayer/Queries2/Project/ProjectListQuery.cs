@@ -36,7 +36,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .AsNoTracking()
                 .ToList();
             if (!string.IsNullOrWhiteSpace(_criteria.CompanyName))
-                _criteria.CompanyId = companies
+                _criteria.ClientId = companies
                     .FirstOrDefault(company => company.Name.Contains(_criteria.CompanyName))?.Id;
 
             var query = context.Projects
@@ -46,6 +46,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                         .ThenInclude(task => task.TimesheetEntries)
                 .Include(project => project.EntityModuleApprovalPaths)
                     .ThenInclude(path => path.ApprovalPath)
+                // Filter by Tenant and Company
+                .Where(project => project.TenantId == UserContext.TenantId &&
+                    project.CompanyId == UserContext.CompanyId)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     project => project.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
@@ -65,8 +68,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     project => project.StartDate >= _criteria.StartDate)
                 .ConditionalWhere(() => _criteria.EndDate.HasValue,
                     project => project.EndDate <= _criteria.EndDate)
-                .ConditionalWhere(() => _criteria.CompanyId.HasValue,
-                    project => project.CompanyId == _criteria.CompanyId.Value)
+                .ConditionalWhere(() => _criteria.ClientId.HasValue,
+                    project => project.CompanyId == _criteria.ClientId.Value)
                 .ConditionalWhere(() => _criteria.ShowAllProjects.HasValue && !_criteria.ShowAllProjects.Value,
                     project => GetProjectsIdByUserId(UserContext.UserId).Contains(project.Id))
                 .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
@@ -121,7 +124,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Instant? EndDate { get; set; }
 
-        public Guid? CompanyId { get; set; }
+        public Guid? ClientId { get; set; }
 
         public IEnumerable<Guid> TaskIds { get; set; }
 
