@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Idp.DataLayer;
+using Coengineer.Portal.Idp.DataLayer.Queries;
 using Coengineer.Portal.Idp.Models;
 using Microsoft.AspNetCore.Identity;
 
@@ -26,6 +27,10 @@ namespace Coengineer.Portal.Idp.Api
             #region Login
             CreateMap<LoginRequestDto, AuthUser>(MemberList.Destination).ReverseMap();
             CreateMap<LoginDto, SignInResult>(MemberList.Destination).ReverseMap();
+            #endregion
+
+            #region Company
+            CreateMap<AuthCompanyFilterDto, CompanyQueryFilter>(MemberList.Destination);
             #endregion
         }
     }

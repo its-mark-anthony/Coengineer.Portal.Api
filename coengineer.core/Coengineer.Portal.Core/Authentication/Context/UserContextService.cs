@@ -30,6 +30,20 @@ namespace Coengineer.Portal.Core
                 UserId = userId;
             }
 
+            var tenantIdString = GetClaimValue(claimsIdentity, AuthClaims.TenantId);
+            if (!string.IsNullOrEmpty(tenantIdString))
+            {
+                Guid.TryParse(tenantIdString, out var tenantId);
+                TenantId = tenantId;
+            }
+
+            var companyIdString = GetClaimValue(claimsIdentity, AuthClaims.CompanyId);
+            if (!string.IsNullOrEmpty(companyIdString))
+            {
+                Guid.TryParse(companyIdString, out var companyId);
+                CompanyId = companyId;
+            }
+
             FirstName = GetClaimValue(claimsIdentity, AuthClaims.GivenName);
             LastName = GetClaimValue(claimsIdentity, AuthClaims.Surname);
             Email = GetClaimValue(claimsIdentity, AuthClaims.Email);
