@@ -70,7 +70,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var taxPercentage = GetTaxPercentage();
             var summary = query
-                .OrderBy(entity => entity.CreatedOn)
+                .OrderBy(entity => entity.OrderNo)
                 .Select(entity => MapToProcurementDto(entity, taxPercentage,
                     currentUserApprover, currentUserApprovalPath, UserContext));
 
