@@ -12,6 +12,7 @@
     <None Remove="Configurations\Logging\" />
     <None Remove="Configurations\Logging\Options\" />
     <None Remove="Database\Filters\" />
+    <None Remove="Authentication\Attribute\" />
   </ItemGroup>
 
   <ItemGroup>
@@ -98,5 +99,6 @@
     <Folder Include="Configurations\Logging\" />
     <Folder Include="Configurations\Logging\Options\" />
     <Folder Include="Database\Filters\" />
+    <Folder Include="Authentication\Attribute\" />
   </ItemGroup>
 </Project>
