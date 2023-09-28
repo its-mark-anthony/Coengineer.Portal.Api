@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace Coengineer.Portal.Api
 {
+    [Obsolete("Do not use this anymore. Use the one in Core -> Authentication instead.")]
     public class AuthorizePermissionAttribute : AuthorizeAttribute, IAuthorizationFilter
     {
         private readonly PermissionCode[] _permissions;

@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Core.Config;
 using Coengineer.Portal.Idp.Domain;
 using Coengineer.Portal.Idp.Models;
 using Coengineer.Portal.Idp.Shared;
+using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -35,6 +37,7 @@ namespace Coengineer.Portal.Idp.Api.Controllers
         /// <returns>The list of companies.</returns>
         [HttpGet]
         [Route("companies")]
+        [AuthorizePermission(PermissionCode.CompanyView)]
         public async Task<IActionResult> GetCompaniesAsync([FromQuery] AuthCompanyFilterDto filter)
         {
             var response = await companyService.GetCompaniesAsync(filter);
@@ -48,6 +51,7 @@ namespace Coengineer.Portal.Idp.Api.Controllers
         /// <returns>The result for switch company.</returns>
         [HttpPost]
         [Route("companies/{id}/switch")]
+        [AuthorizePermission(PermissionCode.CompanyManage)]
         public async Task<IActionResult> SwitchToCompanyAsync(Guid id)
         {
             var response = await companyService.SwitchToCompanyAsync(id);
