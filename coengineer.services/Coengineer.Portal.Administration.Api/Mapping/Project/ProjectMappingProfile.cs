@@ -11,7 +11,6 @@ namespace Coengineer.Portal.Administration.Api
     {
         public ProjectMappingProfile()
         {
-            //CreateMap<Project, ProjectDto>(MemberList.Destination).ReverseMap();
             CreateMap<ProjectsCriteriaDto, ProjectListCriteria>(MemberList.Destination)
                 .ForMember(
                     destination => destination.ClientId,
@@ -26,13 +25,15 @@ namespace Coengineer.Portal.Administration.Api
                 .ForMember(
                     destination => destination.ClientId,
                     opt => opt.MapFrom(source => source.CompanyId));
-            // Mitao cats forver
+
             CreateMap<ProjectCloneDto, ProjectCloneCommandModel>(MemberList.Destination)
                 .ForMember(
                     destination => destination.ClientId,
                     opt => opt.MapFrom(source => source.CompanyId));
 
             CreateMap<ProjectPatchDto, Project>(MemberList.Destination).ForPatchableMembers();
+
+            CreateMap<ProjectCashflowFilterDto, ProjectCashflowQueryFilter>(MemberList.Destination);
         }
     }
 }

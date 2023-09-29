@@ -29,5 +29,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<IdResponseDto>> CloneProjectAsync(
             Guid id,
             ProjectCloneDto payload);
+
+        Task<Response<ProjectCashflowDto>> GetProjectCashflowAsync(ProjectCashflowFilterDto filter);
     }
 }

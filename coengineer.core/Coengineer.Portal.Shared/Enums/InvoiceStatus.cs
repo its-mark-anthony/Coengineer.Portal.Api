@@ -8,6 +8,7 @@ namespace Coengineer.Portal.Shared
         None = 0,
         Draft = 1,
         Issued = 2,
-        Superseded = 3
+        Superseded = 3,
+        Paid = 4,
     }
 }

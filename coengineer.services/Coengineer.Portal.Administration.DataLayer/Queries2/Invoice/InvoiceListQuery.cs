@@ -48,7 +48,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => _criteria.EntityId.HasValue,
                     invoice => invoice.EntityId.Equals(_criteria.EntityId.Value))
                 .ConditionalWhere(() => _criteria.PaymentDate.HasValue,
-                    invoice => invoice.PaymentDate.Equals(_criteria.PaymentDate.Value))
+                    invoice => invoice.PaymentDate.Equals(_criteria.PaymentDate.Value.ToDateOnly()))
                 .ConditionalWhere(() => _criteria.EntityType.HasValue,
                     invoice => invoice.EntityType.Equals(_criteria.EntityType.Value))
                 .WherePropertyExists(_criteria.Statuses,
@@ -125,7 +125,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string InvoiceTo { get; set; }
 
-        public DateOnly? PaymentDate { get; set; }
+        public Instant? PaymentDate { get; set; }
 
         public Guid? EntityId { get; set; }
 

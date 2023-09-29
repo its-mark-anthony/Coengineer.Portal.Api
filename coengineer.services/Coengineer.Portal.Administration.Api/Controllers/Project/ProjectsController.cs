@@ -83,5 +83,10 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var clonedEntity = await _projectService.CloneProjectAsync(id, payload);
             return Ok(clonedEntity);
         }
+
+        [HttpGet]
+        [Route("projects/cashflow")]
+        public async Task<IActionResult> GetProjectCashflowAsync([FromQuery] ProjectCashflowFilterDto filter)
+            => Ok(await _projectService.GetProjectCashflowAsync(filter));
     }
 }

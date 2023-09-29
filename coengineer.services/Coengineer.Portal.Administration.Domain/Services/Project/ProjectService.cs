@@ -10,6 +10,7 @@ using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
 using Coengineer.Portal.Caching;
+using Microsoft.EntityFrameworkCore;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -20,6 +21,8 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IAttachmentService _attachmentService;
 
         private readonly IProjectListQuery _listQuery;
+        private readonly IProjectCashflowQuery _projectCashflowQuery;
+
         private readonly IProjectCreateCommand _createCommand;
         private readonly IProjectUpdateCommand _updateCommand;
         private readonly IProjectDeleteCommand _deleteCommand;
@@ -31,6 +34,7 @@ namespace Coengineer.Portal.Administration.Domain
             ILogger<ProjectService> logger,
 
             IProjectListQuery listQuery,
+            IProjectCashflowQuery projectCashflowQuery,
 
             IProjectCreateCommand createCommand,
             IProjectUpdateCommand updateCommand,
@@ -47,6 +51,7 @@ namespace Coengineer.Portal.Administration.Domain
             _cacheOperation = cacheOperation;
 
             _listQuery = listQuery;
+            _projectCashflowQuery = projectCashflowQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -223,5 +228,27 @@ namespace Coengineer.Portal.Administration.Domain
                     $"Error while cloning project with id: {id}.");
             }
         }
+
+        #region Dashboard
+        public async Task<Response<ProjectCashflowDto>> GetProjectCashflowAsync(ProjectCashflowFilterDto filter)
+        {
+            try
+            {
+                var queryFilter = Mapper.Map<ProjectCashflowQueryFilter>(filter);
+                var projectCashflow = await Task.Run(() => _projectCashflowQuery
+                    .GetQuery(queryFilter)
+                    .FirstOrDefault());
+                projectCashflow ??= new ProjectCashflowDto();
+
+                return Response<ProjectCashflowDto>.Success(projectCashflow);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<ProjectCashflowDto>.BadRequestError(
+                    $"Error while retrieving project cashflow.");
+            }
+        }
+        #endregion
     }
 }

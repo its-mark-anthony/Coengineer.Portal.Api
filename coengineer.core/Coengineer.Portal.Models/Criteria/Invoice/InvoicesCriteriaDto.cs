@@ -1,4 +1,5 @@
 ﻿using Coengineer.Portal.Shared;
+using NodaTime;
 using System;
 using System.Collections.Generic;
 
@@ -14,7 +15,7 @@ namespace Coengineer.Portal.Models
 
         public string InvoiceTo { get; set; }
 
-        public DateOnly? PaymentDate { get; set; }
+        public Instant? PaymentDate { get; set; }
 
         public Guid? EntityId { get; set; }
 

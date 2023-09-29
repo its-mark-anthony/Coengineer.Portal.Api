@@ -110,5 +110,22 @@ namespace Coengineer.Portal.ApiClient
         {
             return await DeleteEntityAsync<bool>(id, ApiRequester.Admin);
         }
+
+        public async Task<Response<ProjectCashflowDto>> GetProjectCashflowAsync(ProjectCashflowFilterDto filter)
+        {
+            try
+            {
+                var response = await ApiHttpClient().GetAsync($"/{ApiRoute}/cashflow{filter.ToQueryParameter()}");
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, filter));
+
+                return await MapApiEntityResponseAsync<ProjectCashflowDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectCashflowDto>(exception.Message);
+            }
+        }
     }
 }
