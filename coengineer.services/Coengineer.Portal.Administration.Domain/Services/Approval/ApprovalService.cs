@@ -375,8 +375,6 @@ namespace Coengineer.Portal.Administration.Domain
                 {
                     dataRecord.EntityObject = approvalResources.Find(entity => entity.Id == dataRecord.EntityId);
                 });
-
-                approvalQueues = approvalQueues.Where(dataRecord => dataRecord.EntityObject != null).ToList();
             }
 
             return Response<List<ApprovalQueueDto>>.Success(approvalQueues, approvalQueues.Count);

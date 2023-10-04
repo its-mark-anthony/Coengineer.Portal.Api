@@ -93,26 +93,37 @@ namespace Coengineer.Portal.Administration.DataLayer
             if (!string.IsNullOrWhiteSpace(Criteria.UserName))
                 userIds = await GetUserIdAsync();
 
-            // Need to filter based on createdon where status is draft
-            var entityIds = new List<Guid>();
-            if (Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue)
+            List<Guid> entityIds = default;
+            if (Criteria.TargetEntityType.Equals(EntityType.Timesheet))
             {
-                if (Criteria.TargetEntityType.Equals(EntityType.Timesheet))
-                {
-                    orderedHistories = orderedHistories
-                        .Where(source => _context.Timesheets.Any(timesheet => timesheet.Id.Equals(source.EntityId) &&
-                               timesheet.DateFrom >= Criteria.DateFrom.Value &&
-                               timesheet.DateTo <= Criteria.DateTo.Value))
-                        .OrderByDescending(entity => entity.CreatedOn);
-                }
-                else if (Criteria.TargetEntityType.Equals(EntityType.Timeoff))
-                {
-                    orderedHistories = orderedHistories
-                        .Where(source => _context.TimeoffRanges.Any(timeoff => timeoff.Id.Equals(source.EntityId) &&
-                               (timeoff.StartDate >= Criteria.DateFrom.Value && 
-                                timeoff.EndDate <= Criteria.DateTo.Value)))
-                        .OrderByDescending(entity => entity.CreatedOn);
-                }
+                entityIds = _context.Timesheets.AsNoTracking()
+                    .Where(t => t.TenantId == UserContext.TenantId && t.CompanyId == UserContext.CompanyId)
+                    .ConditionalWhere(() => Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue,
+                           t => t.DateFrom >= Criteria.DateFrom.Value &&
+                                t.DateTo <= Criteria.DateTo.Value)
+                    .Select(t => t.Id).ToList();
+            }
+            else if (Criteria.TargetEntityType.Equals(EntityType.Timeoff))
+            {
+                entityIds = _context.TimeoffRanges.AsNoTracking()
+                    .Where(t => t.TenantId == UserContext.TenantId && t.CompanyId == UserContext.CompanyId)
+                    .ConditionalWhere(() => Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue,
+                           t => t.StartDate >= Criteria.DateFrom.Value &&
+                                t.EndDate <= Criteria.DateTo.Value)
+                    .Select(t => t.Id).ToList();
+            }
+            else if (Criteria.TargetEntityType.Equals(EntityType.Procurement))
+            {
+                entityIds = _context.Procurements.AsNoTracking()
+                    .Include(p => p.Project)
+                    .Where(p => p.Project.TenantId == UserContext.TenantId && p.Project.CompanyId == UserContext.CompanyId)
+                    .Select(p => p.Id).ToList();
+            }
+            else if (Criteria.TargetEntityType.Equals(EntityType.Invoice))
+            {
+                entityIds = _context.Invoices.AsNoTracking()
+                    .Where(i => i.Project.TenantId == UserContext.TenantId && i.Project.CompanyId == UserContext.CompanyId)
+                    .Select(i => i.Id).ToList();
             }
 
             // Finds all pending histories with the latest batch number and creation
@@ -128,34 +139,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     source => source.EntityStatus == ApprovalStatus.WaitingForApproval)
                 .ConditionalWhere(() => !Criteria.Others,
                     source => !source.NextApproverId.HasValue || source.NextApproverId == userApproverId)
-                .WherePropertyExists(userIds,
-                    (source => source.UserId, targetId => targetId))
-                .WherePropertyExists(entityIds,
-                    (source => source.EntityId, targetId => targetId));
-
-            // Obtain only valid approval histories
-            pendingHistories = pendingHistories
-                .ConditionalWhere(() => Criteria.TargetEntityType.Equals(EntityType.Timesheet),
-                    source => _context.Timesheets.Any(timesheet => timesheet.Id.Equals(source.EntityId)))
-                .ConditionalWhere(() => Criteria.TargetEntityType.Equals(EntityType.Timeoff),
-                    source => _context.TimeoffRanges.Any(timeoff => timeoff.Id.Equals(source.EntityId)))
-                .ConditionalWhere(() => Criteria.TargetEntityType.Equals(EntityType.Procurement),
-                    source => _context.Procurements.Any(procurement => procurement.Id.Equals(source.EntityId)))
-                .ConditionalWhere(() => Criteria.TargetEntityType.Equals(EntityType.Invoice),
-                    source => _context.Invoices.Any(invoice => invoice.Id.Equals(source.EntityId)));
-
-            // TODO(apascual): Compare this query result against the pendingApprovalsQuery on unit test
-            //var testGroup = _context.ApprovalHistories
-            //    .Where(entity => entity.ModuleCode == Criteria.EntityType &&
-            //        usersAssigned.Any(user => user.Id == entity.UserId))
-            //    .Include(entity => entity.User)
-            //    .OrderByDescending(entity => entity.BatchNumber)
-            //    .OrderByDescending(entity => entity.CreatedOn)
-            //    .AsEnumerable()
-            //    .GroupBy(entity => entity.EntityId)
-            //    .Select(group => group.OrderByDescending(item => item.BatchNumber).FirstOrDefault())
-            //    .Where(source => source.EntityStatus == ApprovalStatus.WaitingForApproval)
-            //    .ToList();
+                .Where(source => entityIds.Contains(source.EntityId))
+                .ConditionalWhere(() => !userIds.IsNullOrEmpty(), source => userIds.Contains(source.UserId));
 
             return await Task.Run(() => pendingHistories);
         }
