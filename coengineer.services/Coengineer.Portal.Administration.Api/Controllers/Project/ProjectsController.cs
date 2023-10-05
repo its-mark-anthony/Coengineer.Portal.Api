@@ -1,92 +1,95 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using Coengineer.Portal.Administration.Domain;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
     [Authorize]
     [ApiController]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
     public class ProjectsController : ControllerBase
     {
         private readonly IProjectService _projectService;
 
         public ProjectsController(
-            IProjectService projectService,
-            ITaskService taskService)
+            IProjectService projectService)
         {
             _projectService = projectService;
         }
 
         [HttpPost]
         [Route("projects/search")]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] ProjectsCriteriaDto criteria)
-        {
-            var projects = await _projectService.GetProjectsAsync(criteria);
-            return Ok(projects);
-        }
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        [ProducesResponseType(typeof(Response<List<ProjectDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchAsync([FromBody] ProjectsCriteriaDto criteria)
+            => Ok(await _projectService.GetProjectsAsync(criteria));
 
         [HttpGet]
         [Route("projects/{id}")]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        [ProducesResponseType(typeof(Response<List<ProjectDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAsync(Guid id)
-        {
-            var project = await _projectService.GetProjectAsync(id);
-            return Ok(project);
-        }
+            => Ok(await _projectService.GetProjectAsync(id));
 
         [HttpPost]
         [Route("projects")]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto createEntity)
-        {
-            var createdEntity = await _projectService.CreateProjectAsync(createEntity);
-            return Ok(createdEntity);
-        }
+            => Ok(await _projectService.CreateProjectAsync(createEntity));
 
         [HttpPut]
         [Route("projects/{id}")]
-        public async Task<IActionResult> UpdateAsync(
-            Guid id,
-            [FromBody] ProjectUpdateDto updateEntity)
-        {
-            var updatedEntity = await _projectService.UpdateProjectAsync(id, updateEntity);
-            return Ok(updatedEntity);
-        }
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> UpdateAsync(Guid id, [FromBody] ProjectUpdateDto updateEntity)
+            => Ok(await _projectService.UpdateProjectAsync(id, updateEntity));
 
         [HttpPatch]
         [Route("projects/{id}")]
-        public async Task<IActionResult> PatchAsync(
-            Guid id,
-            [FromBody] ProjectPatchDto patchEntity)
-        {
-            var updatedEntity = await _projectService.PatchProjectAsync(id, patchEntity);
-            return Ok(updatedEntity);
-        }
+        [AuthorizePermission(PermissionCode.ProjectManage)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        public async Task<IActionResult> PatchAsync(Guid id, [FromBody] ProjectPatchDto patchEntity)
+            => Ok(await _projectService.PatchProjectAsync(id, patchEntity));
 
         [HttpDelete]
         [Route("projects/{id}")]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DeleteAsync(Guid id)
-        {
-            var deletedEntity = await _projectService.DeleteProjectAsync(id);
-            return Ok(deletedEntity);
-        }
+            => Ok(await _projectService.DeleteProjectAsync(id));
 
         [HttpPost]
         [Route("projects/{id}/clone")]
-        public async Task<IActionResult> CloneAsync(
-            Guid id,
-            [FromBody] ProjectCloneDto payload)
-        {
-            var clonedEntity = await _projectService.CloneProjectAsync(id, payload);
-            return Ok(clonedEntity);
-        }
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> CloneAsync(Guid id, [FromBody] ProjectCloneDto payload)
+            => Ok(await _projectService.CloneProjectAsync(id, payload));
 
         [HttpGet]
         [Route("projects/cashflow")]
-        public async Task<IActionResult> GetProjectCashflowAsync([FromQuery] ProjectCashflowFilterDto filter)
-            => Ok(await _projectService.GetProjectCashflowAsync(filter));
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        [ProducesResponseType(typeof(Response<ProjectCashflowDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetProjectCashflowAsync([FromQuery] ProjectCashflowCriteriaDto criteria)
+            => Ok(await _projectService.GetProjectCashflowAsync(criteria));
+
+        [HttpGet]
+        [Route("projects/utilisation")]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        [ProducesResponseType(typeof(Response<List<ProjectUtilisationDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetProjectUtilisationAsync([FromQuery] ProjectUtilisationCriteriaDto criteria)
+            => Ok(await _projectService.GetProjectUtilisationAsync(criteria));
     }
 }

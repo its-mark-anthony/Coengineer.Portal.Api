@@ -52,7 +52,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 IncomeToDate = query
                     .Where(invoice => invoice.Status == InvoiceStatus.Paid)
                     .Sum(invoice => invoice.LineItems.Sum(item => item.UnitPrice * item.Quantity)),
-                Remaining = query
+                RemainingIncome = query
                     .Where(invoice => invoice.Status != InvoiceStatus.Paid)
                     .Sum(invoice => invoice.LineItems.Sum(item => item.UnitPrice * item.Quantity))
             };

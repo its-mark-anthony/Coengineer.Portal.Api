@@ -1418,11 +1418,17 @@
             <param name="id">Id of the target entity to be cloned</param>
             <param name="payload">Information of the cloned project</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectCashflowAsync(Coengineer.Portal.Models.ProjectCashflowFilterDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectCashflowAsync(Coengineer.Portal.Models.ProjectCashflowCriteriaDto)">
             <summary>
             Gets the cashflow(invoices) summary
             </summary>
-            <param name="filter">The filter for the projects.</param>
+            <param name="criteria">The filter for the projects.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectUtilisationAsync(Coengineer.Portal.Models.ProjectUtilisationCriteriaDto)">
+            <summary>
+            Gets the utilisation summary
+            </summary>
+            <param name="criteria">The filter for the projects.</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectTasksController">
             <summary>

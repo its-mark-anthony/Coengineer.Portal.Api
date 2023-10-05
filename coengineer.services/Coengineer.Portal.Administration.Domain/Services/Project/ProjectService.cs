@@ -22,6 +22,7 @@ namespace Coengineer.Portal.Administration.Domain
 
         private readonly IProjectListQuery _listQuery;
         private readonly IProjectCashflowQuery _projectCashflowQuery;
+        private readonly IProjectUtilisationQuery _projectUtilisationQuery;
 
         private readonly IProjectCreateCommand _createCommand;
         private readonly IProjectUpdateCommand _updateCommand;
@@ -35,6 +36,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             IProjectListQuery listQuery,
             IProjectCashflowQuery projectCashflowQuery,
+            IProjectUtilisationQuery projectUtilisationQuery,
 
             IProjectCreateCommand createCommand,
             IProjectUpdateCommand updateCommand,
@@ -52,6 +54,7 @@ namespace Coengineer.Portal.Administration.Domain
 
             _listQuery = listQuery;
             _projectCashflowQuery = projectCashflowQuery;
+            _projectUtilisationQuery = projectUtilisationQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -230,11 +233,11 @@ namespace Coengineer.Portal.Administration.Domain
         }
 
         #region Dashboard
-        public async Task<Response<ProjectCashflowDto>> GetProjectCashflowAsync(ProjectCashflowFilterDto filter)
+        public async Task<Response<ProjectCashflowDto>> GetProjectCashflowAsync(ProjectCashflowCriteriaDto criteria)
         {
             try
             {
-                var queryFilter = Mapper.Map<ProjectCashflowQueryFilter>(filter);
+                var queryFilter = Mapper.Map<ProjectCashflowQueryFilter>(criteria);
                 var projectCashflow = await Task.Run(() => _projectCashflowQuery
                     .GetQuery(queryFilter)
                     .FirstOrDefault());
@@ -244,9 +247,54 @@ namespace Coengineer.Portal.Administration.Domain
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex.Message);
+                Logger.LogError(ex, $"Error while retrieving project cashflow.");
                 return Response<ProjectCashflowDto>.BadRequestError(
                     $"Error while retrieving project cashflow.");
+            }
+        }
+
+        public async Task<Response<List<ProjectUtilisationDto>>> GetProjectUtilisationAsync(ProjectUtilisationCriteriaDto criteria)
+        {
+            try
+            {
+                var queryFilter = Mapper.Map<ProjectUtilisationQueryFilter>(criteria);
+                var result = await _projectUtilisationQuery.GetQuery(queryFilter).ToListAsync();
+
+                var projectUserBillings = new List<ProjectUtilisationDto>();
+                if (!result.IsNullOrEmpty())
+                {
+                    var projectTotalHours = result.Sum(u => u.TimesheetEntries
+                        .Sum(entry => NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut)));
+
+                    foreach (var user in result)
+                    {
+                        var billableHours = user.TimesheetEntries
+                                .Where(entry => entry.BillingType == BillingType.Billable)
+                                .Sum(entry => NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut));
+
+                        var nonBillableHours = user.TimesheetEntries
+                                .Where(entry => entry.BillingType == BillingType.NonBillable)
+                                .Sum(entry => NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut));
+
+                        projectUserBillings.Add(new ProjectUtilisationDto
+                        {
+                            UserId = user.UserId,
+                            UserName = user.UserName,
+                            BillableHours = billableHours,
+                            NonBillableHours = nonBillableHours,
+                            BillableHoursPercentage = billableHours != 0 ? billableHours / projectTotalHours * 100 : 0M,
+                            NonBillableHoursPercentage = nonBillableHours != 0 ? nonBillableHours / projectTotalHours * 100 : 0M,
+                        });
+                    }
+                }
+
+                return Response<List<ProjectUtilisationDto>>.Success(projectUserBillings, projectUserBillings.Count);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error while retrieving project utilisation.");
+                return Response<List<ProjectUtilisationDto>>.BadRequestError(
+                    $"Error while retrieving project utilisation.");
             }
         }
         #endregion

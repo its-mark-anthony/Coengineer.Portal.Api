@@ -111,13 +111,13 @@ namespace Coengineer.Portal.ApiClient
             return await DeleteEntityAsync<bool>(id, ApiRequester.Admin);
         }
 
-        public async Task<Response<ProjectCashflowDto>> GetProjectCashflowAsync(ProjectCashflowFilterDto filter)
+        public async Task<Response<ProjectCashflowDto>> GetProjectCashflowAsync(ProjectCashflowCriteriaDto criteria)
         {
             try
             {
-                var response = await ApiHttpClient().GetAsync($"/{ApiRoute}/cashflow{filter.ToQueryParameter()}");
+                var response = await ApiHttpClient().GetAsync($"/{ApiRoute}/cashflow{criteria.ToQueryParameter()}");
                 if (!response.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, filter));
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "project cashflow"));
 
                 return await MapApiEntityResponseAsync<ProjectCashflowDto>(response.Content);
             }
@@ -125,6 +125,23 @@ namespace Coengineer.Portal.ApiClient
             {
                 Logger.LogError(exception.Message);
                 return MapApiErrorEntityResponse<ProjectCashflowDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<List<ProjectUtilisationDto>>> GetProjectUtilisationAsync(ProjectUtilisationCriteriaDto criteria)
+        {
+            try
+            {
+                var response = await ApiHttpClient().GetAsync($"/{ApiRoute}/utilisation{criteria.ToQueryParameter()}");
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "project utilisation"));
+
+                return await MapApiCollectionResponseAsync<ProjectUtilisationDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ProjectUtilisationDto>(exception.Message);
             }
         }
     }
