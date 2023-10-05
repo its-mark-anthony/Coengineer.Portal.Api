@@ -47,7 +47,5 @@ namespace Coengineer.Portal.Administration.Domain
             InvoiceLineItemPatchDto payload);
 
         Task<Response<bool>> DeleteInvoiceLineItemAsync(Guid id);
-
-        Task<Response<JobSummaryDto>> ExportAsync(ReportExportRequestDto payload);
     }
 }

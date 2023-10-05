@@ -3,7 +3,7 @@ using Coengineer.Portal.Shared;
 using System;
 using System.Collections.Generic;
 
-namespace Coengineer.Portal.Administration.Domain
+namespace Coengineer.Portal.ApiClient
 {
     public class ReportGenerateFactory
     {

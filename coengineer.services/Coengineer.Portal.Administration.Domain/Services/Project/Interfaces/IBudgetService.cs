@@ -31,9 +31,5 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<IdResponseDto>> ImportDefaultAsync(
             Guid projectId,
             BudgetImportDefaultItemRequestDto payload);
-
-        Task<Response<JobSummaryDto>> ExportAsync(
-            Guid projectId,
-            ReportExportRequestDto payload);
     }
 }

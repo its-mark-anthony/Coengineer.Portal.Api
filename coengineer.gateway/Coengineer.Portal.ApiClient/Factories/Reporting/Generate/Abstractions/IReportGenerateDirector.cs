@@ -1,7 +1,7 @@
 ﻿using Coengineer.Portal.Shared;
 using System.Threading.Tasks;
 
-namespace Coengineer.Portal.Administration.Domain
+namespace Coengineer.Portal.ApiClient
 {
     public interface IReportGenerateDirector
     {

@@ -7,7 +7,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
-namespace Coengineer.Portal.Administration.Domain
+namespace Coengineer.Portal.ApiClient
 {
     public abstract class ReportGenerateBase<TRequest, TResponse>
         where TRequest : new ()

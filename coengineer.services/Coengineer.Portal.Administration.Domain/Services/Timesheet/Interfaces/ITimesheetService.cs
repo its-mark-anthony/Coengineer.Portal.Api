@@ -34,5 +34,7 @@ namespace Coengineer.Portal.Administration.Domain
             TimesheetStatusCriteriaDto criteria);
 
         Task<Response<WeekRangeDateDto>> GetWeekDateCoverage(string date);
+
+        Task<Response<List<TimesheetDto>>> GetGenerateReportTimesheetAsync(ReportGenerateTimesheetCriteriaDto criteria);
     }
 }

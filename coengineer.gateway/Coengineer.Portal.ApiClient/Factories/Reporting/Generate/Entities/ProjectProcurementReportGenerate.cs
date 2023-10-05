@@ -9,11 +9,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Coengineer.Portal.Administration.Domain
+namespace Coengineer.Portal.ApiClient
 {
     public class ProjectProcurementReportGenerate : ReportGenerateBase<ReportProjectProcurementRequestDto, ReportProjectProcurementResponseDto>, IReportGenerate
     {
-        private readonly IProcurementService _procurementService;
+        private readonly IApiProcurementService _apiProcurementService;
         private readonly IDocumentOperation _documentTemplate;
         private readonly ReportGenerateModel _reportModel;
 
@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.Domain
             : base(serviceProvider, reportDetails, reportRequest)
         {
             _reportModel = new ReportGenerateModel();
-            _procurementService = serviceProvider.GetService(typeof(IProcurementService)) as IProcurementService;
+            _apiProcurementService = serviceProvider.GetService(typeof(IApiProcurementService)) as IApiProcurementService;
             _documentTemplate = serviceProvider.GetService(typeof(IDocumentOperation)) as IDocumentOperation;
         }
 
@@ -42,15 +42,15 @@ namespace Coengineer.Portal.Administration.Domain
             ReportDetails.ReportColumns ??= new List<ReportColumnDto>();
 
             // Get ProjectBudget data
-            var procurementResponse = _procurementService.GetProcurementAsync(ReportRequest.ProcurementId);
+            var procurementResponse = await _apiProcurementService.GetProcurementAsync(ReportRequest.ProcurementId);
 
             // Build data information based on given query
             var flatReportRecords = new List<ReportProjectProcurementResponseDto>
             {
-                GenerateReportResponse(procurementResponse.Result.Data)
+                GenerateReportResponse(procurementResponse.Data)
             };
             var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
-            _reportModel.UpdateDataRecords(groupedReportRecords, procurementResponse.Result.TotalCount);
+            _reportModel.UpdateDataRecords(groupedReportRecords, procurementResponse.TotalCount);
         }
 
         public async Task BuildFooterAsync()

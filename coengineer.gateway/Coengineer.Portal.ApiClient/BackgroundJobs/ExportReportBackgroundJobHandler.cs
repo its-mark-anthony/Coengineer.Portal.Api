@@ -10,28 +10,25 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Coengineer.Portal.Administration.Domain
+namespace Coengineer.Portal.ApiClient
 {
     public class ExportReportBackgroundJobHandler : IBackgroundJobEventHandler<ExportReportBackgroundJob>
     {
         private readonly IEventBus _eventBus;
         private readonly IUserContext _userContext;
-        private readonly ILogger<ExportReportBackgroundJobHandler> _logger;
-
         private readonly IReportGenerateDirector _reportGenerateDirector;
-        private readonly IAttachmentService _attachmentService;
+        private readonly IApiAttachmentService _attachmentService;
 
         public ExportReportBackgroundJobHandler(
             IEventBus eventBus,
             IUserContext userContext,
             ILogger<ExportReportBackgroundJobHandler> logger,
 
-            IAttachmentService attachmentService,
+            IApiAttachmentService attachmentService,
             IReportGenerateDirector reportGenerateDirector)
         {
             _eventBus = eventBus;
             _userContext = userContext;
-            _logger = logger;
 
             _reportGenerateDirector = reportGenerateDirector;
             _attachmentService = attachmentService;
@@ -66,14 +63,14 @@ namespace Coengineer.Portal.Administration.Domain
                 .NotifyJobStart();
 
             // Generate the output and upload the attachments
-            var fileData = generateOutput().Result;
+            var fileData = await generateOutput();
 
             var taskProcessor = jobProcess
                 .GenerateTaskProcessor()
                 .SetStatus(JobStatus.InProgress)
                 .SetResourceId(@event.ReportId);
 
-            var attachmentResult = _attachmentService.UploadAttachmentAsync(new AttachmentUploadDto()
+            var attachmentResult = await _attachmentService.UploadAttachmentAsync(new AttachmentUploadDto()
                 {
                     EntityId = @event.ReportId,
                     EntityType = EntityType.Report,
@@ -81,12 +78,12 @@ namespace Coengineer.Portal.Administration.Domain
                     FileName = fileData.FileName
                 });
 
-            if (attachmentResult.Result.Succeeded)
+            if (attachmentResult.Succeeded)
             {
                 var jobInfo = new AttachmentJobInfo()
                 {
-                    FileName = attachmentResult.Result.Data.FileName,
-                    AttachmentId = attachmentResult.Result.Data.Id
+                    FileName = attachmentResult.Data.FileName,
+                    AttachmentId = attachmentResult.Data.Id
                 };
                 taskProcessor
                     .SetStatus(JobStatus.Completed)
@@ -94,7 +91,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
             else
             {
-                var errorMessages = string.Join(",", attachmentResult.Result
+                var errorMessages = string.Join(",", attachmentResult
                     .Errors?.Select(error => error.Message));
                 taskProcessor
                     .SetStatus(JobStatus.Failed)

@@ -32,7 +32,5 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<IdResponseDto>> PatchProcurementLineItemAsync(Guid procurementId, Guid lineItemId, ProcurementLineItemPatchDto payload);
 
         Task<Response<bool>> DeleteProcurementLineItemAsync(Guid procurementId, Guid id);
-
-        Task<Response<JobSummaryDto>> ExportAsync(ReportExportRequestDto payload);
     }
 }

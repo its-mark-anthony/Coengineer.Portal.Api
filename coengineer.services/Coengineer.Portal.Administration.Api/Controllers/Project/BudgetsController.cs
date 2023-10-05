@@ -77,11 +77,5 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await budgetService.ImportDefaultAsync(projectId, payload);
             return Ok(response);
         }
-
-        [HttpPost]
-        [Route("projects/{projectId}/budgets/export")]
-        [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> ExportBudgetsAsync(Guid projectId, [FromBody] ReportExportRequestDto payload)
-            => Ok(await budgetService.ExportAsync(projectId, payload));
     }
 }

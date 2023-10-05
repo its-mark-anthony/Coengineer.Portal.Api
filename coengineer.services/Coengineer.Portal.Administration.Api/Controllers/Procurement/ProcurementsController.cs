@@ -134,11 +134,5 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await _procurementService.DeleteProcurementLineItemAsync(id, lineItemId);
             return Ok(response);
         }
-
-        [HttpPost]
-        [Route("procurements/export")]
-        [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> ExportAsync([FromBody] ReportExportRequestDto payload)
-            => Ok(await _procurementService.ExportAsync(payload));
     }
 }

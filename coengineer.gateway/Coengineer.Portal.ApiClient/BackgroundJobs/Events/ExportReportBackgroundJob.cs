@@ -3,7 +3,7 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using System;
 
-namespace Coengineer.Portal.Administration.Domain
+namespace Coengineer.Portal.ApiClient
 {
     public class ExportReportBackgroundJob : BackgroundJobEvent
     {

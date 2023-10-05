@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Coengineer.Portal.Administration.Domain
+namespace Coengineer.Portal.ApiClient
 {
     public class ReportGenerateModel
     {

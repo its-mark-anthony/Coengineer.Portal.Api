@@ -7,11 +7,11 @@ using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Coengineer.Portal.Administration.Domain
+namespace Coengineer.Portal.ApiClient
 {
     public class ProjectBudgetReportGenerate : ReportGenerateBase<ReportProjectBudgetRequestDto, ReportProjectBudgetMaterialResponseDto>, IReportGenerate
     {
-        private readonly IBudgetService _budgetService;
+        private readonly IApiProjectBudgetService _apiProjectBudgetService;
         private readonly Dictionary<BudgetType, ReportGenerateModel> _projectBudgetReportModels;
 
         public ProjectBudgetReportGenerate(
@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Administration.Domain
         {
             _projectBudgetReportModels = new Dictionary<BudgetType, ReportGenerateModel>();
 
-            _budgetService = serviceProvider.GetService(typeof(IBudgetService)) as IBudgetService;
+            _apiProjectBudgetService = serviceProvider.GetService(typeof(IApiProjectBudgetService)) as IApiProjectBudgetService;
         }
 
         public async Task BuildHeaderAsync()
@@ -39,18 +39,16 @@ namespace Coengineer.Portal.Administration.Domain
             ReportDetails.ReportColumns ??= new List<ReportColumnDto>();
 
             // Get ProjectBudget data
-            var projectBudgets = _budgetService.GetBudgetsAsync(
-                new ProjectBudgetCriteriaDto
-                {
-                    ProjectId = ReportRequest.ProjectId,
-                });
+            var projectBudgets = await _apiProjectBudgetService.GetProjectBudgetsAsync(
+                ReportRequest.ProjectId,
+                new ProjectBudgetCriteriaDto());
 
             if (ReportRequest.BudgetType == BudgetType.Labor)
             {
                 // Build Labor Content
                 var reportModel = new ReportGenerateModel();
                 var budgetLaborReportRecords = GenerateBudgetLaborReportResponse(
-                    projectBudgets.Result.Data.Where(budget => budget.Type == BudgetType.Labor).ToList());
+                    projectBudgets.Data.Where(budget => budget.Type == BudgetType.Labor).ToList());
 
                 reportModel.UpdateDataRecords(budgetLaborReportRecords, budgetLaborReportRecords.Count);
                 _projectBudgetReportModels.Add(BudgetType.Labor, reportModel);
@@ -62,7 +60,7 @@ namespace Coengineer.Portal.Administration.Domain
                 // Build Material Content
                 var reportModel = new ReportGenerateModel();
                 var budgetMaterialReportRecords = GenerateBudgetMaterialReportResponse(
-                    projectBudgets.Result.Data.Where(budget => budget.Type == BudgetType.Material).ToList());
+                    projectBudgets.Data.Where(budget => budget.Type == BudgetType.Material).ToList());
                 reportModel.UpdateDataRecords(budgetMaterialReportRecords, budgetMaterialReportRecords.Count);
                 _projectBudgetReportModels.Add(BudgetType.Material, reportModel);
 

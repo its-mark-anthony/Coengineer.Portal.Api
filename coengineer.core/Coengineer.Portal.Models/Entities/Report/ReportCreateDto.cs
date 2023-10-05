@@ -8,7 +8,6 @@ namespace Coengineer.Portal.Models
         [PropertyRequired]
         public string Name { get; set; }
 
-        [PropertyRequired]
         public string Description { get; set; }
 
         [PropertyRequired]

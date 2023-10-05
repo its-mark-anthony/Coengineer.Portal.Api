@@ -21,6 +21,8 @@ namespace Coengineer.Portal.Api
             services.AddSingleton<IHttpClientOptions, HttpClientOptions>();
             services.RegisterHttpClientServices<IApiClientBase>("Coengineer.Portal.ApiClient");
 
+            services.AddSingleton<IReportGenerateDirector, ReportGenerateDirector>();
+
             return services;
         }
     }

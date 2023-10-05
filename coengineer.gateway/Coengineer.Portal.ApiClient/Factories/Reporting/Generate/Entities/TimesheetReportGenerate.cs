@@ -1,27 +1,20 @@
-﻿using Coengineer.Portal.Administration.DataLayer;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Core.Properties;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Coengineer.Portal.Administration.Domain
+namespace Coengineer.Portal.ApiClient
 {
     public class TimesheetReportGenerate : ReportGenerateBase<ReportTimesheetRequestDto, ReportTimesheetResponseDto>, IReportGenerate
     {
-        private readonly AdministrationDbContext dbContext;
-        private readonly IReportGenerateTimesheetQuery reportGenerateTimesheetQuery;
-        
-        private readonly IUserService _usersService;
-        private readonly IProjectService _projectService;
-        private readonly ITimeoffService _timeoffService;
+        private readonly IApiUserService _apiUsersService;
+        private readonly IApiProjectService _apiProjectService;
+        private readonly IApiTimeoffService _apiTimeoffService;
+        private readonly IApiTimesheetService _apiTimesheetService;
 
         private readonly ReportGenerateModel _timesheetReportModel;
 
@@ -33,12 +26,10 @@ namespace Coengineer.Portal.Administration.Domain
         {
             _timesheetReportModel = new ReportGenerateModel();
 
-            reportGenerateTimesheetQuery = serviceProvider.GetService(typeof(IReportGenerateTimesheetQuery)) as IReportGenerateTimesheetQuery;
-            dbContext = serviceProvider.GetService(typeof(AdministrationDbContext)) as AdministrationDbContext;
-
-            _usersService = serviceProvider.GetService(typeof(IUserService)) as IUserService;
-            _projectService = serviceProvider.GetService(typeof(IProjectService)) as IProjectService;
-            _timeoffService = serviceProvider.GetService(typeof(ITimeoffService)) as ITimeoffService;
+            _apiUsersService = serviceProvider.GetService(typeof(IApiUserService)) as IApiUserService;
+            _apiProjectService = serviceProvider.GetService(typeof(IApiProjectService)) as IApiProjectService;
+            _apiTimeoffService = serviceProvider.GetService(typeof(IApiTimeoffService)) as IApiTimeoffService;
+            _apiTimesheetService = serviceProvider.GetService(typeof(IApiTimesheetService)) as IApiTimesheetService;
         }
 
         public async Task BuildHeaderAsync()
@@ -48,63 +39,60 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task BuildContentAsync()
         {
-            await Task.Run(() =>
-            {
-                // Get timesheets based on provided criteria
-                var timesheetResults = reportGenerateTimesheetQuery
-                    .GetQuery(new ReportGenerateTimesheetCriteria
-                    {
-                        ProjectIds = ReportRequest.ProjectIds,
-                        DateFrom = ReportRequest.DateRange?.StartDate,
-                        DateTo = ReportRequest.DateRange?.EndDate,
-                        UserIds = ReportRequest.UserIds,
-                        Statuses = new List<ApprovalStatus>() { ApprovalStatus.Approved, ApprovalStatus.Drafted,
-                        ApprovalStatus.WaitingForApproval, ApprovalStatus.Reopened }
-                    }).ToList();
-
-                // Get project details of obtained timesheets
-                var entryTaskIds = timesheetResults
-                        ?.SelectMany(timesheet =>
-                            timesheet.TimesheetDailies?.SelectMany(daily =>
-                                daily.TimesheetEntries?.Where(entry => entry.TaskId.HasValue)?.Select(entry => entry.TaskId.Value)))
-                        ?.Distinct()
-                        .ToList();
-
-                var projectCriteria = new ProjectsCriteriaDto()
+            // Get timesheets based on provided criteria
+            var timesheetQuery = await _apiTimesheetService.GetGenerateReportTimesheetAsync(new ReportGenerateTimesheetCriteriaDto
                 {
-                    Ids = ReportRequest.ProjectIds.IsNullOrEmpty() ? null : ReportRequest.ProjectIds.ToList(),
-                    TaskIds = ReportRequest.ProjectIds.IsNullOrEmpty() ? entryTaskIds : null,
-                    ShowAllProjects = true
-                };
-                var projectQuery = _projectService.GetProjectsAsync(projectCriteria);
-                var projectResults = projectQuery.Result.Data;
-
-                // Get timeoffs based on user provided items
-                var entryUserIds = ReportRequest.UserIds;
-                if (ReportRequest.UserIds.IsNullOrEmpty())
-                {
-                    entryUserIds = timesheetResults?.Select(timesheet => timesheet.UserId).Distinct().ToList();
-                }
-                var timeoffCriteria = new TimeoffsCriteriaDto()
-                {
+                    ProjectIds = ReportRequest.ProjectIds,
                     DateFrom = ReportRequest.DateRange?.StartDate,
                     DateTo = ReportRequest.DateRange?.EndDate,
-                    UserIds = entryUserIds,
-                    Statuses = new List<ApprovalStatus>() { ApprovalStatus.Approved }
-                };
-                var timeoffQuery = _timeoffService.SearchTimeoffsAsync(timeoffCriteria);
-                var timeoffResults = timeoffQuery.Result.Data;
+                    UserIds = ReportRequest.UserIds,
+                    Statuses = new List<ApprovalStatus>() { ApprovalStatus.Approved, ApprovalStatus.Drafted,
+                        ApprovalStatus.WaitingForApproval, ApprovalStatus.Reopened }
+                });
+            var timesheetResults = timesheetQuery.Data;
 
-                // Get user details for the timesheet entries
-                var userCriteria = new UsersCriteriaDto() { Ids = entryUserIds.ToList() };
-                var userQuery = _usersService.GetUsersAsync(userCriteria);
-                var userResults = userQuery.Result.Data;
+            // Get project details of obtained timesheets
+            var entryTaskIds = timesheetResults
+                    ?.SelectMany(timesheet =>
+                        timesheet.TimesheetDailies?.SelectMany(daily =>
+                            daily.TimesheetEntries?.Where(entry => entry.TaskId.HasValue)?.Select(entry => entry.TaskId.Value)))
+                    ?.Distinct()
+                    .ToList();
 
-                // Build data information based on given query
-                var flatReportRecords = GenerateReportResponse(userResults, projectResults, timeoffResults, timesheetResults);
-                var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
-                _timesheetReportModel.UpdateDataRecords(groupedReportRecords, reportGenerateTimesheetQuery.GetTotalCount());
-            });
+            var projectCriteria = new ProjectsCriteriaDto()
+            {
+                Ids = ReportRequest.ProjectIds.IsNullOrEmpty() ? null : ReportRequest.ProjectIds.ToList(),
+                TaskIds = ReportRequest.ProjectIds.IsNullOrEmpty() ? entryTaskIds : null,
+                ShowAllProjects = true
+            };
+            var projectQuery = await _apiProjectService.SearchProjectsAsync(projectCriteria, ApiRequester.Admin);
+            var projectResults = projectQuery.Data;
+
+            // Get timeoffs based on user provided items
+            var entryUserIds = ReportRequest.UserIds;
+            if (ReportRequest.UserIds.IsNullOrEmpty())
+            {
+                entryUserIds = timesheetResults?.Select(timesheet => timesheet.UserId).Distinct().ToList();
+            }
+            var timeoffCriteria = new TimeoffsCriteriaDto()
+            {
+                DateFrom = ReportRequest.DateRange?.StartDate,
+                DateTo = ReportRequest.DateRange?.EndDate,
+                UserIds = entryUserIds,
+                Statuses = new List<ApprovalStatus>() { ApprovalStatus.Approved }
+            };
+            var timeoffQuery = await _apiTimeoffService.SearchTimeoffsAsync(timeoffCriteria, ApiRequester.Admin);
+            var timeoffResults = timeoffQuery.Data;
+
+            // Get user details for the timesheet entries
+            var userCriteria = new UsersCriteriaDto() { Ids = entryUserIds.ToList() };
+            var userQuery = await _apiUsersService.SearchUsersAsync(userCriteria, ApiRequester.Admin);
+            var userResults = userQuery.Data;
+
+            // Build data information based on given query
+            var flatReportRecords = GenerateReportResponse(userResults, projectResults, timeoffResults, timesheetResults);
+            var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
+            _timesheetReportModel.UpdateDataRecords(groupedReportRecords, timesheetQuery.TotalCount);
         }
 
         public async Task BuildFooterAsync()

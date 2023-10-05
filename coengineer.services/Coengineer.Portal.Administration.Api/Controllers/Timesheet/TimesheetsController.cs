@@ -107,5 +107,15 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [ProducesResponseType(typeof(Response<WeekRangeDateDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimesheetWeekDateCoverage([Required] string date)
             => Ok(await _timesheetService.GetWeekDateCoverage(date));
+
+        /// <summary>
+        /// Gets timesheet for generate report
+        /// </summary>
+        /// <param name="criteria">Search criteria.</param>
+        [HttpGet]
+        [Route("timesheets/report")]
+        [ProducesResponseType(typeof(Response<WeekRangeDateDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetGenerateReportTimesheetAsync([FromQuery] ReportGenerateTimesheetCriteriaDto criteria)
+            => Ok(await _timesheetService.GetGenerateReportTimesheetAsync(criteria));
     }
 }

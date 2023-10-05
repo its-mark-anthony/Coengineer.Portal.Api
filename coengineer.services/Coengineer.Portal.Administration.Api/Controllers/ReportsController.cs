@@ -62,28 +62,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         /// <summary>
-        /// Generate report by id and provided query information
-        /// </summary>
-        /// <param name="id">Report Id to generate</param>
-        /// <param name="payload">Report payload for filtering</param>
-        [HttpPost]
-        [Route("reports/{id}/generate")]
-        [ProducesResponseType(typeof(Response<ReportGenerateResponseDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GenerateReportAsync(Guid id, [FromBody] ReportGenerateRequestDto payload)
-            => Ok(await _reportsService.GenerateAsync(id, payload));
-
-        /// <summary>
-        /// Generate and export report by id and provided query information
-        /// </summary>
-        /// <param name="id">Report Id to generate</param>
-        /// <param name="payload">Report payload for filtering and exporting information</param>
-        [HttpPost]
-        [Route("reports/{id}/export")]
-        [ProducesResponseType(typeof(Response<ReportExportResponseDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> ExportReportAsync(Guid id, [FromBody] ReportExportRequestDto payload)
-            => Ok(await _reportsService.ExportAsync(id, payload));
-
-        /// <summary>
         /// Gets the list of report templates
         /// </summary>
         [HttpGet]

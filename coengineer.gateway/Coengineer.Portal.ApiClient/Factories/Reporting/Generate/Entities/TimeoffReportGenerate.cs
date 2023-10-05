@@ -6,12 +6,12 @@ using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Coengineer.Portal.Administration.Domain
+namespace Coengineer.Portal.ApiClient
 {
     public class TimeoffReportGenerate : ReportGenerateBase<ReportTimeoffRequestDto, ReportTimeoffResponseDto>, IReportGenerate
     {
-        private readonly IUserService _usersService;
-        private readonly ITimeoffService _timeoffService;
+        private readonly IApiUserService _apiUsersService;
+        private readonly IApiTimeoffService _apiTimeoffService;
 
         private readonly ReportGenerateModel _timeoffReportModel;
 
@@ -23,8 +23,8 @@ namespace Coengineer.Portal.Administration.Domain
         {
             _timeoffReportModel = new ReportGenerateModel();
 
-            _usersService = serviceProvider.GetService(typeof(IUserService)) as IUserService;
-            _timeoffService = serviceProvider.GetService(typeof(ITimeoffService)) as ITimeoffService;
+            _apiUsersService = serviceProvider.GetService(typeof(IApiUserService)) as IApiUserService;
+            _apiTimeoffService = serviceProvider.GetService(typeof(IApiTimeoffService)) as IApiTimeoffService;
         }
 
         public async Task BuildHeaderAsync()
@@ -45,8 +45,8 @@ namespace Coengineer.Portal.Administration.Domain
                 Statuses = ReportRequest.Statuses ?? new List<ApprovalStatus> { ApprovalStatus.Approved },
                 //Paging = ReportPaging
             };
-            var timeoffQuery = _timeoffService.SearchTimeoffsAsync(timeoffCriteria);
-            var timeoffResults = timeoffQuery.Result.Data;
+            var timeoffQuery = await _apiTimeoffService.SearchTimeoffsAsync(timeoffCriteria, ApiRequester.Admin);
+            var timeoffResults = timeoffQuery.Data;
 
             // Get users based on timeoffs data
             var entryUserIds = ReportRequest.UserIds;
@@ -56,13 +56,13 @@ namespace Coengineer.Portal.Administration.Domain
                     ?.Select(timeoff => timeoff.UserId)?.ToList();
             }
             var userCriteria = new UsersCriteriaDto() { Ids = entryUserIds.ToList() };
-            var userQuery = _usersService.GetUsersAsync(userCriteria);
-            var userResults = userQuery.Result.Data;
+            var userQuery = await _apiUsersService.SearchUsersAsync(userCriteria, ApiRequester.Admin);
+            var userResults = userQuery.Data;
 
             // Build data information based on given query
             var flatReportRecords = GenerateReportResponse(userResults, timeoffResults);
             var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
-            _timeoffReportModel.UpdateDataRecords(groupedReportRecords, timeoffQuery.Result.TotalCount);
+            _timeoffReportModel.UpdateDataRecords(groupedReportRecords, timeoffQuery.TotalCount);
         }
 
         public async Task BuildFooterAsync()

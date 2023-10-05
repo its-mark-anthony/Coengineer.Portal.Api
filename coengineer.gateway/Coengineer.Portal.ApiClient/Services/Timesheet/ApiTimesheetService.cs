@@ -247,5 +247,23 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<WeekRangeDateDto>(exception.Message);
             }
         }
+
+        public async Task<Response<List<TimesheetDto>>> GetGenerateReportTimesheetAsync(ReportGenerateTimesheetCriteriaDto criteria)
+        {
+            try
+            {
+                var apiEndpoint = $"/{ApiRoute}/report{criteria.ToQueryParameter()}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndpoint));
+
+                return await MapApiCollectionResponseAsync<TimesheetDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<TimesheetDto>(exception.Message);
+            }
+        }
     }
 }

@@ -129,12 +129,5 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var response = await _invoiceService.DeleteInvoiceLineItemAsync(lineItemId);
             return Ok(response);
         }
-
-        [HttpPost]
-        [Route("invoices/export")]
-        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.UnprocessableEntity)]
-        public async Task<IActionResult> ExportAsync([FromBody] ReportExportRequestDto payload)
-            => Ok(await _invoiceService.ExportAsync(payload));
     }
 }

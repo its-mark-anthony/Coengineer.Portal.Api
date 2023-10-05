@@ -10,11 +10,11 @@ using System.Linq;
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public interface IReportGenerateTimesheetQuery :
-        IDbQuery2<TimesheetDto, ReportGenerateTimesheetCriteria>
+        IDbQuery2<TimesheetDto, ReportGenerateTimesheetQueryFilter>
     { }
 
     public class ReportGenerateTimesheetQuery :
-        DbQueryBase2<TimesheetDto, ReportGenerateTimesheetCriteria>,
+        DbQueryBase2<TimesheetDto, ReportGenerateTimesheetQueryFilter>,
         IReportGenerateTimesheetQuery
     {
 
@@ -89,7 +89,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         }
     }
 
-    public class ReportGenerateTimesheetCriteria : BaseFilterCriteria
+    public class ReportGenerateTimesheetQueryFilter : BaseFilterCriteria
     {
         public IEnumerable<Guid> ProjectIds { get; set; }
         public Instant? DateFrom { get; set; }

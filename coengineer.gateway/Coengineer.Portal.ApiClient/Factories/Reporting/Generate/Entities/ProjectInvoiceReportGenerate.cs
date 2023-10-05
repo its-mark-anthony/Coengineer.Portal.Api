@@ -1,5 +1,4 @@
-﻿using Coengineer.Portal.Administration.DataLayer;
-using Coengineer.Portal.Document;
+﻿using Coengineer.Portal.Document;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using System;
@@ -10,11 +9,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Coengineer.Portal.Administration.Domain
+namespace Coengineer.Portal.ApiClient
 {
     public class ProjectInvoiceReportGenerate : ReportGenerateBase<ReportProjectInvoiceRequestDto, ReportProjectInvoiceResponseDto>, IReportGenerate
     {
-        private readonly IInvoiceService _invoiceService;
+        private readonly IApiInvoiceService _apiInvoiceService;
         private readonly IDocumentOperation _documentTemplate;
         private readonly ReportGenerateModel _reportModel;
 
@@ -25,7 +24,7 @@ namespace Coengineer.Portal.Administration.Domain
             : base(serviceProvider, reportDetails, reportRequest)
         {
             _reportModel = new ReportGenerateModel();
-            _invoiceService = serviceProvider.GetService(typeof(IInvoiceService)) as IInvoiceService;
+            _apiInvoiceService = serviceProvider.GetService(typeof(IApiInvoiceService)) as IApiInvoiceService;
             _documentTemplate = serviceProvider.GetService(typeof(IDocumentOperation)) as IDocumentOperation;
         }
 
@@ -43,15 +42,15 @@ namespace Coengineer.Portal.Administration.Domain
             ReportDetails.ReportColumns ??= new List<ReportColumnDto>();
 
             // Get Invoice data
-            var invoiceResponse = _invoiceService.GetInvoiceAsync(ReportRequest.InvoiceId);
+            var invoiceResponse = await _apiInvoiceService.GetInvoiceAsync(ReportRequest.InvoiceId);
 
             // Build data information based on given query
             var flatReportRecords = new List<ReportProjectInvoiceResponseDto>
             {
-                GenerateReportResponse(invoiceResponse.Result.Data)
+                GenerateReportResponse(invoiceResponse.Data)
             };
             var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
-            _reportModel.UpdateDataRecords(groupedReportRecords, invoiceResponse.Result.TotalCount);
+            _reportModel.UpdateDataRecords(groupedReportRecords, invoiceResponse.TotalCount);
         }
 
         public async Task BuildFooterAsync()

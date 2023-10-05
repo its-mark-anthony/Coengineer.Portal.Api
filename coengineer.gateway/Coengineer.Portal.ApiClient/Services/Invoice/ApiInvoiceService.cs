@@ -1,4 +1,5 @@
-﻿using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.BackgroundJob;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
@@ -12,16 +13,24 @@ namespace Coengineer.Portal.ApiClient
 {
     public class ApiInvoiceService : ApiClientBase, IApiInvoiceService
     {
+        private readonly IBackgroundJobEventBus _backgroundJobService;
+        private readonly IReportGenerateDirector _reportGenerateDirector;
 
         public ApiInvoiceService(
             HttpClient httpClient,
             IServiceProvider serviceProvider,
-            IApiClientConfig apiConfig)
+            IApiClientConfig apiConfig,
+
+            IBackgroundJobEventBus backgroundJobService,
+            IReportGenerateDirector reportGenerateDirector)
             : base(apiConfig.AdministrationUrl,
                 ApiConstants.ApiRouteInvoices,
                 httpClient,
                 serviceProvider)
-        { }
+        {
+            _backgroundJobService = backgroundJobService;
+            _reportGenerateDirector = reportGenerateDirector;
+        }
 
         public async Task<Response<List<InvoiceDto>>> GetInvoicesAsync(
             InvoicesCriteriaDto criteria)
@@ -247,13 +256,36 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiEndPoint = $"/{ApiRoute}/export";
-                var apiResponse = await ApiHttpClient(ApiRequester.Admin).PostAsync(apiEndPoint,
-                    SerializeRequestPayload(payload));
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.DeleteEntityError, apiEndPoint));
+                var reportDetails = new ReportDetailsDto()
+                {
+                    EntityType = EntityType.Invoice,
+                };
+                var reportGenerateRequest = new ReportGenerateRequestDto()
+                {
+                    FilterRequest = payload.FilterRequest
+                };
+                var reportGenerate = ReportGenerateFactory
+                    .InitializeFactories(ServiceProvider, reportDetails, reportGenerateRequest)
+                    .GetReportGenerateFactory();
 
-                return await MapApiEntityResponseAsync<JobSummaryDto>(apiResponse.Content);
+                var jobSummary = new JobSummaryDto()
+                {
+                    JobId = Guid.NewGuid(),
+                    JobType = JobType.ReportAttachment,
+                    ReferenceObject = payload.ReferenceObject
+                };
+
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+
+                var backgroundJobRequest = new ExportReportBackgroundJob()
+                {
+                    ReportId = Guid.NewGuid(),
+                    FileType = payload.FileType,
+                    JobSummary = jobSummary
+                };
+                _backgroundJobService.Publish(backgroundJobRequest);
+
+                return Response<JobSummaryDto>.Success(jobSummary);
             }
             catch (Exception exception)
             {

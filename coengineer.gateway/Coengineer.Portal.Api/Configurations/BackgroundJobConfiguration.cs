@@ -24,7 +24,19 @@ namespace Coengineer.Portal.Api
                 };
             });
 
+            // Create subscribers for background job
+            services.AddTransient<ExportReportBackgroundJobHandler>();
+
             return services;
+        }
+
+        public static IApplicationBuilder UseBackgroundJobs(this IApplicationBuilder application)
+        {
+            var backgroundJobEvent = application.ApplicationServices
+                .GetRequiredService<IBackgroundJobEventBus>();
+
+            backgroundJobEvent.Subscribe<ExportReportBackgroundJob, ExportReportBackgroundJobHandler>();
+            return application;
         }
     }
 }

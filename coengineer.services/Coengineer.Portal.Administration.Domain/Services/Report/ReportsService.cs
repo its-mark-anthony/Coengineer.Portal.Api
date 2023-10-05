@@ -18,7 +18,6 @@ namespace Coengineer.Portal.Administration.Domain
         : EntityServiceBase<AdministrationDbContext>, IReportsService
     {
         private readonly IServiceProvider _serviceProvider;
-        private readonly IReportGenerateDirector _reportGenerateDirector;
         private readonly IBackgroundJobEventBus _backgroundJobService;
 
         private readonly IReportQuery _reportQuery;
@@ -33,7 +32,6 @@ namespace Coengineer.Portal.Administration.Domain
             ILogger<ReportsService> logger,
 
             IServiceProvider serviceProvider,
-            IReportGenerateDirector reportGenerateDirector,
             IBackgroundJobEventBus backgroundJobService,
 
             IReportQuery reportQuery,
@@ -44,7 +42,6 @@ namespace Coengineer.Portal.Administration.Domain
             : base(context, context.UserContext, mapper, logger)
         {
             _serviceProvider = serviceProvider;
-            _reportGenerateDirector = reportGenerateDirector;
             _backgroundJobService = backgroundJobService;
 
             _reportQuery = reportQuery;
@@ -220,117 +217,5 @@ namespace Coengineer.Portal.Administration.Domain
                     $"Error while retrieving report templates.");
             }
         }
-
-        public async Task<Response<ReportGenerateResponseDto>> GenerateAsync(
-            Guid id,
-            ReportGenerateRequestDto payload)
-        {
-            try
-            {
-                // Get report details
-                var reportResponse = await GetReportAsync(id);
-                if (!reportResponse.Succeeded)
-                    Response<List<ReportTemplateDto>>.BadRequestError(reportResponse.Errors.ToArray());
-
-                // Get the associated factory to be converted based on provided report details
-                var reportDetails = reportResponse.Data;
-                var reportGenerate = ReportGenerateFactory
-                    .InitializeFactories(_serviceProvider, reportDetails, payload)
-                    .GetReportGenerateFactory();
-
-                // Execute the generate on director
-                _reportGenerateDirector.SetReportGenerate(reportGenerate);
-                var generatedReportViewTable = await _reportGenerateDirector.GenerateViewTableAsync();
-
-                var generatedReportResponse = new ReportGenerateResponseDto() { Entities = generatedReportViewTable.DataRecords };
-                return Response<ReportGenerateResponseDto>.Success(generatedReportResponse, generatedReportViewTable.TotalCount);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex.Message);
-                return Response<ReportGenerateResponseDto>.BadRequestError(
-                    $"Error while generating report.");
-            }
-        }
-
-        public async Task<Response<JobSummaryDto>> ExportAsync(Guid id, ReportExportRequestDto payload)
-        {
-            try
-            {
-                // Validate File Type to be outputted
-                if (payload.FileType == FileType.None)
-                {
-                    return Response<JobSummaryDto>.Success(new JobSummaryDto());
-                }
-
-                // Get report details
-                var reportResponse = await GetReportAsync(id);
-                if (!reportResponse.Succeeded)
-                    Response<List<ReportTemplateDto>>.BadRequestError(reportResponse.Errors.ToArray());
-
-                // Get the associated factory to be converted based on provided report details
-                var reportGenerateRequest = new ReportGenerateRequestDto()
-                {
-                    FilterRequest = payload.FilterRequest
-                };
-                var reportDetails = reportResponse.Data;
-                var reportGenerate = ReportGenerateFactory
-                    .InitializeFactories(_serviceProvider, reportDetails, reportGenerateRequest)
-                    .GetReportGenerateFactory();
-
-                // Execute export generate on director
-                var jobSummary = new JobSummaryDto()
-                {
-                    JobId = Guid.NewGuid(),
-                    JobType = JobType.ReportAttachment,
-                    ReferenceObject = payload.ReferenceObject
-                };
-
-                _reportGenerateDirector.SetReportGenerate(reportGenerate);
-
-                var backgroundJobRequest = new ExportReportBackgroundJob()
-                {
-                    ReportId = reportDetails.Id,
-                    FileType = payload.FileType,
-                    JobSummary = jobSummary
-                };
-                _backgroundJobService.Publish(backgroundJobRequest);
-
-                return Response<JobSummaryDto>.Success(jobSummary);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex.Message);
-                return Response<JobSummaryDto>.BadRequestError(
-                    $"Error while exporting report.");
-            }
-        }
-
-        #region Private Methods
-        private async Task<ICollection<ReportRowGroupDto>> CreateRowGroupsAsync(
-            Guid reportId,
-            ICollection<ReportColumnDto> sourceColumns,
-            ICollection<ReportRowGroupSaveDto> requestPayload)
-        {
-            var reportRowGroups = requestPayload?.ToList().Select(rowGroup =>
-            {
-                return new ReportRowGroup()
-                {
-                    ReportId = reportId,
-                    DisplayOrder = rowGroup.DisplayOrder,
-                    ReportColumnId = sourceColumns
-                        .FirstOrDefault(column => column.FieldName == rowGroup.ReportColumnFieldName).Id
-                };
-            })?.ToArray();
-            var createRowRequest = new CreateEntitiesCommand<ReportRowGroup>(
-                DbContext, reportRowGroups);
-            var createRowResult = await createRowRequest.ExecuteAsync();
-            if (createRowResult.Failed)
-            {
-                return null;
-            }
-            return Mapper.Map<ICollection<ReportRowGroupDto>>(createRowResult.Data);
-        }
-        #endregion
     }
 }

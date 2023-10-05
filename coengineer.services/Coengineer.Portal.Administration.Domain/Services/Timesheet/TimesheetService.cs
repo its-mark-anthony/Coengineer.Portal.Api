@@ -24,6 +24,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly ITimesheetOverdueSettingQuery _overdueSettingQuery;
         private readonly ITimesheetEntrySaveCommand _saveCommand;
         private readonly ITimesheetStatusMonthQuery _statusMonthQuery;
+        private readonly IReportGenerateTimesheetQuery _reportGenerateTimesheetQuery;
 
         public TimesheetService(
             AdministrationDbContext context,
@@ -39,7 +40,8 @@ namespace Coengineer.Portal.Administration.Domain
             ITimesheetOverdueQuery overdueQuery,
             ITimesheetOverdueSettingQuery overdueSettingQuery,
             ITimesheetEntrySaveCommand saveCommand,
-            ITimesheetStatusMonthQuery statusMonthQuery)
+            ITimesheetStatusMonthQuery statusMonthQuery,
+            IReportGenerateTimesheetQuery reportGenerateTimesheetQuery)
             : base(context, userContext, mapper, logger)
         {
             _timeoffService = timeoffService;
@@ -51,6 +53,7 @@ namespace Coengineer.Portal.Administration.Domain
             _overdueSettingQuery = overdueSettingQuery;
             _saveCommand = saveCommand;
             _statusMonthQuery = statusMonthQuery;
+            _reportGenerateTimesheetQuery = reportGenerateTimesheetQuery;
         }
 
         public async Task<Response<List<TimesheetDto>>> GetUserTimesheetsAsync(TimesheetsCriteriaDto criteria)
@@ -416,6 +419,24 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(exception.Message);
                 return Response<WeekRangeDateDto>.BadRequestError(
                     $"Error while getting the week coverage.");
+            }
+        }
+
+        public async Task<Response<List<TimesheetDto>>> GetGenerateReportTimesheetAsync(ReportGenerateTimesheetCriteriaDto criteria)
+        {
+            try
+            {
+                var queryFilter = Mapper.Map<ReportGenerateTimesheetQueryFilter>(criteria);
+                var timesheet = await _reportGenerateTimesheetQuery.GetQuery(queryFilter).ToListAsync();
+                var totalCount = _reportGenerateTimesheetQuery.GetTotalCount();
+
+                return Response<List<TimesheetDto>>.Success(timesheet, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<TimesheetDto>>.BadRequestError(
+                    $"Error while retrieving timesheets.");
             }
         }
 
