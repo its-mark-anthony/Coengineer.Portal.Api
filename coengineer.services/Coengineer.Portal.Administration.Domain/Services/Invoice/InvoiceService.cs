@@ -22,6 +22,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IBackgroundJobEventBus _backgroundJobService;
 
         private readonly IApprovalService _approvalService;
+        private readonly IAttachmentService _attachmentService;
 
         private readonly IInvoiceListQuery _invoicelistQuery;
         private readonly IInvoiceLineItemQuery _lineItemQuery;
@@ -43,6 +44,7 @@ namespace Coengineer.Portal.Administration.Domain
             IBackgroundJobEventBus backgroundJobService,
 
             IApprovalService approvalService,
+            IAttachmentService attachmentService,
 
             IInvoiceListQuery invoicelistQuery,
             IInvoiceLineItemQuery lineItemQuery,
@@ -59,7 +61,8 @@ namespace Coengineer.Portal.Administration.Domain
             _reportGenerateDirector = reportGenerateDirector;
             _backgroundJobService = backgroundJobService;
 
-            _approvalService = approvalService; 
+            _approvalService = approvalService;
+            _attachmentService = attachmentService;
 
             _invoicelistQuery = invoicelistQuery;
             _lineItemQuery = lineItemQuery;
@@ -104,6 +107,8 @@ namespace Coengineer.Portal.Administration.Domain
 
                 await GetInvoiceStatusAsync(mappedEntity);
 
+                await GetRelatedAttachmentsAsync(mappedEntity);
+
                 return Response<InvoiceDto>.Success(mappedEntity);
             }
             catch (Exception ex)
@@ -136,7 +141,10 @@ namespace Coengineer.Portal.Administration.Domain
                         commandModel.EntityId,
                         EntityType.Invoice));
 
-                return Response<IdResponseDto>.Success(entityResult);
+                // Upload Attachments
+                await UploadRelatedAttachmentsAsync(entityResult, createPayload.Vendor);
+
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
             }
             catch (DatabaseAccessException dbError)
             {
@@ -165,9 +173,20 @@ namespace Coengineer.Portal.Administration.Domain
                 var commandModel = Mapper.Map<InvoiceUpdateCommandModel>(updatePayload);
                 commandModel.InvoiceId = id;
                 await _updateCommand.ExecuteAsync(commandModel);
-
                 var entityResult = _updateCommand.GetResult();
-                return Response<IdResponseDto>.Success(entityResult);
+
+                // Dispatch Draft Approval History
+                await _approvalService.DispatchApprovalActionAsync(
+                    ApprovalActionRequestDto.CreateDraftRequest(
+                        UserContext.UserId,
+                        entityResult.Id,
+                        entityResult.EntityId,
+                        EntityType.Invoice));
+
+                // Upload Attachments
+                await SaveRelatedAttachmentsAsync(entityResult, updatePayload.Vendor);
+
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
             }
             catch (Exception ex)
             {
@@ -401,6 +420,8 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        #region Helpers
+
         private async Task GetInvoiceStatusAsync(InvoiceDto invoiceDto)
         {
             var approvalStatusResponse = await _approvalService.GetApprovalStatusAsync(
@@ -413,5 +434,68 @@ namespace Coengineer.Portal.Administration.Domain
             invoiceDto.ApprovalStatus = approvalStatusResponse.Data?.Status ?? ApprovalStatus.None;
             invoiceDto.ApprovalProcessor = approvalStatusResponse.Data?.ApprovalProcessor;
         }
+
+        private async Task GetRelatedAttachmentsAsync(InvoiceDto invoice)
+        {
+            if (Equals(invoice.Vendor, null))
+                return;
+
+            var attachmentResponse = await _attachmentService.GetAttachmentsAsync(
+                new AttachmentsCriteriaDto
+                {
+                    EntityId = invoice.Id,
+                    EntityType = EntityType.Invoice,
+                });
+
+            invoice.Vendor.Attachments = attachmentResponse.Data;
+        }
+
+        private async Task UploadRelatedAttachmentsAsync(
+            Invoice invoice,
+            VendorSaveDto vendor)
+        {
+            if (Equals(vendor, null) ||
+                vendor.Attachments.IsNullOrEmpty())
+                return;
+
+            var saveAttachments = vendor.Attachments
+                .Where(entity => !entity.IsExisting)
+                .Select(file => new AttachmentUploadDto()
+                {
+                    EntityId = invoice.Id,
+                    EntityType = EntityType.Invoice,
+                    FileName = file.FileName,
+                    SavedFileName = CommonUtility.AddTimeStamp(file.FileName),
+                    Content = file.HasContent ?
+                        Convert.FromBase64String(file.Base64Contents) : null
+                });
+
+            await _attachmentService.UploadAttachmentsAsync(
+                new AttachmentUploadRequestsDto() { Attachments = saveAttachments });
+        }
+
+        private async Task SaveRelatedAttachmentsAsync(
+            Invoice invoice,
+            VendorSaveDto vendor)
+        {
+            // Determine removed attachments
+            var attachmentList = vendor?.Attachments;
+            var allAttachments = invoice.Vendor?.Attachments;
+            var removeAttachments = allAttachments?.Where(source => !attachmentList.IsNullOrEmpty() ?
+                !attachmentList.Any(attachment => attachment.Id.HasValue ?
+                        attachment.Id.Value.Equals(source.Id) : false) : true)
+                .ToList();
+
+            // Remove the attachments
+            if (!removeAttachments.IsNullOrEmpty())
+                foreach (var record in removeAttachments)
+                    await _attachmentService.DeleteAttachmentAsync(record.Id);
+
+            await UploadRelatedAttachmentsAsync(invoice, vendor);
+        }
+
+        #endregion
+
+        
     }
 }

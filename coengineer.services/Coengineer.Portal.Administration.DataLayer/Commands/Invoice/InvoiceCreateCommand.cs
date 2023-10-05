@@ -10,10 +10,10 @@ using System.Threading.Tasks;
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public interface IInvoiceCreateCommand : 
-        IDbCommand2<InvoiceCreateCommandModel, IdResponseDto> { }
+        IDbCommand2<InvoiceCreateCommandModel, Invoice> { }
 
     public class InvoiceCreateCommand : 
-        DbCommandBase2<InvoiceCreateCommandModel, IdResponseDto>,
+        DbCommandBase2<InvoiceCreateCommandModel, Invoice>,
         IInvoiceCreateCommand
     {
         public InvoiceCreateCommand(AdministrationDbContext dbContext)
@@ -39,7 +39,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             await DbContext.AddAsync(_createEntityRef);
 
-            _result.Id = _createEntityRef.Id;
+            _result = _createEntityRef;
         }
 
         protected override bool ValidateModel()

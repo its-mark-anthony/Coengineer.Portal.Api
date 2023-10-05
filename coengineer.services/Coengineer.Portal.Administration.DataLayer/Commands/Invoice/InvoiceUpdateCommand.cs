@@ -10,10 +10,10 @@ using System.Threading.Tasks;
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public interface IInvoiceUpdateCommand : 
-        IDbCommand2<InvoiceUpdateCommandModel, IdResponseDto> { }
+        IDbCommand2<InvoiceUpdateCommandModel, Invoice> { }
 
     public class InvoiceUpdateCommand : 
-        DbCommandBase2<InvoiceUpdateCommandModel, IdResponseDto>,
+        DbCommandBase2<InvoiceUpdateCommandModel, Invoice>,
         IInvoiceUpdateCommand
     {
         private Invoice _invoice;
@@ -61,7 +61,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             }
 
             await Task.Run(() => DbContext.UpdateRange(_invoice));
-            _result.Id = _invoice.Id;
+            _result = _invoice;
         }
 
         protected override bool ValidateModel()
