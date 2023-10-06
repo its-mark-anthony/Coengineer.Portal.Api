@@ -35,6 +35,7 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<ProjectCashflowCriteriaDto, ProjectCashflowQueryFilter>(MemberList.Destination);
             CreateMap<ProjectUtilisationCriteriaDto, ProjectUtilisationQueryFilter>(MemberList.Destination);
+            CreateMap<ProjectRevenueCriteriaDto, ProjectRevenueQueryFilter>(MemberList.Destination);
         }
     }
 }

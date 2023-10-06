@@ -174,6 +174,17 @@ namespace Coengineer.Portal.Api.Controllers
         public async Task<IActionResult> GetProjectUtilisationAsync([FromQuery] ProjectUtilisationCriteriaDto criteria)
             => ApiResponse(await _apiProjectService.GetProjectUtilisationAsync(criteria));
 
+        /// <summary>
+        /// Gets the revenue summary
+        /// </summary>
+        /// <param name="criteria">The filter for the projects.</param>
+        [HttpGet]
+        [Route("projects/revenue")]
+        [ProducesResponseType(typeof(Response<List<ProjectRevenueDto>>), (int)HttpStatusCode.OK)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
+        public async Task<IActionResult> GetProjectRevenueAsync([FromQuery] ProjectRevenueCriteriaDto criteria)
+            => ApiResponse(await _apiProjectService.GetProjectRevenueAsync(criteria));
+
         #endregion
     }
 }

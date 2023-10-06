@@ -1,0 +1,17 @@
+﻿using System.Collections.Generic;
+using System;
+
+namespace Coengineer.Portal.Models
+{
+    public class ProjectRevenueDto
+    {
+        public DateOnly Month { get; set; }
+        public List<ProjectRevenueDataDto> Data { get; set; }
+    }
+
+    public class ProjectRevenueDataDto
+    {
+        public string ProjectName { get; set; }
+        public decimal Value { get; set; }
+    }
+}

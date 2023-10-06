@@ -1430,6 +1430,12 @@
             </summary>
             <param name="criteria">The filter for the projects.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectRevenueAsync(Coengineer.Portal.Models.ProjectRevenueCriteriaDto)">
+            <summary>
+            Gets the revenue summary
+            </summary>
+            <param name="criteria">The filter for the projects.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectTasksController">
             <summary>
             Project tasks controller class

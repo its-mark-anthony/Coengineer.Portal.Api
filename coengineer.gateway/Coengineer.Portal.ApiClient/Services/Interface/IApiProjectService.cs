@@ -38,5 +38,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<ProjectCashflowDto>> GetProjectCashflowAsync(ProjectCashflowCriteriaDto criteria);
 
         Task<Response<List<ProjectUtilisationDto>>> GetProjectUtilisationAsync(ProjectUtilisationCriteriaDto criteria);
+
+        Task<Response<List<ProjectRevenueDto>>> GetProjectRevenueAsync(ProjectRevenueCriteriaDto criteria);
     }
 }

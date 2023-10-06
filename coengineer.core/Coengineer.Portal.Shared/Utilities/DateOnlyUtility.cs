@@ -97,6 +97,23 @@ namespace Coengineer.Portal.Shared
             return ChangeStartAndEndWeek(weekRanges);
         }
 
+        public static List<DateOnly> GetYearlyMonthDates()
+        {
+            var currentYear = DateTime.Now.Year;
+
+            var months = new List<DateOnly>();
+            for (int month = 1; month <= 12; month++)
+            {
+                months.Add(DateOnly.FromDateTime(
+                new DateTimeOffset(
+                    currentYear,
+                    month,
+                    1,
+                    0, 0, 0, new TimeSpan(0, 0, 0)).Date));
+            }
+            return months;
+        }
+
         /// <summary>
         /// Change the Start And End Week of a Month if less than 3 days
         /// </summary>

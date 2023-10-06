@@ -144,5 +144,22 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorCollectionResponse<ProjectUtilisationDto>(exception.Message);
             }
         }
+
+        public async Task<Response<List<ProjectRevenueDto>>> GetProjectRevenueAsync(ProjectRevenueCriteriaDto criteria)
+        {
+            try
+            {
+                var response = await ApiHttpClient().GetAsync($"/{ApiRoute}/revenue{criteria.ToQueryParameter()}");
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "project revenue"));
+
+                return await MapApiCollectionResponseAsync<ProjectRevenueDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ProjectRevenueDto>(exception.Message);
+            }
+        }
     }
 }
