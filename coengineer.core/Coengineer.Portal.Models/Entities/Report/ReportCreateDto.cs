@@ -1,16 +1,15 @@
 ﻿using System.Collections.Generic;
 using Coengineer.Portal.Shared;
+using FluentValidation;
 
 namespace Coengineer.Portal.Models
 {
     public class ReportCreateDto
     {
-        [PropertyRequired]
         public string Name { get; set; }
 
         public string Description { get; set; }
 
-        [PropertyRequired]
         public EntityType EntityType { get; set; }
 
         [PropertyObject]
@@ -21,5 +20,14 @@ namespace Coengineer.Portal.Models
 
         [PropertyObject]
         public ICollection<ReportRowGroupSaveDto> ReportRowGroups { get; set; }
+    }
+
+    public class ReportCreateDtoValidator : AbstractValidator<ReportCreateDto>
+    {
+        public ReportCreateDtoValidator()
+        {
+            RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.EntityType).NotEmpty();
+        }
     }
 }

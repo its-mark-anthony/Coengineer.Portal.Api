@@ -61,7 +61,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                             history.BatchNumber == timesheet.ApprovalHistories.Max(approval => approval.BatchNumber))
                         .OrderByDescending(history => history.CreatedOn)
                         .Take(1)
-                        .Any(history => _criteria.Statuses.Contains(history.EntityStatus)));
+                        .Any(history => _criteria.Statuses.Contains(history.EntityStatus)))
+                .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
+                    timesheet => timesheet.TimesheetDailies
+                    .Any(timesheetDaily => timesheetDaily.TimesheetEntries
+                        .Any(timesheetEntry => timesheetEntry.TaskId.HasValue && context.ProjectTasks.AsNoTracking()
+                            .Where(pb => _criteria.TaskIds.Any(taskId => taskId == pb.Id))
+                            .Select(entity => entity.Id)
+                            .Any(taskId => taskId == timesheetEntry.TaskId.Value))
+                    ));
 
             return query
                 .OrderByDescending(entity => entity.DateTo)
@@ -96,6 +104,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Instant? DateTo { get; set; }
         public IEnumerable<ApprovalStatus> Statuses { get; set; }
         public IEnumerable<Guid> UserIds { get; set; }
+        public IEnumerable<Guid> TaskIds { get; set; }
 
     }
 }

@@ -12,6 +12,7 @@ namespace Coengineer.Portal.Administration.Domain
     {
         private readonly IReportOptionUserQuery reportOptionUserQuery;
         private readonly IReportOptionProjectQuery reportOptionProjectQuery;
+        private readonly IReportOptionTaskQuery reportOptionTaskQuery;
 
         private readonly Dictionary<string, Func<Task<List<OptionItemDto>>>> _filterOptionsMap;
 
@@ -19,11 +20,13 @@ namespace Coengineer.Portal.Administration.Domain
         {
             this.reportOptionUserQuery = serviceProvider.GetService(typeof(IReportOptionUserQuery)) as IReportOptionUserQuery;
             this.reportOptionProjectQuery = serviceProvider.GetService(typeof(IReportOptionProjectQuery)) as IReportOptionProjectQuery;
+            this.reportOptionTaskQuery = serviceProvider.GetService(typeof(IReportOptionTaskQuery)) as IReportOptionTaskQuery;
 
             _filterOptionsMap = new Dictionary<string, Func<Task<List<OptionItemDto>>>>
             {
                 { nameof(RequestInstance.UserIds), GetUserOptionsAsync },
-                { nameof(RequestInstance.ProjectIds), GetProjectOptionsAsync }
+                { nameof(RequestInstance.ProjectIds), GetProjectOptionsAsync },
+                { nameof(RequestInstance.TaskIds), GetTaskOptionsAsync }
             };
         }
 
@@ -60,6 +63,19 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 Text = project.Name,
                 Value = project.Id
+            }).OrderBy(option => option.Text).ToList();
+        }
+
+        private async Task<List<OptionItemDto>> GetTaskOptionsAsync()
+        {
+            var tasks = await reportOptionTaskQuery
+                .GetQuery(new ReportOptionTaskCriteria())
+                .ToListAsync();
+
+            return tasks.Select(task => new OptionItemDto()
+            {
+                Text = task.Name,
+                Value = task.Id
             }).OrderBy(option => option.Text).ToList();
         }
     }

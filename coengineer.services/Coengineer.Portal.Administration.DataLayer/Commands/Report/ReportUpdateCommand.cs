@@ -41,7 +41,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 FieldName = filter.FieldName,
                 DisplayName = filter.DisplayName,
                 DataType = filter.DataType,
-            }).ToArray();
+            }).ToList();
 
             _report.ReportColumns = _cmd.ReportColumns.Select(column => new ReportColumn
             {
@@ -50,14 +50,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 DisplayName = column.DisplayName,
                 DataType = column.DataType,
                 DataOperator = column.DataOperator ?? DataOperator.None
-            }).ToArray();
+            }).ToList();
 
             _report.ReportRowGroups = null;
 
-            await Task.Run(() =>
-            {
-                context.UpdateRange(_report);
-            });
+            await Task.Run(() => { context.UpdateRange(_report); });
+            _result.Id = _report.Id;
         }
 
         protected override bool ValidateModel()

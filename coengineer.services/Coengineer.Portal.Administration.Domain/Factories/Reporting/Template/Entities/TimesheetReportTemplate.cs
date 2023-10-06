@@ -31,6 +31,10 @@ namespace Coengineer.Portal.Administration.Domain
                     new ReportTemplateFilterDto(
                         nameof(timesheetFilter.ProjectIds),
                         GetDisplayName<ReportTimesheetRequestDto>(entity => entity.ProjectIds),
+                        DataType.Option),
+                    new ReportTemplateFilterDto(
+                        nameof(timesheetFilter.TaskIds),
+                        GetDisplayName<ReportTimesheetRequestDto>(entity => entity.TaskIds),
                         DataType.Option)
                 });
             _reportTemplateModel.AddFilterGroup(timesheetFilterGroup);

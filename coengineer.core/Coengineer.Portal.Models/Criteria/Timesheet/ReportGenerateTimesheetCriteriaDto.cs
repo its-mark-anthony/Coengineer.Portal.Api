@@ -12,5 +12,6 @@ namespace Coengineer.Portal.Models
         public Instant? DateTo { get; set; }
         public IEnumerable<ApprovalStatus> Statuses { get; set; }
         public IEnumerable<Guid> UserIds { get; set; }
+        public IEnumerable<Guid> TaskIds { get; set; }
     }
 }

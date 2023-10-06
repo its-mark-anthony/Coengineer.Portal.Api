@@ -47,7 +47,8 @@ namespace Coengineer.Portal.ApiClient
                     DateTo = ReportRequest.DateRange?.EndDate,
                     UserIds = ReportRequest.UserIds,
                     Statuses = new List<ApprovalStatus>() { ApprovalStatus.Approved, ApprovalStatus.Drafted,
-                        ApprovalStatus.WaitingForApproval, ApprovalStatus.Reopened }
+                        ApprovalStatus.WaitingForApproval, ApprovalStatus.Reopened },
+                    TaskIds = ReportRequest.TaskIds
                 });
             var timesheetResults = timesheetQuery.Data;
 

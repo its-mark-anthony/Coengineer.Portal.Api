@@ -1,17 +1,16 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Coengineer.Portal.Shared;
+using FluentValidation;
 
 namespace Coengineer.Portal.Models
 {
     public class ReportUpdateDto
     {
-        [PropertyRequired]
         public string Name { get; set; }
 
-        [PropertyRequired]
         public string Description { get; set; }
 
-        [PropertyRequired]
         public EntityType EntityType { get; set; }
 
         [PropertyObject]
@@ -22,5 +21,14 @@ namespace Coengineer.Portal.Models
 
         [PropertyObject]
         public ICollection<ReportRowGroupSaveDto> ReportRowGroups { get; set; }
+    }
+
+    public class ReportUpdateDtoValidator : AbstractValidator<ReportUpdateDto>
+    {
+        public ReportUpdateDtoValidator()
+        {
+            RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.EntityType).NotEmpty();
+        }
     }
 }

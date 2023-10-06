@@ -15,5 +15,8 @@ namespace Coengineer.Portal.Models
 
         [DisplayName("Projects")]
         public ICollection<Guid> ProjectIds { get; set; }
+
+        [DisplayName("Task Ids")]
+        public ICollection<Guid> TaskIds { get; set; }
     }
 }
