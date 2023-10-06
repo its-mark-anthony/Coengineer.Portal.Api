@@ -33,7 +33,8 @@ namespace Coengineer.Portal.Administration.Api
 
             CreateMap<ProjectPatchDto, Project>(MemberList.Destination).ForPatchableMembers();
 
-            CreateMap<ProjectCashflowFilterDto, ProjectCashflowQueryFilter>(MemberList.Destination);
+            CreateMap<ProjectCashflowCriteriaDto, ProjectCashflowQueryFilter>(MemberList.Destination);
+            CreateMap<ProjectUtilisationCriteriaDto, ProjectUtilisationQueryFilter>(MemberList.Destination);
         }
     }
 }

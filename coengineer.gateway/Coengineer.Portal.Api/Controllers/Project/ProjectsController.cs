@@ -155,13 +155,24 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Gets the cashflow(invoices) summary
         /// </summary>
-        /// <param name="filter">The filter for the projects.</param>
+        /// <param name="criteria">The filter for the projects.</param>
         [HttpGet]
         [Route("projects/cashflow")]
         [ProducesResponseType(typeof(Response<ProjectCashflowDto>), (int)HttpStatusCode.OK)]
         [Auth.AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> GetProjectCashflowAsync([FromQuery] ProjectCashflowFilterDto filter)
-            => ApiResponse(await _apiProjectService.GetProjectCashflowAsync(filter));
+        public async Task<IActionResult> GetProjectCashflowAsync([FromQuery] ProjectCashflowCriteriaDto criteria)
+            => ApiResponse(await _apiProjectService.GetProjectCashflowAsync(criteria));
+
+        /// <summary>
+        /// Gets the utilisation summary
+        /// </summary>
+        /// <param name="criteria">The filter for the projects.</param>
+        [HttpGet]
+        [Route("projects/utilisation")]
+        [ProducesResponseType(typeof(Response<List<ProjectUtilisationDto>>), (int)HttpStatusCode.OK)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
+        public async Task<IActionResult> GetProjectUtilisationAsync([FromQuery] ProjectUtilisationCriteriaDto criteria)
+            => ApiResponse(await _apiProjectService.GetProjectUtilisationAsync(criteria));
 
         #endregion
     }

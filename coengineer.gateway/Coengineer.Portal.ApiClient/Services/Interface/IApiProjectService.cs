@@ -35,6 +35,8 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<bool>> DeleteProjectAsync(
             Guid id);
 
-        Task<Response<ProjectCashflowDto>> GetProjectCashflowAsync(ProjectCashflowFilterDto filter);
+        Task<Response<ProjectCashflowDto>> GetProjectCashflowAsync(ProjectCashflowCriteriaDto criteria);
+
+        Task<Response<List<ProjectUtilisationDto>>> GetProjectUtilisationAsync(ProjectUtilisationCriteriaDto criteria);
     }
 }
