@@ -91,5 +91,12 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [ProducesResponseType(typeof(Response<List<ProjectUtilisationDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetProjectUtilisationAsync([FromQuery] ProjectUtilisationCriteriaDto criteria)
             => Ok(await _projectService.GetProjectUtilisationAsync(criteria));
+
+        [HttpGet]
+        [Route("projects/revenue")]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        [ProducesResponseType(typeof(Response<List<ProjectRevenueDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetProjectRevenueAsync([FromQuery] ProjectRevenueCriteriaDto criteria)
+            => Ok(await _projectService.GetProjectRevenueAsync(criteria));
     }
 }

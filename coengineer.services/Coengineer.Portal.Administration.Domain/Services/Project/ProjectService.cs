@@ -23,6 +23,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProjectListQuery _listQuery;
         private readonly IProjectCashflowQuery _projectCashflowQuery;
         private readonly IProjectUtilisationQuery _projectUtilisationQuery;
+        private readonly IProjectRevenueQuery _projectRevenueQuery;
 
         private readonly IProjectCreateCommand _createCommand;
         private readonly IProjectUpdateCommand _updateCommand;
@@ -37,6 +38,7 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectListQuery listQuery,
             IProjectCashflowQuery projectCashflowQuery,
             IProjectUtilisationQuery projectUtilisationQuery,
+            IProjectRevenueQuery projectRevenueQuery,
 
             IProjectCreateCommand createCommand,
             IProjectUpdateCommand updateCommand,
@@ -55,6 +57,7 @@ namespace Coengineer.Portal.Administration.Domain
             _listQuery = listQuery;
             _projectCashflowQuery = projectCashflowQuery;
             _projectUtilisationQuery = projectUtilisationQuery;
+            _projectRevenueQuery = projectRevenueQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -294,6 +297,25 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 Logger.LogError(ex, $"Error while retrieving project utilisation.");
                 return Response<List<ProjectUtilisationDto>>.BadRequestError(
+                    $"Error while retrieving project utilisation.");
+            }
+        }
+
+        public async Task<Response<List<ProjectRevenueDto>>> GetProjectRevenueAsync(ProjectRevenueCriteriaDto criteria)
+        {
+            try
+            {
+                var queryFilter = Mapper.Map<ProjectRevenueQueryFilter>(criteria);
+                var result = await Task.Run(() => _projectRevenueQuery
+                    .GetQuery(queryFilter)
+                    .ToList());
+
+                return Response<List<ProjectRevenueDto>>.Success(result, result.Count);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error while retrieving project utilisation.");
+                return Response<List<ProjectRevenueDto>>.BadRequestError(
                     $"Error while retrieving project utilisation.");
             }
         }
