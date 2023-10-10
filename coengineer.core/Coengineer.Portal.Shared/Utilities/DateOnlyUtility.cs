@@ -97,20 +97,19 @@ namespace Coengineer.Portal.Shared
             return ChangeStartAndEndWeek(weekRanges);
         }
 
-        public static List<DateOnly> GetYearlyMonthDates()
+        public static List<DateOnly> GetYearlyMonthDates(DateOnly? startDate = null, DateOnly? endDate = null)
         {
-            var currentYear = DateTime.Now.Year;
+            startDate ??= new DateOnly(DateTime.Now.Year, 1, 1);
+            endDate ??= new DateOnly(DateTime.Now.Year, 12, 31);
+
+            var yearCount = endDate.Value.Year - startDate.Value.Year;
 
             var months = new List<DateOnly>();
-            for (int month = 1; month <= 12; month++)
-            {
-                months.Add(DateOnly.FromDateTime(
-                new DateTimeOffset(
-                    currentYear,
-                    month,
-                    1,
-                    0, 0, 0, new TimeSpan(0, 0, 0)).Date));
-            }
+            var lastMonthCount = (yearCount * 12) + endDate.Value.Month - startDate.Value.Month;
+
+            for (int count = 0; count <= lastMonthCount; count++)
+                months.Add(startDate.Value.AddMonths(count));
+
             return months;
         }
 

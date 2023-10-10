@@ -1,10 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using NodaTime;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -35,19 +36,25 @@ namespace Coengineer.Portal.Administration.DataLayer
                     p => _criteria.ProjectIds.Contains(p.Id))
                 .Select(p => p.Id);
 
+            var startDate = GetStartDate(_criteria.StartDate);
+            var endDate = GetEndDate(_criteria.EndDate);
+
             var query = context.Invoices.AsNoTracking()
                 .Include(i => i.Project)
                 .Include(i => i.LineItems)
                     .ThenInclude(i => i.Item)
                 .ConditionalWhere(() => !projectIds.IsNullOrEmpty(),
-                    i => projectIds.Contains(i.EntityId));
+                    i => projectIds.Contains(i.EntityId))
+                .ConditionalWhere(() => _criteria.StartDate.HasValue && _criteria.EndDate.HasValue,
+                    i => i.PaymentDate.HasValue && startDate <= i.PaymentDate && i.PaymentDate <= endDate);
 
-            var months = DateOnlyUtility.GetYearlyMonthDates();
+            var months = DateOnlyUtility.GetYearlyMonthDates(startDate, endDate);
 
             var revenue = months.Select(month => new ProjectRevenueDto
             {
                 Month = month,
-                Data = query.GroupBy(i => i.EntityId).Select(g => new ProjectRevenueDataDto
+                Data = query.Where(i => i.PaymentDate.HasValue && month <= i.PaymentDate && i.PaymentDate <= month.AddMonths(1).AddDays(-1)).GroupBy(i => i.EntityId)
+                .Select(g => new ProjectRevenueDataDto
                 {
                     ProjectId = g.FirstOrDefault().Project.Id,
                     ProjectName = g.FirstOrDefault().Project.Name,
@@ -57,11 +64,24 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             return revenue.AsQueryable();
         }
+
+        private DateOnly? GetStartDate(Instant? date)
+        {
+            return date.HasValue ? new DateOnly(date.Value.InUtc().Year, date.Value.InUtc().Month, 1) : null;
+        }
+
+        private DateOnly? GetEndDate(Instant? date)
+        {
+            return date.HasValue ? new DateOnly(date.Value.InUtc().Year, date.Value.InUtc().Month + 1, 1).AddDays(-1) : null;
+        }
     }
 
     public class ProjectRevenueQueryFilter : BaseFilterCriteria
     {
         public List<Guid> ProjectIds { get; set; }
         public TimePeriodType? Type { get; set; }
+
+        public Instant? StartDate { get; set; }
+        public Instant? EndDate { get; set; }
     }
 }
