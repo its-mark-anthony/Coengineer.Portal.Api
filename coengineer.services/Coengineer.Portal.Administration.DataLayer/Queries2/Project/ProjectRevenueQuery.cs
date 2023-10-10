@@ -1,11 +1,10 @@
-﻿using Coengineer.Portal.Core;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
-using NodaTime;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -41,7 +40,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(i => i.LineItems)
                     .ThenInclude(i => i.Item)
                 .ConditionalWhere(() => !projectIds.IsNullOrEmpty(),
-                    i => projectIds.Contains(i.Id));
+                    i => projectIds.Contains(i.EntityId));
 
             var months = DateOnlyUtility.GetYearlyMonthDates();
 
@@ -50,6 +49,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Month = month,
                 Data = query.GroupBy(i => i.EntityId).Select(g => new ProjectRevenueDataDto
                 {
+                    ProjectId = g.FirstOrDefault().Project.Id,
                     ProjectName = g.FirstOrDefault().Project.Name,
                     Value = g.Sum(i => i.LineItems.Sum(item => item.UnitPrice * item.Quantity))
                 }).ToList()

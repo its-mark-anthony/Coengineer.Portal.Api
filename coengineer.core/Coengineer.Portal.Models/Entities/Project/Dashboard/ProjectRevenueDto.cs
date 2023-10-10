@@ -11,6 +11,7 @@ namespace Coengineer.Portal.Models
 
     public class ProjectRevenueDataDto
     {
+        public Guid ProjectId { get; set; }
         public string ProjectName { get; set; }
         public decimal Value { get; set; }
     }
