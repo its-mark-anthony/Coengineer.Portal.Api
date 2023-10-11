@@ -2,8 +2,6 @@
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using System.Collections.Generic;
-using System;
 
 namespace Coengineer.Portal.Administration.Api
 {

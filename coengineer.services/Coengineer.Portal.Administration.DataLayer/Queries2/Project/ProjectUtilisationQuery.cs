@@ -2,7 +2,6 @@
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
-using NodaTime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -70,8 +69,8 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class ProjectUtilisationQueryFilter : BaseFilterCriteria
     {
        public List<Guid> ProjectIds { get; set; }
-       public Instant? StartDate { get; set; }
-       public Instant? EndDate { get; set; }
+       public DateOnly? StartDate { get; set; }
+       public DateOnly? EndDate { get; set; }
     }
 
     public class ProjectUtilisationQueryResult

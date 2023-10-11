@@ -53,7 +53,9 @@ namespace Coengineer.Portal.Administration.DataLayer
             var revenue = months.Select(month => new ProjectRevenueDto
             {
                 Month = month,
-                Data = query.Where(i => i.PaymentDate.HasValue && month <= i.PaymentDate && i.PaymentDate <= month.AddMonths(1).AddDays(-1)).GroupBy(i => i.EntityId)
+                Data = query.Where(i => i.PaymentDate.HasValue &&
+                    month <= i.PaymentDate && i.PaymentDate <= month.AddMonths(1).AddDays(-1))
+                .GroupBy(i => i.EntityId)
                 .Select(g => new ProjectRevenueDataDto
                 {
                     ProjectId = g.FirstOrDefault().Project.Id,
@@ -65,14 +67,14 @@ namespace Coengineer.Portal.Administration.DataLayer
             return revenue.AsQueryable();
         }
 
-        private DateOnly? GetStartDate(Instant? date)
+        private DateOnly? GetStartDate(DateOnly? date)
         {
-            return date.HasValue ? new DateOnly(date.Value.InUtc().Year, date.Value.InUtc().Month, 1) : null;
+            return date.HasValue ? new DateOnly(date.Value.Year, date.Value.Month, 1) : null;
         }
 
-        private DateOnly? GetEndDate(Instant? date)
+        private DateOnly? GetEndDate(DateOnly? date)
         {
-            return date.HasValue ? new DateOnly(date.Value.InUtc().Year, date.Value.InUtc().Month + 1, 1).AddDays(-1) : null;
+            return date.HasValue ? new DateOnly(date.Value.Year, date.Value.Month + 1, 1).AddDays(-1) : null;
         }
     }
 
@@ -81,7 +83,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public List<Guid> ProjectIds { get; set; }
         public TimePeriodType? Type { get; set; }
 
-        public Instant? StartDate { get; set; }
-        public Instant? EndDate { get; set; }
+        public DateOnly? StartDate { get; set; }
+        public DateOnly? EndDate { get; set; }
     }
 }

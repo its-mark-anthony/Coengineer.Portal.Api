@@ -1,6 +1,8 @@
 ﻿using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using System.ComponentModel;
+using System;
 using System.Linq;
 using System.Net;
 
@@ -11,6 +13,10 @@ namespace Coengineer.Portal.Core
         public static IServiceCollection ConfigureCoreController(this IServiceCollection services)
         {
             services.AddControllers()
+                    .AddMvcOptions(options =>
+                    {
+                        TypeDescriptor.AddAttributes(typeof(DateOnly), new TypeConverterAttribute(typeof(DateOnlyTypeConverter)));
+                    })
                     .AddJsonOptions(options =>
                     {
                         var jsonOptions = SerializerUtility.GetJsonSerializerOptions(options.JsonSerializerOptions);

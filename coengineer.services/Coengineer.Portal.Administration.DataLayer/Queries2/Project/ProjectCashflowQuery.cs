@@ -2,7 +2,6 @@
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
-using NodaTime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -41,7 +40,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(i => i.LineItems)
                     .ThenInclude(i => i.Item)
                 .ConditionalWhere(() => _criteria.StartDate.HasValue && _criteria.EndDate.HasValue,
-                    i => i.PaymentDate.HasValue && _criteria.StartDate.Value.ToDateOnly() <= i.PaymentDate && i.PaymentDate <= _criteria.EndDate.Value.ToDateOnly());
+                    i => i.PaymentDate.HasValue && _criteria.StartDate <= i.PaymentDate && i.PaymentDate <= _criteria.EndDate);
 
             var entity = new ProjectCashflowDto()
             {
@@ -64,7 +63,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class ProjectCashflowQueryFilter : BaseFilterCriteria
     {
        public List<Guid> ProjectIds { get; set; }
-       public Instant? StartDate { get; set; }
-       public Instant? EndDate { get; set; }
+       public DateOnly? StartDate { get; set; }
+       public DateOnly? EndDate { get; set; }
     }
 }
