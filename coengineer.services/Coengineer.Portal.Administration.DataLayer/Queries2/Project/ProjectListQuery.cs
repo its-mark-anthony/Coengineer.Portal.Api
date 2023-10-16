@@ -47,7 +47,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(project => project.EntityModuleApprovalPaths)
                     .ThenInclude(path => path.ApprovalPath)
                 // Filter by Tenant and Company
-                .Where(project => project.TenantId == UserContext.TenantId &&
+                .ConditionalWhere(() => !_criteria.ShowAllForCache.HasValue || !_criteria.ShowAllForCache.Value,
+                    project => project.TenantId == UserContext.TenantId &&
                     project.CompanyId == UserContext.CompanyId)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     project => project.Id.Equals(_criteria.Id.Value))
@@ -73,7 +74,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => _criteria.ShowAllProjects.HasValue && !_criteria.ShowAllProjects.Value,
                     project => GetProjectsIdByUserId(UserContext.UserId).Contains(project.Id))
                 .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
-                    project => GetProjectIdsByTask(_criteria.TaskIds).Contains(project.Id));
+                    project => GetProjectIdsByTask(_criteria.TaskIds).Contains(project.Id))
+                .AsEnumerable();
 
             // Create the tree structure of the budgets obtained
             var budgetsTreeBuilder = new TreeBuilderCreator<ProjectBudget, ProjectBudgetDto>(
@@ -87,7 +89,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .OrderBy(entity => entity.Status)
                 .ThenBy(entity => entity.Name)
                 .Select(project => ProjectMapping.MapToProjectDetailsDto(
-                    project, companies, projectManagers, budgetsTreeBuilder));
+                    project, companies, projectManagers, budgetsTreeBuilder)).AsQueryable();
         }
 
         private IQueryable<Guid> GetProjectIdsByTask(IEnumerable<Guid> taskIds)
@@ -133,5 +135,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public bool IncludeDetails { get; set; }
 
         public bool? ShowAllProjects { get; set; }
+
+        public bool? ShowAllForCache { get; set; }
     }
 }

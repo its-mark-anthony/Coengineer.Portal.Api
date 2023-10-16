@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Models
 
         public ProjectStatus Status { get; set; }
 
-        public Guid CompanyId { get; set; }
+        public Guid ClientId { get; set; }
 
         public ContractModal ContractModal { get; set; }
 

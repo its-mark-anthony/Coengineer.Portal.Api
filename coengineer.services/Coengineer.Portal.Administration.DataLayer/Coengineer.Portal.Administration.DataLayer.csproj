@@ -111,6 +111,7 @@
     <EmbeddedResource Include="Scripts\Invoice\202309041446_Change-invoice-instant-to-date-only.sql" />
     <EmbeddedResource Include="Scripts\Invoice\2023091310053_Add-vendor-in-invoice.sql" />
     <EmbeddedResource Include="Scripts\Company\202309131633_Apply-tenant-company-filter.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202310161441_Update-traffic-tech-timesheets-timeoffs-and-projects.sql" />
   </ItemGroup>
 
   <ItemGroup>
