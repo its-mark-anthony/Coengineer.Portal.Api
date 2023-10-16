@@ -23,7 +23,11 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
 
-            var query = context.ProjectBudgets
+            var projectIds = context.Projects.AsNoTracking()
+                .Where(p => p.TenantId == UserContext.TenantId && p.CompanyId == UserContext.CompanyId)
+                .Select(p => p.Id);
+
+            var query = context.ProjectBudgets.AsNoTracking()
                 .Include(budget => budget.ParentBudget)
                 .Include(budget => budget.Task)
                     .ThenInclude(task => task.ParentTask)
@@ -35,7 +39,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(budget => budget.ProcurementItems)
                     .ThenInclude(lineItems => lineItems.Procurement)
                         .ThenInclude(lineItems => lineItems.ApprovalHistories)
-
+                .Where(budget => projectIds.Contains(budget.ProjectId))
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     budget => budget.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => _criteria.ProjectId.HasValue,

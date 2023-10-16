@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Models
         public ContractModal ContractModal { get; set; }
 
         [DefaultValue(null)]
-        public Guid? CompanyId { get; set; }
+        public Guid? ClientId { get; set; }
 
         [DefaultValue(Shared.BillingRate.None)]
         public BillingRate? BillingRate { get; set; }

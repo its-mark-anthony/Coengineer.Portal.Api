@@ -44,5 +44,6 @@
     <EmbeddedResource Include="Scripts\202309211830_create-companies-table.sql" />
 
     <EmbeddedResource Include="Scripts\LastRun\202309211831_assign-user-to-tenant.sql" />
+    <EmbeddedResource Include="Scripts\LastRun\202310162005_assign-users-to-coengineer-tenant.sql" />
   </ItemGroup>
 </Project>

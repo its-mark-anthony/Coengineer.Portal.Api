@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Models
 
         public ProjectStatus Status { get; set; }
 
-        public Guid? CompanyId { get; set; }
+        public Guid? ClientId { get; set; }
 
         public string CompanyName { get; set; }
 
@@ -52,5 +52,9 @@ namespace Coengineer.Portal.Models
         public ICollection<ProjectBudgetDto> Budgets { get; set; }
 
         public EntityModuleApprovalPathDto EntityModuleApprovalPath { get; set; }
+
+        public Guid TenantId { get; set; }
+
+        public Guid CompanyId { get; set; }
     }
 }

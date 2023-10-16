@@ -13,7 +13,7 @@ namespace Coengineer.Portal.Models
                 .GreaterThanOrEqualTo(x => x.StartDate.Value).WithMessage("End date must be after Start Date")
                 .When(x => x.StartDate.HasValue);
             RuleFor(x => x.Status).NotEmpty();
-            RuleFor(x => x.CompanyId).NotEmpty();
+            RuleFor(x => x.ClientId).NotEmpty();
             RuleFor(x => x.ContractModal).NotEmpty();
         }
     }

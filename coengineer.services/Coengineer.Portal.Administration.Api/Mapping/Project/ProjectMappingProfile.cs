@@ -14,21 +14,9 @@ namespace Coengineer.Portal.Administration.Api
                     destination => destination.ClientId,
                     opt => opt.MapFrom(source => source.CompanyId));
 
-            CreateMap<ProjectCreateDto, ProjectCreateCommandModel>(MemberList.Destination)
-                .ForMember(
-                    destination => destination.ClientId,
-                    opt => opt.MapFrom(source => source.CompanyId));
-
-            CreateMap<ProjectUpdateDto, ProjectUpdateCommandModel>(MemberList.Destination)
-                .ForMember(
-                    destination => destination.ClientId,
-                    opt => opt.MapFrom(source => source.CompanyId));
-
-            CreateMap<ProjectCloneDto, ProjectCloneCommandModel>(MemberList.Destination)
-                .ForMember(
-                    destination => destination.ClientId,
-                    opt => opt.MapFrom(source => source.CompanyId));
-
+            CreateMap<ProjectCreateDto, ProjectCreateCommandModel>(MemberList.Destination);
+            CreateMap<ProjectUpdateDto, ProjectUpdateCommandModel>(MemberList.Destination);
+            CreateMap<ProjectCloneDto, ProjectCloneCommandModel>(MemberList.Destination);
             CreateMap<ProjectPatchDto, Project>(MemberList.Destination).ForPatchableMembers();
 
             CreateMap<ProjectCashflowCriteriaDto, ProjectCashflowQueryFilter>(MemberList.Destination);

@@ -198,18 +198,21 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var projects = await _cacheOperation.GetAsync<List<ProjectDto>>(CacheConstants.ProjectList);
-                if (projects == null)
+                if (projects.IsNullOrEmpty())
                 {
-                    var criteria = new ProjectListCriteria()
+                    projects = await Task.Run(() => _projectQuery.GetQuery(new ProjectListCriteria()
                     {
-                        Statuses = new List<ProjectStatus>() { ProjectStatus.Open }
-                    };
-                    projects = await Task.Run(() => _projectQuery.GetQuery(criteria).Cast<ProjectDto>().ToList());
+                        Statuses = new List<ProjectStatus>() { ProjectStatus.Open },
+                        ShowAllForCache = true
+                    }).Cast<ProjectDto>().ToList());
                     await _cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
                 }
 
-                var totalCount = _projectQuery.GetTotalCount();
-                return Response<List<ProjectDto>>.Success(projects, totalCount);
+                projects = projects
+                    .Where(p => p.TenantId == UserContext.TenantId && p.CompanyId == UserContext.CompanyId)
+                    .ToList();
+
+                return Response<List<ProjectDto>>.Success(projects, projects.Count);
             }
             catch (Exception ex)
             {

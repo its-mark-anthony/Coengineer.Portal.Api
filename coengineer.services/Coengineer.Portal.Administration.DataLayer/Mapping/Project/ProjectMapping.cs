@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Description = project.Description,
                 Code = project.Code,
                 Status = project.Status,
-                CompanyId = project.ClientId,
+                ClientId = project.ClientId,
                 ContractModal = project.ContractModal,
                 BillingRate = project.BillingRate,
                 BillingType = project.BillingType,
@@ -31,6 +31,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 TotalContractValue = project.TotalContractValue,
                 EntityModuleApprovalPath = EntityModuleApprovalPathMapping.MapToEntityModuleApprovalPathDto(
                             project.EntityModuleApprovalPaths?.FirstOrDefault()),
+                TenantId = project.TenantId,
+                CompanyId = project.CompanyId,
             };
         }
 
@@ -59,7 +61,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Description = project.Description,
                 Code = project.Code,
                 Status = project.Status,
-                CompanyId = project.ClientId,
+                ClientId = project.ClientId,
                 CompanyName = companies?.FirstOrDefault(
                         entity => entity.Id == project.ClientId)?.Name,
                 ContractModal = project.ContractModal,
@@ -82,7 +84,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Company = CompanyMapping.MapToCompanyDto(companies?.FirstOrDefault(
                             entity => entity.Id == project.ClientId)),
                 ProjectManager = ProjectManagerMapping.MapToProjectManagerDetailsDto(projectManagers?.FirstOrDefault(
-                            entity => entity.Id == project.ProjectManagerId))
+                            entity => entity.Id == project.ProjectManagerId)),
+                TenantId = project.TenantId,
+                CompanyId = project.CompanyId,
             };
         }
     }
