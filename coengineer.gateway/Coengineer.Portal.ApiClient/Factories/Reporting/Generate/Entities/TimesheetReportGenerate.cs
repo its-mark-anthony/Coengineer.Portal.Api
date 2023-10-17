@@ -64,7 +64,8 @@ namespace Coengineer.Portal.ApiClient
             {
                 Ids = ReportRequest.ProjectIds.IsNullOrEmpty() ? null : ReportRequest.ProjectIds.ToList(),
                 TaskIds = ReportRequest.ProjectIds.IsNullOrEmpty() ? entryTaskIds : null,
-                ShowAllProjects = true
+                ShowAllProjects = true,
+                ShowAllByTenant = true,
             };
             var projectQuery = await _apiProjectService.SearchProjectsAsync(projectCriteria, ApiRequester.Admin);
             var projectResults = projectQuery.Data;
@@ -80,7 +81,8 @@ namespace Coengineer.Portal.ApiClient
                 DateFrom = ReportRequest.DateRange?.StartDate,
                 DateTo = ReportRequest.DateRange?.EndDate,
                 UserIds = entryUserIds,
-                Statuses = new List<ApprovalStatus>() { ApprovalStatus.Approved }
+                Statuses = new List<ApprovalStatus>() { ApprovalStatus.Approved },
+                ShowAllByTenant = true,
             };
             var timeoffQuery = await _apiTimeoffService.SearchTimeoffsAsync(timeoffCriteria, ApiRequester.Admin);
             var timeoffResults = timeoffQuery.Data;

@@ -26,5 +26,7 @@ namespace Coengineer.Portal.Models
         public string CompanyName { get; set; }
 
         public bool ShowAllProjects { get; set; }
+
+        public bool ShowAllByTenant { get; set; }
     }
 }

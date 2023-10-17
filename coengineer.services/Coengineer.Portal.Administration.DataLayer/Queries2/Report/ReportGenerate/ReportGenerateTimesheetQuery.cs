@@ -32,10 +32,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(timesheet => timesheet.TimeoffRanges)
                     .ThenInclude(range => range.Timeoffs
                         .Where(timeoff => timeoff.Type != TimeoffType.TimeOffInLieu))
-
-                // Filter by Tenant and Company
-                .Where(timesheet => timesheet.TenantId == UserContext.TenantId &&
-                    timesheet.CompanyId == UserContext.CompanyId)
+ 
+                 // Reporting filter by Tenant only
+                .Where(t => t.TenantId == UserContext.TenantId)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     timesheet => timesheet.Id == _criteria.Id)
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
@@ -105,6 +104,5 @@ namespace Coengineer.Portal.Administration.DataLayer
         public IEnumerable<ApprovalStatus> Statuses { get; set; }
         public IEnumerable<Guid> UserIds { get; set; }
         public IEnumerable<Guid> TaskIds { get; set; }
-
     }
 }

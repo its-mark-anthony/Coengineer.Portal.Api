@@ -203,7 +203,7 @@ namespace Coengineer.Portal.Administration.Domain
                     projects = await Task.Run(() => _projectQuery.GetQuery(new ProjectListCriteria()
                     {
                         Statuses = new List<ProjectStatus>() { ProjectStatus.Open },
-                        ShowAllForCache = true
+                        ShowAllByTenant = true
                     }).Cast<ProjectDto>().ToList());
                     await _cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
                 }

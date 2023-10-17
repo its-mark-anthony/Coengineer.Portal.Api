@@ -3,7 +3,6 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
-using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -26,8 +25,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             var projects = context.Projects.AsNoTracking()
-                .Where(project => project.TenantId == UserContext.TenantId &&
-                    project.CompanyId == UserContext.CompanyId);
+                .Where(project => project.TenantId == UserContext.TenantId);
 
             var query = context.ProjectTasks.AsNoTracking()
                 .Include(task => task.ParentTask)

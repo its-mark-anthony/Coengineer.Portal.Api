@@ -28,9 +28,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .AsNoTracking()
                 .Include(timeoff => timeoff.TimeoffRange)
                     .ThenInclude(range => range.ApprovalHistories)
-                // Filter by Tenant and Company
-                .Where(timeoff => timeoff.TimeoffRange.TenantId == UserContext.TenantId &&
-                    timeoff.TimeoffRange.CompanyId == UserContext.CompanyId)
+
+                // Filter by Tenants
+                .Where(t => t.TimeoffRange.TenantId == UserContext.TenantId)
+                // Filter by Company
+                .ConditionalWhere(() => !_criteria.ShowAllByTenant,
+                    t => t.TimeoffRange.CompanyId == UserContext.CompanyId)
+
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     timeoff => timeoff.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => !_criteria.UserIds.IsNullOrEmpty(),
@@ -95,5 +99,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Instant? MaximumDate { get; set; }
 
         public string Comment { get; set; }
+
+        public bool ShowAllByTenant { get; set; }
     }
 }

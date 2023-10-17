@@ -43,6 +43,7 @@ namespace Coengineer.Portal.ApiClient
                 Ranges = ReportRequest.DayTypes,
                 Types = ReportRequest.Types,
                 Statuses = ReportRequest.Statuses ?? new List<ApprovalStatus> { ApprovalStatus.Approved },
+                ShowAllByTenant = true,
                 //Paging = ReportPaging
             };
             var timeoffQuery = await _apiTimeoffService.SearchTimeoffsAsync(timeoffCriteria, ApiRequester.Admin);

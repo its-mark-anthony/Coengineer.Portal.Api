@@ -46,10 +46,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                         .ThenInclude(task => task.TimesheetEntries)
                 .Include(project => project.EntityModuleApprovalPaths)
                     .ThenInclude(path => path.ApprovalPath)
-                // Filter by Tenant and Company
-                .ConditionalWhere(() => !_criteria.ShowAllForCache.HasValue || !_criteria.ShowAllForCache.Value,
-                    project => project.TenantId == UserContext.TenantId &&
-                    project.CompanyId == UserContext.CompanyId)
+
+                // Filter by Tenants
+                .Where(p => p.TenantId == UserContext.TenantId)
+                // Filter by Company
+                .ConditionalWhere(() => !_criteria.ShowAllByTenant,
+                    p => p.CompanyId == UserContext.CompanyId)
+
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     project => project.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
@@ -71,7 +74,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     project => project.EndDate <= _criteria.EndDate)
                 .ConditionalWhere(() => _criteria.ClientId.HasValue,
                     project => project.CompanyId == _criteria.ClientId.Value)
-                .ConditionalWhere(() => _criteria.ShowAllProjects.HasValue && !_criteria.ShowAllProjects.Value,
+                .ConditionalWhere(() => !_criteria.ShowAllProjects,
                     project => GetProjectsIdByUserId(UserContext.UserId).Contains(project.Id))
                 .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
                     project => GetProjectIdsByTask(_criteria.TaskIds).Contains(project.Id))
@@ -134,8 +137,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public bool IncludeDetails { get; set; }
 
-        public bool? ShowAllProjects { get; set; }
+        public bool ShowAllProjects { get; set; }
 
-        public bool? ShowAllForCache { get; set; }
+        public bool ShowAllByTenant { get; set; }
     }
 }
