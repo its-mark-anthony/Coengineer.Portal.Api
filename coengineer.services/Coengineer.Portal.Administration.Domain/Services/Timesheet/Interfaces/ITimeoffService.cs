@@ -1,9 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Administration.Domain
     {
         Task<Response<List<TimeoffDto>>> SearchTimeoffsAsync(TimeoffsCriteriaDto criteria);
 
-        Task<Response<TimeoffRangeDto>> GetTimeoffRangeAsync(Guid id);
+        Task<Response<TimeoffRangeDto>> GetTimeoffRangeAsync(Guid id, EntityRetrievalOptionDto option = null);
 
         Task<Response<List<TimeoffRangeDto>>> SearchTimeoffRangesAsync(TimeoffRangesCriteriaDto criteria);
 

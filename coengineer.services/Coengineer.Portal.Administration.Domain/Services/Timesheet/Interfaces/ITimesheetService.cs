@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Administration.Domain
     {
         Task<Response<List<TimesheetDto>>> GetUserTimesheetsAsync(TimesheetsCriteriaDto criteria);
 
-        Task<Response<TimesheetDto>> GetTimesheetAsync(Guid id);
+        Task<Response<TimesheetDto>> GetTimesheetAsync(Guid id, EntityRetrievalOptionDto option = null);
 
         Task<Response<List<TimesheetDto>>> GetTimesheetsAsync(
             TimesheetsCriteriaDto criteria);

@@ -95,7 +95,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<TimesheetDto>> GetTimesheetAsync(Guid id)
+        public async Task<Response<TimesheetDto>> GetTimesheetAsync(Guid id, EntityRetrievalOptionDto option = null)
         {
             try
             {
@@ -103,7 +103,8 @@ namespace Coengineer.Portal.Administration.Domain
                     new TimesheetCriteria()
                     { 
                         Id = id,
-                        CanEditOthers = UserContext.IsManager()
+                        CanEditOthers = UserContext.IsManager(),
+                        ShowAllByTenant = option?.ShowAllByTenant ?? false,
                     }).FirstOrDefaultAsync();
                 if (timesheet == null)
                 {
@@ -274,7 +275,8 @@ namespace Coengineer.Portal.Administration.Domain
                     {
                         WeekStartEntry = NodatimeUtility.ConvertStringToInstant(dateString),
                         UserId = userId ?? UserContext.UserId,
-                        CanEditOthers = UserContext.IsManager()
+                        CanEditOthers = UserContext.IsManager(),
+                        ShowAllByTenant = true
                     }).FirstOrDefaultAsync();
 
                 if (timesheet != null && timesheet.TimesheetDailies.IsNullOrEmpty())

@@ -38,7 +38,8 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("timeoffs/range/{id}")]
         public async Task<IActionResult> GetTimeoffRangeAsync(Guid id)
         {
-            var response = await _timeoffService.GetTimeoffRangeAsync(id);
+            var option = new EntityRetrievalOptionDto { ShowAllByTenant = true };
+            var response = await _timeoffService.GetTimeoffRangeAsync(id, option);
             return Ok(response);
         }
 

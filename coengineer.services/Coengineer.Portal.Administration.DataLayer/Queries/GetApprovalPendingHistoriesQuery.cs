@@ -97,7 +97,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             if (Criteria.TargetEntityType.Equals(EntityType.Timesheet))
             {
                 entityIds = _context.Timesheets.AsNoTracking()
-                    .Where(t => t.TenantId == UserContext.TenantId && t.CompanyId == UserContext.CompanyId)
+                    .Where(t => t.TenantId == UserContext.TenantId)
                     .ConditionalWhere(() => Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue,
                            t => t.DateFrom >= Criteria.DateFrom.Value &&
                                 t.DateTo <= Criteria.DateTo.Value)
@@ -106,7 +106,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             else if (Criteria.TargetEntityType.Equals(EntityType.Timeoff))
             {
                 entityIds = _context.TimeoffRanges.AsNoTracking()
-                    .Where(t => t.TenantId == UserContext.TenantId && t.CompanyId == UserContext.CompanyId)
+                    .Where(t => t.TenantId == UserContext.TenantId)
                     .ConditionalWhere(() => Criteria.DateFrom.HasValue && Criteria.DateTo.HasValue,
                            t => t.StartDate >= Criteria.DateFrom.Value &&
                                 t.EndDate <= Criteria.DateTo.Value)
@@ -116,13 +116,13 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 entityIds = _context.Procurements.AsNoTracking()
                     .Include(p => p.Project)
-                    .Where(p => p.Project.TenantId == UserContext.TenantId && p.Project.CompanyId == UserContext.CompanyId)
+                    .Where(p => p.Project.TenantId == UserContext.TenantId)
                     .Select(p => p.Id).ToList();
             }
             else if (Criteria.TargetEntityType.Equals(EntityType.Invoice))
             {
                 entityIds = _context.Invoices.AsNoTracking()
-                    .Where(i => i.Project.TenantId == UserContext.TenantId && i.Project.CompanyId == UserContext.CompanyId)
+                    .Where(i => i.Project.TenantId == UserContext.TenantId)
                     .Select(i => i.Id).ToList();
             }
 

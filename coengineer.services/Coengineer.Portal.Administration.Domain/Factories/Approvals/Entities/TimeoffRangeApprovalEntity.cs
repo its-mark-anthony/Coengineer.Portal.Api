@@ -18,14 +18,18 @@ namespace Coengineer.Portal.Administration.Domain
         public async Task<IEnumerable<TEntity>> GetEntitiesAsync<TEntity>(IList<Guid> entityIds)
             where TEntity : EntityBaseDto
         {
-            var entityRequest = new TimeoffRangesCriteriaDto { Ids = new List<Guid>(entityIds) };
+            var entityRequest = new TimeoffRangesCriteriaDto { Ids = new List<Guid>(entityIds), ShowAllByTenant = true };
             var searchResults = await _timeoffService.SearchTimeoffRangesAsync(entityRequest);
             return searchResults?.Data as IEnumerable<TEntity>;
         }
 
         public async Task<bool> ValidateEntryAsync(Guid entityId)
         {
-            var timeoff = await _timeoffService.GetTimeoffRangeAsync(entityId);
+            var timeoff = await _timeoffService.GetTimeoffRangeAsync(entityId, new EntityRetrievalOptionDto
+            {
+                ShowAllByTenant = true,
+                SkipAttachmentDownload = true
+            });
 
             if (timeoff.Data != null &&
                 !timeoff.Data.Timeoffs.IsNullOrEmpty()) return true;
@@ -35,7 +39,11 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Guid> GetEntityReferenceId(Guid entityId)
         {
-            var timeoff = await _timeoffService.GetTimeoffRangeAsync(entityId);
+            var timeoff = await _timeoffService.GetTimeoffRangeAsync(entityId, new EntityRetrievalOptionDto
+            {
+                ShowAllByTenant = true,
+                SkipAttachmentDownload = true
+            });
             return timeoff?.Data?.UserId ?? Guid.Empty;
         }
     }

@@ -18,5 +18,7 @@ namespace Coengineer.Portal.Models
         public IEnumerable<Guid> UserIds { get; set; }
 
         public IEnumerable<Guid> TaskIds { get; set; }
+
+        public bool ShowAllByTenant { get; set; }
     }
 }

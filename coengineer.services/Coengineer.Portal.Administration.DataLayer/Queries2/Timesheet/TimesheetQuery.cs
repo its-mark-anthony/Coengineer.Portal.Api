@@ -31,9 +31,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(range => range.Timeoffs
                         .Where(timeoff => timeoff.Type != TimeoffType.TimeOffInLieu))
                 .AsSplitQuery()
-                // Filter by Tenant and Company
-                .Where(timesheet => timesheet.TenantId == UserContext.TenantId &&
-                    timesheet.CompanyId == UserContext.CompanyId)
+
+                // Filter by Tenant
+                .Where(t => t.TenantId == UserContext.TenantId)
+                // Filter by Company
+                .ConditionalWhere(() => !_criteria.ShowAllByTenant,
+                    t => t.CompanyId == UserContext.CompanyId)
+
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     timesheet => timesheet.Id == _criteria.Id)
                 .ConditionalWhere(() => _criteria.TenantId.HasValue,
@@ -221,5 +225,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         /* Tenancy Filter */
         public Guid? CompanyId { get; set; }
         public Guid? TenantId { get; set; }
+        public bool ShowAllByTenant { get; set; }
     }
 }

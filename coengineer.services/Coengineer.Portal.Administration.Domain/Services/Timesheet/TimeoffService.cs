@@ -65,16 +65,24 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<TimeoffRangeDto>> GetTimeoffRangeAsync(Guid id)
+        public async Task<Response<TimeoffRangeDto>> GetTimeoffRangeAsync(Guid id, EntityRetrievalOptionDto option = null)
         {
             try
             {
                 var timeoffRange = await Task.Run(() => _rangeListQuery
-                .GetQuery(new TimeoffRangeListCriteria { Id = id } )
-                .FirstOrDefault());
+                    .GetQuery(new TimeoffRangeListCriteria
+                    {
+                        Id = id,
+                        ShowAllByTenant = option?.ShowAllByTenant ?? false
+                    })
+                    .FirstOrDefault()
+                );
 
                 // Get Attachments
-                await GetRelatedAttachmentsAsync(timeoffRange);
+                if (option == null || option.SkipAttachmentDownload == false)
+                {
+                    await GetRelatedAttachmentsAsync(timeoffRange);
+                }
 
                 return Response<TimeoffRangeDto>.Success(timeoffRange);
             }

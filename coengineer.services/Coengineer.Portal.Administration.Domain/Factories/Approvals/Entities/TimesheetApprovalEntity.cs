@@ -19,7 +19,7 @@ namespace Coengineer.Portal.Administration.Domain
         public async Task<IEnumerable<TEntity>> GetEntitiesAsync<TEntity>(IList<Guid> entityIds)
             where TEntity : EntityBaseDto
         {
-            var entityRequest = new TimesheetsCriteriaDto { Ids = new List<Guid>(entityIds) };
+            var entityRequest = new TimesheetsCriteriaDto { Ids = new List<Guid>(entityIds), ShowAllByTenant = true };
 
             var searchResults = await _timesheetService.GetTimesheetsAsync(entityRequest);
             return searchResults?.Data as IEnumerable<TEntity>;
@@ -27,7 +27,10 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<bool> ValidateEntryAsync(Guid entityId)
         {
-            var timesheet = await _timesheetService.GetTimesheetAsync(entityId);
+            var timesheet = await _timesheetService.GetTimesheetAsync(entityId, new EntityRetrievalOptionDto
+            {
+                ShowAllByTenant = true,
+            });
             if (timesheet.Data != null)
             {
                 //Validate Project Ids of entries
@@ -45,7 +48,10 @@ namespace Coengineer.Portal.Administration.Domain
 
         public async Task<Guid> GetEntityReferenceId(Guid entityId)
         {
-            var timesheet = await _timesheetService.GetTimesheetAsync(entityId);
+            var timesheet = await _timesheetService.GetTimesheetAsync(entityId, new EntityRetrievalOptionDto
+            {
+                ShowAllByTenant = true,
+            });
             return timesheet?.Data?.UserId ?? Guid.Empty;
         }
     }

@@ -35,9 +35,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(range => range.ApprovalHistories)
                     .ThenInclude(history => history.Approver)
                         .ThenInclude(approver => approver.User)
-                // Filter by Tenant and Company
-                .Where(range => range.TenantId == UserContext.TenantId &&
-                    range.CompanyId == UserContext.CompanyId)
+
+                // Filter by Tenant
+                .Where(range => range.TenantId == UserContext.TenantId)
+                // Filter by Company
+                .ConditionalWhere(() => !_criteria.ShowAllByTenant,
+                    range => range.CompanyId == UserContext.CompanyId)
+
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     range => range.Id.Equals(_criteria.Id.Value))
                 .ConditionalWhere(() => _criteria.UserId.HasValue,
@@ -164,5 +168,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public IEnumerable<Guid> UserIds { get; set; }
 
         public string UserName { get; set; }
+
+        public bool ShowAllByTenant { get; set; }
     }
 }

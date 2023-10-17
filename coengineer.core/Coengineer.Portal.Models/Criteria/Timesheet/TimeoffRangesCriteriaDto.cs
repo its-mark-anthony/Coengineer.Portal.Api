@@ -18,5 +18,7 @@ namespace Coengineer.Portal.Models
         public IEnumerable<TimeoffType> Types { get; set; }
 
         public Guid? UserId { get; set; }
+
+        public bool ShowAllByTenant { get; set; }
     }
 }
