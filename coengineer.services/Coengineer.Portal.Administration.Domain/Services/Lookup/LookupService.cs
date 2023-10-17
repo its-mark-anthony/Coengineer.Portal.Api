@@ -203,13 +203,14 @@ namespace Coengineer.Portal.Administration.Domain
                     projects = await Task.Run(() => _projectQuery.GetQuery(new ProjectListCriteria()
                     {
                         Statuses = new List<ProjectStatus>() { ProjectStatus.Open },
-                        ShowAllByTenant = true
+                        ShowAllProjects = true,
+                        ShowAllByTenant = true,
                     }).Cast<ProjectDto>().ToList());
                     await _cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
                 }
 
                 projects = projects
-                    .Where(p => p.TenantId == UserContext.TenantId && p.CompanyId == UserContext.CompanyId)
+                    .Where(p => p.CompanyId == UserContext.CompanyId)
                     .ToList();
 
                 return Response<List<ProjectDto>>.Success(projects, projects.Count);
