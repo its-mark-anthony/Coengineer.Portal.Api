@@ -9,12 +9,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public static ProjectBudgetDto MapToProjectBudgetDto(ProjectBudget budget)
         {
-            budget.Task.TimesheetEntries = budget.Task.TimesheetEntries
-                .Where(entry => entry.TimesheetDaily == null || entry.TimesheetDaily.Timesheet == null ||
-                    entry.TimesheetDaily.Timesheet.TenantId == budget.Project.TenantId &&
-                    entry.TimesheetDaily.Timesheet.CompanyId == budget.Project.CompanyId)
-                .ToList();
-
             return budget == null ? null : new ProjectBudgetDto
             {
                 Id = budget.Id,

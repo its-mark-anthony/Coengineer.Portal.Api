@@ -24,7 +24,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             var projectIds = context.Projects.AsNoTracking()
-                .Where(p => p.TenantId == UserContext.TenantId && p.CompanyId == UserContext.CompanyId)
+                .Where(p => p.TenantId == UserContext.TenantId)
                 .Select(p => p.Id);
 
             var query = context.ProjectBudgets.AsNoTracking()

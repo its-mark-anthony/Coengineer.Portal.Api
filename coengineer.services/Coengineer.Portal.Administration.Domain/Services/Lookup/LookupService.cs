@@ -209,9 +209,12 @@ namespace Coengineer.Portal.Administration.Domain
                     await _cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
                 }
 
-                projects = projects
+                if (!UserContext.IsManager())
+                {
+                    projects = projects
                     .Where(p => p.CompanyId == UserContext.CompanyId)
                     .ToList();
+                }
 
                 return Response<List<ProjectDto>>.Success(projects, projects.Count);
             }

@@ -71,6 +71,10 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var listCriteria = Mapper.Map<ProjectListCriteria>(criteria);
+
+                if (UserContext.IsManager())
+                    listCriteria.ShowAllByTenant = true;
+
                 var projects = await Task.Run(() => _listQuery
                     .GetQuery(listCriteria)
                     .Cast<ProjectDto>()
@@ -92,7 +96,11 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var projectDetails = await Task.Run(() => _listQuery
-                    .GetQuery(new ProjectListCriteria() { Id = id })
+                    .GetQuery(new ProjectListCriteria() {
+                        Id = id,
+                        ShowAllByTenant = true,
+                        ShowAllProjects = true
+                    })
                     .FirstOrDefault());
                 if (projectDetails == null)
                     return Response<ProjectDetailsDto>.UnprocessableEntityError(
