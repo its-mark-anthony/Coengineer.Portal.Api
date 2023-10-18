@@ -209,7 +209,8 @@ namespace Coengineer.Portal.Administration.Domain
                     await _cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
                 }
 
-                if (!UserContext.IsManager())
+                // Check if user don't have access on all project
+                if (!UserContext.HasAccessOnAllProjects())
                 {
                     projects = projects
                     .Where(p => p.CompanyId == UserContext.CompanyId)

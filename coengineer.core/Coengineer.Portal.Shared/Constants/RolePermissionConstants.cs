@@ -22,6 +22,8 @@
         public const string RoleEngineeringManager = "EngineeringManager";
 
         public const string RoleEngineeringUser = "EngineeringUser";
+
+        public const string RoleTenantProjectAccess = "TenantProjectAccess";
         #endregion
     }
 }

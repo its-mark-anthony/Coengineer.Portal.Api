@@ -42,6 +42,7 @@
     <EmbeddedResource Include="Scripts\202308301729_Update-user-roles.sql" />
     <EmbeddedResource Include="Scripts\202309141602_update-applications-table.sql" />
     <EmbeddedResource Include="Scripts\202309211830_create-companies-table.sql" />
+    <EmbeddedResource Include="Scripts\202310181329_add-tenant-project-access-role.sql" />
 
     <EmbeddedResource Include="Scripts\LastRun\202309211831_assign-user-to-tenant.sql" />
     <EmbeddedResource Include="Scripts\LastRun\202310162005_assign-users-to-coengineer-tenant.sql" />

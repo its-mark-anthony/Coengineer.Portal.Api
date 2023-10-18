@@ -38,5 +38,7 @@ namespace Coengineer.Portal.Shared
         bool IsManager();
 
         bool IsApprover();
+
+        bool HasAccessOnAllProjects();
     }
 }

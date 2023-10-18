@@ -72,7 +72,7 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var listCriteria = Mapper.Map<ProjectListCriteria>(criteria);
 
-                if (UserContext.IsManager())
+                if (UserContext.HasAccessOnAllProjects())
                     listCriteria.ShowAllByTenant = true;
 
                 var projects = await Task.Run(() => _listQuery

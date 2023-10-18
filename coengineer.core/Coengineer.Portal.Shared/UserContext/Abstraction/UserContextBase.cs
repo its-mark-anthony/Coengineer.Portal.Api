@@ -60,5 +60,15 @@ namespace Coengineer.Portal.Shared
             };
             return Roles?.Any(role => approverRoles.Contains(role)) ?? false;
         }
+
+        public bool HasAccessOnAllProjects()
+        {
+            var projectManagerRole = new List<PermissionCode>()
+            {
+                PermissionCode.ProjectTenantView,
+                PermissionCode.ProjectTenantManage
+            };
+            return Permissions?.Any(role => projectManagerRole.Contains(role)) ?? false;
+        }
     }
 }

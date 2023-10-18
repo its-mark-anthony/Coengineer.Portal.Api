@@ -27,6 +27,9 @@ namespace Coengineer.Portal.Shared
         ProjectEdit,
         ProjectManage,
 
+        ProjectTenantView,
+        ProjectTenantManage,
+
         ReportView,
         ReportEdit,
         ReportManage,
