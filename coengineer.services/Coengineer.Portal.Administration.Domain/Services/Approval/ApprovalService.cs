@@ -378,7 +378,7 @@ namespace Coengineer.Portal.Administration.Domain
                 });
             }
 
-            return Response<List<ApprovalQueueDto>>.Success(approvalQueues, approvalQueues.Count);
+            return Response<List<ApprovalQueueDto>>.Success(approvalQueues, queryResult.TotalCount);
         }
 
         public async Task<Response<ApprovalStatisticsDto>> GetApprovalStatistics(ApprovalStatisticsRequestDto request)
