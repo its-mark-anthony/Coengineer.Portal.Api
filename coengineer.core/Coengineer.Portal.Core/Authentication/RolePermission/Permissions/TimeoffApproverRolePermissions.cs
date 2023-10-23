@@ -24,7 +24,9 @@ namespace Coengineer.Portal.Core
                 PermissionCode.UserEdit,
                 PermissionCode.UserView,
                 PermissionCode.ProjectResourceView,
-                PermissionCode.ProjectResourceEdit
+                PermissionCode.ProjectResourceEdit,
+                PermissionCode.ProjectTenantView,
+                PermissionCode.ProjectTenantManage,
             };
         }
     }
