@@ -79,6 +79,7 @@ namespace Coengineer.Portal.Administration.Domain
                 var eventPayload = new ExecuteApprovalActionEvent()
                 {
                     ExecutorEmail = UserContext.Email,
+                    CompanyId = UserContext.CompanyId,
                     Requests = request.Data,
                     JobDataSummary = new JobSummaryDto()
                     {

@@ -25,7 +25,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             var query = context.Users
-                .Include(user => user.Company)
                 .Include(user => user.Position)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     user => user.Id.Equals(_criteria.Id))
@@ -38,8 +37,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                         _criteria.UserName, user => user.FirstName),
                     (() => !string.IsNullOrWhiteSpace(_criteria.UserName),
                         _criteria.UserName, user => user.LastName),
-                    (() => !string.IsNullOrWhiteSpace(_criteria.CompanyName),
-                        _criteria.CompanyName, user => user.Company.Name),
                     (() => !string.IsNullOrWhiteSpace(_criteria.PositionName),
                         _criteria.PositionName, user => user.Position.Name))
                 .ConditionalWhere(() => !_criteria.Emails.IsNullOrEmpty(),
@@ -66,11 +63,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Email = user.Email,
                 MobilePhone = user.MobilePhone,
                 TimeZone = user.TimeZone,
-                CompanyName = user.Company.Name,
                 PositionName = user.Position.Name,
                 IsActive = user.IsActive,
                 LastLoginOn = user.LastLoginOn,
-                CompanyId = user.CompanyId,
             });
         }
     }

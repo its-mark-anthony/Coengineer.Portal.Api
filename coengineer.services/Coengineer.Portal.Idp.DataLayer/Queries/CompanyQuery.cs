@@ -24,7 +24,8 @@ namespace Coengineer.Portal.Idp.DataLayer.Queries
             var context = (DbContext as AuthDbContext);
 
             var query = context.Companies
-                .Where(c => c.TenantId == (_criteria.TenantId ?? UserContext.TenantId))
+                .Where(c => _criteria.ShowAll.HasValue ? _criteria.ShowAll.Value :
+                    c.TenantId == (_criteria.TenantId ?? UserContext.TenantId))
                 .ConditionalWhere(() => _criteria.IsActive.HasValue,
                     c => c.IsActive == _criteria.IsActive)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
@@ -52,6 +53,9 @@ namespace Coengineer.Portal.Idp.DataLayer.Queries
     {
         // For tenant / administrator filtering
         public Guid? TenantId { get; set; }
+
+        // For account registration
+        public bool? ShowAll { get; set; }
 
         public string Name { get; set; }
         public string Code { get; set; }

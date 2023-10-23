@@ -67,7 +67,8 @@ namespace Coengineer.Portal.Idp.Domain
                     .GetQuery(new CompanyQueryFilter()
                     {
                         Id = request.CompanyId,
-                        TenantId = request.TenantId
+                        ShowAll = true
+                        //TenantId = request.TenantId
                     })
                     .FirstOrDefaultAsync();
                 if (company == null)
@@ -76,6 +77,9 @@ namespace Coengineer.Portal.Idp.Domain
                     Logger.LogError(message);
                     return Response<AuthUserDto>.Error(HttpStatusCode.BadRequest);
                 }
+
+                // Note: Initially set Tenant based on Company, need to improve based on user registration.
+                request.TenantId = company.TenantId;
 
                 // Create User Information
                 var userInfo = Mapper.Map<AuthUserRequestDto, AuthUser>(request);

@@ -9,6 +9,8 @@ namespace Coengineer.Portal.Idp.Domain
 {
     public interface ICompanyService : IEntityServiceBase, IRootService
     {
+        Task<Response<List<AuthCompanyDto>>> GetActiveCompaniesAsync();
+
         Task<Response<List<AuthCompanyDto>>> GetCompaniesAsync(AuthCompanyFilterDto filter);
 
         Task<Response<LoginDto>> SwitchToCompanyAsync(Guid id);

@@ -28,7 +28,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             _user.Email = _cmd.Email;
             _user.MobilePhone = _cmd.MobilePhone;
             _user.TimeZone = _cmd.TimeZone;
-            _user.CompanyId = _cmd.CompanyId;
             _user.DepartmentId = _cmd.DepartmentId;
             _user.PositionId = _cmd.PositionId;
 
@@ -64,8 +63,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string MobilePhone { get; set; }
 
         public string TimeZone { get; set; }
-
-        public Guid CompanyId { get; set; }
 
         public Guid DepartmentId { get; set; }
 

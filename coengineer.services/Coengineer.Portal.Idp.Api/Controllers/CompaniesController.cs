@@ -31,6 +31,16 @@ namespace Coengineer.Portal.Idp.Api.Controllers
         }
 
         /// <summary>
+        /// Gets the list of active companies.
+        /// </summary>
+        /// <returns>The list of active companies.</returns>
+        [HttpGet]
+        [Route("companies/active")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetActiveCompaniesAsync()
+            => ApiResponse(await companyService.GetActiveCompaniesAsync());
+
+        /// <summary>
         /// Gets the list of companies.
         /// </summary>
         /// <param name="filter">The filter for the companies.</param>

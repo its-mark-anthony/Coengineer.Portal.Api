@@ -47,7 +47,7 @@ namespace Coengineer.Portal.Administration.Domain
                 .UpdateJobSummary(@event.JobDataSummary)
                 .UpdateReferenceObject(@event.JobDataSummary.ReferenceObject)
                 .UpdateUserInfo(userExecutor.Id, userExecutor.FullName)
-                .UpdateCompanyId(userExecutor.CompanyId.Value);
+                .UpdateCompanyId(@event.CompanyId);
 
             jobProcess
                 .UpdateInformation(Resource.GetString(CoreResource.JobAttachmentStart, @event.Requests?.Count()))

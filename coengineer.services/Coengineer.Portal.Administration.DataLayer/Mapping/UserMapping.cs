@@ -18,10 +18,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 MobilePhone = user.MobilePhone,
                 TimeZone = user.TimeZone,
                 IsActive = user.IsActive,
-                CompanyName = user.Company?.Name,
                 PositionName = user.Position?.Name,
                 LastLoginOn = user.LastLoginOn,
-                CompanyId = user.Company?.Id,
             };
         }
     }

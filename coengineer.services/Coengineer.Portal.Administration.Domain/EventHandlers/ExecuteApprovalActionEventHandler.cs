@@ -1,13 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Coengineer.Portal.Administration.DataLayer;
+﻿using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.EventBus;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using NodaTime;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -56,7 +55,7 @@ namespace Coengineer.Portal.Administration.Domain
                 .UpdateJobSummary(@event.JobDataSummary)
                 .UpdateReferenceObject(@event.JobDataSummary?.ReferenceObject)
                 .UpdateUserInfo(userExecutor.Id, userExecutor.FullName)
-                .UpdateCompanyId(userExecutor.CompanyId.Value);
+                .UpdateCompanyId(@event.CompanyId);
             jobProcess.NotifyJobStart();
 
             // Process each record on approval action based on approval status

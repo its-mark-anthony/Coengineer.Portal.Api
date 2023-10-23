@@ -1,9 +1,8 @@
-﻿using System;
-using System.Linq;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -31,8 +30,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     user => _criteria.Ids.Contains(user.Id))
                 .ConditionalWhere(() => !_criteria.Email.IsNullOrEmpty(),
                     user => _criteria.Email.Equals(user.Email))
-                .ConditionalWhere(() => _criteria.CompanyId.HasValue,
-                    user => _criteria.CompanyId.Equals(user.CompanyId))
                 .AsNoTracking();
 
             return query.Select(user => new UserIdentityDto
@@ -54,7 +51,5 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class UserIdentityCriteria : BaseFilterCriteria
     {
         public string Email { get; set; }
-
-        public Guid? CompanyId { get; set; }
     }
 }

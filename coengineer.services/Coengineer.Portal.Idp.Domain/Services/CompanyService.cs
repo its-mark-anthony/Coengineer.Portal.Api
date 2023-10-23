@@ -36,6 +36,28 @@ namespace Coengineer.Portal.Idp.Domain
             this.userManager = userManager;
         }
 
+        public async Task<Response<List<AuthCompanyDto>>> GetActiveCompaniesAsync()
+        {
+            try
+            {
+                var companies = await companyQuery
+                    .GetQuery(new CompanyQueryFilter ()
+                    {
+                        IsActive = true,
+                        ShowAll = true,
+                    })
+                    .ToListAsync();
+
+                return Response<List<AuthCompanyDto>>.Success(companies, companyQuery.GetTotalCount());
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<AuthCompanyDto>>.BadRequestError(
+                    new Error(ErrorCode.BadRequest, "Unable to get the list of companies."));
+            }
+        }
+
         public async Task<Response<List<AuthCompanyDto>>> GetCompaniesAsync(AuthCompanyFilterDto filter)
         {
             try

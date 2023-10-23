@@ -9,6 +9,8 @@ namespace Coengineer.Portal.Core
     {
         public Guid? ExecutorUserId { get; set; }
 
+        public Guid CompanyId { get; set; }
+
         public JobSummaryDto JobDataSummary { get; set; }
 
         public IEnumerable<AttachmentUploadDto> Requests { get; set; }

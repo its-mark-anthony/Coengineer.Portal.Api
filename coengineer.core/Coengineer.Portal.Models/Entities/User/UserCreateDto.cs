@@ -18,8 +18,6 @@ namespace Coengineer.Portal.Models
 
         public string TimeZone { get; set; }
 
-        public Guid CompanyId { get; set; }
-
         public Guid DepartmentId { get; set; }
 
         public Guid PositionId { get; set; }

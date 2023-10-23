@@ -143,11 +143,12 @@ namespace Coengineer.Portal.Administration.Domain
             var eventPayload = new SaveAttachmentEvent()
             {
                 ExecutorUserId = UserContext.UserId,
+                CompanyId = UserContext.CompanyId,
                 Requests = request.Attachments,
                 JobDataSummary = new JobSummaryDto()
                 {
                     JobId = Guid.NewGuid(),
-                    JobType = JobType.Approval,
+                    JobType = JobType.Attachment,
                     ReferenceObject = request.ReferenceObject
                 }
             };
