@@ -12,15 +12,22 @@ namespace Coengineer.Portal.Core
             _rolePermissions = new Dictionary<string, IRolePermission>()
             {
                 { RolePermissionConstants.RoleSystemAdministrator, new SysAdminRolePermissions() },
+
                 { RolePermissionConstants.RoleInternalAdministrator, new InternalAdminRolePermissions() },
                 { RolePermissionConstants.RoleInternalManager, new InternalManagerRolePermissions() },
                 { RolePermissionConstants.RoleInternalUser, new InternalUserRolePermissions() },
+
                 { RolePermissionConstants.RoleTimeoffApprover, new TimeoffApproverRolePermissions() },
                 { RolePermissionConstants.RoleTimeoffUser, new TimeoffUserRolePermissions() },
+                { RolePermissionConstants.RoleTimeoffAdministrator, new TimeoffAdminRolePermissions() },
+
                 { RolePermissionConstants.RoleTimesheetApprover, new TimesheetApproverRolePermissions() },
                 { RolePermissionConstants.RoleTimesheetUser, new TimesheetUserRolePermissions() },
+                { RolePermissionConstants.RoleTimesheetAdministrator, new TimesheetAdminRolePermissions() },
+
                 { RolePermissionConstants.RoleEngineeringManager, new EngineeringManagerRolePermissions() },
                 { RolePermissionConstants.RoleEngineeringUser, new EngineeringUserRolePermissions() },
+
                 { RolePermissionConstants.RoleTenantProjectAccess, new TenantProjectAccessRolePermissions() },
             };
         }

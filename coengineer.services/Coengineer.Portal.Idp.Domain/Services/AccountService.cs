@@ -1,18 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
-using System.Net;
-using System.Security.Claims;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Idp.DataLayer;
 using Coengineer.Portal.Idp.DataLayer.Queries;
 using Coengineer.Portal.Idp.Infrastructure;
-using Coengineer.Portal.Idp.Infrastructure.Properties;
 using Coengineer.Portal.Idp.Models;
 using Coengineer.Portal.Idp.Shared;
 using Coengineer.Portal.Shared;
@@ -21,6 +11,15 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
+using System;
+using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
+using System.Net;
+using System.Security.Claims;
+using System.Text;
+using System.Threading.Tasks;
+using System.Web;
 
 namespace Coengineer.Portal.Idp.Domain
 {
@@ -158,11 +157,11 @@ namespace Coengineer.Portal.Idp.Domain
                     throw new RequestException("Unable to sign in user account.");
                 }
 
-                // Sign in user
-                var result = await _signInManager.PasswordSignInAsync(
+                // Note: Change it to CheckPasswordSignInAsync instead of PasswordSignInAsync due to default generation of cookie
+                // Reference: https://github.com/openiddict/openiddict-core/issues/578
+                var result = await _signInManager.CheckPasswordSignInAsync(
                     user: userInfo,
                     password: loginRequest.Password,
-                    isPersistent: loginRequest.RememberMe,
                     lockoutOnFailure: false
                 );
                 if (!result.Succeeded)
