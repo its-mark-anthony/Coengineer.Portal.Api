@@ -64,6 +64,50 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<JobSummaryDto>> DispatchApprovalActionsSelectAllAsync(ApprovalActionSelectAlRequestsDto request)
+        {
+            try
+            {
+                // Get ApprovalQueues of User 
+                var approvalQueuesResponse = await GetAllApprovalQueuesAsync(new ApprovalQueueCriteria
+                {
+                    Others = request.Others,
+                    IncludeOthersApproval = request.IncludeOthersApproval,
+                    TargetEntityType = request.TargetEntityType,
+                    EntityType = request.EntityType,
+                });
+
+                if (approvalQueuesResponse.Failed || approvalQueuesResponse.Data.IsNullOrEmpty())
+                {
+                    return MapApiErrorEntityResponse<JobSummaryDto>(approvalQueuesResponse.Errors.FirstOrDefault().Message);
+                }
+
+                var approvalActionRequest = new ApprovalActionRequestsDto
+                {
+                    Data = approvalQueuesResponse.Data.Select(a => new ApprovalActionRequestDto()
+                    {
+                        EntityId = a.EntityId,
+                        EntityType = a.EntityType,
+                        Action = request.Action,
+                        Comment = request.Comment,
+                    }).ToArray(),
+                    JobId = request.JobId,
+                    ReferenceObject = request.ReferenceObject,
+                };
+
+                var apiResponse = await ApiHttpClient().PostAsync($"/{ApiRoute}/actions",
+                        SerializeRequestPayload(approvalActionRequest));
+                return apiResponse.IsSuccessStatusCode ?
+                     await MapApiEntityResponseAsync<JobSummaryDto>(apiResponse.Content) :
+                     MapApiErrorEntityResponse<JobSummaryDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<JobSummaryDto>(exception.Message);
+            }
+        }
+
         public async Task<Response<ApprovalStatusDto>> GetAllApprovalStatusAsync(ApprovalStatusRequestDto request)
         {
             try

@@ -1,14 +1,14 @@
-﻿using System.Collections.Generic;
-using System.Net;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
+using Auth = Coengineer.Portal.Core.Authentication;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -46,7 +46,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
         [Route("action")]
-        [AuthorizePermission(
+        [Auth.AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
@@ -64,7 +64,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
         [Route("actions")]
-        [AuthorizePermission(
+        [Auth.AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
@@ -77,12 +77,26 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
+        /// Dispatches an approval action with selected all records
+        /// </summary>
+        /// <param name="request">Approval action request payload</param>
+        [HttpPost]
+        [Route("actions/select-all")]
+        [Auth.AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
+        [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> DispatchApprovalActionsSelectAllAsync([FromBody] ApprovalActionSelectAlRequestsDto request)
+            => ApiResponse(await _apiApprovalService.DispatchApprovalActionsSelectAllAsync(request));
+
+        /// <summary>
         /// Gets the approval status of the given request
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
         [Route("entity-status")]
-        [AuthorizePermission(
+        [Auth.AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
@@ -100,7 +114,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="request">Approval status request body</param>
         [HttpPost]
         [Route("entity-statuses")]
-        [AuthorizePermission(
+        [Auth.AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
@@ -118,7 +132,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
         [Route("queues")]
-        [AuthorizePermission(
+        [Auth.AuthorizePermission(
             PermissionCode.TimeOffManage,
             PermissionCode.TimesheetManage
         )]
@@ -137,7 +151,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
         [Route("statistics")]
-        [AuthorizePermission(
+        [Auth.AuthorizePermission(
             PermissionCode.TimeOffManage,
             PermissionCode.TimesheetManage
         )]
@@ -155,7 +169,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
         [Route("histories")]
-        [AuthorizePermission(
+        [Auth.AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]

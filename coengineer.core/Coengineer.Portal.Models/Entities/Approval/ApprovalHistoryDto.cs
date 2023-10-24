@@ -10,8 +10,6 @@ namespace Coengineer.Portal.Models
 
         public Guid UserId { get; set; }
 
-        public Guid? ApproverId { get; set; }
-
         public Guid? EntityReferenceId { get; set; }
 
         public Guid EntityId { get; set; }

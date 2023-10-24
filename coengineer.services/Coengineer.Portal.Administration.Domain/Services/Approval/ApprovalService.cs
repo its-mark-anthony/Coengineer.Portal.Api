@@ -205,23 +205,26 @@ namespace Coengineer.Portal.Administration.Domain
             requestModel.CreatedOn = creationDate;
             var creatorInfo = await GetUserAsync(requestModel.CreatorId, null);
             requestModel.CreatedBy = creatorInfo?.FullName;
+            requestModel.UserId = latestHistory?.UserId ?? request.EntityUserId.Value;
 
             // Assign approver information in case the user is approver
             if (requestModel.ActionStatus != ApprovalAction.Draft)
             {
-                var approverCriteria = new ApproversCriteria() { UserId = executorUserId };
-                var approverQuery = new GetApproversQuery(
-                    DbContext,
-                    new Request<ApproversCriteria>(approverCriteria));
-                var approverResult = await approverQuery.ExecuteQueryAsync();
+                if (requestModel.UserId != executorUserId && requestModel.ActionStatus != ApprovalAction.Submit)
+                {
+                    var approverCriteria = new ApproversCriteria() { UserId = executorUserId };
+                    var approverQuery = new GetApproversQuery(
+                        DbContext,
+                        new Request<ApproversCriteria>(approverCriteria));
+                    var approverResult = await approverQuery.ExecuteQueryAsync();
 
-                // TODO(apascual): Check this out, sometimes the approver submit and reopen the entity
-                // in that case this approverId works, however, in case the user submit and reopens it.
-                // this approverid should be null, meaning to say, we cannot depend on this.
-                requestModel.ApproverId = approverResult.Data.FirstOrDefault()?.Id;
+                    // TODO(apascual): Check this out, sometimes the approver submit and reopen the entity
+                    // in that case this approverId works, however, in case the user submit and reopens it.
+                    // this approverid should be null, meaning to say, we cannot depend on this.
+                    requestModel.ApproverId = approverResult.Data.FirstOrDefault()?.Id;
+                }
             }
 
-            requestModel.UserId = latestHistory?.UserId ?? request.EntityUserId.Value;
             requestModel.EntityStatus = await GetNextApprovalStatusAsync(request, requestModel.UserId, latestBatchHistories);
             requestModel.EntityReferenceId = latestHistory?.EntityReferenceId ??
                 (request.IsUnderEntityApprovalPath ? request.EntityReferenceId : requestModel.UserId);

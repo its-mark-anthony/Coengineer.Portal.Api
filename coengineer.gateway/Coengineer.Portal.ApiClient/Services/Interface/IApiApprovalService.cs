@@ -8,26 +8,21 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiApprovalService : IApiClientBase
     {
-        Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(
-            ApprovalActionRequestDto request);
+        Task<Response<ApprovalHistoryDto>> DispatchApprovalActionAsync(ApprovalActionRequestDto request);
 
-        Task<Response<JobSummaryDto>> DispatchApprovalActionsAsync(
-            ApprovalActionRequestsDto request);
+        Task<Response<JobSummaryDto>> DispatchApprovalActionsAsync(ApprovalActionRequestsDto request);
 
-        Task<Response<ApprovalStatusDto>> GetAllApprovalStatusAsync(
-            ApprovalStatusRequestDto request);
+        Task<Response<JobSummaryDto>> DispatchApprovalActionsSelectAllAsync(ApprovalActionSelectAlRequestsDto request);
 
-        Task<Response<List<ApprovalStatusDto>>> SearchApprovalStatusesAsync(
-            ApprovalStatusesRequestDto request);
+        Task<Response<ApprovalStatusDto>> GetAllApprovalStatusAsync(ApprovalStatusRequestDto request);
 
-        Task<Response<List<ApprovalQueueDto>>> GetAllApprovalQueuesAsync(
-            ApprovalQueueCriteria request);
+        Task<Response<List<ApprovalStatusDto>>> SearchApprovalStatusesAsync(ApprovalStatusesRequestDto request);
 
-        Task<Response<ApprovalStatisticsDto>> GetAllApprovalStatisticsAsync(
-            ApprovalStatisticsRequestDto request);
+        Task<Response<List<ApprovalQueueDto>>> GetAllApprovalQueuesAsync(ApprovalQueueCriteria request);
 
-        Task<Response<List<ApprovalHistoryDto>>> GetAllApprovalHistoriesAsync(
-            ApprovalHistoriesCriteria request);
+        Task<Response<ApprovalStatisticsDto>> GetAllApprovalStatisticsAsync(ApprovalStatisticsRequestDto request);
+
+        Task<Response<List<ApprovalHistoryDto>>> GetAllApprovalHistoriesAsync(ApprovalHistoriesCriteria request);
 
         Task ValidateUserApprovalPath(Guid? userId, EntityType entityType);
     }

@@ -155,6 +155,12 @@
             </summary>
             <param name="request">Approval action request payload</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.DispatchApprovalActionsSelectAllAsync(Coengineer.Portal.Models.ApprovalActionSelectAlRequestsDto)">
+            <summary>
+            Dispatches an approval action with selected all records
+            </summary>
+            <param name="request">Approval action request payload</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.GetAllEntityApprovalStatusAsync(Coengineer.Portal.Models.ApprovalStatusRequestDto)">
             <summary>
             Gets the approval status of the given request

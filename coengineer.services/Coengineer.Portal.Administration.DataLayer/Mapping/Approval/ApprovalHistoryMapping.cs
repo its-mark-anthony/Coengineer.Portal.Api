@@ -10,7 +10,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = approvalHistory.Id,
                 UserId = approvalHistory.UserId,
-                ApproverId = approvalHistory.ApproverId,
                 EntityReferenceId = approvalHistory.EntityReferenceId,
                 EntityId = approvalHistory.EntityId,
                 EntityStatus = approvalHistory.EntityStatus,
