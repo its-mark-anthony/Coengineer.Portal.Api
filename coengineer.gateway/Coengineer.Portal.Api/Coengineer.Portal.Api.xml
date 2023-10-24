@@ -155,7 +155,7 @@
             </summary>
             <param name="request">Approval action request payload</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.DispatchApprovalActionsSelectAllAsync(Coengineer.Portal.Models.ApprovalActionSelectAlRequestsDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.DispatchApprovalActionsSelectAllAsync(Coengineer.Portal.Models.ApprovalActionSelectAllRequestsDto)">
             <summary>
             Dispatches an approval action with selected all records
             </summary>

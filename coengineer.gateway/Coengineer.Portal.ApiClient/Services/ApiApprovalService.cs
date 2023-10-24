@@ -64,7 +64,7 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<JobSummaryDto>> DispatchApprovalActionsSelectAllAsync(ApprovalActionSelectAlRequestsDto request)
+        public async Task<Response<JobSummaryDto>> DispatchApprovalActionsSelectAllAsync(ApprovalActionSelectAllRequestsDto request)
         {
             try
             {

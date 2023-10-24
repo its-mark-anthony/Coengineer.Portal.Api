@@ -2,7 +2,7 @@
 
 namespace Coengineer.Portal.Models
 {
-    public class ApprovalActionSelectAlRequestsDto : JobReferenceDto
+    public class ApprovalActionSelectAllRequestsDto : JobReferenceDto
     {
         // Under same Approval Path but waiting on another user
         public bool Others { get; set; }

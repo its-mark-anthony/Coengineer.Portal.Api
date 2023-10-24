@@ -282,7 +282,7 @@ namespace Coengineer.Portal.Administration.Domain
                         userDetail.Roles = UserContext.Roles;
                         userDetail.IsManager = UserContext.IsManager();
                         userDetail.IsApprover = UserContext.IsApprover();
-                        userDetail.Features = await _featureOperation.GetEnabledFeaturesAsync();
+                        userDetail.Features = await _featureOperation.GetEnabledFeaturesAsync(UserContext.Email);
                     }
                     return Response<UserIdentityDto>.Success(userDetail);
                 }

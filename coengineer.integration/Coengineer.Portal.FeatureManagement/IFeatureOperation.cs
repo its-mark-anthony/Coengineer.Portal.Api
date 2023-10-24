@@ -2,6 +2,6 @@
 {
     public interface IFeatureOperation
     {
-        Task<IEnumerable<string>> GetEnabledFeaturesAsync();
+        Task<IEnumerable<string>> GetEnabledFeaturesAsync(string email);
     }
 }

@@ -87,7 +87,7 @@ namespace Coengineer.Portal.Api.Controllers
             PermissionCode.TimesheetView
         )]
         [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> DispatchApprovalActionsSelectAllAsync([FromBody] ApprovalActionSelectAlRequestsDto request)
+        public async Task<IActionResult> DispatchApprovalActionsSelectAllAsync([FromBody] ApprovalActionSelectAllRequestsDto request)
             => ApiResponse(await _apiApprovalService.DispatchApprovalActionsSelectAllAsync(request));
 
         /// <summary>

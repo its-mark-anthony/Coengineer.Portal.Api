@@ -45,7 +45,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Distinct();
 
             var query = context.Users.AsNoTracking()
-                .Where(u => userIds.Contains(u.Id));
+                .Where(u => userIds.Contains(u.Id) && u.IsActive);
 
             return query.Select(user => new ProjectUtilisationQueryResult
             {
