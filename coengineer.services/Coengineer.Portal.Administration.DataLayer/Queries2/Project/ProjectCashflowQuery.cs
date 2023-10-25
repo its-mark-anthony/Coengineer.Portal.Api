@@ -39,6 +39,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(i => i.Project)
                 .Include(i => i.LineItems)
                     .ThenInclude(i => i.Item)
+                .ConditionalWhere(() => !projectIds.IsNullOrEmpty(),
+                    i => projectIds.Contains(i.EntityId))
                 .ConditionalWhere(() => _criteria.StartDate.HasValue && _criteria.EndDate.HasValue,
                     i => i.PaymentDate.HasValue && _criteria.StartDate <= i.PaymentDate && i.PaymentDate <= _criteria.EndDate);
 
