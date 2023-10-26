@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class ProjectCashflowCriteriaDto : BaseFilterCriteria
+    public class ProjectCashflowCriteriaDto
     {
         public List<Guid> ProjectIds { get; set; }
         public DateOnly? StartDate { get; set; }

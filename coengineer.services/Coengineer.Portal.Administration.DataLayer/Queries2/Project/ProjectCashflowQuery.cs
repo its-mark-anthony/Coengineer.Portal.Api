@@ -33,25 +33,47 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Where(p => p.TenantId == UserContext.TenantId && p.CompanyId == UserContext.CompanyId)
                 .Where(p => p.Status == ProjectStatus.Open)
                 .ConditionalWhere(() => !_criteria.ProjectIds.IsNullOrEmpty(),
-                    p => _criteria.ProjectIds.Contains(p.Id));
+                    p => _criteria.ProjectIds.Contains(p.Id))
+                .Select(p => new Project
+                {
+                    Id = p.Id,
+                    Budgets = p.Budgets,
+                }).ToList();
 
             var projectIds = projects.Select(p => p.Id);
 
             var query = context.Invoices.AsNoTracking()
+                .Include(i => i.Project)
                 .Include(i => i.LineItems)
                     .ThenInclude(i => i.Item)
                 .ConditionalWhere(() => !projectIds.IsNullOrEmpty(),
                     i => projectIds.Contains(i.EntityId))
+                // Filter by Tenant and Company
+                .Where(i => i.Project.TenantId == UserContext.TenantId && i.Project.CompanyId == UserContext.CompanyId)
                 .ConditionalWhere(() => _criteria.StartDate.HasValue && _criteria.EndDate.HasValue,
-                    i => i.PaymentDate.HasValue && _criteria.StartDate <= i.PaymentDate && i.PaymentDate <= _criteria.EndDate);
+                    i => i.PaymentDate.HasValue && _criteria.StartDate <= i.PaymentDate && i.PaymentDate <= _criteria.EndDate)
+                .Select(i => new Invoice
+                {
+                    Status = i.Status,
+                    PaymentDate = i.PaymentDate,
+                    LineItems = i.LineItems,
+                }).ToList();
 
             var procurements = context.Procurements.AsNoTracking()
+                .Include(p => p.Project)
                 .Include(p => p.LineItems)
-                .Include(procurement => procurement.ApprovalHistories)
+                .Include(p => p.ApprovalHistories)
                 .ConditionalWhere(() => !projectIds.IsNullOrEmpty(),
                     p => projectIds.Contains(p.EntityId))
+                // Filter by Tenant and Company
+                .Where(p => p.Project.TenantId == UserContext.TenantId && p.Project.CompanyId == UserContext.CompanyId)
                 .ConditionalWhere(() => _criteria.StartDate.HasValue && _criteria.EndDate.HasValue,
-                    p => _criteria.StartDate <= p.OrderDate && p.OrderDate <= _criteria.EndDate);
+                    p => _criteria.StartDate <= p.OrderDate && p.OrderDate <= _criteria.EndDate)
+                .Select(p => new Procurement
+                {
+                    ApprovalHistories = p.ApprovalHistories,
+                    LineItems = p.LineItems,
+                }).ToList();
 
             var entity = new ProjectCashflowDto()
             {
@@ -89,7 +111,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         }
     }
 
-    public class ProjectCashflowQueryFilter : BaseFilterCriteria
+    public class ProjectCashflowQueryFilter
     {
        public List<Guid> ProjectIds { get; set; }
        public DateOnly? StartDate { get; set; }
