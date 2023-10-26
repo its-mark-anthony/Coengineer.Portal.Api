@@ -27,18 +27,20 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             // Can be filtered by project selected
-            var projectIds = context.Projects.AsNoTracking()
+            var projects = context.Projects.AsNoTracking()
                 // Filter by Tenant and Company
                 .Where(p => p.TenantId == UserContext.TenantId && p.CompanyId == UserContext.CompanyId)
                 .Where(p => p.Status == ProjectStatus.Open)
                 .ConditionalWhere(() => !_criteria.ProjectIds.IsNullOrEmpty(),
                     p => _criteria.ProjectIds.Contains(p.Id))
-                .Select(p => p.Id);
+                .AsEnumerable();
+
+            var projectIds = projects.Select(p => p.Id);
 
             var startDate = GetStartDate(_criteria.StartDate);
             var endDate = GetEndDate(_criteria.EndDate);
 
-            var query = context.Invoices.AsNoTracking()
+            var invoices = context.Invoices.AsNoTracking()
                 .Include(i => i.Project)
                 .Include(i => i.LineItems)
                     .ThenInclude(i => i.Item)
@@ -46,23 +48,26 @@ namespace Coengineer.Portal.Administration.DataLayer
                     i => projectIds.Contains(i.EntityId))
                 .ConditionalWhere(() => _criteria.StartDate.HasValue && _criteria.EndDate.HasValue,
                     i => i.PaymentDate.HasValue && startDate <= i.PaymentDate && i.PaymentDate <= endDate)
-                .AsEnumerable();
+                .ToList();
+
+            var invoiceProjectIds = invoices.Select(i => i.EntityId);
 
             var months = DateOnlyUtility.GetYearlyMonthDates(startDate, endDate);
 
             var revenue = months.Select(month => new ProjectRevenueDto
             {
                 Month = month,
-                Data = query
-                .Where(i => !i.Project.StartDate.HasValue || !i.Project.EndDate.HasValue ||
-                    GetStartDate(i.Project.StartDate.Value.ToDateOnly()) <= month.AddDays(15) &&
-                    month.AddDays(15) <= GetEndDate(i.Project.EndDate.Value.ToDateOnly()))
-                .GroupBy(i => i.EntityId)
-                .Select(g => new ProjectRevenueDataDto
+                Data = projects
+                .Where(p => _criteria.ProjectIds.Any() || invoiceProjectIds.Contains(p.Id))
+                .Select(p => new ProjectRevenueDataDto
                 {
-                    ProjectId = g.FirstOrDefault().Project.Id,
-                    ProjectName = g.FirstOrDefault().Project.Name,
-                    Value = g
+                    ProjectId = p.Id,
+                    ProjectName = p.Name,
+                    Value = invoices
+                    .Where(i => i.EntityId == p.Id)
+                    .Where(i => !p.StartDate.HasValue || !p.EndDate.HasValue ||
+                        GetStartDate(p.StartDate.Value.ToDateOnly()) <= month.AddDays(15) &&
+                        month.AddDays(15) <= GetEndDate(p.EndDate.Value.ToDateOnly()))
                     .Where(i => !i.PaymentDate.HasValue ||
                         month <= i.PaymentDate && i.PaymentDate <= month.AddMonths(1).AddDays(-1))
                     .Sum(i => i.LineItems.Sum(item => item.UnitPrice * item.Quantity))
