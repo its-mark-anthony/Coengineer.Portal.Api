@@ -274,9 +274,6 @@ namespace Coengineer.Portal.Administration.Domain
                 var projectUserBillings = new List<ProjectUtilisationDto>();
                 if (!result.IsNullOrEmpty())
                 {
-                    var projectTotalHours = result.Sum(u => u.TimesheetEntries
-                        .Sum(entry => NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut)));
-
                     foreach (var user in result)
                     {
                         var billableHours = user.TimesheetEntries
@@ -287,14 +284,16 @@ namespace Coengineer.Portal.Administration.Domain
                                 .Where(entry => entry.BillingType == BillingType.NonBillable)
                                 .Sum(entry => NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut));
 
+                        var userTotalHours = billableHours + nonBillableHours;
+
                         projectUserBillings.Add(new ProjectUtilisationDto
                         {
                             UserId = user.UserId,
                             UserName = user.UserName,
                             BillableHours = billableHours,
                             NonBillableHours = nonBillableHours,
-                            BillableHoursPercentage = billableHours != 0 ? billableHours / projectTotalHours * 100 : 0M,
-                            NonBillableHoursPercentage = nonBillableHours != 0 ? nonBillableHours / projectTotalHours * 100 : 0M,
+                            BillableHoursPercentage = billableHours != 0 ? billableHours / userTotalHours * 100 : 0M,
+                            NonBillableHoursPercentage = nonBillableHours != 0 ? nonBillableHours / userTotalHours * 100 : 0M,
                         });
                     }
                 }
