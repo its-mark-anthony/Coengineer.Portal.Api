@@ -42,13 +42,10 @@ namespace Coengineer.Portal.FeatureManagement.GrowthBook
                                 {
                                     if (rule.Condition.ContainsKey("email"))
                                     {
-                                        var conditionResponse = JsonConvert.DeserializeObject<GrowthBookConditionResponse>(rule.Condition.ToString());
-
-                                        List<string>? values = conditionResponse?.Email?.Values;
-                                        if (values != null && values.Any())
+                                        var conditionResponse = GetConditionObjectResponse<ConditionalObject>(rule);
+                                        if (conditionResponse != null && conditionResponse.Email != null && conditionResponse.Email.Any())
                                         {
-                                            if (values.Contains(email))
-                                                return true;
+                                            if (conditionResponse.Email.Contains(email)) return true;
                                         }
                                     }
                                     // Other conditions can supplied here
@@ -75,16 +72,22 @@ namespace Coengineer.Portal.FeatureManagement.GrowthBook
             };
             return new GrowthBookClient.GrowthBook(context);
         }
+
+        private T? GetConditionObjectResponse<T>(GrowthBookClient.FeatureRule rule)
+        {
+            try
+            {
+                return JsonConvert.DeserializeObject<T>(rule.Condition.ToString());
+            }
+            catch
+            {
+                return default;
+            }
+        }
     }
 
     public class ConditionalObject
     {
-        public ConditionalItems? Email { get; set; }
-    }
-
-    public class ConditionalItems
-    {
-        [JsonProperty("$in")]
-        public List<string>? Values { get; set; }
+        public IList<string>? Email { get; set; }
     }
 }
