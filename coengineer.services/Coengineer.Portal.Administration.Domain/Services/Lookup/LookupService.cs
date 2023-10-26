@@ -336,5 +336,35 @@ namespace Coengineer.Portal.Administration.Domain
                     $"Error while retrieving vendors.");
             }
         }
+
+        public async Task<Response<List<ProjectDto>>> GetCompanyProjectsAsync(Guid companyId)
+        {
+            try
+            {
+                var projects = await _cacheOperation.GetAsync<List<ProjectDto>>(CacheConstants.ProjectList);
+                if (projects.IsNullOrEmpty())
+                {
+                    projects = await Task.Run(() => _projectQuery.GetQuery(new ProjectListCriteria()
+                    {
+                        Statuses = new List<ProjectStatus>() { ProjectStatus.Open },
+                        ShowAllProjects = true,
+                        ShowAllByTenant = true,
+                    }).Cast<ProjectDto>().ToList());
+                    await _cacheOperation.StoreAsync(CacheConstants.ProjectList, projects);
+                }
+
+               projects = projects
+                    .Where(p => p.CompanyId == companyId)
+                    .ToList();
+
+                return Response<List<ProjectDto>>.Success(projects, projects.Count);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<ProjectDto>>.BadRequestError(
+                    $"Error while retrieving projects.");
+            }
+        }
     }
 }

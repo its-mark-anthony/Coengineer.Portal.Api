@@ -31,5 +31,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<ContactDto>>> GetContactsAsync(ContactCriteriaDto criteria);
 
         Task<Response<List<VendorDto>>> GetVendorsAsync(VendorCriteriaDto criteria);
+
+        Task<Response<List<ProjectDto>>> GetCompanyProjectsAsync(Guid id);
     }
 }

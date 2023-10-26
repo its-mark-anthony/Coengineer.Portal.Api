@@ -77,8 +77,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => !_criteria.ShowAllProjects,
                     project => GetProjectsIdByUserId(UserContext.UserId).Contains(project.Id))
                 .ConditionalWhere(() => !_criteria.TaskIds.IsNullOrEmpty(),
-                    project => GetProjectIdsByTask(_criteria.TaskIds).Contains(project.Id))
-                .AsEnumerable();
+                    project => GetProjectIdsByTask(_criteria.TaskIds).Contains(project.Id));
 
             // Create the tree structure of the budgets obtained
             var budgetsTreeBuilder = new TreeBuilderCreator<ProjectBudget, ProjectBudgetDto>(

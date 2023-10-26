@@ -1,14 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
+using Auth = Coengineer.Portal.Core.Authentication;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -46,7 +47,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/approval-paths")]
         [ProducesResponseType(typeof(Response<List<ApprovalPathDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.UserView)]
+        [Auth.AuthorizePermission(PermissionCode.UserView)]
         public async Task<IActionResult> GetApprovalPathsAsync()
         {
             var response = await _lookupService.GetApprovalPathsAsync();
@@ -59,7 +60,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/companies")]
         [ProducesResponseType(typeof(Response<List<CompanyDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.CompanyView)]
+        [Auth.AuthorizePermission(PermissionCode.CompanyView)]
         public async Task<IActionResult> GetCompanyAsync()
         {
             var response = await _lookupService.GetCompanyAsync();
@@ -73,7 +74,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/projects/{projectId}/client-contracts")]
         [ProducesResponseType(typeof(Response<List<ProjectClientContractDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectClientContractsAsync(Guid projectId)
         {
             var response = await _lookupService.GetContractsAsync(projectId);
@@ -86,7 +87,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/departments")]
         [ProducesResponseType(typeof(Response<List<DepartmentDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.DepartmentView)]
+        [Auth.AuthorizePermission(PermissionCode.DepartmentView)]
         public async Task<IActionResult> GetDepartmentAsync()
         {
             var response = await _lookupService.GetDepartmentAsync();
@@ -99,7 +100,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/positions")]
         [ProducesResponseType(typeof(Response<List<PositionDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.PositionView)]
+        [Auth.AuthorizePermission(PermissionCode.PositionView)]
         public async Task<IActionResult> GetPositionsAsync()
         {
             var response = await _lookupService.GetPositionsAsync();
@@ -113,7 +114,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/projects/{projectId}/budgets")]
         [ProducesResponseType(typeof(Response<List<ProjectBudgetDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectBudgetsAsync(Guid projectId)
         {
             var response = await _lookupService.GetProjectBudgetsAsync(projectId);
@@ -126,7 +127,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/projects")]
         [ProducesResponseType(typeof(Response<List<ProjectDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectsAsync()
         {
             var response = await _lookupService.GetProjectsAsync();
@@ -140,7 +141,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/projects/{projectId}/client-purchase-orders")]
         [ProducesResponseType(typeof(Response<List<ProjectClientPurchaseOrderDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectClientPurchaseOrdersAsync(Guid projectId)
         {
             var response = await _lookupService.GetPurchaseOrdersAsync(projectId);
@@ -154,7 +155,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/projects/{projectId}/tasks")]
         [ProducesResponseType(typeof(Response<List<ProjectTaskDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectTasksAsync(Guid projectId)
         {
             var response = await _lookupService.GetProjectTasksAsync(projectId);
@@ -167,7 +168,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/users")]
         [ProducesResponseType(typeof(Response<List<UserDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.UserView)]
+        [Auth.AuthorizePermission(PermissionCode.UserView)]
         public async Task<IActionResult> GetUsersAsync()
         {
             var response = await _lookupService.GetUsersAsync();
@@ -181,7 +182,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/contacts")]
         [ProducesResponseType(typeof(Response<List<ContactDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.UserView)]
+        [Auth.AuthorizePermission(PermissionCode.UserView)]
         public async Task<IActionResult> GetContactsAsync([FromQuery] ContactCriteriaDto criteria)
         {
             var response = await _lookupService.GetContactsAsync(criteria);
@@ -194,8 +195,18 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("lookup/vendors")]
         [ProducesResponseType(typeof(Response<List<VendorDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.VendorView)]
+        [Auth.AuthorizePermission(PermissionCode.VendorView)]
         public async Task<IActionResult> GetVendorsAsync([FromQuery] VendorCriteriaDto criteria)
             => ApiResponse(await _lookupService.GetVendorsAsync(criteria));
+
+        /// <summary>
+        /// Gets the list of projects by company id
+        /// </summary>
+        [HttpGet]
+        [Route("lookup/companies/{id}/projects")]
+        [ProducesResponseType(typeof(Response<List<VendorDto>>), (int)HttpStatusCode.OK)]
+        [Auth.AuthorizePermission(PermissionCode.VendorView)]
+        public async Task<IActionResult> GetCompanyProjectsAsync(Guid id)
+            => ApiResponse(await _lookupService.GetCompanyProjectsAsync(id));
     }
 }
