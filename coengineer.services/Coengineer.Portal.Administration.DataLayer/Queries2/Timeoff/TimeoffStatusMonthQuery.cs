@@ -77,9 +77,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                                   (_criteria.Date.GetCurrentStartDate() <= timeoff.EndDate &&
                                    _criteria.Date.GetOffsetStartDate(0, 1) > timeoff.EndDate) &&
                                     userIds.Contains(timeoff.UserId))
-                // Filter by Tenant and Company
-                .Where(range => range.TenantId == UserContext.TenantId &&
-                    range.CompanyId == UserContext.CompanyId)
+                // Filter by Tenant
+                .Where(range => range.TenantId == UserContext.TenantId)
                 .AsEnumerable();
 
             // Filter by Status
