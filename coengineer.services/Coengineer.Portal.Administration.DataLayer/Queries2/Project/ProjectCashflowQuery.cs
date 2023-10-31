@@ -55,6 +55,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(i => i.Project)
                 .Include(i => i.LineItems)
                     .ThenInclude(i => i.Item)
+                .Include(i => i.ApprovalHistories)
                 .ConditionalWhere(() => !projectIds.IsNullOrEmpty(),
                     i => projectIds.Contains(i.EntityId))
                 // Filter by Tenant and Company
@@ -66,23 +67,34 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Status = i.Status,
                     PaymentDate = i.PaymentDate,
                     LineItems = i.LineItems,
+                    ApprovalHistories = i.ApprovalHistories,
                 }).ToList();
             var taxPercentage = GetTaxPercentage();
 
             var entity = new ProjectCashflowQueryResult()
             {
                 Overdue = invoices
-                    .Where(invoice => invoice.Status != InvoiceStatus.Paid &&
-                        invoice.PaymentDate != null && invoice.PaymentDate.Value <= DateOnly.FromDateTime(DateTime.Now))
+                    .Where(invoice => invoice.ApprovalHistories
+                            .Where(h =>
+                                h.BatchNumber == invoice.ApprovalHistories.Max(a => a.BatchNumber))
+                            .OrderByDescending(h => h.CreatedOn)
+                            .Take(1)
+                            .Any(history => history.EntityStatus == ApprovalStatus.WaitingForApproval ||
+                                history.EntityStatus == ApprovalStatus.Drafted || history.EntityStatus == ApprovalStatus.Reopened))
                     .Sum(invoice => invoice.LineItems.Sum(item => item.UnitPrice * item.Quantity)),
                 IncomeToDate = invoices
-                    .Where(invoice => invoice.Status == InvoiceStatus.Paid)
+                    .Where(invoice => invoice.ApprovalHistories
+                            .Where(h =>
+                                h.BatchNumber == invoice.ApprovalHistories.Max(a => a.BatchNumber))
+                            .OrderByDescending(h => h.CreatedOn)
+                            .Take(1)
+                            .Any(history => history.EntityStatus == ApprovalStatus.Approved))
                     .Sum(invoice => invoice.LineItems.Sum(item => item.UnitPrice * item.Quantity)),
                 PortfolioValue = projects.Sum(p => p.TotalContractValue).GetValueOrDefault(0M),
                 BudgetCostLabor = budgets.Where(b => b.Type == BudgetType.Labor).Sum(b => b.TotalCost),
                 BudgetCostMaterial = budgets.Where(b => b.Type == BudgetType.Material).Sum(b => b.TotalCost),
-                BudgetActualValue = budgets.Sum(b => b.TotalCostToDate),
-                BudgetCommittedValue = budgets.Sum(b => b.TotalCommitted),
+                BudgetValueLabor = budgets.Where(b => b.Type == BudgetType.Labor).Sum(b => b.TotalCostToDate),
+                BudgetValueMaterial = budgets.Where(b => b.Type == BudgetType.Material).Sum(b => b.TotalCommitted + b.TotalActual),
             };
 
             return new List<ProjectCashflowDto>() { new ProjectCashflowDto
@@ -98,7 +110,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
                 // Sum of Committed Cost + Actual Cost
                 // Note: This was obtained from Budget side
-                CostToDate = entity.BudgetActualValue + entity.BudgetCommittedValue,
+                CostToDate = entity.BudgetValueLabor + entity.BudgetValueMaterial,
 
                 // Sum of all the invoices not yet approved
                 Overdue = entity.Overdue + (taxPercentage / 100 * entity.Overdue),
@@ -172,7 +184,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public decimal PortfolioValue { get; set; }
         public decimal BudgetCostLabor { get; set; }
         public decimal BudgetCostMaterial { get; set; }
-        public decimal BudgetActualValue { get; set; }
-        public decimal BudgetCommittedValue { get; set; }
+        public decimal BudgetValueLabor { get; set; }
+        public decimal BudgetValueMaterial { get; set; }
     }
 }
