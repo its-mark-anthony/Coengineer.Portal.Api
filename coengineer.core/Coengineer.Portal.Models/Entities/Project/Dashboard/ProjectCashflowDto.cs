@@ -9,5 +9,7 @@
         public decimal CostToDate { get; set; }
         public decimal CostRemaining => BudgetCost - CostToDate;
         public decimal Overdue { get; set; }
+
+        public decimal GrossProfit => PortfolioValue - CostToDate;
     }
 }
