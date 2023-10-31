@@ -29,6 +29,12 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Can be filtered by project selected
             var projects = context.Projects.AsNoTracking()
                 .Include(p => p.Budgets)
+                    .ThenInclude(budget => budget.Task)
+                        .ThenInclude(task => task.TimesheetEntries)
+                .Include(p => p.Budgets)
+                    .ThenInclude(budget => budget.ProcurementItems)
+                        .ThenInclude(lineItems => lineItems.Procurement)
+                            .ThenInclude(lineItems => lineItems.ApprovalHistories)
                 // Filter by Tenant and Company
                 .Where(p => p.TenantId == UserContext.TenantId && p.CompanyId == UserContext.CompanyId)
                 .Where(p => p.Status == ProjectStatus.Open)
@@ -39,6 +45,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Id = p.Id,
                     Budgets = p.Budgets,
                 }).ToList();
+
+            var budgets = projects.SelectMany(p => GetStructuredProjectBudgets(p.Budgets));
 
             var projectIds = projects.Select(p => p.Id);
 
@@ -74,8 +82,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                     ApprovalHistories = p.ApprovalHistories,
                     LineItems = p.LineItems,
                 }).ToList();
+            var taxPercentage = GetTaxPercentage();
 
-            var entity = new ProjectCashflowDto()
+            var entity = new ProjectCashflowQueryResult()
             {
                 Overdue = query
                     .Where(invoice => invoice.Status != InvoiceStatus.Paid &&
@@ -84,30 +93,83 @@ namespace Coengineer.Portal.Administration.DataLayer
                 IncomeToDate = query
                     .Where(invoice => invoice.Status == InvoiceStatus.Paid)
                     .Sum(invoice => invoice.LineItems.Sum(item => item.UnitPrice * item.Quantity)),
-                RemainingIncome = query
-                    .Where(invoice => invoice.Status != InvoiceStatus.Paid)
-                    .Sum(invoice => invoice.LineItems.Sum(item => item.UnitPrice * item.Quantity)),
-                CostToDate = procurements
-                    .Where(p => p.ApprovalHistories
-                        .Where(h =>
-                            h.BatchNumber == p.ApprovalHistories.Max(a => a.BatchNumber))
-                        .OrderByDescending(h => h.CreatedOn)
-                        .Take(1)
-                        .Any(history => history.EntityStatus == ApprovalStatus.Approved))
-                    .Sum(p => p.LineItems.Sum(i => i.UnitPrice * i.Quantity)),
-                CostRemaining = procurements
-                    .Where(p => p.ApprovalHistories
-                        .Where(h =>
-                            h.BatchNumber == p.ApprovalHistories.Max(a => a.BatchNumber))
-                        .OrderByDescending(h => h.CreatedOn)
-                        .Take(1)
-                        .Any(history => history.EntityStatus == ApprovalStatus.WaitingForApproval ||
-                             history.EntityStatus == ApprovalStatus.Drafted))
-                    .Sum(p => p.LineItems.Sum(i => i.UnitPrice * i.Quantity)),
-                PortfolioValue = projects.Sum(p => p.Budgets.Where(b => b.Type == BudgetType.Labor).Sum(b => b.SellRate * b.Value))
+                PortfolioValue = projects.Sum(p => p.TotalContractValue).GetValueOrDefault(0M),
+                BudgetCostLabor = budgets.Where(b => b.Type == BudgetType.Labor).Sum(b => b.TotalCost),
+                BudgetCostMaterial = budgets.Where(b => b.Type == BudgetType.Material).Sum(b => b.TotalCost),
+                BudgetActualValue = budgets.Sum(b => b.TotalCostToDate),
+                BudgetCommittedValue = budgets.Sum(b => b.TotalCommitted),
             };
 
-            return new List<ProjectCashflowDto>() { entity }.AsQueryable();
+            return new List<ProjectCashflowDto>() { new ProjectCashflowDto
+            {
+                // Sum of all the invoices with Approved Status
+                IncomeToDate = entity.IncomeToDate + (taxPercentage / 100 * entity.IncomeToDate),
+
+                // Sum of Total Contract Value from project overview
+                PortfolioValue = entity.PortfolioValue,
+
+                // Sum of Budget Cost from Budget Material and Labour
+                BudgetCost = entity.BudgetCostLabor + entity.BudgetCostMaterial,
+
+                // Sum of Committed Cost + Actual Cost
+                // Note: This was obtained from Budget side
+                CostToDate = entity.BudgetActualValue + entity.BudgetCommittedValue,
+
+                // Sum of all the invoices not yet approved
+                Overdue = entity.Overdue + (taxPercentage / 100 * entity.Overdue),
+            }}.AsQueryable();
+        }
+
+        private decimal GetTaxPercentage()
+        {
+            var taxPercent = 0M;
+            string taxPercentage = string.Empty;
+            var context = (DbContext as AdministrationDbContext);
+            var coreSettingsCategories = context.CoreSettingCategories
+                .AsNoTracking()
+                .Include(categories => categories.CoreSettings)
+                .Where(categories => categories.EntityType == EntityType.Company)
+                .AsEnumerable();
+            if (coreSettingsCategories == null) { return taxPercent; }
+
+            CoreSetting coreSetting = null;
+            foreach (var category in coreSettingsCategories)
+            {
+                coreSetting = category.CoreSettings.SingleOrDefault(coreSetting =>
+                    coreSetting.Code.Equals(SettingConstants.CompanyProcurementDefaultTaxPercentage));
+                if (coreSetting != null)
+                    break;
+            }
+
+            taxPercentage = context.UserSettings
+                    .SingleOrDefault(settings => settings.UserId == UserContext.UserId &&
+                        settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
+
+            if (string.IsNullOrWhiteSpace(taxPercentage))
+                taxPercentage = context.CompanySettings
+                        .SingleOrDefault(settings => settings.CompanyId == UserContext.CompanyId &&
+                            settings.CoreSettingId.Equals(coreSetting.Id))?.Value;
+
+            if (string.IsNullOrWhiteSpace(taxPercentage))
+                taxPercentage = coreSetting.DefaultValue;
+
+            decimal.TryParse(taxPercentage, out taxPercent);
+            return taxPercent;
+        }
+
+        private List<ProjectBudgetDto> GetStructuredProjectBudgets(ICollection<ProjectBudget> budgets)
+        {
+            // Create the tree structure of the budgets obtained
+            var budgetsTreeBuilder = new TreeBuilderCreator<ProjectBudget, ProjectBudgetDto>(
+                budget => ProjectBudgetMapping.MapToProjectBudgetDto(budget),
+                budget => !budget.ParentBudgetId.HasValue,
+                (parent, target) => parent.Id == target.ParentBudgetId,
+                (parent, child) => parent.Budgets.Add(child),
+                (first, second) => first.DisplayOrder.CompareTo(second.DisplayOrder));
+
+            return new TreeStructureDirector<ProjectBudget, ProjectBudgetDto>(budgetsTreeBuilder)
+                    .TransformTreeNodes(budgets?.ToList())
+                    .ToList();
         }
     }
 
@@ -116,5 +178,16 @@ namespace Coengineer.Portal.Administration.DataLayer
        public List<Guid> ProjectIds { get; set; }
        public DateOnly? StartDate { get; set; }
        public DateOnly? EndDate { get; set; }
+    }
+
+    public class ProjectCashflowQueryResult
+    {
+        public decimal Overdue { get; set; }
+        public decimal IncomeToDate { get; set; }
+        public decimal PortfolioValue { get; set; }
+        public decimal BudgetCostLabor { get; set; }
+        public decimal BudgetCostMaterial { get; set; }
+        public decimal BudgetActualValue { get; set; }
+        public decimal BudgetCommittedValue { get; set; }
     }
 }
