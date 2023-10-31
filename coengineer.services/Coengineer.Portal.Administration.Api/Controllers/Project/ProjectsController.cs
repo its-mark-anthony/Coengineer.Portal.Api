@@ -80,23 +80,37 @@ namespace Coengineer.Portal.Administration.Api.Controllers
 
         [HttpGet]
         [Route("projects/cashflow")]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<ProjectCashflowDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetProjectCashflowAsync([FromQuery] ProjectCashflowCriteriaDto criteria)
             => Ok(await _projectService.GetProjectCashflowAsync(criteria));
 
         [HttpGet]
         [Route("projects/utilisation")]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<List<ProjectUtilisationDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetProjectUtilisationAsync([FromQuery] ProjectUtilisationCriteriaDto criteria)
             => Ok(await _projectService.GetProjectUtilisationAsync(criteria));
 
         [HttpGet]
         [Route("projects/revenue")]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
         [ProducesResponseType(typeof(Response<List<ProjectRevenueDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetProjectRevenueAsync([FromQuery] ProjectRevenueCriteriaDto criteria)
             => Ok(await _projectService.GetProjectRevenueAsync(criteria));
+
+        [HttpGet]
+        [Route("projects/summaries")]
+        [ProducesResponseType(typeof(Response<List<ProjectSummaryDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
+        public async Task<IActionResult> GetProjectSummariesAsync([FromQuery] ProjectSummaryCriteriaDto criteria)
+            => Ok(await _projectService.GetProjectSummariesAsync(criteria));
+
+        [HttpGet]
+        [Route("projects/{id}/summary")]
+        [ProducesResponseType(typeof(Response<ProjectSummaryDto>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
+        public async Task<IActionResult> GetProjectSummaryAsync(Guid id)
+            => Ok(await _projectService.GetProjectSummaryAsync(id));
     }
 }

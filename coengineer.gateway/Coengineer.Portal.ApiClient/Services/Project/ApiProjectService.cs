@@ -161,5 +161,39 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorCollectionResponse<ProjectRevenueDto>(exception.Message);
             }
         }
+
+        public async Task<Response<List<ProjectSummaryDto>>> GetProjectSummariesAsync(ProjectSummaryCriteriaDto criteria)
+        {
+            try
+            {
+                var response = await ApiHttpClient().GetAsync($"/{ApiRoute}/summaries{criteria.ToQueryParameter()}");
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "project summary"));
+
+                return await MapApiCollectionResponseAsync<ProjectSummaryDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ProjectSummaryDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<ProjectSummaryDto>> GetProjectSummaryAsync(Guid id)
+        {
+            try
+            {
+                var response = await ApiHttpClient().GetAsync($"/{ApiRoute}/{id}/summary");
+                if (!response.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, "project summary"));
+
+                return await MapApiEntityResponseAsync<ProjectSummaryDto>(response.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<ProjectSummaryDto>(exception.Message);
+            }
+        }
     }
 }

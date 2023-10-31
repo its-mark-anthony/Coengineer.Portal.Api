@@ -44,13 +44,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     Id = p.Id,
                     Budgets = p.Budgets,
+                    TotalContractValue = p.TotalContractValue,
                 }).ToList();
 
             var budgets = projects.SelectMany(p => GetStructuredProjectBudgets(p.Budgets));
 
             var projectIds = projects.Select(p => p.Id);
 
-            var query = context.Invoices.AsNoTracking()
+            var invoices = context.Invoices.AsNoTracking()
                 .Include(i => i.Project)
                 .Include(i => i.LineItems)
                     .ThenInclude(i => i.Item)
@@ -66,31 +67,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                     PaymentDate = i.PaymentDate,
                     LineItems = i.LineItems,
                 }).ToList();
-
-            var procurements = context.Procurements.AsNoTracking()
-                .Include(p => p.Project)
-                .Include(p => p.LineItems)
-                .Include(p => p.ApprovalHistories)
-                .ConditionalWhere(() => !projectIds.IsNullOrEmpty(),
-                    p => projectIds.Contains(p.EntityId))
-                // Filter by Tenant and Company
-                .Where(p => p.Project.TenantId == UserContext.TenantId && p.Project.CompanyId == UserContext.CompanyId)
-                .ConditionalWhere(() => _criteria.StartDate.HasValue && _criteria.EndDate.HasValue,
-                    p => _criteria.StartDate <= p.OrderDate && p.OrderDate <= _criteria.EndDate)
-                .Select(p => new Procurement
-                {
-                    ApprovalHistories = p.ApprovalHistories,
-                    LineItems = p.LineItems,
-                }).ToList();
             var taxPercentage = GetTaxPercentage();
 
             var entity = new ProjectCashflowQueryResult()
             {
-                Overdue = query
+                Overdue = invoices
                     .Where(invoice => invoice.Status != InvoiceStatus.Paid &&
                         invoice.PaymentDate != null && invoice.PaymentDate.Value <= DateOnly.FromDateTime(DateTime.Now))
                     .Sum(invoice => invoice.LineItems.Sum(item => item.UnitPrice * item.Quantity)),
-                IncomeToDate = query
+                IncomeToDate = invoices
                     .Where(invoice => invoice.Status == InvoiceStatus.Paid)
                     .Sum(invoice => invoice.LineItems.Sum(item => item.UnitPrice * item.Quantity)),
                 PortfolioValue = projects.Sum(p => p.TotalContractValue).GetValueOrDefault(0M),

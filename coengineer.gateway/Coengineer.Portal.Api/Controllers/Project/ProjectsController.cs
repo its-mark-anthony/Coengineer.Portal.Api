@@ -159,7 +159,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("projects/cashflow")]
         [ProducesResponseType(typeof(Response<ProjectCashflowDto>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetProjectCashflowAsync([FromQuery] ProjectCashflowCriteriaDto criteria)
             => ApiResponse(await _apiProjectService.GetProjectCashflowAsync(criteria));
 
@@ -170,7 +170,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("projects/utilisation")]
         [ProducesResponseType(typeof(Response<List<ProjectUtilisationDto>>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetProjectUtilisationAsync([FromQuery] ProjectUtilisationCriteriaDto criteria)
             => ApiResponse(await _apiProjectService.GetProjectUtilisationAsync(criteria));
 
@@ -181,9 +181,31 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("projects/revenue")]
         [ProducesResponseType(typeof(Response<List<ProjectRevenueDto>>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetProjectRevenueAsync([FromQuery] ProjectRevenueCriteriaDto criteria)
             => ApiResponse(await _apiProjectService.GetProjectRevenueAsync(criteria));
+
+        /// <summary>
+        /// Gets the projects summary
+        /// </summary>
+        /// <param name="criteria">The filter for the projects.</param>
+        [HttpGet]
+        [Route("projects/summaries")]
+        [ProducesResponseType(typeof(Response<List<ProjectSummaryDto>>), (int)HttpStatusCode.OK)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectManage)]
+        public async Task<IActionResult> GetProjectSummariesAsync([FromQuery] ProjectSummaryCriteriaDto criteria)
+            => ApiResponse(await _apiProjectService.GetProjectSummariesAsync(criteria));
+
+        /// <summary>
+        /// Gets the target project id summary
+        /// </summary>
+        /// <param name="id">Id of the entity to obtain.</param>
+        [HttpGet]
+        [Route("projects/{id}/summary")]
+        [ProducesResponseType(typeof(Response<List<ProjectSummaryDto>>), (int)HttpStatusCode.OK)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectManage)]
+        public async Task<IActionResult> GetProjectSummaryAsync(Guid id)
+            => ApiResponse(await _apiProjectService.GetProjectSummaryAsync(id));
 
         #endregion
     }

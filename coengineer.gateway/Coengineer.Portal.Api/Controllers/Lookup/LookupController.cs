@@ -204,8 +204,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         [HttpGet]
         [Route("lookup/companies/{id}/projects")]
-        [ProducesResponseType(typeof(Response<List<VendorDto>>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.VendorView)]
+        [ProducesResponseType(typeof(Response<List<ProjectDto>>), (int)HttpStatusCode.OK)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetCompanyProjectsAsync(Guid id)
             => ApiResponse(await _lookupService.GetCompanyProjectsAsync(id));
     }

@@ -24,6 +24,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProjectCashflowQuery _projectCashflowQuery;
         private readonly IProjectUtilisationQuery _projectUtilisationQuery;
         private readonly IProjectRevenueQuery _projectRevenueQuery;
+        private readonly IProjectSummaryQuery _projectSummaryQuery;
 
         private readonly IProjectCreateCommand _createCommand;
         private readonly IProjectUpdateCommand _updateCommand;
@@ -39,6 +40,7 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectCashflowQuery projectCashflowQuery,
             IProjectUtilisationQuery projectUtilisationQuery,
             IProjectRevenueQuery projectRevenueQuery,
+            IProjectSummaryQuery projectSummaryQuery,
 
             IProjectCreateCommand createCommand,
             IProjectUpdateCommand updateCommand,
@@ -58,6 +60,7 @@ namespace Coengineer.Portal.Administration.Domain
             _projectCashflowQuery = projectCashflowQuery;
             _projectUtilisationQuery = projectUtilisationQuery;
             _projectRevenueQuery = projectRevenueQuery;
+            _projectSummaryQuery = projectSummaryQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -324,6 +327,49 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex, $"Error while retrieving project utilisation.");
                 return Response<List<ProjectRevenueDto>>.BadRequestError(
                     $"Error while retrieving project utilisation.");
+            }
+        }
+
+        public async Task<Response<List<ProjectSummaryDto>>> GetProjectSummariesAsync(ProjectSummaryCriteriaDto criteria)
+        {
+            try
+            {
+                var queryFilter = Mapper.Map<ProjectSummaryQueryFilter>(criteria);
+                var result = await Task.Run(() => _projectSummaryQuery
+                    .GetQuery(queryFilter)
+                    .ToList());
+
+                return Response<List<ProjectSummaryDto>>.Success(result, result.Count);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error while retrieving projects summary.");
+                return Response<List<ProjectSummaryDto>>.BadRequestError(
+                    $"Error while retrieving projects summary.");
+            }
+        }
+
+        public async Task<Response<ProjectSummaryDto>> GetProjectSummaryAsync(Guid id)
+        {
+            try
+            {
+                var result = await Task.Run(() => _projectSummaryQuery
+                    .GetQuery(new ProjectSummaryQueryFilter
+                    {
+                        Id = id
+                    })
+                    .FirstOrDefault());
+                if (result == null)
+                    return Response<ProjectSummaryDto>.UnprocessableEntityError(
+                        $"Error while retrieving summary project with id: {id}. Please try again.");
+
+                return Response<ProjectSummaryDto>.Success(result);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error while retrieving project summary, id:{id}.");
+                return Response<ProjectSummaryDto>.BadRequestError(
+                    $"Error while retrieving project summary.");
             }
         }
         #endregion

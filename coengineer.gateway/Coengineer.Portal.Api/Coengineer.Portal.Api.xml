@@ -1447,6 +1447,18 @@
             </summary>
             <param name="criteria">The filter for the projects.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectSummariesAsync(Coengineer.Portal.Models.ProjectSummaryCriteriaDto)">
+            <summary>
+            Gets the projects summary
+            </summary>
+            <param name="criteria">The filter for the projects.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectsController.GetProjectSummaryAsync(System.Guid)">
+            <summary>
+            Gets the target project id summary
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectTasksController">
             <summary>
             Project tasks controller class
