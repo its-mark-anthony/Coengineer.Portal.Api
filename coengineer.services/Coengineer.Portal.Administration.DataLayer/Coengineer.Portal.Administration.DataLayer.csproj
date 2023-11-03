@@ -113,6 +113,7 @@
     <EmbeddedResource Include="Scripts\Company\202309131633_Apply-tenant-company-filter.sql" />
     <EmbeddedResource Include="Scripts\Migration\Timesheet\202310161441_Update-traffic-tech-timesheets-timeoffs-and-projects.sql" />
     <EmbeddedResource Include="Scripts\User\202310231204_Remove-company-id-on-user.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Project\202311011926-Move-tt-22044-project-budgets.sql" />
   </ItemGroup>
 
   <ItemGroup>
