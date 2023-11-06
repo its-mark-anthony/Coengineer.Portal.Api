@@ -144,8 +144,6 @@ namespace Coengineer.Portal.Idp.Domain
                         $"User not found {loginRequest.UserName}.");
                 }
 
-                var changePasswordResult = await ChangePasswordtoDefaultAsync(userInfo);
-
                 // Validate if user can sign-in, means it needs to check if email or phone number is confirmed.
                 var canSignInResult = await _signInManager.CanSignInAsync(userInfo);
                 if (!canSignInResult)
@@ -356,35 +354,6 @@ namespace Coengineer.Portal.Idp.Domain
                 return Response<bool>.BadRequestError(
                     new Error(ErrorCode.BadRequest, ex.Message));
             }
-        }
-
-        private async Task<Response<AuthIdentityResultDto>> ChangePasswordtoDefaultAsync(AuthUser userInfo)
-        {
-            var passwordToken = await _userManager.GeneratePasswordResetTokenAsync(userInfo);
-
-            // Verify Code Provided
-            var verifyResult = await _userManager.VerifyUserTokenAsync(userInfo,
-                _userManager.Options.Tokens.PasswordResetTokenProvider,
-                UserManager<AuthUser>.ResetPasswordTokenPurpose,
-                passwordToken);
-            if (!verifyResult)
-            {
-                throw new RequestException(
-                    ErrorCode.InvalidTokenProvided,
-                    "Invalid token provided.");
-            }
-
-            // Confirm reset password changes
-            var confirmResult = await _userManager.ResetPasswordAsync(userInfo, passwordToken, "Portal99!");
-            if (!confirmResult.Succeeded)
-            {
-                throw new RequestException(
-                    ErrorCode.InvalidPasswordFormat,
-                    "Password format incorrect.");
-            }
-
-            var resultDto = Mapper.Map<AuthIdentityResultDto>(confirmResult);
-            return Response<AuthIdentityResultDto>.Success(resultDto);
         }
 
         public async Task<Response<AuthIdentityResultDto>> ResetPasswordAsync(ResetPasswordRequestDto request)
