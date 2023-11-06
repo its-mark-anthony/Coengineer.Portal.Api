@@ -7,11 +7,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public void Configure(EntityTypeBuilder<SettingCompany> builder)
         {
-            builder
-                .HasOne(setting => setting.Company)
-                .WithOne()
-                .HasForeignKey<SettingCompany>(setting => setting.CompanyId)
-                .OnDelete(DeleteBehavior.NoAction);
 
         }
     }

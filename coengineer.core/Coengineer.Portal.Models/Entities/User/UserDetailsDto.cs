@@ -4,7 +4,7 @@ namespace Coengineer.Portal.Models
 {
     public class UserDetailsDto : UserDto
     {
-        public CompanyDto Company { get; set; }
+        public ClientDto Company { get; set; }
 
         public DepartmentDto Department { get; set; }
 

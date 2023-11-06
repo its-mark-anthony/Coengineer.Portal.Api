@@ -23,20 +23,23 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ReportFilter> ReportFilters { get; set; }
         public DbSet<ReportRowGroup> ReportRowGroups { get; set; }
 
-        public DbSet<Company> Companies { get; set; }
+        /* Company */
         public DbSet<Position> Positions { get; set; }
         public DbSet<CompanyPosition> CompanyPositions { get; set; }
         public DbSet<Department> Departments { get; set; }
         public DbSet<CompanyDepartment> CompanyDepartments { get; set; }
+        public DbSet<CompanyHoliday> CompanyHolidays { get; set; }
 
         public DbSet<ProjectManager> ProjectManagers { get; set; }
         public DbSet<UserProjectManager> UserProjectManagers { get; set; }
 
+        /* Settings */
         public DbSet<CompanySetting> CompanySettings { get; set; }
         public DbSet<UserSetting> UserSettings { get; set; }
-        public DbSet<ApprovalHistory> ApprovalHistories { get; set; }
         public DbSet<CoreSettingCategory> CoreSettingCategories { get; set; }
         public DbSet<CoreSetting> CoreSettings { get; set; }
+
+
 
         // Setting (general)
         public DbSet<SettingCompany> SettingCompanies { get; set; }
@@ -63,6 +66,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<Timeoff> Timeoffs { get; set; }
         public DbSet<TimeoffRange> TimeoffRanges { get; set; }
 
+        public DbSet<ApprovalHistory> ApprovalHistories { get; set; }
+
         public DbSet<Invoice> Invoices { get; set; }
         public DbSet<InvoiceLineItem> InvoiceLineItems { get; set; }
 
@@ -70,7 +75,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public DbSet<ProjectResource> ProjectResources { get; set; }
 
-        public DbSet<CompanyHoliday> CompanyHolidays { get; set; }
+        public DbSet<Client> Clients { get; set; }
 
         public AdministrationDbContext(
             DbContextOptions<DbContextBase> options)
@@ -215,12 +220,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasKey(companyDepartment => new { companyDepartment.CompanyId, companyDepartment.DepartmentId });
 
             modelBuilder.Entity<CompanyDepartment>()
-                .HasOne(companyDepartment => companyDepartment.Company)
-                .WithMany(company => company.CompanyDepartments)
-                .HasForeignKey(companyDepartment => companyDepartment.CompanyId)
-                .OnDelete(DeleteBehavior.NoAction);
-
-            modelBuilder.Entity<CompanyDepartment>()
                 .HasOne(companyDepartment => companyDepartment.Department)
                 .WithMany(department => department.CompanyDepartments)
                 .HasForeignKey(companyDepartment => companyDepartment.DepartmentId)
@@ -229,12 +228,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Company <-> Position Relationship
             modelBuilder.Entity<CompanyPosition>()
                 .HasKey(companyPosition => new { companyPosition.CompanyId, companyPosition.PositionId });
-
-            modelBuilder.Entity<CompanyPosition>()
-                .HasOne(companyPosition => companyPosition.Company)
-                .WithMany(company => company.CompanyPositions)
-                .HasForeignKey(companyPosition => companyPosition.CompanyId)
-                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<CompanyPosition>()
                 .HasOne(companyPosition => companyPosition.Position)
@@ -253,12 +246,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .HasMany(projectManager => projectManager.UserProjectManagers)
                 .WithOne()
                 .HasForeignKey(userProjectManager => userProjectManager.ProjectManagerId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            modelBuilder.Entity<Company>()
-                .HasMany(user => user.CompanySettings)
-                .WithOne()
-                .HasForeignKey(companySettingCategory => companySettingCategory.CompanyId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<CoreSettingCategory>()

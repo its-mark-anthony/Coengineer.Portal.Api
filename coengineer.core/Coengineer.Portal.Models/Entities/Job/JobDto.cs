@@ -19,7 +19,7 @@ namespace Coengineer.Portal.Models
 
         public Guid CompanyId { get; set; }
 
-        public string CompanyName { get; set; }
+        //public string CompanyName { get; set; }
 
         public Instant StartDate { get; set; }
 

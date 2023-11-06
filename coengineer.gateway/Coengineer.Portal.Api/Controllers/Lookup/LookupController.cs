@@ -55,15 +55,15 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of Companies
+        /// Gets the list of Clients
         /// </summary>
         [HttpGet]
-        [Route("lookup/companies")]
-        [ProducesResponseType(typeof(Response<List<CompanyDto>>), (int)HttpStatusCode.OK)]
+        [Route("lookup/clients")]
+        [ProducesResponseType(typeof(Response<List<ClientDto>>), (int)HttpStatusCode.OK)]
         [Auth.AuthorizePermission(PermissionCode.CompanyView)]
-        public async Task<IActionResult> GetCompanyAsync()
+        public async Task<IActionResult> GetClientsAsync()
         {
-            var response = await _lookupService.GetCompanyAsync();
+            var response = await _lookupService.GetClientsAsync();
             return ApiResponse(response);
         }
 

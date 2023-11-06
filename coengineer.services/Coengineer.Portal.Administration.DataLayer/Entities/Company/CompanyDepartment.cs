@@ -5,9 +5,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 {
     public class CompanyDepartment : DbEntityBase
     {
+        /* Company Id coming from authentication */
         public Guid CompanyId { get; set; }
-
-        public virtual Company Company { get; set; }
 
         public Guid DepartmentId { get; set; }
 

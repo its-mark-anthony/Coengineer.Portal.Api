@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Administration.Domain
     {
         Task<Response<List<ApprovalPathDto>>> GetApprovalPathsAsync();
 
-        Task<Response<List<CompanyDto>>> GetCompanyAsync();
+        Task<Response<List<ClientDto>>> GetClientsAsync();
 
         Task<Response<List<ProjectClientContractDto>>> GetContractsAsync(Guid projectId);
 

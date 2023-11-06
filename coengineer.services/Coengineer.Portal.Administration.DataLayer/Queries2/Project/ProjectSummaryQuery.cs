@@ -64,7 +64,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var startDate = GetStartDate(_criteria.StartDate);
             var endDate = GetEndDate(_criteria.EndDate);
 
-            var clients = context.Companies.AsNoTracking().ToList();
+            var clients = context.Clients.AsNoTracking().ToList();
 
             var invoices = context.Invoices.AsNoTracking()
                 .Include(i => i.Project)

@@ -42,34 +42,6 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Get the list of companies
-        /// </summary>
-        /// <param name="criteria">Search Criteria</param>
-        [HttpGet]
-        [AuthorizePermission(PermissionCode.CompanyView)]
-        [ProducesResponseType(typeof(Response<List<CompanyDto>>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetAllAsync(
-            [FromQuery] CompaniesCriteriaDto criteria)
-        {
-            var response = await _apiCompanyService.SearchCompaniesAsync(criteria, ApiRequester.Admin);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Gets the company details by id
-        /// </summary>
-        /// <param name="id">Id of the entity to obtain.</param>
-        [HttpGet]
-        [Route("{id}")]
-        [AuthorizePermission(PermissionCode.CompanyView)]
-        [ProducesResponseType(typeof(Response<CompanyDetailsDto>), (int)HttpStatusCode.OK)]
-        public async Task<IActionResult> GetByIdAsync(Guid id)
-        {
-            var response = await _apiCompanyService.GetCompanyAsync(id, ApiRequester.Admin);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
         /// Gets public holidays base on logged user's timezone
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>

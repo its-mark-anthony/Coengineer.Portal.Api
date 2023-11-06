@@ -23,47 +23,6 @@ namespace Coengineer.Portal.ApiClient
         {
         }
 
-        public async Task<Response<CompanyDetailsDto>> GetCompanyAsync(
-            Guid id,
-            ApiRequester requester)
-        {
-            try
-            {
-                var apiEndpoint = $"/{ApiRoute}/{id}";
-                var apiResponse = await ApiHttpClient(requester).GetAsync(apiEndpoint);
-
-                return apiResponse.IsSuccessStatusCode ?
-                    await MapApiEntityResponseAsync<CompanyDetailsDto>(apiResponse.Content) :
-                    MapApiErrorEntityResponse<CompanyDetailsDto>(apiResponse.ReasonPhrase);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<CompanyDetailsDto>(exception.Message);
-            }
-        }
-
-        public async Task<Response<List<CompanyDto>>> SearchCompaniesAsync(
-            CompaniesCriteriaDto criteria,
-            ApiRequester requester)
-        {
-            try
-            {
-                var apiEndPoint = $"/{ ApiRoute }/search";
-                var apiResponse = await ApiHttpClient(requester).PostAsync(apiEndPoint,
-                    SerializeRequestPayload(criteria));
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
-
-                return await MapApiCollectionResponseAsync<CompanyDto>(apiResponse.Content);
-            }
-            catch (Exception exception)
-            {
-                Logger.LogError(exception.Message);
-                return MapApiErrorCollectionResponse<CompanyDto>(exception.Message);
-            }
-        }
-
         public async Task<Response<List<HolidayDto>>> GetHolidaysAsync(Guid id)
         {
             try

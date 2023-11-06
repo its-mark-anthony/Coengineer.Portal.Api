@@ -47,7 +47,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public static ProjectDetailsDto MapToProjectDetailsDto(
             Project project,
-            IEnumerable<Company> companies,
+            IEnumerable<Client> clients,
             IEnumerable<ProjectManager> projectManagers,
             TreeBuilderCreator<ProjectBudget, ProjectBudgetDto> budgetBuilder)
         {
@@ -62,7 +62,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Code = project.Code,
                 Status = project.Status,
                 ClientId = project.ClientId,
-                CompanyName = companies?.FirstOrDefault(
+                ClientName = clients?.FirstOrDefault(
                         entity => entity.Id == project.ClientId)?.Name,
                 ContractModal = project.ContractModal,
                 BillingRate = project.BillingRate,
@@ -81,7 +81,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Budgets = budgets,
                 EntityModuleApprovalPath = EntityModuleApprovalPathMapping.MapToEntityModuleApprovalPathDto(
                             project.EntityModuleApprovalPaths?.FirstOrDefault()),
-                Company = CompanyMapping.MapToCompanyDto(companies?.FirstOrDefault(
+                Client = ClientMapping.MapToClientDto(clients?.FirstOrDefault(
                             entity => entity.Id == project.ClientId)),
                 ProjectManager = ProjectManagerMapping.MapToProjectManagerDetailsDto(projectManagers?.FirstOrDefault(
                             entity => entity.Id == project.ProjectManagerId)),

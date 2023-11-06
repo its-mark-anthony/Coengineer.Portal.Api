@@ -40,21 +40,21 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<List<CompanyDto>>> GetCompanyAsync()
+        public async Task<Response<List<ClientDto>>> GetClientsAsync()
         {
             try
             {
-                var apiEndPoint = $"/{ApiRoute}/companies";
+                var apiEndPoint = $"/{ApiRoute}/clients";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
 
-                return await MapApiEntityResponseAsync<List<CompanyDto>>(apiResponse.Content);
+                return await MapApiEntityResponseAsync<List<ClientDto>>(apiResponse.Content);
             }
             catch (Exception exception)
             {
                 Logger.LogError(exception.Message);
-                return MapApiErrorEntityResponse<List<CompanyDto>>(exception.Message);
+                return MapApiErrorEntityResponse<List<ClientDto>>(exception.Message);
             }
         }
 

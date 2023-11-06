@@ -1,6 +1,6 @@
 ﻿namespace Coengineer.Portal.Models
 {
-    public class CompanyDto : EntityBaseDto
+    public class ClientsCriteriaDto : BaseFilterCriteria
     {
         public string Name { get; set; }
     }

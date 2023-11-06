@@ -13,7 +13,6 @@ namespace Coengineer.Portal.Core
         {
             SetUserIdentity(httpContextAccessor);
             SetUserId(httpContextAccessor);
-            //SetCompanyId(httpContextAccessor);
             SetBypassSecurityFlag(httpContextAccessor);
         }
 
@@ -74,20 +73,6 @@ namespace Coengineer.Portal.Core
                 .TryGetValue(ApiConstants.HttpHeaderUserId, out var userIdStr);
             if (Guid.TryParse(userIdStr, out var userId) && userId != Guid.Empty)
                 UserId = userId;
-        }
-
-        private void SetCompanyId(IHttpContextAccessor httpContextAccessor)
-        {
-            if (httpContextAccessor.HttpContext == null) return;
-
-            bool companyIdPrsent = httpContextAccessor.HttpContext.Request.Headers
-                .ContainsKey(ApiConstants.HttpHeaderCompanyId);
-            if (!companyIdPrsent) return;
-
-            httpContextAccessor.HttpContext.Request.Headers
-                .TryGetValue(ApiConstants.HttpHeaderCompanyId, out var companyIdStr);
-            if (Guid.TryParse(companyIdStr, out var companyId) && companyId != Guid.Empty)
-                CompanyId = companyId;
         }
 
         private void SetBypassSecurityFlag(IHttpContextAccessor httpContextAccessor)

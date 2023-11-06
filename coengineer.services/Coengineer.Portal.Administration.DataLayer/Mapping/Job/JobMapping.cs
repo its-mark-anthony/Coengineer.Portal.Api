@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Type = entity.Type,
                 Status = entity.Status,
                 CompanyId = entity.CompanyId ?? System.Guid.Empty,
-                CompanyName = entity.Company?.Name,
+                //CompanyName = entity.Company?.Name,
                 StartDate = entity.StartDate,
                 EndDate = entity.EndDate,
                 Tasks = entity.Tasks?.Select(task => MapToJobTaskDto(task)).ToList(),

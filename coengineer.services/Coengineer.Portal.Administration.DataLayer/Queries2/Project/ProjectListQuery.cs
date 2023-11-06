@@ -32,11 +32,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(managers => managers.User)
                 .ToList();
 
-            var companies = context.Companies
+            var clients = context.Clients
                 .AsNoTracking()
                 .ToList();
             if (!string.IsNullOrWhiteSpace(_criteria.CompanyName))
-                _criteria.ClientId = companies
+                _criteria.ClientId = clients
                     .FirstOrDefault(company => company.Name.Contains(_criteria.CompanyName))?.Id;
 
             var query = context.Projects
@@ -91,7 +91,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .OrderBy(entity => entity.Status)
                 .ThenBy(entity => entity.Name)
                 .Select(project => ProjectMapping.MapToProjectDetailsDto(
-                    project, companies, projectManagers, budgetsTreeBuilder)).AsQueryable();
+                    project, clients, projectManagers, budgetsTreeBuilder)).AsQueryable();
         }
 
         private IQueryable<Guid> GetProjectIdsByTask(IEnumerable<Guid> taskIds)

@@ -35,7 +35,7 @@ namespace Coengineer.Portal.Models
 
         public ICollection<InvoiceLineItemDto> LineItems { get; set; }
 
-        public CompanyDto Company { get; set; }
+        public ClientDto Company { get; set; }
 
         public ContactDto Contact { get; set; }
 

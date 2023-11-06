@@ -284,18 +284,6 @@
             <param name="logger">Data logger</param>
             <param name="apiCompanyService">API Project Manager Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetAllAsync(Coengineer.Portal.Models.CompaniesCriteriaDto)">
-            <summary>
-            Get the list of companies
-            </summary>
-            <param name="criteria">Search Criteria</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetByIdAsync(System.Guid)">
-            <summary>
-            Gets the company details by id
-            </summary>
-            <param name="id">Id of the entity to obtain.</param>
-        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetPublicHolidays(System.Guid)">
             <summary>
             Gets public holidays base on logged user's timezone
@@ -882,9 +870,9 @@
             Gets the list of Approval Paths
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetCompanyAsync">
+        <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetClientsAsync">
             <summary>
-            Gets the list of Companies
+            Gets the list of Clients
             </summary>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.LookupController.GetProjectClientContractsAsync(System.Guid)">

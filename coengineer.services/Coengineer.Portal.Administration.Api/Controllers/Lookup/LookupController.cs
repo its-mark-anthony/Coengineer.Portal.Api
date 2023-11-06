@@ -33,10 +33,10 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         }
 
         [HttpGet]
-        [Route("lookup/companies")]
-        public async Task<IActionResult> GetCompanyAsync()
+        [Route("lookup/clients")]
+        public async Task<IActionResult> GetClientsAsync()
         {
-            var response = await _lookupService.GetCompanyAsync();
+            var response = await _lookupService.GetClientsAsync();
             return Ok(response);
         }
 

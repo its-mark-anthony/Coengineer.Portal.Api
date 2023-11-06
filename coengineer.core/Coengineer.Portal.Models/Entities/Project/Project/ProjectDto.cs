@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Models
 
         public Guid? ClientId { get; set; }
 
-        public string CompanyName { get; set; }
+        public string ClientName { get; set; }
 
         public ContractModal ContractModal { get; set; }
 

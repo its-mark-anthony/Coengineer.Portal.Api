@@ -8,14 +8,6 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiCompanyService : IApiClientBase
     {
-        Task<Response<CompanyDetailsDto>> GetCompanyAsync(
-            Guid id,
-            ApiRequester requester);
-
-        Task<Response<List<CompanyDto>>> SearchCompaniesAsync(
-            CompaniesCriteriaDto criteria,
-            ApiRequester requester);
-
         Task<Response<List<HolidayDto>>> GetHolidaysAsync(
             Guid id);
 

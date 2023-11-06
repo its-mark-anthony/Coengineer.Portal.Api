@@ -18,11 +18,9 @@ namespace Coengineer.Portal.Administration.Domain
     public class CompanyService
         : EntityServiceBase<AdministrationDbContext>, ICompanyService
     {
-        private readonly ICompanyListQuery _listingQuery;
         private readonly ICompanySettingQuery _companySettingQuery;
         private readonly ICompanyHolidayQuery _companyHolidayQuery;
 
-        private readonly ICompanyCreateCommand _createCommand;
         private readonly ICompanySettingUpdateCommand _updateSettingCommand;
 
         public CompanyService(
@@ -30,83 +28,16 @@ namespace Coengineer.Portal.Administration.Domain
             IMapper mapper,
             ILogger<CompanyService> logger,
 
-            ICompanyListQuery listingQuery,
             ICompanySettingQuery companySettingQuery,
             ICompanyHolidayQuery companyHolidayQuery,
 
-            ICompanyCreateCommand createCommand,
             ICompanySettingUpdateCommand updateSettingCommand)
             : base(context, context.UserContext, mapper, logger)
         {
-            _listingQuery = listingQuery;
             _companySettingQuery = companySettingQuery;
             _companyHolidayQuery = companyHolidayQuery;
 
-            _createCommand = createCommand;
             _updateSettingCommand = updateSettingCommand;
-        }
-
-        public async Task<Response<CompanyDetailsDto>> GetCompanyAsync(Guid id)
-        {
-            try
-            {
-                var company = await Task.Run(() => _listingQuery
-                    .GetQuery(new CompaniesListCriteria() { Id = id }).FirstOrDefault());
-
-                return Response<CompanyDetailsDto>.Success(company);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex.Message);
-                return Response<CompanyDetailsDto>.BadRequestError(
-                    $"Error while retrieving company with id {id}.");
-            }
-        }
-
-        public async Task<Response<List<CompanyDto>>> GetCompaniesAsync(
-            CompaniesCriteriaDto criteria)
-        {
-            try
-            {
-                var listCriteria = Mapper.Map<CompaniesListCriteria>(criteria);
-                var companies = await Task.Run(() => _listingQuery
-                    .GetQuery(listCriteria).ToList());
-                var totalCount = _listingQuery.GetTotalCount();
-                var companyList = companies.Cast<CompanyDto>().ToList();
-
-                return Response<List<CompanyDto>>.Success(companyList, totalCount);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex.Message);
-                return Response<List<CompanyDto>>.BadRequestError(
-                    $"Error while retrieving companies.");
-            }
-        }
-
-        public async Task<Response<IdResponseDto>> CreateEntityAsync(
-            CompanyCreateDto createEntity)
-        {
-            try
-            {
-                var validationErrors = ValidateProperties(createEntity);
-                if (!validationErrors.IsNullOrEmpty())
-                    return Response<IdResponseDto>.UnprocessableEntityError(
-                        Resource.GetString(CoreResource.UnprocessableEntityError));
-
-                var commandModel = Mapper.Map<CompanyCreateCommandModel>(createEntity);
-                await _createCommand.ExecuteAsync(commandModel);
-
-                var entityResult = _createCommand.GetResult();
-
-                return Response<IdResponseDto>.Success(entityResult);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex.Message);
-                return Response<IdResponseDto>.BadRequestError(
-                    $"Error while creating a new company.");
-            }
         }
 
         // TODO (JES): Added ID in parameter for future reference

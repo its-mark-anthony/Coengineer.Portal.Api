@@ -2,11 +2,11 @@
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
-    public static class CompanyMapping
+    public static class ClientMapping
     {
-        public static CompanyDto MapToCompanyDto(Company company)
+        public static ClientDto MapToClientDto(Client company)
         {
-            return company == null ? null : new CompanyDto
+            return company == null ? null : new ClientDto
             {
                 Id = company.Id,
                 Name = company.Name,

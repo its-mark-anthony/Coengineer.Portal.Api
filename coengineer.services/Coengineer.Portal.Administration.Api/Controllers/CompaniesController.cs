@@ -1,6 +1,5 @@
 ﻿using Coengineer.Portal.Administration.Domain;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Threading.Tasks;
@@ -16,23 +15,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         public CompaniesController(ICompanyService companyService)
         {
             _companyService = companyService;
-        }
-
-        [HttpPost]
-        [Route("search")]
-        public async Task<IActionResult> SearchAsync(
-            [FromBody] CompaniesCriteriaDto criteria)
-        {
-            var entities = await _companyService.GetCompaniesAsync(criteria);
-            return Ok(entities);
-        }
-
-        [HttpGet]
-        [Route("{id}")]
-        public async Task<IActionResult> GetAsync(Guid id)
-        {
-            var entity = await _companyService.GetCompanyAsync(id);
-            return Ok(entity);
         }
 
         [HttpGet]

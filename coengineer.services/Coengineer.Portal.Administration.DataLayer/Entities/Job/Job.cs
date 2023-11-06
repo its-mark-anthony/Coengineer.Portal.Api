@@ -24,9 +24,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Instant? EndDate { get; set; }
 
+        /* Company Id coming from authentication */
         public Guid? CompanyId { get; set; }
-
-        public Company Company { get; set; }
 
         public virtual ICollection<JobTask> Tasks { get; set; }
     }

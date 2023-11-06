@@ -19,7 +19,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly ICacheOperation _cacheOperation;
 
         private readonly IApprovalPathListQuery _approvalPathQuery;
-        private readonly ICompanyListQuery _companyQuery;
+        private readonly IClientQuery _clientQuery;
         private readonly IProjectClientContractListQuery _contractQuery;
         private readonly IDepartmentListQuery _departmentQuery;
         private readonly IPositionListQuery _positionQuery;
@@ -37,7 +37,7 @@ namespace Coengineer.Portal.Administration.Domain
             ILogger<LookupService> logger,
             ICacheOperation cacheOperation,
             IApprovalPathListQuery approvalPathQuery,
-            ICompanyListQuery companyQuery,
+            IClientQuery clientQuery,
             IProjectClientContractListQuery contractQuery,
             IDepartmentListQuery departmentQuery,
             IPositionListQuery positionQuery,
@@ -52,7 +52,7 @@ namespace Coengineer.Portal.Administration.Domain
         {
             _cacheOperation = cacheOperation;
             _approvalPathQuery = approvalPathQuery;
-            _companyQuery = companyQuery;
+            _clientQuery = clientQuery;
             _contractQuery = contractQuery;
             _departmentQuery = departmentQuery;
             _positionQuery = positionQuery;
@@ -85,23 +85,23 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<List<CompanyDto>>> GetCompanyAsync()
+        public async Task<Response<List<ClientDto>>> GetClientsAsync()
         {
             try
             {
-                var companies = await _companyQuery
-                    .GetQuery(new CompaniesListCriteria())
-                    .Cast<CompanyDto>()
+                var companies = await _clientQuery
+                    .GetQuery(new ClientQueryCriteria())
+                    .Cast<ClientDto>()
                     .ToListAsync();
-                var totalCount = _companyQuery.GetTotalCount();
+                var totalCount = _clientQuery.GetTotalCount();
 
-                return Response<List<CompanyDto>>.Success(companies, totalCount);
+                return Response<List<ClientDto>>.Success(companies, totalCount);
             }
             catch (Exception ex)
             {
                 Logger.LogError(ex.Message);
-                return Response<List<CompanyDto>>.BadRequestError(
-                    $"Error while retrieving companies.");
+                return Response<List<ClientDto>>.BadRequestError(
+                    $"Error while retrieving clients.");
             }
         }
 

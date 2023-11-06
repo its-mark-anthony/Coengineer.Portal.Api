@@ -1,8 +1,7 @@
-﻿using System.Collections.Generic;
-
-namespace Coengineer.Portal.Models
+﻿namespace Coengineer.Portal.Models
 {
-    public class CompanyDetailsDto : CompanyDto
+    public class CompanyDetailsDto
     {
+        public string Name { get; set; }
     }
 }
