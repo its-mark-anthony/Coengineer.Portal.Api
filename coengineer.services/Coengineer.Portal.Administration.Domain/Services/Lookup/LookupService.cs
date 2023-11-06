@@ -325,9 +325,12 @@ namespace Coengineer.Portal.Administration.Domain
                 var vendors = await _vendorQuery
                     .GetQuery(listCriteria)
                     .ToListAsync();
-                var totalCount = _vendorQuery.GetTotalCount();
 
-                return Response<List<VendorDto>>.Success(vendors, totalCount);
+                vendors = vendors
+                    .DistinctBy(v => new { v.Name, v.SupplierReference })
+                    .ToList();
+
+                return Response<List<VendorDto>>.Success(vendors, vendors.Count);
             }
             catch (Exception ex)
             {
