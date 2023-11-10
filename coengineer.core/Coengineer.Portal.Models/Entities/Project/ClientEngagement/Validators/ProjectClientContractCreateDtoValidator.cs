@@ -8,9 +8,10 @@ namespace Coengineer.Portal.Models
         {
             RuleFor(x => x.ReferenceNo).NotEmpty();
             RuleFor(x => x.ContractDate).NotEmpty();
+            RuleFor(x => x.ContractValue).NotEmpty();
             RuleFor(x => x.Status).NotEmpty();
-            RuleFor(x => x.RetentionType).NotEmpty();
-            RuleFor(x => x.LiquidatedDamages).NotEmpty();
+            RuleFor(x => x.RetentionType).NotNull();
+            RuleFor(x => x.LiquidatedDamages).NotNull();
         }
     }
 }

@@ -15,6 +15,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string Description { get; set; }
 
+        public decimal ContractValue { get; set; }
+
         public Instant ContractDate { get; set; }
 
         public Instant? CompletionDate { get; set; }

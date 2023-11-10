@@ -55,6 +55,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Status = entity.Status,
                     RetentionType = entity.RetentionType,
                     LiquidatedDamages = entity.LiquidatedDamages,
+                    ContractValue = entity.ContractValue,
             });
         }
     }

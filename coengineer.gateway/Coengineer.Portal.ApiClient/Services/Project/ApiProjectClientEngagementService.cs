@@ -151,7 +151,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiEndpoint = $"/{ApiRoute}/{id}/client-contract/{contractId}";
+                var apiEndpoint = $"/{ApiRoute}/{id}/client-contracts/{contractId}";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndpoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveByIdError, apiEndpoint, contractId));

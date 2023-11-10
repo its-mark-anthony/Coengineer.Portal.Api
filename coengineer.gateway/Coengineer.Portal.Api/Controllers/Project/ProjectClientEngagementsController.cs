@@ -9,6 +9,7 @@ using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Auth = Coengineer.Portal.Core.Authentication;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -48,7 +49,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("{id}/client-purchase-orders")]
         [ProducesResponseType(typeof(Response<List<ProjectClientPurchaseOrderDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectClientPurchaseOrderAsync(Guid id,
             [FromQuery] ProjectClientPurchaseOrderCriteriaDto criteria)
         {
@@ -65,7 +66,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/client-purchase-orders/{purchaseOrderId}")]
         [ProducesResponseType(typeof(Response<ProjectClientPurchaseOrderDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProjectClientPurchaseOrderDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectClientPurchaseOrderAsync(Guid id, Guid purchaseOrderId)
         {
             var response = await _apiProjectClientEngagementService.GetClientPurchaseOrderAsync(id, purchaseOrderId);
@@ -80,7 +81,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("{id}/client-purchase-orders")]
         [ProducesResponseType(typeof(Response<ProjectClientPurchaseOrderDto>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> CreateClientPurchaseOrderAsync(Guid id,
             [FromBody] ProjectClientPurchaseOrderCreateDto createPayload)
         {
@@ -98,7 +99,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/client-purchase-orders/{purchaseOrderId}")]
         [ProducesResponseType(typeof(Response<ProjectClientPurchaseOrderDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProjectClientPurchaseOrderDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> UpdateProjectPurchaseOrderAsync(
             Guid id,
             Guid purchaseOrderId,
@@ -117,7 +118,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/client-purchase-orders/{purchaseOrderId}")]
         [ProducesResponseType(typeof(Response<ProjectClientPurchaseOrderDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProjectClientPurchaseOrderDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> DeleteProjectPurchaseOrderAsync(Guid id, Guid purchaseOrderId)
         {
             var response = await _apiProjectClientEngagementService.DeleteClientPurchaseOrderAsync(id, purchaseOrderId);
@@ -132,7 +133,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("{id}/client-contracts")]
         [ProducesResponseType(typeof(Response<List<ProjectClientContractDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectClientContractAsync(
             Guid id,
             [FromQuery] ProjectClientContractCriteriaDto criteria)
@@ -150,7 +151,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/client-contracts/{contractId}")]
         [ProducesResponseType(typeof(Response<ProjectClientContractDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProjectClientContractDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetProjectClientContractAsync(Guid id, Guid contractId)
         {
             var response = await _apiProjectClientEngagementService.GetClientContractAsync(id, contractId);
@@ -164,7 +165,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
         [Route("{id}/client-contracts")]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectEdit)]
         [ProducesResponseType(typeof(Response<ProjectClientContractDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProjectClientContractDto>), (int)HttpStatusCode.UnprocessableEntity)]
         public async Task<IActionResult> CreateClientContractAsync(Guid id, [FromBody] ProjectClientContractCreateDto payload)
@@ -183,7 +184,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/client-contracts/{contractId}")]
         [ProducesResponseType(typeof(Response<ProjectClientContractDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProjectClientContractDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> UpdateProjectContractAsync(
             Guid id,
             Guid contractId,
@@ -202,7 +203,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("{id}/client-contracts/{contractId}")]
         [ProducesResponseType(typeof(Response<ProjectClientContractDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ProjectClientContractDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        [Auth.AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> DeleteProjectContractAsync(Guid id, Guid contractId)
         {
             var response = await _apiProjectClientEngagementService.DeleteClientContractAsync(id, contractId);

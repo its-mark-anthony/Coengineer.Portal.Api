@@ -33,6 +33,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 },
                 ReferenceNo = _cmd.ReferenceNo,
                 Description = _cmd.Description,
+                ContractValue = _cmd.ContractValue,
                 ContractDate = _cmd.ContractDate,
                 CompletionDate = _cmd.CompletionDate,
                 Status = _cmd.Status,
@@ -60,6 +61,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid ProjectId { get; set; }
         public string ReferenceNo { get; set; }
         public string Description { get; set; }
+        public decimal ContractValue { get; set; }
         public Instant ContractDate { get; set; }
         public Instant? CompletionDate { get; set; }
         public ActionStatus Status { get; set; }

@@ -9,6 +9,7 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
+using System.Diagnostics.Contracts;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -174,13 +175,14 @@ namespace Coengineer.Portal.Administration.Domain
 
             try
             {
+                var attachments = await GetRelatedAttachmentsAsync(purchaseOrderId);
+                foreach (var attachment in attachments)
+                    await _attachmentService.DeleteAttachmentAsync(attachment.Id);
+
                 var commandModel = new ProjectClientPurchaseOrderDeleteCommandModel() {
                     PurchaseOrderId = purchaseOrderId };
                 await _deletePurchaseOrderCommand.ExecuteAsync(commandModel);
                 var entityResult = _deletePurchaseOrderCommand.GetResult();
-
-                foreach(var attachment in entityResult.Attachments)
-                    await _attachmentService.DeleteAttachmentAsync(attachment.Id);
 
                 return Response<bool>.Success(true);
             }
@@ -308,15 +310,16 @@ namespace Coengineer.Portal.Administration.Domain
 
             try
             {
+                var attachments = await GetRelatedAttachmentsAsync(contractId);
+                foreach (var attachment in attachments)
+                    await _attachmentService.DeleteAttachmentAsync(attachment.Id);
+
                 var commandModel = new ProjectClientContractDeleteCommandModel()
                 {
                     ContractId = contractId
                 };
                 await _deleteContractCommand.ExecuteAsync(commandModel);
                 var entityResult = _deleteContractCommand.GetResult();
-
-                foreach(var attachments in entityResult.Attachments)
-                    await _attachmentService.DeleteAttachmentAsync(attachments.Id);
 
                 return Response<bool>.Success(true);
             }

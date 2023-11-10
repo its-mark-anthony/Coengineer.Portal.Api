@@ -12,6 +12,8 @@ namespace Coengineer.Portal.Models
         [DefaultValue(null)]
         public string Description { get; set; }
 
+        public decimal ContractValue { get; set; }
+
         public Instant ContractDate { get; set; }
 
         [DefaultValue(null)]
