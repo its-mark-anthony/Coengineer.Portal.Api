@@ -271,6 +271,50 @@
             </summary>
             <param name="id">Id of the target entity to be deleted.</param>
         </member>
+        <member name="T:Coengineer.Portal.Api.Controllers.ClientsController">
+            <summary>
+            Clients controller class
+            </summary>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ClientsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ClientsController},Coengineer.Portal.ApiClient.IApiClientService)">
+            <summary>
+            Constructor
+            </summary>
+            <param name="mapper">Data mapper</param>
+            <param name="logger">Data logger</param>
+            <param name="apiClientService">API Clients Service</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ClientsController.GetClientsAsync(Coengineer.Portal.Models.ClientsCriteriaDto)">
+            <summary>
+            Get the list of clients
+            </summary>
+            <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ClientsController.GetClientAsync(System.Guid)">
+            <summary>
+            Gets the client details by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ClientsController.CreateClientAsync(Coengineer.Portal.Models.ClientCreateDto)">
+            <summary>
+            Creates the client
+            </summary>
+            <param name="payload">Payload to create the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ClientsController.UpdateClientAsync(System.Guid,Coengineer.Portal.Models.ClientUpdateDto)">
+            <summary>
+            Updates the client by id
+            </summary>
+            <param name="id">Id of the entity to obtain.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ClientsController.DeleteClientAsync(System.Guid)">
+            <summary>
+            Deletes the client by Id
+            </summary>
+            <param name="id">Id of the entity to delete.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.CompaniesController">
             <summary>
             Company controller class
@@ -307,7 +351,7 @@
             Delivery controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.DeliveriesController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.InvoicesController},Coengineer.Portal.ApiClient.IApiDeliveryService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.DeliveriesController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.DeliveriesController},Coengineer.Portal.ApiClient.IApiDeliveryService)">
             <summary>
             Constructor
             </summary>
@@ -1818,7 +1862,7 @@
             Vendor controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.InvoicesController},Coengineer.Portal.ApiClient.IApiVendorService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.VendorsController},Coengineer.Portal.ApiClient.IApiVendorService)">
             <summary>
             Constructor
             </summary>

@@ -1,5 +1,4 @@
 ﻿using System;
-using Coengineer.Portal.Shared;
 using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
@@ -7,6 +6,8 @@ namespace Coengineer.Portal.Models
     public class VendorSaveDto
     {
         public Guid? Id { get; set; }
+
+        public Guid? ClientId { get; set; }
 
         public string Name { get; set; }
 

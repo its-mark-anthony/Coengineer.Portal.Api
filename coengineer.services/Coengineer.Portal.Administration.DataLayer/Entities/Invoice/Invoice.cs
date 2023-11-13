@@ -31,7 +31,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid? VendorId { get; set; }
 
-
         /* Navigations */
         public virtual ICollection<InvoiceLineItem> LineItems { get; set; }
 
@@ -43,8 +42,9 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual Project Project { get; set; }
 
-        public virtual Vendor Vendor { get; set; }
+        public virtual InvoiceVendor Vendor { get; set; }
 
+        public virtual ICollection<Attachment> Attachments { get; set; }    
 
         /* NotMapped Properties */
         [NotMapped]

@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="apiDeliveryService">API Deliveries Service</param>
         public DeliveriesController(
             IMapper mapper,
-            ILogger<InvoicesController> logger,
+            ILogger<DeliveriesController> logger,
             IApiDeliveryService apiDeliveryService)
                 : base(logger, mapper)
         {

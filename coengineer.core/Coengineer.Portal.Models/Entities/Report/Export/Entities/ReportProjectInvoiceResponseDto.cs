@@ -40,6 +40,6 @@ namespace Coengineer.Portal.Models
         public decimal InvoiceTotalAmount { get; set; }
 
         [DisplayName("Vendor")]
-        public VendorDto Vendor { get; set; }
+        public InvoiceVendorDto Vendor { get; set; }
     }
 }

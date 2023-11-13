@@ -1,5 +1,6 @@
 ﻿using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -50,7 +51,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 CreatorId = entity.CreatorId,
                 ProjectCode = entity.Project.Code,
                 CreatedBy = entity.CreatedBy,
-                Vendor = VendorMapping.MapToVendorDto(entity.Vendor),
+                Vendor = MapToInvoiceVendorDto(entity.Vendor, entity.Attachments),
             };
         }
 
@@ -69,6 +70,51 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Quantity = lineItem.Quantity,
                 UnitPrice = lineItem.UnitPrice,
                 AccountAllocation = lineItem.AccountAllocation,
+            };
+        }
+
+        /* Invoice Vendor */
+        public static InvoiceVendorDto MapToInvoiceVendorDto(InvoiceVendor vendor, ICollection<Attachment> attachments)
+        {
+            return vendor == null ? null : new InvoiceVendorDto
+            {
+                Id = vendor.Id,
+                ClientId = vendor.ClientId,
+                Name = vendor.Name,
+                SupplierReference = vendor.SupplierReference,
+                Address = new Address
+                {
+                    Street = vendor.AddressStreet,
+                    City = vendor.AddressCity,
+                    State = vendor.AddressState,
+                    Country = vendor.AddressCountry,
+                    PostalCode = vendor.AddressPostalCode,
+                },
+                Attachments = attachments?.Select(attachment => new AttachmentDto
+                {
+                    Id = attachment.Id,
+                    FileName = attachment.FileName,
+                    EntityId = attachment.EntityId,
+                    EntityType = attachment.EntityType,
+                    FileUrl = attachment.FileUrl,
+                    SavedFileName = attachment.SavedFileName,
+                }).ToArray()
+            };
+        }
+
+        public static InvoiceVendor MapInvoiceVendorSaveDtoToVendor(InvoiceVendorSaveDto entity)
+        {
+            return entity == null ? null : new InvoiceVendor
+            {
+                Id = Guid.Empty,
+                ClientId = entity.ClientId,
+                Name = entity.Name,
+                SupplierReference = entity.SupplierReference,
+                AddressStreet = entity.Address?.Street,
+                AddressCity = entity.Address?.City,
+                AddressState = entity.Address?.State,
+                AddressCountry = entity.Address?.Country,
+                AddressPostalCode = entity.Address?.PostalCode
             };
         }
     }

@@ -23,6 +23,23 @@ namespace Coengineer.Portal.Administration.Api
                     opt => opt.MapFrom(source => source.InvoiceDate.Value.AddDays(30))
                 ).ForPatchableMembers();
             CreateMap<InvoiceLineItemPatchDto, InvoiceLineItem>(MemberList.Destination).ForPatchableMembers();
+
+            CreateMap<InvoiceVendorSaveDto, InvoiceVendor>(MemberList.Destination)
+                .ForPath(
+                   destination => destination.AddressStreet,
+                   opt => opt.MapFrom(source => source.Address.Street))
+    .           ForPath(
+                   destination => destination.AddressCity,
+                   opt => opt.MapFrom(source => source.Address.City))
+    .           ForPath(
+                   destination => destination.AddressState,
+                   opt => opt.MapFrom(source => source.Address.State))
+    .           ForPath(
+                   destination => destination.AddressCountry,
+                   opt => opt.MapFrom(source => source.Address.Country))
+    .           ForPath(
+                   destination => destination.AddressPostalCode,
+                   opt => opt.MapFrom(source => source.Address.PostalCode));
         }
     }
 }

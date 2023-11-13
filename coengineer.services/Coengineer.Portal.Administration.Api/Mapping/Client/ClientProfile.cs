@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
-using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -9,7 +9,8 @@ namespace Coengineer.Portal.Administration.Api
         public ClientProfile()
         {
             CreateMap<ClientsCriteriaDto, ClientQueryCriteria>(MemberList.Destination);
-            //CreateMap<ClinetCreateDto, ClientCreateCommandModel>(MemberList.Destination);
+            CreateMap<ClientCreateDto, ClientCreateCommandModel>(MemberList.Destination);
+            CreateMap<ClientUpdateDto, ClientUpdateCommandModel>(MemberList.Destination);
         }
     }
 }

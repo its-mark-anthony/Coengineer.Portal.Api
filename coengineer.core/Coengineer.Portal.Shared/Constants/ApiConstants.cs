@@ -77,6 +77,8 @@
 
         public const string ApiRouteProfiles = "profiles";
 
+        public const string ApiRouteClients = "clients";
+
 
         public const string ApiRouteAdministrationLookup = "lookup";
 

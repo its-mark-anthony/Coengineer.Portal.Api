@@ -69,6 +69,52 @@ begin
     set client_id = new_client_id -- portal client table / coengineer record
     where client_id = '02c340bb-2498-4714-a065-9a0a381aaeb0'; -- portal companies coengineer
 
+    -- Include Vendors of Procurement to clients
+    insert into public.clients (id, name, description, address_street, address_city, address_state, address_postal_code, address_country, tenant_id, company_id, created_on, created_by)
+    select gen_random_uuid(), name, '', address_street, address_city, address_state, address_postal_code, address_country, 'da77a745-2dcf-418b-add5-c375717e51ce', '284b0dad-8206-4ebc-a252-78e409a4f895', timezone('utc', now()), 'Migrated from Vendors related to Invoice'
+    from vendors where id in (select distinct(vendor_id) from invoices);
+  end if;
+
+    -- Invoices
+  if (select not exists(select from information_schema.tables where table_schema = 'public' and table_name = 'invoice_vendors')) then
+
+    -- Create invoice vendors
+    create table public.invoice_vendors
+    (
+  	  id uuid not null,
+      name text not null,
+  	  supplier_reference text not null,
+      address_street text,
+      address_city text,
+      address_state text,
+      address_postal_code text,
+      address_country text,
+      client_id uuid,
+      created_on timestamp with time zone not null,
+      creator_id uuid,
+      created_by text,
+      updated_on timestamp with time zone,
+      updater_id uuid,
+      updated_by text,
+      constraint pk_invoice_vendors primary key (id)
+      );
+
+      -- Migrate vendors used on invoices to invoice_vendors
+      insert into public.invoice_vendors (id, name, supplier_reference, address_street, address_city, address_state, address_postal_code, address_country, created_on, created_by)
+      select id, name, supplier_reference, address_street, address_city, address_state, address_postal_code, address_country, timezone('utc', now()), 'Migrated from Vendors related to Invoice'
+      from vendors where id in (select distinct(vendor_id) from invoices);
+
+      -- Relate the client and invoice_vendors migrated
+      update invoice_vendors orig
+      set client_id = c.id
+      from invoice_vendors ivc inner join clients c
+      on c.name = ivc.name and
+       c.address_street = ivc.address_street and
+       c.address_state = ivc.address_state and
+       c.address_postal_code = ivc.address_postal_code and
+       c.address_country = ivc.address_country and
+       c.address_city = ivc.address_city
+      where orig.id = ivc.id;
   end if;
 end
 $$

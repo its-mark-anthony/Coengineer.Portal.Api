@@ -26,7 +26,7 @@ namespace Coengineer.Portal.Models
             RuleFor(x => x.EntityId).NotEmpty();
             RuleFor(x => x.EntityType).NotEmpty();
             RuleForEach(x => x.LineItems).SetValidator(new InvoiceLineItemSaveDtoValidator());
-            RuleFor(x => x.Vendor).SetValidator(x => new VendorSaveDtoValidator());
+            RuleFor(x => x.InvoiceVendorDetails).SetValidator(x => new InvoiceVendorSaveDtoValidator());
         }
     }
 }

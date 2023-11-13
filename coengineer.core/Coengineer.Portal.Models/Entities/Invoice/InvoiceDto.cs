@@ -35,8 +35,6 @@ namespace Coengineer.Portal.Models
 
         public ICollection<InvoiceLineItemDto> LineItems { get; set; }
 
-        public ClientDto Company { get; set; }
-
         public ContactDto Contact { get; set; }
 
         public Instant CreatedOn { get; set; }
@@ -51,6 +49,6 @@ namespace Coengineer.Portal.Models
 
         public decimal InvoiceTotalAmount => TotalAmount + TotalGSTAmount;
 
-        public VendorDto Vendor { get; set; }
+        public InvoiceVendorDto Vendor { get; set; }
     }
 }

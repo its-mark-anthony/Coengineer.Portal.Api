@@ -70,6 +70,10 @@ namespace Coengineer.Portal.Shared
         VendorView,
         VendorEdit,
 
+        ClientView,
+        ClientEdit,
+        ClientManage,
+
         ProjectResourceView,
         ProjectResourceEdit,
 

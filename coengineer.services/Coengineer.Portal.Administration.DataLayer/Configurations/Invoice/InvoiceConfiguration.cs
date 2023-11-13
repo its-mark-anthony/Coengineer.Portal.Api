@@ -43,8 +43,14 @@ namespace Coengineer.Portal.Administration.DataLayer
             builder
                 .HasOne(invoice => invoice.Vendor)
                 .WithOne()
-                .HasPrincipalKey<Vendor>(vendorDetail => vendorDetail.Id)
+                .HasPrincipalKey<InvoiceVendor>(vendorDetail => vendorDetail.Id)
                 .HasForeignKey<Invoice>(invoice => invoice.VendorId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder
+                .HasMany(invoice => invoice.Attachments)
+                .WithOne()
+                .HasForeignKey(attachments => attachments.EntityId)
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }

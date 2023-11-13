@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
-    public class InvoiceUpdateDto   
+    public class InvoiceUpdateDto
     {
         public string Title { get; set; }
 
@@ -12,7 +12,7 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<InvoiceLineItemSaveDto> LineItems { get; set; }
 
-        public VendorSaveDto Vendor { get; set; }
+        public InvoiceVendorSaveDto InvoiceVendorDetails { get; set; }
     }
 
     public class InvoiceUpdateDtoValidator : AbstractValidator<InvoiceUpdateDto>
@@ -21,8 +21,7 @@ namespace Coengineer.Portal.Models
         {
             RuleFor(x => x.Title).NotEmpty();
             RuleForEach(x => x.LineItems).SetValidator(new InvoiceLineItemSaveDtoValidator());
-            RuleFor(x => x.Vendor).SetValidator(x => new VendorSaveDtoValidator());
+            RuleFor(x => x.InvoiceVendorDetails).SetValidator(x => new InvoiceVendorSaveDtoValidator());
         }
     }
-
 }

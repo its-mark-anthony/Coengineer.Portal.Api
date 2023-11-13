@@ -4,12 +4,21 @@ namespace Coengineer.Portal.Administration.DataLayer
 {
     public static class ClientMapping
     {
-        public static ClientDto MapToClientDto(Client company)
+        public static ClientDto MapToClientDto(Client client)
         {
-            return company == null ? null : new ClientDto
+            return client == null ? null : new ClientDto
             {
-                Id = company.Id,
-                Name = company.Name,
+                Id = client.Id,
+                Name = client.Name,
+                Description = client.Description,
+                Address = new Shared.Address
+                {
+                    Street = client.AddressStreet,
+                    City = client.AddressCity,
+                    State = client.AddressState,
+                    PostalCode = client.AddressPostalCode,
+                    Country = client.AddressCountry,
+                }
             };
         }
     }

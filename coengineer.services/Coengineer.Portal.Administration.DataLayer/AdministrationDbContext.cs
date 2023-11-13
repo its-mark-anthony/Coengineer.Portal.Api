@@ -70,6 +70,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public DbSet<Invoice> Invoices { get; set; }
         public DbSet<InvoiceLineItem> InvoiceLineItems { get; set; }
+        public DbSet<InvoiceVendor> InvoiceVendors { get; set; }
 
         public DbSet<Contact> Contacts { get; set; }
 

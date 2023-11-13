@@ -90,7 +90,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var companies = await _clientQuery
-                    .GetQuery(new ClientQueryCriteria())
+                    .GetQuery(new ClientQueryCriteria { ShowAllByTenant = true })
                     .Cast<ClientDto>()
                     .ToListAsync();
                 var totalCount = _clientQuery.GetTotalCount();

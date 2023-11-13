@@ -17,6 +17,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         IInvoiceUpdateCommand
     {
         private Invoice _invoice;
+        private InvoiceVendor _invoiceVendor;
 
         public InvoiceUpdateCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
@@ -27,8 +28,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             _invoice.Title = _cmd.Title;
             _invoice.PaymentDate = _cmd.PaymentDate;
 
-            _invoice.VendorId = _cmd.Vendor.Id ?? null;
-            _invoice.Vendor = !_cmd.Vendor.Id.HasValue ? VendorMapping.MapVendorSaveDtoToVendor(_cmd.Vendor) : null;
+            _invoice.VendorId = _invoiceVendor?.Id;
+            _invoice.Vendor = _invoiceVendor ?? InvoiceMapping.MapInvoiceVendorSaveDtoToVendor(_cmd.InvoiceVendorDetails);
 
             // Remove not existing
             var removeLineItems = _invoice.LineItems
@@ -68,21 +69,22 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             _invoice = context.Invoices
+                .Include(entity => entity.Vendor)
+                .Include(entity => entity.Attachments)
                 .Include(invoice => invoice.LineItems)
                 .SingleOrDefault(invoice => invoice.Id == _cmd.InvoiceId);
 
-            if (_cmd.Vendor.Id.HasValue)
-            {
-                // Check Vendor Id
-                var vendorExist = context.Vendors.AsNoTracking()
-                    .Any(v => v.Id == _cmd.Vendor.Id);
-
-                if (!vendorExist)
-                {
-                    _errorMessages.Add($"Assigned vendor Id {_cmd.Vendor.Id} does not exist.");
-                    return false;
-                }
-            }
+            // If same information exists apply same Invoice Vendor record
+            _invoiceVendor = context.InvoiceVendors
+                .Where(i => i.ClientId == _cmd.InvoiceVendorDetails.ClientId &&
+                    i.Name == _cmd.InvoiceVendorDetails.Name &&
+                    i.SupplierReference == _cmd.InvoiceVendorDetails.SupplierReference)
+                .Where(i => i.AddressStreet == _cmd.InvoiceVendorDetails.Address.Street &&
+                    i.AddressCity == _cmd.InvoiceVendorDetails.Address.City &&
+                    i.AddressCountry == _cmd.InvoiceVendorDetails.Address.Country &&
+                    i.AddressState == _cmd.InvoiceVendorDetails.Address.State &&
+                    i.AddressPostalCode == _cmd.InvoiceVendorDetails.Address.PostalCode)
+                .FirstOrDefault();
 
             return !Equals(_invoice, null) &&
                 !Equals(_cmd.InvoiceId, Guid.Empty);
@@ -94,7 +96,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid InvoiceId { get; set; }
         public string Title { get; set; }
         public DateOnly? PaymentDate { get; set; }
-        public VendorSaveDto Vendor { get; set; }
+        public InvoiceVendorSaveDto InvoiceVendorDetails { get; set; }
         public IEnumerable<InvoiceLineItemSaveModel> LineItems { get; set; }
     }
 

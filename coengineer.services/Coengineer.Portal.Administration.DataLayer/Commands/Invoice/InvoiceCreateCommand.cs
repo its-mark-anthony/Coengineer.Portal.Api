@@ -20,6 +20,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             : base(dbContext, dbContext.UserContext)
         { }
 
+        private InvoiceVendor _invoiceVendor;
+
         protected override async Task BuildCommandAsync()
         {
             var _createEntityRef = new Invoice()
@@ -32,8 +34,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 EntityId = _cmd.EntityId,
                 EntityType = _cmd.EntityType,
                 Status = InvoiceStatus.Draft,
-                VendorId = _cmd.Vendor.Id.HasValue ?_cmd.Vendor.Id.Value : null,
-                Vendor = !_cmd.Vendor.Id.HasValue ? VendorMapping.MapVendorSaveDtoToVendor(_cmd.Vendor) : null,
+                VendorId = _invoiceVendor?.Id,
+                Vendor = _invoiceVendor ?? InvoiceMapping.MapInvoiceVendorSaveDtoToVendor(_cmd.InvoiceVendorDetails),
                 LineItems = CreateLineItems()
             };
 
@@ -54,18 +56,17 @@ namespace Coengineer.Portal.Administration.DataLayer
                 return false;
             }
 
-            if (_cmd.Vendor.Id.HasValue)
-            {
-                // Check Vendor Id
-                var vendorExist = context.Vendors.AsNoTracking()
-                    .Any(v => v.Id == _cmd.Vendor.Id);
-
-                if (!vendorExist)
-                {
-                    _errorMessages.Add($"Assigned vendor Id {_cmd.Vendor.Id} does not exist.");
-                    return false;
-                }
-            }
+            // If same information exists apply same Invoice Vendor record
+            _invoiceVendor = context.InvoiceVendors
+                .Where(i => i.ClientId == _cmd.InvoiceVendorDetails.ClientId &&
+                    i.Name == _cmd.InvoiceVendorDetails.Name &&
+                    i.SupplierReference == _cmd.InvoiceVendorDetails.SupplierReference)
+                .Where(i => i.AddressStreet == _cmd.InvoiceVendorDetails.Address.Street &&
+                    i.AddressCity == _cmd.InvoiceVendorDetails.Address.City &&
+                    i.AddressCountry == _cmd.InvoiceVendorDetails.Address.Country &&
+                    i.AddressState == _cmd.InvoiceVendorDetails.Address.State &&
+                    i.AddressPostalCode == _cmd.InvoiceVendorDetails.Address.PostalCode)
+                .FirstOrDefault();
 
             if (_cmd.EntityType == EntityType.Project)
             {
@@ -119,7 +120,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DateOnly? PaymentDate { get; set; }
         public Guid EntityId { get; set; }
         public EntityType EntityType { get; set; }
-        public VendorSaveDto Vendor { get; set; }
+        public InvoiceVendorSaveDto InvoiceVendorDetails { get; set; }
         public IEnumerable<InvoiceLineItemCreateCommandModel> LineItems { get; set; }
     }
 }

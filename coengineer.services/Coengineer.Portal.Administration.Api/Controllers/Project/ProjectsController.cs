@@ -36,7 +36,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpGet]
         [Route("projects/{id}")]
         [AuthorizePermission(PermissionCode.ProjectView)]
-        [ProducesResponseType(typeof(Response<List<ProjectDto>>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAsync(Guid id)
             => Ok(await _projectService.GetProjectAsync(id));
 

@@ -32,7 +32,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="apiVendorService">API Vendors Service</param>
         public VendorsController(
             IMapper mapper,
-            ILogger<InvoicesController> logger,
+            ILogger<VendorsController> logger,
             IApiVendorService apiVendorService)
                 : base(logger, mapper)
         {
