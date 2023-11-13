@@ -77,6 +77,17 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Where(path => path.EntityId == _cmd.ProjectId)
                 .AsEnumerable();
 
+            var exists = context.Projects.AsNoTracking()
+                .Any(p => p.TenantId == UserContext.TenantId &&
+                    p.Id != _cmd.ProjectId &&
+                    p.Name == _cmd.Name &&
+                    p.Code == _cmd.Code);
+            if (exists)
+            {
+                _errorMessages.Add($"Project with name: {_cmd.Name} and code: {_cmd.Code} already exists.");
+                return false;
+            }
+
             return _copyEntity != null &&
                 !_cmd.ProjectId.Equals(Guid.Empty);
         }

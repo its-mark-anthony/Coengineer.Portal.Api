@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -67,6 +68,17 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         protected override bool ValidateModel()
         {
+            var context = (DbContext as AdministrationDbContext);
+
+            var exists = context.Projects.AsNoTracking()
+                .Any(p => p.TenantId == UserContext.TenantId &&
+                    p.Name == _cmd.Name && p.Code == _cmd.Code);
+            if (exists)
+            {
+                _errorMessages.Add($"Project with name: {_cmd.Name} and code: {_cmd.Code} already exists.");
+                return false;
+            }
+
             return true;
         }
     }

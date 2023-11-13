@@ -1,6 +1,7 @@
 ﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using NodaTime;
 using System;
 using System.Collections.Generic;
@@ -76,6 +77,18 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
             _project = context.Projects
                 .SingleOrDefault(project => project.Id == _cmd.ProjectId);
+
+            var exists = context.Projects.AsNoTracking()
+                .Any(p => p.TenantId == UserContext.TenantId &&
+                    p.Id != _cmd.ProjectId &&
+                    p.Name == _cmd.Name &&
+                    p.Code == _cmd.Code);
+            if (exists)
+            {
+                _errorMessages.Add($"Project with name: {_cmd.Name} and code: {_cmd.Code} already exists.");
+                return false;
+            }
+
 
             return _project != null &&
                 !_cmd.ProjectId.Equals(Guid.Empty);

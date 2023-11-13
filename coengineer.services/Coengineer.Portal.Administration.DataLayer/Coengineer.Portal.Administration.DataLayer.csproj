@@ -117,6 +117,7 @@
     <EmbeddedResource Include="Scripts\Migration\Project\202311021945-Fix-projects-wrong-assignment-of-company-id.sql" />
     <EmbeddedResource Include="Scripts\Project\202311010150_Add-Contract-Value-Client-Engagement-Contracts.sql" />
     <EmbeddedResource Include="Scripts\Company\202311031518_Remove-companies-table-add-clients-table-and-invoice-vendors.sql" />
+    <EmbeddedResource Include="Scripts\Migration\Timesheet\202311092005-Migrate-West-Gate-Tunnel-timesheets.sql" />
   </ItemGroup>
 
   <ItemGroup>

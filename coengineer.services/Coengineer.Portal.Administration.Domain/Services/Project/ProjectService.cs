@@ -88,7 +88,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex.Message);
+                Logger.LogError(ex, $"Error while retrieving projects.");
                 return Response<List<ProjectDto>>.BadRequestError(
                     $"Error while retrieving projects.");
             }
@@ -113,7 +113,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex.Message);
+                Logger.LogError(ex, $"Error while retrieving project with id: {id}.");
                 return Response<ProjectDetailsDto>.BadRequestError(
                     $"Error while retrieving project with id: {id}.");
             }
@@ -138,9 +138,14 @@ namespace Coengineer.Portal.Administration.Domain
                 var entityResult = _createCommand.GetResult();
                 return Response<IdResponseDto>.Success(entityResult);
             }
+            catch (DatabaseAccessException ex)
+            {
+                Logger.LogError(ex.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(ex.ErrorMessage);
+            }
             catch (Exception ex)
             {
-                Logger.LogError(ex.Message);
+                Logger.LogError(ex, $"Error while creating project.");
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while creating project.");
             }
@@ -168,9 +173,14 @@ namespace Coengineer.Portal.Administration.Domain
                 var entityResult = _updateCommand.GetResult();
                 return Response<IdResponseDto>.Success(entityResult);
             }
-            catch(Exception ex)
+            catch (DatabaseAccessException ex)
             {
-                Logger.LogError(ex.Message);
+                Logger.LogError(ex.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(ex.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error while updating project with id: {id}.");
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while updating project with id: {id}.");
             }
@@ -187,15 +197,41 @@ namespace Coengineer.Portal.Administration.Domain
                     return Response<IdResponseDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.UnprocessableEntityError));
 
+                // Check for duplicate name and code
+                var projectsResponse = await GetProjectsAsync(new ProjectsCriteriaDto
+                {
+                    Name = patchPayload.Name,
+                    Code = patchPayload.Code,
+                    ShowAllProjects = true,
+                    ShowAllByTenant = true,
+                });
+
+                if (projectsResponse.Succeeded)
+                {
+                    var exists = projectsResponse.Data.Any(p => p.Id != id &&
+                        p.Name == patchPayload.Name &&
+                        p.Code == patchPayload.Code);
+                    if (exists)
+                    {
+                        return Response<IdResponseDto>.UnprocessableEntityError($"Project with name: {patchPayload.Name} " +
+                            $"and code: {patchPayload.Code} already exists.");
+                    }
+                }
+
                 if (patchPayload.ApprovalPath != null)
                     await _updateCommand.UpdateApprovalPathAsync(id, patchPayload.ApprovalPath.ApprovalPathId);
 
                 await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
                 return await ApplyPatchAsync<Project>(id, patchPayload);
             }
+            catch (DatabaseAccessException ex)
+            {
+                Logger.LogError(ex.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(ex.ErrorMessage);
+            }
             catch (Exception ex)
             {
-                Logger.LogError(ex.Message);
+                Logger.LogError(ex, $"Error while patching project with id: {id}.");
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while patching project with id: {id}.");
             }
@@ -214,9 +250,14 @@ namespace Coengineer.Portal.Administration.Domain
                 await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
                 return Response<bool>.Success(true);
             }
-            catch(Exception ex)
+            catch (DatabaseAccessException ex)
             {
-                Logger.LogError(ex.Message);
+                Logger.LogError(ex.ErrorMessage);
+                return Response<bool>.UnprocessableEntityError(ex.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error while deleting project with id: {id}.");
                 return Response<bool>.BadRequestError(
                     $"Error while deleting project with id: {id}.");
             }
@@ -238,9 +279,14 @@ namespace Coengineer.Portal.Administration.Domain
 
                 return Response<IdResponseDto>.Success(entityResult);
             }
+            catch (DatabaseAccessException ex)
+            {
+                Logger.LogError(ex.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(ex.ErrorMessage);
+            }
             catch (Exception ex)
             {
-                Logger.LogError(ex.Message);
+                Logger.LogError(ex, $"Error while cloning project with id: {id}.");
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while cloning project with id: {id}.");
             }
