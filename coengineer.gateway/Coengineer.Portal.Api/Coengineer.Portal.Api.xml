@@ -1319,41 +1319,11 @@
             <param name="apiProcurementService">API Procurement Service</param>
             <param name="apiApprovalService">API Approval Service</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.GetProjectProcurementsAsync(System.Guid,Coengineer.Portal.Models.ProcurementsCriteriaDto)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.GetProjectProcurementsAsync(Coengineer.Portal.Models.ProcurementsCriteriaDto)">
             <summary>
-            Gets the list of procurements based on the Project
+            Gets the list of procurements
             </summary>
-            <param name="id">Id of the Project.</param>
             <param name="criteria">Search Criteria of Procurement</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.GetProcurementAsync(System.Guid,System.Guid)">
-            <summary>
-            Gets the Procurement information by id
-            </summary>
-            <param name="id">Id of the Project.</param>
-            <param name="procurementId">Id of the target entity to be updated.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.CreateProjectProcurementAsync(System.Guid,Coengineer.Portal.Models.ProcurementCreateDto)">
-            <summary>
-            Creates the Procurement
-            </summary>
-            <param name="id">Id of the Project.</param>
-            <param name="payload">Entity payload to create.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.UpdateProjectProcurementAsync(System.Guid,System.Guid,Coengineer.Portal.Models.ProcurementUpdateDto)">
-            <summary>
-            Updates the Procurement by id
-            </summary>
-            <param name="id">Id of the Project.</param>
-            <param name="procurementId">Id of the target entity to be updated.</param>
-            <param name="payload">Payload to update the entity.</param>
-        </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.CloneProcurementAsync(System.Guid,System.Guid)">
-            <summary>
-            Clones the selected Procurement
-            </summary>
-            <param name="id">Id of the Project.</param>
-            <param name="procurementId">Id of the target entity to be updated.</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectResourcesController">
             <summary>

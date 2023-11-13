@@ -9,6 +9,8 @@ namespace Coengineer.Portal.Models
 {
     public class ProcurementDto : EntityApprovalBaseDto
     {
+        public ProjectDto Project { get; set; }
+
         public string OrderNo { get; set; }
 
         public bool IsApplyGst { get; set; }

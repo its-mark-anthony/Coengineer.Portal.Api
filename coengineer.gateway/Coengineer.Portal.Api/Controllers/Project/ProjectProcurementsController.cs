@@ -9,6 +9,7 @@ using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Auth = Coengineer.Portal.Core.Authentication;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -45,99 +46,18 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the list of procurements based on the Project
+        /// Gets the list of procurements
         /// </summary>
-        /// <param name="id">Id of the Project.</param>
         /// <param name="criteria">Search Criteria of Procurement</param>
         [HttpGet]
-        [Route("projects/{id}/procurements")]
+        [Route("projects/procurements")]
         [ProducesResponseType(typeof(Response<List<ProcurementDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> GetProjectProcurementsAsync(
-            Guid id,
-            [FromQuery] ProcurementsCriteriaDto criteria)
+        [Auth.AuthorizePermission(PermissionCode.ProcurementView)]
+        public async Task<IActionResult> GetProjectProcurementsAsync([FromQuery] ProcurementsCriteriaDto criteria)
         {
-            criteria.EntityId = id;
             criteria.EntityType = EntityType.Project;
 
             var response = await _apiProcurementService.GetProcurementsAsync(criteria);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Gets the Procurement information by id
-        /// </summary>
-        /// <param name="id">Id of the Project.</param>
-        /// <param name="procurementId">Id of the target entity to be updated.</param>
-        [HttpGet]
-        [Route("projects/{id}/procurements/{procurementId}")]
-        [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<ProcurementDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(
-            PermissionCode.ProjectManage, 
-            PermissionCode.ProjectView
-        )]
-        public async Task<IActionResult> GetProcurementAsync(
-            Guid id,
-            Guid procurementId)
-        {
-            var response = await _apiProcurementService.GetProcurementAsync(procurementId);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Creates the Procurement
-        /// </summary>
-        /// <param name="id">Id of the Project.</param>
-        /// <param name="payload">Entity payload to create.</param>
-        [HttpPost]
-        [Route("projects/{id}/procurements")]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> CreateProjectProcurementAsync(
-            Guid id,
-            [FromBody] ProcurementCreateDto payload)
-        {
-            payload.EntityId = id;
-            payload.EntityType = EntityType.Project;
-            var response = await _apiProcurementService.CreateProcurementAsync(payload);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Updates the Procurement by id
-        /// </summary>
-        /// <param name="id">Id of the Project.</param>
-        /// <param name="procurementId">Id of the target entity to be updated.</param>
-        /// <param name="payload">Payload to update the entity.</param>
-        [HttpPut]
-        [Route("projects/{id}/procurements/{procurementId}")]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> UpdateProjectProcurementAsync(
-            Guid id,
-            Guid procurementId,
-            [FromBody] ProcurementUpdateDto payload)
-        {
-            var response = await _apiProcurementService.UpdateProcurementAsync(procurementId, payload);
-            return ApiResponse(response);
-        }
-
-        /// <summary>
-        /// Clones the selected Procurement
-        /// </summary>
-        /// <param name="id">Id of the Project.</param>
-        /// <param name="procurementId">Id of the target entity to be updated.</param>
-        [HttpPost]
-        [Route("projects/{id}/procurements/{procurementId}/clone")]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> CloneProcurementAsync(Guid id, Guid procurementId)
-        {
-            var response = await _apiProcurementService.CloneProcurementAsync(procurementId);
             return ApiResponse(response);
         }
     }

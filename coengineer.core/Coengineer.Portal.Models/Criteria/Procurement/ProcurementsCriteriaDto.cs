@@ -6,6 +6,12 @@ namespace Coengineer.Portal.Models
 {
     public class ProcurementsCriteriaDto : BaseFilterCriteria
     {
+        public IEnumerable<Guid> ProjectIds { get; set; }
+
+        public string ProjectName { get; set; }
+
+        public string ProjectCode { get; set; }
+
         public string OrderNo { get; set; }
 
         public string Description { get; set; }

@@ -23,6 +23,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override IQueryable<ProcurementDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
+
             var query = context.Procurements.AsNoTracking()
                 .Include(procurement => procurement.Project)
                 .Include(procurement => procurement.LineItems)
@@ -34,13 +35,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     procurement => procurement.Delivery)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     procurement => procurement.Id.Equals(_criteria.Id.Value))
-                .ConditionalWhere(() =>
-                    !string.IsNullOrWhiteSpace(_criteria.OrderNo) ||
-                    !string.IsNullOrWhiteSpace(_criteria.Description) ||
-                    !string.IsNullOrWhiteSpace(_criteria.SupplierName),
-                    procurement => procurement.OrderNo.Contains(_criteria.OrderNo) ||
-                    procurement.Description.Contains(_criteria.Description) ||
-                    (procurement.Vendor != null && procurement.Vendor.Name.Contains(_criteria.SupplierName)))
+                .ConditionalWhere(() => !_criteria.ProjectIds.IsNullOrEmpty(),
+                    procurement => _criteria.ProjectIds.Contains(procurement.EntityId))
                 .ConditionalWhere(() => _criteria.EntityId.HasValue,
                     procurement => procurement.EntityId.Equals(_criteria.EntityId.Value))
                 .ConditionalWhere(() => _criteria.EntityType.HasValue,
@@ -56,6 +52,59 @@ namespace Coengineer.Portal.Administration.DataLayer
                         .Take(1)
                         .Any(history => _criteria.Statuses.Contains(history.EntityStatus)));
 
+            var filteredIds = new List<Guid>();
+
+            // Filter by Project Name and Code
+            if (!string.IsNullOrWhiteSpace(_criteria.ProjectName) ||
+                !string.IsNullOrWhiteSpace(_criteria.ProjectCode))
+            {
+                var projectIds = context.Projects.AsNoTracking()
+                    .WherePropertyContains((_criteria.ProjectName, project => project.Name),
+                        (_criteria.ProjectCode, project => project.Code))
+                    .Select(p => p.Id);
+
+                if (!projectIds.IsNullOrEmpty() && query.Any(p => projectIds.Contains(p.EntityId)))
+                {
+                    filteredIds.AddRange(query.Where(procurement => projectIds.Contains(procurement.EntityId))
+                        .Select(p => p.Id));
+                }
+            }
+
+            // Filter by Vendor Supplier Reference
+            if (!string.IsNullOrWhiteSpace(_criteria.SupplierName))
+            {
+                var vendorsId = context.Vendors.AsNoTracking()
+                    .WherePropertyContains((_criteria.SupplierName, vendor => vendor.Name))
+                    .Select(v => v.Id);
+
+                if (!vendorsId.IsNullOrEmpty() && query.Any(p => vendorsId.Contains(p.VendorId)))
+                {
+                    filteredIds.AddRange(query.Where(procurement => vendorsId.Contains(procurement.VendorId))
+                        .Select(p => p.Id));
+                }
+            }
+
+            // Filter by Procurement Order No and Description
+            if (!string.IsNullOrWhiteSpace(_criteria.OrderNo) ||
+                !string.IsNullOrWhiteSpace(_criteria.Description))
+            {
+                var procurementIds = context.Procurements.AsNoTracking()
+                    .WherePropertyContains((_criteria.OrderNo, procurement => procurement.OrderNo),
+                        (_criteria.Description, procurement => procurement.Description))
+                    .Select(v => v.Id);
+
+                if (!procurementIds.IsNullOrEmpty() && query.Any(p => procurementIds.Contains(p.Id)))
+                {
+                    filteredIds.AddRange(query.Where(procurement => procurementIds.Contains(procurement.Id))
+                        .Select(p => p.Id));
+                }
+            }
+
+            if (!filteredIds.IsNullOrEmpty())
+            {
+                query = query.Where(procurement => filteredIds.Contains(procurement.Id));
+            }
+
             var currentUserApprover = context.Approvers
                 .AsNoTracking()
                 .FirstOrDefault(entity => entity.UserId.Equals(UserContext.UserId));
@@ -70,6 +119,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var taxPercentage = GetTaxPercentage();
             var summary = query
+                .OrderBy(entity => entity.Project.Name)
                 .OrderBy(entity => entity.OrderNo)
                 .Select(entity => MapToProcurementDto(entity, taxPercentage,
                     currentUserApprover, currentUserApprovalPath, UserContext));
@@ -120,7 +170,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                 CreatedOn = entity.CreatedOn,
                 CreatorId = entity.CreatorId,
                 ProjectCode = entity.Project.Code,
-                CreatedBy = entity.CreatedBy
+                CreatedBy = entity.CreatedBy,
+                Project = new ProjectDto
+                {
+                    Id = entity.Project.Id,
+                    Name = entity.Project.Name,
+                    Code = entity.Project.Code,
+                    TenantId = entity.Project.TenantId,
+                    CompanyId = entity.Project.CompanyId,
+                }
             };
         }
 
@@ -217,6 +275,12 @@ namespace Coengineer.Portal.Administration.DataLayer
 
     public class ProcurementListCriteria : BaseFilterCriteria
     {
+        public IEnumerable<Guid> ProjectIds { get; set; }
+
+        public string ProjectName { get; set; }
+
+        public string ProjectCode { get; set; }
+
         public string OrderNo { get; set; }
 
         public string Description { get; set; }

@@ -14,13 +14,13 @@ namespace Coengineer.Portal.Models
 
         public string Code { get; set; }
 
-        public ProjectStatus Status { get; set; }
+        public ProjectStatus? Status { get; set; }
 
         public Guid? ClientId { get; set; }
 
         public string ClientName { get; set; }
 
-        public ContractModal ContractModal { get; set; }
+        public ContractModal? ContractModal { get; set; }
 
         public BillingRate? BillingRate { get; set; }
 
@@ -40,9 +40,9 @@ namespace Coengineer.Portal.Models
 
         public int? DisplayOrder { get; set; }
 
-        public decimal ActualHours { get; set; }
+        public decimal? ActualHours { get; set; }
 
-        public decimal EstimatedHours { get; set; }
+        public decimal? EstimatedHours { get; set; }
 
         public decimal? TotalContractValue { get; set; }
 
