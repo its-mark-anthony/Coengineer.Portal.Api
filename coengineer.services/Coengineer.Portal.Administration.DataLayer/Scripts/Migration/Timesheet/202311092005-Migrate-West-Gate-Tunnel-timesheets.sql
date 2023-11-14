@@ -42,7 +42,7 @@ begin
           new_budget_id := gen_random_uuid();
 
           -- obtain max count
-          select max(split_part(code,'-',-1)::integer) into max_count from project_budgets where project_id = opened_project_id;
+          select max(reverse(split_part(reverse(code),'-',1))::integer) into max_count from project_budgets where project_id = opened_project_id;
 
           -- obtain task count with type consideration
           select count(*) into task_count from project_budgets where project_id = opened_project_id and type = closed_budget_record.type and parent_budget_id is null;
