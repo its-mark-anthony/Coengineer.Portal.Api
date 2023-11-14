@@ -47,10 +47,12 @@ namespace Coengineer.Portal.Administration.DataLayer
             var query = context.Users.AsNoTracking()
                 .Where(u => userIds.Contains(u.Id) && u.IsActive);
 
-            return query.Select(user => new ProjectUtilisationQueryResult
+            return query
+                .OrderBy(user => user.FirstName).ThenBy(user => user.LastName)
+                .Select(user => new ProjectUtilisationQueryResult
             {
                 UserId = user.Id,
-                UserName = $"{user.FirstName} {user.LastName}",
+                UserName = $"{user.FirstName.ToPascalCase()} {user.LastName.ToPascalCase()}",
                 TimesheetEntries = tasks
                     .Where(task => task.TimesheetEntries.Any(entry => entry.TimesheetDaily.Timesheet.UserId == user.Id))
                     .SelectMany(task => task.TimesheetEntries
