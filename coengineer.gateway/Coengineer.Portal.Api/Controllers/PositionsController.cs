@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -16,7 +17,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRoutePositions)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
@@ -44,6 +44,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
+        [Route("positions")]
         [AuthorizePermission(PermissionCode.PositionView)]
         [ProducesResponseType(typeof(Response<List<PositionDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAsync(

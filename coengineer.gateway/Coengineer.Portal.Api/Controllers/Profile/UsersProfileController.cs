@@ -1,18 +1,18 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using System;
 using System.Net;
 using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Api.Controllers
 {
     /// <summary>
-    /// Users controller class
+    /// User Profile controller class
     /// </summary>
     [Authorize]
     [ApiController]
@@ -55,7 +55,6 @@ namespace Coengineer.Portal.Api.Controllers
         /// <summary>
         /// Patch User items
         /// </summary>
-        /// <param name="id">User id to patch</param>
         /// <param name="payload">Payload to patch the entity.</param>
         [HttpPatch]
         [Route("profiles")]

@@ -29,9 +29,8 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiEndPoint = $"/{ ApiRoute }/search";
-                var apiResponse = await ApiHttpClient().PostAsync(apiEndPoint,
-                    SerializeRequestPayload(criteria));
+                var apiEndPoint = $"/{ ApiRoute}{criteria.ToQueryParameter()}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
 

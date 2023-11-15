@@ -1,15 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -18,7 +18,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteTimeOffs)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
@@ -51,7 +50,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the entity to obtained.</param>
         [HttpGet]
-        [Route("range/{id}")]
+        [Route("timeoffs/range/{id}")]
         [AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimeOffManage
@@ -70,7 +69,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("range")]
+        [Route("timeoffs/range")]
         [AuthorizePermission(PermissionCode.TimeOffView)]
         [ProducesResponseType(typeof(Response<List<TimeoffRangeDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllTimeoffRangesAsync(
@@ -85,7 +84,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="date">Day date of the week</param>
         [HttpGet]
-        [Route("week-range/{date}")]
+        [Route("timeoffs/week-range/{date}")]
         [AuthorizePermission(PermissionCode.TimeOffView)]
         [ProducesResponseType(typeof(Response<List<TimeoffRangeDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimeoffByWeekRangeAsync(string date)
@@ -100,7 +99,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="userId">Owner ID of the Timeoffs</param>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("range/users/{userId}")]
+        [Route("timeoffs/range/users/{userId}")]
         [AuthorizePermission(PermissionCode.TimeOffManage)]
         [ProducesResponseType(typeof(Response<List<TimeoffDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllUserTimeoffRangesAsync(
@@ -118,7 +117,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="date">Day date of the week</param>
         /// <param name="userId">Owner ID of the Timeoffs</param>
         [HttpGet]
-        [Route("week-range/{date}/users/{userId}")]
+        [Route("timeoffs/week-range/{date}/users/{userId}")]
         [AuthorizePermission(PermissionCode.TimeOffView)]
         [ProducesResponseType(typeof(Response<List<TimeoffRangeDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetUserTimeoffByWeekRangeAsync(string date, Guid userId)
@@ -133,7 +132,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be updated.</param>
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
-        [Route("range/{id}")]
+        [Route("timeoffs/range/{id}")]
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
@@ -143,8 +142,12 @@ namespace Coengineer.Portal.Api.Controllers
             return ApiResponse(response);
         }
 
+        /// <summary>
+        /// Create Timeoff Range
+        /// </summary>
+        /// <param name="payload">Payload to update the entity.</param>
         [HttpPost]
-        [Route("range")]
+        [Route("timeoffs/range")]
         [AuthorizePermission(PermissionCode.TimeOffEdit)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
@@ -159,7 +162,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("status/month")]
+        [Route("timeoffs/status/month")]
         [AuthorizePermission(PermissionCode.TimeOffView)]
         [ProducesResponseType(typeof(Response<List<TimeoffStatusDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetTimeoffStatusMonthAsync(

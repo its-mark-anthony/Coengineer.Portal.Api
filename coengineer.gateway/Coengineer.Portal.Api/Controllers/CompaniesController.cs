@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -18,7 +18,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteCompanies)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
@@ -31,7 +30,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="mapper">Data mapper</param>
         /// <param name="logger">Data logger</param>
-        /// <param name="apiCompanyService">API Project Manager Service</param>
+        /// <param name="apiCompanyService">API Company Service</param>
         public CompaniesController(
             IMapper mapper,
             ILogger<CompaniesController> logger,
@@ -46,7 +45,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
-        [Route("{id}/holidays")]
+        [Route("companies/{id}/holidays")]
         [AuthorizePermission(PermissionCode.CompanyView)]
         [ProducesResponseType(typeof(Response<List<HolidayDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetPublicHolidays(Guid id)
@@ -59,9 +58,9 @@ namespace Coengineer.Portal.Api.Controllers
         /// Get user's settings
         /// </summary>
         [HttpGet]
-        [Route("settings")]
+        [Route("companies/settings")]
         [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.UserView)]
+        [AuthorizePermission(PermissionCode.CompanyView)]
         public async Task<IActionResult> GetSettingsAsync()
         {
             var response = await _apiCompanyService.GetSettingsAsync();
@@ -74,7 +73,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="settingId">Setting ID to update</param>
         /// <param name="payload">Setting update payload</param>
         [HttpPut]
-        [Route("settings/{settingId}")]
+        [Route("companies/settings/{settingId}")]
         [ProducesResponseType(typeof(Response<List<SettingCategoryDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.UserEdit)]
         public async Task<IActionResult> UpdateSettingsAsync(Guid settingId, [FromBody] SettingUpdateDto payload)

@@ -152,7 +152,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiEndPoint = $"/{ApiRoute}/client-purchase-orders/{projectId}";
+                var apiEndPoint = $"/{ApiRoute}/projects/{projectId}/client-purchase-orders";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
@@ -170,7 +170,7 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
-                var apiEndPoint = $"/{ApiRoute}/project-tasks/{projectId}";
+                var apiEndPoint = $"/{ApiRoute}/projects/{projectId}/project-tasks";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));

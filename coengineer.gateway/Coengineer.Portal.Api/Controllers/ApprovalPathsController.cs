@@ -1,15 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -18,7 +18,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteApprovalPaths)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
@@ -46,6 +45,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
+        [Route("approval-paths")]
         [ProducesResponseType(typeof(Response<List<ApprovalPathDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApprovalPathView)]
         public async Task<IActionResult> GetAllAsync(
@@ -60,7 +60,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
-        [Route("{id}")]
+        [Route("approval-paths/{id}")]
         [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ApprovalPathView)]
@@ -75,6 +75,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
+        [Route("approval-paths")]
         [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
@@ -90,7 +91,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be updated.</param>
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
-        [Route("{id}")]
+        [Route("approval-paths/{id}")]
         [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.NotFound)]
         [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
@@ -106,7 +107,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the target entity to be deleted.</param>
         [HttpDelete]
-        [Route("{id}")]
+        [Route("approval-paths/{id}")]
         [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
@@ -122,7 +123,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the user where to obtain the approval-paths</param>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("{id}/items")]
+        [Route("approval-paths/{id}/items")]
         [ProducesResponseType(typeof(Response<List<ApprovalPathItemDto>>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<List<ApprovalPathItemDto>>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
@@ -140,7 +141,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the approval path</param>
         /// <param name="payload">Create approval path item payload</param>
         [HttpPost]
-        [Route("{id}/items")]
+        [Route("approval-paths/{id}/items")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> CreateApprovalPathItemAsync(
@@ -159,7 +160,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="itemId">Id of the approval path item</param>
         /// <param name="payload">Update approval path item payload</param>
         [HttpPut]
-        [Route("{id}/items/{itemId}")]
+        [Route("approval-paths/{id}/items/{itemId}")]
         [ProducesResponseType(typeof(Response<ApprovalPathItemDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> UpdateApprovalPathItemAsync(
@@ -178,7 +179,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the approval path where the approval path item is attached</param>
         /// <param name="approvalPathItemId">Id of the approval path item to be deleted</param>
         [HttpDelete]
-        [Route("{id}/items/{approvalPathItemId}")]
+        [Route("approval-paths/{id}/items/{approvalPathItemId}")]
         [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
         public async Task<IActionResult> DeleteUserModuleApprovalPathAsync(
@@ -195,7 +196,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Approval path id to clone</param>
         /// <param name="payload">Approval path details</param>
         [HttpPost]
-        [Route("{id}/clone")]
+        [Route("approval-paths/{id}/clone")]
         [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ApprovalPathEdit)]
@@ -212,7 +213,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="targetEntityType">Target Entity Type</param>
         [HttpGet]
-        [Route("details")]
+        [Route("approval-paths/details")]
         [ProducesResponseType(typeof(Response<ApprovalPathDetailsDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(
             PermissionCode.TimeOffView,

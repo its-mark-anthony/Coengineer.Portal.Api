@@ -1,15 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
-using Coengineer.Portal.Core;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -18,7 +18,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteApprovers)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
@@ -46,6 +45,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
+        [Route("approvers")]
         [ProducesResponseType(typeof(Response<List<ApproverDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ApproverView)]
         public async Task<IActionResult> GetAllAsync(
@@ -60,7 +60,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
-        [Route("{id}")]
+        [Route("approvers/{id}")]
         [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ApproverView)]
@@ -75,6 +75,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
+        [Route("approvers")]
         [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ApproverEdit)]
@@ -90,7 +91,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be updated.</param>
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
-        [Route("{id}")]
+        [Route("approvers/{id}")]
         [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.NotFound)]
         [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.UnprocessableEntity)]
@@ -106,7 +107,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the target entity to be deleted.</param>
         [HttpDelete]
-        [Route("{id}")]
+        [Route("approvers/{id}")]
         [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ApproverDto>), (int)HttpStatusCode.NotFound)]
         [AuthorizePermission(PermissionCode.ApproverEdit)]
@@ -120,9 +121,9 @@ namespace Coengineer.Portal.Api.Controllers
         /// Gets the available users for approver
         /// </summary>
         [HttpGet]
-        [Route("available-users")]
+        [Route("approvers/available-users")]
         [ProducesResponseType(typeof(Response<List<UserDto>>), (int)HttpStatusCode.OK)]
-        [AuthorizePermission(PermissionCode.ApproverEdit)]
+        [AuthorizePermission(PermissionCode.ApproverView)]
         public async Task<IActionResult> GetAvailableUsersAsync()
         {
             var response = await _apiApproverService.GetAvailableUsersAsync();

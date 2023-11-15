@@ -15,7 +15,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteIdentity)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
@@ -42,6 +41,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// Gets the identity of the current logged in user
         /// </summary>
         [HttpGet]
+        [Route("identity")]
         [ProducesResponseType(typeof(Response<UserIdentityDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetUserIdentityAsync()
         {

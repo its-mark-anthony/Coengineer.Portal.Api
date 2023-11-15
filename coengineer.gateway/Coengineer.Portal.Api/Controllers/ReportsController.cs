@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -17,7 +18,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteReports)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.InternalServerError)]
@@ -45,6 +45,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
+        [Route("reports")]
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(Response<List<ReportDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllAsync(
@@ -59,7 +60,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
-        [Route("{id}")]
+        [Route("reports/{id}")]
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
@@ -73,6 +74,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
+        [Route("reports")]
         [AuthorizePermission(PermissionCode.ReportEdit)]
         [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
@@ -88,7 +90,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the target entity to be updated.</param>
         /// <param name="payload">Payload to update the entity.</param>
         [HttpPut]
-        [Route("{id}")]
+        [Route("reports/{id}")]
         [AuthorizePermission(PermissionCode.ReportEdit)]
         [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<ReportDetailsDto>), (int)HttpStatusCode.UnprocessableEntity)]
@@ -103,7 +105,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the target entity to be deleted.</param>
         [HttpDelete]
-        [Route("{id}")]
+        [Route("reports/{id}")]
         [AuthorizePermission(PermissionCode.ReportEdit)]
         [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DeleteAsync(Guid id)
@@ -118,7 +120,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Report Id to generate</param>
         /// <param name="payload">Report payload for filtering</param>
         [HttpPost]
-        [Route("{id}/generate")]
+        [Route("reports/{id}/generate")]
         [AuthorizePermission(PermissionCode.ReportManage)]
         [ProducesResponseType(typeof(Response<ReportGenerateResponseDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GenerateReportAsync(
@@ -135,7 +137,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Report Id to generate</param>
         /// <param name="payload">Report payload for filtering and exporting information</param>
         [HttpPost]
-        [Route("{id}/export")]
+        [Route("reports/{id}/export")]
         [AuthorizePermission(PermissionCode.ReportManage)]
         [ProducesResponseType(typeof(Response<ReportExportResponseDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> ExportReportAsync(
@@ -150,7 +152,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// Gets the list of report templates
         /// </summary>
         [HttpGet]
-        [Route("templates")]
+        [Route("reports/templates")]
         [AuthorizePermission(PermissionCode.ReportView)]
         [ProducesResponseType(typeof(Response<List<ReportTemplateDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetReportTemplatesAsync()

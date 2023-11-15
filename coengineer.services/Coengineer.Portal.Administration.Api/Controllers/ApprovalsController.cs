@@ -1,67 +1,132 @@
-﻿using System.Threading.Tasks;
-using Coengineer.Portal.Administration.Domain;
+﻿using Coengineer.Portal.Administration.Domain;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Api.Controllers
 {
+    /// <summary>
+    /// Approvers controller class
+    /// </summary>
+    [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteApprovals)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
+    [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
     public class ApprovalsController : ControllerBase
     {
         private readonly IApprovalService _approvalService;
 
-        public ApprovalsController(
-            IApprovalService approvalService)
+        /// <summary>
+        /// Constructor
+        /// </summary>
+        /// <param name="approvalService">Approvals Service</param>
+        public ApprovalsController(IApprovalService approvalService)
         {
             _approvalService = approvalService;
         }
 
+        /// <summary>
+        /// Dispatches an approval action based on the request payload provided
+        /// </summary>
+        /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("action")]
+        [Route("approvals/action")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
+        [ProducesResponseType(typeof(Response<ApprovalHistoryDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DispatchApprovalActionAsync([FromBody] ApprovalActionRequestDto request)
         {
             var status = await _approvalService.DispatchApprovalActionByUserAsync(request);
             return Ok(status);
         }
 
+        /// <summary>
+        /// Dispatches an approval action based on the request payload provided
+        /// </summary>
+        /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("actions")]
+        [Route("approvals/actions")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
+        [ProducesResponseType(typeof(Response<JobSummaryDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DispatchApprovalActionsAsync([FromBody] ApprovalActionRequestsDto request)
         {
             var status = await _approvalService.DispatchApprovalActionsAsync(request);
             return Ok(status);
         }
 
+        /// <summary>
+        /// Gets the approval status of the given request
+        /// </summary>
+        /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("entity-status")]
-        public async Task<IActionResult> GetAllApprovalStatusAsync(
-            [FromQuery] ApprovalStatusRequestDto criteria)
+        [Route("approvals/entity-status")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
+        [ProducesResponseType(typeof(Response<ApprovalStatusDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetAllApprovalStatusAsync([FromQuery] ApprovalStatusRequestDto criteria)
         {
             var status = await _approvalService.GetApprovalStatusAsync(criteria);
             return Ok(status);
         }
 
+        /// <summary>
+        /// Searches the approval statuses of the given entities
+        /// </summary>
+        /// <param name="request">Approval status request body</param>
         [HttpPost]
-        [Route("entity-statuses")]
+        [Route("approvals/entity-statuses")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
+        [ProducesResponseType(typeof(Response<List<ApprovalStatusDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> SearchApprovalStatusesAsync([FromBody] ApprovalStatusesRequestDto request)
         {
             var status = await _approvalService.GetApprovalStatusesAsync(request);
             return Ok(status);
         }
 
+        /// <summary>
+        /// Gets the approval statistics of the currently logged in approver
+        /// </summary>
+        /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("statistics")]
-        public async Task<IActionResult> GetAllApprovalStatisticsAsync(
-            [FromQuery] ApprovalStatisticsRequestDto criteria)
+        [Route("approvals/statistics")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffManage,
+            PermissionCode.TimesheetManage
+        )]
+        [ProducesResponseType(typeof(Response<ApprovalStatisticsDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetAllApprovalStatisticsAsync([FromQuery] ApprovalStatisticsRequestDto criteria)
         {
             var status = await _approvalService.GetApprovalStatistics(criteria);
             return Ok(status);
         }
 
+        /// <summary>
+        /// Gets the approval queues based on the payload provided
+        /// </summary>
+        /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("queues")]
+        [Route("approvals/queues")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffManage,
+            PermissionCode.TimesheetManage
+        )]
+        [ProducesResponseType(typeof(Response<List<ApprovalQueueDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAllApprovalQueuesAsync(
             [FromQuery] ApprovalQueueCriteria criteria)
         {
@@ -70,9 +135,18 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             return Ok(status);
         }
 
-        [HttpPost]
-        [Route("histories")]
-        public async Task<IActionResult> SearchApprovalHistoriesAsync([FromBody] ApprovalHistoriesCriteria criteria)
+        /// <summary>
+        /// Gets the approval histories based on criteria
+        /// </summary>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpGet]
+        [Route("approvals/histories")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
+        [ProducesResponseType(typeof(Response<List<ApprovalHistoryDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> SearchApprovalHistoriesAsync([FromQuery] ApprovalHistoriesCriteria criteria)
         {
             var status = await _approvalService.GetApprovalHistoriesAsync(criteria);
             return Ok(status);

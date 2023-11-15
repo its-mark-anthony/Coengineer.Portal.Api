@@ -326,7 +326,7 @@
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
-            <param name="apiCompanyService">API Project Manager Service</param>
+            <param name="apiCompanyService">API Company Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.CompaniesController.GetPublicHolidays(System.Guid)">
             <summary>
@@ -1137,7 +1137,7 @@
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.UsersProfileController">
             <summary>
-            Users controller class
+            User Profile controller class
             </summary>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.UsersProfileController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.IdentityController},Coengineer.Portal.ApiClient.IApiUserProfileService)">
@@ -1157,7 +1157,6 @@
             <summary>
             Patch User items
             </summary>
-            <param name="id">User id to patch</param>
             <param name="payload">Payload to patch the entity.</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ProjectBudgetsController">
@@ -1231,7 +1230,7 @@
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
-            <param name="apiProjectClientEngagementService"></param>
+            <param name="apiProjectClientEngagementService">API Project Client Engagement Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectClientEngagementsController.GetProjectClientPurchaseOrderAsync(System.Guid,Coengineer.Portal.Models.ProjectClientPurchaseOrderCriteriaDto)">
             <summary>
@@ -1310,14 +1309,13 @@
             Project Procurement controller class
             </summary>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectProcurementsController},Coengineer.Portal.ApiClient.IApiProcurementService,Coengineer.Portal.ApiClient.IApiApprovalService)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.#ctor(AutoMapper.IMapper,Microsoft.Extensions.Logging.ILogger{Coengineer.Portal.Api.Controllers.ProjectProcurementsController},Coengineer.Portal.ApiClient.IApiProcurementService)">
             <summary>
             Constructor
             </summary>
             <param name="mapper">Data mapper</param>
             <param name="logger">Data logger</param>
             <param name="apiProcurementService">API Procurement Service</param>
-            <param name="apiApprovalService">API Approval Service</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProjectProcurementsController.GetProjectProcurementsAsync(Coengineer.Portal.Models.ProcurementsCriteriaDto)">
             <summary>
@@ -1630,6 +1628,12 @@
             Updates the timeoff range by id
             </summary>
             <param name="id">Id of the target entity to be updated.</param>
+            <param name="payload">Payload to update the entity.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.CreateTimeoffRangeAsync(Coengineer.Portal.Models.TimeoffRangeSaveDto)">
+            <summary>
+            Create Timeoff Range
+            </summary>
             <param name="payload">Payload to update the entity.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.TimeoffsController.GetTimeoffStatusMonthAsync(Coengineer.Portal.Models.TimeoffStatusCriteriaDto)">

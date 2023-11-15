@@ -183,12 +183,11 @@ namespace Coengineer.Portal.ApiClient
         }
 
         public async Task<Response<List<ApprovalHistoryDto>>> GetAllApprovalHistoriesAsync(
-            ApprovalHistoriesCriteria request)
+            ApprovalHistoriesCriteria criteria)
         {
             try
             {
-                var apiResponse = await ApiHttpClient().PostAsync($"/{ ApiRoute }/histories",
-                    SerializeRequestPayload(request));
+                var apiResponse = await ApiHttpClient().GetAsync($"/{ ApiRoute }/histories{criteria.ToQueryParameter()}");
 
                 return apiResponse.IsSuccessStatusCode ?
                     await MapApiCollectionResponseAsync<ApprovalHistoryDto>(apiResponse.Content) :

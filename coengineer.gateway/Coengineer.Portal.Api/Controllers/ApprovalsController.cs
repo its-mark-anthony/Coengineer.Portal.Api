@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,6 @@ using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
-using Auth = Coengineer.Portal.Core.Authentication;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -17,7 +17,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteApprovals)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
@@ -45,8 +44,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("action")]
-        [Auth.AuthorizePermission(
+        [Route("approvals/action")]
+        [AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
@@ -63,8 +62,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("actions")]
-        [Auth.AuthorizePermission(
+        [Route("approvals/actions")]
+        [AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
@@ -81,8 +80,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="request">Approval action request payload</param>
         [HttpPost]
-        [Route("actions/select-all")]
-        [Auth.AuthorizePermission(
+        [Route("approvals/actions/select-all")]
+        [AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
@@ -95,8 +94,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("entity-status")]
-        [Auth.AuthorizePermission(
+        [Route("approvals/entity-status")]
+        [AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
@@ -113,8 +112,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="request">Approval status request body</param>
         [HttpPost]
-        [Route("entity-statuses")]
-        [Auth.AuthorizePermission(
+        [Route("approvals/entity-statuses")]
+        [AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]
@@ -131,8 +130,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("queues")]
-        [Auth.AuthorizePermission(
+        [Route("approvals/queues")]
+        [AuthorizePermission(
             PermissionCode.TimeOffManage,
             PermissionCode.TimesheetManage
         )]
@@ -150,8 +149,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("statistics")]
-        [Auth.AuthorizePermission(
+        [Route("approvals/statistics")]
+        [AuthorizePermission(
             PermissionCode.TimeOffManage,
             PermissionCode.TimesheetManage
         )]
@@ -168,8 +167,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
-        [Route("histories")]
-        [Auth.AuthorizePermission(
+        [Route("approvals/histories")]
+        [AuthorizePermission(
             PermissionCode.TimeOffView,
             PermissionCode.TimesheetView
         )]

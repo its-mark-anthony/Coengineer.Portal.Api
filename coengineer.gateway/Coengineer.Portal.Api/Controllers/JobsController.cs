@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -16,7 +17,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteJobs)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
@@ -43,7 +43,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// Gets the job connection
         /// </summary>
         [HttpGet]
-        [Route("connection")]
+        [Route("jobs/connection")]
         [ProducesResponseType(typeof(Response<JobConnectionDto>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.JobView)]
         public async Task<IActionResult> GetConnectionAsync()
@@ -57,6 +57,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
+        [Route("jobs")]
         [ProducesResponseType(typeof(Response<List<JobDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.JobView)]
         public async Task<IActionResult> GetAllAsync(

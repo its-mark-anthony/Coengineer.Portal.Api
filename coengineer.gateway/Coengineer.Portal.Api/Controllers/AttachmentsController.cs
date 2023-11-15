@@ -1,13 +1,14 @@
-﻿using System;
-using System.Net;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Net;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -16,7 +17,6 @@ namespace Coengineer.Portal.Api.Controllers
     /// </summary>
     [Authorize]
     [ApiController]
-    [Route(ApiConstants.ApiRouteAttachments)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Unauthorized)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.Forbidden)]
     [ProducesResponseType(typeof(Response<>), (int)HttpStatusCode.BadRequest)]
@@ -44,7 +44,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
-        [Route("{id}")]
+        [Route("attachments/{id}")]
         [AuthorizePermission(PermissionCode.AttachmentView)]
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAttachmentAsync(Guid id)
@@ -58,6 +58,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="payload">Entity payload to create.</param>
         [HttpPost]
+        [Route("attachments")]
         [AuthorizePermission(PermissionCode.AttachmentManage)]
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.UnprocessableEntity)]
@@ -73,7 +74,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// </summary>
         /// <param name="id">Id of the target entity to be deleted.</param>
         [HttpDelete]
-        [Route("{id}")]
+        [Route("attachments/{id}")]
         [AuthorizePermission(PermissionCode.AttachmentManage)]
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> DeleteAttachmentAsync(Guid id)

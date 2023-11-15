@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +10,6 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
-using Auth = Coengineer.Portal.Core.Authentication;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -47,7 +47,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("clients")]
         [ProducesResponseType(typeof(Response<List<ClientDto>>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.ClientView)]
+        [AuthorizePermission(PermissionCode.ClientView)]
         public async Task<IActionResult> GetClientsAsync([FromQuery] ClientsCriteriaDto criteria)
             => ApiResponse(await apiClientService.GetClientsAsync(criteria));
 
@@ -58,7 +58,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("clients/{id}")]
         [ProducesResponseType(typeof(Response<ClientDto>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.ClientView)]
+        [AuthorizePermission(PermissionCode.ClientView)]
         public async Task<IActionResult> GetClientAsync(Guid id)
             => ApiResponse(await apiClientService.GetClientAsync(id));
 
@@ -70,7 +70,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("clients")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [Auth.AuthorizePermission(PermissionCode.ClientEdit)]
+        [AuthorizePermission(PermissionCode.ClientEdit)]
         public async Task<IActionResult> CreateClientAsync([FromBody] ClientCreateDto payload)
             => ApiResponse(await apiClientService.CreateClientAsync(payload));
 
@@ -83,7 +83,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("clients/{id}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [Auth.AuthorizePermission(PermissionCode.ClientEdit)]
+        [AuthorizePermission(PermissionCode.ClientEdit)]
         public async Task<IActionResult> UpdateClientAsync(Guid id, [FromBody] ClientUpdateDto payload)
             => ApiResponse(await apiClientService.UpdateClientAsync(id, payload));
 
@@ -95,7 +95,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("clients/{id}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [Auth.AuthorizePermission(PermissionCode.ClientEdit)]
+        [AuthorizePermission(PermissionCode.ClientEdit)]
         public async Task<IActionResult> DeleteClientAsync(Guid id)
             => ApiResponse(await apiClientService.DeleteClientAsync(id));
     }

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.ApiClient;
+using Coengineer.Portal.Core.Authentication;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
@@ -70,7 +71,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("vendors/{id}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [AuthorizePermission(PermissionCode.DeliveryEdit)]
+        [AuthorizePermission(PermissionCode.VendorEdit)]
         public async Task<IActionResult> PatchAsync(
             Guid id,
             [FromBody] VendorPatchDto payload)

@@ -9,7 +9,7 @@ using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Auth = Coengineer.Portal.Core.Authentication ;
+using Coengineer.Portal.Core.Authentication;
 
 namespace Coengineer.Portal.Api.Controllers
 {
@@ -46,8 +46,8 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="criteria">Search Criteria</param>
         [HttpGet]
         [Route("projects")]
-        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
         [ProducesResponseType(typeof(Response<List<ProjectDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetAllAsync(
             [FromQuery] ProjectsCriteriaDto criteria)
         {
@@ -61,7 +61,7 @@ namespace Coengineer.Portal.Api.Controllers
         /// <param name="id">Id of the entity to obtain.</param>
         [HttpGet]
         [Route("projects/{id}")]
-        [Auth.AuthorizePermission(PermissionCode.ProjectView)]
+        [AuthorizePermission(PermissionCode.ProjectView)]
         [ProducesResponseType(typeof(Response<ProjectDetailsDto>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetByIdAsync(Guid id)
         {
@@ -77,7 +77,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("projects")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectEdit)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> CreateAsync([FromBody] ProjectCreateDto payload)
         {
             var response = await _apiProjectService.CreateProjectAsync(payload);
@@ -93,7 +93,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("projects/{id}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectEdit)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> UpdateAsync(
             Guid id,
             [FromBody] ProjectUpdateDto payload)
@@ -111,7 +111,7 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("projects/{id}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectManage)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> PatchAsync(
             Guid id,
             [FromBody] ProjectPatchDto payload)
@@ -127,7 +127,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpDelete]
         [Route("projects/{id}")]
         [ProducesResponseType(typeof(Response<bool>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectEdit)]
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             var response = await _apiProjectService.DeleteProjectAsync(id);
@@ -142,10 +142,8 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpPost]
         [Route("projects/{id}/clone")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectEdit)]
-        public async Task<IActionResult> CloneAsync(
-            Guid id,
-            [FromBody] ProjectCloneDto payload)
+        [AuthorizePermission(PermissionCode.ProjectEdit)]
+        public async Task<IActionResult> CloneAsync(Guid id, [FromBody] ProjectCloneDto payload)
         {
             var response = await _apiProjectService.CloneProjectAsync(id, payload, ApiRequester.Admin);
             return ApiResponse(response);
@@ -159,7 +157,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("projects/cashflow")]
         [ProducesResponseType(typeof(Response<ProjectCashflowDto>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectManage)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetProjectCashflowAsync([FromQuery] ProjectCashflowCriteriaDto criteria)
             => ApiResponse(await _apiProjectService.GetProjectCashflowAsync(criteria));
 
@@ -170,7 +168,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("projects/utilisation")]
         [ProducesResponseType(typeof(Response<List<ProjectUtilisationDto>>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectManage)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetProjectUtilisationAsync([FromQuery] ProjectUtilisationCriteriaDto criteria)
             => ApiResponse(await _apiProjectService.GetProjectUtilisationAsync(criteria));
 
@@ -181,7 +179,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("projects/revenue")]
         [ProducesResponseType(typeof(Response<List<ProjectRevenueDto>>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectManage)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetProjectRevenueAsync([FromQuery] ProjectRevenueCriteriaDto criteria)
             => ApiResponse(await _apiProjectService.GetProjectRevenueAsync(criteria));
 
@@ -192,7 +190,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("projects/summaries")]
         [ProducesResponseType(typeof(Response<List<ProjectSummaryDto>>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectManage)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetProjectSummariesAsync([FromQuery] ProjectSummaryCriteriaDto criteria)
             => ApiResponse(await _apiProjectService.GetProjectSummariesAsync(criteria));
 
@@ -203,7 +201,7 @@ namespace Coengineer.Portal.Api.Controllers
         [HttpGet]
         [Route("projects/{id}/summary")]
         [ProducesResponseType(typeof(Response<List<ProjectSummaryDto>>), (int)HttpStatusCode.OK)]
-        [Auth.AuthorizePermission(PermissionCode.ProjectManage)]
+        [AuthorizePermission(PermissionCode.ProjectManage)]
         public async Task<IActionResult> GetProjectSummaryAsync(Guid id)
             => ApiResponse(await _apiProjectService.GetProjectSummaryAsync(id));
 
