@@ -1,0 +1,47 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // Use IntelliSense to find out which attributes exist for C# debugging
+            // Use hover for the description of the existing attributes
+            // For further information visit https://github.com/dotnet/vscode-csharp/blob/main/debugger-launchjson.md.
+            "name": "Auth API",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/coengineer.services/Coengineer.Portal.Idp.Api/bin/Debug/net6.0/Coengineer.Portal.Idp.Api.dll",
+            "args": ["--disable-web-security"],
+            "cwd": "${workspaceFolder}/coengineer.services/Coengineer.Portal.Idp.Api",
+            "stopAtEntry": false,
+            "launchSettingsProfile": "Coengineer.Portal.Idp.Api"
+        },
+        {
+            "name": "Admin API",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/coengineer.services/Coengineer.Portal.Administration.Api/bin/Debug/net6.0/Coengineer.Portal.Administration.Api.dll",
+            "args": ["--disable-web-security"],
+            "cwd": "${workspaceFolder}/coengineer.services/Coengineer.Portal.Administration.Api",
+            "stopAtEntry": false,
+            "launchSettingsProfile": "Coengineer.Portal.Administration.Api"
+        },
+        {
+            "name": "Gateway API",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/coengineer.gateway/Coengineer.Portal.Api/bin/Debug/net6.0/Coengineer.Portal.Api.dll",
+            "args": ["--disable-web-security"],
+            "cwd": "${workspaceFolder}/coengineer.gateway/Coengineer.Portal.Api",
+            "stopAtEntry": false,
+            "launchSettingsProfile": "Coengineer.Portal.Api"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Admin/Auth",
+            "configurations": ["Auth API", "Admin API", "Gateway API"]
+        }
+    ]
+}
