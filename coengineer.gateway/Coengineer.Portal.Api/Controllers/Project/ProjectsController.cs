@@ -48,10 +48,9 @@ namespace Coengineer.Portal.Api.Controllers
         [Route("projects")]
         [ProducesResponseType(typeof(Response<List<ProjectDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> GetAllAsync(
-            [FromQuery] ProjectsCriteriaDto criteria)
+        public async Task<IActionResult> GetAllAsync([FromQuery] ProjectsCriteriaDto criteria)
         {
-            var response = await _apiProjectService.SearchProjectsAsync(criteria, ApiRequester.Admin);
+            var response = await _apiProjectService.GetProjectsAsync(criteria, ApiRequester.Admin);
             return ApiResponse(response);
         }
 

@@ -67,7 +67,7 @@ namespace Coengineer.Portal.ApiClient
                 ShowAllProjects = true,
                 ShowAllByTenant = true,
             };
-            var projectQuery = await _apiProjectService.SearchProjectsAsync(projectCriteria, ApiRequester.Admin);
+            var projectQuery = await _apiProjectService.SearchProjectsAsync(projectCriteria);
             var projectResults = projectQuery.Data;
 
             // Get timeoffs based on user provided items

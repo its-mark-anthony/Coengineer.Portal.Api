@@ -23,7 +23,7 @@ namespace Coengineer.Portal.ApiClient
                 serviceProvider)
         { }
 
-        public async Task<Response<List<ProjectDto>>> SearchProjectsAsync(
+        public async Task<Response<List<ProjectDto>>> GetProjectsAsync(
             ProjectsCriteriaDto criteria,
             ApiRequester requester = ApiRequester.Secured)
         {
@@ -31,6 +31,24 @@ namespace Coengineer.Portal.ApiClient
             {
                 var apiEndPoint = $"/{ ApiRoute}{criteria.ToQueryParameter()}";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
+
+                return await MapApiCollectionResponseAsync<ProjectDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ProjectDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<List<ProjectDto>>> SearchProjectsAsync(ProjectsCriteriaDto criteria)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/search";
+                var apiResponse = await ApiHttpClient().PostAsync(apiEndPoint, SerializeRequestPayload(criteria));
                 if (!apiResponse.IsSuccessStatusCode)
                     throw new Exception(Resource.GetString(CoreResource.RetrieveAnyError, apiEndPoint));
 

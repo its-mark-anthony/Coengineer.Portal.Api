@@ -152,24 +152,6 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorCollectionResponse<TimesheetOverdueDto>(exception.Message);
             }
         }
-
-        public async Task<IEnumerable<Guid>> GetUserValidTimeoffIds(IEnumerable<Guid> userIds)
-        {
-            // Obtain the timeoff statuses
-            var offHistoryRequest = new ApprovalHistoriesCriteria()
-            {
-                TargetEntityType = EntityType.Timeoff,
-                EntityStatuses = new[] { ApprovalStatus.Approved, ApprovalStatus.WaitingForApproval },
-                UserIds = userIds
-            };
-            var offHistoryResponse = await _apiApprovalService.GetAllApprovalHistoriesAsync(offHistoryRequest);
-            if (!offHistoryResponse.Succeeded)
-                return null;
-
-            // Request the actual overdue on microservice
-            return offHistoryResponse.Data.Select(history => history.EntityId).Distinct();
-        }
-
         public async Task<Response<TimesheetDto>> GetUserTimesheetWeekRangeAsync(
             Guid userId,
             string date)

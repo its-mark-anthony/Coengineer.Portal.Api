@@ -40,7 +40,18 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("projects")]
         [ProducesResponseType(typeof(Response<List<ProjectDto>>), (int)HttpStatusCode.OK)]
         [AuthorizePermission(PermissionCode.ProjectView)]
-        public async Task<IActionResult> SearchAsync([FromQuery] ProjectsCriteriaDto criteria)
+        public async Task<IActionResult> GetProjects([FromQuery] ProjectsCriteriaDto criteria)
+            => Ok(await _projectService.GetProjectsAsync(criteria));
+
+        /// <summary>
+        /// Search the list of projects
+        /// </summary>
+        /// <param name="criteria">Search Criteria</param>
+        [HttpPost]
+        [Route("projects/search")]
+        [ProducesResponseType(typeof(Response<List<ProjectDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.ProjectView)]
+        public async Task<IActionResult> SearchAsync([FromBody] ProjectsCriteriaDto criteria)
             => Ok(await _projectService.GetProjectsAsync(criteria));
 
         /// <summary>

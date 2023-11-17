@@ -8,13 +8,13 @@ namespace Coengineer.Portal.ApiClient
 {
     public interface IApiProjectService : IApiClientBase
     {
+        Task<Response<List<ProjectDto>>> GetProjectsAsync(
+            ProjectsCriteriaDto criteria,
+            ApiRequester requester = ApiRequester.Secured);
+
         Task<Response<IdResponseDto>> CloneProjectAsync(
             Guid id,
             ProjectCloneDto payload,
-            ApiRequester requester = ApiRequester.Secured);
-
-        Task<Response<List<ProjectDto>>> SearchProjectsAsync(
-            ProjectsCriteriaDto criteria,
             ApiRequester requester = ApiRequester.Secured);
 
         Task<Response<ProjectDetailsDto>> GetProjectAsync(
@@ -44,5 +44,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<ProjectSummaryDto>>> GetProjectSummariesAsync(ProjectSummaryCriteriaDto criteria);
 
         Task<Response<ProjectSummaryDto>> GetProjectSummaryAsync(Guid id);
+
+        Task<Response<List<ProjectDto>>> SearchProjectsAsync(ProjectsCriteriaDto criteria);
     }
 }

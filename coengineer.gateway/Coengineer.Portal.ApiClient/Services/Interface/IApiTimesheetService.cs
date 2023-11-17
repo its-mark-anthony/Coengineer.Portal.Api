@@ -40,9 +40,6 @@ namespace Coengineer.Portal.ApiClient
             Guid id,
             string dateString);
 
-        Task<IEnumerable<Guid>> GetUserValidTimeoffIds(
-            IEnumerable<Guid> userIds);
-
         Task<Response<List<TimesheetStatusDto>>> GetTimesheetStatusMonthAsync(
             TimesheetStatusCriteriaDto criteria);
 
