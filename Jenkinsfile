@@ -7,8 +7,7 @@ if (!env.DOCKER_HUB_REGISTRY ||
     !env.HELM_CHART_VERSION ||
     !params.TARGET_BRANCH ||
     !params.TARGET_HOST ||
-    !params.AUTH_HOST ||
-    !params.FORCE_DELETE_INSTANCE) {
+    !params.AUTH_HOST) {
   error("You must provide all build parameters to run this job.")
 }
 
