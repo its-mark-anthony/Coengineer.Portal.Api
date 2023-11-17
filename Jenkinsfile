@@ -118,6 +118,25 @@ podTemplate(
                     target_version.contains(version_prefix) ? target_version : "${version_prefix}-${target_version}";
             }
 
+            // Turn off current instance on staging to save memory during build
+            stage('Turning off portal-api instances') {
+                echo "Turning off portal-api instance reference."
+
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: docker_hub_credentials_id,
+                        usernameVariable: 'USERNAME',
+                        passwordVariable: 'PASSWORD'
+                    )
+                ]) {
+
+                    withEnv(["HELM_EXPERIMENTAL_OCI=1"]) {
+                        sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
+                        sh("helm delete portal-api")
+                    }
+                }
+            }
+
             // Build and run unit test
             stage("Building packages and running unit test.") {
                 for (image_definition in image_definitions) {
