@@ -35,7 +35,7 @@ namespace Coengineer.Portal.Models
 
         public decimal TotalAmount => TotalItemAmount + (IsApplyGst ? TotalGST : 0M);
 
-        public decimal TotalGST => IsApplyGst ? ((TaxPercent/100) * TotalItemAmount) : TotalItemAmount;
+        public decimal TotalGST => IsApplyGst ? ((TaxPercent/100) * TotalItemAmount) : 0M;
 
         [JsonIgnore]
         public decimal TotalItemAmount => LineItems?.Sum(details => details.TotalAmount) ?? 0M;

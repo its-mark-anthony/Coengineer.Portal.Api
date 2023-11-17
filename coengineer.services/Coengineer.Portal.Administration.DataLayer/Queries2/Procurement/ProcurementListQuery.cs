@@ -146,6 +146,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 ApprovalStatus = entity.ApprovalStatus,
                 TaxPercent = taxPercentage,
                 LineItems = entity.LineItems?
+                    .OrderBy(item => item.CreatedOn)
                     .Select(lineItem => MapToProcurementLineItemDto(lineItem))
                     .ToArray(),
                 Delivery = MapToDeliveryDto(entity.Delivery),
