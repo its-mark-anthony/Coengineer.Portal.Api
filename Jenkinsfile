@@ -7,7 +7,8 @@ if (!env.DOCKER_HUB_REGISTRY ||
     !env.HELM_CHART_VERSION ||
     !params.TARGET_BRANCH ||
     !params.TARGET_HOST ||
-    !params.AUTH_HOST) {
+    !params.AUTH_HOST ||
+    !params.FORCE_DELETE_INSTANCE) {
   error("You must provide all build parameters to run this job.")
 }
 
@@ -26,6 +27,7 @@ def target_version = params.TARGET_VERSION;
 def target_host = params.TARGET_HOST;
 def auth_host = params.AUTH_HOST;
 def enable_debugging = params.DEBUG_MODE;
+def force_delete_instance = params.FORCE_DELETE_INSTANCE;
 
 // Assign local variables
 def git_repository = "github.com/Coengineeer-Pty-Ltd/Coengineer.Portal.Api.git";
@@ -119,22 +121,24 @@ podTemplate(
             }
 
             // Turn off current instance on staging to save memory during build
-            stage('Turning off portal-api instances') {
-                echo "Turning off portal-api instance reference."
+            if (force_delete_instance) {
+              stage('Turning off portal-api instances') {
+                  echo "Turning off portal-api instance reference."
 
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: docker_hub_credentials_id,
-                        usernameVariable: 'USERNAME',
-                        passwordVariable: 'PASSWORD'
-                    )
-                ]) {
+                  withCredentials([
+                      usernamePassword(
+                          credentialsId: docker_hub_credentials_id,
+                          usernameVariable: 'USERNAME',
+                          passwordVariable: 'PASSWORD'
+                      )
+                  ]) {
 
-                    withEnv(["HELM_EXPERIMENTAL_OCI=1"]) {
-                        sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
-                        sh("helm delete portal-api")
-                    }
-                }
+                      withEnv(["HELM_EXPERIMENTAL_OCI=1"]) {
+                          sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
+                          sh("helm delete portal-api")
+                      }
+                  }
+              }
             }
 
             // Build and run unit test
