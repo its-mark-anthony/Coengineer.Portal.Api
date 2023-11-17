@@ -1,8 +1,6 @@
-﻿using System.Linq;
-using AutoMapper;
-using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
+﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Models;
 using NodaTime;
 using System;
 
@@ -12,6 +10,9 @@ namespace Coengineer.Portal.Administration.Api
     {
         public TimesheetMappingProfile()
         {
+            // During Deletion
+            CreateMap<Timesheet, TimesheetDto>(MemberList.Destination);
+
             // Command Model and Queries Mappings
             CreateMap<TimesheetSaveDto, TimesheetSaveCommandModel>(MemberList.Destination);
             CreateMap<TimesheetSaveDailyDto, TimesheetSaveDailyModel>(MemberList.Destination);

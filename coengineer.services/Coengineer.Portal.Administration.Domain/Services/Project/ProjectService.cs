@@ -318,7 +318,7 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var queryFilter = Mapper.Map<ProjectUtilisationQueryFilter>(criteria);
-                var result = await _projectUtilisationQuery.GetQuery(queryFilter).ToListAsync();
+                var result = await Task.Run(() => _projectUtilisationQuery.GetQuery(queryFilter).ToList());
 
                 var projectUserBillings = new List<ProjectUtilisationDto>();
                 if (!result.IsNullOrEmpty())

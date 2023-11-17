@@ -26,6 +26,10 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
 
+            var dateRanges = new List<DateOnlyRange>();
+            if (!_criteria.TargetMonths.IsNullOrEmpty())
+                dateRanges = MonthlyTypeUtility.ConvertToDateOnlyRanges(_criteria.TargetMonths);
+
             var projects = context.Projects.AsNoTracking()
                 .Include(p => p.Tasks)
                 .Where(p => p.TenantId == UserContext.TenantId && p.CompanyId == UserContext.CompanyId)
@@ -36,16 +40,24 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Distinct();
 
             var tasks = context.ProjectTasks.AsNoTracking()
-                .Include(t => t.TimesheetEntries)
-                    .ThenInclude(e => e.TimesheetDaily)
-                        .ThenInclude(d => d.Timesheet)
-                .Where(t => taskIds.Contains(t.Id));
+                .Include(pt => pt.TimesheetEntries)
+                    .ThenInclude(entry => entry.TimesheetDaily)
+                        .ThenInclude(daily => daily.Timesheet)
+                .Where(pt => taskIds.Contains(pt.Id))
+                .Select(pt => new ProjectTask
+                {
+                    TimesheetEntries = pt.TimesheetEntries,
+                }).ToList();
 
-            var userIds = tasks.SelectMany(t => t.TimesheetEntries.Select(e => e.TimesheetDaily.Timesheet.UserId))
+            var userIds = tasks
+                .SelectMany(t => t.TimesheetEntries)
+                .Where(entry => dateRanges.IsNullOrEmpty() || dateRanges.Any(date => date.StartDate.Value <= entry.TimesheetDaily.DateEntry.ToDateOnly() &&
+                            entry.TimesheetDaily.DateEntry.ToDateOnly() <= date.EndDate.Value))
+                .Select(e => e.TimesheetDaily.Timesheet.UserId)
                 .Distinct();
 
             var query = context.Users.AsNoTracking()
-                .Where(u => userIds.Contains(u.Id) && u.IsActive);
+                .Where(u => userIds.Contains(u.Id) && u.IsActive).ToList();
 
             return query
                 .OrderBy(user => user.FirstName).ThenBy(user => user.LastName)
@@ -57,6 +69,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Where(task => task.TimesheetEntries.Any(entry => entry.TimesheetDaily.Timesheet.UserId == user.Id))
                     .SelectMany(task => task.TimesheetEntries
                         .Where(entry => entry.TimesheetDaily.Timesheet.UserId == user.Id)
+                        .Where(entry => dateRanges.IsNullOrEmpty() || dateRanges.Any(date => date.StartDate.Value <= entry.TimesheetDaily.DateEntry.ToDateOnly() &&
+                            entry.TimesheetDaily.DateEntry.ToDateOnly() <= date.EndDate.Value))
                         .Select(entry => new TimesheetEntryDto
                         {
                             Id = entry.Id,
@@ -64,15 +78,14 @@ namespace Coengineer.Portal.Administration.DataLayer
                             TimeIn = entry.TimeIn,
                             TimeOut = entry.TimeOut,
                         })).ToList()
-            });
+            }).AsQueryable();
         }
     }
 
     public class ProjectUtilisationQueryFilter : BaseFilterCriteria
     {
        public List<Guid> ProjectIds { get; set; }
-       public DateOnly? StartDate { get; set; }
-       public DateOnly? EndDate { get; set; }
+       public List<MonthlyType> TargetMonths { get; set; }
     }
 
     public class ProjectUtilisationQueryResult

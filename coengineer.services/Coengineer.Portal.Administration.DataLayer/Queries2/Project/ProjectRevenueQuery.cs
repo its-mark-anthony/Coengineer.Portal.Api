@@ -37,8 +37,11 @@ namespace Coengineer.Portal.Administration.DataLayer
 
             var projectIds = projects.Select(p => p.Id);
 
-            var startDate = GetStartDate(_criteria.StartDate);
-            var endDate = GetEndDate(_criteria.EndDate);
+            var dateRanges = new List<DateOnlyRange>();
+            if (!_criteria.TargetMonths.IsNullOrEmpty())
+                dateRanges = MonthlyTypeUtility.ConvertToDateOnlyRanges(_criteria.TargetMonths);
+
+            var monthsDateRange = MonthlyTypeUtility.GetCurrentYearDateRanges();
 
             var invoices = context.Invoices.AsNoTracking()
                 .Include(i => i.Project)
@@ -46,17 +49,22 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(i => i.Item)
                 .ConditionalWhere(() => !projectIds.IsNullOrEmpty(),
                     i => projectIds.Contains(i.EntityId))
-                .ConditionalWhere(() => _criteria.StartDate.HasValue && _criteria.EndDate.HasValue,
-                    i => i.PaymentDate.HasValue && startDate <= i.PaymentDate && i.PaymentDate <= endDate)
-                .ToList();
+                .Select(i => new Invoice
+                {
+                    Id = i.Id,
+                    EntityId = i.EntityId,
+                    PaymentDate = i.PaymentDate,
+                    LineItems = i.LineItems,
+                })
+                .ToList()
+                .Where(i => dateRanges.IsNullOrEmpty() || i.PaymentDate.HasValue &&
+                    dateRanges.Any(date => date.StartDate <= i.PaymentDate && i.PaymentDate <= date.EndDate));
 
             var invoiceProjectIds = invoices.Select(i => i.EntityId);
 
-            var months = DateOnlyUtility.GetYearlyMonthDates(startDate, endDate);
-
-            var revenue = months.Select(month => new ProjectRevenueDto
+            var revenue = monthsDateRange.Select(month => new ProjectRevenueDto
             {
-                Month = month,
+                Month = month.StartDate.Value,
                 Data = projects
                 .Where(p => _criteria.ProjectIds.Any() || invoiceProjectIds.Contains(p.Id))
                 .Select(p => new ProjectRevenueDataDto
@@ -66,10 +74,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Value = invoices
                     .Where(i => i.EntityId == p.Id)
                     .Where(i => !p.StartDate.HasValue || !p.EndDate.HasValue ||
-                        GetStartDate(p.StartDate.Value.ToDateOnly()) <= month.AddDays(15) &&
-                        month.AddDays(15) <= GetEndDate(p.EndDate.Value.ToDateOnly()))
+                        GetStartDate(p.StartDate.Value.ToDateOnly()) <= month.StartDate.Value.AddDays(15) &&
+                        month.StartDate.Value.AddDays(15) <= GetEndDate(p.EndDate.Value.ToDateOnly()))
                     .Where(i => !i.PaymentDate.HasValue ||
-                        month <= i.PaymentDate && i.PaymentDate <= month.AddMonths(1).AddDays(-1))
+                        month.StartDate <= i.PaymentDate && i.PaymentDate <= month.EndDate)
                     .Sum(i => i.LineItems.Sum(item => item.UnitPrice * item.Quantity))
                 }).ToList()
             });
@@ -91,9 +99,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class ProjectRevenueQueryFilter : BaseCriteria
     {
         public List<Guid> ProjectIds { get; set; }
-        public TimePeriodType? Type { get; set; }
-
-        public DateOnly? StartDate { get; set; }
-        public DateOnly? EndDate { get; set; }
+        public List<MonthlyType> TargetMonths { get; set; }
     }
 }

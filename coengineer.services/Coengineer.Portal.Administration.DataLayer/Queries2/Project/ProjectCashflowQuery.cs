@@ -31,6 +31,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(p => p.Budgets)
                     .ThenInclude(budget => budget.Task)
                         .ThenInclude(task => task.TimesheetEntries)
+                            .ThenInclude(entry => entry.TimesheetDaily)
+                                .ThenInclude(daily => daily.Timesheet)
                 .Include(p => p.Budgets)
                     .ThenInclude(budget => budget.ProcurementItems)
                         .ThenInclude(lineItems => lineItems.Procurement)
@@ -45,7 +47,34 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Id = p.Id,
                     Budgets = p.Budgets,
                     TotalContractValue = p.TotalContractValue,
+                    StartDate = p.StartDate,
+                    EndDate = p.EndDate,
                 }).ToList();
+
+
+            var dateRanges = new List<DateOnlyRange>();
+            if (!_criteria.TargetMonths.IsNullOrEmpty())
+                dateRanges = MonthlyTypeUtility.ConvertToDateOnlyRanges(_criteria.TargetMonths);
+
+            if (!dateRanges.IsNullOrEmpty())
+            {
+                projects = projects.Where(p => p.StartDate.HasValue && p.EndDate.HasValue &&
+                    dateRanges.Any(date => (p.StartDate.Value.ToDateOnly() <= date.StartDate && date.StartDate <= p.EndDate.Value.ToDateOnly()) ||
+                                           (p.StartDate.Value.ToDateOnly() <= date.EndDate && date.EndDate <= p.EndDate.Value.ToDateOnly()))
+                    )
+                    .ToList();
+
+                foreach(var project in projects)
+                {
+                    foreach(var budget in project.Budgets)
+                    {
+                        budget.Task.TimesheetEntries = budget.Task.TimesheetEntries
+                            .Where(entry =>  dateRanges.Any(date => date.StartDate.Value <= entry.TimesheetDaily.DateEntry.ToDateOnly() &&
+                                entry.TimesheetDaily.DateEntry.ToDateOnly() <= date.EndDate.Value))
+                            .ToList();
+                    }
+                }
+            }
 
             var budgets = projects.SelectMany(p => GetStructuredProjectBudgets(p.Budgets));
 
@@ -60,15 +89,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                     i => projectIds.Contains(i.EntityId))
                 // Filter by Tenant and Company
                 .Where(i => i.Project.TenantId == UserContext.TenantId && i.Project.CompanyId == UserContext.CompanyId)
-                .ConditionalWhere(() => _criteria.StartDate.HasValue && _criteria.EndDate.HasValue,
-                    i => i.PaymentDate.HasValue && _criteria.StartDate <= i.PaymentDate && i.PaymentDate <= _criteria.EndDate)
                 .Select(i => new Invoice
                 {
+                    Id = i.Id,
+                    EntityId = i.EntityId,
                     Status = i.Status,
                     PaymentDate = i.PaymentDate,
                     LineItems = i.LineItems,
                     ApprovalHistories = i.ApprovalHistories,
-                }).ToList();
+                })
+                .ToList()
+                .Where(i => dateRanges.IsNullOrEmpty() || (i.PaymentDate.HasValue && 
+                    dateRanges.Any(date => date.StartDate <= i.PaymentDate && i.PaymentDate <= date.EndDate)));
 
             var entity = new ProjectCashflowQueryResult()
             {
@@ -135,8 +167,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class ProjectCashflowQueryFilter
     {
        public List<Guid> ProjectIds { get; set; }
-       public DateOnly? StartDate { get; set; }
-       public DateOnly? EndDate { get; set; }
+       public List<MonthlyType> TargetMonths { get; set; }
     }
 
     public class ProjectCashflowQueryResult

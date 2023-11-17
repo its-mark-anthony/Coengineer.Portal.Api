@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Coengineer.Portal.Shared;
+using System;
 using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
@@ -6,7 +7,6 @@ namespace Coengineer.Portal.Models
     public class ProjectCashflowCriteriaDto
     {
         public List<Guid> ProjectIds { get; set; }
-        public DateOnly? StartDate { get; set; }
-        public DateOnly? EndDate { get; set; }
+        public List<MonthlyType> TargetMonths { get; set; }
     }
 }
