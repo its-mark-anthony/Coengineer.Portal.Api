@@ -180,7 +180,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [Route("users/{id}/approval-paths")]
         [ProducesResponseType(typeof(Response<UserModuleApprovalPathDto>), (int)HttpStatusCode.OK)]
         [ProducesResponseType(typeof(Response<UserModuleApprovalPathDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.UserManage)]
+        [AuthorizePermission(PermissionCode.UserView)]
         public async Task<IActionResult> GetAllUserApprovalPathsAsync(
             Guid id,
             [FromQuery] UserModuleApprovalPathsCriteriaDto criteria)
