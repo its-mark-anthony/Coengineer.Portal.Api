@@ -14,6 +14,8 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
+        public IEnumerable<string> RequestorEmails { get; set; }
+
         public DeliverySaveDto Delivery { get; set; }
 
         public VendorSaveDto Vendor { get; set; }

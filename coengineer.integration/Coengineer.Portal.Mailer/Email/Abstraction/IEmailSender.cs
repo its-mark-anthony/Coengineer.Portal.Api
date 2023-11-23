@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 
-namespace Coengineer.Portal.Idp.Infrastructure
+namespace Coengineer.Portal.Mailer.Email
 {
     public interface IEmailSender
     {

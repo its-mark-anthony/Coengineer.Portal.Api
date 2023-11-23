@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
-using Coengineer.Portal.Models;
 using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Core;
+using Coengineer.Portal.Models;
 
 namespace Coengineer.Portal.Administration.Api
 {
@@ -18,7 +18,12 @@ namespace Coengineer.Portal.Administration.Api
             CreateMap<ProcurementLineItemSaveDto, ProcurementLineItemCreateCommandModel>(MemberList.Destination);
             CreateMap<ProcurementLineItemSaveDto, ProcurementLineItemUpdateCommandModel>(MemberList.Destination);
 
-            CreateMap<ProcurementPatchDto, Procurement>(MemberList.Destination).ForPatchableMembers();
+            CreateMap<ProcurementPatchDto, Procurement>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.RequestorEmails,
+                    opt => opt.MapFrom(source => source.RequestorEmails == null ? string.Empty :
+                        string.Join(',', source.RequestorEmails)))
+                .ForPatchableMembers();
             CreateMap<ProcurementLineItemPatchDto, ProcurementLineItem>(MemberList.Destination).ForPatchableMembers();
         }
     }

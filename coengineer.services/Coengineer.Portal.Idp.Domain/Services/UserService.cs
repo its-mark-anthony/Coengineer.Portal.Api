@@ -1,16 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.Idp.DataLayer;
-using Coengineer.Portal.Idp.Infrastructure;
-using Coengineer.Portal.Idp.Infrastructure.Properties;
 using Coengineer.Portal.Idp.Models;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Idp.Domain
 {
@@ -39,9 +37,7 @@ namespace Coengineer.Portal.Idp.Domain
                 var userInfo = await userManager.FindByEmailAsync(criteria.EmailAddress);
                 if (Equals(userInfo, null))
                 {
-                    throw new RequestException(
-                        ErrorCode.UserNotFound,
-                        Resource.GetString(InfrastructureResource.UserNotFound, criteria.EmailAddress));
+                    throw new RequestException($"Unable to find the user with email {criteria.EmailAddress}.");
                 }
 
                 // Obtain roles of user.
@@ -77,9 +73,7 @@ namespace Coengineer.Portal.Idp.Domain
                 var userInfo = await userManager.FindByIdAsync(id.ToString());
                 if (Equals(userInfo, null))
                 {
-                    throw new RequestException(
-                        ErrorCode.UserNotFound,
-                        Resource.GetString(InfrastructureResource.UserNotFound, id));
+                    throw new RequestException($"Unable to find the user with id {id}.");
                 }
 
                 // Obtain roles of user.
@@ -109,9 +103,7 @@ namespace Coengineer.Portal.Idp.Domain
                 var userInfo = await userManager.FindByIdAsync(id.ToString());
                 if (Equals(userInfo, null))
                 {
-                    throw new RequestException(
-                        ErrorCode.UserNotFound,
-                        Resource.GetString(InfrastructureResource.UserNotFound, id));
+                    throw new RequestException($"Unable to find the user with id {id}.");
                 }
 
                 // Check if roles is provided
@@ -160,9 +152,7 @@ namespace Coengineer.Portal.Idp.Domain
                 var userInfo = await userManager.FindByIdAsync(id.ToString());
                 if (Equals(userInfo, null))
                 {
-                    throw new RequestException(
-                        ErrorCode.UserNotFound,
-                        Resource.GetString(InfrastructureResource.UserNotFound, id));
+                    throw new RequestException($"Unable to find the user with id {id}.");
                 }
 
                 // Get User roles
@@ -218,9 +208,7 @@ namespace Coengineer.Portal.Idp.Domain
                 var userInfo = await userManager.FindByIdAsync(id.ToString());
                 if (Equals(userInfo, null))
                 {
-                    throw new RequestException(
-                        ErrorCode.UserNotFound,
-                        Resource.GetString(InfrastructureResource.UserNotFound, id));
+                    throw new RequestException($"Unable to find the user with id {id}.");
                 }
 
                 // Check if roles is provided

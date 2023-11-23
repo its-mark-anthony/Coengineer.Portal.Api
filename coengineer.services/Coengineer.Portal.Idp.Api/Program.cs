@@ -1,3 +1,4 @@
+using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Config;
 using Coengineer.Portal.Idp.Api;
 using Coengineer.Portal.Idp.Shared;
@@ -24,6 +25,7 @@ builder.Services.ConfigureDatabase(secretsConfig);
 builder.Services.ConfigureAuthentication(secretsConfig);
 builder.Services.ConfigureResponseCompression();
 builder.Services.ConfigureEntityServices(secretsConfig);
+builder.Services.ConfigureMailer(secretsConfig);
 
 // Setup application builder
 var app = builder.Build();

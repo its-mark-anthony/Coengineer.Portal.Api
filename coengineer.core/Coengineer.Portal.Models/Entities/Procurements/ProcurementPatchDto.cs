@@ -1,5 +1,6 @@
 ﻿using Coengineer.Portal.Shared;
 using System;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -12,5 +13,7 @@ namespace Coengineer.Portal.Models
         public DateOnly? DeliveryDate { get; set; }
 
         public string Description { get; set; }
+
+        public IEnumerable<string> RequestorEmails { get; set; }
     }
 }

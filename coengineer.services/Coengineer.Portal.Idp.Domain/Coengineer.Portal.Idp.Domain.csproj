@@ -14,7 +14,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\coengineer.core\Coengineer.Portal.Core\Coengineer.Portal.Core.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Idp.DataLayer\Coengineer.Portal.Idp.DataLayer.csproj" />
-    <ProjectReference Include="..\Coengineer.Portal.Idp.Infrastructure\Coengineer.Portal.Idp.Infrastructure.csproj" />
     <ProjectReference Include="..\Coengineer.Portal.Idp.Models\Coengineer.Portal.Idp.Models.csproj" />
   </ItemGroup>
 

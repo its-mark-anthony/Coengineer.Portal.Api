@@ -31,6 +31,8 @@ namespace Coengineer.Portal.Models
 
         public decimal TaxPercent { get; set; }
 
+        public IEnumerable<string> RequestorEmails { get; set; }
+
         public ICollection<ProcurementLineItemDto> LineItems { get; set; }
 
         public decimal TotalAmount => TotalItemAmount + (IsApplyGst ? TotalGST : 0M);

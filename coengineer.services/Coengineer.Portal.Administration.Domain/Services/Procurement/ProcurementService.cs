@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using Coengineer.Portal.Administration.DataLayer;
-using Coengineer.Portal.BackgroundJob;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
+using Coengineer.Portal.FeatureManagement;
+using Coengineer.Portal.Mailer;
+using Coengineer.Portal.Mailer.Email;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
@@ -19,9 +21,12 @@ namespace Coengineer.Portal.Administration.Domain
     {
         private readonly IApprovalService _approvalService;
         private readonly IAttachmentService _attachmentService;
+        private readonly IEmailService emailService;
+        private readonly IFeatureOperation featureOperation;
 
         private readonly IProcurementListQuery _listQuery;
         private readonly IProcurementItemQuery _lineItemQuery;
+        private readonly IProcurementItemPatchChangesQuery lineItemPatchChangesQuery;
 
         private readonly IProcurementCreateCommand _createCommand;
         private readonly IProcurementUpdateCommand _updateCommand;
@@ -38,9 +43,12 @@ namespace Coengineer.Portal.Administration.Domain
 
             IApprovalService approvalService,
             IAttachmentService attachmentService,
+            IEmailService emailService,
+            IFeatureOperation featureOperation,
 
             IProcurementListQuery listQuery,
             IProcurementItemQuery lineItemQuery,
+            IProcurementItemPatchChangesQuery lineItemPatchChangesQuery,
 
             IProcurementCreateCommand createCommand,
             IProcurementUpdateCommand updateCommand,
@@ -52,9 +60,12 @@ namespace Coengineer.Portal.Administration.Domain
         {
             _approvalService = approvalService;
             _attachmentService = attachmentService;
+            this.emailService = emailService;
+            this.featureOperation = featureOperation;
 
             _listQuery = listQuery;
             _lineItemQuery = lineItemQuery;
+            this.lineItemPatchChangesQuery = lineItemPatchChangesQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -87,7 +98,7 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
-        public async Task<Response<ProcurementDto>> GetProcurementAsync(Guid id)
+        public async Task<Response<ProcurementDto>> GetProcurementAsync(Guid id, bool downloadAttachment = true)
         {
             try
             {
@@ -101,7 +112,8 @@ namespace Coengineer.Portal.Administration.Domain
                         $"Procurement with id {id} is not found.");
                 }
 
-                await GetRelatedAttachmentsAsync(procurement);
+                if (downloadAttachment)
+                    await GetRelatedAttachmentsAsync(procurement);
 
                 return Response<ProcurementDto>.Success(procurement);
             }
@@ -268,10 +280,16 @@ namespace Coengineer.Portal.Administration.Domain
             try
             {
                 var criteria = new ProcurementItemListCriteria { Id = lineItemId, ProcurementId = procurementId };
-                var procurement = await Task.Run(() => _lineItemQuery
+                var lineItem = await Task.Run(() => _lineItemQuery
                     .GetQuery(criteria).FirstOrDefault());
+                if (lineItem == null)
+                {
+                    Logger.LogError("Procurement line item with ID: {lineItemId} is not found.", lineItemId);
+                    return Response<ProcurementLineItemDto>.NotFoundError(
+                        $"Procurement line item with id {lineItemId} is not found.");
+                }
 
-                return Response<ProcurementLineItemDto>.Success(procurement);
+                return Response<ProcurementLineItemDto>.Success(lineItem);
             }
             catch (Exception ex)
             {
@@ -349,7 +367,18 @@ namespace Coengineer.Portal.Administration.Domain
                     return Response<IdResponseDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.UnprocessableEntityError));
 
-                return await ApplyPatchAsync<ProcurementLineItem>(lineItemId, payload);
+                // Obtain previous data before change
+                var lineItemResponse = await GetProcurementLineItemAsync(procurementId, lineItemId);
+                if (!lineItemResponse.Succeeded)
+                {
+                    return Response<IdResponseDto>.NotFoundError(lineItemResponse.Errors.FirstOrDefault().Message);
+                }
+
+                var resultResponse = await ApplyPatchAsync<ProcurementLineItem>(lineItemId, payload);
+
+                await SendNotification(lineItemResponse.Data);
+
+                return resultResponse;
             }
             catch (Exception ex)
             {
@@ -378,6 +407,45 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<bool>.BadRequestError(
                     $"Error while deleting procurement line item with id: {id}.");
+            }
+        }
+        #endregion
+
+        #region Private Methods
+        public async Task SendNotification(ProcurementLineItemDto beforeChangeLineItem)
+        {
+            // Get Changes on Patch
+            var patchChanges = await Task.Run(() => lineItemPatchChangesQuery
+                .GetQuery(new ProcurementItemPatchChangesQueryFilter { BeforeChangeLineItemData = beforeChangeLineItem })
+                .FirstOrDefault());
+
+            // If status is changed
+            if (patchChanges.IsStatusChanged && !patchChanges.NotificationEmails.IsNullOrEmpty())
+            {
+                // Check feature flag enable_procurement_item_notification
+                var featureFlags = await featureOperation.GetEnabledFeaturesAsync(UserContext.Email);
+                if (featureFlags.Any(flag => flag == "enable_procurement_item_notification"))
+                {
+                    var updateContentList = new Dictionary<string, string>
+                        {
+                            { "order_no", patchChanges.OrderNo },
+                            { "allocation", patchChanges.LineItem.AccountAllocation.ToString()},
+                            { "quantity", patchChanges.LineItem.Quantity.ToString()},
+                            { "unit_price", patchChanges.LineItem.UnitPrice.ToString()},
+                            { "description", patchChanges.LineItem.Description },
+                            { "status", patchChanges.LineItem.Status.ToString() },
+                            { "processed_by", UserContext.FullName}
+                        };
+
+                    var updateStatus = new EmailMessage(
+                        EmailType.ProcurementStatus,
+                        patchChanges.NotificationEmails,
+                        $" {patchChanges.LineItem.Status}: {patchChanges.OrderNo} - {patchChanges.LineItem.Description}",
+                        updateContentList, null);
+
+                    // Send Notification Update to subscribe users
+                    await emailService.SendEmailAsync(updateStatus);
+                }
             }
         }
         #endregion

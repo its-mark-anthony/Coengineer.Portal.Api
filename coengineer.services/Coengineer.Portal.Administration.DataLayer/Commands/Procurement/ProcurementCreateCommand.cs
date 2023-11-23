@@ -2,6 +2,7 @@
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using NodaTime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -39,7 +40,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 EntityType = _cmd.EntityType,
                 Delivery = DeliveryMapping.MapDeliverySaveDtotoDelivery(_cmd.Delivery),
                 Vendor = VendorMapping.MapVendorSaveDtoToVendor(_cmd.Vendor),
-                LineItems = CreateLineItems()
+                LineItems = CreateLineItems(),
+                RequestorEmails = !_cmd.RequestorEmails.IsNullOrEmpty() ? string.Join(',', _cmd.RequestorEmails) : string.Empty,
             };
 
             // Update existing Delivery
@@ -129,6 +131,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             if (_cmd.LineItems.IsNullOrEmpty()) { return null; }
 
+            var counter = 0;
             return _cmd.LineItems
                 .Select(item => new ProcurementLineItem()
                 {
@@ -140,6 +143,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Quantity = item.Quantity,
                     UnitPrice = item.UnitPrice,
                     Status = DeliveryStatus.Draft,
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow.AddSeconds(++counter))
                 }).ToArray();
         }
 
@@ -169,6 +173,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DateOnly OrderDate { get; set; }
         public DateOnly DeliveryDate { get; set; }
         public string Description { get; set; }
+        public IEnumerable<string> RequestorEmails { get; set; }
+
         public Guid EntityId { get; set; }
         public EntityType EntityType { get; set; }
         public DeliverySaveDto Delivery { get; set; }

@@ -1,5 +1,5 @@
-﻿using System;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Shared;
+using System;
 
 namespace Coengineer.Portal.Models
 {
@@ -26,5 +26,6 @@ namespace Coengineer.Portal.Models
         public decimal TotalAmount => UnitPrice * Quantity;
 
         public string DisplayedItem => !string.IsNullOrEmpty(Description) ? Description : Code;
+
     }
 }

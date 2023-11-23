@@ -2,9 +2,10 @@
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Idp.DataLayer;
 using Coengineer.Portal.Idp.DataLayer.Queries;
-using Coengineer.Portal.Idp.Infrastructure;
 using Coengineer.Portal.Idp.Models;
 using Coengineer.Portal.Idp.Shared;
+using Coengineer.Portal.Mailer;
+using Coengineer.Portal.Mailer.Email;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;

@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using MimeKit;
+using System.Collections.Generic;
 using System.Linq;
-using MimeKit;
 
-namespace Coengineer.Portal.Idp.Infrastructure
+namespace Coengineer.Portal.Mailer.Email
 {
     public class EmailMessage
     {
@@ -16,11 +16,13 @@ namespace Coengineer.Portal.Idp.Infrastructure
 
         public EmailType EmailType { get; set; }
 
+        public Dictionary<string, string> ContentValueList { get; set; }
+
         public EmailMessage(
             EmailType emailType,
-            IList<string> to, 
-            string subject, 
-            string content, 
+            IList<string> to,
+            string subject,
+            Dictionary<string, string> content,
             string actionUrl)
         {
             Initialize(emailType, to, subject, content, actionUrl);
@@ -30,7 +32,7 @@ namespace Coengineer.Portal.Idp.Infrastructure
             EmailType emailType,
             string to,
             string subject,
-            string content,
+            Dictionary<string, string> content,
             string actionUrl)
         {
             Initialize(emailType, new List<string>() { to }, subject, content, actionUrl);
@@ -41,22 +43,22 @@ namespace Coengineer.Portal.Idp.Infrastructure
             string to,
             string actionUrl)
         {
-            Initialize(emailType, new List<string>() { to }, string.Empty, string.Empty, actionUrl);
+            Initialize(emailType, new List<string>() { to }, string.Empty, null, actionUrl);
         }
 
         private void Initialize(EmailType emailType,
             IList<string> to,
             string subject,
-            string content,
+            Dictionary<string, string> content,
             string actionUrl)
         {
             EmailType = emailType;
             To = new List<MailboxAddress>();
-            To.AddRange(to.Select(x => new MailboxAddress(x)));
+            To.AddRange(to.Select(x => new MailboxAddress(null, x)));
 
             Subject = subject;
-            Content = content;
+            ContentValueList = content;
             ActionUrl = actionUrl;
-        } 
+        }
     }
 }

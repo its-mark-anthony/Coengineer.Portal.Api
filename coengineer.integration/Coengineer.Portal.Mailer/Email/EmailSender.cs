@@ -1,14 +1,13 @@
-﻿using System;
+﻿using MailKit.Net.Smtp;
+using MailKit.Security;
+using MimeKit;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Threading.Tasks;
-using Coengineer.Portal.Idp.Infrastructure.Properties;
-using MailKit.Net.Smtp;
-using MailKit.Security;
-using MimeKit;
 
-namespace Coengineer.Portal.Idp.Infrastructure
+namespace Coengineer.Portal.Mailer.Email
 {
     public class EmailSender : IEmailSender
     {
@@ -28,13 +27,15 @@ namespace Coengineer.Portal.Idp.Infrastructure
             _templateMap = new Dictionary<EmailType, string>()
             {
                 { EmailType.ConfirmEmail, GetResourceNameByFileName("confirm-email.html") },
-                { EmailType.ResetPassword, GetResourceNameByFileName("reset-password.html") }
+                { EmailType.ResetPassword, GetResourceNameByFileName("reset-password.html") },
+                { EmailType.ProcurementStatus, GetResourceNameByFileName("procurement-status.html") },
             };
 
             _emailMap = new Dictionary<EmailType, Func<EmailMessage, MimeMessage>>()
             {
                 { EmailType.ConfirmEmail, CreateConfirmEmailAsync },
-                { EmailType.ResetPassword, CreateResetPasswordAsync }
+                { EmailType.ResetPassword, CreateResetPasswordAsync },
+                { EmailType.ProcurementStatus, EmailContentGenerationAsync },
             };
         }
 
@@ -53,10 +54,10 @@ namespace Coengineer.Portal.Idp.Infrastructure
             var emailMessage = new MimeMessage();
             emailMessage.From.Add(new MailboxAddress(_emailConfig.SmtpDisplayName, _emailConfig.SmtpFrom));
             emailMessage.To.AddRange(message.To);
-            emailMessage.Subject = Resource.GetString(InfrastructureResource.VerifyEmail);
+            emailMessage.Subject = $"Verify Email";
 
             // Attach body builder template
-            _templateMap.TryGetValue(EmailType.ConfirmEmail, out var resourceName);
+            _templateMap.TryGetValue(message.EmailType, out var resourceName);
 
             var bodyBuilder = new BodyBuilder();
             using (Stream stream = _emailAssembly.GetManifestResourceStream(resourceName))
@@ -76,7 +77,7 @@ namespace Coengineer.Portal.Idp.Infrastructure
             var emailMessage = new MimeMessage();
             emailMessage.From.Add(new MailboxAddress(_emailConfig.SmtpDisplayName,_emailConfig.SmtpFrom));
             emailMessage.To.AddRange(message.To);
-            emailMessage.Subject = Resource.GetString(InfrastructureResource.ResetPassword);
+            emailMessage.Subject = $"Reset Password";
 
             // Attach body builder template
             _templateMap.TryGetValue(EmailType.ResetPassword, out var resourceName);
@@ -87,6 +88,33 @@ namespace Coengineer.Portal.Idp.Infrastructure
             {
                 var htmlContent = sourceReader.ReadToEnd();
                 htmlContent = htmlContent.Replace("{{action_url}}", message.ActionUrl);
+
+                bodyBuilder.HtmlBody = htmlContent;
+            }
+            emailMessage.Body = bodyBuilder.ToMessageBody();
+            return emailMessage;
+        }
+
+        private MimeMessage EmailContentGenerationAsync(EmailMessage message)
+        {
+            var emailMessage = new MimeMessage();
+            emailMessage.From.Add(new MailboxAddress(_emailConfig.SmtpDisplayName, _emailConfig.SmtpFrom));
+            emailMessage.To.AddRange(message.To);
+            emailMessage.Subject = message.Subject;
+
+            // Attach body builder template
+            _templateMap.TryGetValue(message.EmailType, out var resourceName);
+
+            var bodyBuilder = new BodyBuilder();
+            using (Stream stream = _emailAssembly.GetManifestResourceStream(resourceName))
+            using (StreamReader sourceReader = new(stream))
+            {
+                var htmlContent = sourceReader.ReadToEnd();
+
+                foreach(var content in message.ContentValueList)
+                {
+                    htmlContent = htmlContent.Replace("{{" + content.Key + "}}", content.Value);
+                }
 
                 bodyBuilder.HtmlBody = htmlContent;
             }

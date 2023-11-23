@@ -85,7 +85,10 @@ namespace Coengineer.Portal.Core
                 // Set Log information
                 dbEntity.CreatorId = UserContext.UserId;
                 dbEntity.CreatedBy = UserContext.FullName;
-                dbEntity.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+                if (dbEntity.CreatedOn == new Instant())
+                {
+                    dbEntity.CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow);
+                }
 
                 // Set authorized user information
                 var authorizedUserType = entity.GetType().GetInterface(nameof(IEntityUserAuthorized));

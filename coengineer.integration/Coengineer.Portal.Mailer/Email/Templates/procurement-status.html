@@ -1,0 +1,71 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <title>Password Reset</title>
+
+  <style type="text/css" rel="stylesheet" media="all">
+    html,
+    body {
+      width: 100% !important;
+      height: 100%;
+
+      margin: 0;
+      line-height: 1.4;
+      -webkit-text-size-adjust: none;
+      font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+      -webkit-box-sizing: border-box;
+      box-sizing: border-box;
+    }
+    a {
+      color: #414EF9;
+    }
+
+    .main-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: block;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .content-wrapper {
+      color: #808080;
+    }
+
+    .footer-wrapper {
+      margin-top: 32px;
+      color: #808080;
+    }
+
+    .button-style {
+      padding: 0.5rem 2rem;
+      background-color: #f47f10;
+      color: white;
+      border-radius: 2px;
+      text-decoration: none;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="main-wrapper">
+    <div class="header-wrapper">
+      <h1>Procurement Item Status Update</h1>
+    </div>
+
+    <div class="content-wrapper">
+      <p><b>Procurement Order: {{order_no}}</b></p>
+      <p><b>Procurement Item Description: {{description}}</b></p>
+      <p>Allocation: {{allocation}}</p>
+      <p>Quantity: {{quantity}}</p>
+      <p>Unit Price: ${{unit_price}}</p>
+      <p>Status is updated to <b>{{status}}</b> and processed by <b>{{processed_by}}</b>.</p>
+    </div>
+  </div>
+</body>
+</html>

@@ -145,6 +145,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 EntityType = entity.EntityType,
                 ApprovalStatus = entity.ApprovalStatus,
                 TaxPercent = taxPercentage,
+                RequestorEmails = entity.RequestorEmails?.Split(",", StringSplitOptions.RemoveEmptyEntries).ToList(),
                 LineItems = entity.LineItems?
                     .OrderBy(item => item.CreatedOn)
                     .Select(lineItem => MapToProcurementLineItemDto(lineItem))

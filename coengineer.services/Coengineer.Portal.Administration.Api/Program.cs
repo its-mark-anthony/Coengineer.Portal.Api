@@ -33,6 +33,8 @@ builder.Services.ConfigureEventSubscribers();
 builder.Services.ConfigureCache(secretsConfig);
 builder.Services.ConfigureBackgroundJobs(secretsConfig);
 builder.Services.ConfigureDocument();
+builder.Services.ConfigureMailer(secretsConfig);
+
 // Setup application builder
 var app = builder.Build();
 if (app.Environment.IsDevelopment())

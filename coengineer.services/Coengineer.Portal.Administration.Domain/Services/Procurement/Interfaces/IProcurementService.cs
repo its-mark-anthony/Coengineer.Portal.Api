@@ -11,7 +11,7 @@ namespace Coengineer.Portal.Administration.Domain
     {
         Task<Response<List<ProcurementDto>>> GetProcurementsAsync(ProcurementsCriteriaDto criteria);
 
-        Task<Response<ProcurementDto>> GetProcurementAsync(Guid id);
+        Task<Response<ProcurementDto>> GetProcurementAsync(Guid id, bool downloadAttachment = true);
 
         Task<Response<IdResponseDto>> CreateProcurementAsync(ProcurementCreateDto payload);
 

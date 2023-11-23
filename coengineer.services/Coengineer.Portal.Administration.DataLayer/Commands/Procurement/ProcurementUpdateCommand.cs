@@ -2,6 +2,7 @@
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using NodaTime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -75,6 +76,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 DbContext.RemoveRange(removeLineItems);
             }
 
+            var counter = 0;
             foreach(var saveItem in _cmd.LineItems)
             {
                 // Skip existing
@@ -82,7 +84,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 {
                     continue;
                 }
-
                 // Add new items
                 _procurement.LineItems.Add(new ProcurementLineItem
                 {
@@ -93,7 +94,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     AccountAllocation = saveItem.AccountAllocation,
                     Quantity = saveItem.Quantity,
                     UnitPrice = saveItem.UnitPrice,
-                    Status = DeliveryStatus.Draft
+                    Status = DeliveryStatus.Draft,
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow.AddSeconds(++counter))
                 });
             }
 
@@ -124,6 +126,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DateOnly OrderDate { get; set; }
         public DateOnly DeliveryDate { get; set; }
         public string Description { get; set; }
+        public IEnumerable<string> RequestorEmails { get; set; }
+
         public DeliverySaveDto Delivery { get; set; }
         public VendorSaveDto Vendor { get; set; }
         public IEnumerable<ProcurementLineItemSaveModel> LineItems { get; set; }

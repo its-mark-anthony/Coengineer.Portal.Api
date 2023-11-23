@@ -67,11 +67,11 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Idp.DataL
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Idp.Domain", "coengineer.services\Coengineer.Portal.Idp.Domain\Coengineer.Portal.Idp.Domain.csproj", "{1EB823F7-9A28-4D16-B035-78A3BFC0AF24}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Idp.Infrastructure", "coengineer.services\Coengineer.Portal.Idp.Infrastructure\Coengineer.Portal.Idp.Infrastructure.csproj", "{55AD13AD-E92A-4EE7-A733-D315D6FE8AA1}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Idp.Models", "coengineer.services\Coengineer.Portal.Idp.Models\Coengineer.Portal.Idp.Models.csproj", "{2272C412-5BE6-408C-B2B5-2A872D3FCFBF}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Idp.Shared", "coengineer.services\Coengineer.Portal.Idp.Shared\Coengineer.Portal.Idp.Shared.csproj", "{E49F4272-1999-4DE3-9F71-9BD472CF8807}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Coengineer.Portal.Mailer", "coengineer.integration\Coengineer.Portal.Mailer\Coengineer.Portal.Mailer.csproj", "{E12E6E20-0ABC-4304-B4AF-8FC9427702B8}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -163,10 +163,6 @@ Global
 		{1EB823F7-9A28-4D16-B035-78A3BFC0AF24}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1EB823F7-9A28-4D16-B035-78A3BFC0AF24}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1EB823F7-9A28-4D16-B035-78A3BFC0AF24}.Release|Any CPU.Build.0 = Release|Any CPU
-		{55AD13AD-E92A-4EE7-A733-D315D6FE8AA1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{55AD13AD-E92A-4EE7-A733-D315D6FE8AA1}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{55AD13AD-E92A-4EE7-A733-D315D6FE8AA1}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{55AD13AD-E92A-4EE7-A733-D315D6FE8AA1}.Release|Any CPU.Build.0 = Release|Any CPU
 		{2272C412-5BE6-408C-B2B5-2A872D3FCFBF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{2272C412-5BE6-408C-B2B5-2A872D3FCFBF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2272C412-5BE6-408C-B2B5-2A872D3FCFBF}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -175,6 +171,10 @@ Global
 		{E49F4272-1999-4DE3-9F71-9BD472CF8807}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E49F4272-1999-4DE3-9F71-9BD472CF8807}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E49F4272-1999-4DE3-9F71-9BD472CF8807}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E12E6E20-0ABC-4304-B4AF-8FC9427702B8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E12E6E20-0ABC-4304-B4AF-8FC9427702B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E12E6E20-0ABC-4304-B4AF-8FC9427702B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E12E6E20-0ABC-4304-B4AF-8FC9427702B8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -204,9 +204,9 @@ Global
 		{D209CADF-C8F9-45F1-9482-38942A0BF669} = {5DF1A261-DA7F-486A-AA48-C457E8A1DA14}
 		{FA82DE02-DAFC-4559-8621-E71AFD405F90} = {5DF1A261-DA7F-486A-AA48-C457E8A1DA14}
 		{1EB823F7-9A28-4D16-B035-78A3BFC0AF24} = {5DF1A261-DA7F-486A-AA48-C457E8A1DA14}
-		{55AD13AD-E92A-4EE7-A733-D315D6FE8AA1} = {5DF1A261-DA7F-486A-AA48-C457E8A1DA14}
 		{2272C412-5BE6-408C-B2B5-2A872D3FCFBF} = {5DF1A261-DA7F-486A-AA48-C457E8A1DA14}
 		{E49F4272-1999-4DE3-9F71-9BD472CF8807} = {5DF1A261-DA7F-486A-AA48-C457E8A1DA14}
+		{E12E6E20-0ABC-4304-B4AF-8FC9427702B8} = {1DA51BA2-370E-40B2-AF9D-F8A38A3CF76F}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {A39BA6AE-4229-46A3-BCDD-C1325A6AD75A}

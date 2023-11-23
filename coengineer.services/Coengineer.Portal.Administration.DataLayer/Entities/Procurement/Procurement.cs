@@ -29,6 +29,8 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid VendorId { get; set; }
 
+        public string RequestorEmails { get; set; }
+
         public virtual Delivery Delivery { get; set; }
 
         public virtual Vendor Vendor { get; set; }
@@ -44,7 +46,15 @@ namespace Coengineer.Portal.Administration.DataLayer
             .FirstOrDefault();
 
         [NotMapped]
-        public ApprovalStatus ApprovalStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
+        public ApprovalStatus LatestStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
+
+        [NotMapped]
+        public bool IsPartialOrDelivered => !LineItems?
+            .Any(item => item.Status == DeliveryStatus.Draft || item.Status == DeliveryStatus.None) ?? false; 
+
+        [NotMapped]
+        public ApprovalStatus ApprovalStatus => (LatestStatus == ApprovalStatus.Approved && IsPartialOrDelivered) ?
+            ApprovalStatus.Delivered : LatestStatus;
 
         public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
 
