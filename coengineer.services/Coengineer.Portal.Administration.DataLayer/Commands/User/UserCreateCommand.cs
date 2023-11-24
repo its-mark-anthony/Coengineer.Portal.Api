@@ -31,7 +31,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 FirstName = _cmd.FirstName,
                 MiddleName = _cmd.MiddleName,
                 LastName = _cmd.LastName,
-                Email = _cmd.Email,
+                Email = _cmd.Email.ToLower(),
                 MobilePhone = _cmd.MobilePhone,
                 TimeZone = _cmd.TimeZone,
                 DepartmentId = _cmd.DepartmentId,

@@ -17,7 +17,14 @@ namespace Coengineer.Portal.Idp.Api
             #endregion
 
             #region Users
-            CreateMap<AuthUserRequestDto, AuthUser>(MemberList.Destination).ReverseMap();
+            CreateMap<AuthUserRequestDto, AuthUser>(MemberList.Destination)
+                .ForMember(
+                    destination => destination.UserName,
+                    opt => opt.MapFrom(source => source.UserName.ToLower()))
+                .ForMember(
+                    destination => destination.Email,
+                    opt => opt.MapFrom(source => source.Email.ToLower()))
+                .ReverseMap();
             CreateMap<AuthUserDto, AuthUser>(MemberList.Destination).ReverseMap();
                 //.ForMember(
                 //    destination => destination.Errors,

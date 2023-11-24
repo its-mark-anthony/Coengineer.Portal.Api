@@ -29,7 +29,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
                     user => _criteria.Ids.Contains(user.Id))
                 .ConditionalWhere(() => !_criteria.Email.IsNullOrEmpty(),
-                    user => _criteria.Email.Equals(user.Email))
+                    user => _criteria.Email.ToLower().Equals(user.Email.ToLower()))
                 .AsNoTracking();
 
             return query.Select(user => new UserIdentityDto

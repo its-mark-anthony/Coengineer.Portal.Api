@@ -5,5 +5,7 @@
         public string Email { get; set; }
 
         public string ResetPasswordUrl { get; set; }
+
+        public string StandardCaseEmail => Email?.ToLower();
     }
 }

@@ -137,7 +137,7 @@ namespace Coengineer.Portal.Idp.Domain
             try
             {
                 // Get User Information
-                var userInfo = await _userManager.FindByNameAsync(loginRequest.UserName);
+                var userInfo = await _userManager.FindByNameAsync(loginRequest.StandardCaseUserName);
                 if (Equals(userInfo, null))
                 {
                     throw new RequestException(
@@ -222,7 +222,7 @@ namespace Coengineer.Portal.Idp.Domain
             try
             {
                 // Get User information
-                var userInfo = await _userManager.FindByEmailAsync(request.Email);
+                var userInfo = await _userManager.FindByEmailAsync(request.StandardCaseEmail);
                 if (Equals(userInfo, null))
                 {
                     throw new RequestException(
@@ -321,7 +321,7 @@ namespace Coengineer.Portal.Idp.Domain
             try
             {
                 // Get User information
-                var userInfo = await _userManager.FindByEmailAsync(request.Email);
+                var userInfo = await _userManager.FindByEmailAsync(request.StandardCaseEmail);
                 if (Equals(userInfo, null))
                 {
                     throw new RequestException(
