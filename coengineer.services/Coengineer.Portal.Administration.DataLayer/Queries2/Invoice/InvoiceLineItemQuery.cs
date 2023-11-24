@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Linq.Expressions;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
-using iText.Layout.Element;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -38,6 +34,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .AsNoTracking();
 
             return query
+                .OrderBy(item => item.CreatedOn)
                 .Select(entity => new InvoiceLineItemDto
                 {
                     Id = entity.Id,
@@ -45,6 +42,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Item = ProjectBudgetMapping.MapToProjectBudgetDto(entity.Item),
                     ItemId = entity.ItemId,
                     ItemType = entity.ItemType,
+                    Label = entity.Label,
                     Description = entity.Description,
                     Quantity = entity.Quantity,
                     UnitPrice = entity.UnitPrice,

@@ -12,7 +12,9 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public InvoiceItemType ItemType { get; set; }
 
-        public string Description { get; set; }
+        public string Label { get; set; }
+        
+        public string Description { get; set; } // title
 
         public string OtherItem { get; set; }
 

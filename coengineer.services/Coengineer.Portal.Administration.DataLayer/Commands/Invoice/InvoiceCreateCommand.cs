@@ -2,6 +2,7 @@
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using NodaTime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -96,17 +97,19 @@ namespace Coengineer.Portal.Administration.DataLayer
         private ICollection<InvoiceLineItem> CreateLineItems()
         {
             if (_cmd.LineItems.IsNullOrEmpty()) { return null; }
-
+            var counter = 0;
             return _cmd.LineItems
                 .Select(item => new InvoiceLineItem()
                 {
                     InvoiceId = Guid.Empty,
                     ItemId = item.ItemId,
                     ItemType = item.ItemType,
+                    Label = item.Label,
                     Description = item.Description,
                     Quantity = item.Quantity,
                     UnitPrice = item.UnitPrice,
                     AccountAllocation = item.AccountAllocation,
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow.AddSeconds(++counter))
                 }).ToArray();
         }
     }

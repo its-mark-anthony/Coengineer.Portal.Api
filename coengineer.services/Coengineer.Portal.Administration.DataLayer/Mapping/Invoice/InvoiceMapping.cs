@@ -29,6 +29,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 EntityId = entity.EntityId,
                 EntityType = entity.EntityType,
                 LineItems = entity.LineItems?
+                    .OrderBy(lineItem => lineItem.CreatedOn)
                     .Select(lineItem => MapToInvoiceLineItemDto(lineItem))
                     .ToArray(),
                 ApprovalStatus = entity.ApprovalStatus,
@@ -66,6 +67,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Item = ProjectBudgetMapping.MapToProjectBudgetDto(lineItem.Item),
                 ItemId = lineItem.ItemId,
                 ItemType = lineItem.ItemType,
+                Label = lineItem.Label,
                 Description = lineItem.Description,
                 Quantity = lineItem.Quantity,
                 UnitPrice = lineItem.UnitPrice,

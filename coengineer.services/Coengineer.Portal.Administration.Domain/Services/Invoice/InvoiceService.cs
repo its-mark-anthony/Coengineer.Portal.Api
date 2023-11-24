@@ -89,14 +89,19 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 var invoice = await _invoicelistQuery
                     .GetQuery(new InvoiceListCriteria() { Id = id, IncludeDetails = true})
-                    .ToListAsync();
-                var mappedEntity = invoice.FirstOrDefault();
+                    .FirstOrDefaultAsync();
+                if (invoice == null)
+                {
+                    Logger.LogError("Invoice with ID: {id} is not found.", id);
+                    return Response<InvoiceDto>.NotFoundError(
+                        $"Invoice with id {id} is not found.");
+                }
 
-                await GetInvoiceStatusAsync(mappedEntity);
+                await GetInvoiceStatusAsync(invoice);
 
-                await GetRelatedAttachmentsAsync(mappedEntity);
+                await GetRelatedAttachmentsAsync(invoice);
 
-                return Response<InvoiceDto>.Success(mappedEntity);
+                return Response<InvoiceDto>.Success(invoice);
             }
             catch (Exception ex)
             {

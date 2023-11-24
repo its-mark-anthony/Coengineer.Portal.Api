@@ -2,6 +2,7 @@
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using NodaTime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -40,6 +41,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 DbContext.RemoveRange(removeLineItems);
             }
 
+            var counter = 0;
             foreach (var saveItem in _cmd.LineItems)
             {
                 // Skip existing
@@ -54,10 +56,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                     InvoiceId = _invoice.Id,
                     ItemId = saveItem.ItemId,
                     ItemType = saveItem.ItemType,
+                    Label = saveItem.Label,
                     Description = saveItem.Description,
                     Quantity = saveItem.Quantity,
                     UnitPrice = saveItem.UnitPrice,
                     AccountAllocation = saveItem.AccountAllocation,
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow.AddSeconds(++counter))
                 });
             }
 
@@ -107,6 +111,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string Item { get; set; }
         public Guid? ItemId { get; set; }
         public InvoiceItemType ItemType { get; set; }
+        public string Label { get; set; }
         public string Description { get; set; }
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }

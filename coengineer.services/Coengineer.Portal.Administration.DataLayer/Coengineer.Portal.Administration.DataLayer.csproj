@@ -119,6 +119,7 @@
     <EmbeddedResource Include="Scripts\Company\202311031518_Remove-companies-table-add-clients-table-and-invoice-vendors.sql" />
     <EmbeddedResource Include="Scripts\Migration\Timesheet\202311092005-Migrate-West-Gate-Tunnel-timesheets.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202311220914_Add-requestor-emails.sql" />
+    <EmbeddedResource Include="Scripts\Invoice\202311231133_Add-label-on-invoice-line-item.sql" />
   </ItemGroup>
 
   <ItemGroup>

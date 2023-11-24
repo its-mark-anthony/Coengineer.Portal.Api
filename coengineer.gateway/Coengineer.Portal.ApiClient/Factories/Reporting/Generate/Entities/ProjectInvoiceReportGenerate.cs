@@ -152,11 +152,19 @@ namespace Coengineer.Portal.ApiClient
 
             // Table row items
             foreach (InvoiceLineItemDto item in lineItems)
-                content.AppendFormat("<tr><td class=\"description\">{0}</td><td class=\"quantity\">{1}</td><td class=\"price\">{2}</td><td class=\"amount\">{3}</td></tr>",
-                    item.DisplayedItem,
+            {
+                // Label + Description(Title)
+                if (!string.IsNullOrEmpty(item.Label))
+                    content.AppendFormat("<tr><td class=\"description\">{0}<br>{1}</td>", item.Label, item.DisplayedItem);
+                else
+                    content.AppendFormat("<tr><td class=\"description\">{0}</td>", item.DisplayedItem);
+
+                content.AppendFormat("<td class=\"quantity\">{0}</td><td class=\"price\">{1}</td><td class=\"amount\">{2}</td></tr>",
                     item.Quantity.ToString("0.00"),
                     "$ " + item.UnitPrice.ToString("#,##0.00"),
                     "$ " + item.Amount.ToString("#,##0.00"));
+            }
+                
 
             return content.ToString();
         }
