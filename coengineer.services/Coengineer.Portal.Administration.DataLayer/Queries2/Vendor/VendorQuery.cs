@@ -24,7 +24,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             var query = context.Vendors.AsNoTracking()
-                .Include(v => v.Attachments)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     v => v.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),

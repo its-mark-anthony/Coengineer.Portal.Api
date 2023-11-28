@@ -16,16 +16,20 @@ namespace Coengineer.Portal.Administration.Domain
         : EntityServiceBase<AdministrationDbContext>, IVendorService
     {
         private readonly IVendorQuery _vendorQuery;
+        private readonly IVendorCreateCommand createCommand;
 
         public VendorService(
             AdministrationDbContext context,
             IMapper mapper,
             ILogger<VendorService> logger,
 
-            IVendorQuery vendorQuery)
+            IVendorQuery vendorQuery,
+
+            IVendorCreateCommand createCommand)
             : base(context, context.UserContext, mapper, logger)
         {
             _vendorQuery = vendorQuery;
+            this.createCommand = createCommand;
         }
 
         public async Task<Response<List<VendorDto>>> GetVendorsAsync(VendorCriteriaDto criteria)
@@ -87,6 +91,30 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex, "Error while patching invoice with id: {id}.", id);
                 return Response<IdResponseDto>.BadRequestError(
                     $"Error while patching invoice with id: {id}.");
+            }
+        }
+
+        public async Task<Response<IdResponseDto>> CreateVendorAsync(VendorCreateDto payload)
+        {
+            try
+            {
+                var commandModel = Mapper.Map<VendorCreateCommandModel>(payload);
+                await createCommand.ExecuteAsync(commandModel);
+
+                var entityResult = createCommand.GetResult();
+
+                return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
+            }
+            catch (DatabaseAccessException dbError)
+            {
+                Logger.LogError(dbError.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(dbError.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error while creating vendor.");
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while creating vendor.");
             }
         }
     }

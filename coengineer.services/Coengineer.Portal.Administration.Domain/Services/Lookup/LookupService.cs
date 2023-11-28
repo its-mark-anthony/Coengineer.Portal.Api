@@ -328,6 +328,7 @@ namespace Coengineer.Portal.Administration.Domain
 
                 vendors = vendors
                     .DistinctBy(v => new { v.Name, v.SupplierReference })
+                    .OrderBy(v => v.Name)
                     .ToList();
 
                 return Response<List<VendorDto>>.Success(vendors, vendors.Count);

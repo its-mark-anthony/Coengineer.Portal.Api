@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.Models
 {
@@ -11,7 +9,5 @@ namespace Coengineer.Portal.Models
         public string SupplierReference { get; set; }
 
         public Address Address { get; set; }
-
-        public ICollection<AttachmentDto> Attachments { get; set; }
     }
 }

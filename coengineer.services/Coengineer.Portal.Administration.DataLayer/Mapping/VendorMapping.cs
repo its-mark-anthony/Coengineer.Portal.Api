@@ -1,7 +1,6 @@
 ﻿using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using System;
-using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -21,16 +20,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                     State = vendor.AddressState,
                     Country = vendor.AddressCountry,
                     PostalCode = vendor.AddressPostalCode,
-                },
-                Attachments = vendor.Attachments?.Select(attachment => new AttachmentDto 
-                { 
-                    Id = attachment.Id,
-                    FileName = attachment.FileName,
-                    EntityId = attachment.EntityId,
-                    EntityType = attachment.EntityType,
-                    FileUrl = attachment.FileUrl,
-                    SavedFileName = attachment.SavedFileName,
-                }).ToArray()
+                }
             };
         }
 

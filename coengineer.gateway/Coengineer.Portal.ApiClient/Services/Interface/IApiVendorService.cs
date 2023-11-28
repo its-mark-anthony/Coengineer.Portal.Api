@@ -13,5 +13,6 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<IdResponseDto>> PatchVendorAsync(
              Guid id,
              VendorPatchDto payload);
+        Task<Response<IdResponseDto>> CreateVendorAsync(VendorCreateDto payload);
     }
 }

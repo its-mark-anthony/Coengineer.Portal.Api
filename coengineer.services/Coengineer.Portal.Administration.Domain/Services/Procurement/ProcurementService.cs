@@ -149,7 +149,7 @@ namespace Coengineer.Portal.Administration.Domain
                         EntityType.Procurement));
 
                 // Upload Attachments
-                await UploadRelatedAttachmentsAsync(entityResult, createPayload.Vendor);
+                await UploadRelatedAttachmentsAsync(entityResult, createPayload.Attachments);
 
                 return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
             }
@@ -192,7 +192,7 @@ namespace Coengineer.Portal.Administration.Domain
                         EntityType.Procurement));
 
                 // Upload Attachments
-                await SaveRelatedAttachmentsAsync(entityResult, updatePayload.Vendor);
+                await SaveRelatedAttachmentsAsync(entityResult, updatePayload.Attachments);
 
                 return Response<IdResponseDto>.Success(new IdResponseDto() { Id = entityResult.Id });
             }
@@ -453,32 +453,29 @@ namespace Coengineer.Portal.Administration.Domain
         #region Helpers
         private async Task GetRelatedAttachmentsAsync(ProcurementDto procurement)
         {
-            if (Equals(procurement.Vendor, null))
-                return;
+            if (Equals(procurement.Attachments, null)) {  return; }
 
             var attachmentResponse = await _attachmentService.GetAttachmentsAsync(
                 new AttachmentsCriteriaDto
                 {
-                    EntityId = procurement.Vendor.Id,
+                    EntityId = procurement.Id,
                     EntityType = EntityType.Procurement,
                 });
 
-            procurement.Vendor.Attachments = attachmentResponse.Data;
+            procurement.Attachments = attachmentResponse.Data;
         }
 
         private async Task UploadRelatedAttachmentsAsync(
             Procurement procurement,
-            VendorSaveDto vendor)
+            IEnumerable<AttachmentRequestDto> attachments)
         {
-            if (Equals(vendor, null) ||
-                vendor.Attachments.IsNullOrEmpty())
-                return;
+            if (attachments.IsNullOrEmpty()) { return; } 
 
-            var saveAttachments = vendor.Attachments
+            var saveAttachments = attachments
                 .Where(entity => !entity.IsExisting)
                 .Select(file => new AttachmentUploadDto()
                 {
-                    EntityId = procurement.Vendor.Id,
+                    EntityId = procurement.Id,
                     EntityType = EntityType.Procurement,
                     FileName = file.FileName,
                     SavedFileName = CommonUtility.AddTimeStamp(file.FileName),
@@ -492,13 +489,12 @@ namespace Coengineer.Portal.Administration.Domain
 
         private async Task SaveRelatedAttachmentsAsync(
             Procurement procurement,
-            VendorSaveDto vendor)
+            IEnumerable<AttachmentRequestDto> attachments)
         {
             // Determine removed attachments
-            var attachmentList = vendor?.Attachments;
-            var allAttachments = procurement.Vendor?.Attachments;
-            var removeAttachments = allAttachments?.Where(source => !attachmentList.IsNullOrEmpty() ?
-                !attachmentList.Any(attachment => attachment.Id.HasValue ?
+            var allAttachments = procurement.Attachments;
+            var removeAttachments = allAttachments?.Where(source => !attachments.IsNullOrEmpty() ?
+                !attachments.Any(attachment => attachment.Id.HasValue ?
                         attachment.Id.Value.Equals(source.Id) : false) : true)
                 .ToList();
 
@@ -507,7 +503,7 @@ namespace Coengineer.Portal.Administration.Domain
                 foreach (var record in removeAttachments)
                     await _attachmentService.DeleteAttachmentAsync(record.Id);
 
-            await UploadRelatedAttachmentsAsync(procurement, vendor);
+            await UploadRelatedAttachmentsAsync(procurement, attachments);
         }
 
         #endregion

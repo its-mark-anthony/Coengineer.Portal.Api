@@ -36,7 +36,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 EntityType = _cmd.EntityType,
                 Status = InvoiceStatus.Draft,
                 VendorId = _invoiceVendor?.Id,
-                Vendor = _invoiceVendor ?? InvoiceMapping.MapInvoiceVendorSaveDtoToVendor(_cmd.InvoiceVendorDetails),
+                Vendor = _invoiceVendor == null ? 
+                    InvoiceMapping.MapInvoiceVendorSaveDtoToVendor(_cmd.InvoiceVendorDetails) : null,
                 LineItems = CreateLineItems()
             };
 

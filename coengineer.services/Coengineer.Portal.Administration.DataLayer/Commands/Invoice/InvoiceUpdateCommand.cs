@@ -30,7 +30,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             _invoice.PaymentDate = _cmd.PaymentDate;
 
             _invoice.VendorId = _invoiceVendor?.Id;
-            _invoice.Vendor = _invoiceVendor ?? InvoiceMapping.MapInvoiceVendorSaveDtoToVendor(_cmd.InvoiceVendorDetails);
+            _invoice.Vendor = _invoiceVendor == null ?
+                    InvoiceMapping.MapInvoiceVendorSaveDtoToVendor(_cmd.InvoiceVendorDetails) : null;
 
             // Remove not existing
             var removeLineItems = _invoice.LineItems

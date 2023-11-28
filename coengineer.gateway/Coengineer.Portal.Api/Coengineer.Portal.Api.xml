@@ -1863,5 +1863,11 @@
             <param name="id">Id of the target entity to be patched.</param>
             <param name="payload">Payload to patched the entity.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.VendorsController.CreateAsync(Coengineer.Portal.Models.VendorCreateDto)">
+            <summary>
+            Create vendor
+            </summary>
+            <param name="payload">Payload to patched the entity.</param>
+        </member>
     </members>
 </doc>

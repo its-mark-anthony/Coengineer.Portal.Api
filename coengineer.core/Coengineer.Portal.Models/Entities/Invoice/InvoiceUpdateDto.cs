@@ -12,6 +12,8 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<InvoiceLineItemSaveDto> LineItems { get; set; }
 
+        public IEnumerable<AttachmentRequestDto> Attachments { get; set; }
+
         public InvoiceVendorSaveDto InvoiceVendorDetails { get; set; }
     }
 

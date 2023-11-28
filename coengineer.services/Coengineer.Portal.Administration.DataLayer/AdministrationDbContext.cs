@@ -39,19 +39,20 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<CoreSettingCategory> CoreSettingCategories { get; set; }
         public DbSet<CoreSetting> CoreSettings { get; set; }
 
-
-
         // Setting (general)
         public DbSet<SettingCompany> SettingCompanies { get; set; }
         public DbSet<SettingUser> SettingUsers { get; set; }
 
         public DbSet<Attachment> Attachments { get; set; }
 
+        /* Procurement */
         public DbSet<Procurement> Procurements { get; set; }
         public DbSet<ProcurementLineItem> ProcurementLineItems { get; set; }
+        public DbSet<ProcurementVendor> ProcurementVendors { get; set; }
         public DbSet<Delivery> Deliveries { get; set; }
         public DbSet<Vendor> Vendors { get; set; }
 
+        /* Project */
         public DbSet<Project> Projects { get; set; }
         public DbSet<ProjectTask> ProjectTasks { get; set; }
         public DbSet<ProjectBudget> ProjectBudgets { get; set; }
@@ -60,14 +61,18 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<ProjectClientEngagementPurchaseOrder> ProjectClientEngagementPurchaseOrders { get; set; }
         public DbSet<ProjectBudgetTemplate> ProjectBudgetTemplates { get; set; }
 
+        /* Timesheets */
         public DbSet<Timesheet> Timesheets { get; set; }
         public DbSet<TimesheetDaily> TimesheetDailies { get; set; }
         public DbSet<TimesheetEntry> TimesheetEntries { get; set; }
+
+        /* Timeoffs */
         public DbSet<Timeoff> Timeoffs { get; set; }
         public DbSet<TimeoffRange> TimeoffRanges { get; set; }
 
         public DbSet<ApprovalHistory> ApprovalHistories { get; set; }
 
+        /* Invoices */
         public DbSet<Invoice> Invoices { get; set; }
         public DbSet<InvoiceLineItem> InvoiceLineItems { get; set; }
         public DbSet<InvoiceVendor> InvoiceVendors { get; set; }

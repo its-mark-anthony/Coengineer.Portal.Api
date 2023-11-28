@@ -7,11 +7,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public void Configure(EntityTypeBuilder<Vendor> builder)
         {
-            builder
-                .HasMany(vendor => vendor.Attachments)
-                .WithOne()
-                .HasForeignKey(attachments => attachments.EntityId)
-                .OnDelete(DeleteBehavior.NoAction);
+
         }
     }
 }

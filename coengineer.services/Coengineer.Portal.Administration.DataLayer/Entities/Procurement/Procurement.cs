@@ -33,9 +33,11 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual Delivery Delivery { get; set; }
 
-        public virtual Vendor Vendor { get; set; }
+        public virtual ProcurementVendor Vendor { get; set; }
 
         public virtual Project Project { get; set; }
+
+        public virtual ICollection<Attachment> Attachments { get; set; }
 
         [NotMapped]
         public ApprovalHistory LatestHistory => ApprovalHistories?

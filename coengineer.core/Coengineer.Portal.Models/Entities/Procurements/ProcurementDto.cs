@@ -27,13 +27,15 @@ namespace Coengineer.Portal.Models
 
         public DeliveryDto Delivery { get; set; }
 
-        public VendorDto Vendor { get; set; }
+        public ProcurementVendorDto Vendor { get; set; }
 
         public decimal TaxPercent { get; set; }
 
         public IEnumerable<string> RequestorEmails { get; set; }
 
         public ICollection<ProcurementLineItemDto> LineItems { get; set; }
+
+        public ICollection<AttachmentDto> Attachments { get; set; }
 
         public decimal TotalAmount => TotalItemAmount + (IsApplyGst ? TotalGST : 0M);
 

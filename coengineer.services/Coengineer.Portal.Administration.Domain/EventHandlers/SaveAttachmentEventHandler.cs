@@ -64,14 +64,9 @@ namespace Coengineer.Portal.Administration.Domain
                 var response = await _attachmentService.UploadAttachmentAsync(request);
                 if (response.Succeeded)
                 {
-                    var jobInfo = new AttachmentJobInfo()
-                    {
-                        FileName = response.Data.FileName,
-                        AttachmentId = response.Data.Id
-                    };
                     taskProcessor
                         .SetStatus(JobStatus.Completed)
-                        .SetResourceObject(jobInfo);
+                        .SetResourceObject(null);
                 }
                 else
                 {

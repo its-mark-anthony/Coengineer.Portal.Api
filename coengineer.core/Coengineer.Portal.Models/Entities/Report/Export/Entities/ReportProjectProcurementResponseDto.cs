@@ -22,7 +22,7 @@ namespace Coengineer.Portal.Models
         public DeliveryDto Delivery { get; set; }
 
         [DisplayName("Vendor")]
-        public VendorDto Vendor { get; set; }
+        public ProcurementVendorDto Vendor { get; set; }
 
         [DisplayName("GST Percent")]
         public decimal GSTPercent { get; set; }

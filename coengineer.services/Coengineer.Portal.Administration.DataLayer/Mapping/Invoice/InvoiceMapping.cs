@@ -32,6 +32,15 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .OrderBy(lineItem => lineItem.CreatedOn)
                     .Select(lineItem => MapToInvoiceLineItemDto(lineItem))
                     .ToArray(),
+                Attachments = entity.Attachments?.Select(attachment => new AttachmentDto
+                {
+                    Id = attachment.Id,
+                    FileName = attachment.FileName,
+                    EntityId = attachment.EntityId,
+                    EntityType = attachment.EntityType,
+                    FileUrl = attachment.FileUrl,
+                    SavedFileName = attachment.SavedFileName,
+                }).ToArray(),
                 ApprovalStatus = entity.ApprovalStatus,
                 ApprovalProcessor = new ApprovalProcessorDto()
                 {
@@ -92,15 +101,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Country = vendor.AddressCountry,
                     PostalCode = vendor.AddressPostalCode,
                 },
-                Attachments = attachments?.Select(attachment => new AttachmentDto
-                {
-                    Id = attachment.Id,
-                    FileName = attachment.FileName,
-                    EntityId = attachment.EntityId,
-                    EntityType = attachment.EntityType,
-                    FileUrl = attachment.FileUrl,
-                    SavedFileName = attachment.SavedFileName,
-                }).ToArray()
             };
         }
 

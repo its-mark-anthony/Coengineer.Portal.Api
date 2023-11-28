@@ -1,6 +1,5 @@
 ﻿using FluentValidation;
 using System;
-using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -13,8 +12,6 @@ namespace Coengineer.Portal.Models
         public string SupplierReference { get; set; }
 
         public AddressSaveDto Address { get; set; }
-
-        public IEnumerable<AttachmentRequestDto> Attachments { get; set; }
     }
 
     public class InvoiceVendorSaveDtoValidator : AbstractValidator<InvoiceVendorSaveDto>

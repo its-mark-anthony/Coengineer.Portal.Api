@@ -15,7 +15,5 @@ namespace Coengineer.Portal.Models
         public string SupplierReference { get; set; }
 
         public Address Address { get; set; }
-
-        public ICollection<AttachmentDto> Attachments { get; set; }
     }
 }

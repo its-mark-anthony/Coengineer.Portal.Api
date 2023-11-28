@@ -1,5 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using FluentValidation;
+using System;
 
 namespace Coengineer.Portal.Models
 {
@@ -15,6 +15,18 @@ namespace Coengineer.Portal.Models
 
         public AddressSaveDto Address { get; set; }
 
-        public IEnumerable<AttachmentRequestDto> Attachments { get; set; }
+    }
+
+    public class VendorSaveDtoValidator : AbstractValidator<VendorSaveDto>
+    {
+        public VendorSaveDtoValidator()
+        {
+            When(v => !v.Id.HasValue, () =>
+            {
+                RuleFor(x => x.Name).NotEmpty();
+                RuleFor(x => x.SupplierReference).NotEmpty();
+                RuleFor(x => x.Address).SetValidator(x => new AddressSaveDtoValidator());
+            });
+        }
     }
 }

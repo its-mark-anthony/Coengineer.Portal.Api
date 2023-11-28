@@ -20,6 +20,7 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         private ICollection<Procurement> _procurements;
         private Procurement _createEntityRef;
+        private ProcurementVendor _procurementVendor;
 
         public ProcurementCreateCommand(AdministrationDbContext dbContext)
             : base(dbContext, dbContext.UserContext)
@@ -39,7 +40,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                 EntityId = _cmd.EntityId,
                 EntityType = _cmd.EntityType,
                 Delivery = DeliveryMapping.MapDeliverySaveDtotoDelivery(_cmd.Delivery),
-                Vendor = VendorMapping.MapVendorSaveDtoToVendor(_cmd.Vendor),
+                VendorId = _procurementVendor == null ? Guid.Empty : _procurementVendor.Id,
+                Vendor = _procurementVendor == null ?
+                    ProcurementMapping.MapProcurementVendorSaveDtoToVendor(_cmd.ProcurementVendorDetails) : null,
                 LineItems = CreateLineItems(),
                 RequestorEmails = !_cmd.RequestorEmails.IsNullOrEmpty() ? string.Join(',', _cmd.RequestorEmails) : string.Empty,
             };
@@ -56,20 +59,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 }
                 _createEntityRef.DeliveryId = _cmd.Delivery.Id.Value;
                 _createEntityRef.Delivery = null;
-            }
-
-            // Update existing Vendor
-            if (!Equals(_cmd.Vendor?.Id, null) && _cmd.Vendor.Id != Guid.Empty)
-            {
-                var vendor = context.Vendors
-                    .SingleOrDefault(vendor => vendor.Id == _cmd.Vendor.Id);
-                if (vendor != null)
-                {
-                    vendor = VendorMapping.MapVendorSaveDtoToVendor(_cmd.Vendor);
-                    await Task.Run(() => DbContext.UpdateRange(vendor));
-                }
-                _createEntityRef.VendorId = _cmd.Vendor.Id.Value;
-                _createEntityRef.Vendor = null;
             }
 
             // Update user name for User Id
@@ -100,6 +89,18 @@ namespace Coengineer.Portal.Administration.DataLayer
                 _errorMessages.Add($"Order No: {_cmd.OrderNo}, already exist. Please set a different name.");
                 return false;
             }
+
+            // If same information exists apply same Procurement Vendor record
+            _procurementVendor = context.ProcurementVendors
+                .Where(i => i.VendorId == _cmd.ProcurementVendorDetails.VendorId &&
+                    i.Name == _cmd.ProcurementVendorDetails.Name &&
+                    i.SupplierReference == _cmd.ProcurementVendorDetails.SupplierReference)
+                .Where(i => i.AddressStreet == _cmd.ProcurementVendorDetails.Address.Street &&
+                    i.AddressCity == _cmd.ProcurementVendorDetails.Address.City &&
+                    i.AddressCountry == _cmd.ProcurementVendorDetails.Address.Country &&
+                    i.AddressState == _cmd.ProcurementVendorDetails.Address.State &&
+                    i.AddressPostalCode == _cmd.ProcurementVendorDetails.Address.PostalCode)
+                .FirstOrDefault();
 
             if (_cmd.EntityType == EntityType.Project)
             {
@@ -178,7 +179,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid EntityId { get; set; }
         public EntityType EntityType { get; set; }
         public DeliverySaveDto Delivery { get; set; }
-        public VendorSaveDto Vendor { get; set; }
+        public ProcurementVendorSaveDto ProcurementVendorDetails { get; set; }
         public IEnumerable<ProcurementLineItemCreateCommandModel> LineItems { get; set; }
     }
 }

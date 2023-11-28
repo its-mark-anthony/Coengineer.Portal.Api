@@ -79,5 +79,17 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiVendorService.PatchVendorAsync(id, payload);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Create vendor
+        /// </summary>
+        /// <param name="payload">Payload to patched the entity.</param>
+        [HttpPost]
+        [Route("vendors")]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.UnprocessableEntity)]
+        [AuthorizePermission(PermissionCode.VendorEdit)]
+        public async Task<IActionResult> CreateAsync([FromBody] VendorCreateDto payload)
+            => ApiResponse(await _apiVendorService.CreateVendorAsync(payload));
     }
 }

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using Coengineer.Portal.Core;
-using Coengineer.Portal.Shared;
+﻿using Coengineer.Portal.Core;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -21,8 +17,5 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string AddressPostalCode { get; set; }
 
         public string AddressCountry { get; set; }
-
-        [NotMapped]
-        public virtual ICollection<Attachment> Attachments { get; set; }
     }
 }

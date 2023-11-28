@@ -50,5 +50,7 @@ namespace Coengineer.Portal.Models
         public decimal InvoiceTotalAmount => TotalAmount + TotalGSTAmount;
 
         public InvoiceVendorDto Vendor { get; set; }
+
+        public ICollection<AttachmentDto> Attachments { get; set; }
     }
 }

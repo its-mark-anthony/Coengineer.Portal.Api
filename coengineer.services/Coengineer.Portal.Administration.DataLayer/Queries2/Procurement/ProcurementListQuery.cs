@@ -1,10 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -29,8 +29,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(procurement => procurement.LineItems)
                 .Include(procurement => procurement.ApprovalHistories)
                 .Include(procurement => procurement.EntityModuleApprovalPaths)
+                .Include(procurement => procurement.Attachments)
                 .Include(procurement => procurement.Vendor)
-                    .ThenInclude(vendor => vendor.Attachments)
                 .ConditionalInclude(() => _criteria.IncludeDetails,
                     procurement => procurement.Delivery)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
@@ -73,7 +73,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Filter by Vendor Supplier Reference
             if (!string.IsNullOrWhiteSpace(_criteria.SupplierName))
             {
-                var vendorsId = context.Vendors.AsNoTracking()
+                var vendorsId = context.ProcurementVendors.AsNoTracking()
                     .WherePropertyContains((_criteria.SupplierName, vendor => vendor.Name))
                     .Select(v => v.Id);
 
@@ -148,10 +148,19 @@ namespace Coengineer.Portal.Administration.DataLayer
                 RequestorEmails = entity.RequestorEmails?.Split(",", StringSplitOptions.RemoveEmptyEntries).ToList(),
                 LineItems = entity.LineItems?
                     .OrderBy(item => item.CreatedOn)
-                    .Select(lineItem => MapToProcurementLineItemDto(lineItem))
+                    .Select(lineItem => ProcurementMapping.MapToProcurementLineItemDto(lineItem))
                     .ToArray(),
-                Delivery = MapToDeliveryDto(entity.Delivery),
-                Vendor = MapToVendorDto(entity.Vendor),
+                Delivery = DeliveryMapping.MapToDeliveryDto(entity.Delivery),
+                Vendor = ProcurementMapping.MapToProcurementVendorDto(entity.Vendor),
+                Attachments = entity.Attachments?.Select(attachment => new AttachmentDto
+                {
+                    Id = attachment.Id,
+                    FileName = attachment.FileName,
+                    EntityId = attachment.EntityId,
+                    EntityType = attachment.EntityType,
+                    FileUrl = attachment.FileUrl,
+                    SavedFileName = attachment.SavedFileName,
+                }).ToArray(),
                 ApprovalProcessor = new ApprovalProcessorDto()
                 {
                     PreviousApprover = entity.LatestHistory?.Approver?.GenerateDisplayName(),
@@ -179,60 +188,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                     Code = entity.Project.Code,
                     TenantId = entity.Project.TenantId,
                     CompanyId = entity.Project.CompanyId,
-                }
-            };
-        }
-
-        private static ProcurementLineItemDto MapToProcurementLineItemDto(ProcurementLineItem lineItem)
-        {
-            return new ProcurementLineItemDto()
-            {
-                Id = lineItem.Id,
-                ProcurementId = lineItem.ProcurementId,
-                ItemId = lineItem.ItemId,
-                ItemType = lineItem.ItemType,
-                Description = lineItem.Description,
-                AccountAllocation = lineItem.AccountAllocation,
-                Quantity = lineItem.Quantity,
-                UnitPrice = lineItem.UnitPrice,
-                Status = lineItem.Status
-            };
-        }
-
-        private static DeliveryDto MapToDeliveryDto(Delivery delivery)
-        {
-            return (delivery == null) ? null : new DeliveryDto
-            {
-                Id = delivery.Id,
-                ContactUserName = delivery.ContactUserName,
-                ContactUserId = delivery.ContactUserId,
-                ContactPhone = delivery.ContactPhone,
-                Instructions = delivery.Instructions,
-                Address = new Address
-                {
-                    Street = delivery.AddressStreet,
-                    City = delivery.AddressCity,
-                    State = delivery.AddressState,
-                    PostalCode = delivery.AddressPostalCode,
-                    Country = delivery.AddressCountry,
-                }
-            };
-        }
-
-        private static VendorDto MapToVendorDto(Vendor vendor)
-        {
-            return (vendor == null) ? null : new VendorDto
-            {
-                Id = vendor.Id,
-                Name = vendor.Name,
-                SupplierReference = vendor.SupplierReference,
-                Address = new Address
-                {
-                    Street = vendor.AddressStreet,
-                    City = vendor.AddressCity,
-                    State = vendor.AddressState,
-                    PostalCode = vendor.AddressPostalCode,
-                    Country = vendor.AddressCountry,
                 }
             };
         }

@@ -74,5 +74,18 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
             }
         }
+
+        public async Task<Response<IdResponseDto>> CreateVendorAsync(VendorCreateDto payload)
+        {
+            try
+            {
+                return await CreateEntityAsync<IdResponseDto, VendorCreateDto>(payload);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception, $"Error on creating new vendor.");
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
     }
 }

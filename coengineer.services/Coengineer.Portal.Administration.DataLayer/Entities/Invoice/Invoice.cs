@@ -44,7 +44,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public virtual InvoiceVendor Vendor { get; set; }
 
-        public virtual ICollection<Attachment> Attachments { get; set; }    
+        public virtual ICollection<Attachment> Attachments { get; set; }
 
         /* NotMapped Properties */
         [NotMapped]

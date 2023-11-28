@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             builder
                 .HasOne(procurement => procurement.Vendor)
                 .WithOne()
-                .HasPrincipalKey<Vendor>(vendorDetail => vendorDetail.Id)
+                .HasPrincipalKey<ProcurementVendor>(vendorDetail => vendorDetail.Id)
                 .HasForeignKey<Procurement>(procurement => procurement.VendorId)
                 .OnDelete(DeleteBehavior.NoAction);
 
@@ -45,6 +45,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne()
                 .HasForeignKey<Procurement>(procurement => procurement.EntityId)
                 .HasPrincipalKey<Project>(project => project.Id)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            builder
+                .HasMany(procurement => procurement.Attachments)
+                .WithOne()
+                .HasForeignKey(attachments => attachments.EntityId)
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }

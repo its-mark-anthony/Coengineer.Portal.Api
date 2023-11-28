@@ -16,9 +16,11 @@ namespace Coengineer.Portal.Models
 
         public IEnumerable<string> RequestorEmails { get; set; }
 
+        public IEnumerable<AttachmentRequestDto> Attachments { get; set; }
+
         public DeliverySaveDto Delivery { get; set; }
 
-        public VendorSaveDto Vendor { get; set; }
+        public ProcurementVendorSaveDto ProcurementVendorDetails { get; set; }
 
         public IEnumerable<ProcurementLineItemSaveDto> LineItems { get; set; }
     }
@@ -30,7 +32,7 @@ namespace Coengineer.Portal.Models
             RuleFor(x => x.OrderDate).NotEmpty();
             RuleFor(x => x.DeliveryDate).NotEmpty()
                 .GreaterThanOrEqualTo(x => x.OrderDate).WithMessage("Delivery Date must be after Order Date.");
-            RuleFor(x => x.Vendor).SetValidator(new VendorSaveDtoValidator());
+            RuleFor(x => x.ProcurementVendorDetails).SetValidator(new ProcurementVendorSaveDtoValidator());
             RuleFor(x => x.Delivery).SetValidator(new DeliverySaveDtoValidator());
             RuleForEach(x => x.LineItems).SetValidator(new ProcurementLineItemSaveDtoValidator());
         }
