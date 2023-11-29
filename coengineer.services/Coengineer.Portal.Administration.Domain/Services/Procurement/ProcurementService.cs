@@ -429,10 +429,12 @@ namespace Coengineer.Portal.Administration.Domain
                     var updateContentList = new Dictionary<string, string>
                         {
                             { "order_no", patchChanges.OrderNo },
+                            { "code", patchChanges.LineItem.Code },
+                            { "description", patchChanges.LineItem.Description },
                             { "allocation", patchChanges.LineItem.AccountAllocation.ToString()},
                             { "quantity", patchChanges.LineItem.Quantity.ToString()},
-                            { "unit_price", patchChanges.LineItem.UnitPrice.ToString()},
-                            { "description", patchChanges.LineItem.Description },
+                            { "unit_price", patchChanges.LineItem.UnitPrice.ToString("F")},
+                            { "amount", patchChanges.LineItem.TotalAmount.ToString("F")},
                             { "status", patchChanges.LineItem.Status.ToString() },
                             { "processed_by", UserContext.FullName}
                         };
@@ -440,7 +442,7 @@ namespace Coengineer.Portal.Administration.Domain
                     var updateStatus = new EmailMessage(
                         EmailType.ProcurementStatus,
                         patchChanges.NotificationEmails,
-                        $" {patchChanges.LineItem.Status}: {patchChanges.OrderNo} - {patchChanges.LineItem.Description}",
+                        $"[{patchChanges.OrderNo}] - {patchChanges.LineItem.Code}: {patchChanges.LineItem.Status}",
                         updateContentList, null);
 
                     // Send Notification Update to subscribe users
