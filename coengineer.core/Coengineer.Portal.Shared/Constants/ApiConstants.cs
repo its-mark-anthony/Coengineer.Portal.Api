@@ -175,6 +175,10 @@
         public const string AutoApproveComment = "Auto-Approve for Same Approver";
         #endregion
 
+        #region Email Message
+        public const string EmailSubjectPortal = "Portal";
+        #endregion
+
         #region Delimeters
         public const string DelimeterComma = ",";
         #endregion

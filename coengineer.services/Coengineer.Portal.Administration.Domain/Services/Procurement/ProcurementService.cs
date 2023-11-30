@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
@@ -439,10 +440,17 @@ namespace Coengineer.Portal.Administration.Domain
                             { "processed_by", UserContext.FullName}
                         };
 
+                    // [Portal] (PO/Reference) - Title/Brief Description (max 20 chars) or PO-Item
+                    var emailSubject = new StringBuilder();
+                    emailSubject.AppendFormat("[{0}] ({1}) - {2}",
+                        ApiConstants.EmailSubjectPortal,
+                        patchChanges.OrderNo,
+                        patchChanges.LineItem.Code);
+
                     var updateStatus = new EmailMessage(
                         EmailType.ProcurementStatus,
                         patchChanges.NotificationEmails,
-                        $"[{patchChanges.OrderNo}] - {patchChanges.LineItem.Code}: {patchChanges.LineItem.Status}",
+                        emailSubject.ToString(),
                         updateContentList, null);
 
                     // Send Notification Update to subscribe users
