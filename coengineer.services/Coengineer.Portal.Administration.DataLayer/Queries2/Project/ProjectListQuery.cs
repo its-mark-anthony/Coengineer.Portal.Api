@@ -68,6 +68,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                     project => project.Name.Contains(_criteria.CompanyName))
                 .ConditionalWhere(() => !_criteria.Statuses.IsNullOrEmpty(),
                     project => _criteria.Statuses.Contains(project.Status))
+                .ConditionalWhere(() => _criteria.ShowNotClosedProject.HasValue,
+                    project => _criteria.ShowNotClosedProject.Value ?
+                    project.Status != ProjectStatus.Closed : project.Status == ProjectStatus.Closed)
                 .ConditionalWhere(() => _criteria.StartDate.HasValue,
                     project => project.StartDate >= _criteria.StartDate)
                 .ConditionalWhere(() => _criteria.EndDate.HasValue,
@@ -133,6 +136,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public IEnumerable<Guid> TaskIds { get; set; }
 
         public string CompanyName { get; set; }
+
+        public bool? ShowNotClosedProject { get; set; } // Used of lookup
 
         public bool IncludeDetails { get; set; }
 

@@ -202,7 +202,7 @@ namespace Coengineer.Portal.Administration.Domain
                 {
                     projects = await Task.Run(() => _projectQuery.GetQuery(new ProjectListCriteria()
                     {
-                        Statuses = new List<ProjectStatus>() { ProjectStatus.Open },
+                        ShowNotClosedProject = true,
                         ShowAllProjects = true,
                         ShowAllByTenant = true,
                     }).Cast<ProjectDto>().ToList());
@@ -350,7 +350,7 @@ namespace Coengineer.Portal.Administration.Domain
                 {
                     projects = await Task.Run(() => _projectQuery.GetQuery(new ProjectListCriteria()
                     {
-                        Statuses = new List<ProjectStatus>() { ProjectStatus.Open },
+                        ShowNotClosedProject = true,
                         ShowAllProjects = true,
                         ShowAllByTenant = true,
                     }).Cast<ProjectDto>().ToList());
