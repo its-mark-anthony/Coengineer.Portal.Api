@@ -184,6 +184,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                         {
                             Id = ranges.Id,
                             UserId = ranges.UserId,
+                            StartDate = ranges.StartDate,
+                            EndDate = ranges.EndDate,
+                            ApprovalStatus = timeOffRangesHistories
+                                .Where(history => history.EntityId == ranges.Id)
+                                .Where(history => history.BatchNumber == ranges.ApprovalHistories.Max(approval => approval.BatchNumber))
+                                .OrderByDescending(history => history.CreatedOn)
+                                .Take(1).FirstOrDefault().EntityStatus,
                             Timeoffs = ranges.Timeoffs
                             .Where(timeoff => timeoff.DateEntry >= timesheet.DateFrom &&
                                        timeoff.DateEntry <= timesheet.DateTo &&
@@ -191,6 +198,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                             .Select(timeoff => new TimeoffDto
                             {
                                 Id = timeoff.Id,
+                                UserId = ranges.UserId,
                                 TimeoffRangeId = timeoff.TimeoffRangeId,
                                 Range = timeoff.Range,
                                 Comment = timeoff.Comment,
