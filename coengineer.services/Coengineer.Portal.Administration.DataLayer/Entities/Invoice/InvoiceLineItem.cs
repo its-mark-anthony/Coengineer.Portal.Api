@@ -18,7 +18,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string OtherItem { get; set; }
 
-        public int Quantity { get; set; }
+        public decimal Quantity { get; set; }
 
         public decimal UnitPrice { get; set; }
 

@@ -122,6 +122,7 @@
     <EmbeddedResource Include="Scripts\Invoice\202311231133_Add-label-on-invoice-line-item.sql" />
     <EmbeddedResource Include="Scripts\User\202311232041_Update-email-to-unique-constraint.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202311241802_Update-procurement-attachments-and-create-procurement-vendors.sql" />
+    <EmbeddedResource Include="Scripts\Invoice\202312050847_Update-invoice-item-quantity-to-numeric.sql" />
   </ItemGroup>
 
   <ItemGroup>
