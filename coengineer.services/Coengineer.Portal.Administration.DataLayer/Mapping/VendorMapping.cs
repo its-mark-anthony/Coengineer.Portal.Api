@@ -12,7 +12,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = vendor.Id,
                 Name = vendor.Name,
-                SupplierReference = vendor.SupplierReference,
                 Address = new Address
                 {
                     Street = vendor.AddressStreet,
@@ -30,7 +29,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 Id = entity.Id ?? Guid.Empty,
                 Name = entity.Name,
-                SupplierReference = entity.SupplierReference,
                 AddressStreet = entity.Address?.Street,
                 AddressCity = entity.Address?.City,
                 AddressState = entity.Address?.State,

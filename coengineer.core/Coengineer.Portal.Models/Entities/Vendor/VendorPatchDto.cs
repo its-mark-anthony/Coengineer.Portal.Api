@@ -6,8 +6,6 @@ namespace Coengineer.Portal.Models
     {
         public string Name { get; set; }
 
-        public string SupplierReference { get; set; }
-
         public Address Address { get; set; }
     }
 }

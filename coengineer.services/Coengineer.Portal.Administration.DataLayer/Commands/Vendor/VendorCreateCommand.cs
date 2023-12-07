@@ -23,7 +23,6 @@ namespace Coengineer.Portal.Administration.DataLayer
             var createEntityRef = new Vendor()
             {
                 Name = _cmd.Name,
-                SupplierReference = _cmd.SupplierReference,
                 AddressStreet = _cmd.Address?.Street,
                 AddressCity = _cmd.Address?.City,
                 AddressState = _cmd.Address?.State,
@@ -40,11 +39,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             var clientExists = context.Vendors.AsNoTracking()
-                .Any(v => v.Name == _cmd.Name && v.SupplierReference == _cmd.SupplierReference);
+                .Any(v => v.Name == _cmd.Name);
             if (clientExists)
             {
-                _errorMessages.Add($"Vendor Name: {_cmd.Name} and Supplier Reference: {_cmd.SupplierReference}," +
-                    $" already exist. Please set a different name or supplier.");
+                _errorMessages.Add($"Vendor Name: {_cmd.Name}," +
+                    $" already exist. Please set a different vendor name.");
                 return false;
             }
 
@@ -55,7 +54,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     public class VendorCreateCommandModel
     {
         public string Name { get; set; }
-        public string SupplierReference { get; set; }
         public AddressSaveDto Address { get; set; }
     }
 }

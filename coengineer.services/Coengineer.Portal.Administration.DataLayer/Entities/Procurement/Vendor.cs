@@ -6,8 +6,6 @@ namespace Coengineer.Portal.Administration.DataLayer
     {
         public string Name { get; set; }
 
-        public string SupplierReference { get; set; }
-
         public string AddressStreet { get; set; }
 
         public string AddressCity { get; set; }

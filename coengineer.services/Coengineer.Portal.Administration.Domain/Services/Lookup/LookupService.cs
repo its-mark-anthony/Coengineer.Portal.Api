@@ -327,7 +327,7 @@ namespace Coengineer.Portal.Administration.Domain
                     .ToListAsync();
 
                 vendors = vendors
-                    .DistinctBy(v => new { v.Name, v.SupplierReference })
+                    .DistinctBy(v => new { v.Name })
                     .OrderBy(v => v.Name)
                     .ToList();
 
