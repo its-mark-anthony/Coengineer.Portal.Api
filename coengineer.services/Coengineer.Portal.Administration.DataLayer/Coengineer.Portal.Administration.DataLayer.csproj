@@ -123,6 +123,7 @@
     <EmbeddedResource Include="Scripts\User\202311232041_Update-email-to-unique-constraint.sql" />
     <EmbeddedResource Include="Scripts\Procurement\202311241802_Update-procurement-attachments-and-create-procurement-vendors.sql" />
     <EmbeddedResource Include="Scripts\Invoice\202312050847_Update-invoice-item-quantity-to-numeric.sql" />
+    <EmbeddedResource Include="Scripts\Vendor\202312071310_Update-vendors-supplier-reference-optional.sql" />
   </ItemGroup>
 
   <ItemGroup>
