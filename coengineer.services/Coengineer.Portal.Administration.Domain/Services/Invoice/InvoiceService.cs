@@ -416,8 +416,9 @@ namespace Coengineer.Portal.Administration.Domain
                         Convert.FromBase64String(file.Base64Contents) : null
                 });
 
-            await _attachmentService.UploadAttachmentsAsync(
-                new AttachmentUploadRequestsDto() { Attachments = saveAttachments });
+            if(!saveAttachments.IsNullOrEmpty())
+                await _attachmentService.UploadAttachmentsAsync(
+                    new AttachmentUploadRequestsDto() { Attachments = saveAttachments });
         }
 
         private async Task SaveRelatedAttachmentsAsync(

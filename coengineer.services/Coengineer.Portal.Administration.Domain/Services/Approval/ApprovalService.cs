@@ -532,7 +532,11 @@ namespace Coengineer.Portal.Administration.Domain
             {
                 if (!userId.HasValue && string.IsNullOrEmpty(email)) { return null; }
                 var userResult = await Task.Run(() => _userQuery
-                    .GetQuery(new UserListCriteria() { Id = userId, Email = email }).FirstOrDefault());
+                    .GetQuery(new UserListCriteria()
+                    {
+                        Id = userId,
+                        Emails = new List<string>() { email }
+                    }).FirstOrDefault());
 
                 return userResult;
             }
