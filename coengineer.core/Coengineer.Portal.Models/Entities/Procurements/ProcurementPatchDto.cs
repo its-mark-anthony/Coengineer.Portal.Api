@@ -14,6 +14,8 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
+        public Guid? CurrencyId { get; set; }
+
         public IEnumerable<string> RequestorEmails { get; set; }
     }
 }

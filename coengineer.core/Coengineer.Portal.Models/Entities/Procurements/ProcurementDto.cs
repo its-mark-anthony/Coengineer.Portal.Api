@@ -31,6 +31,8 @@ namespace Coengineer.Portal.Models
 
         public decimal TaxPercent { get; set; }
 
+        public CurrencyDto Currency { get; set; }
+
         public IEnumerable<string> RequestorEmails { get; set; }
 
         public ICollection<ProcurementLineItemDto> LineItems { get; set; }

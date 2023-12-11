@@ -11,6 +11,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Scripts\AlwaysRun\MasterData\0001-currencies-data.sql" />
+
     <EmbeddedResource Include="Scripts\202104291019_Create-Portal-Administration.sql" />
     <EmbeddedResource Include="Scripts\202104291424_SeedDataScript.sql" />
     <EmbeddedResource Include="Scripts\202105281153_Create-Job-Tasks-Table.sql" />
@@ -124,6 +126,7 @@
     <EmbeddedResource Include="Scripts\Procurement\202311241802_Update-procurement-attachments-and-create-procurement-vendors.sql" />
     <EmbeddedResource Include="Scripts\Invoice\202312050847_Update-invoice-item-quantity-to-numeric.sql" />
     <EmbeddedResource Include="Scripts\Vendor\202312071310_Update-vendors-supplier-reference-optional.sql" />
+    <EmbeddedResource Include="Scripts\Currency\202312081031_Create-Currencies-schema-and-apply-to-procurement.sql" />
   </ItemGroup>
 
   <ItemGroup>

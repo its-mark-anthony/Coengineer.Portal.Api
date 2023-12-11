@@ -77,6 +77,8 @@ namespace Coengineer.Portal.Shared
         ProjectResourceView,
         ProjectResourceEdit,
 
+        CurrencyView,
+
         EngineeringDbAssetView,
         EngineeringDbAssetEdit,
 

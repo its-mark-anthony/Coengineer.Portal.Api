@@ -26,6 +26,7 @@ namespace Coengineer.Portal.Models
             RuleFor(x => x.ProcurementVendorDetails).SetValidator(x => new ProcurementVendorSaveDtoValidator());
             RuleFor(x => x.Delivery).SetValidator(x => new DeliverySaveDtoValidator());
             RuleForEach(x => x.LineItems).SetValidator(x => new ProcurementLineItemSaveDtoValidator());
+            RuleFor(x => x.CurrencyId).NotEmpty().NotEqual(Guid.Empty);
         }
     }
 }

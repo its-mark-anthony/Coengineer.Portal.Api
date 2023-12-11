@@ -52,6 +52,12 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .WithOne()
                 .HasForeignKey(attachments => attachments.EntityId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            builder
+                .HasOne(procurement => procurement.Currency)
+                .WithOne()
+                .HasForeignKey<Procurement>(procurement => procurement.CurrencyId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

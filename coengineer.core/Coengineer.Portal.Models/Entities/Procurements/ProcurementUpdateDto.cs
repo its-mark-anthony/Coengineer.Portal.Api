@@ -14,6 +14,8 @@ namespace Coengineer.Portal.Models
 
         public string Description { get; set; }
 
+        public Guid CurrencyId { get; set; }
+
         public IEnumerable<string> RequestorEmails { get; set; }
 
         public IEnumerable<AttachmentRequestDto> Attachments { get; set; }
@@ -35,6 +37,7 @@ namespace Coengineer.Portal.Models
             RuleFor(x => x.ProcurementVendorDetails).SetValidator(new ProcurementVendorSaveDtoValidator());
             RuleFor(x => x.Delivery).SetValidator(new DeliverySaveDtoValidator());
             RuleForEach(x => x.LineItems).SetValidator(new ProcurementLineItemSaveDtoValidator());
+            RuleFor(x => x.CurrencyId).NotEmpty().NotEqual(Guid.Empty);
         }
     }
 }

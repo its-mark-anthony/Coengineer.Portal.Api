@@ -208,5 +208,15 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProjectView)]
         public async Task<IActionResult> GetCompanyProjectsAsync(Guid id)
             => ApiResponse(await _lookupService.GetCompanyProjectsAsync(id));
+
+        /// <summary>
+        /// Gets the list of currencies
+        /// </summary>
+        [HttpGet]
+        [Route("lookup/currencies")]
+        [ProducesResponseType(typeof(Response<List<CurrencyDto>>), (int)HttpStatusCode.OK)]
+        [AuthorizePermission(PermissionCode.CurrencyView)]
+        public async Task<IActionResult> GetCurrenciesAsync()
+            => Ok(await _lookupService.GetCurrenciesAsync());
     }
 }

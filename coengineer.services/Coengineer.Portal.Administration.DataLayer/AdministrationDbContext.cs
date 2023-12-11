@@ -78,10 +78,9 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<InvoiceVendor> InvoiceVendors { get; set; }
 
         public DbSet<Contact> Contacts { get; set; }
-
         public DbSet<ProjectResource> ProjectResources { get; set; }
-
         public DbSet<Client> Clients { get; set; }
+        public DbSet<Currency> Currencies { get; set; }
 
         public AdministrationDbContext(
             DbContextOptions<DbContextBase> options)

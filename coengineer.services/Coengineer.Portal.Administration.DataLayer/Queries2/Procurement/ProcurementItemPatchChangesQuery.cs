@@ -73,20 +73,6 @@ namespace Coengineer.Portal.Administration.DataLayer
                 }
             }.AsQueryable();
         }
-
-        private static string GetCode(List<ProjectBudget> projectBudgets, ProcurementLineItem lineItem)
-        {
-            var code = string.Empty;
-
-            if (lineItem.ItemType == ProcurementItemType.ProjectBudget)
-            {
-                var budgets = projectBudgets?.Where(budget => budget.Id == lineItem.ItemId);
-                if (!budgets.IsNullOrEmpty())
-                    code = $"{budgets.FirstOrDefault().Code} - {budgets.FirstOrDefault().Name}";
-            }
-
-            return code;
-        }
     }
 
     public class ProcurementItemPatchChangesQueryFilter

@@ -99,11 +99,12 @@ namespace Coengineer.Portal.ApiClient
                 htmlContent = htmlContent.Replace("{{delivery_date}}", procurements.DeliveryDate.Value.GetDateStringByFormat("{0:dd MMM yyyy}"));
                 htmlContent = htmlContent.Replace("{{order_no}}", procurements.OrderNo);
                 htmlContent = htmlContent.Replace("{{reference}}", procurements.Description);
-                htmlContent = htmlContent.Replace("{{table_line_items}}", ConvertLineItemsToTable(procurements.LineItems));
+                htmlContent = htmlContent.Replace("{{table_line_items}}", ConvertLineItemsToTable(procurements.LineItems, procurements.Currency.Code));
                 htmlContent = htmlContent.Replace("{{sub_total_amount}}", procurements.SubTotalAmount.ToString("#,##0.00"));
                 htmlContent = htmlContent.Replace("{{gst_percent}}", procurements.GSTPercent.ToString("0.##"));
                 htmlContent = htmlContent.Replace("{{total_gst_amount}}", procurements.TotalGSTAmount.ToString("#,##0.00"));
                 htmlContent = htmlContent.Replace("{{order_total_amount}}", procurements.OrderTotalAmount.ToString("#,##0.00"));
+                htmlContent = htmlContent.Replace("{{currency_code}}", procurements.Currency.Code);
                 htmlContent = htmlContent.Replace("{{delivery_to_street}}", procurements.Delivery.Address.Street);
                 htmlContent = htmlContent.Replace("{{delivery_to_city}}", procurements.Delivery.Address.City);
                 htmlContent = htmlContent.Replace("{{delivery_to_state}}", procurements.Delivery.Address.State);
@@ -131,11 +132,12 @@ namespace Coengineer.Portal.ApiClient
                 LineItems = procurement.LineItems,
                 SubTotalAmount = procurement.TotalItemAmount,
                 TotalGSTAmount = procurement.TotalGST,
-                OrderTotalAmount = procurement.TotalAmount
+                OrderTotalAmount = procurement.TotalAmount,
+                Currency = procurement.Currency,
             };
         }
 
-        private static string ConvertLineItemsToTable(IEnumerable<ProcurementLineItemDto> lineItems)
+        private static string ConvertLineItemsToTable(IEnumerable<ProcurementLineItemDto> lineItems, string currencyCode)
         {
             StringBuilder content = new StringBuilder();
             // Table Header
@@ -143,7 +145,7 @@ namespace Coengineer.Portal.ApiClient
                 "Description",
                 "Quantity",
                 "Unit Price",
-                "Amount AUD");
+                $"Amount {currencyCode}");
 
             // Table row items
             foreach (ProcurementLineItemDto item in lineItems)

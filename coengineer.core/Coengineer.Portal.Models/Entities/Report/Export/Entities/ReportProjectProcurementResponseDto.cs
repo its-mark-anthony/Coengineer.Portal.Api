@@ -38,5 +38,8 @@ namespace Coengineer.Portal.Models
 
         [DisplayName("Order Total")]
         public decimal OrderTotalAmount { get; set; }
+
+        [DisplayName("Currency")]
+        public CurrencyDto Currency { get; set; }
     }
 }

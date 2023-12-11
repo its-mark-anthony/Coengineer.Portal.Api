@@ -30,6 +30,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IUserListQuery _userQuery;
         private readonly IContactListQuery _contactQuery;
         private readonly IVendorQuery _vendorQuery;
+        private readonly ICurrencyQuery currencyQuery;
 
         public LookupService(
             AdministrationDbContext context,
@@ -47,7 +48,8 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectClientPurchaseOrderListQuery purchaseOrderQuery,
             IUserListQuery userQuery,
             IContactListQuery contactQuery,
-            IVendorQuery vendorQuery)
+            IVendorQuery vendorQuery,
+            ICurrencyQuery currencyQuery)
             : base(context, context.UserContext, mapper, logger)
         {
             _cacheOperation = cacheOperation;
@@ -63,6 +65,7 @@ namespace Coengineer.Portal.Administration.Domain
             _userQuery = userQuery;
             _contactQuery = contactQuery;
             _vendorQuery = vendorQuery;
+            this.currencyQuery = currencyQuery;
         }
 
         public async Task<Response<List<ApprovalPathDto>>> GetApprovalPathsAsync()
@@ -368,6 +371,29 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex.Message);
                 return Response<List<ProjectDto>>.BadRequestError(
                     $"Error while retrieving projects.");
+            }
+        }
+
+        public async Task<Response<List<CurrencyDto>>> GetCurrenciesAsync()
+        {
+            try
+            {
+                var currencies = await _cacheOperation.GetAsync<List<CurrencyDto>>(CacheConstants.ProjectList);
+                if (currencies.IsNullOrEmpty())
+                {
+                    currencies = await currencyQuery
+                        .GetQuery(new CurrencyQueryFilter())
+                        .ToListAsync();
+                    await _cacheOperation.StoreAsync(CacheConstants.CurrencyList, currencies);
+                }
+
+                return Response<List<CurrencyDto>>.Success(currencies, currencies.Count);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex.Message);
+                return Response<List<CurrencyDto>>.BadRequestError(
+                    $"Error while retrieving clients.");
             }
         }
     }

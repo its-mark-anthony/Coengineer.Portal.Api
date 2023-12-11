@@ -33,5 +33,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<VendorDto>>> GetVendorsAsync(VendorCriteriaDto criteria);
 
         Task<Response<List<ProjectDto>>> GetCompanyProjectsAsync(Guid id);
+
+        Task<Response<List<CurrencyDto>>> GetCurrenciesAsync();
     }
 }

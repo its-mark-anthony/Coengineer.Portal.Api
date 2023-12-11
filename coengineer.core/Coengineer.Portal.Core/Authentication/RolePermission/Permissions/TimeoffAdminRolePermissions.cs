@@ -30,6 +30,7 @@ namespace Coengineer.Portal.Core
                 PermissionCode.ClientView,
                 PermissionCode.ClientEdit,
                 PermissionCode.ClientManage,
+                PermissionCode.CurrencyView
             };
         }
     }

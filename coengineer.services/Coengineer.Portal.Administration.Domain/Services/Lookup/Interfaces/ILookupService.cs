@@ -34,5 +34,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<List<VendorDto>>> GetVendorsAsync(VendorCriteriaDto criteria);
 
         Task<Response<List<ProjectDto>>> GetCompanyProjectsAsync(Guid companyId);
+
+        Task<Response<List<CurrencyDto>>> GetCurrenciesAsync();
     }
 }

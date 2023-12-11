@@ -31,6 +31,10 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string RequestorEmails { get; set; }
 
+        public Guid? CurrencyId { get; set; }
+
+        public virtual Currency Currency { get; set; }
+
         public virtual Delivery Delivery { get; set; }
 
         public virtual ProcurementVendor Vendor { get; set; }

@@ -3,5 +3,6 @@
     public static class CacheConstants
     {
         public const string ProjectList = "cache.project.list";
+        public const string CurrencyList = "cache.currency.list";
     }
 }
