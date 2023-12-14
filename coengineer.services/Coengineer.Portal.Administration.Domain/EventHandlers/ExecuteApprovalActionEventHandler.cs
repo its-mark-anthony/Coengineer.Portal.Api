@@ -101,7 +101,7 @@ namespace Coengineer.Portal.Administration.Domain
                     return null;
 
                 var userQueryCommand = await Task.Run(() => _userQuery
-                    .GetQuery(new UserListCriteria() { Email = email }).FirstOrDefault());
+                    .GetQuery(new UserListCriteria() { IgnoreCaseEmail = email }).FirstOrDefault());
 
                 if (Equals(userQueryCommand, null))
                     return null;

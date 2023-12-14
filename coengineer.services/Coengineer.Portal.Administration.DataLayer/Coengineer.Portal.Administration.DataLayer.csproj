@@ -127,6 +127,7 @@
     <EmbeddedResource Include="Scripts\Invoice\202312050847_Update-invoice-item-quantity-to-numeric.sql" />
     <EmbeddedResource Include="Scripts\Vendor\202312071310_Update-vendors-supplier-reference-optional.sql" />
     <EmbeddedResource Include="Scripts\Currency\202312081031_Create-Currencies-schema-and-apply-to-procurement.sql" />
+    <EmbeddedResource Include="Scripts\DataCleansing\202312141707_Fix-approval-history-with-no-created-by.sql" />
   </ItemGroup>
 
   <ItemGroup>

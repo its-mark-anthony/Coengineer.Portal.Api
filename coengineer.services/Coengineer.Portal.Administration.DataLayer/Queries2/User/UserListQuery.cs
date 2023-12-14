@@ -1,9 +1,9 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -30,6 +30,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                     user => user.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),
                     user => _criteria.Ids.Contains(user.Id))
+                .ConditionalWhere(() => !string.IsNullOrEmpty(_criteria.IgnoreCaseEmail),
+                    user => user.Email.ToLower().Equals(_criteria.IgnoreCaseEmail.ToLower()))
                 .ConditionalWhereContains(
                     (() => !string.IsNullOrWhiteSpace(_criteria.Email),
                         _criteria.Email, user => user.Email),
@@ -81,6 +83,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public string CompanyName { get; set; }
 
         public string PositionName { get; set; }
+
+        public string IgnoreCaseEmail { get; set; }
 
         public IEnumerable<bool> IsActive { get; set; }
 
