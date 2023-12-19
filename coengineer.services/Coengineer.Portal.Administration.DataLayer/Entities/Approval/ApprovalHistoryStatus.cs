@@ -1,4 +1,5 @@
 ﻿using Coengineer.Portal.Core;
+using NodaTime;
 using System;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -15,7 +16,7 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string CreatedBy { get; set; }
 
-        public DateTimeOffset CreatedOn { get; set; }
+        public Instant CreatedOn { get; set; }
 
         public virtual ApprovalHistory ApprovalHistory { get; set; }
     }

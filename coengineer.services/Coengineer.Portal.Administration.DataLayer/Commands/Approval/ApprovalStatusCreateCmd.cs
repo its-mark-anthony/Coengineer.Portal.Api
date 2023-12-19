@@ -2,6 +2,7 @@
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using NodaTime;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -39,7 +40,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 SubStatus = approverStatus?.SubStatus,
                 CreatorId = context.UserContext.UserId,
                 CreatedBy = context.UserContext.FullName,
-                CreatedOn = DateTimeOffset.UtcNow,
+                CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
             };
 
             await context.AddAsync(createEntity);
