@@ -25,6 +25,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             var context = (DbContext as AdministrationDbContext);
 
             var procurement = context.Procurements.AsNoTracking()
+                .Include(p => p.Requestors)
                 .Where(p => p.Id == _criteria.BeforeChangeLineItemData.ProcurementId)
                 .FirstOrDefault();
 
@@ -36,11 +37,16 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Where(u => u.Id == procurement.CreatorId)
                 .Select(u => u.Email).ToList();
 
-            if (!string.IsNullOrEmpty(procurement.RequestorEmails))
+            if (!procurement.Requestors.IsNullOrEmpty())
             {
-                var requestorMailList = procurement.RequestorEmails
-                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                    .ToList();
+                var userIds = procurement.Requestors
+                    .Where(r => r.UserId.HasValue)
+                    .Select(r => r.UserId.Value);
+
+                var requestorMailList = context.Users.AsNoTracking()
+                    .Where(u => userIds.Contains(u.Id))
+                    .Select(u => u.Email).ToList();
+
                 if (requestorMailList.Any())
                     mailingList.AddRange(requestorMailList);
             }

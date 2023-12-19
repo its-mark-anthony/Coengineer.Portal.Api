@@ -44,7 +44,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                 Vendor = _procurementVendor == null ?
                     ProcurementMapping.MapProcurementVendorSaveDtoToVendor(_cmd.ProcurementVendorDetails) : null,
                 LineItems = CreateLineItems(),
-                RequestorEmails = !_cmd.RequestorEmails.IsNullOrEmpty() ? string.Join(',', _cmd.RequestorEmails) : string.Empty,
+                Requestors = !_cmd.RequestorUserIds.IsNullOrEmpty() ? 
+                    _cmd.RequestorUserIds.Select(userId => new ProcurementRequestor ()
+                    {
+                        UserId = userId,
+                    }).ToList() : null,
                 CurrencyId = _cmd.CurrencyId,
             };
 
@@ -175,7 +179,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DateOnly OrderDate { get; set; }
         public DateOnly DeliveryDate { get; set; }
         public string Description { get; set; }
-        public IEnumerable<string> RequestorEmails { get; set; }
+        public IEnumerable<Guid> RequestorUserIds { get; set; }
         public Guid CurrencyId { get; set; }
 
         public Guid EntityId { get; set; }

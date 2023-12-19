@@ -31,6 +31,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             _procurement.DeliveryDate = _cmd.DeliveryDate;
             _procurement.Description = _cmd.Description;
             _procurement.CurrencyId = _cmd.CurrencyId;
+            _procurement.Requestors = !_cmd.RequestorUserIds.IsNullOrEmpty() ?
+                _cmd.RequestorUserIds.Select(userId => new ProcurementRequestor()
+                {
+                    UserId = userId,
+                }).ToList() : null;
 
             _procurement.Delivery ??= new Delivery();
             _procurement.DeliveryId = _cmd.Delivery?.Id ?? Guid.Empty;
@@ -133,7 +138,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DateOnly OrderDate { get; set; }
         public DateOnly DeliveryDate { get; set; }
         public string Description { get; set; }
-        public IEnumerable<string> RequestorEmails { get; set; }
+        public IEnumerable<Guid> RequestorUserIds { get; set; }
         public Guid CurrencyId { get; set; }
 
         public DeliverySaveDto Delivery { get; set; }

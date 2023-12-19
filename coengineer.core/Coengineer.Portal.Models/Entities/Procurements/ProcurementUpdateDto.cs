@@ -16,7 +16,7 @@ namespace Coengineer.Portal.Models
 
         public Guid CurrencyId { get; set; }
 
-        public IEnumerable<string> RequestorEmails { get; set; }
+        public IEnumerable<Guid> RequestorUserIds { get; set; }
 
         public IEnumerable<AttachmentRequestDto> Attachments { get; set; }
 
