@@ -293,5 +293,41 @@ namespace Coengineer.Portal.ApiClient
                 return MapApiErrorEntityResponse<JobSummaryDto>(exception.Message);
             }
         }
+
+        public async Task<Response<AttachmentDto>> GetInvoiceAttachmentAsync(Guid id, Guid attachmentId)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/attachments/{attachmentId}";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<AttachmentDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<AttachmentDto>(exception.Message);
+            }
+        }
+
+        public async Task<Response<AttachmentDto>> GetInvoiceAttachmentsByZipAsync(Guid id)
+        {
+            try
+            {
+                var apiEndPoint = $"/{ApiRoute}/{id}/attachments";
+                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
+                if (!apiResponse.IsSuccessStatusCode)
+                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+
+                return await MapApiEntityResponseAsync<AttachmentDto>(apiResponse.Content);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<AttachmentDto>(exception.Message);
+            }
+        }
     }
 }

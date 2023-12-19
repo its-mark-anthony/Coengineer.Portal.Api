@@ -5,6 +5,7 @@ using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
 
@@ -54,7 +55,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         [HttpGet]
         [Route("attachments")]
         [AuthorizePermission(PermissionCode.AttachmentView)]
-        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<List<AttachmentDto>>), (int)HttpStatusCode.OK)]
         public async Task<IActionResult> GetAttachmentsAsync([FromQuery] AttachmentsCriteriaDto criteria)
         {
             var status = await _attachmentService.GetAttachmentsAsync(criteria);

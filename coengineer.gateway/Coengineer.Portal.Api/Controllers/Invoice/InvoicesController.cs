@@ -268,5 +268,30 @@ namespace Coengineer.Portal.Api.Controllers
             var response = await _apiInvoiceService.ExportAsync(payload);
             return ApiResponse(response);
         }
+
+        /// <summary>
+        /// Gets the attachment of the invoice
+        /// </summary>
+        /// <param name="id">The id of the entity invoice.</param>
+        /// <param name="attachmentId">The id of the entity attachment.</param>
+        [HttpGet]
+        [Route("invoices/{id}/attachments/{attachmentId}")]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.InvoiceView)]
+        public async Task<IActionResult> GetInvoiceAttachmentAsync(Guid id, Guid attachmentId)
+            => ApiResponse(await _apiInvoiceService.GetInvoiceAttachmentAsync(id, attachmentId));
+
+        /// <summary>
+        /// Gets the attachments of the invoice returned as zip file
+        /// </summary>
+        /// <param name="id">The id of the entity invoice.</param>
+        [HttpGet]
+        [Route("invoices/{id}/attachments")]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
+        [AuthorizePermission(PermissionCode.InvoiceView)]
+        public async Task<IActionResult> GetInvoiceAttachmentsByZipAsync(Guid id)
+            => ApiResponse(await _apiInvoiceService.GetInvoiceAttachmentsByZipAsync(id));
     }
 }

@@ -18,5 +18,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<JobSummaryDto>> UploadAttachmentsAsync(AttachmentUploadRequestsDto attachment);
 
         Task<Response<bool>> DeleteAttachmentAsync(Guid id);
+
+        Task<Response<AttachmentDto>> DownloadAttachmentsAsync(DownloadZipAttachmentsCriteriaDto criteria);
     }
 }

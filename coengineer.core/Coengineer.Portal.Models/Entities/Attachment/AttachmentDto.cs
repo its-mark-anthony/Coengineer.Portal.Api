@@ -11,6 +11,8 @@ namespace Coengineer.Portal.Models
 
         public string Content { get; set; }
 
+        public string ContentType => FileUtility.GetMimeType(FileName);
+
         public Guid EntityId { get; set; }
 
         public EntityType EntityType { get; set; }

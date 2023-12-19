@@ -1,9 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.AspNetCore.Mvc;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -32,5 +33,9 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<IdResponseDto>> PatchProcurementLineItemAsync(Guid procurementId, Guid lineItemId, ProcurementLineItemPatchDto payload);
 
         Task<Response<bool>> DeleteProcurementLineItemAsync(Guid procurementId, Guid id);
+
+        Task<Response<AttachmentDto>> GetProcurementAttachmentAsync(Guid id, Guid attachmentId);
+
+        Task<Response<AttachmentDto>> GetProcurementAttachmentsByZipAsync(Guid id);
     }
 }

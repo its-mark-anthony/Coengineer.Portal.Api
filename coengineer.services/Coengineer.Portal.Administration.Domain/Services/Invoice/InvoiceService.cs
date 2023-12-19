@@ -368,6 +368,69 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        #region Invoice Attachments Download
+        public async Task<Response<AttachmentDto>> GetInvoiceAttachmentAsync(Guid id, Guid attachmentId)
+        {
+            try
+            {
+                var invoice = await _invoicelistQuery
+                    .GetQuery(new InvoiceListCriteria() { Id = id })
+                    .FirstOrDefaultAsync();
+                if (invoice == null)
+                {
+                    Logger.LogError($"Invoice with ID: {id} is not found.");
+                    return Response<AttachmentDto>.NotFoundError(
+                        $"Invoice with id {id} is not found.");
+                }
+
+                var isExists = invoice.Attachments.Any(x => x.Id == attachmentId);
+                if (!isExists)
+                {
+                    Logger.LogError($"Attachment with ID: {attachmentId} is not found on the invoice data with ID: {id}");
+                    return Response<AttachmentDto>.NotFoundError(
+                        $"Attachment with id {attachmentId} is not found.");
+                }
+
+                return await _attachmentService.GetAttachmentAsync(attachmentId);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error retreiving attachment, InvoiceId:{id}, AttachmentId:{attachmentId}");
+                return Response<AttachmentDto>.BadRequestError(
+                    $"Error while retrieving attachment with id: {attachmentId}.");
+            }
+        }
+
+        public async Task<Response<AttachmentDto>> GetInvoiceAttachmentsByZipAsync(Guid id)
+        {
+            try
+            {
+                var invoice = await _invoicelistQuery
+                   .GetQuery(new InvoiceListCriteria() { Id = id })
+                   .FirstOrDefaultAsync();
+                if (invoice == null)
+                {
+                    Logger.LogError($"Invoice with ID: {id} is not found.");
+                    return Response<AttachmentDto>.NotFoundError(
+                        $"Invoice with id {id} is not found.");
+                }
+
+                return await _attachmentService.DownloadAttachmentsAsync(new DownloadZipAttachmentsCriteriaDto
+                {
+                    FileName = invoice.OrderReference,
+                    EntityId = invoice.Id,
+                    EntityType = EntityType.Invoice
+                });
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error downloading attachments, InvoiceID:{id}");
+                return Response<AttachmentDto>.BadRequestError(
+                    $"Error downloading attachments with id: {id}.");
+            }
+        }
+        #endregion
+
         #region Helpers
 
         private async Task GetInvoiceStatusAsync(InvoiceDto invoiceDto)

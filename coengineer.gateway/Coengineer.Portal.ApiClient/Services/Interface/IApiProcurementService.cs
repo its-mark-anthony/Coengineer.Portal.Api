@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Coengineer.Portal.Models;
-using Coengineer.Portal.Shared;
 
 namespace Coengineer.Portal.ApiClient
 {
@@ -45,5 +45,9 @@ namespace Coengineer.Portal.ApiClient
             Guid lineItemId);
 
         Task<Response<JobSummaryDto>> ExportAsync(ReportExportRequestDto payload);
+
+        Task<Response<AttachmentDto>> GetProcurementAttachmentAsync(Guid id, Guid attachmentId);
+
+        Task<Response<AttachmentDto>> GetProcurementAttachmentsByZipAsync(Guid id);
     }
 }

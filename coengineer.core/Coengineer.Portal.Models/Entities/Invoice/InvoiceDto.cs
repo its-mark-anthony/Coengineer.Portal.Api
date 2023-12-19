@@ -52,5 +52,7 @@ namespace Coengineer.Portal.Models
         public InvoiceVendorDto Vendor { get; set; }
 
         public ICollection<AttachmentDto> Attachments { get; set; }
+
+        public bool HasAttachments => !Attachments.IsNullOrEmpty();
     }
 }

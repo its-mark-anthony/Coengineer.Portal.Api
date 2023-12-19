@@ -10,6 +10,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -181,6 +183,44 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<bool>.BadRequestError(
                     $"Error while deleting procurement line item with id: {id}.");
             }
+        }
+
+        public async Task<Response<AttachmentDto>> DownloadAttachmentsAsync(DownloadZipAttachmentsCriteriaDto criteria)
+        {
+            var attachments = await GetAttachmentsAsync(new AttachmentsCriteriaDto
+            {
+                EntityId = criteria.EntityId,
+                EntityType = criteria.EntityType
+            });
+            if(!attachments.Succeeded || attachments.Data.IsNullOrEmpty())
+            {
+                Logger.LogError($"Failed to download attachments for exporting zip.");
+                return Response<AttachmentDto>.BadRequestError(attachments.Errors.ToArray());
+            }
+
+            using (var memoryStream = new MemoryStream())
+            {
+                using (var archive = new ZipArchive(memoryStream, ZipArchiveMode.Create, true))
+                {
+                    foreach (var attachment in attachments.Data)
+                    {
+                        var fileInArchive = archive.CreateEntry(attachment.FileName, CompressionLevel.Optimal);
+                        using var entryStream = fileInArchive.Open();
+                        using (var fileToCompressStream = new MemoryStream(Convert.FromBase64String(attachment.Content)))
+                        {
+                            fileToCompressStream.CopyTo(entryStream);
+                        }
+                    }
+                }
+
+                return Response<AttachmentDto>.Success(new AttachmentDto
+                {
+                    FileName = CommonUtility.AddTimeStamp($"{criteria.FileName}.zip"),
+                    Content = Convert.ToBase64String(memoryStream.ToArray()),
+                    EntityId = criteria.EntityId,
+                    EntityType = criteria.EntityType
+                });
+            };
         }
     }
 }

@@ -39,6 +39,8 @@ namespace Coengineer.Portal.Models
 
         public ICollection<AttachmentDto> Attachments { get; set; }
 
+        public bool HasAttachments => !Attachments.IsNullOrEmpty();
+
         public decimal TotalAmount => TotalItemAmount + (IsApplyGst ? TotalGST : 0M);
 
         public decimal TotalGST => IsApplyGst ? ((TaxPercent/100) * TotalItemAmount) : 0M;
