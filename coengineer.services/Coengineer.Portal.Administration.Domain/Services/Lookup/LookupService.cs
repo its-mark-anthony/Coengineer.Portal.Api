@@ -378,7 +378,7 @@ namespace Coengineer.Portal.Administration.Domain
         {
             try
             {
-                var currencies = await _cacheOperation.GetAsync<List<CurrencyDto>>(CacheConstants.ProjectList);
+                var currencies = await _cacheOperation.GetAsync<List<CurrencyDto>>(CacheConstants.CurrencyList);
                 if (currencies.IsNullOrEmpty())
                 {
                     currencies = await currencyQuery

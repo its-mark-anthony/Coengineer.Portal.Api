@@ -42,7 +42,13 @@ namespace Coengineer.Portal.Administration.DataLayer
             if (!string.IsNullOrEmpty(_cmd.SubStatus))
             {
                 _approvalHistoryItem.ApprovalStatuses ??= new List<ApprovalHistoryStatus>();
-                _approvalHistoryItem.ApprovalStatuses.Add(new ApprovalHistoryStatus { SubStatus = _cmd.SubStatus });
+                _approvalHistoryItem.ApprovalStatuses.Add(new ApprovalHistoryStatus
+                { 
+                    SubStatus = _cmd.SubStatus,
+                    CreatorId = UserContext.UserId,
+                    CreatedBy = UserContext.FullName,
+                    CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow),
+                });
             }
 
             await Task.Run(() => { DbContext.UpdateRange(_approvalHistoryItem); });
