@@ -51,6 +51,8 @@ namespace Coengineer.Portal.ApiClient
             };
             var groupedReportRecords = GenerateGroupRecords(flatReportRecords);
             _reportModel.UpdateDataRecords(groupedReportRecords, procurementResponse.TotalCount);
+
+            ReportDetails.Name = $"{ GlobalConstants.ProcurementPO}_{procurementResponse.Data.Vendor.Name}";
         }
 
         public async Task BuildFooterAsync()
