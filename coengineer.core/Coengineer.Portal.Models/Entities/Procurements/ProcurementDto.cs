@@ -33,7 +33,7 @@ namespace Coengineer.Portal.Models
 
         public CurrencyDto Currency { get; set; }
 
-        public IEnumerable<string> RequestorEmails { get; set; }
+        public IEnumerable<Guid> RequestorUserIds { get; set; }
 
         public ICollection<ProcurementLineItemDto> LineItems { get; set; }
 

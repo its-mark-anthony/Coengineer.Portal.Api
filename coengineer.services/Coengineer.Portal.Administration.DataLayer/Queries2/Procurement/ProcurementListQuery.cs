@@ -36,6 +36,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .Include(procurement => procurement.Attachments)
                 .Include(procurement => procurement.Vendor)
                 .Include(procurement => procurement.Currency)
+                .Include(procurement => procurement.Requestors)
                 .ConditionalInclude(() => _criteria.IncludeDetails,
                     procurement => procurement.Delivery)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
@@ -151,7 +152,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 ApprovalStatus = entity.ApprovalStatus,
                 SubStatus = entity.LatestHistory?.LatestStatus?.SubStatus,
                 TaxPercent = taxPercentage,
-                RequestorEmails = entity.RequestorEmails?.Split(",", StringSplitOptions.RemoveEmptyEntries).ToList(),
+                RequestorUserIds = !entity.Requestors.IsNullOrEmpty() ?
+                    entity.Requestors?.Where(r => r.UserId.HasValue).Select(r => r.UserId.Value) : null,
                 Currency = CurrencyMapping.MapToCurrencyDto(entity.Currency),
                 LineItems = entity.LineItems?
                     .OrderBy(item => item.CreatedOn)

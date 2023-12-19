@@ -129,6 +129,7 @@
     <EmbeddedResource Include="Scripts\Currency\202312081031_Create-Currencies-schema-and-apply-to-procurement.sql" />
     <EmbeddedResource Include="Scripts\DataCleansing\202312141707_Fix-approval-history-with-no-created-by.sql" />
     <EmbeddedResource Include="Scripts\Approval\202312111801_Create-approval-path-statuses.sql" />
+    <EmbeddedResource Include="Scripts\Procurement\202312191917_Create-procurement-requestors.sql" />
   </ItemGroup>
 
   <ItemGroup>

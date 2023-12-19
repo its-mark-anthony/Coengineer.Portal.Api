@@ -29,8 +29,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public Guid VendorId { get; set; }
 
-        public string RequestorEmails { get; set; }
-
         public Guid? CurrencyId { get; set; }
 
         public virtual Currency Currency { get; set; }
@@ -42,6 +40,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual Project Project { get; set; }
 
         public virtual ICollection<Attachment> Attachments { get; set; }
+
+        public virtual ICollection<ProcurementRequestor> Requestors { get; set; }
 
         [NotMapped]
         public ApprovalHistory LatestHistory => ApprovalHistories?
