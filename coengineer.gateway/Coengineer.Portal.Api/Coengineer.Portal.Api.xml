@@ -155,6 +155,13 @@
             </summary>
             <param name="request">Approval action request payload</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.PatchApprovalStatusAsync(System.Guid,Coengineer.Portal.Models.ApprovalStatusPatchDto)">
+            <summary>
+            Patches an approval history status
+            </summary>
+            <param name="id">The entity id of the history record.</param>
+            <param name="payload">The patch approval history payload.</param>
+        </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.DispatchApprovalActionsSelectAllAsync(Coengineer.Portal.Models.ApprovalActionSelectAllRequestsDto)">
             <summary>
             Dispatches an approval action with selected all records
@@ -190,6 +197,13 @@
             Gets the approval histories based on criteria
             </summary>
             <param name="criteria">Search Criteria</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ApprovalsController.GetApproversStatusesAsync(System.Guid,Coengineer.Portal.Models.ApprovalStatusFilterDto)">
+            <summary>
+            Gets the approval statuses for the current approver of the history
+            </summary>
+            <param name="id">The entity id of the history record.</param>
+            <param name="filter">Search Filter</param>
         </member>
         <member name="T:Coengineer.Portal.Api.Controllers.ApproversController">
             <summary>

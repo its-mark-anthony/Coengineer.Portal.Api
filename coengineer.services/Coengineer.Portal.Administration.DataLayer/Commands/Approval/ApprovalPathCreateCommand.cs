@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.Metrics;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -31,11 +33,19 @@ namespace Coengineer.Portal.Administration.DataLayer
             _createEntityRef.Description = _cmd.Description;
             _createEntityRef.ApprovalPathItems = _cmd.ApprovalPathItems.Select(item =>
             {
+                var counter = 0;
                 return new ApprovalPathItem
                 {
                     IsActive = true,
                     ApproverId = item.ApproverId,
                     ApprovalOrderNumber = ++sequenceNumber,
+                    ApprovalPathItemStatuses = !item.SubStatuses.IsNullOrEmpty() ?
+                        item.SubStatuses.Select(value => new ApprovalPathItemStatus
+                        {
+                            SubStatus = value,
+                            CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow.AddSeconds(++counter))
+                        })
+                        .ToArray() : null,
                 };
             }).ToArray();
 

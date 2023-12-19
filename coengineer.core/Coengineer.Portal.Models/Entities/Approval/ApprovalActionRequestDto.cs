@@ -30,6 +30,8 @@ namespace Coengineer.Portal.Models
 
         public string Comment { get; set; }
 
+        public Guid? ApproverSubStatusId { get; set; }
+
         // Under Entity Approval Path or User Approval Path
         public bool IsUnderEntityApprovalPath => 
             CommonUtility

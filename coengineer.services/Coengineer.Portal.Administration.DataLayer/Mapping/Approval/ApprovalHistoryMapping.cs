@@ -20,7 +20,8 @@ namespace Coengineer.Portal.Administration.DataLayer
                 CreatedBy = approvalHistory.CreatedBy,
                 CreatorId = approvalHistory.CreatorId,
                 CreatedOn = approvalHistory.CreatedOn,
-                NextApprover = approvalHistory.NextApprover
+                NextApprover = approvalHistory.NextApprover,
+                SubStatus = approvalHistory.LatestStatus?.SubStatus,
             };
         }
     }

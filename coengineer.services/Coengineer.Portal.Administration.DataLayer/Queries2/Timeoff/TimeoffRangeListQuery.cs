@@ -70,6 +70,13 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .Any(approvalItem => approvalItem.Approver.UserId == UserContext.UserId))
                 .AsEnumerable();
 
+            var userApprovalPaths = context.EntityModuleApprovalPaths.AsNoTracking()
+                .Include(userPath => userPath.ApprovalPath)
+                    .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
+                        .ThenInclude(pathItem => pathItem.ApprovalPathItemStatuses)
+                .Where(entity => entity.TargetEntityType == EntityType.User)
+                .ToList();
+
             var usersUnderOwnApprovalPath = currentUserApprovalPath != null ? context.Users
                     .Include(entity => entity.EntityModuleApprovalPaths)
                     .Where(entity => entity.EntityModuleApprovalPaths
@@ -118,6 +125,22 @@ namespace Coengineer.Portal.Administration.DataLayer
                         IsUserView = range.UserId == UserContext.UserId
                     },
                     ApprovalStatus = range.ApprovalStatus,
+                    SubStatus = range.LatestHistory?.LatestStatus?.SubStatus,
+                    ApproverSubStatuses = userApprovalPaths.Where(userPath => userPath.EntityId == range.UserId)
+                        .SelectMany(userPath => userPath.ApprovalPath.ApprovalPathItems)
+                        .Where(pathItem => pathItem.ApproverId == range.LatestHistory?.NextApproverId)
+                        .SelectMany(pathItem => pathItem.ApprovalPathItemStatuses)
+                        .Select(pathItem => pathItem.SubStatus).Any() ?
+                    userApprovalPaths.Where(userPath => userPath.EntityId == range.UserId)
+                        .SelectMany(userPath => userPath.ApprovalPath.ApprovalPathItems)
+                        .Where(pathItem => pathItem.ApproverId == range.LatestHistory?.NextApproverId)
+                        .SelectMany(pathItem => pathItem.ApprovalPathItemStatuses)
+                        .OrderBy(pathItem => pathItem.CreatedOn)
+                        .Select(pathItem => new ApproverSubStatusesDto
+                        {
+                            Id = pathItem.Id,
+                            SubStatus = pathItem.SubStatus,
+                        }).ToList() : null,
                     HasApprovalPath = approvalPaths.Any(path => path.EntityId.Equals(range.UserId)),
                 });
 

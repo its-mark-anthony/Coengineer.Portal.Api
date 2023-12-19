@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Reflection;
 
 namespace Coengineer.Portal.Shared
@@ -20,6 +19,15 @@ namespace Coengineer.Portal.Shared
             return Equals(enumerable, null) || !(Equals(predicate, null) ? 
                 enumerable.Any() : 
                 enumerable.Any(predicate));
+        }
+
+        /// <summary>
+        /// Returns true when the collection items count is not zero
+        /// </summary>
+        /// <param name="enumerable">Collection item list to be checked</param>
+        public static bool HasRecords<TEntity>(this ICollection<TEntity> collection)
+        {
+            return collection.Count != 0;
         }
 
         /// <summary>

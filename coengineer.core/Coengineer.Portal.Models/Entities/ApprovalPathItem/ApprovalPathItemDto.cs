@@ -1,5 +1,6 @@
 ﻿using NodaTime;
 using System;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -14,6 +15,8 @@ namespace Coengineer.Portal.Models
         public ApproverDto Approver { get; set; }
 
         public bool IsActive { get; set; }
+
+        public IEnumerable<string> SubStatuses { get; set; }
 
         // Audit
         public Instant CreatedOn { get; set; }

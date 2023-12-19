@@ -105,6 +105,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                                             daily.TimesheetEntries.Where(entry =>
                                                 entry.BillingType == BillingType.NonBillable).Sum(entry => NodatimeUtility.GetHoursDuration(entry.TimeIn, entry.TimeOut))).RoundOff(2),
                         ApprovalStatus = source.Status,
+                        SubStatus = source.LatestHistory?.LatestStatus?.SubStatus,
                         ApprovalProcessor = new ApprovalProcessorDto()
                         {
                             PreviousApprover = source.LatestHistory?.Approver?.GenerateDisplayName(),

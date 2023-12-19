@@ -41,6 +41,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
                         .ThenInclude(approvalPathItem => approvalPathItem.Approver)
                             .ThenInclude(approver => approver.User)
+                .Include(entity => entity.ApprovalPath)
+                    .ThenInclude(approvalPath => approvalPath.ApprovalPathItems)
+                        .ThenInclude(approvalPathItem => approvalPathItem.ApprovalPathItemStatuses)
                 .Where(entity => entity.EntityId == _request.EntityReferenceId
                     && entity.TargetEntityType == _request.ApprovalHistory.TargetEntityType)
                 .Select(entity => entity.ApprovalPath)
@@ -67,7 +70,8 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 approvalProcessor.NextApproverId = _request.ApprovalHistory.NextApproverId;
                 approvalProcessor.NextApprover = _request.ApprovalHistory.NextApprover;
-                approvalProcessor.isPendingOnOthers = _request.UserApproverId != approvalProcessor.NextApproverId;
+                approvalProcessor.NextApproverSubStatus = _request.ApprovalHistory.LatestStatus?.SubStatus;
+                approvalProcessor.IsPendingOnOthers = _request.UserApproverId != approvalProcessor.NextApproverId;
                 return new List<ApprovalProcessor>() { approvalProcessor }.AsQueryable();
             }
 
@@ -93,10 +97,12 @@ namespace Coengineer.Portal.Administration.DataLayer
             {
                 approvalProcessor.NextApproverId = associatedItem.Approver.Id;
                 approvalProcessor.NextApprover = associatedItem.Approver.GenerateDisplayName();
-
+                approvalProcessor.NextApproverSubStatus = associatedItem.ApprovalPathItemStatuses?
+                    .OrderBy(item => item.CreatedOn)
+                    .FirstOrDefault()?.SubStatus;
                 if (_request.UserApproverId.HasValue)
                 {
-                    approvalProcessor.isPendingOnOthers = associatedItem.Approver.Id != _request.UserApproverId;
+                    approvalProcessor.IsPendingOnOthers = associatedItem.Approver.Id != _request.UserApproverId;
                 }
             }
             return new List<ApprovalProcessor>() { approvalProcessor }.AsQueryable();

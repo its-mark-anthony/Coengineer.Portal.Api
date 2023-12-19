@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using FluentValidation;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Models
 {
@@ -9,5 +10,15 @@ namespace Coengineer.Portal.Models
         public string Description { get; set; }
 
         public IEnumerable<ApprovalPathItemCreateDto> ApprovalPathItems { get; set; }
+    }
+
+    public class ApprovalPathUpdateDtoValidator : AbstractValidator<ApprovalPathUpdateDto>
+    {
+        public ApprovalPathUpdateDtoValidator()
+        {
+            RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.Description).NotEmpty();
+            RuleFor(x => x.ApprovalPathItems).NotEmpty();
+        }
     }
 }

@@ -1,7 +1,10 @@
-﻿using System;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
 using NodaTime;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -38,5 +41,11 @@ namespace Coengineer.Portal.Administration.DataLayer
         public virtual User User { get; set; }
 
         public virtual Approver Approver { get; set; }
+
+        public virtual ICollection<ApprovalHistoryStatus> ApprovalStatuses { get; set; }
+
+        [NotMapped]
+        public ApprovalHistoryStatus LatestStatus => ApprovalStatuses?
+            .OrderByDescending(item => item.CreatedOn)?.FirstOrDefault();
     }
 }

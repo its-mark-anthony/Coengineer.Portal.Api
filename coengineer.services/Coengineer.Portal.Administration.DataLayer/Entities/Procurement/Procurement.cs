@@ -62,6 +62,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public ApprovalStatus ApprovalStatus => (LatestStatus == ApprovalStatus.Approved && IsPartialOrDelivered) ?
             ApprovalStatus.Delivered : LatestStatus;
 
+
         public virtual ICollection<ApprovalHistory> ApprovalHistories { get; set; }
 
         public virtual ICollection<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }

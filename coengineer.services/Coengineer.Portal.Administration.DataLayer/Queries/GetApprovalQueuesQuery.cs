@@ -1,24 +1,27 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
     public class GetApprovalQueuesQuery : DbQueryBase<ApprovalQueueItem, ApprovalQueueCriteria>
     {
         private readonly AdministrationDbContext _context;
+        private readonly IApprovalApproversStatusQuery approvalApproversStatusQuery;
 
         public GetApprovalQueuesQuery(
             AdministrationDbContext context,
-            Request<ApprovalQueueCriteria> request)
+            Request<ApprovalQueueCriteria> request,
+            IApprovalApproversStatusQuery approvalApproversStatusQuery)
             : base(context.UserContext, request, RequestFilterBit.None)
         {
             _context = context;
+            this.approvalApproversStatusQuery = approvalApproversStatusQuery;
         }
 
         protected async override Task<IQueryable<ApprovalQueueItem>> PerformQueryAsync()
@@ -92,13 +95,32 @@ namespace Coengineer.Portal.Administration.DataLayer
                     return;
                 }
 
+                var approvalApproversStatuses = approvalApproversStatusQuery.GetQuery(new ApprovalApproversStatusQueryFilter
+                {
+                    ApprovalHistoryId = history.Id,
+                    TargetEntityType = history.TargetEntityType
+
+                }).ToList();
+
                 var approvalQueueItem = new ApprovalQueueItem()
                 {
                     UserFullName = history?.User?.GenerateDisplayName(),
                     EntityId = history.EntityId,
                     EntityType = history.TargetEntityType,
                     ApprovalStatus = history.EntityStatus,
-                    ApprovalProcessor = approvalProcessor,
+                    SubStatus = approvalProcessor.NextApproverSubStatus,
+
+                    ApprovalProcessor = new ApprovalProcessorDto
+                    {
+                        IsPendingOnOthers = approvalProcessor.IsPendingOnOthers,
+                        IsUnderMyApproval = approvalProcessor.IsUnderMyApproval,
+                        IsUserView = history.UserId == UserContext.UserId,
+                        PreviousApproverId = approvalProcessor.PreviousApproverId,
+                        PreviousApprover = approvalProcessor.PreviousApprover,
+                        NextApprover = approvalProcessor.NextApprover,
+                        NextApproverId = approvalProcessor.NextApproverId
+                    },
+                    ApproverSubStatuses = approvalApproversStatuses,
                     HasApprovalPath = modulePaths.Any(
                         path => history.TargetEntityType == path.Item2 &&
                         (history.EntityReferenceId.HasValue && path.Item1 == history.EntityReferenceId.Value) ||

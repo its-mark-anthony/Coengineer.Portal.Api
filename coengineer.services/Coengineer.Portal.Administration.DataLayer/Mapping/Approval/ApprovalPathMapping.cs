@@ -1,4 +1,5 @@
 ﻿using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -32,7 +33,10 @@ namespace Coengineer.Portal.Administration.DataLayer
                 IsActive = item.IsActive,
                 CreatedOn = item.CreatedOn,
                 CreatorId = item.CreatorId,
-                CreatedBy = item.CreatedBy
+                CreatedBy = item.CreatedBy,
+                SubStatuses = item.ApprovalPathItemStatuses.IsNullOrEmpty() ? null : item.ApprovalPathItemStatuses?
+                                .OrderBy(option => option.CreatedOn)
+                                .Select(option => option.SubStatus).ToList()
             };
         }
     }

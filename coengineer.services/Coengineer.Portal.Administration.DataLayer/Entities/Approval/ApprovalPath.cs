@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using Coengineer.Portal.Core;
+﻿using Coengineer.Portal.Core;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -9,6 +9,6 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string Description { get; set; }
 
-        public virtual ICollection <ApprovalPathItem> ApprovalPathItems { get; set; }
+        public virtual ICollection<ApprovalPathItem> ApprovalPathItems { get; set; }
     }
 }

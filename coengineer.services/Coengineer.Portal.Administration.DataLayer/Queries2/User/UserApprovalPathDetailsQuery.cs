@@ -1,11 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using AutoMapper;
+﻿using AutoMapper;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Linq;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -17,13 +16,11 @@ namespace Coengineer.Portal.Administration.DataLayer
         DbQueryBase2<ApprovalPathDetailsDto, UserApprovalPathDetailsCriteria>,
         IUserApprovalPathDetailsQuery
     {
-        private readonly IMapper _mapper;
-
         public UserApprovalPathDetailsQuery(
             AdministrationDbContext dbContext,
             IMapper mapper)
             : base(dbContext)
-        { _mapper = mapper; }
+        { }
 
         protected override IQueryable<ApprovalPathDetailsDto> BuildQuery()
         {
@@ -63,6 +60,9 @@ namespace Coengineer.Portal.Administration.DataLayer
                             ApproverId = item.ApproverId,
                             ApprovalOrderNumber = item.ApprovalOrderNumber,
                             IsActive = item.IsActive,
+                            SubStatuses = item.ApprovalPathItemStatuses
+                                .OrderBy(option => option.CreatedOn)
+                                .Select(option => option.SubStatus),
                         })
                 });
         }

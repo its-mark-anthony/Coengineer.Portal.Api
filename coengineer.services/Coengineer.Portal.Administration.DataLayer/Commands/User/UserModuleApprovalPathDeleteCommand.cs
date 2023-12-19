@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -29,6 +30,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             // Close Pending Approval History
             var context = (DbContext as AdministrationDbContext);
             var orderedQuery = context.ApprovalHistories
+                .Include(h => h.ApprovalStatuses)
                 .Where(history => history.UserId.Equals(_cmd.UserId) && history.TargetEntityType.Equals(moduleCode))
                 .OrderByDescending(entity => entity.CreatedOn);
 

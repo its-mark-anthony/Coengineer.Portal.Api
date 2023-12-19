@@ -1,9 +1,11 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
+using Microsoft.EntityFrameworkCore;
 using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
@@ -37,6 +39,11 @@ namespace Coengineer.Portal.Administration.DataLayer
             _approvalHistoryItem.CreatedOn = _cmd.CreatedOn;
             _approvalHistoryItem.NextApprover = _cmd.NextApprover;
             _approvalHistoryItem.NextApproverId = _cmd.NextApproverId;
+            if (!string.IsNullOrEmpty(_cmd.SubStatus))
+            {
+                _approvalHistoryItem.ApprovalStatuses ??= new List<ApprovalHistoryStatus>();
+                _approvalHistoryItem.ApprovalStatuses.Add(new ApprovalHistoryStatus { SubStatus = _cmd.SubStatus });
+            }
 
             await Task.Run(() => { DbContext.UpdateRange(_approvalHistoryItem); });
 
@@ -47,6 +54,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             var context = (DbContext as AdministrationDbContext);
             _approvalHistoryItem = context.ApprovalHistories
+                .Include(h => h.ApprovalStatuses)
                 .SingleOrDefault(approvalHistory => approvalHistory.Id == _cmd.ApprovalHistoryId);
 
             return !Equals(_approvalHistoryItem, null) &&
@@ -72,5 +80,6 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Instant CreatedOn { get; set; }
         public string NextApprover { get; set; }
         public Guid? NextApproverId { get; set; }
+        public string SubStatus { get; set; }
     }
 }

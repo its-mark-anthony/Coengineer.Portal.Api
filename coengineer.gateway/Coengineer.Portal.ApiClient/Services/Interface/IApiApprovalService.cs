@@ -14,6 +14,8 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<JobSummaryDto>> DispatchApprovalActionsSelectAllAsync(ApprovalActionSelectAllRequestsDto request);
 
+        Task<Response<IdResponseDto>> PatchApprovalStatusAsync(Guid id, ApprovalStatusPatchDto request);
+
         Task<Response<ApprovalStatusDto>> GetAllApprovalStatusAsync(ApprovalStatusRequestDto request);
 
         Task<Response<List<ApprovalStatusDto>>> SearchApprovalStatusesAsync(ApprovalStatusesRequestDto request);
@@ -25,5 +27,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<List<ApprovalHistoryDto>>> GetAllApprovalHistoriesAsync(ApprovalHistoriesCriteria request);
 
         Task ValidateUserApprovalPath(Guid? userId, EntityType entityType);
+
+        Task<Response<List<ApproverSubStatusesDto>>> GetApproversStatusesAsync(Guid id, ApprovalStatusFilterDto filter);
     }
 }

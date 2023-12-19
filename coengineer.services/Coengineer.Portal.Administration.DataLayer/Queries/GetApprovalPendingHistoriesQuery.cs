@@ -79,6 +79,7 @@ namespace Coengineer.Portal.Administration.DataLayer
             // However, the issue on this one is its fully dependent on CreatedOn, so once the
             // CreatedOn is incorrectly added in the database, the record will mess up
             var orderedHistories = _context.ApprovalHistories
+                .Include(h => h.ApprovalStatuses)
                 .Where(entity => entity.TargetEntityType == Criteria.TargetEntityType &&
                     entitiesAssigned.Any(approvalPaths => approvalPaths.EntityId == entity.EntityReferenceId) &&
                     (entity.EntityReferenceId.HasValue ? assignedIds.Contains(entity.EntityReferenceId.Value) : true))

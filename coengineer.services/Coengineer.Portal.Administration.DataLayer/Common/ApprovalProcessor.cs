@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.Json.Serialization;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -12,8 +13,11 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         public string NextApprover { get; set; }
 
-        public bool? isPendingOnOthers { get; set; }
+        public bool? IsPendingOnOthers { get; set; }
 
         public bool IsUnderMyApproval { get; set; }
+
+        [JsonIgnore]
+        public string NextApproverSubStatus { get; set; }
     }
 }

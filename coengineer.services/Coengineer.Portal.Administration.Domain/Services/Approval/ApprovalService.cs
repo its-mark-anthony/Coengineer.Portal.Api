@@ -27,14 +27,17 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IApproverListQuery _approverListQuery;
         private readonly IEntityModuleApprovalPathListQuery _entityModuleApprovalPathQuery;
         private readonly IApprovalHistoryListQuery _approvalHistoryListQuery;
+        private readonly IApprovalApproversStatusQuery approvalApproversStatusQuery;
 
         private readonly IApprovalHistoryPendingCloseCommand _approvalHistoryPendingCloseCommand;
+        private readonly IApprovalStatusCreateCmd approvalStatusCreateCmd;
 
         public ApprovalService(
             AdministrationDbContext context,
             IServiceProvider serviceProvider,
             IMapper mapper,
             IEventBus eventBus,
+            ILogger<ApprovalService> logger,
 
             IApprovalPathService approvalPathService,
 
@@ -42,8 +45,11 @@ namespace Coengineer.Portal.Administration.Domain
             IApproverListQuery approverListQuery,
             IEntityModuleApprovalPathListQuery entityModuleApprovalPathQuery,
             IApprovalHistoryListQuery approvalHistoryListQuery,
-            IApprovalHistoryPendingCloseCommand approvalHistoryPendingCloseCommand)
-            : base(context, context.UserContext, mapper)
+            IApprovalApproversStatusQuery approvalApproversStatusQuery,
+
+            IApprovalHistoryPendingCloseCommand approvalHistoryPendingCloseCommand,
+            IApprovalStatusCreateCmd approvalStatusCreateCmd)
+            : base(context, context.UserContext, mapper, logger)
         {
             _serviceProvider = serviceProvider;
             _eventBus = eventBus;
@@ -54,8 +60,10 @@ namespace Coengineer.Portal.Administration.Domain
             _approverListQuery = approverListQuery;
             _entityModuleApprovalPathQuery = entityModuleApprovalPathQuery;
             _approvalHistoryListQuery = approvalHistoryListQuery;
+            this.approvalApproversStatusQuery = approvalApproversStatusQuery;
 
             _approvalHistoryPendingCloseCommand = approvalHistoryPendingCloseCommand;
+            this.approvalStatusCreateCmd = approvalStatusCreateCmd;
 
             _approvalActionStateMap = new Dictionary<ApprovalAction, ApprovalStatus>()
             {
@@ -225,7 +233,9 @@ namespace Coengineer.Portal.Administration.Domain
                 }
             }
 
+            // Main Status
             requestModel.EntityStatus = await GetNextApprovalStatusAsync(request, requestModel.UserId, latestBatchHistories);
+
             requestModel.EntityReferenceId = latestHistory?.EntityReferenceId ??
                 (request.IsUnderEntityApprovalPath ? request.EntityReferenceId : requestModel.UserId);
 
@@ -235,6 +245,16 @@ namespace Coengineer.Portal.Administration.Domain
                 var approvalProcessor = await GetNextApproverAsync(request, requestModel);
                 requestModel.NextApproverId = approvalProcessor.NextApproverId;
                 requestModel.NextApprover = approvalProcessor?.NextApprover;
+                var subStatus = approvalProcessor.NextApproverSubStatus;
+
+                if (request.ApproverSubStatusId.HasValue)
+                {
+                    var approverSubStatus = await GetApproverSubStatusById(request.ApproverSubStatusId.Value);
+                    if (!string.IsNullOrEmpty(approverSubStatus)) subStatus = approverSubStatus;
+                }
+
+                if (!string.IsNullOrEmpty(subStatus))
+                    requestModel.ApprovalStatuses = new List<ApprovalHistoryStatus>() { new () { SubStatus = subStatus } };
             }
 
             // Create the approval history
@@ -257,6 +277,32 @@ namespace Coengineer.Portal.Administration.Domain
                 requestModel, creationDate.Plus(Duration.FromSeconds(1)));
 
             return Response<ApprovalHistoryDto>.Success(approvalHistoryDto);
+        }
+
+        public async Task<Response<IdResponseDto>> PatchApprovalStatusAsync(Guid id, ApprovalStatusPatchDto payload)
+        {
+            try
+            {
+                var approvalHistory = await approvalStatusCreateCmd
+                    .ExecuteAsync(new ApprovalStatusCreateCommandModel
+                    {
+                        ApprovalHistoryId = id,
+                        ApprovalStatusPatch = payload
+                    });
+                var idDto = approvalStatusCreateCmd.GetResult();
+
+                return Response<IdResponseDto>.Success(idDto);
+            }
+            catch (DatabaseAccessException ex)
+            {
+                Logger.LogError(ex.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(ex.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Error on creating approval status.");
+                return Response<IdResponseDto>.BadRequestError("Error on creating approval status.");
+            }
         }
 
         public async Task<Response<List<ApproverDto>>> GetApproversAsync(Request<ApproversCriteria> request)
@@ -343,7 +389,7 @@ namespace Coengineer.Portal.Administration.Domain
             // Assign the associated approver user id
             request.Criteria.ApproverUserId = request.Criteria.ApproverUserId ?? UserContext.UserId;
 
-            var query = new GetApprovalQueuesQuery(DbContext, request);
+            var query = new GetApprovalQueuesQuery(DbContext, request, approvalApproversStatusQuery);
             var queryResult = await query.ExecuteQueryAsync();
             if (queryResult.Failed)
             {
@@ -422,6 +468,28 @@ namespace Coengineer.Portal.Administration.Domain
                 return Response<bool>.BadRequestError(
                     $"Error while closing pending histories for User Id: {userId} " +
                     $"with entity type of {Enum.GetName(targetEntityType)}.");
+            }
+        }
+
+        public async Task<Response<List<ApproverSubStatusesDto>>> GetApproversStatusesAsync(Guid id, ApprovalStatusFilterDto filter)
+        {
+            try
+            {
+                var approvalStatuses = await approvalApproversStatusQuery
+                    .GetQuery(new ApprovalApproversStatusQueryFilter
+                    {
+                        ApprovalHistoryId = id,
+                        TargetEntityType = filter.EntityType,
+                    }).ToListAsync();
+
+                var totalCount = approvalApproversStatusQuery.GetTotalCount();
+
+                return Response<List<ApproverSubStatusesDto>>.Success(approvalStatuses, totalCount);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Error on retreiving current approver's sub statuses.");
+                return Response<List<ApproverSubStatusesDto>>.BadRequestError("Error on retreiving current approver's sub statuses.");
             }
         }
 
@@ -521,6 +589,7 @@ namespace Coengineer.Portal.Administration.Domain
             if (nextApprovalCount < approvalPath.ApprovalPathItems.Count() &&
                 (request.Action == ApprovalAction.Submit || request.Action == ApprovalAction.Approve))
             {
+                var approvalPathItem = approvalPath.ApprovalPathItems.ElementAt(approvalHistoryCount);
                 return ApprovalStatus.WaitingForApproval;
             }
             return approvalState;
@@ -747,6 +816,24 @@ namespace Coengineer.Portal.Administration.Domain
                     default:
                         throw new Exception(Resource.GetString(CoreResource.InvalidApprovalRequestInvalidEntry));
                 }
+        }
+
+        private async Task<string> GetApproverSubStatusById(Guid approverSubStatusId)
+        {
+            try
+            {
+                var approverSubStatus = await approvalApproversStatusQuery
+                    .GetQuery(new ApprovalApproversStatusQueryFilter
+                    {
+                        ApproverSubStatusId = approverSubStatusId,
+                    }).FirstOrDefaultAsync();
+
+                return approverSubStatus?.SubStatus;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
         }
     }
 }

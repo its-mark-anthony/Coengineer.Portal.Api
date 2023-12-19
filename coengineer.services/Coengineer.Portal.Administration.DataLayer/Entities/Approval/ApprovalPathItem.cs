@@ -1,6 +1,7 @@
 ﻿using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
 using System;
+using System.Collections.Generic;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -15,5 +16,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public bool IsActive { get; set; }
 
         public virtual Approver Approver { get; set; }
+
+        public virtual ICollection<ApprovalPathItemStatus> ApprovalPathItemStatuses { get; set; }
     }
 }

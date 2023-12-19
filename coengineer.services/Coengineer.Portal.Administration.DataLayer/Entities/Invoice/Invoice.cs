@@ -57,6 +57,5 @@ namespace Coengineer.Portal.Administration.DataLayer
 
         [NotMapped]
         public ApprovalStatus ApprovalStatus => LatestHistory?.EntityStatus ?? ApprovalStatus.None;
-
     }
 }

@@ -29,6 +29,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         {
             // Gets all approval histories of request entity
             var approvalHistoryGroups = _context.ApprovalHistories
+                .Include(h => h.ApprovalStatuses)
                 .WherePropertyExists(_request.Data,
                     (source => source.EntityId, target => target.EntityId),
                     (source => source.TargetEntityType, target => target.EntityType))

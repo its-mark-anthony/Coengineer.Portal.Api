@@ -15,6 +15,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<Approver> Approvers { get; set; }
         public DbSet<ApprovalPath> ApprovalPaths { get; set; }
         public DbSet<ApprovalPathItem> ApprovalPathItems { get; set; }
+        public DbSet<ApprovalPathItemStatus> ApprovalPathItemStatuses { get; set; }
 
         public DbSet<EntityModuleApprovalPath> EntityModuleApprovalPaths { get; set; }
 
@@ -71,6 +72,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public DbSet<TimeoffRange> TimeoffRanges { get; set; }
 
         public DbSet<ApprovalHistory> ApprovalHistories { get; set; }
+        public DbSet<ApprovalHistoryStatus> ApprovalHistoryStatuses { get; set; }
 
         /* Invoices */
         public DbSet<Invoice> Invoices { get; set; }

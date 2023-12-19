@@ -1,9 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Models;
+using Coengineer.Portal.Shared;
 using Microsoft.EntityFrameworkCore;
+using NodaTime;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -42,9 +45,22 @@ namespace Coengineer.Portal.Administration.DataLayer
             entityRef.ApprovalOrderNumber = sequenceNumber;
 
             if (entityRef.Id.Equals(Guid.Empty))
+            {
+                var counter = 0;
+                entityRef.ApprovalPathItemStatuses = !_cmd.SubStatuses.IsNullOrEmpty() ?
+                    _cmd.SubStatuses.Select(value => new ApprovalPathItemStatus
+                    {
+                        SubStatus = value,
+                        CreatedOn = Instant.FromDateTimeOffset(DateTimeOffset.UtcNow.AddSeconds(++counter))
+                    })
+                    .ToArray() : null;
+
                 await DbContext.AddAsync(entityRef);
+            }
             else
+            {
                 await Task.Run(() => { DbContext.Update(entityRef); });
+            }
 
             _result.Id = entityRef.Id;
         }
@@ -66,5 +82,7 @@ namespace Coengineer.Portal.Administration.DataLayer
         public Guid? ApprovalPathId { get; set; }
 
         public Guid ApproverId { get; set; }
+
+        public IEnumerable<string> SubStatuses { get; set; }
     }
 }

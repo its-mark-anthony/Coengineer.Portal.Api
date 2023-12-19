@@ -64,6 +64,23 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
+        public async Task<Response<IdResponseDto>> PatchApprovalStatusAsync(Guid id, ApprovalStatusPatchDto payload)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient().PatchAsync($"/{ApiRoute}/{id}",
+                        SerializeRequestPayload(payload));
+                return apiResponse.IsSuccessStatusCode ?
+                     await MapApiEntityResponseAsync<IdResponseDto>(apiResponse.Content) :
+                     MapApiErrorEntityResponse<IdResponseDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorEntityResponse<IdResponseDto>(exception.Message);
+            }
+        }
+
         public async Task<Response<JobSummaryDto>> DispatchApprovalActionsSelectAllAsync(ApprovalActionSelectAllRequestsDto request)
         {
             try
@@ -207,6 +224,24 @@ namespace Coengineer.Portal.ApiClient
             var response = await _apiUserService.GetAllUserModuleApprovalPathsAsync(id, apiCriteria);
             if (response.Failed || response.Data.IsNullOrEmpty())
                 throw new Exception(Resource.GetString(CoreResource.InvalidRequestOnNoApprovalPath));
+        }
+
+        public async Task<Response<List<ApproverSubStatusesDto>>> GetApproversStatusesAsync(Guid id, ApprovalStatusFilterDto filter)
+        {
+            try
+            {
+                var apiResponse = await ApiHttpClient().GetAsync(
+                    $"/{ApiRoute}/{id}/statuses/{filter.ToQueryParameter()}");
+
+                return apiResponse.IsSuccessStatusCode ?
+                     await MapApiCollectionResponseAsync<ApproverSubStatusesDto>(apiResponse.Content) :
+                     MapApiErrorCollectionResponse<ApproverSubStatusesDto>(apiResponse.ReasonPhrase);
+            }
+            catch (Exception exception)
+            {
+                Logger.LogError(exception.Message);
+                return MapApiErrorCollectionResponse<ApproverSubStatusesDto>(exception.Message);
+            }
         }
     }
 }

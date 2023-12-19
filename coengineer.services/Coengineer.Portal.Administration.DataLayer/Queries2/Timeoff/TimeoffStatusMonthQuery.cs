@@ -103,6 +103,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                         Type = source.Timeoffs.FirstOrDefault().Type,
                         Range = source.Timeoffs.FirstOrDefault().Range,
                         ApprovalStatus = source.ApprovalStatus,
+                        SubStatus = source.LatestHistory?.LatestStatus?.SubStatus,
                         ApprovalProcessor = new ApprovalProcessorDto()
                         {
                             PreviousApprover = source.LatestHistory?.Approver?.GenerateDisplayName(),

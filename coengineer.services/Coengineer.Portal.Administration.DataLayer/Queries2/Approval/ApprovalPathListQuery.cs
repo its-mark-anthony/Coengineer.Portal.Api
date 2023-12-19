@@ -31,6 +31,11 @@ namespace Coengineer.Portal.Administration.DataLayer
                     .OrderBy(item => item.ApprovalOrderNumber))
                 .ThenInclude(item => item.Approver)
                         .ThenInclude(item => item.User)
+                .Include(approvalPath => approvalPath.ApprovalPathItems
+                    .Where(item => item.IsActive)
+                    .OrderBy(item => item.ApprovalOrderNumber))
+                .ThenInclude(entity => entity.ApprovalPathItemStatuses)
+
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     approvalPath => approvalPath.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => !_criteria.Ids.IsNullOrEmpty(),

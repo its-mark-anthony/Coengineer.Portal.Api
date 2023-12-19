@@ -145,6 +145,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 EntityId = entity.EntityId,
                 EntityType = entity.EntityType,
                 ApprovalStatus = entity.ApprovalStatus,
+                SubStatus = entity.LatestHistory?.LatestStatus?.SubStatus,
                 TaxPercent = taxPercentage,
                 RequestorEmails = entity.RequestorEmails?.Split(",", StringSplitOptions.RemoveEmptyEntries).ToList(),
                 Currency = CurrencyMapping.MapToCurrencyDto(entity.Currency),
@@ -163,6 +164,23 @@ namespace Coengineer.Portal.Administration.DataLayer
                     FileUrl = attachment.FileUrl,
                     SavedFileName = attachment.SavedFileName,
                 }).ToArray(),
+                ApproverSubStatuses = entity.EntityModuleApprovalPaths
+                    .Where(projectPath => projectPath.TargetEntityType == EntityType.Procurement)
+                    .SelectMany(projectPath => projectPath.ApprovalPath.ApprovalPathItems)
+                    .Where(pathItem => pathItem.ApproverId == entity.LatestHistory?.NextApproverId)
+                    .SelectMany(pathItem => pathItem.ApprovalPathItemStatuses)
+                    .Select(pathItem => pathItem.SubStatus).Any() ?
+                entity.EntityModuleApprovalPaths
+                    .Where(projectPath => projectPath.TargetEntityType == EntityType.Procurement)
+                    .SelectMany(projectPath => projectPath.ApprovalPath.ApprovalPathItems)
+                    .Where(pathItem => pathItem.ApproverId == entity.LatestHistory?.NextApproverId)
+                    .SelectMany(pathItem => pathItem.ApprovalPathItemStatuses)
+                    .OrderBy(pathItem => pathItem.CreatedOn)
+                    .Select(pathItem => new ApproverSubStatusesDto
+                    {
+                        Id = pathItem.Id,
+                        SubStatus = pathItem.SubStatus,
+                    }).ToList() : null,
                 ApprovalProcessor = new ApprovalProcessorDto()
                 {
                     PreviousApprover = entity.LatestHistory?.Approver?.GenerateDisplayName(),

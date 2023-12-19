@@ -3,6 +3,7 @@ using Coengineer.Portal.Shared;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Xml.XPath;
 
 namespace Coengineer.Portal.Administration.DataLayer
 {
@@ -42,6 +43,24 @@ namespace Coengineer.Portal.Administration.DataLayer
                     SavedFileName = attachment.SavedFileName,
                 }).ToArray(),
                 ApprovalStatus = entity.ApprovalStatus,
+                SubStatus = entity.LatestHistory?.LatestStatus?.SubStatus,
+                ApproverSubStatuses = entity.EntityModuleApprovalPaths
+                    .Where(projectPath => projectPath.TargetEntityType == EntityType.Invoice)
+                    .SelectMany(projectPath => projectPath.ApprovalPath.ApprovalPathItems)
+                    .Where(pathItem => pathItem.ApproverId == entity.LatestHistory?.NextApproverId)
+                    .SelectMany(pathItem => pathItem.ApprovalPathItemStatuses)
+                    .Select(pathItem => pathItem.SubStatus).Any() ?
+                entity.EntityModuleApprovalPaths
+                    .Where(projectPath => projectPath.TargetEntityType == EntityType.Invoice)
+                    .SelectMany(projectPath => projectPath.ApprovalPath.ApprovalPathItems)
+                    .Where(pathItem => pathItem.ApproverId == entity.LatestHistory?.NextApproverId)
+                    .SelectMany(pathItem => pathItem.ApprovalPathItemStatuses)
+                    .OrderBy(pathItem => pathItem.CreatedOn)
+                    .Select(pathItem => new ApproverSubStatusesDto
+                    {
+                        Id = pathItem.Id,
+                        SubStatus = pathItem.SubStatus,
+                    }).ToList() : null,
                 ApprovalProcessor = new ApprovalProcessorDto()
                 {
                     PreviousApprover = entity.LatestHistory?.Approver?.GenerateDisplayName(),

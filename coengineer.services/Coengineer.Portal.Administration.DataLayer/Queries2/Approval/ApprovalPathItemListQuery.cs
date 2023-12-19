@@ -28,6 +28,7 @@ namespace Coengineer.Portal.Administration.DataLayer
                 .AsNoTracking()
                 .Include(entity => entity.Approver)
                     .ThenInclude(entity => entity.User)
+                .Include(entity => entity.ApprovalPathItemStatuses)
 
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     entity => entity.Id.Equals(_criteria.Id))

@@ -4,6 +4,7 @@ using Coengineer.Portal.Models;
 using Coengineer.Portal.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
@@ -64,6 +65,21 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var status = await _approvalService.DispatchApprovalActionsAsync(request);
             return Ok(status);
         }
+
+        /// <summary>
+        /// Patches an approval history status
+        /// </summary>
+        /// <param name="id">The entity id of the history record.</param>
+        /// <param name="payload">The patch approval history payload.</param>
+        [HttpPatch]
+        [Route("approvals/{id}")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView
+        )]
+        [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> PatchApprovalStatusAsync(Guid id, [FromBody] ApprovalStatusPatchDto payload)
+            => Ok(await _approvalService.PatchApprovalStatusAsync(id, payload));
 
         /// <summary>
         /// Gets the approval status of the given request
@@ -151,5 +167,22 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             var status = await _approvalService.GetApprovalHistoriesAsync(criteria);
             return Ok(status);
         }
+
+        /// <summary>
+        /// Gets the approval statuses for the current approver of the history
+        /// </summary>
+        /// <param name="id">The entity id of the history record.</param>
+        /// <param name="filter">Search Filter</param>
+        [HttpGet]
+        [Route("approvals/{id}/statuses")]
+        [AuthorizePermission(
+            PermissionCode.TimeOffView,
+            PermissionCode.TimesheetView,
+            PermissionCode.InvoiceView,
+            PermissionCode.ProcurementView
+        )]
+        [ProducesResponseType(typeof(Response<List<ApproverSubStatusesDto>>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetApproversStatusesAsync(Guid id, [FromQuery] ApprovalStatusFilterDto filter)
+            => Ok(await _approvalService.GetApproversStatusesAsync(id, filter));
     }
 }

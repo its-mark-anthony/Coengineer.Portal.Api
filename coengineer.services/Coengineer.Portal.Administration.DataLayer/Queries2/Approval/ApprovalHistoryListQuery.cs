@@ -25,8 +25,8 @@ namespace Coengineer.Portal.Administration.DataLayer
         protected override IQueryable<ApprovalHistoryDto> BuildQuery()
         {
             var context = (DbContext as AdministrationDbContext);
-            var query = context.ApprovalHistories
-                .AsNoTracking()
+            var query = context.ApprovalHistories.AsNoTracking()
+                .Include(history => history.ApprovalStatuses)
                 .ConditionalWhere(() => _criteria.Id.HasValue,
                     history => history.Id.Equals(_criteria.Id))
                 .ConditionalWhere(() => _criteria.TargetEntityType.HasValue,
