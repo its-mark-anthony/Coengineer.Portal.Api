@@ -32,6 +32,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProcurementCreateCommand _createCommand;
         private readonly IProcurementUpdateCommand _updateCommand;
         private readonly IProcurementCloneCommand _cloneCommand;
+        private readonly IProcurementRequestorPatchCommand requestorPatchCommand;
 
         private readonly IProcurementLineItemCreateCommand _lineItemCreateCommand;
         private readonly IProcurementLineItemUpdateCommand _lineItemUpdateCommand;
@@ -54,6 +55,7 @@ namespace Coengineer.Portal.Administration.Domain
             IProcurementCreateCommand createCommand,
             IProcurementUpdateCommand updateCommand,
             IProcurementCloneCommand cloneCommand,
+            IProcurementRequestorPatchCommand requestorPatchCommand,
             IProcurementLineItemCreateCommand lineItemCreateCommand,
             IProcurementLineItemUpdateCommand lineItemUpdateCommand,
             IProcurementLineItemDeleteCommand lineItemDeleteCommand)
@@ -71,6 +73,7 @@ namespace Coengineer.Portal.Administration.Domain
             _createCommand = createCommand;
             _updateCommand = updateCommand;
             _cloneCommand = cloneCommand;
+            this.requestorPatchCommand = requestorPatchCommand;
 
             _lineItemCreateCommand = lineItemCreateCommand;
             _lineItemUpdateCommand = lineItemUpdateCommand;
@@ -214,7 +217,15 @@ namespace Coengineer.Portal.Administration.Domain
                     return Response<IdResponseDto>.UnprocessableEntityError(
                         Resource.GetString(CoreResource.UnprocessableEntityError));
 
-                return await ApplyPatchAsync<Procurement>(id, patch);
+                var patchResult = await ApplyPatchAsync<Procurement>(id, patch);
+
+                await requestorPatchCommand.ExecuteAsync(new ProcurementRequestorPatchCommandModel
+                {
+                    ProcurementId = id,
+                    RequestorUserIds = patch.RequestorUserIds
+                });
+
+                return patchResult;
             }
             catch (Exception ex)
             {
