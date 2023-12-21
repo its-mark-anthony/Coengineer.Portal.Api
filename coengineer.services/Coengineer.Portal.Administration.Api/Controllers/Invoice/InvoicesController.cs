@@ -183,19 +183,6 @@ namespace Coengineer.Portal.Administration.Api.Controllers
             => Ok(await _invoiceService.DeleteInvoiceLineItemAsync(lineItemId));
 
         /// <summary>
-        /// Gets the attachment of the invoice
-        /// </summary>
-        /// <param name="id">The id of the entity invoice.</param>
-        /// <param name="attachmentId">The id of the entity attachment.</param>
-        [HttpGet]
-        [Route("invoices/{id}/attachments/{attachmentId}")]
-        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
-        [AuthorizePermission(PermissionCode.ProcurementView)]
-        public async Task<IActionResult> GetInvoiceAttachmentAsync(Guid id, Guid attachmentId)
-            => Ok(await _invoiceService.GetInvoiceAttachmentAsync(id, attachmentId));
-
-        /// <summary>
         /// Gets the attachments of the invoice returned as zip file
         /// </summary>
         /// <param name="id">The id of the entity procurement.</param>

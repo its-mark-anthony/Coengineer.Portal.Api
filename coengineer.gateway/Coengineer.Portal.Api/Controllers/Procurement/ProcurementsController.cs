@@ -272,17 +272,16 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the attachment of the procurement
+        /// Gets the generate procurement and preview it
         /// </summary>
         /// <param name="id">The id of the entity procurement.</param>
-        /// <param name="attachmentId">The id of the entity attachment.</param>
         [HttpGet]
-        [Route("procurements/{id}/attachments/{attachmentId}")]
+        [Route("procurements/{id}/preview")]
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.ProcurementView)]
-        public async Task<IActionResult> GetProcurementAttachmentAsync(Guid id, Guid attachmentId)
-            => ApiResponse(await _apiProcurementService.GetProcurementAttachmentAsync(id, attachmentId));
+        public async Task<IActionResult> GetProcurementPreviewAsync(Guid id)
+            => ApiResponse(await _apiProcurementService.GetProcurementPreviewAsync(id));
 
         /// <summary>
         /// Gets the attachments of the procurement returned as zip file

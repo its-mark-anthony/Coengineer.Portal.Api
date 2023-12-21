@@ -886,12 +886,11 @@
             </summary>
             <param name="payload">Export payload for filtering and exporting information</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.GetInvoiceAttachmentAsync(System.Guid,System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.GetInvoicePreviewAsync(System.Guid)">
             <summary>
-            Gets the attachment of the invoice
+            Gets the generate invoice and preview it
             </summary>
             <param name="id">The id of the entity invoice.</param>
-            <param name="attachmentId">The id of the entity attachment.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.GetInvoiceAttachmentsByZipAsync(System.Guid)">
             <summary>
@@ -1167,12 +1166,11 @@
             </summary>
             <param name="payload">Export payload for filtering and exporting information</param>
         </member>
-        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementAttachmentAsync(System.Guid,System.Guid)">
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementPreviewAsync(System.Guid)">
             <summary>
-            Gets the attachment of the procurement
+            Gets the generate procurement and preview it
             </summary>
             <param name="id">The id of the entity procurement.</param>
-            <param name="attachmentId">The id of the entity attachment.</param>
         </member>
         <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementAttachmentsByZipAsync(System.Guid)">
             <summary>

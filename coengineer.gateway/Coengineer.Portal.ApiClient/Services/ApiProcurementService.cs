@@ -304,16 +304,35 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<AttachmentDto>> GetProcurementAttachmentAsync(Guid id, Guid attachmentId)
+        public async Task<Response<AttachmentDto>> GetProcurementPreviewAsync(Guid id)
         {
             try
             {
-                var apiEndPoint = $"/{ApiRoute}/{id}/attachments/{attachmentId}";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+                var reportDetails = new ReportDetailsDto()
+                {
+                    EntityType = EntityType.Procurement,
+                };
+                var reportGenerateRequest = new ReportGenerateRequestDto()
+                {
+                    FilterRequest = new ReportProjectProcurementRequestDto { ProcurementId = id }
+                };
 
-                return await MapApiEntityResponseAsync<AttachmentDto>(apiResponse.Content);
+                var reportGenerate = ReportGenerateFactory
+                    .InitializeFactories(ServiceProvider, reportDetails, reportGenerateRequest)
+                    .GetReportGenerateFactory();
+
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+                var procurementPdf = await _reportGenerateDirector.GeneratePdfDocumentAsync();
+
+                return Response<AttachmentDto>.Success(new AttachmentDto()
+                {
+                    EntityId = id,
+                    EntityType = EntityType.Procurement,
+                    Content = (procurementPdf.Content != null && procurementPdf.Content.Length > 0) ?
+                        Convert.ToBase64String(procurementPdf.Content) : null,
+                    SavedFileName = procurementPdf.FileName,
+                    FileName = procurementPdf.FileName,
+                });
             }
             catch (Exception exception)
             {
