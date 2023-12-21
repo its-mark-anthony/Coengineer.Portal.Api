@@ -51,7 +51,7 @@ namespace Coengineer.Portal.ApiClient
 
         Task<Response<JobSummaryDto>> ExportAsync(ReportExportRequestDto payload);
 
-        Task<Response<AttachmentDto>> GetInvoiceAttachmentAsync(Guid id, Guid attachmentId);
+        Task<Response<AttachmentDto>> GetInvoicePreviewAsync(Guid id);
 
         Task<Response<AttachmentDto>> GetInvoiceAttachmentsByZipAsync(Guid id);
     }

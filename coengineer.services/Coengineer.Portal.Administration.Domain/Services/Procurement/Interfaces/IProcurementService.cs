@@ -34,8 +34,6 @@ namespace Coengineer.Portal.Administration.Domain
 
         Task<Response<bool>> DeleteProcurementLineItemAsync(Guid procurementId, Guid id);
 
-        Task<Response<AttachmentDto>> GetProcurementAttachmentAsync(Guid id, Guid attachmentId);
-
         Task<Response<AttachmentDto>> GetProcurementAttachmentsByZipAsync(Guid id);
     }
 }

@@ -270,17 +270,16 @@ namespace Coengineer.Portal.Api.Controllers
         }
 
         /// <summary>
-        /// Gets the attachment of the invoice
+        /// Gets the generate invoice and preview it
         /// </summary>
         /// <param name="id">The id of the entity invoice.</param>
-        /// <param name="attachmentId">The id of the entity attachment.</param>
         [HttpGet]
-        [Route("invoices/{id}/attachments/{attachmentId}")]
+        [Route("invoices/{id}/preview")]
         [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.OK)]
-        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.NotFound)]
+        [ProducesResponseType(typeof(Response<AttachmentDto>), (int)HttpStatusCode.UnprocessableEntity)]
         [AuthorizePermission(PermissionCode.InvoiceView)]
-        public async Task<IActionResult> GetInvoiceAttachmentAsync(Guid id, Guid attachmentId)
-            => ApiResponse(await _apiInvoiceService.GetInvoiceAttachmentAsync(id, attachmentId));
+        public async Task<IActionResult> GetInvoicePreviewAsync(Guid id)
+            => ApiResponse(await _apiInvoiceService.GetInvoicePreviewAsync(id));
 
         /// <summary>
         /// Gets the attachments of the invoice returned as zip file

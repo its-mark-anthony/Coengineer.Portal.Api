@@ -294,16 +294,35 @@ namespace Coengineer.Portal.ApiClient
             }
         }
 
-        public async Task<Response<AttachmentDto>> GetInvoiceAttachmentAsync(Guid id, Guid attachmentId)
+        public async Task<Response<AttachmentDto>> GetInvoicePreviewAsync(Guid id)
         {
             try
             {
-                var apiEndPoint = $"/{ApiRoute}/{id}/attachments/{attachmentId}";
-                var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
-                if (!apiResponse.IsSuccessStatusCode)
-                    throw new Exception(Resource.GetString(CoreResource.RetrieveAllError, apiEndPoint));
+                var reportDetails = new ReportDetailsDto()
+                {
+                    EntityType = EntityType.Invoice,
+                };
+                var reportGenerateRequest = new ReportGenerateRequestDto()
+                {
+                    FilterRequest = new ReportProjectInvoiceRequestDto { InvoiceId = id }
+                };
 
-                return await MapApiEntityResponseAsync<AttachmentDto>(apiResponse.Content);
+                var reportGenerate = ReportGenerateFactory
+                    .InitializeFactories(ServiceProvider, reportDetails, reportGenerateRequest)
+                    .GetReportGenerateFactory();
+
+                _reportGenerateDirector.SetReportGenerate(reportGenerate);
+                var procurementPdf = await _reportGenerateDirector.GeneratePdfDocumentAsync();
+
+                return Response<AttachmentDto>.Success(new AttachmentDto()
+                {
+                    EntityId = id,
+                    EntityType = EntityType.Invoice,
+                    Content = (procurementPdf.Content != null && procurementPdf.Content.Length > 0) ?
+                        Convert.ToBase64String(procurementPdf.Content) : null,
+                    SavedFileName = procurementPdf.FileName,
+                    FileName = procurementPdf.FileName,
+                });
             }
             catch (Exception exception)
             {

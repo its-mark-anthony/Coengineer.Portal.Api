@@ -424,38 +424,6 @@ namespace Coengineer.Portal.Administration.Domain
         #endregion
 
         #region Procurement Attachments Download
-        public async Task<Response<AttachmentDto>> GetProcurementAttachmentAsync(Guid id, Guid attachmentId)
-        {
-            try
-            {
-                var procurement = await _listQuery
-                    .GetQuery(new ProcurementListCriteria() { Id = id })
-                    .FirstOrDefaultAsync();
-                if (procurement == null)
-                {
-                    Logger.LogError($"Procurement with ID: {id} is not found.");
-                    return Response<AttachmentDto>.NotFoundError(
-                        $"Procurement with id {id} is not found.");
-                }
-
-                var isExists = procurement.Attachments.Any(x => x.Id == attachmentId);
-                if (!isExists)
-                {
-                    Logger.LogError($"Attachment with ID: {attachmentId} is not found on the procurement data with ID: {id}");
-                    return Response<AttachmentDto>.NotFoundError(
-                        $"Attachment with id {attachmentId} is not found.");
-                }
-
-                return await _attachmentService.GetAttachmentAsync(attachmentId);
-            }
-            catch (Exception ex)
-            {
-                Logger.LogError(ex, $"Error retreiving attachment, ProcurementId:{id}, AttachmentId:{attachmentId}");
-                return Response<AttachmentDto>.BadRequestError(
-                    $"Error while retrieving attachment with id: {attachmentId}.");
-            }
-        }
-
         public async Task<Response<AttachmentDto>> GetProcurementAttachmentsByZipAsync(Guid id)
         {
             try
