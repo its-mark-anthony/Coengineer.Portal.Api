@@ -121,22 +121,27 @@ podTemplate(
 
             // Turn off current instance on staging to save memory during build
             if (force_delete_instance) {
-              stage('Turning off portal-api instances') {
-                  echo "Turning off portal-api instance reference."
+              try {
+                stage('Turning off portal-api instances') {
+                    echo "Turning off portal-api instance reference."
 
-                  withCredentials([
-                      usernamePassword(
-                          credentialsId: docker_hub_credentials_id,
-                          usernameVariable: 'USERNAME',
-                          passwordVariable: 'PASSWORD'
-                      )
-                  ]) {
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: docker_hub_credentials_id,
+                            usernameVariable: 'USERNAME',
+                            passwordVariable: 'PASSWORD'
+                        )
+                    ]) {
 
-                      withEnv(["HELM_EXPERIMENTAL_OCI=1"]) {
-                          sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
-                          sh("helm delete portal-api")
-                      }
-                  }
+                        withEnv(["HELM_EXPERIMENTAL_OCI=1"]) {
+                            sh("helm registry login ${docker_hub_registry} --username '$USERNAME' --password '$PASSWORD'")
+                            sh("helm delete portal-api")
+                        }
+                    }
+                }
+              }
+              catch (e) {
+                echo "portal-api instance not found for deletion. skipping..."
               }
             }
 
