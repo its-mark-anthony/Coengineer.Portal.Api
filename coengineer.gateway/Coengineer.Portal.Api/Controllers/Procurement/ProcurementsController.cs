@@ -294,5 +294,16 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.ProcurementView)]
         public async Task<IActionResult> GetProcurementAttachmentsByZipAsync(Guid id)
             => ApiResponse(await _apiProcurementService.GetProcurementAttachmentsByZipAsync(id));
+
+        /// <summary>
+        /// Gets the summary of the procurement
+        /// </summary>
+        /// <param name="id">The id of the entity procurement.</param>
+        [HttpGet]
+        [Route("procurements/{id}/summary")]
+        [AuthorizePermission(PermissionCode.ProcurementView)]
+        [ProducesResponseType(typeof(Response<ProcurementDetailSummaryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetProcurementDetailSummaryAsync(Guid id)
+            => ApiResponse(await _apiProcurementService.GetProcurementDetailSummaryAsync(id));
     }
 }

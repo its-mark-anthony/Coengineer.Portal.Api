@@ -49,5 +49,7 @@ namespace Coengineer.Portal.Administration.Domain
         Task<Response<bool>> DeleteInvoiceLineItemAsync(Guid id);
 
         Task<Response<AttachmentDto>> GetInvoiceAttachmentsByZipAsync(Guid id);
+
+        Task<Response<InvoiceDetailSummaryDto>> GetInvoiceDetailSummaryAsync(Guid id);
     }
 }

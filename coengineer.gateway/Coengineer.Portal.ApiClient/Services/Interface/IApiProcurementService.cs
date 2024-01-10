@@ -49,5 +49,7 @@ namespace Coengineer.Portal.ApiClient
         Task<Response<AttachmentDto>> GetProcurementPreviewAsync(Guid id);
 
         Task<Response<AttachmentDto>> GetProcurementAttachmentsByZipAsync(Guid id);
+
+        Task<Response<ProcurementDetailSummaryDto>> GetProcurementDetailSummaryAsync(Guid id);
     }
 }

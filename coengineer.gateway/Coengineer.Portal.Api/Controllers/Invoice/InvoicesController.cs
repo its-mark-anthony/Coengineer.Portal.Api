@@ -292,5 +292,16 @@ namespace Coengineer.Portal.Api.Controllers
         [AuthorizePermission(PermissionCode.InvoiceView)]
         public async Task<IActionResult> GetInvoiceAttachmentsByZipAsync(Guid id)
             => ApiResponse(await _apiInvoiceService.GetInvoiceAttachmentsByZipAsync(id));
+
+        /// <summary>
+        /// Gets the summary of the invoice
+        /// </summary>
+        /// <param name="id">The id of the entity invoice.</param>
+        [HttpGet]
+        [Route("invoices/{id}/summary")]
+        [AuthorizePermission(PermissionCode.InvoiceView)]
+        [ProducesResponseType(typeof(Response<InvoiceDetailSummaryDto>), (int)HttpStatusCode.OK)]
+        public async Task<IActionResult> GetInvoiceDetailSummaryAsync(Guid id)
+            => ApiResponse(await _apiInvoiceService.GetInvoiceDetailSummaryAsync(id));
     }
 }

@@ -898,6 +898,12 @@
             </summary>
             <param name="id">The id of the entity invoice.</param>
         </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.InvoicesController.GetInvoiceDetailSummaryAsync(System.Guid)">
+            <summary>
+            Gets the summary of the invoice
+            </summary>
+            <param name="id">The id of the entity invoice.</param>
+        </member>
         <member name="T:Coengineer.Portal.Api.Controllers.JobsController">
             <summary>
             Jobs controller class
@@ -1175,6 +1181,12 @@
         <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementAttachmentsByZipAsync(System.Guid)">
             <summary>
             Gets the attachments of the procurement returned as zip file
+            </summary>
+            <param name="id">The id of the entity procurement.</param>
+        </member>
+        <member name="M:Coengineer.Portal.Api.Controllers.ProcurementsController.GetProcurementDetailSummaryAsync(System.Guid)">
+            <summary>
+            Gets the summary of the procurement
             </summary>
             <param name="id">The id of the entity procurement.</param>
         </member>

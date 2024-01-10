@@ -28,6 +28,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProcurementListQuery _listQuery;
         private readonly IProcurementItemQuery _lineItemQuery;
         private readonly IProcurementItemPatchChangesQuery lineItemPatchChangesQuery;
+        private readonly IProcurementSummaryQuery summaryQuery;
 
         private readonly IProcurementCreateCommand _createCommand;
         private readonly IProcurementUpdateCommand _updateCommand;
@@ -51,6 +52,7 @@ namespace Coengineer.Portal.Administration.Domain
             IProcurementListQuery listQuery,
             IProcurementItemQuery lineItemQuery,
             IProcurementItemPatchChangesQuery lineItemPatchChangesQuery,
+            IProcurementSummaryQuery summaryQuery,
 
             IProcurementCreateCommand createCommand,
             IProcurementUpdateCommand updateCommand,
@@ -69,6 +71,7 @@ namespace Coengineer.Portal.Administration.Domain
             _listQuery = listQuery;
             _lineItemQuery = lineItemQuery;
             this.lineItemPatchChangesQuery = lineItemPatchChangesQuery;
+            this.summaryQuery = summaryQuery;
 
             _createCommand = createCommand;
             _updateCommand = updateCommand;
@@ -262,6 +265,29 @@ namespace Coengineer.Portal.Administration.Domain
             }
         }
 
+        public async Task<Response<ProcurementDetailSummaryDto>> GetProcurementDetailSummaryAsync(Guid id)
+        {
+            try
+            {
+                var detailSummary = await summaryQuery
+                   .GetQuery(new ProcurementSummaryQueryFilter { ProcurementId = id })
+                   .FirstOrDefaultAsync();
+                if (detailSummary == null)
+                {
+                    Logger.LogError($"Procurement with ID: {id} is not found.");
+                    return Response<ProcurementDetailSummaryDto>.NotFoundError(
+                        $"Procurement with id {id} is not found.");
+                }
+
+                return Response<ProcurementDetailSummaryDto>.Success(detailSummary);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error on obtaining procurement summary, ProcurementId:{id}");
+                return Response<ProcurementDetailSummaryDto>.BadRequestError(
+                    $"Error on obtaining procurement summary with id: {id}.");
+            }
+        }
         #endregion
 
         #region Line Items
