@@ -34,6 +34,8 @@ namespace Coengineer.Portal.Models
 
         public decimal? Billing { get; set; }
 
+        public bool? IsStarred { get; set; }
+
         public ProjectApprovalPathSaveDto ApprovalPath { get; set; }
     }
 }

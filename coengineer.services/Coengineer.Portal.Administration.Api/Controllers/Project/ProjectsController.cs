@@ -94,7 +94,7 @@ namespace Coengineer.Portal.Administration.Api.Controllers
         /// Patches the project by id
         /// </summary>
         /// <param name="id">Id of the target entity to be updated.</param>
-        /// <param name="payload">Payload to update the entity.</param>
+        /// <param name="patchEntity">Payload to patch the entity.</param>
         [HttpPatch]
         [Route("projects/{id}")]
         [ProducesResponseType(typeof(Response<IdResponseDto>), (int)HttpStatusCode.OK)]

@@ -1,16 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using AutoMapper;
+﻿using AutoMapper;
+using Coengineer.Portal.Administration.DataLayer;
+using Coengineer.Portal.Caching;
 using Coengineer.Portal.Core;
 using Coengineer.Portal.Core.Properties;
 using Coengineer.Portal.Models;
-using Coengineer.Portal.Administration.DataLayer;
 using Coengineer.Portal.Shared;
 using Microsoft.Extensions.Logging;
-using Coengineer.Portal.Caching;
-using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Coengineer.Portal.Administration.Domain
 {
@@ -30,6 +29,7 @@ namespace Coengineer.Portal.Administration.Domain
         private readonly IProjectUpdateCommand _updateCommand;
         private readonly IProjectDeleteCommand _deleteCommand;
         private readonly IProjectCloneCommand _cloneCommand;
+        private readonly IProjectUserFavoritesSaveCommand projectUserFavoritesSaveCommand;
 
         public ProjectService(
             AdministrationDbContext context,
@@ -46,6 +46,7 @@ namespace Coengineer.Portal.Administration.Domain
             IProjectUpdateCommand updateCommand,
             IProjectDeleteCommand deleteCommand,
             IProjectCloneCommand cloneCommand,
+            IProjectUserFavoritesSaveCommand projectUserFavoritesSaveCommand,
 
             IBudgetService budgetService,
             IAttachmentService attachmentService,
@@ -66,6 +67,7 @@ namespace Coengineer.Portal.Administration.Domain
             _updateCommand = updateCommand;
             _deleteCommand = deleteCommand;
             _cloneCommand = cloneCommand;
+            this.projectUserFavoritesSaveCommand = projectUserFavoritesSaveCommand;
         }
 
         public async Task<Response<List<ProjectDto>>> GetProjectsAsync(
@@ -198,23 +200,26 @@ namespace Coengineer.Portal.Administration.Domain
                         Resource.GetString(CoreResource.UnprocessableEntityError));
 
                 // Check for duplicate name and code
-                var projectsResponse = await GetProjectsAsync(new ProjectsCriteriaDto
+                if (!string.IsNullOrEmpty(patchPayload.Name) || !string.IsNullOrEmpty(patchPayload.Code))
                 {
-                    Name = patchPayload.Name,
-                    Code = patchPayload.Code,
-                    ShowAllProjects = true,
-                    ShowAllByTenant = true,
-                });
-
-                if (projectsResponse.Succeeded)
-                {
-                    var exists = projectsResponse.Data.Any(p => p.Id != id &&
-                        p.Name == patchPayload.Name &&
-                        p.Code == patchPayload.Code);
-                    if (exists)
+                    var projectsResponse = await GetProjectsAsync(new ProjectsCriteriaDto
                     {
-                        return Response<IdResponseDto>.UnprocessableEntityError($"Project with name: {patchPayload.Name} " +
-                            $"and code: {patchPayload.Code} already exists.");
+                        Name = patchPayload.Name,
+                        Code = patchPayload.Code,
+                        ShowAllProjects = true,
+                        ShowAllByTenant = true,
+                    });
+
+                    if (projectsResponse.Succeeded)
+                    {
+                        var exists = projectsResponse.Data.Any(p => p.Id != id &&
+                            p.Name == patchPayload.Name &&
+                            p.Code == patchPayload.Code);
+                        if (exists)
+                        {
+                            return Response<IdResponseDto>.UnprocessableEntityError($"Project with name: {patchPayload.Name} " +
+                                $"and code: {patchPayload.Code} already exists.");
+                        }
                     }
                 }
 
@@ -222,7 +227,14 @@ namespace Coengineer.Portal.Administration.Domain
                     await _updateCommand.UpdateApprovalPathAsync(id, patchPayload.ApprovalPath.ApprovalPathId);
 
                 await _cacheOperation.RemoveAsync(CacheConstants.ProjectList);
-                return await ApplyPatchAsync<Project>(id, patchPayload);
+                var patchResult = await ApplyPatchAsync<Project>(id, patchPayload);
+
+                // User Favorites
+                if (patchPayload.IsStarred.HasValue)
+                    await PatchProjectUserFavoriteAsync(id,
+                        new ProjectUserFavoritePatchDto { IsStarred = patchPayload.IsStarred });
+
+                return patchResult;
             }
             catch (DatabaseAccessException ex)
             {
@@ -416,6 +428,33 @@ namespace Coengineer.Portal.Administration.Domain
                 Logger.LogError(ex, $"Error while retrieving project summary, id:{id}.");
                 return Response<ProjectSummaryDto>.BadRequestError(
                     $"Error while retrieving project summary.");
+            }
+        }
+        #endregion
+
+        #region Private Methods
+        private async Task<Response<IdResponseDto>> PatchProjectUserFavoriteAsync(Guid id, ProjectUserFavoritePatchDto payload)
+        {
+            try
+            {
+                var commandModel = Mapper.Map<ProjectUserFavoritesSaveCommandModel>(payload);
+                commandModel.ProjectId = id;
+                commandModel.UserId = UserContext.UserId;
+                await projectUserFavoritesSaveCommand.ExecuteAsync(commandModel);
+
+                var entityResult = projectUserFavoritesSaveCommand.GetResult();
+                return Response<IdResponseDto>.Success(entityResult);
+            }
+            catch (DatabaseAccessException ex)
+            {
+                Logger.LogError(ex.ErrorMessage);
+                return Response<IdResponseDto>.UnprocessableEntityError(ex.ErrorMessage);
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, $"Error while patching project user favorite.");
+                return Response<IdResponseDto>.BadRequestError(
+                    $"Error while patching project user favorite.");
             }
         }
         #endregion

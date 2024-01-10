@@ -29,6 +29,8 @@ namespace Coengineer.Portal.ApiClient
         {
             try
             {
+                criteria.IsListingOnly = true;
+
                 var apiEndPoint = $"/{ ApiRoute}{criteria.ToQueryParameter()}";
                 var apiResponse = await ApiHttpClient().GetAsync(apiEndPoint);
                 if (!apiResponse.IsSuccessStatusCode)

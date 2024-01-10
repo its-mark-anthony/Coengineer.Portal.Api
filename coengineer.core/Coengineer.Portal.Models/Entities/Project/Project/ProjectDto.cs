@@ -46,6 +46,8 @@ namespace Coengineer.Portal.Models
 
         public decimal? TotalContractValue { get; set; }
 
+        public bool IsStarred { get; set; }
+
         [JsonIgnore]
         public ICollection<ProjectTaskDto> Tasks { get; set; }
 
